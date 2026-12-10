@@ -59,6 +59,8 @@ EOF
   sudo "${src}/build/install-build-deps.sh" --android --no-prompt --no-chromeos-fonts
   echo "== Kite: gclient hooks"
   (cd "${work}" && gclient runhooks)
+  echo "== Kite: host sysroot"
+  python3 "${src}/build/linux/sysroot_scripts/install-sysroot.py" --arch=amd64
   df -h /
 }
 
