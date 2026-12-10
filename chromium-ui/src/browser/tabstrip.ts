@@ -65,9 +65,9 @@ export class TabStrip extends LitElement {
     .muted-ic { flex: none; color: var(--kite-theme-text-secondary); }
     .tab.contained::before { content: ''; position: absolute; left: 12px; right: 12px; top: 1px; height: 3px; border-radius: 3px; background: var(--container); pointer-events: none; }
     :host([vertical]) .tab.contained::before { left: auto; right: 3px; top: 8px; bottom: 8px; width: 3px; height: auto; }
-    .menu { position: fixed; z-index: 50; margin: 0; inset: auto; border: none; overflow: visible; color: inherit; min-width: 280px; padding: 8px; border-radius: 20px; background: var(--kite-theme-bg-surface-strong);
+    .menu { position: fixed; z-index: 50; margin: 0; inset: auto; border: none; overflow: visible; color: inherit; min-width: 280px; padding: 8px; border-radius: 20px; background: var(--kite-glass-bg); -webkit-backdrop-filter: var(--kite-glass-filter); backdrop-filter: var(--kite-glass-filter);
       box-shadow: inset 0 0 0 1px var(--kite-theme-border-luminous), 0 18px 56px -18px rgb(7 11 28 / 0.5); animation: pop var(--kite-motion-duration-base) cubic-bezier(0.34, 1.3, 0.64, 1); }
-    @keyframes pop { from { opacity: 0; transform: scale(0.95); } }
+    @keyframes pop { from { opacity: 0; transform: scale(0.95); filter: blur(10px); } }
     .menu button { all: unset; box-sizing: border-box; display: flex; align-items: center; gap: 12px; width: 100%; min-height: 38px; padding: 9px 14px 9px 12px; border-radius: 12px; cursor: pointer; font: 400 14px/1.25 var(--kite-font-family-ui); color: var(--kite-theme-text-primary); }
     .menu button:hover:not([disabled]), .menu button:focus-visible, .menu button[aria-expanded=true] { background: color-mix(in srgb, var(--kite-theme-accent-lavender) 70%, transparent); }
     .menu button[disabled] { cursor: default; color: var(--kite-theme-text-secondary); opacity: 0.6; }

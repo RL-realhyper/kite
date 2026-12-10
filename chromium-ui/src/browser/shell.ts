@@ -121,7 +121,7 @@ export class KiteBrowser extends LitElement {
     .wipe { position: absolute; inset: 0; z-index: 4; pointer-events: none; background: linear-gradient(100deg, transparent 30%, rgb(255 255 255 / 0.35) 50%, transparent 70%); background-size: 250% 100%; animation: wipe 700ms ease-out forwards; }
     @keyframes wipe { from { background-position: 120% 0; } to { background-position: -40% 0; opacity: 0; } }
     .toast { position: fixed; left: 50%; bottom: 28px; transform: translateX(-50%); z-index: 90; padding: 10px 18px; border-radius: 999px; font: 500 13px/1.3 var(--kite-font-family-ui);
-      background: var(--kite-theme-bg-surface-strong); box-shadow: inset 0 0 0 1px var(--kite-theme-border-luminous), 0 12px 32px -12px var(--kite-theme-shadow-color); animation: drop var(--kite-motion-duration-base) cubic-bezier(0.34, 1.2, 0.64, 1); }
+      background: var(--kite-glass-bg); -webkit-backdrop-filter: var(--kite-glass-filter); backdrop-filter: var(--kite-glass-filter); box-shadow: inset 0 0 0 1px var(--kite-theme-border-luminous), 0 12px 32px -12px var(--kite-theme-shadow-color); animation: drop var(--kite-motion-duration-base) cubic-bezier(0.34, 1.2, 0.64, 1); }
     .page[style*='--zoom'] { zoom: var(--zoom); }
     :host([vertical][autohide]) { grid-template-columns: minmax(0, 1fr); }
     :host([autohide]) .chrome, :host([autohide]) .content { grid-column: 1; }

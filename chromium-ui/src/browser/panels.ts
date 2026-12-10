@@ -8,9 +8,9 @@ import { formatBytes, formatEta, formatSpeed } from '../lib/format';
 
 const panelBase = [focusRing, css`
   :host { position: absolute; z-index: 40; display: block; width: 360px; padding: 20px; border-radius: 28px; color: var(--kite-theme-text-primary); font-family: var(--kite-font-family-ui);
-    background: var(--kite-theme-bg-surface-strong); box-shadow: inset 0 0 0 1px var(--kite-theme-border-luminous), 0 24px 64px -20px rgb(7 11 28 / 0.45);
+    background: var(--kite-glass-bg); -webkit-backdrop-filter: var(--kite-glass-filter); backdrop-filter: var(--kite-glass-filter); box-shadow: inset 0 0 0 1px var(--kite-theme-border-luminous), 0 24px 64px -20px rgb(7 11 28 / 0.45);
     animation: open var(--kite-motion-duration-slow) cubic-bezier(0.34, 1.25, 0.64, 1); transform-origin: top right; }
-  @keyframes open { from { opacity: 0; transform: scale(0.94) translateY(-6px); filter: blur(4px); } }
+  @keyframes open { from { opacity: 0; transform: scale(0.94) translateY(-6px); filter: blur(12px); } }
   .row { display: flex; align-items: center; gap: 12px; }
   .grow { flex: 1; min-width: 0; }
   .muted { color: var(--kite-theme-text-secondary); font-size: 13px; }
@@ -349,7 +349,7 @@ export class MainMenu extends LitElement {
     .zoom button:hover { background: var(--kite-theme-bg-surface-sunken); color: var(--kite-theme-text-primary); }
     .zoom output { min-width: 48px; text-align: center; font: 500 13px/1 var(--kite-font-family-ui); font-variant-numeric: tabular-nums; }
     .zoom .split { width: 1px; height: 20px; margin: 0 4px; background: var(--kite-theme-border-subtle); }
-    .sub { position: absolute; right: calc(100% + 6px); width: 320px; padding: 6px; border-radius: 18px; background: var(--kite-theme-bg-surface-strong);
+    .sub { position: absolute; right: calc(100% + 6px); width: 320px; padding: 6px; border-radius: 18px; background: var(--kite-glass-bg); -webkit-backdrop-filter: var(--kite-glass-filter); backdrop-filter: var(--kite-glass-filter);
       box-shadow: inset 0 0 0 1px var(--kite-theme-border-luminous), 0 20px 48px -18px rgb(7 11 28 / 0.45); animation: slide var(--kite-motion-duration-base) var(--kite-motion-easing-standard); }
     @keyframes slide { from { opacity: 0; transform: translateX(6px); } }
     .heading { padding: 10px 12px 6px; font: 600 11px/1 var(--kite-font-family-ui); letter-spacing: 0.06em; text-transform: uppercase; color: var(--kite-theme-text-secondary); }

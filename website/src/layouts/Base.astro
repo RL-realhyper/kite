@@ -51,9 +51,12 @@ const canonical = new URL(Astro.url.pathname, Astro.site);
     </style>
     <script>
       const reveal = () => {
+        document.querySelectorAll('main .glass, main h2, main .lede, main .grid-3 > *').forEach((el) => el.classList.add('reveal'));
         const items = document.querySelectorAll('.reveal');
+        items.forEach((el) => { const siblings = el.parentElement ? [...el.parentElement.children].filter((c) => c.classList.contains('reveal')) : []; el.style.setProperty('--reveal-step', String(Math.min(6, Math.max(0, siblings.indexOf(el))))); });
         if (!('IntersectionObserver' in window)) { items.forEach((el) => el.classList.add('in')); return; }
-        const io = new IntersectionObserver((entries) => entries.forEach((e) => { if (e.isIntersecting) { e.target.classList.add('in'); io.unobserve(e.target); } }), { rootMargin: '0px 0px -10% 0px' });
+        const settle = (el) => el.addEventListener('transitionend', (ev) => { if (ev.target === el && ev.propertyName === 'opacity') { el.classList.remove('reveal', 'in'); el.style.removeProperty('--reveal-step'); } }, { once: false });
+        const io = new IntersectionObserver((entries) => entries.forEach((e) => { if (e.isIntersecting) { settle(e.target); e.target.classList.add('in'); io.unobserve(e.target); } }), { rootMargin: '0px 0px -10% 0px' });
         items.forEach((el) => io.observe(el));
       };
       document.addEventListener('astro:page-load', reveal);

@@ -3,7 +3,11 @@
 @import '@fontsource-variable/geist-mono';
 @import '../../../tokens/dist/kite.css';
 
+@supports not (backdrop-filter: blur(1px)) { :root { --kite-glass-bg: var(--kite-theme-bg-surface-strong) !important; } }
+
 :root {
+  --kite-glass-bg: color-mix(in srgb, var(--kite-theme-bg-surface-strong) 70%, transparent);
+  --kite-glass-filter: blur(30px) saturate(180%);
   --kite-scale: 1;
   --kite-density: 1;
   --kite-corner: 1;

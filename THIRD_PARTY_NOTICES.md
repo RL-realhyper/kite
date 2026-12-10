@@ -16,9 +16,9 @@
 | wireguard-go | Userspace WireGuard in the VPN helper | MIT | planned, not yet included |
 | gVisor (netstack) | Userspace network stack in the VPN helper | Apache-2.0 | planned, not yet included |
 | udp-over-tcp (Mullvad) | Protocol reference for udp2tcp obfuscation | MIT OR Apache-2.0 | reference only, not included |
-| Plus Jakarta Sans | UI font (self-hosted) | SIL OFL 1.1 | planned, not yet included |
-| Instrument Serif | Display font (self-hosted) | SIL OFL 1.1 | planned, not yet included |
-| Geist Mono | Monospace font (self-hosted) | SIL OFL 1.1 | planned, not yet included |
+| Plus Jakarta Sans | UI font (self-hosted) | SIL OFL 1.1 (LICENSES/PlusJakartaSans-OFL.txt) | included in the website and in Kite’s built-in pages |
+| Instrument Serif | Display font (self-hosted) | SIL OFL 1.1 (LICENSES/InstrumentSerif-OFL.txt) | included in the website and in Kite’s built-in pages |
+| Geist Mono | Monospace font (self-hosted) | SIL OFL 1.1 (LICENSES/GeistMono-OFL.txt) | included in the website and in Kite’s built-in pages |
 | EasyList / EasyPrivacy | Filter lists (data) | GPLv3 / CC BY-SA 3.0 (dual) — **license to verify per list** | planned, not yet included |
 | uBlock filters (incl. Annoyances) | Filter lists (data) | GPLv3 — **license to verify per list** | planned, not yet included |
 | AdGuard Tracking Protection / URL Tracking | Filter lists (data) | GPLv3 — **license to verify per list** | planned, not yet included |

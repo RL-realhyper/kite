@@ -308,6 +308,7 @@ export const changelog: ChangelogRelease[] = [
                 'The first build pipeline for Kite on Android phones and tablets (Arm64, plus x86_64 for Chromebooks), with the ungoogled-chromium patches and Kite’s name and icons. APKs are only published once Kite’s own signing key is set up.',
               ],
               Changed: [
+                'More frosted glass, like iOS: menus, the Shield, VPN and downloads panels, the tab menu, notices and messages are see-through and blur what is behind them, and they open out of a soft blur.',
                 'The project page on GitHub opens with a new banner: the kite flying in Kite’s blue-to-pink sky.',
                 'Linux downloads and installs are much smaller: the browser is stripped of its debugging symbol table (the main program shrinks from about 520 MB), and the AppImage, .deb, .rpm and tarball use stronger compression.',
                 'Kite’s source code is now on GitHub, with the kite logo on the project page.',
@@ -336,6 +337,8 @@ export const changelog: ChangelogRelease[] = [
             date: '2026-12-10',
             changes: {
               Changed: [
+                'The site rebuilds and goes live on every change, at its own getkite address on Cloudflare’s free hosting, once the Cloudflare account is connected.',
+                'Frosted glass everywhere on the site, and sections, cards and headings now float in out of a soft blur one after another as you scroll. With reduced motion turned on they simply fade in.',
                 'The changelog is grouped into categories, so changes to the same part of Kite are listed together.',
                 'Each version in the changelog folds open and shut with the arrow next to it, and so does each category. The newest version always opens by itself.',
                 'The download page has an Android section and an install guide for Android, and says plainly which devices Kite can’t run on and why.',
