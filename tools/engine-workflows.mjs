@@ -259,7 +259,14 @@ ${last ? `            echo "::error title=${label} needs more parts::Still compi
 ${failureReport(`${label} part ${part}`)}
 ${last ? '' : `      - name: Save the build tree
         if: \${{ steps.build.outputs.status == 'running' }}
-        run: 7z a -tzip C:/ungoogled-chromium-windows/artifacts.zip C:/ungoogled-chromium-windows/build/src -mx=3 -mtc=on > /dev/null
+        run: |
+          set +e
+          7z a -tzip C:/ungoogled-chromium-windows/artifacts.zip C:/ungoogled-chromium-windows/build/src -mx=3 -mtc=on > "\${RUNNER_TEMP}/7z.log" 2>&1
+          code=$?
+          set -e
+          grep -iE "warning|cannot|error" "\${RUNNER_TEMP}/7z.log" | head -20 || true
+          echo "Archive: $(du -h C:/ungoogled-chromium-windows/artifacts.zip | cut -f1). Free disk: $(df -h . | tail -1 | awk '{print $4}')"
+          [ "\${code}" -le 1 ] || { echo "::error title=Could not save the build tree::7-Zip stopped with code \${code}."; tail -20 "\${RUNNER_TEMP}/7z.log"; exit "\${code}"; }
       - name: Upload the build tree
         if: \${{ steps.build.outputs.status == 'running' }}
         uses: actions/upload-artifact@v4
