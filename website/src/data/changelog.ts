@@ -43,7 +43,7 @@ export const changelog: ChangelogRelease[] = [
               ],
               Changed: ['The new tab button now sits right after your last tab.'],
               Fixed: [
-                'Sleeping tabs no longer fade out completely: the title stays readable, the group line keeps its colour, the site icon turns grey and a small moon badge sits clearly at its corner. Container stripes moved to the top edge so they never cover a group line.','Opening many tabs no longer pushes the toolbar and page past the right edge of the window.'],
+                'Sleeping tabs are easy to read: the title stays visible in grey italics, the group line keeps its colour, and a thin dashed ring around the greyed site icon replaces the moon that used to cover it. Container stripes moved to the top edge so they never cover a group line.','Opening many tabs no longer pushes the toolbar and page past the right edge of the window.'],
             },
           },
           {

@@ -319,8 +319,9 @@ export class PasswordList extends PrefWidget {
     if (!this.breaches) return nothing;
     const found = Object.values(this.breaches).filter((r) => r === 'breached').length;
     const unknown = Object.values(this.breaches).filter((r) => r === 'unknown').length;
+    if (unknown && unknown === Object.keys(this.breaches).length) return html`<div class="breach-summary bad" role="status"><kite-icon name="warning" size="18"></kite-icon><span class="grow">Kite couldn’t check your passwords this time, so nothing is known about breaches yet.</span><button class="link" @click=${() => this.checkBreaches()}>Try again</button></div>`;
     const where = this.get('passwords.breachOnline') ? 'Have I Been Pwned and Kite’s built-in list' : 'Kite’s built-in list of leaked passwords';
-    return html`<div class="breach-summary ${found ? 'bad' : 'good'}" role="status"><kite-icon name=${found ? 'warning' : 'shield-check'} size="18"></kite-icon><span class="grow">${found ? `${found} ${found === 1 ? 'password was' : 'passwords were'} found in data breaches. Change ${found === 1 ? 'it' : 'them'} on those sites.` : `None of your passwords are on ${where}.`}${unknown ? ` ${unknown} couldn’t be checked online.` : ''}</span><button class="link" @click=${() => this.checkBreaches()}>Check now</button></div>`;
+    return html`<div class="breach-summary ${found ? 'bad' : 'good'}" role="status"><kite-icon name=${found ? 'warning' : 'shield-check'} size="18"></kite-icon><span class="grow">${found ? `${found} ${found === 1 ? 'password was' : 'passwords were'} found in data breaches. Change ${found === 1 ? 'it' : 'them'} on those sites.` : `None of your passwords are on ${where}.`}${unknown ? ` ${unknown} couldn’t be checked.` : ''}</span><button class="link" @click=${() => this.checkBreaches()}>Check now</button></div>`;
   }
   render() {
     const shown = this.items.filter((p) => `${p.site} ${p.username}`.includes(this.query.toLowerCase()));
