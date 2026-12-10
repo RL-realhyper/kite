@@ -13,6 +13,7 @@ export class KiteIcon extends LitElement {
   static styles = css`
     :host { display: inline-flex; flex: none; color: inherit; }
     span { display: block; }
+    svg { display: block; }
   `;
   render() {
     return html`<span style="width:${this.size}px;height:${this.size}px">${unsafeSVG(iconSvg(this.name))}</span>`;

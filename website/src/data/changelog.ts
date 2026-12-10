@@ -43,7 +43,7 @@ export const changelog: ChangelogRelease[] = [
               ],
               Changed: ['The new tab button now sits right after your last tab.'],
               Fixed: [
-                'Sleeping tabs are easy to read: the title stays visible in grey italics, the group line keeps its colour, and a thin dashed ring around the greyed site icon replaces the moon that used to cover it. Container stripes moved to the top edge so they never cover a group line.','Opening many tabs no longer pushes the toolbar and page past the right edge of the window.'],
+                'Sleeping tabs are easy to read: the title stays visible in grey, the group line keeps its colour, and a thin dashed ring around the greyed site icon replaces the moon that used to cover it. Container stripes moved to the top edge so they never cover a group line.','Opening many tabs no longer pushes the toolbar and page past the right edge of the window.'],
             },
           },
           {
@@ -310,6 +310,7 @@ export const changelog: ChangelogRelease[] = [
                 'Windows uses the transparent kite for the taskbar and the full tile for the Start menu. macOS builds are ad-hoc signed instead of using a paid Apple certificate, so the first launch needs Open Anyway.',
                 'Kite Beta builds when its version number changes; day-to-day changes go to Nightly first.',
               ],
+              Fixed: ['Kite’s own pages now load Kite’s fonts (Plus Jakarta Sans, Instrument Serif and Geist Mono) instead of falling back to your system font, and every icon sits exactly in the middle of its space instead of 2 pixels low.'],
             },
           },
           {

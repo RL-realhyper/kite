@@ -33,9 +33,9 @@
   "font": {
     "family": {
       "$type": "fontFamily",
-      "ui": { "$value": ["Plus Jakarta Sans", "system-ui", "sans-serif"], "$description": "Self-hosted (SIL OFL). No third-party font requests." },
+      "ui": { "$value": ["Plus Jakarta Sans Variable", "Plus Jakarta Sans", "system-ui", "sans-serif"], "$description": "Self-hosted (SIL OFL). No third-party font requests." },
       "display": { "$value": ["Instrument Serif", "Georgia", "serif"], "$description": "Self-hosted (SIL OFL). Hero headings only." },
-      "mono": { "$value": ["Geist Mono", "ui-monospace", "monospace"], "$description": "Self-hosted (SIL OFL)." }
+      "mono": { "$value": ["Geist Mono Variable", "Geist Mono", "ui-monospace", "monospace"], "$description": "Self-hosted (SIL OFL)." }
     },
     "weight": {
       "$type": "fontWeight",

@@ -30,6 +30,7 @@ export const tokens = {
   "font": {
     "family": {
       "ui": [
+        "Plus Jakarta Sans Variable",
         "Plus Jakarta Sans",
         "system-ui",
         "sans-serif"
@@ -40,6 +41,7 @@ export const tokens = {
         "serif"
       ],
       "mono": [
+        "Geist Mono Variable",
         "Geist Mono",
         "ui-monospace",
         "monospace"

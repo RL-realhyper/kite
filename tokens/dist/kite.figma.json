@@ -343,7 +343,7 @@
           },
           "description": "Self-hosted (SIL OFL). No third-party font requests.",
           "values": {
-            "Value": "Plus Jakarta Sans"
+            "Value": "Plus Jakarta Sans Variable"
           }
         },
         {
@@ -371,7 +371,7 @@
           },
           "description": "Self-hosted (SIL OFL).",
           "values": {
-            "Value": "Geist Mono"
+            "Value": "Geist Mono Variable"
           }
         },
         {

@@ -19,9 +19,9 @@
   --kite-color-contrast-white: #FFFFFF;
   --kite-color-contrast-yellow: #FFE500;
   --kite-color-contrast-cyan: #00E5FF;
-  --kite-font-family-ui: "Plus Jakarta Sans", system-ui, sans-serif;
+  --kite-font-family-ui: "Plus Jakarta Sans Variable", "Plus Jakarta Sans", system-ui, sans-serif;
   --kite-font-family-display: "Instrument Serif", Georgia, serif;
-  --kite-font-family-mono: "Geist Mono", ui-monospace, monospace;
+  --kite-font-family-mono: "Geist Mono Variable", "Geist Mono", ui-monospace, monospace;
   --kite-font-weight-regular: 400;
   --kite-font-weight-medium: 500;
   --kite-font-weight-semibold: 600;

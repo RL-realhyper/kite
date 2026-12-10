@@ -14,6 +14,9 @@
     "vite": "8.4.2"
   },
   "dependencies": {
-    "lit": "3.3.3"
+    "lit": "3.3.3",
+    "@fontsource-variable/plus-jakarta-sans": "5.3.1",
+    "@fontsource/instrument-serif": "5.3.1",
+    "@fontsource-variable/geist-mono": "5.3.1"
   }
 }

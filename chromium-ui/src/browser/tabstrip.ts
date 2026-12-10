@@ -36,7 +36,7 @@ export class TabStrip extends LitElement {
     .tab.pinned { flex: none; width: 40px; min-width: 40px; padding: 0; justify-content: center; }
     .tab.sleeping .fav kite-icon { opacity: 0.6; filter: grayscale(1); }
     .tab.sleeping .fav::after { content: ''; position: absolute; inset: -4px; border-radius: 50%; border: 1.5px dashed color-mix(in srgb, var(--kite-theme-text-secondary) 80%, transparent); pointer-events: none; }
-    .tab.sleeping .title { color: var(--kite-theme-text-secondary); font-style: italic; }
+    .tab.sleeping .title { color: var(--kite-theme-text-secondary); }
     .tab.dragging { z-index: 3; box-shadow: 0 12px 28px -10px var(--kite-theme-shadow-color); cursor: grabbing; transition: none; }
     .tab.grouped::after { content: ''; position: absolute; left: 10px; right: 10px; bottom: 1px; height: 2px; border-radius: 2px; background: var(--group); opacity: 0.85; }
     :host([vertical]) .tab.grouped::after { left: 2px; right: auto; top: 8px; bottom: 8px; width: 3px; height: auto; }
