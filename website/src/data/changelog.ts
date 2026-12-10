@@ -42,7 +42,8 @@ export const changelog: ChangelogRelease[] = [
                 'An auto-hiding tab sidebar that slides in when you move to the left edge.',
               ],
               Changed: ['The new tab button now sits right after your last tab.'],
-              Fixed: ['Opening many tabs no longer pushes the toolbar and page past the right edge of the window.'],
+              Fixed: [
+                'Sleeping tabs no longer fade out completely: the title stays readable, the group line keeps its colour, the site icon turns grey and a small moon badge sits clearly at its corner. Container stripes moved to the top edge so they never cover a group line.','Opening many tabs no longer pushes the toolbar and page past the right edge of the window.'],
             },
           },
           {

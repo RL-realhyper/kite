@@ -34,7 +34,8 @@ export class TabStrip extends LitElement {
     .tab:hover { background: var(--kite-theme-bg-surface); }
     .tab[aria-selected='true'] { background: var(--kite-theme-bg-surface-strong); color: var(--kite-theme-text-primary); box-shadow: 0 6px 18px -8px var(--kite-theme-shadow-color), inset 0 0 0 1px var(--kite-theme-border-luminous); }
     .tab.pinned { flex: none; width: 40px; min-width: 40px; padding: 0; justify-content: center; }
-    .tab.sleeping { opacity: 0.55; }
+    .tab.sleeping .fav kite-icon:not(.zz) { opacity: 0.55; filter: grayscale(1); }
+    .tab.sleeping .title { color: var(--kite-theme-text-secondary); font-style: italic; }
     .tab.dragging { z-index: 3; box-shadow: 0 12px 28px -10px var(--kite-theme-shadow-color); cursor: grabbing; transition: none; }
     .tab.grouped::after { content: ''; position: absolute; left: 10px; right: 10px; bottom: 1px; height: 2px; border-radius: 2px; background: var(--group); opacity: 0.85; }
     :host([vertical]) .tab.grouped::after { left: 2px; right: auto; top: 8px; bottom: 8px; width: 3px; height: auto; }
@@ -45,7 +46,7 @@ export class TabStrip extends LitElement {
     .fav { position: relative; display: grid; place-items: center; width: 16px; height: 16px; flex: none; color: var(--kite-theme-accent-default); }
     .spinner { width: 14px; height: 14px; border-radius: 50%; border: 2px solid color-mix(in srgb, var(--kite-theme-accent-default) 25%, transparent); border-top-color: var(--kite-theme-accent-default); animation: spin 0.8s linear infinite; }
     @keyframes spin { to { transform: rotate(360deg); } }
-    .zz { position: absolute; right: -5px; bottom: -4px; width: 10px; height: 10px; color: var(--kite-theme-text-secondary); }
+    .zz { position: absolute; right: -6px; bottom: -6px; width: 12px; height: 12px; padding: 1px; box-sizing: content-box; border-radius: 50%; color: var(--kite-theme-accent-default); background: var(--kite-theme-bg-surface-strong); box-shadow: 0 0 0 1px var(--kite-theme-border-subtle); }
     .title { flex: 1; min-width: 0; overflow: hidden; white-space: nowrap; text-overflow: ellipsis; font: 500 13px/1 var(--kite-font-family-ui); mask-image: linear-gradient(90deg, #000 85%, transparent); }
     .close { display: grid; place-items: center; width: 20px; height: 20px; flex: none; padding: 0; border: none; border-radius: 6px; background: none; color: var(--kite-theme-text-secondary); cursor: pointer; opacity: 0; }
     .tab:hover .close, .tab[aria-selected='true'] .close, .close:focus-visible { opacity: 1; }
@@ -62,8 +63,8 @@ export class TabStrip extends LitElement {
     .new { display: grid; place-items: center; width: 32px; height: 32px; flex: none; border: none; border-radius: 10px; background: none; color: var(--kite-theme-text-secondary); cursor: pointer; }
     .new:hover { background: var(--kite-theme-bg-surface); color: var(--kite-theme-text-primary); }
     .muted-ic { flex: none; color: var(--kite-theme-text-secondary); }
-    .tab.contained::after { content: ''; position: absolute; left: 12px; right: 12px; bottom: 2px; height: 3px; border-radius: 3px; background: var(--container); pointer-events: none; }
-    :host([vertical]) .tab.contained::after { left: 3px; right: auto; top: 8px; bottom: 8px; width: 3px; height: auto; }
+    .tab.contained::before { content: ''; position: absolute; left: 12px; right: 12px; top: 1px; height: 3px; border-radius: 3px; background: var(--container); pointer-events: none; }
+    :host([vertical]) .tab.contained::before { left: auto; right: 3px; top: 8px; bottom: 8px; width: 3px; height: auto; }
     .menu { position: fixed; z-index: 50; margin: 0; inset: auto; border: none; overflow: visible; color: inherit; min-width: 280px; padding: 8px; border-radius: 20px; background: var(--kite-theme-bg-surface-strong);
       box-shadow: inset 0 0 0 1px var(--kite-theme-border-luminous), 0 18px 56px -18px rgb(7 11 28 / 0.5); animation: pop var(--kite-motion-duration-base) cubic-bezier(0.34, 1.3, 0.64, 1); }
     @keyframes pop { from { opacity: 0; transform: scale(0.95); } }
@@ -290,7 +291,7 @@ export class TabStrip extends LitElement {
       @pointerdown=${(e: PointerEvent) => this.onPointerDown(e, tab)} @pointermove=${(e: PointerEvent) => this.onPointerMove(e, tab)} @pointerup=${this.onPointerUp} @pointercancel=${this.onPointerUp}
       @auxclick=${(e: MouseEvent) => { if (e.button === 1) this.closeTab(tab.id); }} @contextmenu=${(e: MouseEvent) => this.openMenu(e, { tabId: tab.id })}
       @keydown=${(e: KeyboardEvent) => { if (e.key === 'Delete') this.closeTab(tab.id); }}>
-      <span class="fav">${tab.loading ? html`<span class="spinner"></span>` : html`<kite-icon name=${tab.icon} size="16"></kite-icon>`}${tab.sleeping ? html`<kite-icon class="zz" name="moon" size="10"></kite-icon>` : nothing}</span>
+      <span class="fav">${tab.loading ? html`<span class="spinner"></span>` : html`<kite-icon name=${tab.icon} size="16"></kite-icon>`}${tab.sleeping ? html`<kite-icon class="zz" name="moon" size="12" aria-hidden="true"></kite-icon>` : nothing}</span>
       ${tab.pinned ? nothing : html`<span class="title">${tab.title}</span>${tab.muted ? html`<kite-icon class="muted-ic" name="volume-off" size="14" title="Muted"></kite-icon>` : nothing}<button class="close" aria-label="Close ${tab.title}" @click=${() => this.closeTab(tab.id)}><kite-icon name="close" size="14"></kite-icon></button>`}
     </div>`;
   }
