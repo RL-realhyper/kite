@@ -30,7 +30,7 @@ const og = `<svg xmlns="http://www.w3.org/2000/svg" width="1200" height="630" vi
 const png = new Resvg(og, { fitTo: { mode: 'width', value: 1200 }, font: { loadSystemFonts: false } }).render().asPng();
 writeFileSync(join(pub, 'og.png'), png);
 
-const site = (process.env.SITE_URL ?? 'http://localhost:4321').replace(/\/$/, '');
+const site = (process.env.SITE_URL || 'http://localhost:4321').replace(/\/$/, '');
 const expires = new Date(Date.now() + 180 * 86_400_000).toISOString().replace(/\.\d+Z$/, 'Z');
 writeFileSync(join(pub, '.well-known', 'security.txt'), `Contact: ${site}/security/\nExpires: ${expires}\nPreferred-Languages: en\nCanonical: ${site}/.well-known/security.txt\nPolicy: ${site}/security/\n`);
 writeFileSync(join(pub, 'robots.txt'), `User-agent: *\nAllow: /\nSitemap: ${site}/sitemap.xml\n`);
