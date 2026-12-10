@@ -12,6 +12,12 @@ case "${channel}" in
     icon_prefix="${kite}/packaging/icons/beta/png/kite-beta"
     bundle_id="io.github.rl-realhyper.kite.beta"
     ;;
+  nightly)
+    product="Kite Nightly"
+    profile_dir="kite-nightly"
+    icon_prefix="${kite}/packaging/icons/nightly/png/kite-nightly"
+    bundle_id="io.github.rl-realhyper.kite.nightly"
+    ;;
   stable)
     product="Kite"
     profile_dir="kite"

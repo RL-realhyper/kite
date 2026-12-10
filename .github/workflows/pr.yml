@@ -38,6 +38,9 @@ jobs:
           npm run tokens
           git diff --exit-code -- tokens/dist
 
+      - name: Engine workflows are up to date
+        run: npm run workflows:check
+
       - name: Tests
         run: npm test
 

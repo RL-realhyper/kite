@@ -24,7 +24,9 @@
     "ui:build": "npm run build -w chromium-ui",
     "site:dev": "npm run dev -w website",
     "site:build": "npm run build -w website",
-    "strip-comments": "node tools/strip-comments.mjs"
+    "strip-comments": "node tools/strip-comments.mjs",
+    "workflows": "node tools/engine-workflows.mjs",
+    "workflows:check": "node tools/engine-workflows.mjs --check"
   },
   "devDependencies": {
     "@resvg/resvg-js": "2.6.2",

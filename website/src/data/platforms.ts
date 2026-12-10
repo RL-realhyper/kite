@@ -1,10 +1,12 @@
 import releases from '../../public/releases.json';
+import nightlyReleases from '../../public/nightly.json';
 
 export interface ReleaseFile { platform: 'windows' | 'macos' | 'linux'; arch: 'x64' | 'arm64' | 'universal'; kind: string; name: string; url: string; size: number; sha256: string }
-export type ReleaseChannel = 'beta' | 'stable';
+export type ReleaseChannel = 'beta' | 'nightly' | 'stable';
 export interface Releases { channel: ReleaseChannel; version: string | null; date: string | null; files: ReleaseFile[] }
 
 export const release = releases as Releases;
+export const nightly = nightlyReleases as Releases;
 export const isBeta = release.channel === 'beta';
 export const productName = isBeta ? 'Kite Beta' : 'Kite';
 

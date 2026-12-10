@@ -47,6 +47,8 @@ export const changelog: ChangelogRelease[] = [
             'Kite’s source code is now on GitHub, with the kite logo on the project page.',
             'An automatic Linux build for Kite Beta on GitHub’s free build machines. It builds the engine in five-hour parts, names it Kite Beta with its own icon and profile folder, packages an AppImage and a tarball with SHA-256 checksums and build attestations, and saves them as a draft pre-release for review.',
             'The first release will be Kite Beta. The download page now says so and explains what Beta means; Kite itself follows once Beta’s bugs are fixed.',
+            'Kite Nightly: an automatic Linux build from the newest code every night there are new changes, named Kite Nightly with its own icon and profile folder, published as a rolling pre-release. Kite Beta now builds when its version number changes.',
+            'The download page and FAQ explain Kite, Kite Beta and Kite Nightly, and show the latest Nightly once one has finished.',
             'Import cards show the same Kite browser icon for every browser instead of other companies’ logos.',
           ],
           Fixed: [

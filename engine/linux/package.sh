@@ -4,12 +4,13 @@ set -euo pipefail
 root=/repo
 kite="${root}/kite"
 channel="$(cat "${root}/.kite-channel")"
-version="$(tr -d '[:space:]' < "${kite}/engine/version.txt")"
+version="${KITE_VERSION:-$(tr -d '[:space:]' < "${kite}/engine/version.txt")}"
 out="${root}/build/src/out/Default"
 release="${root}/build/release"
 
 case "${channel}" in
   beta) product="Kite Beta"; slug="kite-beta"; icons="${kite}/packaging/icons/beta/linux/hicolor" ;;
+  nightly) product="Kite Nightly"; slug="kite-nightly"; icons="${kite}/packaging/icons/nightly/linux/hicolor" ;;
   stable) product="Kite"; slug="kite"; icons="${kite}/packaging/icons/linux/hicolor" ;;
   *) echo "unknown channel: ${channel}" >&2; exit 1 ;;
 esac

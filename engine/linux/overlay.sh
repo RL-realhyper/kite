@@ -6,8 +6,8 @@ kite="${root}/kite"
 channel="${KITE_CHANNEL:-beta}"
 
 case "${channel}" in
-  beta|stable) ;;
-  *) echo "::error title=Unknown channel::KITE_CHANNEL must be beta or stable, got '${channel}'"; exit 1 ;;
+  beta|nightly|stable) ;;
+  *) echo "::error title=Unknown channel::KITE_CHANNEL must be beta, nightly or stable, got '${channel}'"; exit 1 ;;
 esac
 
 upstream_version="$(tr -d '[:space:]' < "${root}/ungoogled-chromium/chromium_version.txt")"

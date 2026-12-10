@@ -5,12 +5,7 @@ on:
   push:
     branches: [main]
     paths:
-      - .github/workflows/beta-linux.yml
-      - .github/actions/engine-linux/**
-      - engine/**
-      - patches/**
-      - CHROMIUM_VERSION
-      - packaging/icons/beta/**
+      - engine/version.txt
 
 permissions:
   contents: read
@@ -344,8 +339,8 @@ jobs:
     name: Package AppImage and tarball
     runs-on: ubuntu-latest
     timeout-minutes: 120
-    needs: build_10
-    if: ${{ !cancelled() && !failure() && contains(fromJSON('["success", "skipped"]'), needs.build_10.result) }}
+    needs: [prepare, build_10]
+    if: ${{ !cancelled() && !failure() && needs.prepare.result == 'success' && contains(fromJSON('["success", "skipped"]'), needs.build_10.result) }}
     permissions:
       contents: read
       id-token: write
@@ -378,10 +373,15 @@ jobs:
       - name: Check the build finished
         run: |
           test -x build/src/out/Default/chrome || { echo "::error title=No browser binary::The compile parts ended without producing chrome. The build needs more than 10 parts or a part failed."; exit 1; }
+      - name: Version
+        id: meta
+        run: echo "version=$(tr -d '[:space:]' < kite/engine/version.txt)" >> "$GITHUB_OUTPUT"
       - name: Package
+        env:
+          KITE_VERSION: ${{ steps.meta.outputs.version }}
         run: |
           docker buildx build --load -t kite-packager -f ./docker/package.Dockerfile .
-          docker run --rm -i -u "$(id -u):$(id -g)" -e APPIMAGE_EXTRACT_AND_RUN=1 -v "$PWD:/repo" kite-packager bash /repo/kite/engine/linux/package.sh 2>&1 | tee "${RUNNER_TEMP}/package.log"
+          docker run --rm -i -u "$(id -u):$(id -g)" -e APPIMAGE_EXTRACT_AND_RUN=1 -e KITE_VERSION -v "$PWD:/repo" kite-packager bash /repo/kite/engine/linux/package.sh 2>&1 | tee "${RUNNER_TEMP}/package.log"
       - name: Report packaging failure
         if: ${{ failure() }}
         run: |
@@ -389,9 +389,6 @@ jobs:
             body="$(tail -n 60 "${RUNNER_TEMP}/package.log" | cut -c1-300 | sed -e 's/%/%25/g' | awk '{printf "%s%%0A", $0}')"
             echo "::error title=Packaging failed (last 60 lines)::${body}"
           fi
-      - name: Version
-        id: meta
-        run: echo "version=$(tr -d '[:space:]' < kite/engine/version.txt)" >> "$GITHUB_OUTPUT"
       - name: Attest build provenance
         continue-on-error: true
         uses: actions/attest-build-provenance@v2
@@ -399,7 +396,7 @@ jobs:
           subject-path: |
             build/release/*.AppImage
             build/release/*.tar.xz
-      - name: Upload Kite Beta for Linux
+      - name: Upload the packages
         uses: actions/upload-artifact@v4
         with:
           name: kite-${{ env.KITE_CHANNEL }}-${{ steps.meta.outputs.version }}-${{ env.ARCH }}
