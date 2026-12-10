@@ -54,6 +54,7 @@ EOF
   echo "== Kite: gclient sync"
   (cd "${work}" && gclient sync --no-history --shallow --nohooks -D --jobs 8)
   echo "== Kite: build dependencies"
+  sudo apt-get update -qq
   sudo "${src}/build/install-build-deps.sh" --android --no-prompt --no-chromeos-fonts
   echo "== Kite: gclient hooks"
   (cd "${work}" && gclient runhooks)
@@ -165,6 +166,7 @@ case "${step}" in
     write_args
     ;;
   compile)
+    sudo apt-get update -qq
     sudo "${src}/build/install-build-deps.sh" --android --no-prompt --no-chromeos-fonts >/dev/null
     depot_tools
     compile "${2:-false}"
