@@ -170,6 +170,8 @@ case "${step}" in
     depot_tools
     fetch
     ungoogle
+    echo "== Kite: Android fix-ups"
+    python3 "${kite}/engine/android/fixups.py" "${src}"
     echo "== Kite: branding"
     python3 "${kite}/engine/brand.py" "${src}" "${kite}" "${channel}" android
     write_args
