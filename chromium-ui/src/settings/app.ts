@@ -1,0 +1,230 @@
+import { LitElement, css, html, nothing, type TemplateResult } from 'lit';
+import { unsafeStatic, html as staticHtml } from 'lit/static-html.js';
+import { bridge } from '../lib/bridge';
+import type { PrefValue, Prefs } from '../lib/prefs';
+import { applyAppearance, watchSystemAppearance } from '../lib/theme';
+import { focusRing } from '../components/controls';
+import { CATEGORIES, type Category, type Platform, type Row, type Section } from './schema';
+import type { ClearDataDialog, ImportDialog } from './dialogs';
+
+function currentPlatform(): Platform {
+  const ua = navigator.userAgent;
+  if (ua.includes('Windows')) return 'win';
+  if (ua.includes('Mac')) return 'mac';
+  return 'linux';
+}
+
+function rowText(row: Row): string {
+  const options = 'options' in row ? row.options.map((x) => x.label).join(' ') : '';
+  return `${row.label ?? ''} ${row.description ?? ''} ${row.keywords ?? ''} ${options}`.toLowerCase();
+}
+
+export class SettingsApp extends LitElement {
+  static properties = { prefs: { state: true }, page: { state: true }, query: { state: true }, toast: { state: true }, navOpen: { state: true } };
+  prefs: Prefs = {};
+  page = 'start';
+  query = '';
+  toast = '';
+  navOpen = false;
+  private platform = currentPlatform();
+  private toastTimer?: number;
+
+  static styles = [focusRing, css`
+    :host { display: grid; grid-template-columns: 272px 1fr; min-height: 100vh; color: var(--kite-theme-text-primary); font-family: var(--kite-font-family-ui); }
+    nav { position: sticky; top: 0; height: 100vh; overflow-y: auto; padding: 20px 14px 28px; display: flex; flex-direction: column; gap: 2px;
+      background: color-mix(in srgb, var(--kite-theme-bg-surface) 70%, transparent); backdrop-filter: blur(24px); border-right: 1px solid var(--kite-theme-border-subtle); }
+    :host-context([data-reduce-transparency='true']) nav { backdrop-filter: none; background: var(--kite-theme-bg-surface-strong); }
+    .brand { display: flex; align-items: center; gap: 10px; padding: 6px 12px 20px; font: 600 20px/1 var(--kite-font-family-ui); }
+    .brand kite-icon { color: var(--kite-ui-accent); }
+    nav a { display: flex; align-items: center; gap: 12px; padding: 9px 12px; border-radius: 12px; color: var(--kite-theme-text-primary); text-decoration: none;
+      font: 500 14px/1.3 var(--kite-font-family-ui); transition: background var(--kite-motion-duration-fast); }
+    nav a kite-icon { color: var(--kite-theme-text-secondary); }
+    nav a:hover { background: color-mix(in srgb, var(--kite-theme-accent-lavender) 50%, transparent); }
+    nav a[aria-current='page'] { background: color-mix(in srgb, var(--kite-ui-accent) 16%, transparent); }
+    nav a[aria-current='page'] kite-icon { color: var(--kite-ui-accent); }
+    nav hr { border: none; border-top: 1px solid var(--kite-theme-border-subtle); margin: 10px 12px; }
+    main { min-width: 0; padding: 20px clamp(16px, 4vw, 56px) 96px; }
+    .top { position: sticky; top: 0; z-index: 2; padding: 4px 0 20px; display: flex; gap: 12px; align-items: center; }
+    .search { flex: 1; max-width: 760px; margin: 0 auto; display: flex; align-items: center; gap: 10px; padding: 0 16px; height: 48px; border-radius: 999px;
+      background: color-mix(in srgb, var(--kite-theme-bg-surface-strong) 85%, transparent); backdrop-filter: blur(24px);
+      box-shadow: 0 0 0 1px var(--kite-theme-border-subtle), 0 12px 32px -18px var(--kite-theme-shadow-color); color: var(--kite-theme-text-secondary); }
+    .search:focus-within { box-shadow: 0 0 0 2px var(--kite-ui-focus), 0 0 28px -6px var(--kite-ui-accent); }
+    .search input { flex: 1; border: none; background: none; outline: none; color: var(--kite-theme-text-primary); font: 400 15px/1 var(--kite-font-family-ui); }
+    .menu-btn { display: none; }
+    .content { max-width: 760px; margin: 0 auto; display: flex; flex-direction: column; gap: calc(40px * var(--kite-density)); }
+    h1 { margin: 12px 0 0; font: 400 44px/1.1 var(--kite-font-family-display); letter-spacing: -0.01em; }
+    h2 { margin: 0 0 12px 4px; font: 600 15px/1.3 var(--kite-font-family-ui); color: var(--kite-theme-text-secondary); }
+    .card { border-radius: var(--kite-radius-card); background: var(--kite-theme-bg-surface); backdrop-filter: blur(24px);
+      box-shadow: 0 0 0 1px var(--kite-theme-border-luminous), 0 16px 40px -28px var(--kite-theme-shadow-color); overflow: hidden;
+      animation: lift var(--kite-motion-duration-slow) var(--kite-motion-easing-emphasized) both; }
+    :host-context([data-reduce-transparency='true']) .card { backdrop-filter: none; background: var(--kite-theme-bg-surface-strong); }
+    @keyframes lift { from { opacity: 0; transform: translateY(10px); } }
+    .row { display: flex; align-items: center; gap: 20px; padding: calc(16px * var(--kite-density)) 22px; min-height: 56px; }
+    .row + .row { border-top: 1px solid var(--kite-theme-border-subtle); }
+    .row.stack { flex-direction: column; align-items: stretch; gap: 12px; }
+    .row.disabled { opacity: 0.45; pointer-events: none; }
+    .row.link { cursor: pointer; transition: background var(--kite-motion-duration-fast); }
+    .row.link:hover { background: color-mix(in srgb, var(--kite-theme-accent-lavender) 30%, transparent); }
+    .text { flex: 1; min-width: 0; }
+    .label { font: 500 15px/1.4 var(--kite-font-family-ui); }
+    .desc { margin-top: 2px; font: 400 13px/1.5 var(--kite-font-family-ui); color: var(--kite-theme-text-secondary); }
+    .crumb { font: 600 12px/1 var(--kite-font-family-ui); letter-spacing: 0.06em; text-transform: uppercase; color: var(--kite-ui-accent); margin-bottom: 6px; }
+    input.field { width: 260px; padding: 9px 14px; border-radius: var(--kite-radius-control); border: 1px solid var(--kite-theme-border-subtle); background: var(--kite-theme-bg-surface-sunken); color: var(--kite-theme-text-primary); font: 400 14px/1.3 var(--kite-font-family-ui); }
+    .sites { display: flex; flex-direction: column; gap: 8px; }
+    .site { display: flex; align-items: center; gap: 8px; }
+    .empty { font: 400 13px/1.4 var(--kite-font-family-ui); color: var(--kite-theme-text-secondary); padding: 4px 0; }
+    .none { text-align: center; padding: 48px 0; color: var(--kite-theme-text-secondary); }
+    .toast { position: fixed; left: 50%; bottom: 28px; transform: translateX(-50%); padding: 12px 20px; border-radius: 999px; background: var(--kite-theme-bg-surface-strong);
+      box-shadow: 0 0 0 1px var(--kite-theme-border-luminous), 0 16px 40px -12px var(--kite-theme-shadow-color); font: 500 14px/1.3 var(--kite-font-family-ui);
+      animation: lift var(--kite-motion-duration-base) var(--kite-motion-easing-emphasized); }
+    @media (max-width: 880px) {
+      :host { grid-template-columns: 1fr; }
+      nav { position: fixed; inset: 0 auto 0 0; width: 280px; z-index: 5; transform: translateX(-100%); transition: transform var(--kite-motion-duration-base) var(--kite-motion-easing-emphasized); background: var(--kite-theme-bg-surface-strong); }
+      nav.open { transform: none; box-shadow: 0 0 64px rgb(7 11 28 / 0.35); }
+      .menu-btn { display: inline-flex; }
+      .row { flex-wrap: wrap; }
+    }
+  `];
+
+  async connectedCallback() {
+    super.connectedCallback();
+    this.prefs = await bridge().getPrefs();
+    bridge().onPrefsChanged((p) => { this.prefs = p; applyAppearance(p); });
+    applyAppearance(this.prefs);
+    watchSystemAppearance(() => applyAppearance(this.prefs));
+    const fromHash = () => { const id = location.hash.slice(1); if (CATEGORIES.some((c) => c.id === id)) this.page = id; };
+    window.addEventListener('hashchange', fromHash);
+    fromHash();
+    this.addEventListener('pref-change', (e: Event) => { const { key, value } = (e as CustomEvent).detail; this.setPref(key, value); });
+    this.addEventListener('settings-action', (e: Event) => { const { name, detail } = (e as CustomEvent).detail; this.runAction(name, detail); });
+  }
+
+  private setPref(key: string, value: PrefValue) { bridge().setPref(key, value); }
+
+  private notify(message: string) {
+    this.toast = message;
+    clearTimeout(this.toastTimer);
+    this.toastTimer = window.setTimeout(() => (this.toast = ''), 3200);
+  }
+
+  private async runAction(name: string, detail?: unknown) {
+    const importDialog = this.renderRoot.querySelector('kite-import-dialog') as ImportDialog;
+    switch (name) {
+      case 'clear-data': (this.renderRoot.querySelector('kite-clear-data-dialog') as ClearDataDialog).open(); break;
+      case 'import': importDialog.openFor(detail as never); break;
+      case 'import-pick': { const source = await bridge().pickImportPath(detail as 'file' | 'folder'); if (source) importDialog.openFor(source); break; }
+      case 'export-settings': {
+        const blob = await bridge().exportSettings();
+        const a = Object.assign(document.createElement('a'), { href: URL.createObjectURL(blob), download: 'kite-settings.json' });
+        a.click();
+        URL.revokeObjectURL(a.href);
+        this.notify('Your setup was saved to kite-settings.json');
+        break;
+      }
+      case 'import-settings': {
+        const input = Object.assign(document.createElement('input'), { type: 'file', accept: '.json,application/json' });
+        input.onchange = async () => {
+          const file = input.files?.[0];
+          if (!file) return;
+          try {
+            const data = JSON.parse(await file.text());
+            if (data.format !== 'kite-settings') throw new Error();
+            for (const [k, v] of Object.entries(data.prefs as Prefs)) await bridge().setPref(k, v);
+            this.notify('Setup loaded');
+          } catch { this.notify('That file isn’t a Kite setup file'); }
+        };
+        input.click();
+        break;
+      }
+      case 'reset': if (confirm('Reset all settings to their defaults? Bookmarks, history and passwords are kept.')) { await bridge().resetPrefs(); this.notify('Settings reset'); } break;
+      case 'default-browser': this.notify('Your system will ask you to confirm'); break;
+      default: this.notify('This opens in Kite');
+    }
+  }
+
+  private control(row: Row): TemplateResult | typeof nothing {
+    const v = 'key' in row ? this.prefs[row.key] : undefined;
+    const set = (value: PrefValue) => 'key' in row && this.setPref(row.key, value);
+    switch (row.kind) {
+      case 'toggle': return html`<kite-switch label=${row.label} ?checked=${Boolean(v)} @change=${(e: CustomEvent) => set(e.detail)}></kite-switch>`;
+      case 'select': return html`<kite-select label=${row.label} .value=${String(v)} .options=${row.options} @change=${(e: CustomEvent) => set(e.detail)}></kite-select>`;
+      case 'segmented': return html`<kite-segmented label=${row.label} .value=${String(v)} .options=${row.options} @change=${(e: CustomEvent) => set(typeof v === 'number' ? Number(e.detail) : e.detail)}></kite-segmented>`;
+      case 'slider': return html`<kite-slider label=${row.label} .value=${Number(v)} min=${row.min} max=${row.max} step=${row.step} unit=${row.unit} @change=${(e: CustomEvent) => set(e.detail)}></kite-slider>`;
+      case 'text': return html`<input class="field" aria-label=${row.label} placeholder=${row.placeholder} .value=${String(v ?? '')} @change=${(e: Event) => set((e.target as HTMLInputElement).value)} />`;
+      case 'button': return html`<kite-button tone=${row.tone ?? 'secondary'} @click=${() => this.runAction(row.action)}>${row.button}</kite-button>`;
+      case 'link': return html`<kite-icon name=${row.external ? 'external-link' : 'chevron-right'} size="18"></kite-icon>`;
+      default: return nothing;
+    }
+  }
+
+  private sites(row: Extract<Row, { kind: 'sites' }>) {
+    const list = (this.prefs[row.key] as string[]) ?? [];
+    const add = (e: Event) => {
+      e.preventDefault();
+      const input = (e.target as HTMLFormElement).querySelector('input')!;
+      const host = input.value.trim().replace(/^https?:\/\//, '').replace(/\/.*$/, '');
+      if (host && !list.includes(host)) this.setPref(row.key, [...list, host]);
+      input.value = '';
+    };
+    return html`<div class="text"><div class="label">${row.label}</div></div>
+      <div class="sites">${list.length ? list.map((s) => html`<div class="site"><kite-icon name="globe" size="16"></kite-icon><span class="text">${s}</span>
+        <kite-button tone="ghost" @click=${() => this.setPref(row.key, list.filter((x) => x !== s))}>Remove</kite-button></div>`) : html`<div class="empty">${row.empty}</div>`}
+        <form class="site" @submit=${add}><input class="field" placeholder="example.com" aria-label="Add a site" /><kite-button tone="secondary" @click=${(e: Event) => (e.currentTarget as HTMLElement).closest('form')!.requestSubmit()}>Add</kite-button></form></div>`;
+  }
+
+  private renderRow(row: Row, crumb?: string) {
+    if (row.platforms && !row.platforms.includes(this.platform)) return nothing;
+    const disabled = row.requires ? !this.prefs[row.requires] : false;
+    const cls = (extra: string) => `row ${extra} ${disabled ? 'disabled' : ''}`;
+    const head = (row.label || crumb) ? html`<div class="text">${crumb ? html`<div class="crumb">${crumb}</div>` : nothing}${row.label ? html`<div class="label">${row.label}</div>` : nothing}${row.description ? html`<div class="desc">${row.description}</div>` : nothing}</div>` : nothing;
+    if (row.kind === 'widget') {
+      const tag = unsafeStatic(row.widget);
+      return html`<div class=${cls('stack')}>${head}${staticHtml`<${tag} .prefs=${this.prefs}></${tag}>`}</div>`;
+    }
+    if (row.kind === 'radio') return html`<div class=${cls('stack')}>${head}<kite-radio-group .value=${String(this.prefs[row.key])} .options=${row.options} @change=${(e: CustomEvent) => this.setPref(row.key, e.detail)}></kite-radio-group></div>`;
+    if (row.kind === 'sites') return html`<div class=${cls('stack')}>${this.sites(row)}</div>`;
+    if (row.kind === 'link') return html`<div class=${cls('link')} role="link" tabindex="0" @click=${() => this.runAction(row.action)} @keydown=${(e: KeyboardEvent) => e.key === 'Enter' && this.runAction(row.action)}>
+      ${row.icon ? html`<kite-icon name=${row.icon} size="20"></kite-icon>` : nothing}${head}${this.control(row)}</div>`;
+    return html`<div class=${cls('')}>${head}${this.control(row)}</div>`;
+  }
+
+  private renderSection(section: Section, crumb?: string) {
+    const rows = section.rows.map((r) => this.renderRow(r, crumb));
+    return html`<section><h2>${section.title}</h2><div class="card">${rows}</div></section>`;
+  }
+
+  private renderSearch() {
+    const q = this.query.trim().toLowerCase();
+    const hits: Array<{ category: Category; section: Section }> = [];
+    for (const category of CATEGORIES) for (const section of category.sections) {
+      const rows = section.rows.filter((r) => rowText(r).includes(q) || section.title.toLowerCase().includes(q));
+      if (rows.length) hits.push({ category, section: { ...section, rows } });
+    }
+    return hits.length ? hits.map((h) => this.renderSection(h.section, h.category.title)) : html`<div class="none">No settings match “${this.query}”.</div>`;
+  }
+
+  render() {
+    const category = CATEGORIES.find((c) => c.id === this.page) ?? CATEGORIES[0];
+    const main = CATEGORIES.slice(0, -1);
+    return html`
+      <nav class=${this.navOpen ? 'open' : ''} aria-label="Settings sections">
+        <div class="brand"><kite-icon name="kite" size="26"></kite-icon>Settings</div>
+        ${main.map((c, i) => html`${i === 9 || i === 13 ? html`<hr />` : nothing}<a href="#${c.id}" aria-current=${this.page === c.id && !this.query ? 'page' : 'false'} @click=${() => { this.query = ''; this.navOpen = false; }}><kite-icon name=${c.icon} size="20"></kite-icon>${c.title}</a>`)}
+        <hr /><a href="#about" aria-current=${this.page === 'about' && !this.query ? 'page' : 'false'} @click=${() => (this.query = '')}><kite-icon name="kite" size="20"></kite-icon>About Kite</a>
+      </nav>
+      <main>
+        <div class="top">
+          <kite-button class="menu-btn" tone="ghost" icon="menu" aria-label="Show sections" @click=${() => (this.navOpen = !this.navOpen)}></kite-button>
+          <label class="search"><kite-icon name="search" size="18"></kite-icon><input type="search" placeholder="Search settings" aria-label="Search settings" .value=${this.query} @input=${(e: Event) => (this.query = (e.target as HTMLInputElement).value)} /></label>
+        </div>
+        <div class="content">
+          ${this.query.trim() ? this.renderSearch() : html`<h1>${category.title}</h1>${category.sections.map((s) => this.renderSection(s))}`}
+        </div>
+      </main>
+      <kite-clear-data-dialog></kite-clear-data-dialog>
+      <kite-import-dialog></kite-import-dialog>
+      ${this.toast ? html`<div class="toast" role="status">${this.toast}</div>` : nothing}`;
+  }
+}
+
+customElements.define('kite-settings-app', SettingsApp);

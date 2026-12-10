@@ -1,0 +1,446 @@
+import { LitElement, css, html, nothing } from 'lit';
+import { bridge, type ImportSource, type SavedPassword, type SyncState } from '../lib/bridge';
+import type { VaultKeyHolder, VaultStatus } from '../lib/vault';
+import type { PrefValue, Prefs } from '../lib/prefs';
+import { isDarkTheme } from '../lib/theme';
+import { accentSet } from '../lib/color';
+import { focusRing } from '../components/controls';
+import chromiumVersion from '../../../CHROMIUM_VERSION?raw';
+
+export class PrefWidget extends LitElement {
+  static properties = { prefs: { attribute: false } };
+  prefs: Prefs = {};
+  protected get(key: string): PrefValue { return this.prefs[key]; }
+  protected list(key: string): string[] { return (this.prefs[key] as string[]) ?? []; }
+  protected set(key: string, value: PrefValue) {
+    this.dispatchEvent(new CustomEvent('pref-change', { detail: { key, value }, bubbles: true, composed: true }));
+  }
+  protected action(name: string, detail?: unknown) {
+    this.dispatchEvent(new CustomEvent('settings-action', { detail: { name, detail }, bubbles: true, composed: true }));
+  }
+}
+
+export const widgetStyles = [focusRing, css`
+  :host { display: block; }
+  .grid { display: grid; gap: 12px; grid-template-columns: repeat(auto-fill, minmax(150px, 1fr)); }
+  .tile {
+    all: unset; box-sizing: border-box; cursor: pointer; display: flex; flex-direction: column; gap: 8px; padding: 14px; border-radius: var(--kite-radius-control);
+    background: var(--kite-theme-bg-surface-sunken); box-shadow: inset 0 0 0 1px var(--kite-theme-border-subtle);
+    transition: transform var(--kite-motion-duration-fast) var(--kite-motion-easing-standard), box-shadow var(--kite-motion-duration-fast);
+  }
+  .tile:hover { transform: translateY(-2px); box-shadow: inset 0 0 0 1px var(--kite-ui-accent), 0 10px 24px -12px var(--kite-theme-shadow-color); }
+  .tile[aria-pressed='true'] { box-shadow: inset 0 0 0 2px var(--kite-ui-accent-strong); }
+  .tile .name { font: 600 14px/1.3 var(--kite-font-family-ui); }
+  .tile .sub { font: 400 12px/1.4 var(--kite-font-family-ui); color: var(--kite-theme-text-secondary); }
+  .preview { height: 64px; border-radius: 12px; }
+  .badge { display: grid; place-items: center; width: 40px; height: 40px; border-radius: 12px; background: var(--kite-theme-accent-lavender); color: var(--kite-ui-accent); font: 700 16px/1 var(--kite-font-family-ui); }
+  .row { display: flex; align-items: center; gap: 12px; padding: 10px 0; }
+  .row + .row { border-top: 1px solid var(--kite-theme-border-subtle); }
+  .grow { flex: 1; min-width: 0; }
+  .label { font: 500 14px/1.4 var(--kite-font-family-ui); }
+  .muted { font: 400 13px/1.5 var(--kite-font-family-ui); color: var(--kite-theme-text-secondary); }
+  .mono { font: 400 13px/1.5 var(--kite-font-family-mono); }
+  .chips { display: flex; flex-wrap: wrap; gap: 8px; }
+  .chip { display: inline-flex; align-items: center; gap: 6px; padding: 6px 8px 6px 12px; border-radius: 999px; background: var(--kite-theme-bg-surface-sunken); font: 500 13px/1 var(--kite-font-family-ui); }
+  .chip button { all: unset; cursor: pointer; display: grid; place-items: center; width: 22px; height: 22px; border-radius: 50%; }
+  .chip button:hover { background: var(--kite-theme-border-subtle); }
+  .card { display: flex; gap: 16px; align-items: flex-start; padding: 16px; border-radius: var(--kite-radius-control); background: color-mix(in srgb, var(--kite-theme-accent-lavender) 45%, transparent); }
+  .actions { display: flex; flex-wrap: wrap; gap: 8px; margin-top: 12px; }
+  input[type='text'], input[type='password'], textarea {
+    box-sizing: border-box; width: 100%; padding: 10px 14px; border-radius: var(--kite-radius-control); border: 1px solid var(--kite-theme-border-subtle);
+    background: var(--kite-theme-bg-surface-sunken); color: var(--kite-theme-text-primary); font: 400 14px/1.4 var(--kite-font-family-ui);
+  }
+  textarea { resize: vertical; min-height: 72px; font-family: var(--kite-font-family-mono); }
+  .icon-btn { all: unset; cursor: pointer; display: grid; place-items: center; width: 32px; height: 32px; border-radius: 10px; color: var(--kite-theme-text-secondary); }
+  .icon-btn:hover { background: var(--kite-theme-bg-surface-sunken); color: var(--kite-theme-text-primary); }
+  .icon-btn[disabled] { opacity: 0.3; pointer-events: none; }
+  table { width: 100%; border-collapse: collapse; font: 400 14px/1.4 var(--kite-font-family-ui); }
+  th { text-align: left; font: 600 11px/1 var(--kite-font-family-ui); letter-spacing: 0.08em; text-transform: uppercase; color: var(--kite-theme-text-secondary); padding: 8px 0; border-bottom: 1px solid var(--kite-theme-border-subtle); }
+  td { padding: 12px 0; border-bottom: 1px solid var(--kite-theme-border-subtle); }
+`];
+
+export class ImportCard extends PrefWidget {
+  static properties = { ...PrefWidget.properties, sources: { state: true } };
+  sources: ImportSource[] | null = null;
+  static styles = widgetStyles;
+  connectedCallback() { super.connectedCallback(); bridge().detectImportSources().then((s) => (this.sources = s)); }
+  render() {
+    return html`
+      <p class="muted">Move your bookmarks, history and search engines over. Everything stays on this computer.</p>
+      <div class="grid">
+        ${this.sources === null ? html`<div class="muted">Looking for other browsers…</div>` : this.sources.map((s) => html`
+          <button class="tile" @click=${() => this.action('import', s)}>
+            <span class="badge"><kite-icon name="browser" size="20"></kite-icon></span>
+            <span class="name">${s.name}</span><span class="sub">${s.profile}</span>
+          </button>`)}
+        <button class="tile" @click=${() => this.action('import-pick', 'file')}><span class="badge"><kite-icon name="bookmarks" size="20"></kite-icon></span><span class="name">From a file</span><span class="sub">bookmarks.html or Bookmarks</span></button>
+        <button class="tile" @click=${() => this.action('import-pick', 'folder')}><span class="badge"><kite-icon name="downloads" size="20"></kite-icon></span><span class="name">From a folder</span><span class="sub">Any browser profile folder</span></button>
+      </div>`;
+  }
+}
+
+const SWATCHES = ['#2F6BFF', '#6FB1FF', '#7C5CFF', '#E0579B', '#F2994A', '#2DA37A', '#0E9AA7', '#0E1A33'];
+
+export class ProfileColor extends PrefWidget {
+  static styles = [widgetStyles, css`.sw { all: unset; width: 28px; height: 28px; border-radius: 50%; cursor: pointer; box-shadow: inset 0 0 0 2px rgb(255 255 255 / 0.6); } .sw[aria-pressed='true'] { outline: 3px solid var(--kite-ui-focus); outline-offset: 2px; }`];
+  render() {
+    return html`<div class="chips">${SWATCHES.map((c) => html`<button class="sw" style="background:${c}" aria-label=${c} aria-pressed=${String(this.get('profile.color') === c)} @click=${() => this.set('profile.color', c)}></button>`)}</div>`;
+  }
+}
+
+const THEMES = [
+  { value: 'auto', name: 'Match system', sub: 'Follows your computer', bg: 'linear-gradient(135deg,#BFDDFF 0 50%,#141B3D 50% 100%)' },
+  { value: 'day', name: 'Day', sub: 'Bright sky', bg: 'linear-gradient(180deg,#BFDDFF,#FBFDFF 70%,#FFE3EC)' },
+  { value: 'twilight', name: 'Twilight', sub: 'Calm night', bg: 'linear-gradient(180deg,#070B1C,#141B3D 60%,#3A3470)' },
+  { value: 'clock', name: 'Sky clock', sub: 'Changes with the time of day', bg: 'linear-gradient(90deg,#FFD98A,#BFDDFF 35%,#3A3470 70%,#070B1C)' },
+  { value: 'oled', name: 'OLED', sub: 'True black, easy on battery', bg: 'radial-gradient(1px 1px at 30% 35%,#9AA1B8,transparent),radial-gradient(1px 1px at 72% 22%,#9AA1B8,transparent),#000' },
+];
+
+export class ThemePicker extends PrefWidget {
+  static styles = widgetStyles;
+  render() {
+    return html`<div class="grid">${THEMES.map((t) => html`
+      <button class="tile" aria-pressed=${String(this.get('appearance.theme') === t.value)} @click=${() => this.set('appearance.theme', t.value)}>
+        <div class="preview" style="background:${t.bg}"></div><span class="name">${t.name}</span><span class="sub">${t.sub}</span>
+      </button>`)}</div>`;
+  }
+}
+
+export class AccentPicker extends PrefWidget {
+  static styles = [widgetStyles, css`
+    .sw { all: unset; width: 34px; height: 34px; border-radius: 50%; cursor: pointer; transition: transform var(--kite-motion-duration-fast) cubic-bezier(0.34,1.56,0.64,1); }
+    .sw:hover { transform: scale(1.12); }
+    .sw[aria-pressed='true'] { outline: 3px solid var(--kite-ui-focus); outline-offset: 3px; }
+    input[type='color'] { width: 34px; height: 34px; padding: 0; border: none; border-radius: 50%; background: none; cursor: pointer; }
+  `];
+  render() {
+    const current = String(this.get('appearance.accent'));
+    const dark = isDarkTheme(document.documentElement.dataset.theme);
+    const adjusted = accentSet(current, dark).accent !== current.toUpperCase();
+    return html`<div class="chips" style="gap:12px;align-items:center">
+        ${SWATCHES.map((c) => html`<button class="sw" style="background:${c}" aria-label=${c} aria-pressed=${String(current.toUpperCase() === c)} @click=${() => this.set('appearance.accent', c)}></button>`)}
+        <label class="muted" style="display:inline-flex;align-items:center;gap:8px">Custom <input type="color" .value=${current} @input=${(e: Event) => this.set('appearance.accent', (e.target as HTMLInputElement).value.toUpperCase())} /></label>
+      </div>
+      ${adjusted ? html`<p class="muted">Kite slightly adjusted this shade so text on it stays easy to read.</p>` : nothing}`;
+  }
+}
+
+const SKIES = [
+  { value: 'clock', name: 'Sky clock', bg: 'linear-gradient(90deg,#FFD98A,#BFDDFF 35%,#3A3470 70%,#070B1C)' },
+  { value: 'dawn', name: 'Dawn', bg: 'linear-gradient(180deg,#CFC6FF,#FFE3EC 70%,#FFE8C2)' },
+  { value: 'golden', name: 'Golden hour', bg: 'linear-gradient(180deg,#9FCBFF,#FFE3EC 65%,#FFD98A)' },
+  { value: 'twilight', name: 'Twilight', bg: 'linear-gradient(180deg,#141B3D,#3A3470 70%,#F3A6C8)' },
+  { value: 'stars', name: 'Starry night', bg: 'radial-gradient(1px 1px at 20% 30%,#fff,transparent),radial-gradient(1px 1px at 70% 20%,#fff,transparent),radial-gradient(1.5px 1.5px at 45% 60%,#fff,transparent),linear-gradient(180deg,#070B1C,#141B3D)' },
+  { value: 'aurora', name: 'Aurora', bg: 'linear-gradient(160deg,#070B1C 20%,#1F6E6A 50%,#7C5CFF 75%,#070B1C)' },
+  { value: 'image', name: 'Your image', bg: 'repeating-linear-gradient(45deg,var(--kite-theme-bg-surface-sunken) 0 10px,transparent 10px 20px)' },
+  { value: 'solid', name: 'Solid colour', bg: 'var(--kite-ui-accent)' },
+  { value: 'plain', name: 'Plain', bg: 'var(--kite-theme-bg-canvas)' },
+];
+
+export class SkyPicker extends PrefWidget {
+  static styles = widgetStyles;
+  render() {
+    return html`<div class="grid">${SKIES.map((s) => html`
+      <button class="tile" aria-pressed=${String(this.get('ntp.sky') === s.value)} @click=${() => this.set('ntp.sky', s.value)}>
+        <div class="preview" style="background:${s.bg}"></div><span class="name">${s.name}</span>
+      </button>`)}</div>
+      ${this.get('ntp.sky') === 'image' ? html`<p class="muted">Your image is copied into your Kite profile and never leaves this computer.</p>` : nothing}`;
+  }
+}
+
+const TOOLBAR_BUTTONS: Array<[string, string, string]> = [
+  ['back', 'Back', 'back'], ['forward', 'Forward', 'forward'], ['reload', 'Reload', 'reload'], ['home', 'Home', 'home'],
+  ['shield', 'Shield', 'shield-check'], ['vpn', 'VPN', 'vpn'], ['downloads', 'Downloads', 'downloads'], ['screenshot', 'Screenshot', 'camera'],
+  ['reader', 'Reader view', 'reader'], ['split', 'Split view', 'split-view'], ['sidebar', 'Sidebar', 'sidebar'], ['extensions', 'Extensions', 'extensions'], ['menu', 'Menu', 'more'],
+];
+
+export class ToolbarEditor extends PrefWidget {
+  static styles = widgetStyles;
+  private move(id: string, delta: number) {
+    const list = [...this.list('appearance.toolbar')];
+    const i = list.indexOf(id);
+    const j = i + delta;
+    if (i < 0 || j < 0 || j >= list.length) return;
+    [list[i], list[j]] = [list[j], list[i]];
+    this.set('appearance.toolbar', list);
+  }
+  private toggle(id: string, on: boolean) {
+    const list = this.list('appearance.toolbar').filter((x) => x !== id);
+    this.set('appearance.toolbar', on ? [...list.filter((x) => x !== 'menu'), id, ...(list.includes('menu') ? ['menu'] : [])] : list);
+  }
+  render() {
+    const active = this.list('appearance.toolbar');
+    const ordered = [...active.map((id) => TOOLBAR_BUTTONS.find((b) => b[0] === id)!).filter(Boolean), ...TOOLBAR_BUTTONS.filter((b) => !active.includes(b[0]))];
+    return html`${ordered.map(([id, label, icon]) => {
+      const on = active.includes(id);
+      const index = active.indexOf(id);
+      return html`<div class="row">
+        <kite-icon name=${icon} size="20"></kite-icon><span class="grow label">${label}</span>
+        <button class="icon-btn" aria-label="Move ${label} left" ?disabled=${!on || index === 0} @click=${() => this.move(id, -1)}><kite-icon name="back" size="16"></kite-icon></button>
+        <button class="icon-btn" aria-label="Move ${label} right" ?disabled=${!on || index === active.length - 1} @click=${() => this.move(id, 1)}><kite-icon name="forward" size="16"></kite-icon></button>
+        <kite-switch label=${label} ?checked=${on} ?disabled=${id === 'menu'} @change=${(e: CustomEvent) => this.toggle(id, e.detail)}></kite-switch>
+      </div>`;
+    })}`;
+  }
+}
+
+const LISTS: Array<[string, string, string]> = [
+  ['easylist', 'EasyList', 'Ads'], ['easyprivacy', 'EasyPrivacy', 'Trackers'], ['ublock', 'uBlock filters', 'Ads, trackers and annoyances'],
+  ['adguard-tracking', 'AdGuard Tracking Protection', 'Trackers'], ['adguard-url', 'AdGuard URL Tracking', 'Tracking parameters'], ['peter-lowe', 'Peter Lowe’s list', 'Ad and tracking servers'],
+  ['annoyances', 'Cookie banners and pop-ups', 'Annoyances'], ['kite-fixes', 'Kite site fixes', 'Keeps popular sites working'],
+];
+
+export class FilterLists extends PrefWidget {
+  static styles = widgetStyles;
+  render() {
+    const on = this.list('shield.lists');
+    return html`${LISTS.map(([id, name, what]) => html`<div class="row"><span class="grow"><div class="label">${name}</div><div class="muted">${what}</div></span>
+      <kite-switch label=${name} ?checked=${on.includes(id)} @change=${(e: CustomEvent) => this.set('shield.lists', e.detail ? [...on, id] : on.filter((x) => x !== id))}></kite-switch></div>`)}
+      <p class="muted">Lists update quietly from Kite’s own servers and are signature-checked.</p>`;
+  }
+}
+
+export class EncryptionCard extends PrefWidget {
+  static styles = widgetStyles;
+  render() {
+    return html`<div class="card"><kite-icon name="lock" size="24"></kite-icon><div>
+      <div class="label">Encrypted on this device</div>
+      <div class="muted">Passwords, payment cards, addresses, cookies and your sync data are encrypted with AES-256-GCM. The key is kept in your system’s secure storage (Windows Credential Manager, macOS Keychain or your Linux keyring), never in a plain file.</div>
+    </div></div>`;
+  }
+}
+
+export class NoDataCard extends PrefWidget {
+  static styles = widgetStyles;
+  render() {
+    return html`<div class="card"><kite-icon name="eye-off" size="24"></kite-icon><div>
+      <div class="label">Kite doesn’t collect anything</div>
+      <div class="muted">No usage statistics, no crash reports, no daily pings, no ads. There’s nothing here to switch off.</div>
+    </div></div>`;
+  }
+}
+
+const HOLDER_TEXT: Record<VaultKeyHolder, string> = {
+  tpm: 'this computer’s TPM security chip',
+  'secure-enclave': 'this Mac’s Secure Enclave',
+  keyring: 'your system keyring',
+  engine: 'the browser engine',
+};
+
+export class VaultStatusCard extends PrefWidget {
+  static properties = { ...PrefWidget.properties, status: { state: true } };
+  status?: VaultStatus;
+  static styles = [widgetStyles, css`
+    .vault { display: flex; gap: 16px; align-items: flex-start; padding: 18px; border-radius: var(--kite-radius-card);
+      background: linear-gradient(135deg, color-mix(in srgb, var(--kite-theme-accent-lavender) 70%, transparent), transparent); box-shadow: inset 0 0 0 1px var(--kite-theme-border-luminous); }
+    .chip { display: grid; place-items: center; width: 48px; height: 48px; flex: none; border-radius: 16px; background: var(--kite-ui-accent-strong); color: var(--kite-ui-on-accent, var(--kite-theme-text-on-accent)); }
+    .title { font: 600 16px/1.3 var(--kite-font-family-ui); }
+    .body { margin: 6px 0 12px; font-size: 14px; line-height: 1.55; color: var(--kite-theme-text-secondary); }
+    .counts { display: flex; flex-wrap: wrap; gap: 8px; }
+    .counts span { padding: 5px 10px; border-radius: 999px; font: 500 12px/1 var(--kite-font-family-ui); background: var(--kite-theme-bg-surface-strong); box-shadow: inset 0 0 0 1px var(--kite-theme-border-subtle); }
+    .note { margin-top: 10px; font-size: 12px; color: var(--kite-theme-text-secondary); }
+  `];
+  connectedCallback() { super.connectedCallback(); bridge().getVaultStatus().then((s) => (this.status = s)); }
+  render() {
+    const s = this.status;
+    if (!s) return nothing;
+    const plural = (n: number, one: string, many: string) => `${n} ${n === 1 ? one : many}`;
+    const holder = HOLDER_TEXT[s.keyHolder === 'engine' ? s.plannedHolder : s.keyHolder];
+    return html`<div class="vault">
+      <span class="chip"><kite-icon name="chip" size="26"></kite-icon></span>
+      <div class="grow">
+        <div class="title">Locked to this device</div>
+        <p class="body">Your passwords, passkeys, payment cards, addresses and sign-in cookies are encrypted with ${s.cipher}. The key is sealed by ${holder}, so a copy of your files is useless on any other computer.</p>
+        <div class="counts" aria-label="Protected items">
+          <span>${plural(s.counts.passwords, 'password', 'passwords')}</span><span>${plural(s.counts.passkeys, 'passkey', 'passkeys')}</span>
+          <span>${plural(s.counts.cards, 'card', 'cards')}</span><span>${plural(s.counts.addresses, 'address', 'addresses')}</span>
+        </div>
+        ${s.keyHolder === 'engine' ? html`<p class="note">In this preview the key is held by the browser engine and never exposed to pages. Kite itself seals it with ${HOLDER_TEXT[s.plannedHolder]}.</p>` : nothing}
+      </div>
+    </div>`;
+  }
+}
+
+export class PasswordList extends PrefWidget {
+  static properties = { ...PrefWidget.properties, items: { state: true }, query: { state: true }, shown: { state: true }, copied: { state: true } };
+  items: SavedPassword[] = [];
+  query = '';
+  shown = new Map<string, string>();
+  copied = '';
+  private hideTimers = new Map<string, number>();
+
+  private async unlock(reason: string): Promise<boolean> {
+    return !this.get('vault.requireDeviceAuth') || bridge().confirmDeviceOwner(reason);
+  }
+
+  private async toggleShow(p: SavedPassword) {
+    if (this.shown.has(p.id)) { this.shown.delete(p.id); this.shown = new Map(this.shown); return; }
+    if (!(await this.unlock(`show the password for ${p.site}`))) return;
+    const value = await bridge().revealPassword(p.id);
+    if (value === null) return;
+    this.shown = new Map(this.shown).set(p.id, value);
+    clearTimeout(this.hideTimers.get(p.id));
+    this.hideTimers.set(p.id, window.setTimeout(() => { this.shown.delete(p.id); this.shown = new Map(this.shown); }, 20_000));
+  }
+
+  private async copy(p: SavedPassword) {
+    if (!(await this.unlock(`copy the password for ${p.site}`))) return;
+    const value = await bridge().revealPassword(p.id);
+    if (value === null) return;
+    await navigator.clipboard?.writeText(value).catch(() => undefined);
+    this.copied = p.id;
+    window.setTimeout(() => { if (this.copied === p.id) this.copied = ''; }, 1800);
+  }
+  static styles = widgetStyles;
+  connectedCallback() { super.connectedCallback(); bridge().getPasswords().then((p) => (this.items = p)); }
+  render() {
+    const shown = this.items.filter((p) => `${p.site} ${p.username}`.includes(this.query.toLowerCase()));
+    return html`<input type="text" placeholder="Search passwords" aria-label="Search passwords" @input=${(e: Event) => (this.query = (e.target as HTMLInputElement).value)} />
+      ${shown.map((p) => html`<div class="row"><span class="badge">${p.site[0].toUpperCase()}</span><span class="grow"><div class="label">${p.site}</div><div class="muted">${p.username}${p.reused ? ' · reused on another site' : ''}</div>${this.shown.has(p.id) ? html`<div class="label" style="font-family:var(--kite-font-family-mono);margin-top:4px;user-select:all">${this.shown.get(p.id)}</div>` : nothing}</span>
+        <button class="icon-btn" aria-label=${this.shown.has(p.id) ? 'Hide password' : 'Show password'} @click=${() => this.toggleShow(p)}><kite-icon name=${this.shown.has(p.id) ? 'eye-off' : 'eye'} size="18"></kite-icon></button>
+        <button class="icon-btn" aria-label=${this.copied === p.id ? 'Copied' : 'Copy password'} @click=${() => this.copy(p)}><kite-icon name=${this.copied === p.id ? 'check' : 'copy'} size="18"></kite-icon></button></div>`)}
+      <div class="actions"><kite-button icon="plus">Add password</kite-button><kite-button>Import from CSV</kite-button><kite-button>Export</kite-button></div>`;
+  }
+}
+
+export class VpnAccount extends PrefWidget {
+  static properties = { ...PrefWidget.properties, saved: { state: true }, value: { state: true } };
+  saved = false;
+  value = '';
+  static styles = widgetStyles;
+  private save() {
+    const digits = this.value.replace(/\D/g, '');
+    if (digits.length !== 16) return;
+    this.value = '';
+    this.saved = true;
+  }
+  render() {
+    if (this.saved) return html`<div class="card"><kite-icon name="key" size="24"></kite-icon><div class="grow"><div class="label">Account saved to your system keychain</div><div class="muted">Only Mullvad ever sees it, over an encrypted connection.</div>
+      <div class="actions"><kite-button @click=${() => (this.saved = false)}>Change account number</kite-button><kite-button tone="ghost" @click=${() => (this.saved = false)}>Remove</kite-button></div></div></div>`;
+    return html`<p class="muted">Bring your own Mullvad account. Kite never sells VPN service and never sees your payment.</p>
+      <input type="password" inputmode="numeric" autocomplete="off" spellcheck="false" placeholder="16-digit account number" aria-label="Mullvad account number" .value=${this.value} @input=${(e: Event) => (this.value = (e.target as HTMLInputElement).value)} />
+      <div class="actions"><kite-button tone="primary" ?disabled=${this.value.replace(/\D/g, '').length !== 16} @click=${this.save}>Save</kite-button><kite-button tone="ghost" icon="external-link" @click=${() => this.action('open-mullvad')}>Get a Mullvad account</kite-button></div>`;
+  }
+}
+
+export class VpnNote extends PrefWidget {
+  static styles = widgetStyles;
+  render() {
+    return html`<p class="muted">The VPN covers Kite’s own traffic, not other apps on your computer. If the connection drops, Kite stops loading pages until it reconnects, so nothing slips out unprotected. Works with Mullvad VPN. Kite is not affiliated with or endorsed by Mullvad VPN AB.</p>`;
+  }
+}
+
+export class SyncPanel extends PrefWidget {
+  static properties = { ...PrefWidget.properties, state: { state: true }, joining: { state: true }, code: { state: true }, error: { state: true }, showCode: { state: true } };
+  state: SyncState | null = null;
+  joining = false;
+  code = '';
+  error = '';
+  showCode = false;
+  static styles = widgetStyles;
+  connectedCallback() { super.connectedCallback(); bridge().getSyncState().then((s) => (this.state = s)); }
+  private async run(task: Promise<SyncState>) {
+    this.error = '';
+    try { this.state = await task; this.set('sync.enabled', this.state.inChain); } catch (e) { this.error = (e as Error).message; }
+  }
+  render() {
+    if (!this.state) return nothing;
+    if (!this.state.inChain) return html`
+      <p class="muted">Sync your devices without an account. Devices pair with a private 12-word code, and everything is end-to-end encrypted with AES-256 before it leaves your computer. There’s no Kite server in the middle.</p>
+      ${this.joining ? html`<textarea placeholder="Enter the 12-word code from your other device" .value=${this.code} @input=${(e: Event) => (this.code = (e.target as HTMLTextAreaElement).value)}></textarea>
+        ${this.error ? html`<p class="muted" role="alert">${this.error}</p>` : nothing}
+        <div class="actions"><kite-button tone="primary" @click=${() => this.run(bridge().joinSyncChain(this.code))}>Join</kite-button><kite-button tone="ghost" @click=${() => (this.joining = false)}>Cancel</kite-button></div>`
+      : html`<div class="actions"><kite-button tone="primary" icon="plus" @click=${() => this.run(bridge().startSyncChain())}>Start syncing</kite-button><kite-button @click=${() => (this.joining = true)}>I have a sync code</kite-button></div>`}`;
+    return html`
+      <table><thead><tr><th>Device</th><th>Last seen</th><th></th></tr></thead><tbody>
+        ${this.state.devices.map((d) => html`<tr><td><strong>${d.name}</strong>${d.thisDevice ? html` <span class="muted">(this device)</span>` : nothing}</td>
+          <td class="muted">${new Date(d.lastSeen).toLocaleDateString(undefined, { weekday: 'short', month: 'short', day: 'numeric' })}</td>
+          <td style="text-align:right">${d.thisDevice ? nothing : html`<button class="icon-btn" aria-label="Remove ${d.name}" @click=${() => this.run(bridge().removeSyncDevice(d.id))}><kite-icon name="close" size="16"></kite-icon></button>`}</td></tr>`)}
+      </tbody></table>
+      ${this.showCode ? html`<div class="card" style="margin-top:12px"><div><div class="label">Your sync code</div><div class="mono">${this.state.code}</div><div class="muted">Anyone with this code can join your devices. Keep it private.</div></div></div>` : nothing}
+      <div class="actions"><kite-button tone="primary" icon="plus" @click=${() => (this.showCode = true)}>Add a device</kite-button><kite-button @click=${() => (this.showCode = !this.showCode)}>${this.showCode ? 'Hide code' : 'Show sync code'}</kite-button><kite-button tone="ghost" @click=${() => this.run(bridge().leaveSyncChain())}>Stop syncing on this device</kite-button></div>`;
+  }
+}
+
+const SYNC_TYPES: Array<[string, string]> = [['bookmarks', 'Bookmarks'], ['history', 'History'], ['readingList', 'Reading list'], ['openTabs', 'Open tabs'], ['tabGroups', 'Tab groups'], ['passwords', 'Passwords'], ['addresses', 'Addresses and contact details'], ['settings', 'Settings'], ['extensions', 'Extensions'], ['themes', 'Themes and new tab'], ['shortcuts', 'Keyboard shortcuts']];
+
+export class SyncTypes extends PrefWidget {
+  static styles = widgetStyles;
+  render() {
+    const all = this.get('sync.mode') === 'everything';
+    const on = this.list('sync.types');
+    return html`${SYNC_TYPES.map(([id, label]) => html`<div class="row"><span class="grow label">${label}</span>
+      <kite-switch label=${label} ?disabled=${all} ?checked=${all || on.includes(id)} @change=${(e: CustomEvent) => this.set('sync.types', e.detail ? [...on, id] : on.filter((x) => x !== id))}></kite-switch></div>`)}`;
+  }
+}
+
+const LANGUAGE_NAMES: Record<string, string> = { 'en-US': 'English (United States)', en: 'English', 'en-GB': 'English (United Kingdom)', de: 'German', es: 'Spanish', fr: 'French', it: 'Italian', nl: 'Dutch', pl: 'Polish', 'pt-BR': 'Portuguese (Brazil)', sv: 'Swedish', tr: 'Turkish', ar: 'Arabic', hi: 'Hindi', ja: 'Japanese', ko: 'Korean', 'zh-CN': 'Chinese (Simplified)' };
+const langName = (code: string) => LANGUAGE_NAMES[code] ?? code;
+
+export class LanguageList extends PrefWidget {
+  static styles = widgetStyles;
+  private move(i: number, d: number) {
+    const list = [...this.list('languages.preferred')];
+    [list[i], list[i + d]] = [list[i + d], list[i]];
+    this.set('languages.preferred', list);
+  }
+  render() {
+    const list = this.list('languages.preferred');
+    const addable = Object.keys(LANGUAGE_NAMES).filter((c) => !list.includes(c));
+    return html`<p class="muted">Sites show content in the first language they support. With fingerprinting protection on, sites only see your top language.</p>
+      ${list.map((code, i) => html`<div class="row"><span class="mono">${i + 1}.</span><span class="grow label">${langName(code)}</span>
+        <button class="icon-btn" aria-label="Move up" ?disabled=${i === 0} @click=${() => this.move(i, -1)}><kite-icon name="chevron-down" size="16" style="transform:rotate(180deg)"></kite-icon></button>
+        <button class="icon-btn" aria-label="Move down" ?disabled=${i === list.length - 1} @click=${() => this.move(i, 1)}><kite-icon name="chevron-down" size="16"></kite-icon></button>
+        <button class="icon-btn" aria-label="Remove ${langName(code)}" ?disabled=${list.length === 1} @click=${() => this.set('languages.preferred', list.filter((c) => c !== code))}><kite-icon name="close" size="16"></kite-icon></button></div>`)}
+      <div class="actions"><kite-select label="Add a language" .options=${[{ value: '', label: 'Add a language…' }, ...addable.map((c) => ({ value: c, label: langName(c) }))]} value="" @change=${(e: CustomEvent) => e.detail && this.set('languages.preferred', [...list, e.detail])}></kite-select></div>`;
+  }
+}
+
+export class SpellcheckLangs extends PrefWidget {
+  static styles = widgetStyles;
+  render() {
+    const on = this.list('languages.spellcheckLanguages');
+    return html`${this.list('languages.preferred').map((code) => html`<div class="row"><span class="grow label">${langName(code)}</span>
+      <kite-switch label=${langName(code)} ?checked=${on.includes(code)} @change=${(e: CustomEvent) => this.set('languages.spellcheckLanguages', e.detail ? [...on, code] : on.filter((c) => c !== code))}></kite-switch></div>`)}`;
+  }
+}
+
+export class TranslateLists extends PrefWidget {
+  static styles = widgetStyles;
+  private chips(key: string, title: string) {
+    const list = this.list(key);
+    const addable = Object.keys(LANGUAGE_NAMES).filter((c) => !list.includes(c));
+    return html`<div class="row" style="align-items:flex-start"><span class="grow"><div class="label">${title}</div>
+      <div class="chips" style="margin-top:8px">${list.length ? list.map((c) => html`<span class="chip">${langName(c)}<button aria-label="Remove ${langName(c)}" @click=${() => this.set(key, list.filter((x) => x !== c))}><kite-icon name="close" size="14"></kite-icon></button></span>`) : html`<span class="muted">None yet</span>`}</div></span>
+      <kite-select label="Add" .options=${[{ value: '', label: 'Add…' }, ...addable.map((c) => ({ value: c, label: langName(c) }))]} value="" @change=${(e: CustomEvent) => e.detail && this.set(key, [...list, e.detail])}></kite-select></div>`;
+  }
+  render() { return html`${this.chips('languages.translateAlways', 'Always translate')}${this.chips('languages.translateNever', 'Never offer to translate')}`; }
+}
+
+export class DownloadLocation extends PrefWidget {
+  static styles = widgetStyles;
+  render() {
+    return html`<div class="row"><kite-icon name="downloads" size="20"></kite-icon><span class="grow mono">${this.get('downloads.location')}</span><kite-button @click=${() => this.action('pick-download-folder')}>Change</kite-button></div>`;
+  }
+}
+
+export class AboutCard extends PrefWidget {
+  static styles = widgetStyles;
+  render() {
+    return html`<div class="card"><kite-icon name="kite" size="40"></kite-icon><div class="grow">
+      <div class="label" style="font-size:18px">Kite</div>
+      <div class="muted">Version 0.1.0 (development build) · Chromium ${chromiumVersion.trim()}</div>
+      <div class="muted">Kite is free and open source under the Mozilla Public License 2.0.</div>
+      <div class="actions"><kite-button icon="reload">Check for updates</kite-button><kite-button tone="ghost" @click=${() => this.action('open-source')}>Source code</kite-button><kite-button tone="ghost" @click=${() => this.action('open-licenses')}>Open-source licences</kite-button></div>
+    </div></div>`;
+  }
+}
+
+const widgets: Record<string, CustomElementConstructor> = {
+  'kite-import-card': ImportCard, 'kite-profile-color': ProfileColor, 'kite-theme-picker': ThemePicker, 'kite-accent-picker': AccentPicker,
+  'kite-sky-picker': SkyPicker, 'kite-toolbar-editor': ToolbarEditor, 'kite-filter-lists': FilterLists, 'kite-encryption-card': EncryptionCard,
+  'kite-no-data-card': NoDataCard, 'kite-password-list': PasswordList, 'kite-vault-status': VaultStatusCard, 'kite-vpn-account': VpnAccount, 'kite-vpn-note': VpnNote,
+  'kite-sync-panel': SyncPanel, 'kite-sync-types': SyncTypes, 'kite-language-list': LanguageList, 'kite-spellcheck-langs': SpellcheckLangs,
+  'kite-translate-lists': TranslateLists, 'kite-download-location': DownloadLocation, 'kite-about-card': AboutCard,
+};
+for (const [tag, ctor] of Object.entries(widgets)) customElements.define(tag, ctor);

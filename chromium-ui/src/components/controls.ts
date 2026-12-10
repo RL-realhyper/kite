@@ -1,0 +1,181 @@
+import { LitElement, css, html, nothing } from 'lit';
+import { unsafeSVG } from 'lit/directives/unsafe-svg.js';
+import { iconSvg } from '../lib/icons';
+
+export const focusRing = css`
+  :focus-visible { outline: 2px solid var(--kite-ui-focus); outline-offset: 2px; }
+`;
+
+export class KiteIcon extends LitElement {
+  static properties = { name: { type: String }, size: { type: Number } };
+  name = 'info';
+  size = 20;
+  static styles = css`
+    :host { display: inline-flex; flex: none; color: inherit; }
+    span { display: block; }
+  `;
+  render() {
+    return html`<span style="width:${this.size}px;height:${this.size}px">${unsafeSVG(iconSvg(this.name))}</span>`;
+  }
+}
+
+export class KiteSwitch extends LitElement {
+  static properties = { checked: { type: Boolean, reflect: true }, disabled: { type: Boolean, reflect: true }, label: { type: String } };
+  checked = false;
+  disabled = false;
+  label = '';
+  static styles = [focusRing, css`
+    button {
+      all: unset; position: relative; width: 44px; height: 26px; border-radius: 999px; cursor: pointer; flex: none;
+      background: var(--kite-theme-bg-surface-sunken); box-shadow: inset 0 0 0 1px var(--kite-theme-border-subtle);
+      transition: background var(--kite-motion-duration-fast) var(--kite-motion-easing-standard);
+    }
+    button::after {
+      content: ''; position: absolute; top: 3px; left: 3px; width: 20px; height: 20px; border-radius: 50%;
+      background: var(--kite-theme-bg-surface-strong); box-shadow: 0 1px 3px rgb(14 26 51 / 0.25);
+      transition: transform var(--kite-motion-duration-base) cubic-bezier(0.34, 1.56, 0.64, 1), background var(--kite-motion-duration-fast);
+    }
+    :host([checked]) button { background: var(--kite-ui-accent-strong); box-shadow: none; }
+    :host([checked]) button::after { transform: translateX(18px); background: var(--kite-ui-on-accent, var(--kite-theme-text-on-accent)); }
+    :host([disabled]) button { opacity: 0.45; cursor: not-allowed; }
+  `];
+  private toggle() {
+    if (this.disabled) return;
+    this.checked = !this.checked;
+    this.dispatchEvent(new CustomEvent('change', { detail: this.checked, bubbles: true, composed: true }));
+  }
+  render() {
+    return html`<button role="switch" aria-checked=${String(this.checked)} aria-label=${this.label} ?disabled=${this.disabled} @click=${this.toggle}></button>`;
+  }
+}
+
+export class KiteButton extends LitElement {
+  static properties = { tone: { type: String, reflect: true }, icon: { type: String }, disabled: { type: Boolean, reflect: true } };
+  tone: 'primary' | 'secondary' | 'ghost' | 'danger' = 'secondary';
+  icon = '';
+  disabled = false;
+  static styles = [focusRing, css`
+    button {
+      all: unset; box-sizing: border-box; display: inline-flex; align-items: center; gap: 8px; cursor: pointer; white-space: nowrap;
+      padding: 9px 18px; border-radius: 999px; font: 500 14px/1.3 var(--kite-font-family-ui);
+      background: var(--kite-theme-bg-surface); color: var(--kite-theme-text-primary); box-shadow: inset 0 0 0 1px var(--kite-theme-border-subtle);
+      transition: transform var(--kite-motion-duration-fast) var(--kite-motion-easing-standard), box-shadow var(--kite-motion-duration-fast), background var(--kite-motion-duration-fast);
+    }
+    button:hover { background: var(--kite-theme-bg-surface-strong); box-shadow: inset 0 0 0 1px var(--kite-theme-border-subtle), 0 6px 18px -6px var(--kite-theme-shadow-color); }
+    button:active { transform: scale(0.97); }
+    :host([tone='primary']) button { background: var(--kite-ui-accent-strong); color: var(--kite-ui-on-accent, var(--kite-theme-text-on-accent)); box-shadow: none; }
+    :host([tone='primary']) button:hover { box-shadow: 0 0 24px -4px var(--kite-ui-accent); }
+    :host([tone='ghost']) button { background: transparent; box-shadow: none; color: var(--kite-theme-text-link); padding-inline: 10px; }
+    :host([tone='ghost']) button:hover { background: color-mix(in srgb, var(--kite-theme-accent-lavender) 60%, transparent); }
+    :host([tone='danger']) button { color: #B42343; }
+    :host([disabled]) button { opacity: 0.5; cursor: not-allowed; }
+  `];
+  render() {
+    return html`<button ?disabled=${this.disabled}>${this.icon ? html`<kite-icon name=${this.icon} size="18"></kite-icon>` : nothing}<slot></slot></button>`;
+  }
+}
+
+export interface ChoiceOption { value: string; label: string; description?: string }
+
+export class KiteSelect extends LitElement {
+  static properties = { value: { type: String }, options: { attribute: false }, label: { type: String } };
+  value = '';
+  options: ChoiceOption[] = [];
+  label = '';
+  static styles = [focusRing, css`
+    select {
+      appearance: none; min-width: 190px; padding: 9px 38px 9px 14px; border-radius: var(--kite-radius-control); cursor: pointer;
+      font: 400 14px/1.3 var(--kite-font-family-ui); color: var(--kite-theme-text-primary);
+      background: var(--kite-theme-bg-surface-sunken) url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='16' height='16' viewBox='0 0 24 24' fill='none' stroke='%236B7A99' stroke-width='2' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpolyline points='6.5 9.5 12 15 17.5 9.5'/%3E%3C/svg%3E") no-repeat right 12px center;
+      border: 1px solid var(--kite-theme-border-subtle);
+    }
+    select:hover { border-color: var(--kite-ui-accent); }
+    option { background: var(--kite-theme-bg-surface-strong); color: var(--kite-theme-text-primary); }
+  `];
+  private change(e: Event) {
+    this.value = (e.target as HTMLSelectElement).value;
+    this.dispatchEvent(new CustomEvent('change', { detail: this.value, bubbles: true, composed: true }));
+  }
+  render() {
+    return html`<select aria-label=${this.label} @change=${this.change}>${this.options.map((o) => html`<option value=${o.value} ?selected=${o.value === this.value}>${o.label}</option>`)}</select>`;
+  }
+}
+
+export class KiteRadioGroup extends LitElement {
+  static properties = { value: { type: String }, options: { attribute: false }, label: { type: String } };
+  value = '';
+  options: ChoiceOption[] = [];
+  label = '';
+  static styles = [focusRing, css`
+    :host { display: block; }
+    label { display: flex; gap: 14px; align-items: flex-start; padding: 12px 14px; margin-inline: -14px; cursor: pointer; border-radius: 14px; transition: background var(--kite-motion-duration-fast); }
+    label:hover { background: color-mix(in srgb, var(--kite-theme-accent-lavender) 35%, transparent); }
+    input { appearance: none; margin: 2px 0 0; width: 20px; height: 20px; flex: none; border-radius: 50%; border: 2px solid var(--kite-theme-text-secondary); display: grid; place-content: center; cursor: pointer; }
+    input::before { content: ''; width: 10px; height: 10px; border-radius: 50%; transform: scale(0); background: var(--kite-ui-accent-strong); transition: transform var(--kite-motion-duration-fast) cubic-bezier(0.34, 1.56, 0.64, 1); }
+    input:checked { border-color: var(--kite-ui-accent-strong); }
+    input:checked::before { transform: scale(1); }
+    .t { font: 500 14px/1.4 var(--kite-font-family-ui); }
+    .d { font: 400 13px/1.45 var(--kite-font-family-ui); color: var(--kite-theme-text-secondary); }
+  `];
+  private pick(value: string) {
+    this.value = value;
+    this.dispatchEvent(new CustomEvent('change', { detail: value, bubbles: true, composed: true }));
+  }
+  render() {
+    const name = `r${Math.random().toString(36).slice(2)}`;
+    return html`<div role="radiogroup" aria-label=${this.label}>${this.options.map((o) => html`
+      <label><input type="radio" name=${name} .checked=${o.value === this.value} @change=${() => this.pick(o.value)} />
+        <span><div class="t">${o.label}</div>${o.description ? html`<div class="d">${o.description}</div>` : nothing}</span></label>`)}</div>`;
+  }
+}
+
+export class KiteSegmented extends LitElement {
+  static properties = { value: { type: String }, options: { attribute: false }, label: { type: String } };
+  value = '';
+  options: ChoiceOption[] = [];
+  label = '';
+  static styles = [focusRing, css`
+    div { display: inline-flex; padding: 4px; gap: 4px; border-radius: 999px; background: var(--kite-theme-bg-surface-sunken); box-shadow: inset 0 0 0 1px var(--kite-theme-border-subtle); }
+    button { all: unset; cursor: pointer; padding: 7px 16px; border-radius: 999px; font: 500 13px/1.3 var(--kite-font-family-ui); color: var(--kite-theme-text-secondary); transition: background var(--kite-motion-duration-fast), color var(--kite-motion-duration-fast); }
+    button[aria-checked='true'] { background: var(--kite-theme-bg-surface-strong); color: var(--kite-theme-text-primary); box-shadow: 0 4px 12px -4px var(--kite-theme-shadow-color); }
+  `];
+  private pick(value: string) {
+    this.value = value;
+    this.dispatchEvent(new CustomEvent('change', { detail: value, bubbles: true, composed: true }));
+  }
+  render() {
+    return html`<div role="radiogroup" aria-label=${this.label}>${this.options.map((o) => html`<button role="radio" aria-checked=${String(o.value === this.value)} @click=${() => this.pick(o.value)}>${o.label}</button>`)}</div>`;
+  }
+}
+
+export class KiteSlider extends LitElement {
+  static properties = { value: { type: Number }, min: { type: Number }, max: { type: Number }, step: { type: Number }, unit: { type: String }, label: { type: String } };
+  value = 100;
+  min = 0;
+  max = 100;
+  step = 1;
+  unit = '';
+  label = '';
+  static styles = [focusRing, css`
+    :host { display: inline-flex; align-items: center; gap: 12px; }
+    input { appearance: none; width: 200px; height: 6px; border-radius: 3px; background: linear-gradient(90deg, var(--kite-ui-accent-strong) var(--p), var(--kite-theme-bg-surface-sunken) var(--p)); cursor: pointer; }
+    input::-webkit-slider-thumb { appearance: none; width: 20px; height: 20px; border-radius: 50%; background: var(--kite-theme-bg-surface-strong); border: 2px solid var(--kite-ui-accent-strong); box-shadow: 0 2px 6px rgb(14 26 51 / 0.2); }
+    output { min-width: 52px; font: 500 13px/1 var(--kite-font-family-mono); color: var(--kite-theme-text-secondary); text-align: right; }
+  `];
+  private input(e: Event) {
+    this.value = Number((e.target as HTMLInputElement).value);
+    this.dispatchEvent(new CustomEvent('change', { detail: this.value, bubbles: true, composed: true }));
+  }
+  render() {
+    const p = ((this.value - this.min) / (this.max - this.min)) * 100;
+    return html`<input type="range" aria-label=${this.label} min=${this.min} max=${this.max} step=${this.step} .value=${String(this.value)} style="--p:${p}%" @input=${this.input} /><output>${this.value}${this.unit}</output>`;
+  }
+}
+
+customElements.define('kite-icon', KiteIcon);
+customElements.define('kite-switch', KiteSwitch);
+customElements.define('kite-button', KiteButton);
+customElements.define('kite-select', KiteSelect);
+customElements.define('kite-radio-group', KiteRadioGroup);
+customElements.define('kite-segmented', KiteSegmented);
+customElements.define('kite-slider', KiteSlider);

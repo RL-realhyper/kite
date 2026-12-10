@@ -1,0 +1,65 @@
+@import '../../../tokens/dist/kite.css';
+
+:root {
+  --kite-scale: 1;
+  --kite-density: 1;
+  --kite-corner: 1;
+  --kite-ui-accent: var(--kite-theme-accent-default);
+  --kite-ui-accent-strong: var(--kite-theme-accent-strong);
+  --kite-ui-focus: var(--kite-theme-focus-ring);
+  --kite-gap: calc(var(--kite-space-4) * var(--kite-density));
+  --kite-radius-card: calc(var(--kite-radius-xl) * var(--kite-corner));
+  --kite-radius-control: calc(var(--kite-radius-md) * var(--kite-corner));
+  color-scheme: light;
+  font-family: var(--kite-font-family-ui);
+  font-size: calc(16px * var(--kite-scale));
+  background: var(--kite-theme-bg-canvas);
+  color: var(--kite-theme-text-primary);
+}
+
+:root[data-theme='twilight'] { color-scheme: dark; }
+:root[data-theme='high-contrast'] { color-scheme: dark; }
+
+@media (prefers-color-scheme: dark) {
+  :root:not([data-theme]) { color-scheme: dark; }
+}
+
+*, *::before, *::after { box-sizing: border-box; }
+
+html, body { margin: 0; min-height: 100%; }
+
+body {
+  background:
+    radial-gradient(1200px 600px at 85% -10%, color-mix(in srgb, var(--kite-theme-accent-halo) 22%, transparent), transparent 70%),
+    linear-gradient(180deg, var(--kite-theme-bg-sky-bottom), var(--kite-theme-bg-canvas) 420px);
+  background-attachment: fixed;
+  -webkit-font-smoothing: antialiased;
+  line-height: 1.5;
+}
+
+:root[data-motion='off'] *, :root[data-motion='off'] *::before, :root[data-motion='off'] *::after {
+  animation: none !important;
+  transition: none !important;
+}
+
+:root[data-motion='reduced'] *, :root[data-motion='reduced'] *::before, :root[data-motion='reduced'] *::after {
+  animation-duration: 1ms !important;
+  transition-duration: 80ms !important;
+}
+
+:root[data-focus-highlight='true'] :focus-visible {
+  outline: 3px solid var(--kite-ui-focus);
+  outline-offset: 3px;
+}
+
+:root[data-underline-links='true'] a { text-decoration: underline !important; }
+
+:root[data-readable-font='true'] {
+  --kite-font-family-ui: 'Atkinson Hyperlegible', 'Plus Jakarta Sans', system-ui, sans-serif;
+  letter-spacing: 0.01em;
+}
+
+:root[data-color-filter='protanopia'] body { filter: url('#kite-protanopia'); }
+:root[data-color-filter='grayscale'] body { filter: grayscale(1); }
+
+::selection { background: color-mix(in srgb, var(--kite-ui-accent) 30%, transparent); }

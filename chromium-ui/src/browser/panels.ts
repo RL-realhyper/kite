@@ -1,0 +1,455 @@
+import { LitElement, css, html, nothing } from 'lit';
+import { focusRing } from '../components/controls';
+import { bridge, type DownloadItem } from '../lib/bridge';
+import type { Extension } from '../lib/extensions';
+import { formatBytes, formatEta, formatSpeed } from '../lib/format';
+
+const panelBase = [focusRing, css`
+  :host { position: absolute; z-index: 40; display: block; width: 360px; padding: 20px; border-radius: 28px; color: var(--kite-theme-text-primary); font-family: var(--kite-font-family-ui);
+    background: var(--kite-theme-bg-surface-strong); box-shadow: inset 0 0 0 1px var(--kite-theme-border-luminous), 0 24px 64px -20px rgb(7 11 28 / 0.45);
+    animation: open var(--kite-motion-duration-slow) cubic-bezier(0.34, 1.25, 0.64, 1); transform-origin: top right; }
+  @keyframes open { from { opacity: 0; transform: scale(0.94) translateY(-6px); filter: blur(4px); } }
+  .row { display: flex; align-items: center; gap: 12px; }
+  .grow { flex: 1; min-width: 0; }
+  .muted { color: var(--kite-theme-text-secondary); font-size: 13px; }
+  h2 { margin: 0; font: 600 17px/1.3 var(--kite-font-family-ui); }
+  .badge { display: grid; place-items: center; width: 40px; height: 40px; border-radius: 50%; background: var(--kite-theme-accent-lavender); color: var(--kite-theme-accent-default); flex: none; }
+  .link { all: unset; cursor: pointer; color: var(--kite-theme-text-link); font: 500 13px/1 var(--kite-font-family-ui); }
+  .link:hover { text-decoration: underline; }
+  hr { border: none; border-top: 1px solid var(--kite-theme-border-subtle); margin: 14px 0; }
+`];
+
+export class ShieldPanel extends LitElement {
+  static properties = { host: { type: String }, blocked: { type: Number }, on: { state: true }, shown: { state: true } };
+  host = '';
+  blocked = 0;
+  on = true;
+  shown = 0;
+  private raf = 0;
+  static styles = [...panelBase, css`
+    .counter { margin-top: 16px; padding: 16px; border-radius: 22px; background: var(--kite-theme-bg-surface-sunken); }
+    .count { font: 400 48px/1 var(--kite-font-family-display); font-variant-numeric: tabular-nums; }
+    .item { padding: 9px 0; font-size: 14px; }
+    .item kite-icon { color: var(--kite-theme-text-secondary); }
+    .off .counter, .off .list { opacity: 0.45; }
+  `];
+  connectedCallback() {
+    super.connectedCallback();
+    const start = performance.now();
+    const step = (now: number) => {
+      const t = Math.min(1, (now - start) / 700);
+      this.shown = Math.round(this.blocked * (1 - (1 - t) ** 3));
+      if (t < 1) this.raf = requestAnimationFrame(step);
+    };
+    this.raf = requestAnimationFrame(step);
+  }
+  disconnectedCallback() { super.disconnectedCallback(); cancelAnimationFrame(this.raf); }
+  render() {
+    const local = this.host.startsWith('kite') || !this.host;
+    return html`<div class=${this.on ? '' : 'off'}>
+      <div class="row"><span class="badge"><kite-icon name=${this.on ? 'shield-check' : 'shield'} size="22"></kite-icon></span>
+        <div class="grow"><h2>${local ? 'Kite page' : this.on ? 'Kite Shield is on' : 'Shield is off for this site'}</h2><div class="muted">${this.host || 'kite://newtab'}</div></div>
+        ${local ? nothing : html`<kite-switch label="Shield for this site" ?checked=${this.on} @change=${(e: CustomEvent) => (this.on = e.detail)}></kite-switch>`}</div>
+      <div class="counter"><div class="count">${local ? 0 : this.on ? this.shown : 0}</div><div class="muted">${local ? 'Kite’s own pages never load trackers' : 'trackers and ads blocked on this site'}</div></div>
+      <div class="list" style="margin-top:8px">
+        ${[['filter', 'Trackers & ads', 'Blocked'], ['fingerprint', 'Fingerprinting', 'Randomized'], ['cookie', 'Cross-site cookies', 'Blocked'], ['lock', 'Connection', 'Upgraded to HTTPS']].map(([icon, label, value]) =>
+          html`<div class="row item"><kite-icon name=${icon} size="18"></kite-icon><span class="grow">${label}</span><span class="muted">${this.on ? value : 'Allowed'}</span></div>`)}
+      </div>
+      <hr />
+      <button class="link" @click=${() => { this.on = false; }}>Site broken? Repair</button>
+    </div>`;
+  }
+}
+
+type VpnStatus = 'off' | 'connecting' | 'on';
+const VPN_SKY: Record<VpnStatus, string> = {
+  off: 'linear-gradient(180deg, var(--kite-theme-bg-sky-bottom), var(--kite-theme-bg-surface-sunken))',
+  connecting: 'linear-gradient(180deg, color-mix(in srgb, var(--kite-theme-accent-lavender) 80%, transparent), var(--kite-theme-bg-sky-bottom))',
+  on: 'linear-gradient(180deg, var(--kite-theme-bg-sky-top), #FFE3EC 65%, #FFD98A)',
+};
+
+export class VpnPanel extends LitElement {
+  static properties = { status: { type: String, reflect: true }, hasAccount: { type: Boolean } };
+  status: VpnStatus = 'off';
+  hasAccount = true;
+  private timer = 0;
+  static styles = [...panelBase, css`
+    .sky { position: relative; display: flex; flex-direction: column; align-items: center; justify-content: flex-end; gap: 12px; height: 220px; margin-top: 16px; padding-bottom: 20px; border-radius: 22px; overflow: hidden;
+      transition: background 1.2s var(--kite-motion-easing-standard); }
+    :host-context([data-theme='twilight']) .sky.on, :host-context([data-theme='oled']) .sky.on { background: linear-gradient(180deg, #141B3D, #3A3470 60%, #F3A6C8) !important; }
+    .scene { position: absolute; inset: 0; width: 100%; height: 100%; pointer-events: none; overflow: visible; }
+    .cloud { fill: #fff; opacity: 0.55; animation: drift 38s linear infinite; }
+    .cloud.far { opacity: 0.35; animation-duration: 56s; animation-delay: -20s; }
+    @keyframes drift { from { transform: translateX(-120px); } to { transform: translateX(380px); } }
+    .line { fill: none; stroke: var(--kite-theme-text-primary); stroke-width: 1.25; stroke-linecap: round; opacity: 0.35;
+      d: path('M100 178 C 122 212, 168 186, 180 122'); transition: d 1.4s cubic-bezier(0.34, 1.2, 0.64, 1); }
+    .connecting .line { d: path('M202 88 C 200 104, 186 110, 180 122'); }
+    .on .line { d: path('M230 60 C 224 88, 194 102, 180 122'); opacity: 0.5; }
+    .anchor { transform: translate(100px, 178px); transition: transform 1.4s cubic-bezier(0.34, 1.2, 0.64, 1); }
+    .connecting .anchor { transform: translate(202px, 88px); }
+    .on .anchor { transform: translate(230px, 60px); }
+    .body { transform: rotate(-78deg) scale(0.78); transition: transform 1.4s cubic-bezier(0.34, 1.2, 0.64, 1); }
+    .connecting .body { animation: flutter 0.9s ease-in-out infinite; }
+    .on .body { animation: soar 4.5s ease-in-out infinite; }
+    @keyframes flutter { 0%, 100% { transform: rotate(-16deg); } 50% { transform: rotate(10deg); } }
+    @keyframes soar { 0%, 100% { transform: rotate(6deg); } 50% { transform: rotate(-4deg) translateY(-2px); } }
+    .tail { transform-origin: 0 16px; }
+    .connecting .tail, .on .tail { animation: sway 1.6s ease-in-out infinite; }
+    @keyframes sway { 0%, 100% { transform: rotate(8deg); } 50% { transform: rotate(-10deg); } }
+    :host-context([data-motion='off']) .scene *, :host-context([data-motion='reduced']) .cloud, :host-context([data-motion='reduced']) .tail { animation: none !important; transition: none !important; }
+    .power { position: relative; display: grid; place-items: center; width: 72px; height: 72px; border-radius: 50%; border: none; cursor: pointer; z-index: 1;
+      background: var(--kite-theme-bg-surface-strong); color: var(--kite-theme-accent-default); box-shadow: inset 0 0 0 2px var(--kite-theme-border-subtle), 0 8px 20px -8px var(--kite-theme-shadow-color);
+      transition: background 300ms, box-shadow 300ms, transform 200ms cubic-bezier(0.34, 1.56, 0.64, 1); }
+    .power:active { transform: scale(0.94); }
+    .on .power { background: var(--kite-ui-accent-strong); color: var(--kite-theme-text-on-accent); box-shadow: 0 0 32px -4px var(--kite-theme-accent-default); }
+    .on .power::after { content: ''; position: absolute; inset: 0; border-radius: 50%; border: 2px solid var(--kite-theme-accent-default); animation: ripple 1s ease-out 1; }
+    @keyframes ripple { to { transform: scale(1.8); opacity: 0; } }
+    .connecting .power { box-shadow: inset 0 0 0 2px var(--kite-theme-accent-default); }
+    .status { position: relative; z-index: 1; font: 500 14px/1 var(--kite-font-family-ui); }
+    .on .status { color: #0E1A33; }
+    .loc { margin-top: 14px; padding: 12px 14px; border-radius: 18px; background: var(--kite-theme-bg-surface-sunken); }
+    .loc kite-icon { color: var(--kite-theme-accent-default); }
+    .fine { margin-top: 12px; font-size: 12px; line-height: 1.5; color: var(--kite-theme-text-secondary); }
+  `];
+  disconnectedCallback() { super.disconnectedCallback(); clearTimeout(this.timer); }
+  private toggle() {
+    clearTimeout(this.timer);
+    if (this.status === 'off') {
+      this.status = 'connecting';
+      this.emit();
+      this.timer = window.setTimeout(() => { this.status = 'on'; this.emit(); }, 1600);
+    } else {
+      this.status = 'off';
+      this.emit();
+    }
+  }
+  private emit() { this.dispatchEvent(new CustomEvent('vpn-status', { detail: this.status, bubbles: true, composed: true })); }
+  render() {
+    const label = { off: 'Not connected', connecting: 'Connecting…', on: 'Protected by Mullvad' }[this.status];
+    return html`
+      <div class="row"><kite-icon name="vpn" size="20" style="color:var(--kite-theme-accent-default)"></kite-icon><h2 class="grow">VPN</h2><span class="muted">Mullvad account</span></div>
+      <div class="sky ${this.status}" style="background:${VPN_SKY[this.status]}">
+        <svg class="scene" viewBox="0 0 360 240" preserveAspectRatio="xMidYMax meet" aria-hidden="true">
+          <g class="cloud"><ellipse cx="40" cy="46" rx="26" ry="9"/><ellipse cx="52" cy="39" rx="14" ry="10"/><ellipse cx="32" cy="41" rx="10" ry="7"/></g>
+          <g class="cloud far"><ellipse cx="10" cy="96" rx="20" ry="6"/><ellipse cx="18" cy="91" rx="10" ry="7"/></g>
+          <path class="line"/>
+          <g class="anchor"><g transform="scale(1.4)"><g class="body">
+            <g class="tail">
+              <path d="M0 16c-7 8 7 13 0 21s-7 13 0 20" fill="none" stroke="#F3A6C8" stroke-width="1.5" stroke-linecap="round"/>
+              <path d="M0 27l-5-3v6zM0 27l5-3v6z" fill="#FFD98A"/><path d="M0 47l-5-3v6zM0 47l5-3v6z" fill="#F3A6C8"/>
+            </g>
+            <path d="M0-30L-16-14H0z" fill="#BFDDFF"/><path d="M0-30L16-14H0z" fill="#6FB1FF"/>
+            <path d="M-16-14L0 16V-14z" fill="#6FB1FF"/><path d="M16-14L0 16V-14z" fill="#2F6BFF"/>
+            <path d="M0-30V16M-16-14H16" stroke="#fff" stroke-opacity="0.75" stroke-width="1" stroke-linecap="round"/>
+            <circle r="1.6" fill="#fff"/>
+          </g></g></g>
+        </svg>
+        <button class="power" aria-label=${this.status === 'off' ? 'Connect' : 'Disconnect'} aria-pressed=${String(this.status !== 'off')} @click=${this.toggle}><kite-icon name="power" size="30"></kite-icon></button>
+        <span class="status" role="status">${label}</span>
+      </div>
+      <div class="row loc"><kite-icon name="location" size="18"></kite-icon><div class="grow"><div style="font-weight:500;font-size:14px">Sweden · Stockholm</div><div class="muted">${this.status === 'on' ? 'Exit verified' : 'Fastest in country'}</div></div><kite-icon name="chevron-right" size="18" style="color:var(--kite-theme-text-secondary)"></kite-icon></div>
+      <div class="row" style="margin-top:12px"><span class="muted grow">23 days left</span><button class="link">Get Mullvad ↗</button></div>
+      <div class="fine">Tunnels Kite’s traffic only. Works with Mullvad VPN. Kite is not affiliated with or endorsed by Mullvad VPN AB.</div>`;
+  }
+}
+
+interface MenuEntry { icon: string; label: string; keys?: string; action?: string; sub?: MenuEntry[]; heading?: boolean }
+export interface ClosedEntry { title: string; icon: string }
+export type SidebarMode = 'on' | 'autohide' | 'off';
+
+const SUBMENUS: Record<string, MenuEntry[]> = {
+  passwords: [
+    { icon: 'key', label: 'Passwords', action: 'kite://settings#passwords' },
+    { icon: 'location', label: 'Addresses and more', action: 'kite://settings#passwords' },
+    { icon: 'lock', label: 'Payment methods', action: 'kite://settings#passwords' },
+  ],
+  bookmarks: [
+    { icon: 'bookmark-add', label: 'Bookmark this tab', keys: 'Ctrl D', action: 'bookmark' },
+    { icon: 'bookmarks', label: 'Bookmark all tabs', keys: 'Ctrl Shift D', action: 'bookmark-all' },
+    { icon: 'tabs-horizontal', label: 'Show bookmarks bar', keys: 'Ctrl Shift B', action: 'bookmarks-bar' },
+    { icon: 'bookmarks', label: 'Bookmark manager', keys: 'Ctrl Shift O', action: 'kite://bookmarks' },
+    { icon: 'downloads', label: 'Import bookmarks and settings', action: 'kite://settings#start' },
+  ],
+  extensions: [
+    { icon: 'extensions', label: 'Manage extensions', action: 'kite://extensions' },
+    { icon: 'globe', label: 'Visit the Chrome Web Store', action: 'https://chromewebstore.google.com/' },
+  ],
+  find: [
+    { icon: 'find', label: 'Find…', keys: 'Ctrl F', action: 'find' },
+    { icon: 'copy', label: 'Cut', keys: 'Ctrl X', action: 'cut' },
+    { icon: 'copy', label: 'Copy', keys: 'Ctrl C', action: 'copy' },
+    { icon: 'copy', label: 'Paste', keys: 'Ctrl V', action: 'paste' },
+  ],
+  share: [
+    { icon: 'downloads', label: 'Save page as…', keys: 'Ctrl S', action: 'save' },
+    { icon: 'copy', label: 'Copy link', action: 'copy-link' },
+    { icon: 'browser', label: 'Install page as app…', action: 'install' },
+  ],
+  tools: [
+    { icon: 'camera', label: 'Screenshot', keys: 'Ctrl Shift S', action: 'screenshot' },
+    { icon: 'reader', label: 'Reader view', action: 'reader' },
+    { icon: 'split-view', label: 'Split view', action: 'split' },
+    { icon: 'window', label: 'Name window…', action: 'name-window' },
+    { icon: 'bolt', label: 'Task manager', keys: 'Shift Esc', action: 'task-manager' },
+    { icon: 'command', label: 'Developer tools', keys: 'Ctrl Shift I', action: 'devtools' },
+  ],
+  help: [
+    { icon: 'help', label: 'Help center', action: 'kite://help' },
+    { icon: 'sparkle', label: 'What’s new', action: 'kite://whats-new' },
+    { icon: 'info', label: 'About Kite', action: 'kite://settings#about' },
+  ],
+};
+
+export class MainMenu extends LitElement {
+  static properties = { zoom: { type: Number }, sidebar: { type: String }, vpn: { type: String }, closed: { attribute: false }, open: { state: true }, openTop: { state: true } };
+  zoom = 1;
+  sidebar: SidebarMode = 'off';
+  vpn = 'off';
+  closed: ClosedEntry[] = [];
+  open = '';
+  openTop = 0;
+  private hoverTimer = 0;
+
+  static styles = [...panelBase, css`
+    :host { width: 300px; padding: 6px; border-radius: 22px; }
+    .item { all: unset; box-sizing: border-box; display: flex; align-items: center; gap: 12px; width: 100%; height: 34px; padding: 0 12px; border-radius: 11px; cursor: pointer; font: 400 14px/1 var(--kite-font-family-ui); white-space: nowrap; }
+    .item:hover, .item:focus-visible, .item[aria-expanded='true'] { background: color-mix(in srgb, var(--kite-theme-accent-lavender) 70%, transparent); }
+    .item:focus-visible { box-shadow: inset 0 0 0 2px var(--kite-theme-focus-ring); }
+    kite-icon { color: var(--kite-theme-text-secondary); flex: none; }
+    .end { margin-left: auto; display: flex; align-items: center; gap: 6px; font: 400 12px/1 var(--kite-font-family-mono); color: var(--kite-theme-text-secondary); }
+    .state { font: 500 12px/1 var(--kite-font-family-ui); padding: 4px 9px; border-radius: 999px; background: var(--kite-theme-bg-surface-sunken); }
+    .state.on { background: color-mix(in srgb, #2DA37A 18%, transparent); color: #1E7A5A; }
+    hr { margin: 5px 10px; }
+    .row { display: flex; align-items: center; gap: 12px; height: 38px; padding: 0 6px 0 12px; font: 400 14px/1 var(--kite-font-family-ui); }
+    .seg { margin-left: auto; display: flex; padding: 3px; gap: 2px; border-radius: 999px; background: var(--kite-theme-bg-surface-sunken); }
+    .seg button { all: unset; cursor: pointer; padding: 6px 10px; border-radius: 999px; font: 500 12px/1 var(--kite-font-family-ui); color: var(--kite-theme-text-secondary); }
+    .seg button[aria-pressed='true'] { background: var(--kite-theme-bg-surface-strong); color: var(--kite-theme-text-primary); box-shadow: 0 1px 3px rgb(7 11 28 / 0.15); }
+    .seg button:focus-visible, .zoom button:focus-visible { box-shadow: inset 0 0 0 2px var(--kite-theme-focus-ring); }
+    .zoom { margin-left: auto; display: flex; align-items: center; gap: 2px; }
+    .zoom button { all: unset; display: grid; place-items: center; width: 30px; height: 30px; border-radius: 10px; cursor: pointer; color: var(--kite-theme-text-secondary); }
+    .zoom button:hover { background: var(--kite-theme-bg-surface-sunken); color: var(--kite-theme-text-primary); }
+    .zoom output { min-width: 48px; text-align: center; font: 500 13px/1 var(--kite-font-family-ui); font-variant-numeric: tabular-nums; }
+    .zoom .split { width: 1px; height: 20px; margin: 0 4px; background: var(--kite-theme-border-subtle); }
+    .sub { position: absolute; right: calc(100% + 6px); width: 320px; padding: 6px; border-radius: 18px; background: var(--kite-theme-bg-surface-strong);
+      box-shadow: inset 0 0 0 1px var(--kite-theme-border-luminous), 0 20px 48px -18px rgb(7 11 28 / 0.45); animation: slide var(--kite-motion-duration-base) var(--kite-motion-easing-standard); }
+    @keyframes slide { from { opacity: 0; transform: translateX(6px); } }
+    .heading { padding: 10px 12px 6px; font: 600 11px/1 var(--kite-font-family-ui); letter-spacing: 0.06em; text-transform: uppercase; color: var(--kite-theme-text-secondary); }
+    .empty { padding: 4px 12px 10px; font-size: 13px; color: var(--kite-theme-text-secondary); }
+    .title { overflow: hidden; text-overflow: ellipsis; }
+  `];
+
+  private emit(action: string) {
+    this.dispatchEvent(new CustomEvent('menu-action', { detail: action, bubbles: true, composed: true }));
+  }
+
+  private toggleSub(id: string, row: HTMLElement, focusFirst = false) {
+    this.open = this.open === id && !focusFirst ? '' : id;
+    this.openTop = row.offsetTop - 6;
+    if (focusFirst) this.updateComplete.then(() => (this.renderRoot.querySelector('.sub .item') as HTMLElement | null)?.focus());
+  }
+
+  private hover(id: string, e: PointerEvent) {
+    clearTimeout(this.hoverTimer);
+    const row = e.currentTarget as HTMLElement;
+    this.hoverTimer = window.setTimeout(() => { if (this.open !== id) { this.open = id; this.openTop = row.offsetTop - 6; } }, id ? 140 : 260);
+  }
+
+  private onKey(e: KeyboardEvent) {
+    const target = e.composedPath()[0] as HTMLElement;
+    const inSub = Boolean(target.closest?.('.sub'));
+    const list = [...this.renderRoot.querySelectorAll<HTMLElement>(inSub ? '.sub .item' : '.main > .item')];
+    const i = list.indexOf(target);
+    if (e.key === 'ArrowDown' || e.key === 'ArrowUp') {
+      e.preventDefault();
+      list[(i + (e.key === 'ArrowDown' ? 1 : -1) + list.length) % list.length]?.focus();
+    } else if (inSub && (e.key === 'ArrowRight' || e.key === 'Escape')) {
+      e.preventDefault();
+      e.stopPropagation();
+      const id = this.open;
+      this.open = '';
+      this.updateComplete.then(() => (this.renderRoot.querySelector(`[data-sub="${id}"]`) as HTMLElement | null)?.focus());
+    }
+  }
+
+  firstUpdated() {
+    (this.renderRoot.querySelector('.main > .item') as HTMLElement | null)?.focus();
+  }
+
+  private item(entry: MenuEntry) {
+    return html`<button class="item" role="menuitem" @click=${() => entry.action && this.emit(entry.action)}>
+      <kite-icon name=${entry.icon} size="18"></kite-icon><span class="title">${entry.label}</span>${entry.keys ? html`<span class="end">${entry.keys}</span>` : nothing}
+    </button>`;
+  }
+
+  private parent(id: string, icon: string, label: string) {
+    return html`<button class="item" role="menuitem" aria-haspopup="menu" aria-expanded=${String(this.open === id)} data-sub=${id}
+      @pointerenter=${(e: PointerEvent) => this.hover(id, e)} @click=${(e: Event) => this.toggleSub(id, e.currentTarget as HTMLElement)}
+      @keydown=${(e: KeyboardEvent) => { if (e.key === 'Enter' || e.key === ' ' || e.key === 'ArrowLeft') { e.preventDefault(); e.stopPropagation(); this.toggleSub(id, e.currentTarget as HTMLElement, true); } }}>
+      <kite-icon name=${icon} size="18"></kite-icon>${label}<span class="end"><kite-icon name="chevron-right" size="16"></kite-icon></span>
+    </button>`;
+  }
+
+  private plain(e: PointerEvent) { this.hover('', e); }
+
+  private renderSub() {
+    if (!this.open) return nothing;
+    let entries = SUBMENUS[this.open] ?? [];
+    if (this.open === 'history') {
+      entries = [{ icon: 'history', label: 'Show all history', keys: 'Ctrl H', action: 'kite://history' }, { icon: 'trash', label: 'Delete browsing data…', keys: 'Ctrl Shift Del', action: 'kite://settings#privacy' }];
+    }
+    return html`<div class="sub" role="menu" style="top:${this.openTop}px" @pointerenter=${() => clearTimeout(this.hoverTimer)} @keydown=${this.onKey}>
+      ${entries.map((e) => this.item(e))}
+      ${this.open === 'history' ? html`<hr /><div class="heading">Recently closed</div>
+        ${this.closed.length ? this.closed.slice(0, 8).map((c, i) => html`<button class="item" role="menuitem" @click=${() => this.emit(`reopen:${i}`)}><kite-icon name=${c.icon} size="18"></kite-icon><span class="title">${c.title}</span>${i === 0 ? html`<span class="end">Ctrl Shift T</span>` : nothing}</button>`) : html`<div class="empty">Tabs you close show up here.</div>`}` : nothing}
+    </div>`;
+  }
+
+  render() {
+    const vpnLabel = this.vpn === 'on' ? 'Protected' : this.vpn === 'connecting' ? 'Connecting' : 'Off';
+    const modes: Array<[SidebarMode, string]> = [['on', 'On'], ['autohide', 'Autohide'], ['off', 'Off']];
+    return html`<div class="main" role="menu" aria-label="Kite menu" @keydown=${this.onKey}>
+      <button class="item" role="menuitem" @pointerenter=${this.plain} @click=${() => this.emit('new-tab')}><kite-icon name="tab-new" size="18"></kite-icon>New tab<span class="end">Ctrl T</span></button>
+      <button class="item" role="menuitem" @pointerenter=${this.plain} @click=${() => this.emit('new-window')}><kite-icon name="window" size="18"></kite-icon>New window<span class="end">Ctrl N</span></button>
+      <button class="item" role="menuitem" @pointerenter=${this.plain} @click=${() => this.emit('private')}><kite-icon name="private" size="18"></kite-icon>New private window<span class="end">Ctrl Shift N</span></button>
+      <hr />
+      <button class="item" role="menuitem" @pointerenter=${this.plain} @click=${() => this.emit('vpn')}><kite-icon name="vpn" size="18"></kite-icon>VPN<span class="end"><span class="state ${this.vpn === 'on' ? 'on' : ''}">${vpnLabel}</span></span></button>
+      <hr />
+      <div class="row" @pointerenter=${this.plain}><kite-icon name="sidebar" size="18"></kite-icon>Sidebar
+        <div class="seg" role="radiogroup" aria-label="Sidebar">${modes.map(([id, label]) => html`<button role="radio" aria-checked=${String(this.sidebar === id)} aria-pressed=${String(this.sidebar === id)} @click=${() => this.emit(`sidebar:${id}`)}>${label}</button>`)}</div>
+      </div>
+      <hr />
+      ${this.parent('passwords', 'key', 'Passwords and autofill')}
+      ${this.parent('history', 'history', 'History')}
+      ${this.parent('bookmarks', 'bookmarks', 'Bookmarks and lists')}
+      <button class="item" role="menuitem" @pointerenter=${this.plain} @click=${() => this.emit('kite://downloads')}><kite-icon name="downloads" size="18"></kite-icon>Downloads<span class="end">Ctrl J</span></button>
+      ${this.parent('extensions', 'extensions', 'Extensions')}
+      <button class="item" role="menuitem" @pointerenter=${this.plain} @click=${() => this.emit('kite://settings#privacy')}><kite-icon name="trash" size="18"></kite-icon>Delete browsing data…<span class="end">Ctrl Shift Del</span></button>
+      <hr />
+      <div class="row" @pointerenter=${this.plain}><kite-icon name="zoom" size="18"></kite-icon>Zoom
+        <div class="zoom">
+          <button aria-label="Zoom out" @click=${() => this.emit('zoom-out')}><kite-icon name="minus" size="16"></kite-icon></button>
+          <output aria-live="polite" @dblclick=${() => this.emit('zoom-reset')} title="Double-click to reset">${Math.round(this.zoom * 100)}%</output>
+          <button aria-label="Zoom in" @click=${() => this.emit('zoom-in')}><kite-icon name="plus" size="16"></kite-icon></button>
+          <span class="split"></span>
+          <button aria-label="Full screen" @click=${() => this.emit('fullscreen')}><kite-icon name="fullscreen" size="16"></kite-icon></button>
+        </div>
+      </div>
+      <hr />
+      <button class="item" role="menuitem" @pointerenter=${this.plain} @click=${() => this.emit('print')}><kite-icon name="printer" size="18"></kite-icon>Print…<span class="end">Ctrl P</span></button>
+      ${this.parent('find', 'find', 'Find and edit')}
+      ${this.parent('share', 'share', 'Save and share')}
+      ${this.parent('tools', 'tools', 'More tools')}
+      <hr />
+      ${this.parent('help', 'help', 'Help')}
+      <button class="item" role="menuitem" @pointerenter=${this.plain} @click=${() => this.emit('kite://settings')}><kite-icon name="settings" size="18"></kite-icon>Settings<span class="end">Ctrl ,</span></button>
+      <button class="item" role="menuitem" @pointerenter=${this.plain} @click=${() => this.emit('exit')}><kite-icon name="exit" size="18"></kite-icon>Exit<span class="end">Ctrl Shift Q</span></button>
+    </div>
+    ${this.renderSub()}`;
+  }
+}
+
+export class DownloadsBubble extends LitElement {
+  static properties = { items: { state: true } };
+  items: DownloadItem[] = [];
+  private off?: () => void;
+  static styles = [...panelBase, css`
+    .item { padding: 10px 0; }
+    .item + .item { border-top: 1px solid var(--kite-theme-border-subtle); }
+    .name { font: 500 14px/1.3 var(--kite-font-family-ui); overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+    .bar { height: 4px; margin: 6px 0 4px; border-radius: 2px; background: var(--kite-theme-bg-surface-sunken); overflow: hidden; }
+    .bar span { display: block; height: 100%; background: linear-gradient(90deg, var(--kite-theme-accent-default), #F3A6C8); transition: width 250ms linear; }
+    .speed { font: 600 12px/1 var(--kite-font-family-mono); color: var(--kite-theme-accent-default); }
+  `];
+  async connectedCallback() {
+    super.connectedCallback();
+    this.items = await bridge().getDownloads();
+    this.off = bridge().onDownloadsChanged((d) => (this.items = d));
+  }
+  disconnectedCallback() { super.disconnectedCallback(); this.off?.(); }
+  render() {
+    const recent = [...this.items].sort((a, b) => b.startTime - a.startTime).slice(0, 4);
+    return html`<div class="row"><h2 class="grow">Downloads</h2><button class="link" @click=${() => this.dispatchEvent(new CustomEvent('menu-action', { detail: 'kite://downloads', bubbles: true, composed: true }))}>Show all</button></div>
+      ${recent.map((d) => {
+        const pct = d.totalBytes ? (d.receivedBytes / d.totalBytes) * 100 : 0;
+        const active = d.state === 'in_progress';
+        return html`<div class="item"><div class="name">${d.fileName}</div>
+          ${active ? html`<div class="bar"><span style="width:${pct}%"></span></div><div class="row muted"><span class="speed">${formatSpeed(d.bytesPerSecond)}</span><span>${formatBytes(d.receivedBytes)} of ${formatBytes(d.totalBytes)}</span><span>${formatEta((d.totalBytes - d.receivedBytes) / Math.max(1, d.bytesPerSecond))}</span></div>`
+            : html`<div class="muted">${d.state === 'complete' ? `${formatBytes(d.totalBytes)} · Done` : d.reason ?? d.state}</div>`}</div>`;
+      })}`;
+  }
+}
+
+export function extensionTile(ext: Extension, size = 28) {
+  return html`<span class="xt" style="width:${size}px;height:${size}px;border-radius:${Math.round(size / 3.2)}px;font-size:${Math.round(size * 0.45)}px;background:${ext.iconUrl ? 'transparent' : ext.color}" aria-hidden="true">${ext.iconUrl ? html`<img src=${ext.iconUrl} alt="" />` : ext.glyph}</span>`;
+}
+
+export const tileStyles = css`
+  .xt { display: grid; place-items: center; flex: none; overflow: hidden; color: #0E1A33; font-weight: 600; font-family: var(--kite-font-family-ui); }
+  .xt img { width: 100%; height: 100%; object-fit: contain; }
+`;
+
+export class ExtensionsPanel extends LitElement {
+  static properties = { items: { attribute: false }, host: { type: String } };
+  items: Extension[] = [];
+  host = '';
+  static styles = [...panelBase, tileStyles, css`
+    :host { width: 340px; padding: 16px; }
+    ul { list-style: none; margin: 12px 0 0; padding: 0; display: flex; flex-direction: column; gap: 2px; }
+    li { display: flex; align-items: center; gap: 12px; padding: 8px 8px 8px 10px; border-radius: 14px; }
+    li:hover { background: var(--kite-theme-bg-surface-sunken); }
+    li.off { opacity: 0.55; }
+    .name { font: 500 14px/1.3 var(--kite-font-family-ui); }
+    .access { font: 400 12px/1.3 var(--kite-font-family-ui); color: var(--kite-theme-text-secondary); }
+    .pin { all: unset; cursor: pointer; display: grid; place-items: center; width: 32px; height: 32px; border-radius: 10px; color: var(--kite-theme-text-secondary); }
+    .pin:hover { background: var(--kite-theme-bg-surface-strong); color: var(--kite-theme-text-primary); }
+    .pin[aria-pressed='true'] { color: var(--kite-theme-accent-default); }
+    .pin:focus-visible { box-shadow: inset 0 0 0 2px var(--kite-theme-focus-ring); }
+    .empty { margin: 14px 0 4px; font-size: 14px; color: var(--kite-theme-text-secondary); }
+    .manage { all: unset; box-sizing: border-box; cursor: pointer; display: flex; align-items: center; gap: 10px; width: 100%; padding: 10px; border-radius: 14px; font: 500 14px/1 var(--kite-font-family-ui); }
+    .manage:hover { background: var(--kite-theme-bg-surface-sunken); }
+  `];
+
+  private access(ext: Extension) {
+    if (!ext.enabled) return 'Turned off';
+    if (ext.siteAccess === 'all') return `Can read and change ${this.host || 'this site'}`;
+    if (ext.siteAccess === 'specific' && ext.sites.some((s) => this.host.endsWith(s))) return `Can read and change ${this.host}`;
+    return ext.siteAccess === 'click' ? 'Asks before reading this site' : 'Can’t read this site';
+  }
+
+  private manage() { this.dispatchEvent(new CustomEvent('menu-action', { detail: 'kite://extensions', bubbles: true, composed: true })); }
+
+  render() {
+    return html`<div class="row"><h2 class="grow">Extensions</h2></div>
+      ${this.items.length ? html`<ul>${this.items.map((ext) => html`<li class=${ext.enabled ? '' : 'off'}>
+        ${extensionTile(ext)}
+        <div class="grow"><div class="name">${ext.name}</div><div class="access">${this.access(ext)}</div></div>
+        <button class="pin" aria-pressed=${String(ext.pinned)} aria-label=${ext.pinned ? `Unpin ${ext.name}` : `Pin ${ext.name}`} title=${ext.pinned ? 'Unpin from toolbar' : 'Pin to toolbar'}
+          @click=${() => bridge().updateExtension(ext.id, { pinned: !ext.pinned })}><kite-icon name=${ext.pinned ? 'pin' : 'pin-off'} size="18"></kite-icon></button>
+      </li>`)}</ul>` : html`<p class="empty">No extensions yet.</p>`}
+      <hr />
+      <button class="manage" @click=${this.manage}><kite-icon name="settings" size="18"></kite-icon>Manage extensions</button>`;
+  }
+}
+
+export class ExtensionPopup extends LitElement {
+  static properties = { ext: { attribute: false }, host: { type: String } };
+  ext?: Extension;
+  host = '';
+  static styles = [...panelBase, tileStyles, css`
+    :host { width: 300px; }
+    .body { margin-top: 14px; padding: 18px; border-radius: 18px; background: var(--kite-theme-bg-surface-sunken); font-size: 14px; line-height: 1.5; color: var(--kite-theme-text-secondary); }
+  `];
+  render() {
+    const ext = this.ext;
+    if (!ext) return nothing;
+    return html`<div class="row">${extensionTile(ext, 32)}<h2 class="grow">${ext.name}</h2></div>
+      <div class="body">${ext.enabled ? html`${ext.name} opens its own window here.${ext.siteAccess === 'click' && this.host ? html`<br />Clicking it lets it read <strong>${this.host}</strong> for this visit only.` : nothing}` : 'This extension is turned off.'}</div>`;
+  }
+}
+
+customElements.define('kite-shield-panel', ShieldPanel);
+customElements.define('kite-vpn-panel', VpnPanel);
+customElements.define('kite-main-menu', MainMenu);
+customElements.define('kite-downloads-bubble', DownloadsBubble);
+customElements.define('kite-extensions-panel', ExtensionsPanel);
+customElements.define('kite-extension-popup', ExtensionPopup);
