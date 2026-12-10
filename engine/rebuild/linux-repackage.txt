@@ -2,3 +2,5 @@
 48491774973 beta
 # package the finished compile again with fixed .deb and Flatpak
 48491774973 beta
+# smaller packages: stripped binaries and stronger compression
+48491774973 beta

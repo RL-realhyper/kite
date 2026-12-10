@@ -39,6 +39,12 @@ for file in ${optional}; do
   if [ -e "${out}/${file}" ]; then cp -r "${out}/${file}" "${bundle}/"; else echo "note: ${file} not built, skipped"; fi
 done
 
+before="$(du -sm "${bundle}" | cut -f1)"
+for binary in "${bundle}/chrome" "${bundle}/chrome_crashpad_handler" "${bundle}"/*.so "${bundle}"/*.so.*; do
+  [ -f "${binary}" ] && strip --strip-unneeded "${binary}"
+done
+echo "stripped symbols: ${before} MB -> $(du -sm "${bundle}" | cut -f1) MB"
+
 cat > "${bundle}/${slug}" <<EOF
 #!/bin/sh
 here="\$(dirname "\$(readlink -f "\$0")")"
@@ -79,7 +85,7 @@ desktop "${slug}" > "${bundle}/${slug}.desktop"
 mkdir -p "${bundle}/icons"
 cp -r "${icons}" "${bundle}/icons/"
 
-(cd "${release}" && tar -cf - "${base}" | xz -T0 -9 > "${base}_linux.tar.xz")
+(cd "${release}" && tar -cf - "${base}" | xz -T0 -9e > "${base}_linux.tar.xz")
 
 mkdir -p "${appdir}/opt/${slug}" "${appdir}/usr/share/icons" "${appdir}/usr/share/applications"
 cp -r "${bundle}"/. "${appdir}/opt/${slug}/"
@@ -98,7 +104,7 @@ exec "\${here}/opt/${slug}/chrome" --class=${slug} "\$@"
 EOF
 chmod 755 "${appdir}/AppRun"
 
-(cd "${release}" && ARCH="${arch}" appimagetool "${appdir}" "${base}.AppImage")
+(cd "${release}" && ARCH="${arch}" appimagetool --comp zstd --mksquashfs-opt -Xcompression-level --mksquashfs-opt 19 "${appdir}" "${base}.AppImage")
 
 rm -rf "${bundle}" "${appdir}"
 (cd "${release}" && sha256sum "${base}.AppImage" "${base}_linux.tar.xz" > SHA256SUMS)

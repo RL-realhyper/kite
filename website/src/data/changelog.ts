@@ -306,6 +306,7 @@ export const changelog: ChangelogRelease[] = [
                 'The first build pipeline for Kite on Android phones and tablets (Arm64, plus x86_64 for Chromebooks), with the ungoogled-chromium patches and Kite’s name and icons. APKs are only published once Kite’s own signing key is set up.',
               ],
               Changed: [
+                'Linux downloads and installs are much smaller: the browser is stripped of its debugging symbol table (the main program shrinks from about 520 MB), and the AppImage, .deb, .rpm and tarball use stronger compression.',
                 'Kite’s source code is now on GitHub, with the kite logo on the project page.',
                 'Windows uses the transparent kite for the taskbar and the full tile for the Start menu. macOS builds are ad-hoc signed instead of using a paid Apple certificate, so the first launch needs Open Anyway.',
                 'Kite Beta builds when its version number changes; day-to-day changes go to Nightly first.',

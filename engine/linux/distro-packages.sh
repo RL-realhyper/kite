@@ -139,6 +139,10 @@ EOF
     rpm_requires "${tree}"
   fi
   cat <<EOF
+deb:
+  compression: xz
+rpm:
+  compression: xz
 contents:
   - src: ${tree}/
     dst: /opt/${slug}/
