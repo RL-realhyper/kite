@@ -290,6 +290,9 @@ export const changelog: ChangelogRelease[] = [
                 'Kite Nightly: an automatic build from the newest code every night there are new changes, with its own icon and profile folder and a rolling pre-release for each platform.',
                 'Every build’s files get SHA-256 checksums per platform and build attestations. Beta builds are saved as a draft pre-release for review.',
                 'A web prototype of the Kite window (npm run prototype) to try tabs, the new tab page, settings, downloads, extensions and the VPN panel before the installers are ready. Websites open as sample pages with a link to the real site.',
+                'Linux packages for Debian and Ubuntu (.deb), Fedora and openSUSE (.rpm) and Flatpak, made from the same build, and each one is installed on those systems during the build to check that it starts.',
+                'Linux builds for Arm64 (Raspberry Pi 4 and 5, Arm laptops and Asahi Macs) on GitHub’s free Arm machines.',
+                'An MSI package for Windows x64 and Arm64, for IT teams and silent installs.',
               ],
               Changed: [
                 'Kite’s source code is now on GitHub, with the kite logo on the project page.',
@@ -317,6 +320,7 @@ export const changelog: ChangelogRelease[] = [
             changes: {
               Changed: [
                 'The changelog is grouped into categories, so changes to the same part of Kite are listed together.',
+                'Each version in the changelog folds open and shut with the arrow next to it, and so does each category. The newest version always opens by itself.',
                 'The download page has its own section for Windows, macOS and Linux, with each installer on its own row and a button per processor type. Your system’s section comes first, and quick links jump between sections.',
                 'The download cards on the home page lead to their platform’s section on the download page.',
                 'The download page and FAQ explain Kite, Kite Beta and Kite Nightly, and show the latest Nightly once one has finished.',
