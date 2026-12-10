@@ -3,6 +3,7 @@ import { ExtensionStore, type Extension, type UnpackedResult } from './extension
 import { Vault, type VaultRecord, type VaultStatus } from './vault';
 import { DEFAULT_PREFS, PREF_STORAGE_KEY, type PrefValue, type Prefs } from './prefs';
 import { checkForUpdate, type UpdateInfo } from './updates';
+import { checkPassword, type BreachResult } from './breach';
 import { SiteShieldStore, sampleBlocked, type BlockedItem, type SiteShield } from './site-shield';
 
 export type ImportItem = 'bookmarks' | 'history' | 'searchEngines' | 'passwords';
@@ -108,6 +109,7 @@ export interface BrowserBridge {
   removeSyncDevice(id: string): Promise<SyncState>;
   getPasswords(): Promise<SavedPassword[]>;
   revealPassword(id: string): Promise<string | null>;
+  checkPasswordBreaches(): Promise<Record<string, BreachResult>>;
   getVaultStatus(): Promise<VaultStatus>;
   confirmDeviceOwner(reason: string): Promise<boolean>;
   exportSettings(passphrase?: string): Promise<Blob>;
@@ -316,6 +318,7 @@ class LocalBridge implements BrowserBridge {
         { id: 'p1', site: 'example.com', username: 'sky.walker', password: secret(), updated: Date.now() - day * 3 },
         { id: 'p2', site: 'example.org', username: 'sky.walker', password: secret(), updated: Date.now() - day * 40 },
         { id: 'p3', site: 'mail.example.net', username: 'me@example.net', password: secret(), updated: Date.now() - day * 200 },
+        { id: 'p4', site: 'old-forum.example', username: 'skyfan', password: 'sunshine1', updated: Date.now() - day * 900 },
       ]),
       this.vault.openOrSeed<VaultRecord>('passkeys', () => [{ id: 'k1', site: 'example.com', username: 'sky.walker' }, { id: 'k2', site: 'docs.example', username: 'sky.walker' }]),
       this.vault.openOrSeed<VaultRecord>('cards', () => [{ id: 'c1', name: 'Sky Walker', brand: 'Card', last4: '0000', expires: '08/29' }]),
@@ -328,6 +331,14 @@ class LocalBridge implements BrowserBridge {
     const counts = new Map<string, number>();
     for (const r of records) counts.set(String(r.password), (counts.get(String(r.password)) ?? 0) + 1);
     return records.map((r) => ({ id: r.id, site: String(r.site), username: String(r.username), updated: Number(r.updated), reused: (counts.get(String(r.password)) ?? 0) > 1 }));
+  }
+
+  async checkPasswordBreaches(): Promise<Record<string, BreachResult>> {
+    const records = (await this.seedVault())[0];
+    const online = this.prefs['passwords.breachOnline'] === true;
+    const results: Record<string, BreachResult> = {};
+    for (const r of records) results[r.id] = await checkPassword(String(r.password), online);
+    return results;
   }
 
   async revealPassword(id: string): Promise<string | null> {

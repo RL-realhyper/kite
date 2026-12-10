@@ -43,7 +43,7 @@ for bundle in "${release}"/*"${host}".flatpak; do
     status=$?
     if [ "${status}" -eq 0 ]; then
       app_id="$(flatpak list --user --app --columns=application | grep -i kite | head -1)"
-      output="$(flatpak run --user "${app_id}" --version 2>&1)"
+      output="$(flatpak run --user --command=sh "${app_id}" -c 'for f in /app/*/chrome; do "$f" --version; done' 2>&1)"
       status=$?
     fi
     report "Flatpak" "${output}" "${status}"

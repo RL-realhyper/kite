@@ -17,6 +17,7 @@ export interface Tab {
   lastActive: number;
   sleeping: boolean;
   muted?: boolean;
+  containerId?: string;
   openerId?: string;
   history: string[];
   historyIndex: number;
@@ -154,10 +155,11 @@ export class BrowserModel {
     this.emit();
   }
 
-  open(url = NEWTAB, opts: { background?: boolean; openerId?: string; afterCurrent?: boolean } = {}) {
+  open(url = NEWTAB, opts: { background?: boolean; openerId?: string; afterCurrent?: boolean; containerId?: string | null } = {}) {
     const opener = this.tabs.find((t) => t.id === (opts.openerId ?? this.activeId));
     const tab = newTab(url, { openerId: opts.openerId });
-    if (opts.openerId && opener) tab.groupId = opener.groupId;
+    if (opts.openerId && opener) { tab.groupId = opener.groupId; tab.containerId = opener.containerId; }
+    if (opts.containerId !== undefined) tab.containerId = opts.containerId ?? undefined;
     let index = this.tabs.length;
     if (opener && (opts.afterCurrent || opts.openerId)) {
       index = this.tabs.indexOf(opener) + 1;
@@ -194,6 +196,16 @@ export class BrowserModel {
     for (const t of [...this.tabs]) if (t.id !== id && !t.pinned) this.close(t.id);
   }
 
+  reopenInContainer(id: string, containerId: string | undefined) {
+    const tab = this.tabs.find((t) => t.id === id);
+    if (!tab || tab.containerId === containerId) return tab;
+    const fresh = newTab(tab.url, { groupId: tab.groupId, pinned: tab.pinned, containerId });
+    this.tabs.splice(this.tabs.indexOf(tab), 1, fresh);
+    if (this.activeId === id) this.activeId = fresh.id;
+    this.emit();
+    return fresh;
+  }
+
   closeToRight(id: string) {
     const index = this.tabs.findIndex((t) => t.id === id);
     if (index < 0) return;
@@ -225,7 +237,7 @@ export class BrowserModel {
   duplicate(id: string) {
     const tab = this.tabs.find((t) => t.id === id);
     if (!tab) return;
-    const copy = newTab(tab.url, { groupId: tab.groupId, title: tab.title, icon: tab.icon });
+    const copy = newTab(tab.url, { groupId: tab.groupId, title: tab.title, icon: tab.icon, containerId: tab.containerId });
     this.tabs.splice(this.tabs.indexOf(tab) + 1, 0, copy);
     this.activeId = copy.id;
     this.emit();

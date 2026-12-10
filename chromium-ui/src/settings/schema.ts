@@ -109,6 +109,10 @@ export const CATEGORIES: Category[] = [
         { kind: 'toggle', key: 'tabs.groups.collapseOnSwitch', label: 'Collapse other groups when you switch' },
         { kind: 'toggle', key: 'tabs.groups.saveOnClose', label: 'Keep closed groups so you can reopen them' },
       ] },
+      { title: 'Containers', rows: [
+        { kind: 'toggle', key: 'containers.enabled', label: 'Use container tabs', description: 'Each container keeps its own cookies and site data, so a site in your Banking container can’t see what you did in Shopping. Tabs show their container’s colour.' },
+        { kind: 'widget', widget: 'kite-containers', requires: 'containers.enabled', keywords: 'containers isolate cookies identity banking shopping work personal' },
+      ] },
       { title: 'Windows', rows: [
         { kind: 'toggle', key: 'tabs.closeWindowWithLastTab', label: 'Close the window when its last tab closes' },
         { kind: 'toggle', key: 'tabs.warnOnCloseMany', label: 'Ask before closing a window with several tabs' },
@@ -184,6 +188,8 @@ export const CATEGORIES: Category[] = [
         { kind: 'toggle', key: 'passwords.autoSignIn', label: 'Sign in automatically' },
         { kind: 'toggle', key: 'passwords.masterPassword', label: 'Protect passwords with a master password', description: 'Everything here is already locked to this device. A master password adds a second key that only you know.' },
         { kind: 'toggle', key: 'passwords.checkReuse', label: 'Warn me about reused passwords' },
+        { kind: 'toggle', key: 'passwords.breachCheck', label: 'Warn me about passwords found in data breaches', description: 'Checks your saved passwords against a list of 100,000 commonly leaked passwords that comes with Kite. Nothing leaves your device.' },
+        { kind: 'toggle', key: 'passwords.breachOnline', label: 'Also check the full Have I Been Pwned database', requires: 'passwords.breachCheck', description: 'Kite sends only the first 5 characters of each password’s SHA-1 hash to api.pwnedpasswords.com and compares the answers on your device. Your passwords and their full hashes never leave Kite. Off by default because it contacts a third party.' },
         { kind: 'widget', widget: 'kite-password-list', keywords: 'saved passwords logins' },
       ] },
       { title: 'Autofill', rows: [

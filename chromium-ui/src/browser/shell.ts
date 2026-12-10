@@ -6,14 +6,16 @@ import { applyAppearance } from '../lib/theme';
 import { focusRing } from '../components/controls';
 import { BrowserModel, hostOf, titleFor, type Tab } from './model';
 import { extensionTile, tileStyles, type SidebarMode } from './panels';
+import './screenshot';
 import type { Extension } from '../lib/extensions';
 import { CHANNEL_NAMES, currentChannel } from '../lib/channel';
 import { installedVersion, type UpdateInfo } from '../lib/updates';
 import { compareVersions } from '../lib/version-compare';
+import { CONTAINERS_KEY, CONTAINER_COLORS, ContainerStore, type Container } from '../lib/containers';
 
 const ZOOM_STEPS = [0.5, 0.67, 0.75, 0.8, 0.9, 1, 1.1, 1.25, 1.5, 1.75, 2, 2.5, 3];
 const SOON: Record<string, string> = {
-  find: 'Find in page', print: 'Print preview', save: 'Save page', install: 'Install as app', screenshot: 'Screenshot saved to Downloads', reader: 'Reader view',
+  find: 'Find in page', print: 'Print preview', save: 'Save page', install: 'Install as app', reader: 'Reader view',
   split: 'Split view', 'name-window': 'Name window', 'task-manager': 'Task manager', devtools: 'Developer tools', 'bookmark-all': 'Bookmarked all tabs', 'bookmarks-bar': 'Bookmarks bar',
 };
 
@@ -35,7 +37,7 @@ const ARTICLES: Record<string, string[]> = {
 };
 
 export class KiteBrowser extends LitElement {
-  static properties = { prefs: { state: true }, tick: { state: true }, panel: { state: true }, editing: { state: true }, vpn: { state: true }, crashNotice: { state: true }, newVersion: { state: true }, wipe: { state: true }, toast: { state: true }, zoomTick: { state: true }, exts: { state: true } };
+  static properties = { prefs: { state: true }, tick: { state: true }, panel: { state: true }, editing: { state: true }, vpn: { state: true }, crashNotice: { state: true }, newVersion: { state: true }, shooting: { state: true }, wipe: { state: true }, toast: { state: true }, zoomTick: { state: true }, exts: { state: true } };
   zoomTick = 0;
   exts: Extension[] = [];
   private bookmarked = new Set<string>();
@@ -49,6 +51,9 @@ export class KiteBrowser extends LitElement {
   vpn: 'off' | 'connecting' | 'on' = 'off';
   crashNotice = false;
   newVersion: UpdateInfo | null = null;
+  shooting = false;
+  private containerStore = new ContainerStore();
+  private onStorage = (e: StorageEvent) => { if (e.key === CONTAINERS_KEY) { this.containerStore.reload(); this.requestUpdate(); } };
   private updateTimer?: number;
   wipe = false;
   private model = new BrowserModel();
@@ -79,6 +84,8 @@ export class KiteBrowser extends LitElement {
     .url .path, .url .ph { color: var(--kite-theme-text-secondary); }
     .omni input { flex: 1; min-width: 0; border: none; outline: none; background: none; color: var(--kite-theme-text-primary); font: 400 14px/1 var(--kite-font-family-ui); }
     .omni input:focus-visible { outline: none; }
+    .ctr { display: inline-flex; align-items: center; gap: 6px; height: 26px; padding: 0 10px 0 8px; margin-left: -6px; border-radius: 999px; flex: none; font: 600 12.5px/1 var(--kite-font-family-ui); color: color-mix(in srgb, var(--c) 55%, var(--kite-theme-text-primary)); background: color-mix(in srgb, var(--c) 16%, transparent); box-shadow: inset 0 0 0 1px color-mix(in srgb, var(--c) 45%, transparent); }
+    .ctr span { text-box: trim-both cap alphabetic; }
     .shield { display: inline-flex; align-items: center; gap: 5px; height: 28px; padding: 0 12px 0 9px; border: none; border-radius: 999px; cursor: pointer; font: 500 13px/1 var(--kite-font-family-ui);
       background: color-mix(in srgb, var(--kite-theme-accent-lavender) 70%, transparent); color: var(--kite-theme-text-primary); font-variant-numeric: tabular-nums; }
     .shield kite-icon { color: var(--kite-theme-accent-default); }
@@ -149,6 +156,7 @@ export class KiteBrowser extends LitElement {
       this.updateTimer = window.setInterval(() => this.checkUpdates(), 24 * 3600_000);
     }
     addEventListener('keydown', this.onKey);
+    addEventListener('storage', this.onStorage);
     addEventListener('message', this.onMessage);
     addEventListener('pointerdown', this.onOutside);
   }
@@ -156,6 +164,7 @@ export class KiteBrowser extends LitElement {
   disconnectedCallback() {
     super.disconnectedCallback();
     removeEventListener('keydown', this.onKey);
+    removeEventListener('storage', this.onStorage);
     removeEventListener('message', this.onMessage);
     removeEventListener('pointerdown', this.onOutside);
     window.clearInterval(this.updateTimer);
@@ -224,6 +233,7 @@ export class KiteBrowser extends LitElement {
     else if (k === 'd') { e.preventDefault(); this.menuAction('bookmark'); }
     else if (k === 'delete' && e.shiftKey) { e.preventDefault(); this.menuAction('kite://settings#privacy'); }
     else if (k === 'j') { e.preventDefault(); this.menuAction('kite://downloads'); }
+    else if (k === 's' && e.shiftKey) { e.preventDefault(); this.menuAction('screenshot'); }
     else if (k === ',') { e.preventDefault(); this.menuAction('kite://settings'); }
     else if (k === 't' && e.shiftKey) { e.preventDefault(); m.reopenClosed(); }
     else if (k === 't') { e.preventDefault(); m.open(); }
@@ -236,8 +246,14 @@ export class KiteBrowser extends LitElement {
   private go(input: string, tab = this.model.active) {
     if (!tab) return;
     const url = /^[a-z]+:\/\//i.test(input) ? input : input.includes('.') && !input.includes(' ') ? `https://${input}` : `https://duckduckgo.com/?q=${encodeURIComponent(input)}`;
-    this.model.navigate(tab.id, url);
-    this.simulateLoad(tab.id);
+    const rule = this.containersOn ? this.containerStore.ruleFor(hostOf(url)) : undefined;
+    let target: Tab = tab;
+    if (rule && rule !== tab.containerId) {
+      target = tab.url === 'kite://newtab' ? (this.model.reopenInContainer(tab.id, rule) ?? tab) : this.model.open(url, { afterCurrent: true, containerId: rule });
+      this.notify(`Opened in ${this.containerStore.get(rule)?.name ?? 'its container'}`);
+    }
+    this.model.navigate(target.id, url);
+    this.simulateLoad(target.id);
   }
 
   private simulateLoad(id: string) {
@@ -273,6 +289,8 @@ export class KiteBrowser extends LitElement {
     if (action === 'zoom-reset') return this.zoom(0);
     if (action.startsWith('sidebar:')) return this.setSidebar(action.slice(8) as SidebarMode);
     if (action === 'vpn') { this.panel = 'vpn'; return; }
+    if (action === 'screenshot') { this.panel = null; this.shooting = true; return; }
+    if (action.startsWith('container-tab:')) { this.panel = null; m.open(undefined, { containerId: action.slice(14) }); return; }
     this.panel = null;
     if (action === 'new-tab') m.open();
     else if (action === 'new-window') this.openWindow(false);
@@ -313,11 +331,25 @@ export class KiteBrowser extends LitElement {
     return this.prefs['system.updateDismissed'] === u.latest ? null : u;
   }
 
+  private get containersOn() { return this.prefs['containers.enabled'] !== false; }
+
+  private get containerList(): Container[] { return this.containersOn ? this.containerStore.list() : []; }
+
   private tabAction(action: string, tabId: string) {
     const m = this.model;
     const tab = m.tabs.find((t) => t.id === tabId);
     if (!tab) return;
     const host = hostOf(tab.url);
+    if (action.startsWith('container:')) {
+      const id = action.slice(10) || undefined;
+      const fresh = m.reopenInContainer(tab.id, id);
+      if (fresh && fresh.id !== tab.id && !fresh.url.startsWith('kite://')) { m.navigate(fresh.id, fresh.url, true); this.simulateLoad(fresh.id); }
+      this.notify(id ? `Reopened in ${this.containerStore.get(id)?.name}` : 'Reopened without a container');
+      return;
+    }
+    if (action === 'always-container' && host && tab.containerId) { this.containerStore.setRule(host, tab.containerId); this.requestUpdate(); this.notify(`${host} will always open in ${this.containerStore.get(tab.containerId)?.name}`); return; }
+    if (action === 'manage-containers') { this.menuAction('kite://settings#tabs'); return; }
+    if (action === 'forget-container' && host) { this.containerStore.setRule(host, null); this.requestUpdate(); this.notify(`${host} can open in any container`); return; }
     if (action === 'reload') { m.navigate(tab.id, tab.url, true); this.simulateLoad(tab.id); }
     else if (action === 'new-window') { window.open(`${location.pathname}?open=${encodeURIComponent(tab.url)}`, '_blank', 'noopener'); m.close(tab.id); }
     else if (action === 'split') this.notify('Split view is coming soon');
@@ -340,7 +372,7 @@ export class KiteBrowser extends LitElement {
     const panelFor: Record<string, Panel> = { vpn: 'vpn', downloads: 'downloads', menu: 'menu', extensions: 'extensions' };
     const panel = panelFor[id];
     return html`<button class="tb" data-panel=${panel ?? ''} aria-label=${label} title=${label} aria-pressed=${panel ? String(this.panel === panel) : nothing}
-      @click=${() => { if (panel) this.panel = this.panel === panel ? null : panel; else if (id === 'home') this.go('kite://newtab'); else if (id === 'sidebar') bridge().setPref('tabs.layout', this.prefs['tabs.layout'] === 'vertical' ? 'horizontal' : 'vertical'); }}>
+      @click=${() => { if (panel) this.panel = this.panel === panel ? null : panel; else if (id === 'home') this.go('kite://newtab'); else if (id === 'sidebar') bridge().setPref('tabs.layout', this.prefs['tabs.layout'] === 'vertical' ? 'horizontal' : 'vertical'); else this.menuAction(id); }}>
       <kite-icon name=${icon} size="20"></kite-icon>
       ${id === 'vpn' && this.vpn === 'on' ? html`<span class="dot"></span>` : nothing}
     </button>`;
@@ -355,6 +387,12 @@ export class KiteBrowser extends LitElement {
     });
   }
 
+  private renderContainerChip(tab: Tab) {
+    const c = this.containersOn ? this.containerStore.get(tab.containerId) : undefined;
+    if (!c) return nothing;
+    return html`<span class="ctr" style="--c:${CONTAINER_COLORS[c.color]}" title="This tab is in the ${c.name} container. Its cookies and site data are kept apart from your other tabs."><kite-icon name=${c.icon} size="14"></kite-icon><span>${c.name}</span></span>`;
+  }
+
   private renderOmnibox(tab: Tab) {
     const internal = tab.url.startsWith('kite://');
     const host = hostOf(tab.url);
@@ -366,7 +404,7 @@ export class KiteBrowser extends LitElement {
           @keydown=${(e: KeyboardEvent) => { if (e.key === 'Enter') { const v = (e.target as HTMLInputElement).value.trim(); if (v) this.go(v); this.editing = false; } }} />`
       : html`<span class="url">${tab.url === 'kite://newtab' ? html`<span class="ph">Search or enter address</span>` : internal ? html`<span class="host">${tab.url}</span>` : html`<span class="host">${host}</span><span class="path">${path === '/' ? '' : path}</span>`}</span>`;
     return html`<div class="omni ${this.editing ? 'focused' : ''}" @click=${() => { if (!this.editing) this.editing = true; }}>
-      <kite-icon name=${this.editing ? 'search' : internal ? 'kite' : 'lock'} size="16"></kite-icon>
+      ${this.renderContainerChip(tab)}<kite-icon name=${this.editing ? 'search' : internal ? 'kite' : 'lock'} size="16"></kite-icon>
       ${field}
       <button class="shield" data-panel="shield" aria-label="Shield: ${tab.blocked} blocked" @pointerdown=${(e: Event) => e.preventDefault()} @click=${(e: Event) => { e.stopPropagation(); this.editing = false; this.panel = this.panel === 'shield' ? null : 'shield'; }}><kite-icon name="shield-check" size="16"></kite-icon><span class="n">${tab.blocked}</span></button>
       <button class="star" aria-label=${saved ? 'Remove bookmark' : 'Bookmark this page'} aria-pressed=${String(saved)} @pointerdown=${(e: Event) => e.preventDefault()} @click=${(e: Event) => { e.stopPropagation(); this.toggleBookmark(tab); }}><kite-icon name="bookmark-add" size="18"></kite-icon></button>
@@ -409,7 +447,7 @@ export class KiteBrowser extends LitElement {
     const tools = (this.prefs['appearance.toolbar'] as string[]) ?? [];
     const right = tools.filter((t) => !['back', 'forward', 'reload', 'shield'].includes(t));
     if (!right.includes('extensions')) right.splice(Math.max(0, right.indexOf('downloads')), 0, 'extensions');
-    const strip = html`<kite-tabstrip .model=${m} ?vertical=${vertical} @tab-action=${(e: CustomEvent) => this.tabAction(e.detail.action, e.detail.tabId)}></kite-tabstrip>`;
+    const strip = html`<kite-tabstrip .model=${m} .containers=${this.containerList} .ruleFor=${(h: string) => this.containerStore.ruleFor(h)} ?vertical=${vertical} @tab-action=${(e: CustomEvent) => this.tabAction(e.detail.action, e.detail.tabId)}></kite-tabstrip>`;
     return html`
       ${vertical && this.hasAttribute('autohide') ? html`<div class="hot" aria-hidden="true"></div>` : nothing}
       ${vertical ? html`<div class="side">${this.renderTool('sidebar')}${strip}</div>` : nothing}
@@ -428,7 +466,7 @@ export class KiteBrowser extends LitElement {
         <div class="panel-anchor">
           ${this.panel === 'shield' ? html`<kite-shield-panel .host=${hostOf(tab.url)} .blocked=${tab.blocked}></kite-shield-panel>` : nothing}
           ${this.panel === 'vpn' ? html`<kite-vpn-panel .status=${this.vpn} @vpn-status=${(e: CustomEvent) => (this.vpn = e.detail)}></kite-vpn-panel>` : nothing}
-          ${this.panel === 'menu' ? html`<kite-main-menu .zoom=${this.zoomOf(tab.id)} .sidebar=${this.sidebarMode} .vpn=${this.vpn} .closed=${[...m.closed].reverse().map((c) => ({ title: c.tab.title, icon: c.tab.icon }))} @menu-action=${(e: CustomEvent) => this.menuAction(e.detail)}></kite-main-menu>` : nothing}
+          ${this.panel === 'menu' ? html`<kite-main-menu .containers=${this.containerList} .zoom=${this.zoomOf(tab.id)} .sidebar=${this.sidebarMode} .vpn=${this.vpn} .closed=${[...m.closed].reverse().map((c) => ({ title: c.tab.title, icon: c.tab.icon }))} @menu-action=${(e: CustomEvent) => this.menuAction(e.detail)}></kite-main-menu>` : nothing}
           ${this.panel === 'extensions' ? html`<kite-extensions-panel .items=${this.exts} .host=${hostOf(tab.url)} @menu-action=${(e: CustomEvent) => this.menuAction(e.detail)}></kite-extensions-panel>` : nothing}
           ${this.panel?.startsWith('ext:') ? html`<kite-extension-popup .ext=${this.exts.find((x) => `ext:${x.id}` === this.panel)} .host=${hostOf(tab.url)}></kite-extension-popup>` : nothing}
           ${this.panel === 'downloads' ? html`<kite-downloads-bubble @menu-action=${(e: CustomEvent) => this.menuAction(e.detail)}></kite-downloads-bubble>` : nothing}
@@ -439,6 +477,7 @@ export class KiteBrowser extends LitElement {
         ${this.wipe ? html`<div class="wipe"></div>` : nothing}
         ${keyed(tab.id + tab.url, html`<div class="page" style=${this.zoomOf(tab.id) === 1 ? '' : `--zoom:${this.zoomOf(tab.id)}`}>${this.renderPage(tab)}</div>`)}
       </main>
+      ${this.shooting ? html`<kite-screenshot .target=${this.renderRoot.querySelector('main.content') as HTMLElement | null} @screenshot-done=${(e: CustomEvent) => { this.shooting = false; if (e.detail) this.notify(e.detail); }}></kite-screenshot>` : nothing}
       ${this.toast ? html`<div class="toast" role="status">${this.toast}</div>` : nothing}`;
   }
 }

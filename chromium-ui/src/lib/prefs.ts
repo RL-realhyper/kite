@@ -35,6 +35,7 @@ export const DEFAULT_PREFS: Prefs = {
   'ntp.searchPosition': 'center',
 
   'tabs.layout': 'horizontal',
+  'containers.enabled': true,
   'tabs.autohide': false,
   'tabs.width': 'standard',
   'tabs.closeButton': 'hover',
@@ -83,6 +84,8 @@ export const DEFAULT_PREFS: Prefs = {
   'passwords.autoSignIn': false,
   'passwords.masterPassword': false,
   'passwords.checkReuse': true,
+  'passwords.breachCheck': true,
+  'passwords.breachOnline': false,
   'autofill.addresses': true,
   'autofill.cards': false,
   'vault.requireDeviceAuth': true,

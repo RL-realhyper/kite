@@ -2,6 +2,7 @@ import { LitElement, css, html, nothing } from 'lit';
 import { focusRing } from '../components/controls';
 import { bridge, type DownloadItem } from '../lib/bridge';
 import type { BlockedItem, SiteShield } from '../lib/site-shield';
+import { CONTAINER_COLORS, type Container } from '../lib/containers';
 import type { Extension } from '../lib/extensions';
 import { formatBytes, formatEta, formatSpeed } from '../lib/format';
 
@@ -318,7 +319,8 @@ const SUBMENUS: Record<string, MenuEntry[]> = {
 };
 
 export class MainMenu extends LitElement {
-  static properties = { zoom: { type: Number }, sidebar: { type: String }, vpn: { type: String }, closed: { attribute: false }, open: { state: true }, openTop: { state: true } };
+  static properties = { containers: { attribute: false }, zoom: { type: Number }, sidebar: { type: String }, vpn: { type: String }, closed: { attribute: false }, open: { state: true }, openTop: { state: true } };
+  containers: Container[] = [];
   zoom = 1;
   sidebar: SidebarMode = 'off';
   vpn = 'off';
@@ -410,6 +412,12 @@ export class MainMenu extends LitElement {
 
   private renderSub() {
     if (!this.open) return nothing;
+    if (this.open === 'containers') {
+      return html`<div class="sub" role="menu" style="top:${this.openTop}px" @pointerenter=${() => clearTimeout(this.hoverTimer)} @keydown=${this.onKey}>
+        ${this.containers.map((c) => html`<button class="item" role="menuitem" @click=${() => this.emit(`container-tab:${c.id}`)}><kite-icon name=${c.icon} size="18" style="color:${CONTAINER_COLORS[c.color]}"></kite-icon><span class="title">${c.name}</span></button>`)}
+        <hr />${this.item({ icon: 'settings', label: 'Manage containers', action: 'kite://settings#tabs' })}
+      </div>`;
+    }
     let entries = SUBMENUS[this.open] ?? [];
     if (this.open === 'history') {
       entries = [{ icon: 'history', label: 'Show all history', keys: 'Ctrl H', action: 'kite://history' }, { icon: 'trash', label: 'Delete browsing data…', keys: 'Ctrl Shift Del', action: 'kite://settings#privacy' }];
@@ -428,6 +436,7 @@ export class MainMenu extends LitElement {
       <button class="item" role="menuitem" @pointerenter=${this.plain} @click=${() => this.emit('new-tab')}><kite-icon name="tab-new" size="18"></kite-icon>New tab<span class="end">Ctrl T</span></button>
       <button class="item" role="menuitem" @pointerenter=${this.plain} @click=${() => this.emit('new-window')}><kite-icon name="window" size="18"></kite-icon>New window<span class="end">Ctrl N</span></button>
       <button class="item" role="menuitem" @pointerenter=${this.plain} @click=${() => this.emit('private')}><kite-icon name="private" size="18"></kite-icon>New private window<span class="end">Ctrl Shift N</span></button>
+      ${this.containers.length ? this.parent('containers', 'tab-new', 'New container tab') : nothing}
       <hr />
       <button class="item" role="menuitem" @pointerenter=${this.plain} @click=${() => this.emit('vpn')}><kite-icon name="vpn" size="18"></kite-icon>VPN<span class="end"><span class="state ${this.vpn === 'on' ? 'on' : ''}">${vpnLabel}</span></span></button>
       <hr />

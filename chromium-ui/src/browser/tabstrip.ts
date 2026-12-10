@@ -1,17 +1,20 @@
 import { LitElement, css, html, nothing, type PropertyValues } from 'lit';
 import { repeat } from 'lit/directives/repeat.js';
 import { focusRing } from '../components/controls';
+import { CONTAINER_COLORS, type Container } from '../lib/containers';
 import { GROUP_COLORS, hostOf, type BrowserModel, type Group, type GroupColor, type Tab } from './model';
 
 type MenuState = { x: number; y: number; tabId?: string; groupId?: string } | null;
 type DragState = { id: string; startX: number; startY: number; offset: number; active: boolean; pointerId: number } | null;
 
 export class TabStrip extends LitElement {
-  static properties = { model: { attribute: false }, vertical: { type: Boolean, reflect: true }, menu: { state: true }, sub: { state: true }, renaming: { state: true }, tick: { state: true } };
+  static properties = { model: { attribute: false }, vertical: { type: Boolean, reflect: true }, menu: { state: true }, sub: { state: true }, containers: { attribute: false }, ruleFor: { attribute: false }, renaming: { state: true }, tick: { state: true } };
   model!: BrowserModel;
   vertical = false;
   menu: MenuState = null;
   sub = '';
+  containers: Container[] = [];
+  ruleFor: (host: string) => string | undefined = () => undefined;
   renaming = '';
   tick = 0;
   private rects = new Map<string, DOMRect>();
@@ -59,6 +62,8 @@ export class TabStrip extends LitElement {
     .new { display: grid; place-items: center; width: 32px; height: 32px; flex: none; border: none; border-radius: 10px; background: none; color: var(--kite-theme-text-secondary); cursor: pointer; }
     .new:hover { background: var(--kite-theme-bg-surface); color: var(--kite-theme-text-primary); }
     .muted-ic { flex: none; color: var(--kite-theme-text-secondary); }
+    .tab.contained::after { content: ''; position: absolute; left: 12px; right: 12px; bottom: 2px; height: 3px; border-radius: 3px; background: var(--container); pointer-events: none; }
+    :host([vertical]) .tab.contained::after { left: 3px; right: auto; top: 8px; bottom: 8px; width: 3px; height: auto; }
     .menu { position: fixed; z-index: 50; margin: 0; inset: auto; border: none; overflow: visible; color: inherit; min-width: 280px; padding: 8px; border-radius: 20px; background: var(--kite-theme-bg-surface-strong);
       box-shadow: inset 0 0 0 1px var(--kite-theme-border-luminous), 0 18px 56px -18px rgb(7 11 28 / 0.5); animation: pop var(--kite-motion-duration-base) cubic-bezier(0.34, 1.3, 0.64, 1); }
     @keyframes pop { from { opacity: 0; transform: scale(0.95); } }
@@ -183,6 +188,24 @@ export class TabStrip extends LitElement {
     this.dispatchEvent(new CustomEvent('tab-action', { detail: { action, tabId }, bubbles: true, composed: true }));
   }
 
+  private renderContainerSub(tab: Tab, host: string) {
+    const current = this.containers.find((c) => c.id === tab.containerId);
+    const ruled = host ? this.ruleFor(host) : undefined;
+    return html`<div class="has-sub" @mouseenter=${() => (this.sub = 'container')} @mouseleave=${() => (this.sub = '')}>
+      <button role="menuitem" aria-haspopup="menu" aria-expanded=${String(this.sub === 'container')} @click=${() => (this.sub = this.sub === 'container' ? '' : 'container')}
+        @keydown=${(e: KeyboardEvent) => { if (e.key === 'ArrowRight') { this.sub = 'container'; this.updateComplete.then(() => (this.renderRoot.querySelector('.sub button') as HTMLElement | null)?.focus()); } }}>
+        <span class="ic"><kite-icon name="private" size="18"></kite-icon></span><span class="txt">${current ? `In ${current.name}` : 'Open in container'}</span><kite-icon class="more" name="chevron-right" size="16"></kite-icon></button>
+      ${this.sub === 'container' ? html`<div class="menu sub" role="menu" @keydown=${(e: KeyboardEvent) => { if (e.key === 'ArrowLeft') this.sub = ''; }}>
+        ${this.containers.map((c) => html`<button role="menuitem" ?disabled=${c.id === tab.containerId} @click=${() => this.run(() => this.emitTab(`container:${c.id}`, tab.id))}><span class="ic"><kite-icon name=${c.icon} size="18" style="color:${CONTAINER_COLORS[c.color]}"></kite-icon></span><span class="txt">${c.name}</span></button>`)}
+        ${tab.containerId ? this.item('close', 'No container', () => this.emitTab('container:', tab.id)) : nothing}
+        ${host && current ? html`<hr />${ruled === current.id
+          ? this.item('history', `Let ${host} open anywhere`, () => this.emitTab('forget-container', tab.id))
+          : this.item('pin', `Always open ${host} in ${current.name}`, () => this.emitTab('always-container', tab.id))}` : nothing}
+        <hr />${this.item('settings', 'Manage containers', () => this.emitTab('manage-containers', tab.id))}
+      </div>` : nothing}
+    </div>`;
+  }
+
   private renderTabMenu(tab: Tab) {
     const m = this.model;
     const index = m.tabs.indexOf(tab);
@@ -206,6 +229,7 @@ export class TabStrip extends LitElement {
         </div>` : nothing}
       </div>`}
       ${tab.groupId ? this.item('minus', 'Remove from group', () => m.removeFromGroup(tab.id)) : nothing}
+      ${this.containers.length ? this.renderContainerSub(tab, host) : nothing}
       ${this.item('window', 'Move tab to new window', () => this.emitTab('new-window', tab.id))}
       ${this.item('split-view', 'Open in split view', () => this.emitTab('split', tab.id))}
       <hr />
@@ -260,8 +284,9 @@ export class TabStrip extends LitElement {
   private renderTab(tab: Tab) {
     const g = this.model.group(tab.groupId);
     const selected = tab.id === this.model.activeId;
-    return html`<div class="tab ${tab.pinned ? 'pinned' : ''} ${tab.sleeping ? 'sleeping' : ''} ${g ? 'grouped' : ''}" data-key=${tab.id} role="tab" aria-selected=${String(selected)} tabindex=${selected ? 0 : -1}
-      style=${g ? `--group:${GROUP_COLORS[g.color]}` : ''} title=${tab.sleeping ? `${tab.title} (sleeping to save memory)` : tab.title}
+    const container = this.containers.find((c) => c.id === tab.containerId);
+    return html`<div class="tab ${tab.pinned ? 'pinned' : ''} ${tab.sleeping ? 'sleeping' : ''} ${g ? 'grouped' : ''} ${container ? 'contained' : ''}" data-key=${tab.id} role="tab" aria-selected=${String(selected)} tabindex=${selected ? 0 : -1}
+      style=${`${g ? `--group:${GROUP_COLORS[g.color]};` : ''}${container ? `--container:${CONTAINER_COLORS[container.color]};` : ''}`} title=${`${tab.sleeping ? `${tab.title} (sleeping to save memory)` : tab.title}${container ? ` · ${container.name}` : ''}`}
       @pointerdown=${(e: PointerEvent) => this.onPointerDown(e, tab)} @pointermove=${(e: PointerEvent) => this.onPointerMove(e, tab)} @pointerup=${this.onPointerUp} @pointercancel=${this.onPointerUp}
       @auxclick=${(e: MouseEvent) => { if (e.button === 1) this.closeTab(tab.id); }} @contextmenu=${(e: MouseEvent) => this.openMenu(e, { tabId: tab.id })}
       @keydown=${(e: KeyboardEvent) => { if (e.key === 'Delete') this.closeTab(tab.id); }}>

@@ -8,6 +8,8 @@ import { focusRing } from '../components/controls';
 import chromiumVersion from '../../../CHROMIUM_VERSION?raw';
 import { CHANNEL_NAMES, currentChannel } from '../lib/channel';
 import { installedVersion, type UpdateInfo } from '../lib/updates';
+import type { BreachResult } from '../lib/breach';
+import { CONTAINERS_KEY, CONTAINER_COLORS, CONTAINER_ICONS, ContainerStore, type ContainerColor } from '../lib/containers';
 
 export class PrefWidget extends LitElement {
   static properties = { prefs: { attribute: false } };
@@ -24,6 +26,11 @@ export class PrefWidget extends LitElement {
 
 export const widgetStyles = [focusRing, css`
   :host { display: block; }
+  .breach-summary { display: flex; align-items: center; gap: 10px; margin-bottom: 12px; padding: 12px 14px; border-radius: var(--kite-radius-control); font-size: 14px; line-height: 1.4; }
+  .breach-summary.good { background: color-mix(in srgb, var(--kite-theme-accent-lavender) 45%, transparent); }
+  .breach-summary.bad { background: color-mix(in srgb, var(--kite-theme-accent-halo) 55%, transparent); }
+  .breach-summary .link { all: unset; cursor: pointer; font-weight: 600; color: var(--kite-theme-text-link); flex: none; }
+  .breached { display: inline-flex; align-items: center; gap: 6px; margin-top: 4px; padding: 2px 8px; border-radius: 8px; font: 600 12px/1.5 var(--kite-font-family-ui); background: color-mix(in srgb, var(--kite-theme-accent-halo) 60%, transparent); color: var(--kite-theme-text-primary); }
   .grid { display: grid; gap: 12px; grid-template-columns: repeat(auto-fill, minmax(150px, 1fr)); }
   .tile {
     all: unset; box-sizing: border-box; cursor: pointer; display: flex; flex-direction: column; gap: 8px; padding: 14px; border-radius: var(--kite-radius-control);
@@ -264,8 +271,10 @@ export class VaultStatusCard extends PrefWidget {
 }
 
 export class PasswordList extends PrefWidget {
-  static properties = { ...PrefWidget.properties, items: { state: true }, query: { state: true }, shown: { state: true }, copied: { state: true } };
+  static properties = { ...PrefWidget.properties, items: { state: true }, query: { state: true }, shown: { state: true }, copied: { state: true }, breaches: { state: true }, checking: { state: true } };
   items: SavedPassword[] = [];
+  breaches: Record<string, BreachResult> | null = null;
+  checking = false;
   query = '';
   shown = new Map<string, string>();
   copied = '';
@@ -294,11 +303,29 @@ export class PasswordList extends PrefWidget {
     window.setTimeout(() => { if (this.copied === p.id) this.copied = ''; }, 1800);
   }
   static styles = widgetStyles;
-  connectedCallback() { super.connectedCallback(); bridge().getPasswords().then((p) => (this.items = p)); }
+  connectedCallback() {
+    super.connectedCallback();
+    bridge().getPasswords().then((p) => { this.items = p; if (this.get('passwords.breachCheck') !== false) this.checkBreaches(); });
+  }
+
+  private async checkBreaches() {
+    this.checking = true;
+    try { this.breaches = await bridge().checkPasswordBreaches(); } finally { this.checking = false; }
+  }
+
+  private breachSummary() {
+    if (this.get('passwords.breachCheck') === false) return nothing;
+    if (this.checking) return html`<div class="muted" role="status">Checking your passwords…</div>`;
+    if (!this.breaches) return nothing;
+    const found = Object.values(this.breaches).filter((r) => r === 'breached').length;
+    const unknown = Object.values(this.breaches).filter((r) => r === 'unknown').length;
+    const where = this.get('passwords.breachOnline') ? 'Have I Been Pwned and Kite’s built-in list' : 'Kite’s built-in list of leaked passwords';
+    return html`<div class="breach-summary ${found ? 'bad' : 'good'}" role="status"><kite-icon name=${found ? 'warning' : 'shield-check'} size="18"></kite-icon><span class="grow">${found ? `${found} ${found === 1 ? 'password was' : 'passwords were'} found in data breaches. Change ${found === 1 ? 'it' : 'them'} on those sites.` : `None of your passwords are on ${where}.`}${unknown ? ` ${unknown} couldn’t be checked online.` : ''}</span><button class="link" @click=${() => this.checkBreaches()}>Check now</button></div>`;
+  }
   render() {
     const shown = this.items.filter((p) => `${p.site} ${p.username}`.includes(this.query.toLowerCase()));
-    return html`<input type="text" placeholder="Search passwords" aria-label="Search passwords" @input=${(e: Event) => (this.query = (e.target as HTMLInputElement).value)} />
-      ${shown.map((p) => html`<div class="row"><span class="badge">${p.site[0].toUpperCase()}</span><span class="grow"><div class="label">${p.site}</div><div class="muted">${p.username}${p.reused ? ' · reused on another site' : ''}</div>${this.shown.has(p.id) ? html`<div class="label" style="font-family:var(--kite-font-family-mono);margin-top:4px;user-select:all">${this.shown.get(p.id)}</div>` : nothing}</span>
+    return html`${this.breachSummary()}<input type="text" placeholder="Search passwords" aria-label="Search passwords" @input=${(e: Event) => (this.query = (e.target as HTMLInputElement).value)} />
+      ${shown.map((p) => html`<div class="row"><span class="badge">${p.site[0].toUpperCase()}</span><span class="grow"><div class="label">${p.site}</div><div class="muted">${p.username}${p.reused ? ' · reused on another site' : ''}</div>${this.breaches?.[p.id] === 'breached' ? html`<div class="breached"><kite-icon name="warning" size="14"></kite-icon>Found in a data breach. Change this password.</div>` : nothing}${this.shown.has(p.id) ? html`<div class="label" style="font-family:var(--kite-font-family-mono);margin-top:4px;user-select:all">${this.shown.get(p.id)}</div>` : nothing}</span>
         <button class="icon-btn" aria-label=${this.shown.has(p.id) ? 'Hide password' : 'Show password'} @click=${() => this.toggleShow(p)}><kite-icon name=${this.shown.has(p.id) ? 'eye-off' : 'eye'} size="18"></kite-icon></button>
         <button class="icon-btn" aria-label=${this.copied === p.id ? 'Copied' : 'Copy password'} @click=${() => this.copy(p)}><kite-icon name=${this.copied === p.id ? 'check' : 'copy'} size="18"></kite-icon></button></div>`)}
       <div class="actions"><kite-button icon="plus">Add password</kite-button><kite-button>Import from CSV</kite-button><kite-button>Export</kite-button></div>`;
@@ -462,11 +489,51 @@ export class AboutCard extends PrefWidget {
   }
 }
 
+export class ContainersManager extends PrefWidget {
+  static styles = [...widgetStyles, css`
+    .ctr { display: grid; grid-template-columns: 40px minmax(0, 1fr) auto; gap: 12px; align-items: center; padding: 12px 0; border-top: 1px solid var(--kite-theme-border-subtle); }
+    .ctr:first-of-type { border-top: none; }
+    .swatch-icon { display: grid; place-items: center; width: 40px; height: 40px; border-radius: 12px; }
+    .ctr input { width: 100%; box-sizing: border-box; }
+    .picks { display: flex; flex-wrap: wrap; gap: 8px; margin-top: 8px; }
+    .dot { all: unset; cursor: pointer; width: 20px; height: 20px; border-radius: 50%; }
+    .dot[aria-pressed='true'] { outline: 2px solid var(--kite-theme-text-primary); outline-offset: 2px; }
+    .ico { all: unset; cursor: pointer; display: grid; place-items: center; width: 28px; height: 28px; border-radius: 8px; color: var(--kite-theme-text-secondary); }
+    .ico[aria-pressed='true'] { background: var(--kite-theme-bg-surface-sunken); color: var(--kite-theme-text-primary); box-shadow: inset 0 0 0 1px var(--kite-theme-border-subtle); }
+    h4 { margin: 18px 0 6px; font: 600 13px/1.3 var(--kite-font-family-ui); color: var(--kite-theme-text-secondary); }
+  `];
+  private store = new ContainerStore();
+  private onStorage = (e: StorageEvent) => { if (e.key === CONTAINERS_KEY) { this.store.reload(); this.requestUpdate(); } };
+  connectedCallback() { super.connectedCallback(); addEventListener('storage', this.onStorage); }
+  disconnectedCallback() { super.disconnectedCallback(); removeEventListener('storage', this.onStorage); }
+
+  private change(fn: () => void) { fn(); this.requestUpdate(); }
+
+  render() {
+    const colors = Object.keys(CONTAINER_COLORS) as ContainerColor[];
+    const rules = this.store.rules();
+    return html`${this.store.list().map((c) => html`<div class="ctr">
+        <span class="swatch-icon" style="background:color-mix(in srgb, ${CONTAINER_COLORS[c.color]} 18%, transparent);color:${CONTAINER_COLORS[c.color]}"><kite-icon name=${c.icon} size="20"></kite-icon></span>
+        <div>
+          <input type="text" aria-label="Container name" .value=${c.name} @change=${(e: Event) => this.change(() => this.store.update(c.id, { name: (e.target as HTMLInputElement).value }))} />
+          <div class="picks" role="group" aria-label="Colour for ${c.name}">${colors.map((col) => html`<button class="dot" aria-label=${col} aria-pressed=${String(c.color === col)} style="background:${CONTAINER_COLORS[col]}" @click=${() => this.change(() => this.store.update(c.id, { color: col }))}></button>`)}</div>
+          <div class="picks" role="group" aria-label="Icon for ${c.name}">${CONTAINER_ICONS.map((icon) => html`<button class="ico" aria-label=${icon} aria-pressed=${String(c.icon === icon)} @click=${() => this.change(() => this.store.update(c.id, { icon }))}><kite-icon name=${icon} size="16"></kite-icon></button>`)}</div>
+        </div>
+        <button class="icon-btn" aria-label="Delete ${c.name}" @click=${() => { if (confirm(`Delete the ${c.name} container? Its tabs move out of it and its cookies are deleted.`)) this.change(() => this.store.remove(c.id)); }}><kite-icon name="trash" size="18"></kite-icon></button>
+      </div>`)}
+      <div class="actions"><kite-button icon="plus" @click=${() => this.change(() => this.store.add('New container', colors[this.store.list().length % colors.length]))}>Add container</kite-button></div>
+      <h4>Sites that always open in a container</h4>
+      ${rules.length
+        ? rules.map((r) => html`<div class="row"><kite-icon name=${r.container.icon} size="18" style="color:${CONTAINER_COLORS[r.container.color]}"></kite-icon><span class="grow"><div class="label">${r.host}</div><div class="muted">${r.container.name}</div></span><button class="icon-btn" aria-label="Stop opening ${r.host} in ${r.container.name}" @click=${() => this.change(() => this.store.setRule(r.host, null))}><kite-icon name="close" size="18"></kite-icon></button></div>`)
+        : html`<p class="muted">None yet. Right-click a tab in a container and choose “Always open this site here”.</p>`}`;
+  }
+}
+
 const widgets: Record<string, CustomElementConstructor> = {
   'kite-import-card': ImportCard, 'kite-profile-color': ProfileColor, 'kite-theme-picker': ThemePicker, 'kite-accent-picker': AccentPicker,
   'kite-sky-picker': SkyPicker, 'kite-toolbar-editor': ToolbarEditor, 'kite-filter-lists': FilterLists, 'kite-encryption-card': EncryptionCard,
   'kite-no-data-card': NoDataCard, 'kite-password-list': PasswordList, 'kite-vault-status': VaultStatusCard, 'kite-vpn-account': VpnAccount, 'kite-vpn-note': VpnNote,
   'kite-sync-panel': SyncPanel, 'kite-sync-types': SyncTypes, 'kite-language-list': LanguageList, 'kite-spellcheck-langs': SpellcheckLangs,
-  'kite-translate-lists': TranslateLists, 'kite-download-location': DownloadLocation, 'kite-about-card': AboutCard,
+  'kite-translate-lists': TranslateLists, 'kite-download-location': DownloadLocation, 'kite-about-card': AboutCard, 'kite-containers': ContainersManager,
 };
 for (const [tag, ctor] of Object.entries(widgets)) customElements.define(tag, ctor);
