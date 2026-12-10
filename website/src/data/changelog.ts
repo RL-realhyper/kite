@@ -77,7 +77,7 @@ export const changelog: ChangelogRelease[] = [
                 'Browser shortcuts now work inside the new tab page, Settings, Downloads and Extensions too.',
               ],
               Fixed: [
-                'The lock and the address in the address bar, and the blocked-tracker count on the shield, now sit exactly in the middle instead of slightly low.','Clicking the address bar now puts the cursor in it straight away.'],
+                'The lock and the address in the address bar, and the blocked-tracker count on the shield, now sit exactly in the middle instead of slightly low.', 'The big tracker count in the shield panel uses Kite’s app font (Plus Jakarta Sans) instead of the serif display font.','Clicking the address bar now puts the cursor in it straight away.'],
             },
           },
           {

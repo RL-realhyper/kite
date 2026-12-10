@@ -28,7 +28,7 @@ export class ShieldPanel extends LitElement {
   private raf = 0;
   static styles = [...panelBase, css`
     .counter { margin-top: 16px; padding: 16px; border-radius: 22px; background: var(--kite-theme-bg-surface-sunken); }
-    .count { font: 400 48px/1 var(--kite-font-family-display); font-variant-numeric: tabular-nums; }
+    .count { font: 700 44px/1 var(--kite-font-family-ui); letter-spacing: -0.02em; font-variant-numeric: tabular-nums; }
     .item { padding: 9px 0; font-size: 14px; }
     .item kite-icon { color: var(--kite-theme-text-secondary); }
     .off .counter, .off .list { opacity: 0.45; }
