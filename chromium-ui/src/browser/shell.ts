@@ -4,7 +4,7 @@ import { bridge } from '../lib/bridge';
 import type { Prefs } from '../lib/prefs';
 import { applyAppearance } from '../lib/theme';
 import { focusRing } from '../components/controls';
-import { BrowserModel, titleFor, type Tab } from './model';
+import { BrowserModel, hostOf, titleFor, type Tab } from './model';
 import { extensionTile, tileStyles, type SidebarMode } from './panels';
 import type { Extension } from '../lib/extensions';
 import { CHANNEL_NAMES, currentChannel } from '../lib/channel';
@@ -25,7 +25,6 @@ const TOOL_ICONS: Record<string, [string, string]> = {
 };
 type Panel = 'shield' | 'vpn' | 'menu' | 'downloads' | 'extensions' | `ext:${string}` | null;
 
-function hostOf(url: string) { try { return new URL(url).hostname.replace(/^www\./, ''); } catch { return ''; } }
 
 const ARTICLES: Record<string, string[]> = {
   default: [
@@ -136,6 +135,8 @@ export class KiteBrowser extends LitElement {
     this.toggleAttribute('private', this.isPrivate);
     if (this.isPrivate) this.model.loadPrivate();
     else this.model.load(this.prefs['startup.mode'] === 'restore', Boolean(this.prefs['startup.restoreAfterCrash']));
+    const moved = new URLSearchParams(location.search).get('open');
+    if (moved && /^(kite|https?):\/\//.test(moved)) this.model.open(moved);
     this.crashNotice = this.model.crashed && Boolean(this.prefs['startup.restoreAfterCrash']);
     this.exts = await bridge().getExtensions();
     bridge().onExtensionsChanged((items) => (this.exts = items));
@@ -312,6 +313,22 @@ export class KiteBrowser extends LitElement {
     return this.prefs['system.updateDismissed'] === u.latest ? null : u;
   }
 
+  private tabAction(action: string, tabId: string) {
+    const m = this.model;
+    const tab = m.tabs.find((t) => t.id === tabId);
+    if (!tab) return;
+    const host = hostOf(tab.url);
+    if (action === 'reload') { m.navigate(tab.id, tab.url, true); this.simulateLoad(tab.id); }
+    else if (action === 'new-window') { window.open(`${location.pathname}?open=${encodeURIComponent(tab.url)}`, '_blank', 'noopener'); m.close(tab.id); }
+    else if (action === 'split') this.notify('Split view is coming soon');
+    else if (action === 'mute-site' || action === 'unmute-site') { m.setMuted(m.tabs.filter((t) => hostOf(t.url) === host).map((t) => t.id), action === 'mute-site'); this.notify(action === 'mute-site' ? `Muted ${host}` : `Unmuted ${host}`); }
+    else if (action === 'copy-link') navigator.clipboard?.writeText(tab.url).then(() => this.notify('Link copied'), () => this.notify('Couldn’t copy the link'));
+    else if (action === 'reading-list') this.notify(`Added ${tab.title} to your reading list`);
+    else if (action === 'bookmark') this.toggleBookmark(tab);
+    else if (action === 'bookmark-all') { for (const t of m.tabs) if (!t.url.startsWith('kite://')) this.bookmarked.add(t.url); this.requestUpdate(); this.notify('Bookmarked all tabs'); }
+    else if (action === 'tabs-vertical' || action === 'tabs-horizontal') bridge().setPref('tabs.layout', action === 'tabs-vertical' ? 'vertical' : 'horizontal');
+  }
+
   private notify(text: string) {
     this.toast = text;
     window.setTimeout(() => { if (this.toast === text) this.toast = ''; }, 2600);
@@ -392,7 +409,7 @@ export class KiteBrowser extends LitElement {
     const tools = (this.prefs['appearance.toolbar'] as string[]) ?? [];
     const right = tools.filter((t) => !['back', 'forward', 'reload', 'shield'].includes(t));
     if (!right.includes('extensions')) right.splice(Math.max(0, right.indexOf('downloads')), 0, 'extensions');
-    const strip = html`<kite-tabstrip .model=${m} ?vertical=${vertical}></kite-tabstrip>`;
+    const strip = html`<kite-tabstrip .model=${m} ?vertical=${vertical} @tab-action=${(e: CustomEvent) => this.tabAction(e.detail.action, e.detail.tabId)}></kite-tabstrip>`;
     return html`
       ${vertical && this.hasAttribute('autohide') ? html`<div class="hot" aria-hidden="true"></div>` : nothing}
       ${vertical ? html`<div class="side">${this.renderTool('sidebar')}${strip}</div>` : nothing}

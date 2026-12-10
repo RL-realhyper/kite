@@ -36,6 +36,7 @@ export const changelog: ChangelogRelease[] = [
             date: '2026-12-10',
             changes: {
               Added: [
+                'A fuller tab menu with more room between items: add to a group or a new group, move to a new window, open in split view, reload, duplicate, pin, mute the tab or the whole site, put a tab to sleep, copy its link, add it to the reading list, bookmark it, close duplicates, other tabs or tabs to the right, reopen a closed tab, bookmark all tabs, and switch to vertical tabs. Muted tabs show a muted speaker.',
                 'Private windows: a separate window in the night theme that saves nothing when it closes.',
                 'An auto-hiding tab sidebar that slides in when you move to the left edge.',
               ],
@@ -136,6 +137,7 @@ export const changelog: ChangelogRelease[] = [
             date: '2026-12-10',
             changes: {
               Added: [
+                'Kite Shield has controls for each site: trackers and ads (Strict, Standard or Off), block scripts, fingerprint protection, which cookies to block, secure connections, and forget this site when you close it. The count opens a list of what was blocked, Use my defaults undoes your changes, and Filter lists and All settings are one click away.',
                 'Your passwords, passkeys, payment cards, addresses and sign-in cookies are encrypted with AES-256-GCM using a key sealed by your device’s security chip (TPM on Windows and Linux, Secure Enclave on Mac), so a copy of your files can’t be read on another computer.',
                 'Device protection card in Settings › Passwords and autofill, with an option to confirm it’s you before passwords and cards are shown or filled.',
               ],

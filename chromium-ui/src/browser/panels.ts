@@ -1,6 +1,7 @@
 import { LitElement, css, html, nothing } from 'lit';
 import { focusRing } from '../components/controls';
 import { bridge, type DownloadItem } from '../lib/bridge';
+import type { BlockedItem, SiteShield } from '../lib/site-shield';
 import type { Extension } from '../lib/extensions';
 import { formatBytes, formatEta, formatSpeed } from '../lib/format';
 
@@ -19,22 +20,61 @@ const panelBase = [focusRing, css`
   hr { border: none; border-top: 1px solid var(--kite-theme-border-subtle); margin: 14px 0; }
 `];
 
+const TRACKER_LEVELS = [{ value: 'strict', label: 'Strict' }, { value: 'standard', label: 'Standard' }, { value: 'off', label: 'Off' }];
+const FINGERPRINT_MODES = [{ value: 'randomize', label: 'Randomize' }, { value: 'strict', label: 'Strict' }, { value: 'off', label: 'Off' }];
+const COOKIE_MODES = [{ value: 'block-third-party', label: 'Cross-site' }, { value: 'block-all', label: 'All' }, { value: 'allow', label: 'None' }];
+const HTTPS_MODES = [{ value: 'upgrade', label: 'Upgrade' }, { value: 'only', label: 'HTTPS only' }, { value: 'off', label: 'Off' }];
+
 export class ShieldPanel extends LitElement {
-  static properties = { host: { type: String }, blocked: { type: Number }, on: { state: true }, shown: { state: true } };
+  static properties = {
+    host: { type: String }, blocked: { type: Number }, shown: { state: true }, settings: { state: true }, custom: { state: true },
+    view: { state: true }, controlsOpen: { state: true }, items: { state: true },
+  };
   host = '';
   blocked = 0;
-  on = true;
   shown = 0;
+  settings: SiteShield | null = null;
+  custom = false;
+  view: 'main' | 'blocked' = 'main';
+  controlsOpen = false;
+  items: BlockedItem[] = [];
   private raf = 0;
   static styles = [...panelBase, css`
-    .counter { margin-top: 16px; padding: 16px; border-radius: 22px; background: var(--kite-theme-bg-surface-sunken); }
+    :host { width: 380px; max-height: min(720px, calc(100vh - 120px)); overflow-y: auto; scrollbar-width: thin; }
+    .counter { all: unset; box-sizing: border-box; display: flex; align-items: center; gap: 14px; width: 100%; margin-top: 16px; padding: 16px 18px; border-radius: 22px; cursor: pointer;
+      background: var(--kite-theme-bg-surface-sunken); transition: background var(--kite-motion-duration-fast); }
+    .counter:hover:not([disabled]) { background: color-mix(in srgb, var(--kite-theme-accent-lavender) 45%, var(--kite-theme-bg-surface-sunken)); }
+    .counter[disabled] { cursor: default; }
     .count { font: 700 44px/1 var(--kite-font-family-ui); letter-spacing: -0.02em; font-variant-numeric: tabular-nums; }
-    .item { padding: 9px 0; font-size: 14px; }
-    .item kite-icon { color: var(--kite-theme-text-secondary); }
-    .off .counter, .off .list { opacity: 0.45; }
+    .counter .grow { font-size: 14px; color: var(--kite-theme-text-secondary); }
+    .counter kite-icon { color: var(--kite-theme-text-secondary); }
+    .toggle-controls { all: unset; box-sizing: border-box; cursor: pointer; display: flex; align-items: center; gap: 12px; width: 100%; margin-top: 14px; padding: 10px 4px; border-radius: 14px; font: 600 14px/1.3 var(--kite-font-family-ui); color: var(--kite-theme-text-link); }
+    .toggle-controls .chev { margin-left: auto; transition: transform var(--kite-motion-duration-fast) var(--kite-motion-easing-standard); }
+    .toggle-controls[aria-expanded='true'] .chev { transform: rotate(180deg); }
+    .controls { display: flex; flex-direction: column; gap: 4px; margin-top: 4px; }
+    .control { display: grid; grid-template-columns: 22px minmax(0, 1fr) auto; align-items: center; column-gap: 12px; row-gap: 10px; padding: 12px 4px; border-top: 1px solid var(--kite-theme-border-subtle); }
+    .control > kite-icon { color: var(--kite-theme-text-secondary); align-self: start; margin-top: 1px; }
+    .control .label { font: 500 14px/1.35 var(--kite-font-family-ui); }
+    .control .hint { margin-top: 3px; font-size: 12.5px; line-height: 1.4; color: var(--kite-theme-text-secondary); }
+    .control kite-segmented { grid-column: 2 / 4; }
+    .chip { display: inline-grid; place-items: center; min-width: 22px; height: 20px; padding: 0 7px; margin-left: 6px; border-radius: 999px; font: 600 12px/1 var(--kite-font-family-ui); vertical-align: 1px;
+      background: color-mix(in srgb, var(--kite-theme-accent-lavender) 70%, transparent); }
+    .actions { display: grid; grid-template-columns: 1fr 1fr; gap: 10px; margin-top: 16px; }
+    .actions button { all: unset; box-sizing: border-box; cursor: pointer; display: flex; align-items: center; justify-content: center; gap: 8px; height: 42px; border-radius: 999px; font: 600 14px/1 var(--kite-font-family-ui);
+      background: var(--kite-theme-bg-surface-sunken); box-shadow: inset 0 0 0 1px var(--kite-theme-border-subtle); }
+    .actions button:hover { box-shadow: inset 0 0 0 1px var(--kite-ui-accent); }
+    .foot { display: flex; align-items: center; justify-content: space-between; gap: 12px; margin-top: 14px; }
+    .back { all: unset; cursor: pointer; display: grid; place-items: center; width: 36px; height: 36px; border-radius: 50%; flex: none; }
+    .back:hover { background: var(--kite-theme-bg-surface-sunken); }
+    .blocked { list-style: none; margin: 14px 0 0; padding: 0; display: flex; flex-direction: column; gap: 6px; }
+    .blocked li { display: flex; align-items: center; gap: 10px; padding: 10px 12px; border-radius: 14px; background: var(--kite-theme-bg-surface-sunken); font-size: 13.5px; }
+    .blocked .host { flex: 1; min-width: 0; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; font-family: var(--kite-font-family-mono); font-size: 12.5px; }
+    .off .counter, .off .controls { opacity: 0.45; pointer-events: none; }
   `];
+
   connectedCallback() {
     super.connectedCallback();
+    this.load();
     const start = performance.now();
     const step = (now: number) => {
       const t = Math.min(1, (now - start) / 700);
@@ -43,20 +83,97 @@ export class ShieldPanel extends LitElement {
     };
     this.raf = requestAnimationFrame(step);
   }
+
   disconnectedCallback() { super.disconnectedCallback(); cancelAnimationFrame(this.raf); }
+
+  private async load() {
+    const prefs = await bridge().getPrefs();
+    this.controlsOpen = prefs['shield.panelControlsOpen'] === true;
+    if (!this.host || this.host.startsWith('kite')) return;
+    const { settings, custom } = await bridge().getSiteShield(this.host);
+    this.settings = settings;
+    this.custom = custom;
+  }
+
+  private async change(patch: Partial<SiteShield>) {
+    this.settings = await bridge().setSiteShield(this.host, patch);
+    this.custom = (await bridge().getSiteShield(this.host)).custom;
+  }
+
+  private async reset() {
+    this.settings = await bridge().resetSiteShield(this.host);
+    this.custom = false;
+  }
+
+  private toggleControls() {
+    this.controlsOpen = !this.controlsOpen;
+    bridge().setPref('shield.panelControlsOpen', this.controlsOpen);
+  }
+
+  private async showBlocked() {
+    this.items = await bridge().getBlocked(this.host, this.blocked);
+    this.view = 'blocked';
+  }
+
+  private open(url: string) {
+    this.dispatchEvent(new CustomEvent('menu-action', { detail: url, bubbles: true, composed: true }));
+  }
+
+  private control(icon: string, label: string, hint: string, field: unknown, extra: unknown = nothing) {
+    return html`<div class="control"><kite-icon name=${icon} size="20"></kite-icon><div><div class="label">${label}${extra}</div>${hint ? html`<div class="hint">${hint}</div>` : nothing}</div>${field}</div>`;
+  }
+
+  private renderBlocked() {
+    return html`<div class="row"><button class="back" aria-label="Back" @click=${() => (this.view = 'main')}><kite-icon name="back" size="18"></kite-icon></button>
+      <div class="grow"><h2>Blocked on this site</h2><div class="muted">${this.host}</div></div></div>
+      ${this.items.length
+        ? html`<ul class="blocked">${this.items.map((item) => html`<li><span class="host">${item.host}</span><span class="muted">${item.kind}</span></li>`)}</ul>`
+        : html`<p class="muted" style="margin-top:14px">Nothing has been blocked on this page yet.</p>`}`;
+  }
+
   render() {
+    if (this.view === 'blocked') return this.renderBlocked();
     const local = this.host.startsWith('kite') || !this.host;
-    return html`<div class=${this.on ? '' : 'off'}>
-      <div class="row"><span class="badge"><kite-icon name=${this.on ? 'shield-check' : 'shield'} size="22"></kite-icon></span>
-        <div class="grow"><h2>${local ? 'Kite page' : this.on ? 'Kite Shield is on' : 'Shield is off for this site'}</h2><div class="muted">${this.host || 'kite://newtab'}</div></div>
-        ${local ? nothing : html`<kite-switch label="Shield for this site" ?checked=${this.on} @change=${(e: CustomEvent) => (this.on = e.detail)}></kite-switch>`}</div>
-      <div class="counter"><div class="count">${local ? 0 : this.on ? this.shown : 0}</div><div class="muted">${local ? 'Kite’s own pages never load trackers' : 'trackers and ads blocked on this site'}</div></div>
-      <div class="list" style="margin-top:8px">
-        ${[['filter', 'Trackers & ads', 'Blocked'], ['fingerprint', 'Fingerprinting', 'Randomized'], ['cookie', 'Cross-site cookies', 'Blocked'], ['lock', 'Connection', 'Upgraded to HTTPS']].map(([icon, label, value]) =>
-          html`<div class="row item"><kite-icon name=${icon} size="18"></kite-icon><span class="grow">${label}</span><span class="muted">${this.on ? value : 'Allowed'}</span></div>`)}
+    const s = this.settings;
+    const on = local || Boolean(s?.on);
+    const count = local || !on ? 0 : this.shown;
+    return html`<div class=${on ? '' : 'off'}>
+      <div class="row"><span class="badge"><kite-icon name=${on ? 'shield-check' : 'shield'} size="22"></kite-icon></span>
+        <div class="grow"><h2>${local ? 'Kite page' : on ? 'Kite Shield is on' : 'Shield is off for this site'}</h2><div class="muted">${this.host || 'kite://newtab'}</div></div>
+        ${local || !s ? nothing : html`<kite-switch label="Shield for this site" ?checked=${s.on} @change=${(e: CustomEvent) => this.change({ on: e.detail })}></kite-switch>`}</div>
+      <button class="counter" ?disabled=${local || !on || !this.blocked} @click=${() => this.showBlocked()} aria-label=${`${count} trackers and ads blocked. Show the list`}>
+        <span class="count">${count}</span>
+        <span class="grow">${local ? 'Kite’s own pages never load trackers' : count === 1 ? 'tracker or ad blocked on this site' : 'trackers and ads blocked on this site'}</span>
+        ${!local && on && this.blocked ? html`<kite-icon name="chevron-right" size="18"></kite-icon>` : nothing}
+      </button>
+      ${local || !s ? nothing : html`
+        <button class="toggle-controls" aria-expanded=${String(this.controlsOpen)} aria-controls="controls" @click=${() => this.toggleControls()}>
+          <kite-icon name="settings" size="18"></kite-icon>Controls for this site${this.custom ? html`<span class="chip">Custom</span>` : nothing}<kite-icon class="chev" name="chevron-down" size="18"></kite-icon>
+        </button>
+        ${this.controlsOpen ? html`<div class="controls" id="controls">
+          ${this.control('filter', 'Trackers and ads', 'Strict blocks more but may break parts of a site.',
+            html`<kite-segmented label="Trackers and ads" .value=${s.trackers} .options=${TRACKER_LEVELS} @change=${(e: CustomEvent) => this.change({ trackers: e.detail })}></kite-segmented>`,
+            this.blocked ? html`<span class="chip">${this.blocked}</span>` : nothing)}
+          ${this.control('code', 'Block scripts', 'Stops all JavaScript here. Most sites need it to work.',
+            html`<kite-switch label="Block scripts" ?checked=${s.scripts} @change=${(e: CustomEvent) => this.change({ scripts: e.detail })}></kite-switch>`)}
+          ${this.control('fingerprint', 'Fingerprint protection', 'Randomize gives this site slightly different details each visit.',
+            html`<kite-segmented label="Fingerprint protection" .value=${s.fingerprinting} .options=${FINGERPRINT_MODES} @change=${(e: CustomEvent) => this.change({ fingerprinting: e.detail })}></kite-segmented>`)}
+          ${this.control('cookie', 'Block cookies', 'Cross-site stops other sites following you here. All may sign you out.',
+            html`<kite-segmented label="Block cookies" .value=${s.cookies} .options=${COOKIE_MODES} @change=${(e: CustomEvent) => this.change({ cookies: e.detail })}></kite-segmented>`)}
+          ${this.control('lock', 'Secure connection', '',
+            html`<kite-segmented label="Secure connection" .value=${s.https} .options=${HTTPS_MODES} @change=${(e: CustomEvent) => this.change({ https: e.detail })}></kite-segmented>`)}
+          ${this.control('broom', 'Forget this site when I close it', 'Deletes its cookies and saved data when its last tab closes.',
+            html`<kite-switch label="Forget this site when I close it" ?checked=${s.forget} @change=${(e: CustomEvent) => this.change({ forget: e.detail })}></kite-switch>`)}
+        </div>` : nothing}
+      `}
+      <div class="actions">
+        <button @click=${() => this.open('kite://settings#shield')}><kite-icon name="filter" size="18"></kite-icon>Filter lists</button>
+        <button @click=${() => this.open('kite://settings#shield')}><kite-icon name="settings" size="18"></kite-icon>All settings</button>
       </div>
-      <hr />
-      <button class="link" @click=${() => { this.on = false; }}>Site broken? Repair</button>
+      ${local || !s ? nothing : html`<div class="foot">
+        <button class="link" @click=${() => this.change({ on: false })}>Site broken? Turn Shield off here</button>
+        ${this.custom ? html`<button class="link" @click=${() => this.reset()}>Use my defaults</button>` : nothing}
+      </div>`}
     </div>`;
   }
 }

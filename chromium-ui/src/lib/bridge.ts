@@ -3,6 +3,7 @@ import { ExtensionStore, type Extension, type UnpackedResult } from './extension
 import { Vault, type VaultRecord, type VaultStatus } from './vault';
 import { DEFAULT_PREFS, PREF_STORAGE_KEY, type PrefValue, type Prefs } from './prefs';
 import { checkForUpdate, type UpdateInfo } from './updates';
+import { SiteShieldStore, sampleBlocked, type BlockedItem, type SiteShield } from './site-shield';
 
 export type ImportItem = 'bookmarks' | 'history' | 'searchEngines' | 'passwords';
 
@@ -127,6 +128,10 @@ export interface BrowserBridge {
   loadUnpackedExtension(files: File[]): Promise<UnpackedResult>;
   checkExtensionUpdates(): Promise<number>;
   checkForUpdates(): Promise<UpdateInfo>;
+  getSiteShield(host: string): Promise<{ settings: SiteShield; custom: boolean }>;
+  setSiteShield(host: string, patch: Partial<SiteShield>): Promise<SiteShield>;
+  resetSiteShield(host: string): Promise<SiteShield>;
+  getBlocked(host: string, count: number): Promise<BlockedItem[]>;
 }
 
 const wait = (ms: number) => new Promise((r) => setTimeout(r, ms));
@@ -388,6 +393,11 @@ class LocalBridge implements BrowserBridge {
   async removeExtension(id: string) { this.extensionStore.remove(id); }
   async loadUnpackedExtension(files: File[]) { return this.extensionStore.loadUnpacked(files, this.prefs['extensions.pinNew'] !== false); }
   async checkExtensionUpdates() { await wait(900); return 0; }
+  private siteShields = new SiteShieldStore();
+  async getSiteShield(host: string) { return { settings: this.siteShields.get(host, this.prefs), custom: this.siteShields.isCustom(host) }; }
+  async setSiteShield(host: string, patch: Partial<SiteShield>) { return this.siteShields.set(host, patch, this.prefs); }
+  async resetSiteShield(host: string) { return this.siteShields.reset(host, this.prefs); }
+  async getBlocked(_host: string, count: number) { return sampleBlocked(count); }
   async checkForUpdates() { return checkForUpdate(this.prefs['system.updatesCheck'] !== false); }
 }
 

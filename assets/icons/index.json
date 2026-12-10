@@ -22,6 +22,11 @@
       "sha256": "ba25a5a8f12bfa2a9ea160211637b77c13bd4dd61b43aae285a4e970bd9282de"
     },
     {
+      "id": "broom",
+      "file": "broom.svg",
+      "sha256": "927f3f5d1a1af50d66425014f21d521a9817ec79003625d34720d860fcc8b217"
+    },
+    {
       "id": "browser",
       "file": "browser.svg",
       "sha256": "b2eb9b43f592f02f18708094f2a070acabbfb31b032eb9e17e14d079eee2ddb4"
@@ -60,6 +65,11 @@
       "id": "cloud",
       "file": "cloud.svg",
       "sha256": "81a5c1bc4f7148eb66fe2e9fcca77ed7074c0f742c84833ad215db60f22d9d94"
+    },
+    {
+      "id": "code",
+      "file": "code.svg",
+      "sha256": "3bd664da7837cfcc565f9f1a7da923fa0fbe219e07ded6d554981d0d4e0a794f"
     },
     {
       "id": "command",
@@ -325,6 +335,16 @@
       "id": "unlock",
       "file": "unlock.svg",
       "sha256": "d4fcaf9222bf786408931261bc1195ccf52f83c73eaaac49211ad33c7033acaf"
+    },
+    {
+      "id": "volume",
+      "file": "volume.svg",
+      "sha256": "9e82df26481330d1713b346f7906d07b0798e80dd8604697420fcc48e4ba3f4c"
+    },
+    {
+      "id": "volume-off",
+      "file": "volume-off.svg",
+      "sha256": "ba9b527f76b2ce6fd6d2dae000255ec62aff8da2287ca2e43a1a21b148344bff"
     },
     {
       "id": "vpn",

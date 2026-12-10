@@ -1,16 +1,17 @@
 import { LitElement, css, html, nothing, type PropertyValues } from 'lit';
 import { repeat } from 'lit/directives/repeat.js';
 import { focusRing } from '../components/controls';
-import { GROUP_COLORS, type BrowserModel, type Group, type GroupColor, type Tab } from './model';
+import { GROUP_COLORS, hostOf, type BrowserModel, type Group, type GroupColor, type Tab } from './model';
 
 type MenuState = { x: number; y: number; tabId?: string; groupId?: string } | null;
 type DragState = { id: string; startX: number; startY: number; offset: number; active: boolean; pointerId: number } | null;
 
 export class TabStrip extends LitElement {
-  static properties = { model: { attribute: false }, vertical: { type: Boolean, reflect: true }, menu: { state: true }, renaming: { state: true }, tick: { state: true } };
+  static properties = { model: { attribute: false }, vertical: { type: Boolean, reflect: true }, menu: { state: true }, sub: { state: true }, renaming: { state: true }, tick: { state: true } };
   model!: BrowserModel;
   vertical = false;
   menu: MenuState = null;
+  sub = '';
   renaming = '';
   tick = 0;
   private rects = new Map<string, DOMRect>();
@@ -57,12 +58,22 @@ export class TabStrip extends LitElement {
     :host([vertical]) .group { justify-content: flex-start; height: 30px; margin-top: 6px; }
     .new { display: grid; place-items: center; width: 32px; height: 32px; flex: none; border: none; border-radius: 10px; background: none; color: var(--kite-theme-text-secondary); cursor: pointer; }
     .new:hover { background: var(--kite-theme-bg-surface); color: var(--kite-theme-text-primary); }
-    .menu { position: fixed; z-index: 50; min-width: 220px; padding: 6px; border-radius: 18px; background: var(--kite-theme-bg-surface-strong);
-      box-shadow: inset 0 0 0 1px var(--kite-theme-border-luminous), 0 16px 48px -16px rgb(7 11 28 / 0.45); animation: pop var(--kite-motion-duration-base) cubic-bezier(0.34, 1.3, 0.64, 1); }
+    .muted-ic { flex: none; color: var(--kite-theme-text-secondary); }
+    .menu { position: fixed; z-index: 50; margin: 0; inset: auto; border: none; overflow: visible; color: inherit; min-width: 280px; padding: 8px; border-radius: 20px; background: var(--kite-theme-bg-surface-strong);
+      box-shadow: inset 0 0 0 1px var(--kite-theme-border-luminous), 0 18px 56px -18px rgb(7 11 28 / 0.5); animation: pop var(--kite-motion-duration-base) cubic-bezier(0.34, 1.3, 0.64, 1); }
     @keyframes pop { from { opacity: 0; transform: scale(0.95); } }
-    .menu button { all: unset; box-sizing: border-box; display: flex; align-items: center; gap: 10px; width: 100%; padding: 8px 12px; border-radius: 10px; cursor: pointer; font: 400 13.5px/1.2 var(--kite-font-family-ui); color: var(--kite-theme-text-primary); }
-    .menu button:hover, .menu button:focus-visible { background: color-mix(in srgb, var(--kite-theme-accent-lavender) 70%, transparent); }
-    .menu hr { border: none; border-top: 1px solid var(--kite-theme-border-subtle); margin: 4px 6px; }
+    .menu button { all: unset; box-sizing: border-box; display: flex; align-items: center; gap: 12px; width: 100%; min-height: 38px; padding: 9px 14px 9px 12px; border-radius: 12px; cursor: pointer; font: 400 14px/1.25 var(--kite-font-family-ui); color: var(--kite-theme-text-primary); }
+    .menu button:hover:not([disabled]), .menu button:focus-visible, .menu button[aria-expanded=true] { background: color-mix(in srgb, var(--kite-theme-accent-lavender) 70%, transparent); }
+    .menu button[disabled] { cursor: default; color: var(--kite-theme-text-secondary); opacity: 0.6; }
+    .menu .ic { display: grid; place-items: center; width: 20px; flex: none; color: var(--kite-theme-text-secondary); }
+    .menu .txt { flex: 1; min-width: 0; }
+    .menu .keys { margin-left: 18px; font: 500 12px/1 var(--kite-font-family-ui); color: var(--kite-theme-text-secondary); white-space: nowrap; }
+    .menu .more { color: var(--kite-theme-text-secondary); }
+    .menu .swatch { width: 12px; height: 12px; border-radius: 50%; }
+    .menu hr { border: none; border-top: 1px solid var(--kite-theme-border-subtle); margin: 6px 10px; }
+    .menu .has-sub { position: relative; }
+    .menu .sub { position: absolute; left: calc(100% + 4px); top: -8px; min-width: 220px; }
+    .menu.flip .sub { left: auto; right: calc(100% + 4px); }
     .menu .swatches { display: flex; gap: 8px; padding: 8px 12px; }
     .menu .sw { all: unset; width: 18px; height: 18px; border-radius: 50%; cursor: pointer; }
     .menu .sw[aria-pressed='true'] { outline: 2px solid var(--kite-theme-text-primary); outline-offset: 2px; }
@@ -90,7 +101,8 @@ export class TabStrip extends LitElement {
     this.renderRoot?.querySelectorAll<HTMLElement>('[data-key]').forEach((el) => this.rects.set(el.dataset.key!, el.getBoundingClientRect()));
   }
 
-  protected updated() {
+  protected updated(changed: PropertyValues) {
+    this.placeMenu(changed);
     const reduce = document.documentElement.dataset.motion === 'off' || matchMedia('(prefers-reduced-motion: reduce)').matches;
     this.renderRoot.querySelectorAll<HTMLElement>('[data-key]').forEach((el) => {
       const key = el.dataset.key!;
@@ -157,26 +169,66 @@ export class TabStrip extends LitElement {
 
   private openMenu(e: MouseEvent, target: { tabId?: string; groupId?: string }) {
     e.preventDefault();
-    this.menu = { x: Math.min(e.clientX, innerWidth - 240), y: Math.min(e.clientY, innerHeight - 360), ...target };
+    this.sub = '';
+    this.menu = { x: e.clientX, y: e.clientY, ...target };
   }
 
-  private run(fn: () => void) { fn(); this.menu = null; }
+  private run(fn: () => void) { fn(); this.menu = null; this.sub = ''; }
+
+  private item(icon: string, label: string, run: () => void, opts: { keys?: string; disabled?: boolean } = {}) {
+    return html`<button role="menuitem" ?disabled=${opts.disabled} @click=${() => this.run(run)}><span class="ic">${icon ? html`<kite-icon name=${icon} size="18"></kite-icon>` : nothing}</span><span class="txt">${label}</span>${opts.keys ? html`<span class="keys">${opts.keys}</span>` : nothing}</button>`;
+  }
+
+  private emitTab(action: string, tabId: string) {
+    this.dispatchEvent(new CustomEvent('tab-action', { detail: { action, tabId }, bubbles: true, composed: true }));
+  }
 
   private renderTabMenu(tab: Tab) {
     const m = this.model;
-    const others = m.groups.filter((g) => g.id !== tab.groupId);
+    const index = m.tabs.indexOf(tab);
+    const toRight = m.tabs.slice(index + 1).some((t) => !t.pinned);
+    const others = m.tabs.some((t) => t.id !== tab.id && !t.pinned);
+    const duplicates = m.duplicatesOf(tab.id).length;
+    const host = tab.url.startsWith('kite://') ? '' : hostOf(tab.url);
+    const siteTabs = host ? m.tabs.filter((t) => hostOf(t.url) === host) : [];
+    const siteMuted = siteTabs.length > 0 && siteTabs.every((t) => t.muted);
+    const groups = m.groups.filter((g) => g.id !== tab.groupId);
+    const vertical = this.vertical;
     return html`
-      <button @click=${() => this.run(() => m.open(undefined, { afterCurrent: true }))}><kite-icon name="tab-new" size="16"></kite-icon>New tab to the right</button>
-      ${tab.pinned ? nothing : html`<button @click=${() => this.run(() => { const g = m.createGroup([tab.id]); this.renaming = g.id; })}><kite-icon name="plus" size="16"></kite-icon>Add to new group</button>`}
-      ${!tab.pinned && others.length ? html`<div class="label">Add to group</div>${others.map((g) => html`<button @click=${() => this.run(() => m.addToGroup(tab.id, g.id))}><span style="width:10px;height:10px;border-radius:50%;background:${GROUP_COLORS[g.color]}"></span>${g.title || 'Unnamed group'}</button>`)}` : nothing}
-      ${tab.groupId ? html`<button @click=${() => this.run(() => m.removeFromGroup(tab.id))}><kite-icon name="close" size="16"></kite-icon>Remove from group</button>` : nothing}
+      ${this.item('tab-new', 'New tab to the right', () => m.open(undefined, { afterCurrent: true }))}
+      ${tab.pinned ? nothing : html`<div class="has-sub" @mouseenter=${() => (this.sub = 'group')} @mouseleave=${() => (this.sub = '')}>
+        <button role="menuitem" aria-haspopup="menu" aria-expanded=${String(this.sub === 'group')} @click=${() => (this.sub = this.sub === 'group' ? '' : 'group')}
+          @keydown=${(e: KeyboardEvent) => { if (e.key === 'ArrowRight') { this.sub = 'group'; this.updateComplete.then(() => (this.renderRoot.querySelector('.sub button') as HTMLElement | null)?.focus()); } }}>
+          <span class="ic"><kite-icon name="tabs-horizontal" size="18"></kite-icon></span><span class="txt">Add tab to group</span><kite-icon class="more" name="chevron-right" size="16"></kite-icon></button>
+        ${this.sub === 'group' ? html`<div class="menu sub" role="menu" @keydown=${(e: KeyboardEvent) => { if (e.key === 'ArrowLeft') this.sub = ''; }}>
+          ${this.item('plus', 'New group', () => { const g = m.createGroup([tab.id]); this.renaming = g.id; })}
+          ${groups.length ? html`<hr />${groups.map((g) => html`<button role="menuitem" @click=${() => this.run(() => m.addToGroup(tab.id, g.id))}><span class="ic"><span class="swatch" style="background:${GROUP_COLORS[g.color]}"></span></span><span class="txt">${g.title || 'Unnamed group'}</span></button>`)}` : nothing}
+        </div>` : nothing}
+      </div>`}
+      ${tab.groupId ? this.item('minus', 'Remove from group', () => m.removeFromGroup(tab.id)) : nothing}
+      ${this.item('window', 'Move tab to new window', () => this.emitTab('new-window', tab.id))}
+      ${this.item('split-view', 'Open in split view', () => this.emitTab('split', tab.id))}
       <hr />
-      <button @click=${() => this.run(() => m.togglePin(tab.id))}><kite-icon name="bookmarks" size="16"></kite-icon>${tab.pinned ? 'Unpin' : 'Pin'}</button>
-      <button @click=${() => this.run(() => m.duplicate(tab.id))}><kite-icon name="copy" size="16"></kite-icon>Duplicate</button>
+      ${this.item('reload', 'Reload', () => this.emitTab('reload', tab.id), { keys: 'Ctrl R' })}
+      ${this.item('copy', 'Duplicate', () => m.duplicate(tab.id))}
+      ${this.item(tab.pinned ? 'pin-off' : 'pin', tab.pinned ? 'Unpin' : 'Pin', () => m.togglePin(tab.id))}
+      ${this.item(tab.muted ? 'volume' : 'volume-off', tab.muted ? 'Unmute tab' : 'Mute tab', () => m.setMuted([tab.id], !tab.muted))}
+      ${host ? this.item(siteMuted ? 'volume' : 'volume-off', siteMuted ? `Unmute ${host}` : `Mute ${host}`, () => this.emitTab(siteMuted ? 'unmute-site' : 'mute-site', tab.id)) : nothing}
+      ${this.item('moon', 'Put tab to sleep', () => m.sleep(tab.id), { disabled: tab.id === m.activeId || tab.sleeping || tab.url.startsWith('kite://') })}
       <hr />
-      <button @click=${() => this.run(() => this.closeTab(tab.id))}><kite-icon name="close" size="16"></kite-icon>Close</button>
-      <button @click=${() => this.run(() => m.closeOthers(tab.id))}>Close other tabs</button>
-      <button ?disabled=${!m.closed.length} @click=${() => this.run(() => m.reopenClosed())}><kite-icon name="history" size="16"></kite-icon>Reopen closed tab</button>`;
+      ${this.item('share', 'Copy link', () => this.emitTab('copy-link', tab.id), { disabled: tab.url.startsWith('kite://') })}
+      ${this.item('reader', 'Add tab to reading list', () => this.emitTab('reading-list', tab.id), { disabled: tab.url.startsWith('kite://') })}
+      ${this.item('bookmark-add', 'Bookmark tab', () => this.emitTab('bookmark', tab.id))}
+      <hr />
+      ${this.item('close', 'Close', () => this.closeTab(tab.id), { keys: 'Ctrl W' })}
+      ${this.item('', duplicates ? `Close duplicate tabs (${duplicates})` : 'Close duplicate tabs', () => m.closeDuplicates(tab.id), { disabled: !duplicates })}
+      ${this.item('', 'Close other tabs', () => m.closeOthers(tab.id), { disabled: !others })}
+      ${this.item('', 'Close tabs to the right', () => m.closeToRight(tab.id), { disabled: !toRight })}
+      <hr />
+      ${this.item('history', 'Reopen closed tab', () => m.reopenClosed(), { keys: 'Ctrl Shift T', disabled: !m.closed.length })}
+      ${this.item('bookmarks', 'Bookmark all tabs…', () => this.emitTab('bookmark-all', tab.id), { keys: 'Ctrl Shift D' })}
+      <hr />
+      ${this.item(vertical ? 'tabs-horizontal' : 'tabs-vertical', vertical ? 'Use horizontal tabs' : 'Use vertical tabs', () => this.emitTab(vertical ? 'tabs-horizontal' : 'tabs-vertical', tab.id))}`;
   }
 
   private renderGroupMenu(g: Group) {
@@ -214,7 +266,7 @@ export class TabStrip extends LitElement {
       @auxclick=${(e: MouseEvent) => { if (e.button === 1) this.closeTab(tab.id); }} @contextmenu=${(e: MouseEvent) => this.openMenu(e, { tabId: tab.id })}
       @keydown=${(e: KeyboardEvent) => { if (e.key === 'Delete') this.closeTab(tab.id); }}>
       <span class="fav">${tab.loading ? html`<span class="spinner"></span>` : html`<kite-icon name=${tab.icon} size="16"></kite-icon>`}${tab.sleeping ? html`<kite-icon class="zz" name="moon" size="10"></kite-icon>` : nothing}</span>
-      ${tab.pinned ? nothing : html`<span class="title">${tab.title}</span><button class="close" aria-label="Close ${tab.title}" @click=${() => this.closeTab(tab.id)}><kite-icon name="close" size="14"></kite-icon></button>`}
+      ${tab.pinned ? nothing : html`<span class="title">${tab.title}</span>${tab.muted ? html`<kite-icon class="muted-ic" name="volume-off" size="14" title="Muted"></kite-icon>` : nothing}<button class="close" aria-label="Close ${tab.title}" @click=${() => this.closeTab(tab.id)}><kite-icon name="close" size="14"></kite-icon></button>`}
     </div>`;
   }
 
@@ -237,7 +289,20 @@ export class TabStrip extends LitElement {
     return html`
       <div class="strip" role="tablist" aria-orientation=${this.vertical ? 'vertical' : 'horizontal'}>${repeat(items, (i) => i.key, (i) => i.render())}</div>
       <button class="new" aria-label="New tab" title="New tab (Ctrl+T)" @click=${() => m.open()}><kite-icon name="plus" size="18"></kite-icon></button>
-      ${this.menu && (menuTab || menuGroup) ? html`<div class="menu" role="menu" style="left:${this.menu.x}px;top:${this.menu.y}px">${menuTab ? this.renderTabMenu(menuTab) : this.renderGroupMenu(menuGroup!)}</div>` : nothing}`;
+      ${this.menu && (menuTab || menuGroup) ? html`<div class="menu" role="menu" popover="manual" style="left:${this.menu.x}px;top:${this.menu.y}px">${menuTab ? this.renderTabMenu(menuTab) : this.renderGroupMenu(menuGroup!)}</div>` : nothing}`;
+  }
+
+  private placeMenu(changed: PropertyValues) {
+    if (!changed.has('menu') || !this.menu) return;
+    const el = this.renderRoot.querySelector<HTMLElement>('.menu:not(.sub)');
+    if (!el) return;
+    if (!el.matches(':popover-open')) el.showPopover();
+    const r = el.getBoundingClientRect();
+    const x = Math.max(8, Math.min(this.menu.x, innerWidth - r.width - 8));
+    const y = Math.max(8, Math.min(this.menu.y, innerHeight - r.height - 8));
+    el.style.left = `${x}px`;
+    el.style.top = `${y}px`;
+    el.classList.toggle('flip', x + r.width + 230 > innerWidth);
   }
 
   protected firstUpdated() {

@@ -16,6 +16,7 @@ export interface Tab {
   blocked: number;
   lastActive: number;
   sleeping: boolean;
+  muted?: boolean;
   openerId?: string;
   history: string[];
   historyIndex: number;
@@ -38,6 +39,10 @@ const SESSION_KEY = 'kite.session.v1';
 const CLEAN_KEY = 'kite.session.clean';
 const NEWTAB = 'kite://newtab';
 const uid = (p: string) => `${p}${Date.now().toString(36)}${Math.random().toString(36).slice(2, 6)}`;
+
+export function hostOf(url: string): string {
+  try { return new URL(url).hostname.replace(/^www./, ''); } catch { return ''; }
+}
 
 export function titleFor(url: string): string {
   if (url === NEWTAB) return 'New tab';
@@ -187,6 +192,34 @@ export class BrowserModel {
 
   closeOthers(id: string) {
     for (const t of [...this.tabs]) if (t.id !== id && !t.pinned) this.close(t.id);
+  }
+
+  closeToRight(id: string) {
+    const index = this.tabs.findIndex((t) => t.id === id);
+    if (index < 0) return;
+    for (const t of this.tabs.slice(index + 1)) if (!t.pinned) this.close(t.id);
+  }
+
+  duplicatesOf(id: string): Tab[] {
+    const tab = this.tabs.find((t) => t.id === id);
+    if (!tab || tab.url === NEWTAB) return [];
+    return this.tabs.filter((t) => t.id !== id && t.url === tab.url && !t.pinned);
+  }
+
+  closeDuplicates(id: string) {
+    for (const t of this.duplicatesOf(id)) this.close(t.id);
+  }
+
+  setMuted(ids: string[], muted: boolean) {
+    for (const t of this.tabs) if (ids.includes(t.id)) t.muted = muted;
+    this.emit();
+  }
+
+  sleep(id: string) {
+    const tab = this.tabs.find((t) => t.id === id);
+    if (!tab || tab.id === this.activeId || tab.url.startsWith('kite://')) return;
+    tab.sleeping = true;
+    this.emit();
   }
 
   duplicate(id: string) {
