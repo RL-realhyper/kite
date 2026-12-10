@@ -1,0 +1,513 @@
+[
+  {
+    "id": "browser",
+    "label": "Browser",
+    "keywords": [
+      "window",
+      "app"
+    ],
+    "usage": "App / generic browser window"
+  },
+  {
+    "id": "shield",
+    "label": "Shield",
+    "keywords": [
+      "protection",
+      "privacy",
+      "blocker"
+    ],
+    "usage": "Shield panel button"
+  },
+  {
+    "id": "shield-check",
+    "label": "Protected",
+    "keywords": [
+      "shield",
+      "verified",
+      "safe"
+    ],
+    "usage": "Protection on / verified state"
+  },
+  {
+    "id": "kite",
+    "label": "Kite",
+    "keywords": [
+      "brand",
+      "logo"
+    ],
+    "usage": "Brand glyph at icon size"
+  },
+  {
+    "id": "vpn",
+    "label": "VPN",
+    "keywords": [
+      "tunnel",
+      "mullvad",
+      "shield"
+    ],
+    "usage": "VPN panel button"
+  },
+  {
+    "id": "globe",
+    "label": "Globe",
+    "keywords": [
+      "world",
+      "location",
+      "server",
+      "web"
+    ],
+    "usage": "Server picker, language, web"
+  },
+  {
+    "id": "tab",
+    "label": "Tab",
+    "keywords": [
+      "page"
+    ],
+    "usage": "Tab item"
+  },
+  {
+    "id": "tab-new",
+    "label": "New tab",
+    "keywords": [
+      "add",
+      "page"
+    ],
+    "usage": "New tab action"
+  },
+  {
+    "id": "downloads",
+    "label": "Downloads",
+    "keywords": [
+      "save",
+      "arrow"
+    ],
+    "usage": "Downloads button and page"
+  },
+  {
+    "id": "bookmarks",
+    "label": "Bookmarks",
+    "keywords": [
+      "saved",
+      "favorites"
+    ],
+    "usage": "Bookmarks"
+  },
+  {
+    "id": "bookmark-add",
+    "label": "Add bookmark",
+    "keywords": [
+      "save",
+      "favorite"
+    ],
+    "usage": "Bookmark this page"
+  },
+  {
+    "id": "history",
+    "label": "History",
+    "keywords": [
+      "clock",
+      "past",
+      "recent"
+    ],
+    "usage": "History page"
+  },
+  {
+    "id": "extensions",
+    "label": "Extensions",
+    "keywords": [
+      "add-ons",
+      "plugins"
+    ],
+    "usage": "Extensions menu"
+  },
+  {
+    "id": "settings",
+    "label": "Settings",
+    "keywords": [
+      "gear",
+      "preferences"
+    ],
+    "usage": "Settings"
+  },
+  {
+    "id": "lock",
+    "label": "Lock",
+    "keywords": [
+      "secure",
+      "https"
+    ],
+    "usage": "Secure connection, master lock"
+  },
+  {
+    "id": "unlock",
+    "label": "Unlock",
+    "keywords": [
+      "insecure",
+      "open"
+    ],
+    "usage": "Unlocked / not secure"
+  },
+  {
+    "id": "reader",
+    "label": "Reader",
+    "keywords": [
+      "article",
+      "text"
+    ],
+    "usage": "Reader mode"
+  },
+  {
+    "id": "split-view",
+    "label": "Split view",
+    "keywords": [
+      "columns",
+      "side",
+      "by",
+      "side"
+    ],
+    "usage": "Split view"
+  },
+  {
+    "id": "camera",
+    "label": "Screenshot",
+    "keywords": [
+      "capture",
+      "camera"
+    ],
+    "usage": "Screenshot tool"
+  },
+  {
+    "id": "cloud",
+    "label": "Cloud",
+    "keywords": [
+      "sky",
+      "weather"
+    ],
+    "usage": "Decorative, sync-free status"
+  },
+  {
+    "id": "sun",
+    "label": "Day",
+    "keywords": [
+      "light",
+      "theme",
+      "sun"
+    ],
+    "usage": "Day theme"
+  },
+  {
+    "id": "moon",
+    "label": "Twilight",
+    "keywords": [
+      "dark",
+      "theme",
+      "night"
+    ],
+    "usage": "Twilight theme"
+  },
+  {
+    "id": "stars",
+    "label": "Stars",
+    "keywords": [
+      "night",
+      "sparkle"
+    ],
+    "usage": "Night/decorative"
+  },
+  {
+    "id": "sparkle",
+    "label": "Sparkle",
+    "keywords": [
+      "new",
+      "magic",
+      "highlight"
+    ],
+    "usage": "What's new / highlight"
+  },
+  {
+    "id": "back",
+    "label": "Back",
+    "keywords": [
+      "arrow",
+      "previous"
+    ],
+    "usage": "Navigate back"
+  },
+  {
+    "id": "forward",
+    "label": "Forward",
+    "keywords": [
+      "arrow",
+      "next"
+    ],
+    "usage": "Navigate forward"
+  },
+  {
+    "id": "reload",
+    "label": "Reload",
+    "keywords": [
+      "refresh"
+    ],
+    "usage": "Reload page"
+  },
+  {
+    "id": "close",
+    "label": "Close",
+    "keywords": [
+      "x",
+      "dismiss"
+    ],
+    "usage": "Close tab/dialog"
+  },
+  {
+    "id": "plus",
+    "label": "Add",
+    "keywords": [
+      "plus",
+      "new"
+    ],
+    "usage": "Add"
+  },
+  {
+    "id": "search",
+    "label": "Search",
+    "keywords": [
+      "find",
+      "magnifier"
+    ],
+    "usage": "Search"
+  },
+  {
+    "id": "menu",
+    "label": "Menu",
+    "keywords": [
+      "hamburger"
+    ],
+    "usage": "Main menu"
+  },
+  {
+    "id": "more",
+    "label": "More",
+    "keywords": [
+      "overflow",
+      "ellipsis"
+    ],
+    "usage": "Overflow menu"
+  },
+  {
+    "id": "sidebar",
+    "label": "Sidebar",
+    "keywords": [
+      "panel"
+    ],
+    "usage": "Toggle sidebar"
+  },
+  {
+    "id": "tabs-vertical",
+    "label": "Vertical tabs",
+    "keywords": [
+      "layout"
+    ],
+    "usage": "Tab layout: vertical"
+  },
+  {
+    "id": "tabs-horizontal",
+    "label": "Horizontal tabs",
+    "keywords": [
+      "layout"
+    ],
+    "usage": "Tab layout: horizontal"
+  },
+  {
+    "id": "command",
+    "label": "Command palette",
+    "keywords": [
+      "prompt",
+      "keyboard"
+    ],
+    "usage": "Command palette (Ctrl/Cmd+K)"
+  },
+  {
+    "id": "home",
+    "label": "Home",
+    "keywords": [
+      "start"
+    ],
+    "usage": "Home / new-tab page"
+  },
+  {
+    "id": "copy",
+    "label": "Copy",
+    "keywords": [
+      "duplicate",
+      "clipboard"
+    ],
+    "usage": "Copy link"
+  },
+  {
+    "id": "external-link",
+    "label": "Open externally",
+    "keywords": [
+      "link",
+      "out",
+      "new",
+      "window"
+    ],
+    "usage": "External link"
+  },
+  {
+    "id": "check",
+    "label": "Check",
+    "keywords": [
+      "done",
+      "ok"
+    ],
+    "usage": "Confirmation"
+  },
+  {
+    "id": "chevron-down",
+    "label": "Expand",
+    "keywords": [
+      "chevron",
+      "down"
+    ],
+    "usage": "Disclosure"
+  },
+  {
+    "id": "chevron-right",
+    "label": "Next",
+    "keywords": [
+      "chevron",
+      "right"
+    ],
+    "usage": "Navigation row"
+  },
+  {
+    "id": "info",
+    "label": "Info",
+    "keywords": [
+      "about",
+      "help"
+    ],
+    "usage": "Information"
+  },
+  {
+    "id": "warning",
+    "label": "Warning",
+    "keywords": [
+      "alert",
+      "caution"
+    ],
+    "usage": "Warnings"
+  },
+  {
+    "id": "private",
+    "label": "Private window",
+    "keywords": [
+      "incognito",
+      "mask"
+    ],
+    "usage": "Private window"
+  },
+  {
+    "id": "trash",
+    "label": "Delete",
+    "keywords": [
+      "trash",
+      "remove"
+    ],
+    "usage": "Delete / clear data"
+  },
+  {
+    "id": "key",
+    "label": "Key",
+    "keywords": [
+      "password",
+      "account"
+    ],
+    "usage": "Passwords, account number"
+  },
+  {
+    "id": "fingerprint",
+    "label": "Fingerprinting",
+    "keywords": [
+      "tracking",
+      "identity"
+    ],
+    "usage": "Fingerprinting protection"
+  },
+  {
+    "id": "cookie",
+    "label": "Cookies",
+    "keywords": [
+      "storage",
+      "tracking"
+    ],
+    "usage": "Cookie controls"
+  },
+  {
+    "id": "power",
+    "label": "Power",
+    "keywords": [
+      "connect",
+      "disconnect"
+    ],
+    "usage": "VPN connect toggle"
+  },
+  {
+    "id": "location",
+    "label": "Location",
+    "keywords": [
+      "pin",
+      "place"
+    ],
+    "usage": "Exit location"
+  },
+  {
+    "id": "bolt",
+    "label": "Fast",
+    "keywords": [
+      "speed",
+      "fastest"
+    ],
+    "usage": "Fastest server"
+  },
+  {
+    "id": "pip",
+    "label": "Picture in picture",
+    "keywords": [
+      "video",
+      "float"
+    ],
+    "usage": "Picture-in-picture"
+  },
+  {
+    "id": "eye",
+    "label": "Show",
+    "keywords": [
+      "visible",
+      "view"
+    ],
+    "usage": "Show"
+  },
+  {
+    "id": "eye-off",
+    "label": "Hide",
+    "keywords": [
+      "hidden",
+      "invisible"
+    ],
+    "usage": "Hide"
+  },
+  {
+    "id": "filter",
+    "label": "Filter",
+    "keywords": [
+      "funnel",
+      "blocker",
+      "lists"
+    ],
+    "usage": "Shield panel filters"
+  }
+]
