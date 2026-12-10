@@ -16,7 +16,10 @@ case "${channel}" in
 esac
 
 arch="$(grep '^target_cpu' "${out}/args.gn" | tail -1 | cut -d'"' -f2)"
-[ "${arch}" = x64 ] && arch=x86_64
+case "${arch}" in
+  x64) arch=x86_64 ;;
+  arm64) arch=aarch64 ;;
+esac
 
 base="${slug}-${version}-${arch}"
 bundle="${release}/${base}"

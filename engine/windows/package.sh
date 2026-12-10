@@ -43,6 +43,10 @@ for archive in "${raw}"/*_windows_*.zip; do
   found=$((found + 1))
 done
 
+for msi in "${raw}"/*.msi; do
+  cp "${msi}" "${release}/"
+done
+
 if [ "${found}" -eq 0 ]; then
   echo "::error title=No Windows packages::The build produced no installer or zip in ${raw}."
   exit 1

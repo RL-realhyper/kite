@@ -1,0 +1,24 @@
+<Wix xmlns="http://wixtoolset.org/schemas/v4/wxs">
+  <Package Name="$(ProductName)" Manufacturer="Kite" Version="$(MsiVersion)" UpgradeCode="$(UpgradeCode)" Scope="perMachine" Compressed="yes" Language="1033">
+    <MajorUpgrade AllowSameVersionUpgrades="yes" DowngradeErrorMessage="A newer version of [ProductName] is already installed." />
+    <MediaTemplate EmbedCab="yes" CompressionLevel="high" />
+
+    <Icon Id="KiteIcon" SourceFile="$(IconFile)" />
+    <Property Id="ARPPRODUCTICON" Value="KiteIcon" />
+    <Property Id="ARPURLINFOABOUT" Value="https://github.com/RL-realhyper/kite" />
+    <Property Id="ARPNOMODIFY" Value="1" />
+
+    <StandardDirectory Id="ProgramFiles64Folder">
+      <Directory Id="INSTALLFOLDER" Name="$(ProductName)">
+        <Files Include="$(SourceDir)\**" />
+      </Directory>
+    </StandardDirectory>
+
+    <StandardDirectory Id="ProgramMenuFolder">
+      <Component Id="StartMenuShortcut" Guid="*">
+        <Shortcut Id="KiteShortcut" Name="$(ProductName)" Description="Browse the web privately" Target="[INSTALLFOLDER]chrome.exe" WorkingDirectory="INSTALLFOLDER" Icon="KiteIcon" />
+        <RegistryValue Root="HKLM" Key="Software\Kite\$(ProductName)" Name="StartMenuShortcut" Type="integer" Value="1" KeyPath="yes" />
+      </Component>
+    </StandardDirectory>
+  </Package>
+</Wix>

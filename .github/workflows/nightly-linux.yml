@@ -13,7 +13,6 @@ concurrency:
   cancel-in-progress: false
 
 env:
-  ARCH: x86_64
   KITE_CHANNEL: nightly
   CHROMIUM_VERSION: 159.0.8154.58
   UPSTREAM_REPO: ungoogled-software/ungoogled-chromium-portablelinux
@@ -44,9 +43,11 @@ jobs:
             echo "build=true" >> "$GITHUB_OUTPUT"
           fi
 
-  prepare:
-    name: Prepare source
+  linux_x86_64_prepare:
+    name: Linux x64, prepare source
     runs-on: ubuntu-latest
+    env:
+      ARCH: x86_64
     timeout-minutes: 300
     needs: changes
     if: needs.changes.outputs.build == 'true'
@@ -86,11 +87,13 @@ jobs:
         with:
           prepare-only: "true"
 
-  build_01:
-    name: Compile, part 1 of 10
+  linux_x86_64_build_01:
+    name: Linux x64, part 1 of 10
     runs-on: ubuntu-latest
+    env:
+      ARCH: x86_64
     timeout-minutes: 360
-    needs: prepare
+    needs: linux_x86_64_prepare
     outputs:
       status: ${{ steps.build.outputs.status }}
     steps:
@@ -112,12 +115,14 @@ jobs:
         id: build
         uses: ./kite/.github/actions/engine-linux
 
-  build_02:
-    name: Compile, part 2 of 10
+  linux_x86_64_build_02:
+    name: Linux x64, part 2 of 10
     runs-on: ubuntu-latest
+    env:
+      ARCH: x86_64
     timeout-minutes: 360
-    needs: build_01
-    if: needs.build_01.outputs.status == 'running'
+    needs: linux_x86_64_build_01
+    if: needs.linux_x86_64_build_01.outputs.status == 'running'
     outputs:
       status: ${{ steps.build.outputs.status }}
     steps:
@@ -139,12 +144,14 @@ jobs:
         id: build
         uses: ./kite/.github/actions/engine-linux
 
-  build_03:
-    name: Compile, part 3 of 10
+  linux_x86_64_build_03:
+    name: Linux x64, part 3 of 10
     runs-on: ubuntu-latest
+    env:
+      ARCH: x86_64
     timeout-minutes: 360
-    needs: build_02
-    if: needs.build_02.outputs.status == 'running'
+    needs: linux_x86_64_build_02
+    if: needs.linux_x86_64_build_02.outputs.status == 'running'
     outputs:
       status: ${{ steps.build.outputs.status }}
     steps:
@@ -166,12 +173,14 @@ jobs:
         id: build
         uses: ./kite/.github/actions/engine-linux
 
-  build_04:
-    name: Compile, part 4 of 10
+  linux_x86_64_build_04:
+    name: Linux x64, part 4 of 10
     runs-on: ubuntu-latest
+    env:
+      ARCH: x86_64
     timeout-minutes: 360
-    needs: build_03
-    if: needs.build_03.outputs.status == 'running'
+    needs: linux_x86_64_build_03
+    if: needs.linux_x86_64_build_03.outputs.status == 'running'
     outputs:
       status: ${{ steps.build.outputs.status }}
     steps:
@@ -193,12 +202,14 @@ jobs:
         id: build
         uses: ./kite/.github/actions/engine-linux
 
-  build_05:
-    name: Compile, part 5 of 10
+  linux_x86_64_build_05:
+    name: Linux x64, part 5 of 10
     runs-on: ubuntu-latest
+    env:
+      ARCH: x86_64
     timeout-minutes: 360
-    needs: build_04
-    if: needs.build_04.outputs.status == 'running'
+    needs: linux_x86_64_build_04
+    if: needs.linux_x86_64_build_04.outputs.status == 'running'
     outputs:
       status: ${{ steps.build.outputs.status }}
     steps:
@@ -220,12 +231,14 @@ jobs:
         id: build
         uses: ./kite/.github/actions/engine-linux
 
-  build_06:
-    name: Compile, part 6 of 10
+  linux_x86_64_build_06:
+    name: Linux x64, part 6 of 10
     runs-on: ubuntu-latest
+    env:
+      ARCH: x86_64
     timeout-minutes: 360
-    needs: build_05
-    if: needs.build_05.outputs.status == 'running'
+    needs: linux_x86_64_build_05
+    if: needs.linux_x86_64_build_05.outputs.status == 'running'
     outputs:
       status: ${{ steps.build.outputs.status }}
     steps:
@@ -247,12 +260,14 @@ jobs:
         id: build
         uses: ./kite/.github/actions/engine-linux
 
-  build_07:
-    name: Compile, part 7 of 10
+  linux_x86_64_build_07:
+    name: Linux x64, part 7 of 10
     runs-on: ubuntu-latest
+    env:
+      ARCH: x86_64
     timeout-minutes: 360
-    needs: build_06
-    if: needs.build_06.outputs.status == 'running'
+    needs: linux_x86_64_build_06
+    if: needs.linux_x86_64_build_06.outputs.status == 'running'
     outputs:
       status: ${{ steps.build.outputs.status }}
     steps:
@@ -274,12 +289,14 @@ jobs:
         id: build
         uses: ./kite/.github/actions/engine-linux
 
-  build_08:
-    name: Compile, part 8 of 10
+  linux_x86_64_build_08:
+    name: Linux x64, part 8 of 10
     runs-on: ubuntu-latest
+    env:
+      ARCH: x86_64
     timeout-minutes: 360
-    needs: build_07
-    if: needs.build_07.outputs.status == 'running'
+    needs: linux_x86_64_build_07
+    if: needs.linux_x86_64_build_07.outputs.status == 'running'
     outputs:
       status: ${{ steps.build.outputs.status }}
     steps:
@@ -301,12 +318,14 @@ jobs:
         id: build
         uses: ./kite/.github/actions/engine-linux
 
-  build_09:
-    name: Compile, part 9 of 10
+  linux_x86_64_build_09:
+    name: Linux x64, part 9 of 10
     runs-on: ubuntu-latest
+    env:
+      ARCH: x86_64
     timeout-minutes: 360
-    needs: build_08
-    if: needs.build_08.outputs.status == 'running'
+    needs: linux_x86_64_build_08
+    if: needs.linux_x86_64_build_08.outputs.status == 'running'
     outputs:
       status: ${{ steps.build.outputs.status }}
     steps:
@@ -328,12 +347,14 @@ jobs:
         id: build
         uses: ./kite/.github/actions/engine-linux
 
-  build_10:
-    name: Compile, part 10 of 10
+  linux_x86_64_build_10:
+    name: Linux x64, part 10 of 10
     runs-on: ubuntu-latest
+    env:
+      ARCH: x86_64
     timeout-minutes: 360
-    needs: build_09
-    if: needs.build_09.outputs.status == 'running'
+    needs: linux_x86_64_build_09
+    if: needs.linux_x86_64_build_09.outputs.status == 'running'
     steps:
       - name: Check out the engine build scripts
         uses: actions/checkout@v4
@@ -355,12 +376,403 @@ jobs:
         with:
           final: "true"
 
-  package:
-    name: Package AppImage and tarball
+  linux_x86_64_package:
+    name: Linux x64, package AppImage and tarball
     runs-on: ubuntu-latest
+    env:
+      ARCH: x86_64
     timeout-minutes: 120
-    needs: [prepare, build_10]
-    if: ${{ !cancelled() && !failure() && needs.prepare.result == 'success' && contains(fromJSON('["success", "skipped"]'), needs.build_10.result) }}
+    needs: [linux_x86_64_prepare, linux_x86_64_build_10]
+    if: ${{ !cancelled() && !failure() && needs.linux_x86_64_prepare.result == 'success' && contains(fromJSON('["success", "skipped"]'), needs.linux_x86_64_build_10.result) }}
+    steps:
+      - name: Check out the engine build scripts
+        uses: actions/checkout@v4
+        with:
+          repository: ${{ env.UPSTREAM_REPO }}
+          ref: ${{ env.UPSTREAM_REF }}
+          submodules: true
+          persist-credentials: false
+      - name: Check out Kite
+        uses: actions/checkout@v4
+        with:
+          path: kite
+          persist-credentials: false
+      - name: Layer Kite onto the engine
+        run: bash kite/engine/linux/overlay.sh
+      - uses: docker/setup-buildx-action@v3
+      - name: Download build tree
+        uses: actions/download-artifact@v4
+        with:
+          name: build-cache-${{ env.ARCH }}
+          path: .github/cache/
+      - name: Unpack build tree
+        run: bash ./.github/scripts/import-cache.sh
+      - name: Check the build finished
+        run: |
+          test -x build/src/out/Default/chrome || { echo "::error title=No browser binary::The compile parts ended without producing chrome. The build needs more than 10 parts or a part failed."; exit 1; }
+      - name: Package
+        run: |
+          export KITE_VERSION="$(bash kite/engine/version.sh "$KITE_CHANNEL" kite)"
+          docker buildx build --load -t kite-packager -f ./docker/package.Dockerfile .
+          docker run --rm -i -u "$(id -u):$(id -g)" -e APPIMAGE_EXTRACT_AND_RUN=1 -e KITE_VERSION -v "$PWD:/repo" kite-packager bash /repo/kite/engine/linux/package.sh 2>&1 | tee "${RUNNER_TEMP}/engine.log"
+      - name: Report failure
+        if: ${{ failure() }}
+        run: |
+          if [ -f "${RUNNER_TEMP}/engine.log" ]; then
+            body="$( { tr '\r' '\n' < "${RUNNER_TEMP}/engine.log" | grep -v '^[[:space:]]*$' | tail -n 80; echo "Free disk: $(df -h . | tail -1)"; } | cut -c1-300 | sed -e 's/%/%25/g' | awk '{printf "%s%%0A", $0}')"
+            echo "::error title=Packaging failed (last 80 lines)::${body}"
+          fi
+      - name: Upload the packages
+        uses: actions/upload-artifact@v4
+        with:
+          name: linux-raw-${{ env.ARCH }}
+          path: |
+            build/release/*.AppImage
+            build/release/*.tar.xz
+          if-no-files-found: error
+          compression-level: 0
+          retention-days: 3
+  linux_aarch64_prepare:
+    name: Linux Arm64, prepare source
+    runs-on: ubuntu-24.04-arm
+    env:
+      ARCH: arm64
+    timeout-minutes: 300
+    needs: changes
+    if: needs.changes.outputs.build == 'true'
+    steps:
+      - name: Check out the engine build scripts
+        uses: actions/checkout@v4
+        with:
+          repository: ${{ env.UPSTREAM_REPO }}
+          ref: ${{ env.UPSTREAM_REF }}
+          submodules: true
+          persist-credentials: false
+      - name: Check out Kite
+        uses: actions/checkout@v4
+        with:
+          path: kite
+          persist-credentials: false
+      - name: Layer Kite onto the engine
+        run: bash kite/engine/linux/overlay.sh
+      - uses: docker/setup-buildx-action@v3
+      - name: Build the builder image
+        uses: docker/build-push-action@v5
+        with:
+          context: ./docker
+          file: ./docker/build.Dockerfile
+          tags: chromium-builder:trixie-slim
+          outputs: type=docker,dest=/tmp/chromium-builder.tar
+          cache-from: type=gha
+          cache-to: type=gha,mode=max
+      - name: Upload the builder image
+        uses: actions/upload-artifact@v4
+        with:
+          name: docker-image-${{ env.ARCH }}
+          path: /tmp/chromium-builder.tar
+          retention-days: 3
+      - name: Fetch, patch, brand and configure
+        uses: ./kite/.github/actions/engine-linux
+        with:
+          prepare-only: "true"
+
+  linux_aarch64_build_01:
+    name: Linux Arm64, part 1 of 10
+    runs-on: ubuntu-24.04-arm
+    env:
+      ARCH: arm64
+    timeout-minutes: 360
+    needs: linux_aarch64_prepare
+    outputs:
+      status: ${{ steps.build.outputs.status }}
+    steps:
+      - name: Check out the engine build scripts
+        uses: actions/checkout@v4
+        with:
+          repository: ${{ env.UPSTREAM_REPO }}
+          ref: ${{ env.UPSTREAM_REF }}
+          submodules: true
+          persist-credentials: false
+      - name: Check out Kite
+        uses: actions/checkout@v4
+        with:
+          path: kite
+          persist-credentials: false
+      - name: Layer Kite onto the engine
+        run: bash kite/engine/linux/overlay.sh
+      - name: Compile
+        id: build
+        uses: ./kite/.github/actions/engine-linux
+
+  linux_aarch64_build_02:
+    name: Linux Arm64, part 2 of 10
+    runs-on: ubuntu-24.04-arm
+    env:
+      ARCH: arm64
+    timeout-minutes: 360
+    needs: linux_aarch64_build_01
+    if: needs.linux_aarch64_build_01.outputs.status == 'running'
+    outputs:
+      status: ${{ steps.build.outputs.status }}
+    steps:
+      - name: Check out the engine build scripts
+        uses: actions/checkout@v4
+        with:
+          repository: ${{ env.UPSTREAM_REPO }}
+          ref: ${{ env.UPSTREAM_REF }}
+          submodules: true
+          persist-credentials: false
+      - name: Check out Kite
+        uses: actions/checkout@v4
+        with:
+          path: kite
+          persist-credentials: false
+      - name: Layer Kite onto the engine
+        run: bash kite/engine/linux/overlay.sh
+      - name: Compile
+        id: build
+        uses: ./kite/.github/actions/engine-linux
+
+  linux_aarch64_build_03:
+    name: Linux Arm64, part 3 of 10
+    runs-on: ubuntu-24.04-arm
+    env:
+      ARCH: arm64
+    timeout-minutes: 360
+    needs: linux_aarch64_build_02
+    if: needs.linux_aarch64_build_02.outputs.status == 'running'
+    outputs:
+      status: ${{ steps.build.outputs.status }}
+    steps:
+      - name: Check out the engine build scripts
+        uses: actions/checkout@v4
+        with:
+          repository: ${{ env.UPSTREAM_REPO }}
+          ref: ${{ env.UPSTREAM_REF }}
+          submodules: true
+          persist-credentials: false
+      - name: Check out Kite
+        uses: actions/checkout@v4
+        with:
+          path: kite
+          persist-credentials: false
+      - name: Layer Kite onto the engine
+        run: bash kite/engine/linux/overlay.sh
+      - name: Compile
+        id: build
+        uses: ./kite/.github/actions/engine-linux
+
+  linux_aarch64_build_04:
+    name: Linux Arm64, part 4 of 10
+    runs-on: ubuntu-24.04-arm
+    env:
+      ARCH: arm64
+    timeout-minutes: 360
+    needs: linux_aarch64_build_03
+    if: needs.linux_aarch64_build_03.outputs.status == 'running'
+    outputs:
+      status: ${{ steps.build.outputs.status }}
+    steps:
+      - name: Check out the engine build scripts
+        uses: actions/checkout@v4
+        with:
+          repository: ${{ env.UPSTREAM_REPO }}
+          ref: ${{ env.UPSTREAM_REF }}
+          submodules: true
+          persist-credentials: false
+      - name: Check out Kite
+        uses: actions/checkout@v4
+        with:
+          path: kite
+          persist-credentials: false
+      - name: Layer Kite onto the engine
+        run: bash kite/engine/linux/overlay.sh
+      - name: Compile
+        id: build
+        uses: ./kite/.github/actions/engine-linux
+
+  linux_aarch64_build_05:
+    name: Linux Arm64, part 5 of 10
+    runs-on: ubuntu-24.04-arm
+    env:
+      ARCH: arm64
+    timeout-minutes: 360
+    needs: linux_aarch64_build_04
+    if: needs.linux_aarch64_build_04.outputs.status == 'running'
+    outputs:
+      status: ${{ steps.build.outputs.status }}
+    steps:
+      - name: Check out the engine build scripts
+        uses: actions/checkout@v4
+        with:
+          repository: ${{ env.UPSTREAM_REPO }}
+          ref: ${{ env.UPSTREAM_REF }}
+          submodules: true
+          persist-credentials: false
+      - name: Check out Kite
+        uses: actions/checkout@v4
+        with:
+          path: kite
+          persist-credentials: false
+      - name: Layer Kite onto the engine
+        run: bash kite/engine/linux/overlay.sh
+      - name: Compile
+        id: build
+        uses: ./kite/.github/actions/engine-linux
+
+  linux_aarch64_build_06:
+    name: Linux Arm64, part 6 of 10
+    runs-on: ubuntu-24.04-arm
+    env:
+      ARCH: arm64
+    timeout-minutes: 360
+    needs: linux_aarch64_build_05
+    if: needs.linux_aarch64_build_05.outputs.status == 'running'
+    outputs:
+      status: ${{ steps.build.outputs.status }}
+    steps:
+      - name: Check out the engine build scripts
+        uses: actions/checkout@v4
+        with:
+          repository: ${{ env.UPSTREAM_REPO }}
+          ref: ${{ env.UPSTREAM_REF }}
+          submodules: true
+          persist-credentials: false
+      - name: Check out Kite
+        uses: actions/checkout@v4
+        with:
+          path: kite
+          persist-credentials: false
+      - name: Layer Kite onto the engine
+        run: bash kite/engine/linux/overlay.sh
+      - name: Compile
+        id: build
+        uses: ./kite/.github/actions/engine-linux
+
+  linux_aarch64_build_07:
+    name: Linux Arm64, part 7 of 10
+    runs-on: ubuntu-24.04-arm
+    env:
+      ARCH: arm64
+    timeout-minutes: 360
+    needs: linux_aarch64_build_06
+    if: needs.linux_aarch64_build_06.outputs.status == 'running'
+    outputs:
+      status: ${{ steps.build.outputs.status }}
+    steps:
+      - name: Check out the engine build scripts
+        uses: actions/checkout@v4
+        with:
+          repository: ${{ env.UPSTREAM_REPO }}
+          ref: ${{ env.UPSTREAM_REF }}
+          submodules: true
+          persist-credentials: false
+      - name: Check out Kite
+        uses: actions/checkout@v4
+        with:
+          path: kite
+          persist-credentials: false
+      - name: Layer Kite onto the engine
+        run: bash kite/engine/linux/overlay.sh
+      - name: Compile
+        id: build
+        uses: ./kite/.github/actions/engine-linux
+
+  linux_aarch64_build_08:
+    name: Linux Arm64, part 8 of 10
+    runs-on: ubuntu-24.04-arm
+    env:
+      ARCH: arm64
+    timeout-minutes: 360
+    needs: linux_aarch64_build_07
+    if: needs.linux_aarch64_build_07.outputs.status == 'running'
+    outputs:
+      status: ${{ steps.build.outputs.status }}
+    steps:
+      - name: Check out the engine build scripts
+        uses: actions/checkout@v4
+        with:
+          repository: ${{ env.UPSTREAM_REPO }}
+          ref: ${{ env.UPSTREAM_REF }}
+          submodules: true
+          persist-credentials: false
+      - name: Check out Kite
+        uses: actions/checkout@v4
+        with:
+          path: kite
+          persist-credentials: false
+      - name: Layer Kite onto the engine
+        run: bash kite/engine/linux/overlay.sh
+      - name: Compile
+        id: build
+        uses: ./kite/.github/actions/engine-linux
+
+  linux_aarch64_build_09:
+    name: Linux Arm64, part 9 of 10
+    runs-on: ubuntu-24.04-arm
+    env:
+      ARCH: arm64
+    timeout-minutes: 360
+    needs: linux_aarch64_build_08
+    if: needs.linux_aarch64_build_08.outputs.status == 'running'
+    outputs:
+      status: ${{ steps.build.outputs.status }}
+    steps:
+      - name: Check out the engine build scripts
+        uses: actions/checkout@v4
+        with:
+          repository: ${{ env.UPSTREAM_REPO }}
+          ref: ${{ env.UPSTREAM_REF }}
+          submodules: true
+          persist-credentials: false
+      - name: Check out Kite
+        uses: actions/checkout@v4
+        with:
+          path: kite
+          persist-credentials: false
+      - name: Layer Kite onto the engine
+        run: bash kite/engine/linux/overlay.sh
+      - name: Compile
+        id: build
+        uses: ./kite/.github/actions/engine-linux
+
+  linux_aarch64_build_10:
+    name: Linux Arm64, part 10 of 10
+    runs-on: ubuntu-24.04-arm
+    env:
+      ARCH: arm64
+    timeout-minutes: 360
+    needs: linux_aarch64_build_09
+    if: needs.linux_aarch64_build_09.outputs.status == 'running'
+    steps:
+      - name: Check out the engine build scripts
+        uses: actions/checkout@v4
+        with:
+          repository: ${{ env.UPSTREAM_REPO }}
+          ref: ${{ env.UPSTREAM_REF }}
+          submodules: true
+          persist-credentials: false
+      - name: Check out Kite
+        uses: actions/checkout@v4
+        with:
+          path: kite
+          persist-credentials: false
+      - name: Layer Kite onto the engine
+        run: bash kite/engine/linux/overlay.sh
+      - name: Compile
+        id: build
+        uses: ./kite/.github/actions/engine-linux
+        with:
+          final: "true"
+
+  linux_aarch64_package:
+    name: Linux Arm64, package AppImage and tarball
+    runs-on: ubuntu-24.04-arm
+    env:
+      ARCH: arm64
+    timeout-minutes: 120
+    needs: [linux_aarch64_prepare, linux_aarch64_build_10]
+    if: ${{ !cancelled() && !failure() && needs.linux_aarch64_prepare.result == 'success' && contains(fromJSON('["success", "skipped"]'), needs.linux_aarch64_build_10.result) }}
     steps:
       - name: Check out the engine build scripts
         uses: actions/checkout@v4
@@ -414,7 +826,7 @@ jobs:
     name: Publish Nightly
     runs-on: ubuntu-latest
     timeout-minutes: 60
-    needs: [changes, package]
+    needs: [changes, linux_x86_64_package, linux_aarch64_package]
     if: ${{ !cancelled() && needs.changes.outputs.build == 'true' }}
     permissions:
       contents: write
@@ -443,6 +855,10 @@ jobs:
           fi
           mkdir -p release
           cp raw/* release/
+          bash kite/engine/linux/distro-packages.sh release "$KITE_CHANNEL" || echo "::warning title=Distro packages skipped::The .deb, .rpm and Flatpak packages could not be made in this run."
+      - name: Install the packages on Debian, Ubuntu, Fedora and openSUSE
+        continue-on-error: true
+        run: bash kite/engine/linux/try-packages.sh release
       - name: Checksums
         run: |
           cd release

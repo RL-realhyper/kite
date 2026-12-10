@@ -2779,11 +2779,53 @@ jobs:
           compression-level: 0
           retention-days: 3
 
+  windows_msi:
+    name: Windows MSI packages
+    runs-on: windows-2022
+    timeout-minutes: 60
+    needs: [windows_x64_16, windows_arm64_16]
+    if: ${{ !cancelled() }}
+    steps:
+      - name: Check out Kite
+        uses: actions/checkout@v4
+        with:
+          path: kite
+          persist-credentials: false
+      - name: Download what finished
+        uses: actions/download-artifact@v4
+        with:
+          pattern: windows-raw-*
+          path: raw
+          merge-multiple: true
+      - name: Build the MSI packages
+        run: |
+          if ! ls raw/*_windows_*.zip >/dev/null 2>&1; then
+            echo "::warning title=No MSI::No Windows build finished, so there is nothing to put in an MSI."
+            exit 0
+          fi
+          version="$(bash kite/engine/version.sh "$KITE_CHANNEL" kite)"
+          bash kite/engine/windows/msi.sh raw msi "$KITE_CHANNEL" "${version}" 2>&1 | tee "${RUNNER_TEMP}/engine.log"
+      - name: Report failure
+        if: ${{ failure() }}
+        run: |
+          if [ -f "${RUNNER_TEMP}/engine.log" ]; then
+            body="$( { tr '\r' '\n' < "${RUNNER_TEMP}/engine.log" | grep -v '^[[:space:]]*$' | tail -n 80; echo "Free disk: $(df -h . | tail -1)"; } | cut -c1-300 | sed -e 's/%/%25/g' | awk '{printf "%s%%0A", $0}')"
+            echo "::error title=MSI packaging failed (last 80 lines)::${body}"
+          fi
+      - name: Upload the MSI packages
+        uses: actions/upload-artifact@v4
+        with:
+          name: windows-raw-msi
+          path: msi/*.msi
+          if-no-files-found: ignore
+          compression-level: 0
+          retention-days: 3
+
   release:
     name: Publish Nightly
     runs-on: ubuntu-latest
     timeout-minutes: 60
-    needs: [changes, windows_x64_16, windows_arm64_16]
+    needs: [changes, windows_x64_16, windows_arm64_16, windows_msi]
     if: ${{ !cancelled() && needs.changes.outputs.build == 'true' }}
     permissions:
       contents: write

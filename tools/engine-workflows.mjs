@@ -11,7 +11,7 @@ const PLATFORMS = {
     repo: 'ungoogled-software/ungoogled-chromium-portablelinux',
     ref: '1aef139ec96c03983ce2d5f6e25f6484a0b057fa',
     chromium: pinnedChromium,
-    arches: ['x86_64'],
+    arches: ['x86_64', 'aarch64'],
     parts: 10,
   },
   windows: {
@@ -99,15 +99,23 @@ function firstJobGate(gated) {
   return gated ? `    needs: changes\n    if: needs.changes.outputs.build == 'true'\n` : '';
 }
 
-function linuxJobs(gated) {
+const LINUX_RUNNERS = { x86_64: 'ubuntu-latest', aarch64: 'ubuntu-24.04-arm' };
+
+function linuxJobs(arch, gated) {
   const { parts } = PLATFORMS.linux;
+  const runner = LINUX_RUNNERS[arch];
+  const id = (name) => `linux_${arch}_${name}`;
+  const label = arch === 'x86_64' ? 'x64' : 'Arm64';
+  const env = `    env:
+      ARCH: ${arch === 'aarch64' ? 'arm64' : arch}
+`;
   const checkout = `${checkoutEngine('true')}
       - name: Layer Kite onto the engine
         run: bash kite/engine/linux/overlay.sh`;
-  let jobs = `  prepare:
-    name: Prepare source
-    runs-on: ubuntu-latest
-    timeout-minutes: 300
+  let jobs = `  ${id('prepare')}:
+    name: Linux ${label}, prepare source
+    runs-on: ${runner}
+${env}    timeout-minutes: 300
 ${firstJobGate(gated)}    steps:
 ${checkout}
       - uses: docker/setup-buildx-action@v3
@@ -132,13 +140,13 @@ ${checkout}
           prepare-only: "true"
 `;
   for (let part = 1; part <= parts; part++) {
-    const previous = part === 1 ? 'prepare' : `build_${two(part - 1)}`;
+    const previous = part === 1 ? id('prepare') : id(`build_${two(part - 1)}`);
     const last = part === parts;
     jobs += `
-  build_${two(part)}:
-    name: Compile, part ${part} of ${parts}
-    runs-on: ubuntu-latest
-    timeout-minutes: 360
+  ${id(`build_${two(part)}`)}:
+    name: Linux ${label}, part ${part} of ${parts}
+    runs-on: ${runner}
+${env}    timeout-minutes: 360
     needs: ${previous}
 ${part === 1 ? '' : `    if: needs.${previous}.outputs.status == 'running'\n`}${last ? '' : `    outputs:\n      status: \${{ steps.build.outputs.status }}\n`}    steps:
 ${checkout}
@@ -147,14 +155,15 @@ ${checkout}
         uses: ./kite/.github/actions/engine-linux
 ${last ? '        with:\n          final: "true"\n' : ''}`;
   }
-  const lastId = `build_${two(parts)}`;
+  const lastId = id(`build_${two(parts)}`);
+  const prepareId = id('prepare');
   jobs += `
-  package:
-    name: Package AppImage and tarball
-    runs-on: ubuntu-latest
-    timeout-minutes: 120
-    needs: [prepare, ${lastId}]
-    if: \${{ !cancelled() && !failure() && needs.prepare.result == 'success' && contains(fromJSON('["success", "skipped"]'), needs.${lastId}.result) }}
+  ${id('package')}:
+    name: Linux ${label}, package AppImage and tarball
+    runs-on: ${runner}
+${env}    timeout-minutes: 120
+    needs: [${prepareId}, ${lastId}]
+    if: \${{ !cancelled() && !failure() && needs.${prepareId}.result == 'success' && contains(fromJSON('["success", "skipped"]'), needs.${lastId}.result) }}
     steps:
 ${checkout}
       - uses: docker/setup-buildx-action@v3
@@ -185,7 +194,7 @@ ${failureReport('Packaging')}
           compression-level: 0
           retention-days: 3
 `;
-  return { jobs, ends: ['package'] };
+  return { jobs, end: id('package') };
 }
 
 function windowsChain(arch, gated) {
@@ -422,12 +431,56 @@ function publishStep(channel, os) {
           echo "::notice title=${title} files added to the draft::\${tag} has the ${title} files. Publish it from the Releases page after testing."`;
 }
 
+function msiJob(ends) {
+  return `
+  windows_msi:
+    name: Windows MSI packages
+    runs-on: windows-2022
+    timeout-minutes: 60
+    needs: [${ends.join(', ')}]
+    if: \${{ !cancelled() }}
+    steps:
+${checkoutKite}
+      - name: Download what finished
+        uses: actions/download-artifact@v4
+        with:
+          pattern: windows-raw-*
+          path: raw
+          merge-multiple: true
+      - name: Build the MSI packages
+        run: |
+          if ! ls raw/*_windows_*.zip >/dev/null 2>&1; then
+            echo "::warning title=No MSI::No Windows build finished, so there is nothing to put in an MSI."
+            exit 0
+          fi
+          version="$(bash kite/engine/version.sh "$KITE_CHANNEL" kite)"
+          bash kite/engine/windows/msi.sh raw msi "$KITE_CHANNEL" "\${version}" 2>&1 | tee "\${RUNNER_TEMP}/engine.log"
+${failureReport('MSI packaging')}
+      - name: Upload the MSI packages
+        uses: actions/upload-artifact@v4
+        with:
+          name: windows-raw-msi
+          path: msi/*.msi
+          if-no-files-found: ignore
+          compression-level: 0
+          retention-days: 3
+`;
+}
+
 function releaseJob(channel, os, ends, gated) {
   const needs = [...(gated ? ['changes'] : []), ...ends];
   const condition = gated ? `!cancelled() && needs.changes.outputs.build == 'true'` : '!cancelled()';
   const name = os === 'windows'
     ? '          bash kite/engine/windows/package.sh raw release "$KITE_CHANNEL" "${{ steps.meta.outputs.version }}"'
-    : '          mkdir -p release\n          cp raw/* release/';
+    : os === 'linux'
+      ? '          mkdir -p release\n          cp raw/* release/\n          bash kite/engine/linux/distro-packages.sh release "$KITE_CHANNEL" || echo "::warning title=Distro packages skipped::The .deb, .rpm and Flatpak packages could not be made in this run."'
+      : '          mkdir -p release\n          cp raw/* release/';
+  const tryPackages = os === 'linux'
+    ? `      - name: Install the packages on Debian, Ubuntu, Fedora and openSUSE
+        continue-on-error: true
+        run: bash kite/engine/linux/try-packages.sh release
+`
+    : '';
   return `
   release:
     name: ${channel === 'nightly' ? 'Publish Nightly' : 'Add to the draft pre-release'}
@@ -457,7 +510,7 @@ ${checkoutKite}
             exit 1
           fi
 ${name}
-      - name: Checksums
+${tryPackages}      - name: Checksums
         run: |
           cd release
           sha256sum * > SHA256SUMS-${os}
@@ -482,21 +535,18 @@ export function workflow(channel, os) {
   const platform = PLATFORMS[os];
   const gated = channel === 'nightly';
   let jobs = gated ? changesJob(os) : '';
-  let ends = [];
-  if (os === 'linux') {
-    const linux = linuxJobs(gated);
-    jobs += linux.jobs;
-    ends = linux.ends;
-  } else {
-    const chain = os === 'windows' ? windowsChain : macChain;
-    for (const arch of platform.arches) {
-      const built = chain(arch, gated);
-      jobs += built.jobs;
-      ends.push(built.end);
-    }
+  const ends = [];
+  const chain = { linux: linuxJobs, windows: windowsChain, macos: macChain }[os];
+  for (const arch of platform.arches) {
+    const built = chain(arch, gated);
+    jobs += built.jobs;
+    ends.push(built.end);
+  }
+  if (os === 'windows') {
+    jobs += msiJob(ends);
+    ends.push('windows_msi');
   }
   jobs += releaseJob(channel, os, ends, gated);
-  const arch = os === 'linux' ? '  ARCH: x86_64\n' : '';
   return `name: ${CHANNELS[channel].title} · ${platform.title}
 
 on:
@@ -510,7 +560,7 @@ concurrency:
   cancel-in-progress: ${channel === 'beta'}
 
 env:
-${arch}  KITE_CHANNEL: ${channel}
+  KITE_CHANNEL: ${channel}
   CHROMIUM_VERSION: ${platform.chromium}
   UPSTREAM_REPO: ${platform.repo}
   UPSTREAM_REF: ${platform.ref}

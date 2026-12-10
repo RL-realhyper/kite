@@ -1,0 +1,76 @@
+name: Linux packages for a release
+
+on:
+  workflow_dispatch:
+    inputs:
+      tag:
+        description: Release tag that already has the Linux tarball, for example v0.1.0-beta.1
+        required: true
+      channel:
+        description: Channel of that release
+        required: true
+        default: beta
+        type: choice
+        options: [beta, nightly, stable]
+
+permissions:
+  contents: read
+
+concurrency:
+  group: linux-packages-${{ inputs.tag }}
+  cancel-in-progress: false
+
+defaults:
+  run:
+    shell: bash
+
+jobs:
+  packages:
+    name: Make .deb, .rpm and Flatpak
+    runs-on: ubuntu-latest
+    timeout-minutes: 90
+    permissions:
+      contents: write
+      id-token: write
+      attestations: write
+    steps:
+      - name: Check out Kite
+        uses: actions/checkout@v4
+        with:
+          path: kite
+          persist-credentials: false
+      - name: Download the Linux tarball
+        env:
+          GH_TOKEN: ${{ github.token }}
+          TAG: ${{ inputs.tag }}
+        run: |
+          mkdir -p release
+          gh release download "${TAG}" -R "${GITHUB_REPOSITORY}" -p "*_linux.tar.xz" -p "SHA256SUMS-linux" -D release
+          (cd release && grep '_linux.tar.xz' SHA256SUMS-linux | sha256sum -c -)
+          mv release/SHA256SUMS-linux old-sums
+      - name: Make the packages
+        env:
+          CHANNEL: ${{ inputs.channel }}
+        run: bash kite/engine/linux/distro-packages.sh release "${CHANNEL}"
+      - name: Install the packages on Debian, Ubuntu, Fedora and openSUSE
+        continue-on-error: true
+        run: bash kite/engine/linux/try-packages.sh release
+      - name: Keep only the new files
+        run: |
+          rm release/*_linux.tar.xz
+          cd release
+          sha256sum * > ../new-sums
+          { grep -vwF -f <(ls -1) ../old-sums || true; cat ../new-sums; } > SHA256SUMS-linux
+          cat SHA256SUMS-linux
+      - name: Attest build provenance
+        continue-on-error: true
+        uses: actions/attest-build-provenance@v2
+        with:
+          subject-path: release/*
+      - name: Add the files to the release
+        env:
+          GH_TOKEN: ${{ github.token }}
+          TAG: ${{ inputs.tag }}
+        run: |
+          gh release upload "${TAG}" release/* --clobber -R "${GITHUB_REPOSITORY}"
+          echo "::notice title=Linux packages added::${TAG} now has .deb, .rpm and Flatpak files."
