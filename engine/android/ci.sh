@@ -30,6 +30,7 @@ depot_tools() {
   export PATH="${dir}:${PATH}"
   export DEPOT_TOOLS_UPDATE=0
   export DEPOT_TOOLS_METRICS=0
+  [ -f "${dir}/python3_bin_reldir.txt" ] || "${dir}/ensure_bootstrap"
 }
 
 free_disk() {
