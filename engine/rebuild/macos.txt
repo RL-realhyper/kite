@@ -1,2 +1,3 @@
 2026-12-10 first build
 2026-12-10 pack only the build folder and delete files as they are archived, so the free runner disk does not fill up
+2026-12-10 rerun after GitHub could not find a free macOS arm64 machine
