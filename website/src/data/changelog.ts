@@ -209,7 +209,10 @@ export const changelog: ChangelogRelease[] = [
           {
             date: '2026-12-10',
             changes: {
-              Added: ['OLED theme: true black so OLED pixels switch off, softer white text, no glows or shadows, and a dimmer starry sky on the new tab page.'],
+              Added: [
+                'Kite tells you when a new version is out: an Update button in the toolbar and a short notice under it, with Later to hide it until the next version. It reads one small version file from Kite’s website once a day and sends nothing about you; you can turn it off in Settings → System.',
+                'A What’s new tab that opens once after each update, with the highlights and every change grouped like the website changelog. It’s also in the Help menu and on the About page, and you can stop it opening by itself.',
+                'The About page shows the real version and channel, and Check for updates works.','OLED theme: true black so OLED pixels switch off, softer white text, no glows or shadows, and a dimmer starry sky on the new tab page.'],
               Changed: [
                 'Changing a setting now updates every open Kite page straight away.',
                 'Import cards show the same Kite browser icon for every browser instead of other companies’ logos.',

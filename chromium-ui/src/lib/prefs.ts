@@ -170,6 +170,10 @@ export const DEFAULT_PREFS: Prefs = {
   'system.drm': false,
   'system.updatesChannel': 'stable',
   'system.updatesAuto': true,
+  'system.updatesCheck': true,
+  'system.whatsNew': true,
+  'system.lastSeenVersion': '',
+  'system.updateDismissed': '',
 };
 
 export const PREF_STORAGE_KEY = 'kite.prefs.v1';

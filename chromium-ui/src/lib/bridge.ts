@@ -2,6 +2,7 @@ import { parentOrigin } from './embed';
 import { ExtensionStore, type Extension, type UnpackedResult } from './extensions';
 import { Vault, type VaultRecord, type VaultStatus } from './vault';
 import { DEFAULT_PREFS, PREF_STORAGE_KEY, type PrefValue, type Prefs } from './prefs';
+import { checkForUpdate, type UpdateInfo } from './updates';
 
 export type ImportItem = 'bookmarks' | 'history' | 'searchEngines' | 'passwords';
 
@@ -125,6 +126,7 @@ export interface BrowserBridge {
   removeExtension(id: string): Promise<void>;
   loadUnpackedExtension(files: File[]): Promise<UnpackedResult>;
   checkExtensionUpdates(): Promise<number>;
+  checkForUpdates(): Promise<UpdateInfo>;
 }
 
 const wait = (ms: number) => new Promise((r) => setTimeout(r, ms));
@@ -386,6 +388,7 @@ class LocalBridge implements BrowserBridge {
   async removeExtension(id: string) { this.extensionStore.remove(id); }
   async loadUnpackedExtension(files: File[]) { return this.extensionStore.loadUnpacked(files, this.prefs['extensions.pinNew'] !== false); }
   async checkExtensionUpdates() { await wait(900); return 0; }
+  async checkForUpdates() { return checkForUpdate(this.prefs['system.updatesCheck'] !== false); }
 }
 
 let instance: BrowserBridge | undefined;

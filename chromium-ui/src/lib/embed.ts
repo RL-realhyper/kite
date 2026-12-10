@@ -2,6 +2,12 @@ export const parentOrigin = (): string => (location.origin === 'null' ? '*' : lo
 
 const FORWARDED = new Set(['t', 'n', 'w', 'l', 'j', 'h', 'd', 'p', 'f', ',', '=', '-', '0', 'tab', '1', '2', '3', '4', '5', '6', '7', '8', '9']);
 
+export function openInBrowser(url: string): boolean {
+  if (window.parent === window) return false;
+  window.parent.postMessage({ type: 'kite-navigate', url }, parentOrigin());
+  return true;
+}
+
 export function forwardBrowserShortcuts(): void {
   if (window.parent === window) return;
   addEventListener('keydown', (e) => {

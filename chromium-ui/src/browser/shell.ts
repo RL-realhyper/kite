@@ -7,6 +7,9 @@ import { focusRing } from '../components/controls';
 import { BrowserModel, titleFor, type Tab } from './model';
 import { extensionTile, tileStyles, type SidebarMode } from './panels';
 import type { Extension } from '../lib/extensions';
+import { CHANNEL_NAMES, currentChannel } from '../lib/channel';
+import { installedVersion, type UpdateInfo } from '../lib/updates';
+import { compareVersions } from '../lib/version-compare';
 
 const ZOOM_STEPS = [0.5, 0.67, 0.75, 0.8, 0.9, 1, 1.1, 1.25, 1.5, 1.75, 2, 2.5, 3];
 const SOON: Record<string, string> = {
@@ -15,7 +18,7 @@ const SOON: Record<string, string> = {
 };
 
 
-const PAGES: Record<string, string> = { 'kite://newtab': 'newtab.html', 'kite://settings': 'settings.html', 'kite://downloads': 'downloads.html', 'kite://extensions': 'extensions.html' };
+const PAGES: Record<string, string> = { 'kite://whats-new': 'whats-new.html', 'kite://newtab': 'newtab.html', 'kite://settings': 'settings.html', 'kite://downloads': 'downloads.html', 'kite://extensions': 'extensions.html' };
 const TOOL_ICONS: Record<string, [string, string]> = {
   home: ['home', 'Home'], vpn: ['vpn', 'VPN'], downloads: ['downloads', 'Downloads'], screenshot: ['camera', 'Screenshot'], reader: ['reader', 'Reader view'],
   split: ['split-view', 'Split view'], sidebar: ['sidebar', 'Sidebar'], extensions: ['extensions', 'Extensions'], menu: ['more', 'Menu'],
@@ -33,7 +36,7 @@ const ARTICLES: Record<string, string[]> = {
 };
 
 export class KiteBrowser extends LitElement {
-  static properties = { prefs: { state: true }, tick: { state: true }, panel: { state: true }, editing: { state: true }, vpn: { state: true }, crashNotice: { state: true }, wipe: { state: true }, toast: { state: true }, zoomTick: { state: true }, exts: { state: true } };
+  static properties = { prefs: { state: true }, tick: { state: true }, panel: { state: true }, editing: { state: true }, vpn: { state: true }, crashNotice: { state: true }, newVersion: { state: true }, wipe: { state: true }, toast: { state: true }, zoomTick: { state: true }, exts: { state: true } };
   zoomTick = 0;
   exts: Extension[] = [];
   private bookmarked = new Set<string>();
@@ -46,6 +49,8 @@ export class KiteBrowser extends LitElement {
   editing = false;
   vpn: 'off' | 'connecting' | 'on' = 'off';
   crashNotice = false;
+  newVersion: UpdateInfo | null = null;
+  private updateTimer?: number;
   wipe = false;
   private model = new BrowserModel();
   private loads = new Map<string, number>();
@@ -79,6 +84,9 @@ export class KiteBrowser extends LitElement {
     .shield kite-icon { color: var(--kite-theme-accent-default); }
     .star { display: grid; place-items: center; width: 36px; height: 36px; border: none; border-radius: 50%; background: none; color: var(--kite-theme-text-secondary); cursor: pointer; }
     .star[aria-pressed='true'] { color: var(--kite-theme-accent-default); }
+    .update-chip { all: unset; box-sizing: border-box; cursor: pointer; display: inline-flex; align-items: center; gap: 6px; height: 32px; padding: 0 12px; margin: 0 2px; border-radius: 999px; font: 600 13px/1 var(--kite-font-family-ui); color: #fff; background: var(--kite-ui-accent-strong, var(--kite-ui-accent)); box-shadow: 0 6px 16px -8px var(--kite-ui-accent); }
+    .update-chip:hover { filter: brightness(1.08); }
+    .update-chip:focus-visible { outline: 2px solid var(--kite-ui-accent); outline-offset: 2px; }
     .notice { display: flex; align-items: center; gap: 12px; margin: 0 12px 8px; padding: 10px 14px; border-radius: 16px; font-size: 14px;
       background: color-mix(in srgb, var(--kite-theme-accent-halo) 45%, var(--kite-theme-bg-surface-strong)); animation: drop var(--kite-motion-duration-slow) cubic-bezier(0.34, 1.2, 0.64, 1); }
     @keyframes drop { from { opacity: 0; transform: translateY(-8px); } }
@@ -132,6 +140,11 @@ export class KiteBrowser extends LitElement {
     this.syncSleep();
     this.model.subscribe(() => this.tick++);
     bridge().onPrefsChanged((p) => { this.prefs = p; this.applyPrefs(p); this.syncSleep(); });
+    if (!this.isPrivate) {
+      this.showWhatsNewAfterUpdate();
+      window.setTimeout(() => this.checkUpdates(), 5000);
+      this.updateTimer = window.setInterval(() => this.checkUpdates(), 24 * 3600_000);
+    }
     addEventListener('keydown', this.onKey);
     addEventListener('message', this.onMessage);
     addEventListener('pointerdown', this.onOutside);
@@ -142,6 +155,7 @@ export class KiteBrowser extends LitElement {
     removeEventListener('keydown', this.onKey);
     removeEventListener('message', this.onMessage);
     removeEventListener('pointerdown', this.onOutside);
+    window.clearInterval(this.updateTimer);
     this.model.dispose();
   }
 
@@ -270,6 +284,32 @@ export class KiteBrowser extends LitElement {
     else if (/^(kite|https?):\/\//.test(action)) { const t = m.open(action, { afterCurrent: true }); this.simulateLoad(t.id); }
   }
 
+  private showWhatsNewAfterUpdate() {
+    const current = installedVersion();
+    const seen = String(this.prefs['system.lastSeenVersion'] ?? '');
+    if (seen === current) return;
+    bridge().setPref('system.lastSeenVersion', current);
+    if (!seen || this.prefs['system.whatsNew'] === false || compareVersions(current, seen) <= 0) return;
+    this.model.open('kite://whats-new', { afterCurrent: true });
+  }
+
+  private async checkUpdates() {
+    const info = await bridge().checkForUpdates();
+    if (info.status === 'available' && info.latest !== this.newVersion?.latest) this.newVersion = info;
+    else if (info.status === 'current') this.newVersion = null;
+  }
+
+  private dismissUpdate() {
+    if (this.newVersion?.latest) bridge().setPref('system.updateDismissed', this.newVersion.latest);
+    this.newVersion = null;
+  }
+
+  private get updateShown(): UpdateInfo | null {
+    const u = this.newVersion;
+    if (!u || u.status !== 'available') return null;
+    return this.prefs['system.updateDismissed'] === u.latest ? null : u;
+  }
+
   private notify(text: string) {
     this.toast = text;
     window.setTimeout(() => { if (this.toast === text) this.toast = ''; }, 2600);
@@ -361,8 +401,10 @@ export class KiteBrowser extends LitElement {
           <button class="tb" aria-label="Forward" title="Forward" ?disabled=${!m.canGo(tab.id, 1)} @click=${() => { m.go(tab.id, 1); this.simulateLoad(tab.id); }}><kite-icon name="forward" size="20"></kite-icon></button>
           <button class="tb" aria-label=${tab.loading ? 'Stop' : 'Reload'} title=${tab.loading ? 'Stop' : 'Reload'} @click=${() => { if (tab.loading) { clearInterval(this.loads.get(tab.id)); m.setProgress(tab.id, 1); } else { m.navigate(tab.id, tab.url, true); this.simulateLoad(tab.id); } }}><kite-icon name=${tab.loading ? 'close' : 'reload'} size="20"></kite-icon></button>
           ${this.renderOmnibox(tab)}
+          ${this.newVersion?.status === 'available' ? html`<button class="update-chip" title="${CHANNEL_NAMES[currentChannel()]} ${this.newVersion.latest} is out" @click=${() => this.menuAction(this.newVersion?.downloadUrl ?? 'kite://settings#about')}><kite-icon name="downloads" size="16"></kite-icon>Update</button>` : nothing}
           ${right.map((id) => (id === 'extensions' ? html`${this.renderPinned()}${this.renderTool(id)}` : this.renderTool(id)))}
         </div>
+        ${this.updateShown ? html`<div class="notice" role="status"><kite-icon name="sparkle" size="18"></kite-icon><span>${CHANNEL_NAMES[currentChannel()]} ${this.updateShown.latest} is out. You have ${this.updateShown.current}.</span><kite-button @click=${() => this.menuAction(this.updateShown?.downloadUrl ?? 'kite://settings#about')}>Get the update</kite-button><kite-button tone="ghost" @click=${() => this.dismissUpdate()}>Later</kite-button></div>` : nothing}
         ${this.crashNotice ? html`<div class="notice" role="status"><kite-icon name="history" size="18"></kite-icon><span>Kite closed unexpectedly. Your ${m.tabs.length} tabs${m.groups.length ? ` and ${m.groups.length} group${m.groups.length > 1 ? 's' : ''}` : ''} are back.</span><kite-button tone="ghost" @click=${() => (this.crashNotice = false)}>Dismiss</kite-button></div>` : nothing}
         <div class="panel-anchor">
           ${this.panel === 'shield' ? html`<kite-shield-panel .host=${hostOf(tab.url)} .blocked=${tab.blocked}></kite-shield-panel>` : nothing}

@@ -340,6 +340,8 @@ export const CATEGORIES: Category[] = [
         { kind: 'link', label: 'Keyboard shortcuts', action: 'shortcuts' },
       ] },
       { title: 'Updates', rows: [
+        { kind: 'toggle', key: 'system.updatesCheck', label: 'Tell me when a new version is out', description: 'Once a day Kite reads a small version file from Kite’s own website. Nothing about you is sent: no ID, no cookies, no list of what you browse.' },
+        { kind: 'toggle', key: 'system.whatsNew', label: 'Show what’s new after an update', description: 'Opens a tab with the changes the first time you start a new version.' },
         { kind: 'toggle', key: 'system.updatesAuto', label: 'Install updates automatically', description: 'Security fixes arrive within days of each Chromium release. Every update is signature-checked before it installs.' },
         { kind: 'select', key: 'system.updatesChannel', label: 'Release channel', options: [o('stable', 'Stable'), o('beta', 'Beta'), o('nightly', 'Nightly')] },
       ] },

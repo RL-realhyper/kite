@@ -41,6 +41,7 @@ const uid = (p: string) => `${p}${Date.now().toString(36)}${Math.random().toStri
 
 export function titleFor(url: string): string {
   if (url === NEWTAB) return 'New tab';
+  if (url.startsWith('kite://whats-new')) return 'What’s new';
   if (url.startsWith('kite://')) return url.slice(7).replace(/^\w/, (c) => c.toUpperCase());
   try {
     const u = new URL(url);
@@ -56,6 +57,7 @@ function iconFor(url: string): string {
   if (url === NEWTAB) return 'home';
   if (url.startsWith('kite://settings')) return 'settings';
   if (url.startsWith('kite://downloads')) return 'downloads';
+  if (url.startsWith('kite://whats-new')) return 'sparkle';
   return 'globe';
 }
 

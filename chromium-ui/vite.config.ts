@@ -1,6 +1,8 @@
 import { defineConfig } from 'vite';
 import { resolve } from 'node:path';
 
+process.env.VITE_KITE_SITE_URL ??= '';
+
 export default defineConfig({
   base: './',
   server: { port: 5173, strictPort: true, fs: { allow: [resolve(__dirname, '..')] } },
@@ -16,6 +18,7 @@ export default defineConfig({
         newtab: resolve(__dirname, 'newtab.html'),
         browser: resolve(__dirname, 'browser.html'),
         extensions: resolve(__dirname, 'extensions.html'),
+        'whats-new': resolve(__dirname, 'whats-new.html'),
       },
     },
   },

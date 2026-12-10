@@ -6,6 +6,8 @@ import { isDarkTheme } from '../lib/theme';
 import { accentSet } from '../lib/color';
 import { focusRing } from '../components/controls';
 import chromiumVersion from '../../../CHROMIUM_VERSION?raw';
+import { CHANNEL_NAMES, currentChannel } from '../lib/channel';
+import { installedVersion, type UpdateInfo } from '../lib/updates';
 
 export class PrefWidget extends LitElement {
   static properties = { prefs: { attribute: false } };
@@ -426,12 +428,36 @@ export class DownloadLocation extends PrefWidget {
 
 export class AboutCard extends PrefWidget {
   static styles = widgetStyles;
+  static properties = { ...PrefWidget.properties, checking: { state: true }, result: { state: true } };
+  checking = false;
+  result: UpdateInfo | null = null;
+
+  private async check() {
+    this.checking = true;
+    try { this.result = await bridge().checkForUpdates(); } finally { this.checking = false; }
+  }
+
+  private status() {
+    if (this.checking) return html`<div class="muted" role="status">Checking for updates…</div>`;
+    const r = this.result;
+    if (!r) return nothing;
+    const text = {
+      current: `You have the latest version.`,
+      available: `${CHANNEL_NAMES[currentChannel()]} ${r.latest} is out.`,
+      off: `Update checks are off. Turn on “Tell me when a new version is out” in System.`,
+      offline: `Couldn’t reach Kite’s website to check. Try again later.`,
+    }[r.status];
+    return html`<div class="muted" role="status">${text}${r.status === 'available' && r.downloadUrl ? html` <a href=${r.downloadUrl} target="_blank" rel="noopener">Get the update</a>` : nothing}</div>`;
+  }
+
   render() {
+    const channel = currentChannel();
     return html`<div class="card"><kite-icon name="kite" size="40"></kite-icon><div class="grow">
-      <div class="label" style="font-size:18px">Kite</div>
-      <div class="muted">Version 0.1.0 (development build) · Chromium ${chromiumVersion.trim()}</div>
+      <div class="label" style="font-size:18px">${CHANNEL_NAMES[channel]}</div>
+      <div class="muted">Version ${installedVersion(channel)} · Chromium ${chromiumVersion.trim()}</div>
       <div class="muted">Kite is free and open source under the Mozilla Public License 2.0.</div>
-      <div class="actions"><kite-button icon="reload">Check for updates</kite-button><kite-button tone="ghost" @click=${() => this.action('open-source')}>Source code</kite-button><kite-button tone="ghost" @click=${() => this.action('open-licenses')}>Open-source licences</kite-button></div>
+      ${this.status()}
+      <div class="actions"><kite-button icon="reload" ?disabled=${this.checking} @click=${() => this.check()}>Check for updates</kite-button><kite-button tone="ghost" @click=${() => this.action('open-whats-new')}>What’s new</kite-button><kite-button tone="ghost" @click=${() => this.action('open-source')}>Source code</kite-button><kite-button tone="ghost" @click=${() => this.action('open-licenses')}>Open-source licences</kite-button></div>
     </div></div>`;
   }
 }

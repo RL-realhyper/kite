@@ -1,6 +1,7 @@
 import { LitElement, css, html, nothing, type TemplateResult } from 'lit';
 import { unsafeStatic, html as staticHtml } from 'lit/static-html.js';
 import { bridge } from '../lib/bridge';
+import { openInBrowser } from '../lib/embed';
 import type { PrefValue, Prefs } from '../lib/prefs';
 import { applyAppearance, watchSystemAppearance } from '../lib/theme';
 import { focusRing } from '../components/controls';
@@ -138,6 +139,7 @@ export class SettingsApp extends LitElement {
       }
       case 'reset': if (confirm('Reset all settings to their defaults? Bookmarks, history and passwords are kept.')) { await bridge().resetPrefs(); this.notify('Settings reset'); } break;
       case 'default-browser': this.notify('Your system will ask you to confirm'); break;
+      case 'open-whats-new': if (!openInBrowser('kite://whats-new')) location.href = 'whats-new.html'; break;
       default: this.notify('This opens in Kite');
     }
   }
