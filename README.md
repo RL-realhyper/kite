@@ -1,4 +1,4 @@
-<p align="center"><img src="assets/art/taskbar.svg" width="112" alt="The Kite logo, a blue kite with a ribboned tail"></p>
+<p align="center"><img src="assets/art/banner.png" width="100%" alt="The Kite banner: a blue and pink kite with a ribboned tail flying in a soft blue-to-pink sky"></p>
 
 <h1 align="center">Kite</h1>
 
