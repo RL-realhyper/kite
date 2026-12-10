@@ -12,12 +12,16 @@ on:
         default: beta
         type: choice
         options: [beta, nightly, stable]
+  push:
+    branches: [main]
+    paths:
+      - engine/rebuild/linux-packages.txt
 
 permissions:
   contents: read
 
 concurrency:
-  group: linux-packages-${{ inputs.tag }}
+  group: linux-packages
   cancel-in-progress: false
 
 defaults:
@@ -39,10 +43,24 @@ jobs:
         with:
           path: kite
           persist-credentials: false
+      - name: Pick the release
+        id: pick
+        env:
+          INPUT_TAG: ${{ inputs.tag }}
+          INPUT_CHANNEL: ${{ inputs.channel }}
+        run: |
+          if [ -n "${INPUT_TAG}" ]; then
+            tag="${INPUT_TAG}"; channel="${INPUT_CHANNEL}"
+          else
+            read -r tag channel < <(grep -v "^#" kite/engine/rebuild/linux-packages.txt | grep . | tail -1)
+          fi
+          [ -n "${tag}" ] && [ -n "${channel}" ] || { echo "::error title=No release named::Put a line like v0.1.0-beta.1 beta in engine/rebuild/linux-packages.txt"; exit 1; }
+          echo "tag=${tag}" >> "$GITHUB_OUTPUT"
+          echo "channel=${channel}" >> "$GITHUB_OUTPUT"
       - name: Download the Linux tarball
         env:
           GH_TOKEN: ${{ github.token }}
-          TAG: ${{ inputs.tag }}
+          TAG: ${{ steps.pick.outputs.tag }}
         run: |
           mkdir -p release
           gh release download "${TAG}" -R "${GITHUB_REPOSITORY}" -p "*_linux.tar.xz" -p "SHA256SUMS-linux" -D release
@@ -50,7 +68,7 @@ jobs:
           mv release/SHA256SUMS-linux old-sums
       - name: Make the packages
         env:
-          CHANNEL: ${{ inputs.channel }}
+          CHANNEL: ${{ steps.pick.outputs.channel }}
         run: bash kite/engine/linux/distro-packages.sh release "${CHANNEL}"
       - name: Install the packages on Debian, Ubuntu, Fedora and openSUSE
         continue-on-error: true
@@ -70,7 +88,7 @@ jobs:
       - name: Add the files to the release
         env:
           GH_TOKEN: ${{ github.token }}
-          TAG: ${{ inputs.tag }}
+          TAG: ${{ steps.pick.outputs.tag }}
         run: |
           gh release upload "${TAG}" release/* --clobber -R "${GITHUB_REPOSITORY}"
           echo "::notice title=Linux packages added::${TAG} now has .deb, .rpm and Flatpak files."
