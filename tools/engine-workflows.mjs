@@ -75,8 +75,8 @@ const failureReport = (title) => `      - name: Report failure
         if: \${{ failure() }}
         run: |
           if [ -f "\${RUNNER_TEMP}/engine.log" ]; then
-            body="$( { tr '\\r' '\\n' < "\${RUNNER_TEMP}/engine.log" | grep -v '^[[:space:]]*$' | tail -n 80; echo "Free disk: $(df -h . | tail -1)"; } | cut -c1-300 | sed -e 's/%/%25/g' | awk '{printf "%s%%0A", $0}')"
-            echo "::error title=${title} failed (last 80 lines)::\${body}"
+            body="$( { tr '\\r' '\\n' < "\${RUNNER_TEMP}/engine.log" | grep -v -e '^[[:space:]]*$' -e 'Skipping non-existent path' | tail -n 60; echo "Last stage: $(grep '^== Kite: ' "\${RUNNER_TEMP}/engine.log" | tail -1)"; echo "Free disk: $(df -h . | tail -1)"; } | cut -c1-300 | sed -e 's/%/%25/g' | awk '{printf "%s%%0A", $0}')"
+            echo "::error title=${title} failed (last lines)::\${body}"
           fi`;
 
 function changesJob(os) {

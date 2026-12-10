@@ -1,2 +1,3 @@
 Android build restart marker
 2026-12-10 first Android build
+2026-12-10 rerun with clearer failure reports

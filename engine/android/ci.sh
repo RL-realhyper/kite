@@ -51,8 +51,11 @@ solutions = [{
 target_os = ["android"]
 target_os_only = True
 EOF
+  echo "== Kite: gclient sync"
   (cd "${work}" && gclient sync --no-history --shallow --nohooks -D --jobs 8)
+  echo "== Kite: build dependencies"
   sudo "${src}/build/install-build-deps.sh" --android --no-prompt --no-chromeos-fonts
+  echo "== Kite: gclient hooks"
   (cd "${work}" && gclient runhooks)
   df -h /
 }
@@ -61,13 +64,15 @@ ungoogle() {
   local ug="${work}/ungoogled-chromium"
   git clone -q --depth 1 --branch "${ungoogled_ref}" https://github.com/ungoogled-software/ungoogled-chromium.git "${ug}"
   [ "$(tr -d '[:space:]' < "${ug}/chromium_version.txt")" = "${version}" ] || { echo "::error title=Version mismatch::ungoogled-chromium ${ungoogled_ref} is not Chromium ${version}"; exit 1; }
+  echo "== Kite: ungoogled-chromium patches"
   python3 "${ug}/utils/patches.py" apply "${src}" "${ug}/patches"
   if [ -d "${kite}/patches" ] && ls "${kite}"/patches/*.patch >/dev/null 2>&1; then
     for patch in "${kite}"/patches/*.patch; do
       patch -d "${src}" -p1 --no-backup-if-mismatch < "${patch}"
     done
   fi
-  python3 "${ug}/utils/domain_substitution.py" apply -r "${ug}/domain_regex.list" -f "${ug}/domain_substitution.list" -c "${work}/domsub-cache.tar.gz" "${src}"
+  echo "== Kite: domain substitution"
+  python3 "${ug}/utils/domain_substitution.py" apply -r "${ug}/domain_regex.list" -f "${ug}/domain_substitution.list" -c "${work}/domsub-cache.tar.gz" "${src}" 2>&1 | grep -v "Skipping non-existent path" || [ "${PIPESTATUS[0]}" -eq 0 ]
 }
 
 write_args() {
@@ -100,6 +105,7 @@ chrome_public_manifest_package = "${package}"
 proprietary_codecs = true
 ffmpeg_branding = "Chrome"
 EOF
+  echo "== Kite: gn gen"
   (cd "${src}" && gn gen "${out#"${src}/"}")
 }
 
@@ -154,6 +160,7 @@ case "${step}" in
     depot_tools
     fetch
     ungoogle
+    echo "== Kite: branding"
     python3 "${kite}/engine/brand.py" "${src}" "${kite}" "${channel}" android
     write_args
     ;;
