@@ -1,0 +1,1167 @@
+name: Nightly · Android
+
+on:
+  workflow_dispatch:
+  schedule:
+    - cron: "0 3 * * *"
+
+permissions:
+  contents: read
+
+concurrency:
+  group: nightly-android
+  cancel-in-progress: false
+
+env:
+  KITE_CHANNEL: nightly
+  CHROMIUM_VERSION: 159.0.8154.58
+  UPSTREAM_REPO: ungoogled-software/ungoogled-chromium
+  UPSTREAM_REF: 159.0.8154.58-1
+
+defaults:
+  run:
+    shell: bash
+
+jobs:
+  changes:
+    name: Check for new code
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+    outputs:
+      build: ${{ steps.check.outputs.build }}
+    steps:
+      - name: Compare main with the last Nightly
+        id: check
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          last="$(gh api "repos/${GITHUB_REPOSITORY}/git/ref/tags/nightly-android" --jq .object.sha 2>/dev/null || true)"
+          if [ "${GITHUB_EVENT_NAME}" != workflow_dispatch ] && [ "${last}" = "${GITHUB_SHA}" ]; then
+            echo "::notice title=No new code::Kite Nightly for Android is already built from ${GITHUB_SHA::7}."
+            echo "build=false" >> "$GITHUB_OUTPUT"
+          else
+            echo "build=true" >> "$GITHUB_OUTPUT"
+          fi
+
+  android_arm64_source:
+    name: Android arm64, fetch, patch and brand
+    runs-on: ubuntu-latest
+    timeout-minutes: 360
+    env:
+      ARCH: arm64
+    needs: changes
+    if: needs.changes.outputs.build == 'true'
+    steps:
+      - name: Check out Kite
+        uses: actions/checkout@v4
+        with:
+          path: kite
+          persist-credentials: false
+      - name: Fetch Chromium for Android, apply the ungoogled-chromium patches and brand it
+        run: bash kite/engine/android/ci.sh prepare 2>&1 | tee -a "${RUNNER_TEMP}/engine.log"
+      - name: Report failure
+        if: ${{ failure() }}
+        run: |
+          if [ -f "${RUNNER_TEMP}/engine.log" ]; then
+            body="$( { tr '\r' '\n' < "${RUNNER_TEMP}/engine.log" | grep -v '^[[:space:]]*$' | tail -n 80; echo "Free disk: $(df -h . | tail -1)"; } | cut -c1-300 | sed -e 's/%/%25/g' | awk '{printf "%s%%0A", $0}')"
+            echo "::error title=Android arm64 source failed (last 80 lines)::${body}"
+          fi
+      - name: Pack the build tree
+        if: ${{ success() }}
+        run: bash kite/engine/android/ci.sh pack
+      - name: Upload the build tree
+        if: ${{ success() }}
+        uses: actions/upload-artifact@v4
+        with:
+          name: android-build-arm64
+          path: tree/
+          overwrite: true
+          compression-level: 0
+          retention-days: 3
+
+  android_arm64_01:
+    name: Android arm64, part 1 of 8
+    runs-on: ubuntu-latest
+    timeout-minutes: 360
+    env:
+      ARCH: arm64
+    needs: android_arm64_source
+    outputs:
+      status: ${{ steps.build.outputs.status }}
+    steps:
+      - name: Check out Kite
+        uses: actions/checkout@v4
+        with:
+          path: kite
+          persist-credentials: false
+      - name: Free disk space
+        run: bash kite/engine/android/ci.sh free
+      - name: Download the build tree
+        uses: actions/download-artifact@v4
+        with:
+          name: android-build-arm64
+          path: tree
+      - name: Unpack the build tree
+        run: bash kite/engine/android/ci.sh unpack
+      - name: Compile
+        id: build
+        run: bash kite/engine/android/ci.sh compile false
+      - name: Report failure
+        if: ${{ failure() }}
+        run: |
+          if [ -f "${RUNNER_TEMP}/engine.log" ]; then
+            body="$( { tr '\r' '\n' < "${RUNNER_TEMP}/engine.log" | grep -v '^[[:space:]]*$' | tail -n 80; echo "Free disk: $(df -h . | tail -1)"; } | cut -c1-300 | sed -e 's/%/%25/g' | awk '{printf "%s%%0A", $0}')"
+            echo "::error title=Android arm64 part 1 failed (last 80 lines)::${body}"
+          fi
+      - name: Collect the APK
+        if: ${{ steps.build.outputs.status == 'completed' }}
+        run: |
+          export KITE_VERSION="$(bash kite/engine/version.sh "$KITE_CHANNEL" kite)"
+          bash kite/engine/android/ci.sh collect
+      - name: Upload the APK
+        if: ${{ steps.build.outputs.status == 'completed' }}
+        uses: actions/upload-artifact@v4
+        with:
+          name: android-raw-arm64
+          path: apk/*.apk
+          if-no-files-found: error
+          compression-level: 0
+          retention-days: 14
+      - name: Pack the build tree
+        if: ${{ steps.build.outputs.status == 'running' }}
+        run: bash kite/engine/android/ci.sh pack
+      - name: Upload the build tree
+        if: ${{ steps.build.outputs.status == 'running' }}
+        uses: actions/upload-artifact@v4
+        with:
+          name: android-build-arm64
+          path: tree/
+          overwrite: true
+          compression-level: 0
+          retention-days: 3
+
+  android_arm64_02:
+    name: Android arm64, part 2 of 8
+    runs-on: ubuntu-latest
+    timeout-minutes: 360
+    env:
+      ARCH: arm64
+    needs: android_arm64_01
+    if: needs.android_arm64_01.outputs.status == 'running'
+    outputs:
+      status: ${{ steps.build.outputs.status }}
+    steps:
+      - name: Check out Kite
+        uses: actions/checkout@v4
+        with:
+          path: kite
+          persist-credentials: false
+      - name: Free disk space
+        run: bash kite/engine/android/ci.sh free
+      - name: Download the build tree
+        uses: actions/download-artifact@v4
+        with:
+          name: android-build-arm64
+          path: tree
+      - name: Unpack the build tree
+        run: bash kite/engine/android/ci.sh unpack
+      - name: Compile
+        id: build
+        run: bash kite/engine/android/ci.sh compile false
+      - name: Report failure
+        if: ${{ failure() }}
+        run: |
+          if [ -f "${RUNNER_TEMP}/engine.log" ]; then
+            body="$( { tr '\r' '\n' < "${RUNNER_TEMP}/engine.log" | grep -v '^[[:space:]]*$' | tail -n 80; echo "Free disk: $(df -h . | tail -1)"; } | cut -c1-300 | sed -e 's/%/%25/g' | awk '{printf "%s%%0A", $0}')"
+            echo "::error title=Android arm64 part 2 failed (last 80 lines)::${body}"
+          fi
+      - name: Collect the APK
+        if: ${{ steps.build.outputs.status == 'completed' }}
+        run: |
+          export KITE_VERSION="$(bash kite/engine/version.sh "$KITE_CHANNEL" kite)"
+          bash kite/engine/android/ci.sh collect
+      - name: Upload the APK
+        if: ${{ steps.build.outputs.status == 'completed' }}
+        uses: actions/upload-artifact@v4
+        with:
+          name: android-raw-arm64
+          path: apk/*.apk
+          if-no-files-found: error
+          compression-level: 0
+          retention-days: 14
+      - name: Pack the build tree
+        if: ${{ steps.build.outputs.status == 'running' }}
+        run: bash kite/engine/android/ci.sh pack
+      - name: Upload the build tree
+        if: ${{ steps.build.outputs.status == 'running' }}
+        uses: actions/upload-artifact@v4
+        with:
+          name: android-build-arm64
+          path: tree/
+          overwrite: true
+          compression-level: 0
+          retention-days: 3
+
+  android_arm64_03:
+    name: Android arm64, part 3 of 8
+    runs-on: ubuntu-latest
+    timeout-minutes: 360
+    env:
+      ARCH: arm64
+    needs: android_arm64_02
+    if: needs.android_arm64_02.outputs.status == 'running'
+    outputs:
+      status: ${{ steps.build.outputs.status }}
+    steps:
+      - name: Check out Kite
+        uses: actions/checkout@v4
+        with:
+          path: kite
+          persist-credentials: false
+      - name: Free disk space
+        run: bash kite/engine/android/ci.sh free
+      - name: Download the build tree
+        uses: actions/download-artifact@v4
+        with:
+          name: android-build-arm64
+          path: tree
+      - name: Unpack the build tree
+        run: bash kite/engine/android/ci.sh unpack
+      - name: Compile
+        id: build
+        run: bash kite/engine/android/ci.sh compile false
+      - name: Report failure
+        if: ${{ failure() }}
+        run: |
+          if [ -f "${RUNNER_TEMP}/engine.log" ]; then
+            body="$( { tr '\r' '\n' < "${RUNNER_TEMP}/engine.log" | grep -v '^[[:space:]]*$' | tail -n 80; echo "Free disk: $(df -h . | tail -1)"; } | cut -c1-300 | sed -e 's/%/%25/g' | awk '{printf "%s%%0A", $0}')"
+            echo "::error title=Android arm64 part 3 failed (last 80 lines)::${body}"
+          fi
+      - name: Collect the APK
+        if: ${{ steps.build.outputs.status == 'completed' }}
+        run: |
+          export KITE_VERSION="$(bash kite/engine/version.sh "$KITE_CHANNEL" kite)"
+          bash kite/engine/android/ci.sh collect
+      - name: Upload the APK
+        if: ${{ steps.build.outputs.status == 'completed' }}
+        uses: actions/upload-artifact@v4
+        with:
+          name: android-raw-arm64
+          path: apk/*.apk
+          if-no-files-found: error
+          compression-level: 0
+          retention-days: 14
+      - name: Pack the build tree
+        if: ${{ steps.build.outputs.status == 'running' }}
+        run: bash kite/engine/android/ci.sh pack
+      - name: Upload the build tree
+        if: ${{ steps.build.outputs.status == 'running' }}
+        uses: actions/upload-artifact@v4
+        with:
+          name: android-build-arm64
+          path: tree/
+          overwrite: true
+          compression-level: 0
+          retention-days: 3
+
+  android_arm64_04:
+    name: Android arm64, part 4 of 8
+    runs-on: ubuntu-latest
+    timeout-minutes: 360
+    env:
+      ARCH: arm64
+    needs: android_arm64_03
+    if: needs.android_arm64_03.outputs.status == 'running'
+    outputs:
+      status: ${{ steps.build.outputs.status }}
+    steps:
+      - name: Check out Kite
+        uses: actions/checkout@v4
+        with:
+          path: kite
+          persist-credentials: false
+      - name: Free disk space
+        run: bash kite/engine/android/ci.sh free
+      - name: Download the build tree
+        uses: actions/download-artifact@v4
+        with:
+          name: android-build-arm64
+          path: tree
+      - name: Unpack the build tree
+        run: bash kite/engine/android/ci.sh unpack
+      - name: Compile
+        id: build
+        run: bash kite/engine/android/ci.sh compile false
+      - name: Report failure
+        if: ${{ failure() }}
+        run: |
+          if [ -f "${RUNNER_TEMP}/engine.log" ]; then
+            body="$( { tr '\r' '\n' < "${RUNNER_TEMP}/engine.log" | grep -v '^[[:space:]]*$' | tail -n 80; echo "Free disk: $(df -h . | tail -1)"; } | cut -c1-300 | sed -e 's/%/%25/g' | awk '{printf "%s%%0A", $0}')"
+            echo "::error title=Android arm64 part 4 failed (last 80 lines)::${body}"
+          fi
+      - name: Collect the APK
+        if: ${{ steps.build.outputs.status == 'completed' }}
+        run: |
+          export KITE_VERSION="$(bash kite/engine/version.sh "$KITE_CHANNEL" kite)"
+          bash kite/engine/android/ci.sh collect
+      - name: Upload the APK
+        if: ${{ steps.build.outputs.status == 'completed' }}
+        uses: actions/upload-artifact@v4
+        with:
+          name: android-raw-arm64
+          path: apk/*.apk
+          if-no-files-found: error
+          compression-level: 0
+          retention-days: 14
+      - name: Pack the build tree
+        if: ${{ steps.build.outputs.status == 'running' }}
+        run: bash kite/engine/android/ci.sh pack
+      - name: Upload the build tree
+        if: ${{ steps.build.outputs.status == 'running' }}
+        uses: actions/upload-artifact@v4
+        with:
+          name: android-build-arm64
+          path: tree/
+          overwrite: true
+          compression-level: 0
+          retention-days: 3
+
+  android_arm64_05:
+    name: Android arm64, part 5 of 8
+    runs-on: ubuntu-latest
+    timeout-minutes: 360
+    env:
+      ARCH: arm64
+    needs: android_arm64_04
+    if: needs.android_arm64_04.outputs.status == 'running'
+    outputs:
+      status: ${{ steps.build.outputs.status }}
+    steps:
+      - name: Check out Kite
+        uses: actions/checkout@v4
+        with:
+          path: kite
+          persist-credentials: false
+      - name: Free disk space
+        run: bash kite/engine/android/ci.sh free
+      - name: Download the build tree
+        uses: actions/download-artifact@v4
+        with:
+          name: android-build-arm64
+          path: tree
+      - name: Unpack the build tree
+        run: bash kite/engine/android/ci.sh unpack
+      - name: Compile
+        id: build
+        run: bash kite/engine/android/ci.sh compile false
+      - name: Report failure
+        if: ${{ failure() }}
+        run: |
+          if [ -f "${RUNNER_TEMP}/engine.log" ]; then
+            body="$( { tr '\r' '\n' < "${RUNNER_TEMP}/engine.log" | grep -v '^[[:space:]]*$' | tail -n 80; echo "Free disk: $(df -h . | tail -1)"; } | cut -c1-300 | sed -e 's/%/%25/g' | awk '{printf "%s%%0A", $0}')"
+            echo "::error title=Android arm64 part 5 failed (last 80 lines)::${body}"
+          fi
+      - name: Collect the APK
+        if: ${{ steps.build.outputs.status == 'completed' }}
+        run: |
+          export KITE_VERSION="$(bash kite/engine/version.sh "$KITE_CHANNEL" kite)"
+          bash kite/engine/android/ci.sh collect
+      - name: Upload the APK
+        if: ${{ steps.build.outputs.status == 'completed' }}
+        uses: actions/upload-artifact@v4
+        with:
+          name: android-raw-arm64
+          path: apk/*.apk
+          if-no-files-found: error
+          compression-level: 0
+          retention-days: 14
+      - name: Pack the build tree
+        if: ${{ steps.build.outputs.status == 'running' }}
+        run: bash kite/engine/android/ci.sh pack
+      - name: Upload the build tree
+        if: ${{ steps.build.outputs.status == 'running' }}
+        uses: actions/upload-artifact@v4
+        with:
+          name: android-build-arm64
+          path: tree/
+          overwrite: true
+          compression-level: 0
+          retention-days: 3
+
+  android_arm64_06:
+    name: Android arm64, part 6 of 8
+    runs-on: ubuntu-latest
+    timeout-minutes: 360
+    env:
+      ARCH: arm64
+    needs: android_arm64_05
+    if: needs.android_arm64_05.outputs.status == 'running'
+    outputs:
+      status: ${{ steps.build.outputs.status }}
+    steps:
+      - name: Check out Kite
+        uses: actions/checkout@v4
+        with:
+          path: kite
+          persist-credentials: false
+      - name: Free disk space
+        run: bash kite/engine/android/ci.sh free
+      - name: Download the build tree
+        uses: actions/download-artifact@v4
+        with:
+          name: android-build-arm64
+          path: tree
+      - name: Unpack the build tree
+        run: bash kite/engine/android/ci.sh unpack
+      - name: Compile
+        id: build
+        run: bash kite/engine/android/ci.sh compile false
+      - name: Report failure
+        if: ${{ failure() }}
+        run: |
+          if [ -f "${RUNNER_TEMP}/engine.log" ]; then
+            body="$( { tr '\r' '\n' < "${RUNNER_TEMP}/engine.log" | grep -v '^[[:space:]]*$' | tail -n 80; echo "Free disk: $(df -h . | tail -1)"; } | cut -c1-300 | sed -e 's/%/%25/g' | awk '{printf "%s%%0A", $0}')"
+            echo "::error title=Android arm64 part 6 failed (last 80 lines)::${body}"
+          fi
+      - name: Collect the APK
+        if: ${{ steps.build.outputs.status == 'completed' }}
+        run: |
+          export KITE_VERSION="$(bash kite/engine/version.sh "$KITE_CHANNEL" kite)"
+          bash kite/engine/android/ci.sh collect
+      - name: Upload the APK
+        if: ${{ steps.build.outputs.status == 'completed' }}
+        uses: actions/upload-artifact@v4
+        with:
+          name: android-raw-arm64
+          path: apk/*.apk
+          if-no-files-found: error
+          compression-level: 0
+          retention-days: 14
+      - name: Pack the build tree
+        if: ${{ steps.build.outputs.status == 'running' }}
+        run: bash kite/engine/android/ci.sh pack
+      - name: Upload the build tree
+        if: ${{ steps.build.outputs.status == 'running' }}
+        uses: actions/upload-artifact@v4
+        with:
+          name: android-build-arm64
+          path: tree/
+          overwrite: true
+          compression-level: 0
+          retention-days: 3
+
+  android_arm64_07:
+    name: Android arm64, part 7 of 8
+    runs-on: ubuntu-latest
+    timeout-minutes: 360
+    env:
+      ARCH: arm64
+    needs: android_arm64_06
+    if: needs.android_arm64_06.outputs.status == 'running'
+    outputs:
+      status: ${{ steps.build.outputs.status }}
+    steps:
+      - name: Check out Kite
+        uses: actions/checkout@v4
+        with:
+          path: kite
+          persist-credentials: false
+      - name: Free disk space
+        run: bash kite/engine/android/ci.sh free
+      - name: Download the build tree
+        uses: actions/download-artifact@v4
+        with:
+          name: android-build-arm64
+          path: tree
+      - name: Unpack the build tree
+        run: bash kite/engine/android/ci.sh unpack
+      - name: Compile
+        id: build
+        run: bash kite/engine/android/ci.sh compile false
+      - name: Report failure
+        if: ${{ failure() }}
+        run: |
+          if [ -f "${RUNNER_TEMP}/engine.log" ]; then
+            body="$( { tr '\r' '\n' < "${RUNNER_TEMP}/engine.log" | grep -v '^[[:space:]]*$' | tail -n 80; echo "Free disk: $(df -h . | tail -1)"; } | cut -c1-300 | sed -e 's/%/%25/g' | awk '{printf "%s%%0A", $0}')"
+            echo "::error title=Android arm64 part 7 failed (last 80 lines)::${body}"
+          fi
+      - name: Collect the APK
+        if: ${{ steps.build.outputs.status == 'completed' }}
+        run: |
+          export KITE_VERSION="$(bash kite/engine/version.sh "$KITE_CHANNEL" kite)"
+          bash kite/engine/android/ci.sh collect
+      - name: Upload the APK
+        if: ${{ steps.build.outputs.status == 'completed' }}
+        uses: actions/upload-artifact@v4
+        with:
+          name: android-raw-arm64
+          path: apk/*.apk
+          if-no-files-found: error
+          compression-level: 0
+          retention-days: 14
+      - name: Pack the build tree
+        if: ${{ steps.build.outputs.status == 'running' }}
+        run: bash kite/engine/android/ci.sh pack
+      - name: Upload the build tree
+        if: ${{ steps.build.outputs.status == 'running' }}
+        uses: actions/upload-artifact@v4
+        with:
+          name: android-build-arm64
+          path: tree/
+          overwrite: true
+          compression-level: 0
+          retention-days: 3
+
+  android_arm64_08:
+    name: Android arm64, part 8 of 8
+    runs-on: ubuntu-latest
+    timeout-minutes: 360
+    env:
+      ARCH: arm64
+    needs: android_arm64_07
+    if: needs.android_arm64_07.outputs.status == 'running'
+    steps:
+      - name: Check out Kite
+        uses: actions/checkout@v4
+        with:
+          path: kite
+          persist-credentials: false
+      - name: Free disk space
+        run: bash kite/engine/android/ci.sh free
+      - name: Download the build tree
+        uses: actions/download-artifact@v4
+        with:
+          name: android-build-arm64
+          path: tree
+      - name: Unpack the build tree
+        run: bash kite/engine/android/ci.sh unpack
+      - name: Compile
+        id: build
+        run: bash kite/engine/android/ci.sh compile true
+      - name: Report failure
+        if: ${{ failure() }}
+        run: |
+          if [ -f "${RUNNER_TEMP}/engine.log" ]; then
+            body="$( { tr '\r' '\n' < "${RUNNER_TEMP}/engine.log" | grep -v '^[[:space:]]*$' | tail -n 80; echo "Free disk: $(df -h . | tail -1)"; } | cut -c1-300 | sed -e 's/%/%25/g' | awk '{printf "%s%%0A", $0}')"
+            echo "::error title=Android arm64 part 8 failed (last 80 lines)::${body}"
+          fi
+      - name: Collect the APK
+        if: ${{ steps.build.outputs.status == 'completed' }}
+        run: |
+          export KITE_VERSION="$(bash kite/engine/version.sh "$KITE_CHANNEL" kite)"
+          bash kite/engine/android/ci.sh collect
+      - name: Upload the APK
+        if: ${{ steps.build.outputs.status == 'completed' }}
+        uses: actions/upload-artifact@v4
+        with:
+          name: android-raw-arm64
+          path: apk/*.apk
+          if-no-files-found: error
+          compression-level: 0
+          retention-days: 14
+
+  android_x64_source:
+    name: Android x64, fetch, patch and brand
+    runs-on: ubuntu-latest
+    timeout-minutes: 360
+    env:
+      ARCH: x64
+    needs: changes
+    if: needs.changes.outputs.build == 'true'
+    steps:
+      - name: Check out Kite
+        uses: actions/checkout@v4
+        with:
+          path: kite
+          persist-credentials: false
+      - name: Fetch Chromium for Android, apply the ungoogled-chromium patches and brand it
+        run: bash kite/engine/android/ci.sh prepare 2>&1 | tee -a "${RUNNER_TEMP}/engine.log"
+      - name: Report failure
+        if: ${{ failure() }}
+        run: |
+          if [ -f "${RUNNER_TEMP}/engine.log" ]; then
+            body="$( { tr '\r' '\n' < "${RUNNER_TEMP}/engine.log" | grep -v '^[[:space:]]*$' | tail -n 80; echo "Free disk: $(df -h . | tail -1)"; } | cut -c1-300 | sed -e 's/%/%25/g' | awk '{printf "%s%%0A", $0}')"
+            echo "::error title=Android x64 source failed (last 80 lines)::${body}"
+          fi
+      - name: Pack the build tree
+        if: ${{ success() }}
+        run: bash kite/engine/android/ci.sh pack
+      - name: Upload the build tree
+        if: ${{ success() }}
+        uses: actions/upload-artifact@v4
+        with:
+          name: android-build-x64
+          path: tree/
+          overwrite: true
+          compression-level: 0
+          retention-days: 3
+
+  android_x64_01:
+    name: Android x64, part 1 of 8
+    runs-on: ubuntu-latest
+    timeout-minutes: 360
+    env:
+      ARCH: x64
+    needs: android_x64_source
+    outputs:
+      status: ${{ steps.build.outputs.status }}
+    steps:
+      - name: Check out Kite
+        uses: actions/checkout@v4
+        with:
+          path: kite
+          persist-credentials: false
+      - name: Free disk space
+        run: bash kite/engine/android/ci.sh free
+      - name: Download the build tree
+        uses: actions/download-artifact@v4
+        with:
+          name: android-build-x64
+          path: tree
+      - name: Unpack the build tree
+        run: bash kite/engine/android/ci.sh unpack
+      - name: Compile
+        id: build
+        run: bash kite/engine/android/ci.sh compile false
+      - name: Report failure
+        if: ${{ failure() }}
+        run: |
+          if [ -f "${RUNNER_TEMP}/engine.log" ]; then
+            body="$( { tr '\r' '\n' < "${RUNNER_TEMP}/engine.log" | grep -v '^[[:space:]]*$' | tail -n 80; echo "Free disk: $(df -h . | tail -1)"; } | cut -c1-300 | sed -e 's/%/%25/g' | awk '{printf "%s%%0A", $0}')"
+            echo "::error title=Android x64 part 1 failed (last 80 lines)::${body}"
+          fi
+      - name: Collect the APK
+        if: ${{ steps.build.outputs.status == 'completed' }}
+        run: |
+          export KITE_VERSION="$(bash kite/engine/version.sh "$KITE_CHANNEL" kite)"
+          bash kite/engine/android/ci.sh collect
+      - name: Upload the APK
+        if: ${{ steps.build.outputs.status == 'completed' }}
+        uses: actions/upload-artifact@v4
+        with:
+          name: android-raw-x64
+          path: apk/*.apk
+          if-no-files-found: error
+          compression-level: 0
+          retention-days: 14
+      - name: Pack the build tree
+        if: ${{ steps.build.outputs.status == 'running' }}
+        run: bash kite/engine/android/ci.sh pack
+      - name: Upload the build tree
+        if: ${{ steps.build.outputs.status == 'running' }}
+        uses: actions/upload-artifact@v4
+        with:
+          name: android-build-x64
+          path: tree/
+          overwrite: true
+          compression-level: 0
+          retention-days: 3
+
+  android_x64_02:
+    name: Android x64, part 2 of 8
+    runs-on: ubuntu-latest
+    timeout-minutes: 360
+    env:
+      ARCH: x64
+    needs: android_x64_01
+    if: needs.android_x64_01.outputs.status == 'running'
+    outputs:
+      status: ${{ steps.build.outputs.status }}
+    steps:
+      - name: Check out Kite
+        uses: actions/checkout@v4
+        with:
+          path: kite
+          persist-credentials: false
+      - name: Free disk space
+        run: bash kite/engine/android/ci.sh free
+      - name: Download the build tree
+        uses: actions/download-artifact@v4
+        with:
+          name: android-build-x64
+          path: tree
+      - name: Unpack the build tree
+        run: bash kite/engine/android/ci.sh unpack
+      - name: Compile
+        id: build
+        run: bash kite/engine/android/ci.sh compile false
+      - name: Report failure
+        if: ${{ failure() }}
+        run: |
+          if [ -f "${RUNNER_TEMP}/engine.log" ]; then
+            body="$( { tr '\r' '\n' < "${RUNNER_TEMP}/engine.log" | grep -v '^[[:space:]]*$' | tail -n 80; echo "Free disk: $(df -h . | tail -1)"; } | cut -c1-300 | sed -e 's/%/%25/g' | awk '{printf "%s%%0A", $0}')"
+            echo "::error title=Android x64 part 2 failed (last 80 lines)::${body}"
+          fi
+      - name: Collect the APK
+        if: ${{ steps.build.outputs.status == 'completed' }}
+        run: |
+          export KITE_VERSION="$(bash kite/engine/version.sh "$KITE_CHANNEL" kite)"
+          bash kite/engine/android/ci.sh collect
+      - name: Upload the APK
+        if: ${{ steps.build.outputs.status == 'completed' }}
+        uses: actions/upload-artifact@v4
+        with:
+          name: android-raw-x64
+          path: apk/*.apk
+          if-no-files-found: error
+          compression-level: 0
+          retention-days: 14
+      - name: Pack the build tree
+        if: ${{ steps.build.outputs.status == 'running' }}
+        run: bash kite/engine/android/ci.sh pack
+      - name: Upload the build tree
+        if: ${{ steps.build.outputs.status == 'running' }}
+        uses: actions/upload-artifact@v4
+        with:
+          name: android-build-x64
+          path: tree/
+          overwrite: true
+          compression-level: 0
+          retention-days: 3
+
+  android_x64_03:
+    name: Android x64, part 3 of 8
+    runs-on: ubuntu-latest
+    timeout-minutes: 360
+    env:
+      ARCH: x64
+    needs: android_x64_02
+    if: needs.android_x64_02.outputs.status == 'running'
+    outputs:
+      status: ${{ steps.build.outputs.status }}
+    steps:
+      - name: Check out Kite
+        uses: actions/checkout@v4
+        with:
+          path: kite
+          persist-credentials: false
+      - name: Free disk space
+        run: bash kite/engine/android/ci.sh free
+      - name: Download the build tree
+        uses: actions/download-artifact@v4
+        with:
+          name: android-build-x64
+          path: tree
+      - name: Unpack the build tree
+        run: bash kite/engine/android/ci.sh unpack
+      - name: Compile
+        id: build
+        run: bash kite/engine/android/ci.sh compile false
+      - name: Report failure
+        if: ${{ failure() }}
+        run: |
+          if [ -f "${RUNNER_TEMP}/engine.log" ]; then
+            body="$( { tr '\r' '\n' < "${RUNNER_TEMP}/engine.log" | grep -v '^[[:space:]]*$' | tail -n 80; echo "Free disk: $(df -h . | tail -1)"; } | cut -c1-300 | sed -e 's/%/%25/g' | awk '{printf "%s%%0A", $0}')"
+            echo "::error title=Android x64 part 3 failed (last 80 lines)::${body}"
+          fi
+      - name: Collect the APK
+        if: ${{ steps.build.outputs.status == 'completed' }}
+        run: |
+          export KITE_VERSION="$(bash kite/engine/version.sh "$KITE_CHANNEL" kite)"
+          bash kite/engine/android/ci.sh collect
+      - name: Upload the APK
+        if: ${{ steps.build.outputs.status == 'completed' }}
+        uses: actions/upload-artifact@v4
+        with:
+          name: android-raw-x64
+          path: apk/*.apk
+          if-no-files-found: error
+          compression-level: 0
+          retention-days: 14
+      - name: Pack the build tree
+        if: ${{ steps.build.outputs.status == 'running' }}
+        run: bash kite/engine/android/ci.sh pack
+      - name: Upload the build tree
+        if: ${{ steps.build.outputs.status == 'running' }}
+        uses: actions/upload-artifact@v4
+        with:
+          name: android-build-x64
+          path: tree/
+          overwrite: true
+          compression-level: 0
+          retention-days: 3
+
+  android_x64_04:
+    name: Android x64, part 4 of 8
+    runs-on: ubuntu-latest
+    timeout-minutes: 360
+    env:
+      ARCH: x64
+    needs: android_x64_03
+    if: needs.android_x64_03.outputs.status == 'running'
+    outputs:
+      status: ${{ steps.build.outputs.status }}
+    steps:
+      - name: Check out Kite
+        uses: actions/checkout@v4
+        with:
+          path: kite
+          persist-credentials: false
+      - name: Free disk space
+        run: bash kite/engine/android/ci.sh free
+      - name: Download the build tree
+        uses: actions/download-artifact@v4
+        with:
+          name: android-build-x64
+          path: tree
+      - name: Unpack the build tree
+        run: bash kite/engine/android/ci.sh unpack
+      - name: Compile
+        id: build
+        run: bash kite/engine/android/ci.sh compile false
+      - name: Report failure
+        if: ${{ failure() }}
+        run: |
+          if [ -f "${RUNNER_TEMP}/engine.log" ]; then
+            body="$( { tr '\r' '\n' < "${RUNNER_TEMP}/engine.log" | grep -v '^[[:space:]]*$' | tail -n 80; echo "Free disk: $(df -h . | tail -1)"; } | cut -c1-300 | sed -e 's/%/%25/g' | awk '{printf "%s%%0A", $0}')"
+            echo "::error title=Android x64 part 4 failed (last 80 lines)::${body}"
+          fi
+      - name: Collect the APK
+        if: ${{ steps.build.outputs.status == 'completed' }}
+        run: |
+          export KITE_VERSION="$(bash kite/engine/version.sh "$KITE_CHANNEL" kite)"
+          bash kite/engine/android/ci.sh collect
+      - name: Upload the APK
+        if: ${{ steps.build.outputs.status == 'completed' }}
+        uses: actions/upload-artifact@v4
+        with:
+          name: android-raw-x64
+          path: apk/*.apk
+          if-no-files-found: error
+          compression-level: 0
+          retention-days: 14
+      - name: Pack the build tree
+        if: ${{ steps.build.outputs.status == 'running' }}
+        run: bash kite/engine/android/ci.sh pack
+      - name: Upload the build tree
+        if: ${{ steps.build.outputs.status == 'running' }}
+        uses: actions/upload-artifact@v4
+        with:
+          name: android-build-x64
+          path: tree/
+          overwrite: true
+          compression-level: 0
+          retention-days: 3
+
+  android_x64_05:
+    name: Android x64, part 5 of 8
+    runs-on: ubuntu-latest
+    timeout-minutes: 360
+    env:
+      ARCH: x64
+    needs: android_x64_04
+    if: needs.android_x64_04.outputs.status == 'running'
+    outputs:
+      status: ${{ steps.build.outputs.status }}
+    steps:
+      - name: Check out Kite
+        uses: actions/checkout@v4
+        with:
+          path: kite
+          persist-credentials: false
+      - name: Free disk space
+        run: bash kite/engine/android/ci.sh free
+      - name: Download the build tree
+        uses: actions/download-artifact@v4
+        with:
+          name: android-build-x64
+          path: tree
+      - name: Unpack the build tree
+        run: bash kite/engine/android/ci.sh unpack
+      - name: Compile
+        id: build
+        run: bash kite/engine/android/ci.sh compile false
+      - name: Report failure
+        if: ${{ failure() }}
+        run: |
+          if [ -f "${RUNNER_TEMP}/engine.log" ]; then
+            body="$( { tr '\r' '\n' < "${RUNNER_TEMP}/engine.log" | grep -v '^[[:space:]]*$' | tail -n 80; echo "Free disk: $(df -h . | tail -1)"; } | cut -c1-300 | sed -e 's/%/%25/g' | awk '{printf "%s%%0A", $0}')"
+            echo "::error title=Android x64 part 5 failed (last 80 lines)::${body}"
+          fi
+      - name: Collect the APK
+        if: ${{ steps.build.outputs.status == 'completed' }}
+        run: |
+          export KITE_VERSION="$(bash kite/engine/version.sh "$KITE_CHANNEL" kite)"
+          bash kite/engine/android/ci.sh collect
+      - name: Upload the APK
+        if: ${{ steps.build.outputs.status == 'completed' }}
+        uses: actions/upload-artifact@v4
+        with:
+          name: android-raw-x64
+          path: apk/*.apk
+          if-no-files-found: error
+          compression-level: 0
+          retention-days: 14
+      - name: Pack the build tree
+        if: ${{ steps.build.outputs.status == 'running' }}
+        run: bash kite/engine/android/ci.sh pack
+      - name: Upload the build tree
+        if: ${{ steps.build.outputs.status == 'running' }}
+        uses: actions/upload-artifact@v4
+        with:
+          name: android-build-x64
+          path: tree/
+          overwrite: true
+          compression-level: 0
+          retention-days: 3
+
+  android_x64_06:
+    name: Android x64, part 6 of 8
+    runs-on: ubuntu-latest
+    timeout-minutes: 360
+    env:
+      ARCH: x64
+    needs: android_x64_05
+    if: needs.android_x64_05.outputs.status == 'running'
+    outputs:
+      status: ${{ steps.build.outputs.status }}
+    steps:
+      - name: Check out Kite
+        uses: actions/checkout@v4
+        with:
+          path: kite
+          persist-credentials: false
+      - name: Free disk space
+        run: bash kite/engine/android/ci.sh free
+      - name: Download the build tree
+        uses: actions/download-artifact@v4
+        with:
+          name: android-build-x64
+          path: tree
+      - name: Unpack the build tree
+        run: bash kite/engine/android/ci.sh unpack
+      - name: Compile
+        id: build
+        run: bash kite/engine/android/ci.sh compile false
+      - name: Report failure
+        if: ${{ failure() }}
+        run: |
+          if [ -f "${RUNNER_TEMP}/engine.log" ]; then
+            body="$( { tr '\r' '\n' < "${RUNNER_TEMP}/engine.log" | grep -v '^[[:space:]]*$' | tail -n 80; echo "Free disk: $(df -h . | tail -1)"; } | cut -c1-300 | sed -e 's/%/%25/g' | awk '{printf "%s%%0A", $0}')"
+            echo "::error title=Android x64 part 6 failed (last 80 lines)::${body}"
+          fi
+      - name: Collect the APK
+        if: ${{ steps.build.outputs.status == 'completed' }}
+        run: |
+          export KITE_VERSION="$(bash kite/engine/version.sh "$KITE_CHANNEL" kite)"
+          bash kite/engine/android/ci.sh collect
+      - name: Upload the APK
+        if: ${{ steps.build.outputs.status == 'completed' }}
+        uses: actions/upload-artifact@v4
+        with:
+          name: android-raw-x64
+          path: apk/*.apk
+          if-no-files-found: error
+          compression-level: 0
+          retention-days: 14
+      - name: Pack the build tree
+        if: ${{ steps.build.outputs.status == 'running' }}
+        run: bash kite/engine/android/ci.sh pack
+      - name: Upload the build tree
+        if: ${{ steps.build.outputs.status == 'running' }}
+        uses: actions/upload-artifact@v4
+        with:
+          name: android-build-x64
+          path: tree/
+          overwrite: true
+          compression-level: 0
+          retention-days: 3
+
+  android_x64_07:
+    name: Android x64, part 7 of 8
+    runs-on: ubuntu-latest
+    timeout-minutes: 360
+    env:
+      ARCH: x64
+    needs: android_x64_06
+    if: needs.android_x64_06.outputs.status == 'running'
+    outputs:
+      status: ${{ steps.build.outputs.status }}
+    steps:
+      - name: Check out Kite
+        uses: actions/checkout@v4
+        with:
+          path: kite
+          persist-credentials: false
+      - name: Free disk space
+        run: bash kite/engine/android/ci.sh free
+      - name: Download the build tree
+        uses: actions/download-artifact@v4
+        with:
+          name: android-build-x64
+          path: tree
+      - name: Unpack the build tree
+        run: bash kite/engine/android/ci.sh unpack
+      - name: Compile
+        id: build
+        run: bash kite/engine/android/ci.sh compile false
+      - name: Report failure
+        if: ${{ failure() }}
+        run: |
+          if [ -f "${RUNNER_TEMP}/engine.log" ]; then
+            body="$( { tr '\r' '\n' < "${RUNNER_TEMP}/engine.log" | grep -v '^[[:space:]]*$' | tail -n 80; echo "Free disk: $(df -h . | tail -1)"; } | cut -c1-300 | sed -e 's/%/%25/g' | awk '{printf "%s%%0A", $0}')"
+            echo "::error title=Android x64 part 7 failed (last 80 lines)::${body}"
+          fi
+      - name: Collect the APK
+        if: ${{ steps.build.outputs.status == 'completed' }}
+        run: |
+          export KITE_VERSION="$(bash kite/engine/version.sh "$KITE_CHANNEL" kite)"
+          bash kite/engine/android/ci.sh collect
+      - name: Upload the APK
+        if: ${{ steps.build.outputs.status == 'completed' }}
+        uses: actions/upload-artifact@v4
+        with:
+          name: android-raw-x64
+          path: apk/*.apk
+          if-no-files-found: error
+          compression-level: 0
+          retention-days: 14
+      - name: Pack the build tree
+        if: ${{ steps.build.outputs.status == 'running' }}
+        run: bash kite/engine/android/ci.sh pack
+      - name: Upload the build tree
+        if: ${{ steps.build.outputs.status == 'running' }}
+        uses: actions/upload-artifact@v4
+        with:
+          name: android-build-x64
+          path: tree/
+          overwrite: true
+          compression-level: 0
+          retention-days: 3
+
+  android_x64_08:
+    name: Android x64, part 8 of 8
+    runs-on: ubuntu-latest
+    timeout-minutes: 360
+    env:
+      ARCH: x64
+    needs: android_x64_07
+    if: needs.android_x64_07.outputs.status == 'running'
+    steps:
+      - name: Check out Kite
+        uses: actions/checkout@v4
+        with:
+          path: kite
+          persist-credentials: false
+      - name: Free disk space
+        run: bash kite/engine/android/ci.sh free
+      - name: Download the build tree
+        uses: actions/download-artifact@v4
+        with:
+          name: android-build-x64
+          path: tree
+      - name: Unpack the build tree
+        run: bash kite/engine/android/ci.sh unpack
+      - name: Compile
+        id: build
+        run: bash kite/engine/android/ci.sh compile true
+      - name: Report failure
+        if: ${{ failure() }}
+        run: |
+          if [ -f "${RUNNER_TEMP}/engine.log" ]; then
+            body="$( { tr '\r' '\n' < "${RUNNER_TEMP}/engine.log" | grep -v '^[[:space:]]*$' | tail -n 80; echo "Free disk: $(df -h . | tail -1)"; } | cut -c1-300 | sed -e 's/%/%25/g' | awk '{printf "%s%%0A", $0}')"
+            echo "::error title=Android x64 part 8 failed (last 80 lines)::${body}"
+          fi
+      - name: Collect the APK
+        if: ${{ steps.build.outputs.status == 'completed' }}
+        run: |
+          export KITE_VERSION="$(bash kite/engine/version.sh "$KITE_CHANNEL" kite)"
+          bash kite/engine/android/ci.sh collect
+      - name: Upload the APK
+        if: ${{ steps.build.outputs.status == 'completed' }}
+        uses: actions/upload-artifact@v4
+        with:
+          name: android-raw-x64
+          path: apk/*.apk
+          if-no-files-found: error
+          compression-level: 0
+          retention-days: 14
+
+  release:
+    name: Publish Nightly
+    runs-on: ubuntu-latest
+    timeout-minutes: 60
+    needs: [changes, android_arm64_08, android_x64_08]
+    if: ${{ !cancelled() && needs.changes.outputs.build == 'true' }}
+    permissions:
+      contents: write
+      id-token: write
+      attestations: write
+    steps:
+      - name: Check out Kite
+        uses: actions/checkout@v4
+        with:
+          path: kite
+          persist-credentials: false
+      - name: Version
+        id: meta
+        run: echo "version=$(bash kite/engine/version.sh "$KITE_CHANNEL" kite)" >> "$GITHUB_OUTPUT"
+      - name: Download what finished
+        uses: actions/download-artifact@v4
+        with:
+          pattern: android-raw-*
+          path: raw
+          merge-multiple: true
+      - name: Name the files
+        run: |
+          if [ -z "$(ls -A raw 2>/dev/null)" ]; then
+            echo "::error title=Nothing to publish::No Android build finished in this run."
+            exit 1
+          fi
+          mkdir -p release
+          cp raw/* release/
+      - name: Sign the APKs with Kite's key
+        id: sign
+        env:
+          KEYSTORE_B64: ${{ secrets.ANDROID_KEYSTORE_B64 }}
+          KEYSTORE_PASS: ${{ secrets.ANDROID_KEYSTORE_PASS }}
+        run: |
+          if [ -z "${KEYSTORE_B64}" ] || [ -z "${KEYSTORE_PASS}" ]; then
+            echo "::warning title=APKs not published::The Android signing key is not set up yet, so the APKs stay attached to this run only. They are signed with Chromium's public test key and must not be shared as a release."
+            echo "signed=false" >> "$GITHUB_OUTPUT"
+            exit 0
+          fi
+          tools="$(ls -d "${ANDROID_HOME}"/build-tools/* | sort -V | tail -1)"
+          keystore="${RUNNER_TEMP}/kite.keystore"
+          printf '%s' "${KEYSTORE_B64}" | base64 -d > "${keystore}"
+          for apk in release/*.apk; do
+            "${tools}/zipalign" -f -p 4 "${apk}" "${apk}.aligned"
+            "${tools}/apksigner" sign --ks "${keystore}" --ks-pass env:KEYSTORE_PASS --v1-signing-enabled false --v2-signing-enabled true --v3-signing-enabled true --out "${apk}" "${apk}.aligned"
+            rm -f "${apk}.aligned" "${apk}.idsig"
+            "${tools}/apksigner" verify --print-certs "${apk}" | grep -i 'sha-256' | head -1
+          done
+          rm -f "${keystore}"
+          echo "signed=true" >> "$GITHUB_OUTPUT"
+      - name: Checksums
+        if: ${{ steps.sign.outputs.signed == 'true' }}
+        run: |
+          cd release
+          sha256sum * > SHA256SUMS-android
+          cat SHA256SUMS-android
+      - name: Attest build provenance
+        if: ${{ steps.sign.outputs.signed == 'true' }}
+        continue-on-error: true
+        uses: actions/attest-build-provenance@v2
+        with:
+          subject-path: release/*
+      - name: Keep a copy with the run
+        if: ${{ steps.sign.outputs.signed == 'true' }}
+        uses: actions/upload-artifact@v4
+        with:
+          name: kite-nightly-${{ steps.meta.outputs.version }}-android
+          path: release/
+          compression-level: 0
+          retention-days: 30
+      - name: Replace the rolling Nightly release
+        if: ${{ steps.sign.outputs.signed == 'true' }}
+        env:
+          GH_TOKEN: ${{ github.token }}
+          VERSION: ${{ steps.meta.outputs.version }}
+        run: |
+          tag="nightly-android"
+          notes="Kite Nightly ${VERSION} for Android, built automatically from ${GITHUB_SHA::7} on Chromium ${CHROMIUM_VERSION}. Nightly builds come straight from the newest code and nobody tests them by hand, so expect bugs. Nightly installs next to Kite and Kite Beta with its own icon and profile. The files are not signed with paid certificates; verify them with SHA256SUMS-android and gh attestation verify."
+          if gh release view "${tag}" -R "${GITHUB_REPOSITORY}" >/dev/null 2>&1; then
+            gh release delete "${tag}" --cleanup-tag --yes -R "${GITHUB_REPOSITORY}"
+          fi
+          gh release create "${tag}" release/* --prerelease --latest=false --target "${GITHUB_SHA}" --title "Kite Nightly ${VERSION} for Android" --notes "${notes}" -R "${GITHUB_REPOSITORY}"
+          echo "::notice title=Kite Nightly for Android published::${VERSION} is live on the ${tag} release."

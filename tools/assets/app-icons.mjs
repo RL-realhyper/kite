@@ -17,6 +17,41 @@ export function renderPng(svg, size) {
   return r.render().asPng();
 }
 
+export const ANDROID_DENSITIES = { mdpi: 1, hdpi: 1.5, xhdpi: 2, xxhdpi: 3, xxxhdpi: 4 };
+const ANDROID_MARK_SCALE = 0.75;
+
+function splitTile(appSvg) {
+  const rect = appSvg.match(/<rect\b[^>]*\/>/);
+  if (!rect) throw new Error('app icon has no background tile');
+  const open = appSvg.match(/^<svg\b[^>]*>/)[0];
+  const defs = (appSvg.match(/<defs>[\s\S]*?<\/defs>/) ?? [''])[0];
+  const body = appSvg.slice(open.length, appSvg.lastIndexOf('</svg>')).replace(defs, '').replace(rect[0], '');
+  const fill = rect[0].match(/fill="([^"]+)"/)[1];
+  const center = `translate(512 512) scale(${ANDROID_MARK_SCALE}) translate(-512 -512)`;
+  return {
+    background: `${open}${defs}<rect width="1024" height="1024" fill="${fill}"/></svg>`,
+    foreground: `${open}${defs}<g transform="${center}">${body}</g></svg>`,
+    center,
+  };
+}
+
+export function androidIcons(appSvg, monoSvg) {
+  const { background, foreground, center } = splitTile(appSvg);
+  const files = [];
+  for (const [density, d] of Object.entries(ANDROID_DENSITIES)) {
+    const dir = join('android', 'res', `mipmap-${density}`);
+    files.push([join(dir, 'app_icon.png'), renderPng(appSvg, Math.round(48 * d))]);
+    files.push([join(dir, 'layered_app_icon.png'), renderPng(foreground, Math.round(108 * d))]);
+    files.push([join(dir, 'layered_app_icon_background.png'), renderPng(background, Math.round(108 * d))]);
+  }
+  if (monoSvg) {
+    const inner = monoSvg.replace(/^<svg\b[^>]*>/, '').replace(/<\/svg>\s*$/, '');
+    const mono = `<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1024 1024" color="#000"><g transform="${center}"><g transform="matrix(11 0 0 11 160 146)">${inner}</g></g></svg>`;
+    files.push([join('android', 'res', 'drawable-nodpi', 'kite_themed_icon.png'), renderPng(mono, 432)]);
+  }
+  return files;
+}
+
 function shortId(root) {
   try {
     return JSON.parse(readFileSync(join(root, 'brand.json'), 'utf8')).shortId || 'kite';
@@ -63,6 +98,9 @@ export function buildAppIcons(root = repoRoot, channel = 'stable') {
   put(`${id}.icns`, writeIcns(Object.fromEntries(Object.entries(ICNS_TYPES).map(([t, s]) => [t, png(s)]))));
   for (const s of HICOLOR_SIZES) put(join('linux', 'hicolor', `${s}x${s}`, 'apps', `${id}.png`), png(s));
   put(join('linux', 'hicolor', 'scalable', 'apps', `${id}.svg`), appSvg);
+
+  const monoSvgPath = join(root, 'assets', 'art', 'kite-mark-mono.svg');
+  for (const [rel, buf] of androidIcons(appSvg, existsSync(monoSvgPath) ? readFileSync(monoSvgPath, 'utf8') : null)) put(rel, buf);
 
   if (channel !== 'stable') return written;
   if (existsSync(markSvgPath)) {

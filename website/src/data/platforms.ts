@@ -1,7 +1,7 @@
 import releases from '../../public/releases.json';
 import nightlyReleases from '../../public/nightly.json';
 
-export interface ReleaseFile { platform: 'windows' | 'macos' | 'linux'; arch: 'x64' | 'arm64' | 'universal'; kind: string; name: string; url: string; size: number; sha256: string }
+export interface ReleaseFile { platform: 'windows' | 'macos' | 'linux' | 'android'; arch: 'x64' | 'arm64' | 'universal'; kind: string; name: string; url: string; size: number; sha256: string }
 export type ReleaseChannel = 'beta' | 'nightly' | 'stable';
 export interface Releases { channel: ReleaseChannel; version: string | null; date: string | null; files: ReleaseFile[] }
 
@@ -14,6 +14,7 @@ export const platforms = [
   { id: 'macos', name: 'macOS', formats: 'Apple silicon & Intel · .dmg', note: 'Unsigned (no paid Apple account), so the first launch needs “Open Anyway”.', guide: '/docs/install-macos/' },
   { id: 'windows', name: 'Windows', formats: 'x64 & Arm64 · Installer, MSI, ZIP', note: 'Unsigned, so SmartScreen shows “More info → Run anyway”.', guide: '/docs/install-windows/' },
   { id: 'linux', name: 'Linux', formats: 'x64 & Arm64 · AppImage, deb, rpm, Flatpak', note: 'Checksums and build attestations for every file.', guide: '/docs/install-linux/' },
+  { id: 'android', name: 'Android', formats: 'Phones & tablets · Android 10 or newer · APK', note: 'Not on the Play Store, so Android asks you to allow the install.', guide: '/docs/install-android/' },
 ] as const;
 
 export type PlatformId = (typeof platforms)[number]['id'];
@@ -25,6 +26,7 @@ export const archLabels: Record<PlatformId, Record<Arch, string>> = {
   windows: { x64: 'x64', arm64: 'Arm64' },
   macos: { arm64: 'Apple silicon', x64: 'Intel' },
   linux: { x64: 'x86_64', arm64: 'Arm64' },
+  android: { arm64: 'Phones & tablets (Arm64)', x64: 'Chromebooks & emulators (x86_64)' },
 };
 
 export const installers: Record<PlatformId, Installer[]> = {
@@ -42,6 +44,9 @@ export const installers: Record<PlatformId, Installer[]> = {
     { kind: 'deb', name: 'Debian package', ext: '.deb', arches: ['x64', 'arm64'], description: 'For Debian, Ubuntu, Mint and other apt-based systems.' },
     { kind: 'rpm', name: 'RPM package', ext: '.rpm', arches: ['x64', 'arm64'], description: 'For Fedora, openSUSE and other dnf- or zypper-based systems.' },
     { kind: 'flatpak', name: 'Flatpak', ext: '.flatpak', arches: ['x64', 'arm64'], description: 'Sandboxed install that works the same on every distribution.' },
+  ],
+  android: [
+    { kind: 'apk', name: 'APK', ext: '.apk', recommended: true, arches: ['arm64', 'x64'], description: 'For Android phones and tablets. Almost every phone needs Arm64; pick x86_64 only for Chromebooks with Intel or AMD chips and for emulators.' },
   ],
 };
 

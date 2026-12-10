@@ -31,6 +31,14 @@ const PLATFORMS = {
     parts: 24,
     runner: 'macos-26',
   },
+  android: {
+    title: 'Android',
+    repo: 'ungoogled-software/ungoogled-chromium',
+    ref: `${pinnedChromium}-1`,
+    chromium: pinnedChromium,
+    arches: ['arm64', 'x64'],
+    parts: 8,
+  },
 };
 
 const CHANNELS = {
@@ -431,6 +439,106 @@ function publishStep(channel, os) {
           echo "::notice title=${title} files added to the draft::\${tag} has the ${title} files. Publish it from the Releases page after testing."`;
 }
 
+function androidChain(arch, gated) {
+  const { parts } = PLATFORMS.android;
+  const label = `Android ${arch}`;
+  const env = `    env:\n      ARCH: ${arch}\n`;
+  const saveTree = (name) => `      - name: Pack the build tree
+        if: \${{ ${name} }}
+        run: bash kite/engine/android/ci.sh pack
+      - name: Upload the build tree
+        if: \${{ ${name} }}
+        uses: actions/upload-artifact@v4
+        with:
+          name: android-build-${arch}
+          path: tree/
+          overwrite: true
+          compression-level: 0
+          retention-days: 3
+`;
+  const resume = `      - name: Free disk space
+        run: bash kite/engine/android/ci.sh free
+      - name: Download the build tree
+        uses: actions/download-artifact@v4
+        with:
+          name: android-build-${arch}
+          path: tree
+      - name: Unpack the build tree
+        run: bash kite/engine/android/ci.sh unpack
+`;
+  let jobs = `
+  android_${arch}_source:
+    name: ${label}, fetch, patch and brand
+    runs-on: ubuntu-latest
+    timeout-minutes: 360
+${env}${firstJobGate(gated)}    steps:
+${checkoutKite}
+      - name: Fetch Chromium for Android, apply the ungoogled-chromium patches and brand it
+        run: bash kite/engine/android/ci.sh prepare 2>&1 | tee -a "\${RUNNER_TEMP}/engine.log"
+${failureReport(`${label} source`)}
+${saveTree('success()')}`;
+  for (let part = 1; part <= parts; part++) {
+    const id = `android_${arch}_${two(part)}`;
+    const previous = part === 1 ? `android_${arch}_source` : `android_${arch}_${two(part - 1)}`;
+    const last = part === parts;
+    const condition = part === 1 ? '' : `    if: needs.${previous}.outputs.status == 'running'\n`;
+    jobs += `
+  ${id}:
+    name: ${label}, part ${part} of ${parts}
+    runs-on: ubuntu-latest
+    timeout-minutes: 360
+${env}    needs: ${previous}
+${condition}${last ? '' : `    outputs:\n      status: \${{ steps.build.outputs.status }}\n`}    steps:
+${checkoutKite}
+${resume}      - name: Compile
+        id: build
+        run: bash kite/engine/android/ci.sh compile ${last}
+${failureReport(`${label} part ${part}`)}
+      - name: Collect the APK
+        if: \${{ steps.build.outputs.status == 'completed' }}
+        run: |
+          export KITE_VERSION="$(bash kite/engine/version.sh "$KITE_CHANNEL" kite)"
+          bash kite/engine/android/ci.sh collect
+      - name: Upload the APK
+        if: \${{ steps.build.outputs.status == 'completed' }}
+        uses: actions/upload-artifact@v4
+        with:
+          name: android-raw-${arch}
+          path: apk/*.apk
+          if-no-files-found: error
+          compression-level: 0
+          retention-days: 14
+${last ? '' : saveTree("steps.build.outputs.status == 'running'")}`;
+  }
+  return { jobs, end: `android_${arch}_${two(parts)}` };
+}
+
+function androidSignStep() {
+  return `      - name: Sign the APKs with Kite's key
+        id: sign
+        env:
+          KEYSTORE_B64: \${{ secrets.ANDROID_KEYSTORE_B64 }}
+          KEYSTORE_PASS: \${{ secrets.ANDROID_KEYSTORE_PASS }}
+        run: |
+          if [ -z "\${KEYSTORE_B64}" ] || [ -z "\${KEYSTORE_PASS}" ]; then
+            echo "::warning title=APKs not published::The Android signing key is not set up yet, so the APKs stay attached to this run only. They are signed with Chromium's public test key and must not be shared as a release."
+            echo "signed=false" >> "$GITHUB_OUTPUT"
+            exit 0
+          fi
+          tools="$(ls -d "\${ANDROID_HOME}"/build-tools/* | sort -V | tail -1)"
+          keystore="\${RUNNER_TEMP}/kite.keystore"
+          printf '%s' "\${KEYSTORE_B64}" | base64 -d > "\${keystore}"
+          for apk in release/*.apk; do
+            "\${tools}/zipalign" -f -p 4 "\${apk}" "\${apk}.aligned"
+            "\${tools}/apksigner" sign --ks "\${keystore}" --ks-pass env:KEYSTORE_PASS --v1-signing-enabled false --v2-signing-enabled true --v3-signing-enabled true --out "\${apk}" "\${apk}.aligned"
+            rm -f "\${apk}.aligned" "\${apk}.idsig"
+            "\${tools}/apksigner" verify --print-certs "\${apk}" | grep -i 'sha-256' | head -1
+          done
+          rm -f "\${keystore}"
+          echo "signed=true" >> "$GITHUB_OUTPUT"
+`;
+}
+
 function msiJob(ends) {
   return `
   windows_msi:
@@ -481,6 +589,9 @@ function releaseJob(channel, os, ends, gated) {
         run: bash kite/engine/linux/try-packages.sh release
 `
     : '';
+  const signed = os === 'android' ? "        if: ${{ steps.sign.outputs.signed == 'true' }}\n" : '';
+  const gate = (step) => (signed ? step.replace(/^( {6}- name: .*\n)/, `$1${signed}`) : step);
+  const sign = os === 'android' ? androidSignStep() : '';
   return `
   release:
     name: ${channel === 'nightly' ? 'Publish Nightly' : 'Add to the draft pre-release'}
@@ -510,24 +621,24 @@ ${checkoutKite}
             exit 1
           fi
 ${name}
-${tryPackages}      - name: Checksums
-        run: |
+${tryPackages}${sign}      - name: Checksums
+${signed}        run: |
           cd release
           sha256sum * > SHA256SUMS-${os}
           cat SHA256SUMS-${os}
       - name: Attest build provenance
-        continue-on-error: true
+${signed}        continue-on-error: true
         uses: actions/attest-build-provenance@v2
         with:
           subject-path: release/*
       - name: Keep a copy with the run
-        uses: actions/upload-artifact@v4
+${signed}        uses: actions/upload-artifact@v4
         with:
           name: kite-${channel}-\${{ steps.meta.outputs.version }}-${os}
           path: release/
           compression-level: 0
           retention-days: 30
-${publishStep(channel, os)}
+${gate(publishStep(channel, os))}
 `;
 }
 
@@ -536,7 +647,7 @@ export function workflow(channel, os) {
   const gated = channel === 'nightly';
   let jobs = gated ? changesJob(os) : '';
   const ends = [];
-  const chain = { linux: linuxJobs, windows: windowsChain, macos: macChain }[os];
+  const chain = { linux: linuxJobs, windows: windowsChain, macos: macChain, android: androidChain }[os];
   for (const arch of platform.arches) {
     const built = chain(arch, gated);
     jobs += built.jobs;

@@ -278,7 +278,7 @@ export const changelog: ChangelogRelease[] = [
       {
         id: 'builds',
         title: 'Builds and source code',
-        summary: 'How Kite is built for Windows, macOS and Linux, the Beta and Nightly channels, and the source code.',
+        summary: 'How Kite is built for Windows, macOS, Linux and Android, the Beta and Nightly channels, and the source code.',
         icon: 'tools',
         days: [
           {
@@ -293,6 +293,7 @@ export const changelog: ChangelogRelease[] = [
                 'Linux packages for Debian and Ubuntu (.deb), Fedora and openSUSE (.rpm) and Flatpak, made from the same build, and each one is installed on those systems during the build to check that it starts.',
                 'Linux builds for Arm64 (Raspberry Pi 4 and 5, Arm laptops and Asahi Macs) on GitHub’s free Arm machines.',
                 'An MSI package for Windows x64 and Arm64, for IT teams and silent installs.',
+                'The first build pipeline for Kite on Android phones and tablets (Arm64, plus x86_64 for Chromebooks), with the ungoogled-chromium patches and Kite’s name and icons. APKs are only published once Kite’s own signing key is set up.',
               ],
               Changed: [
                 'Kite’s source code is now on GitHub, with the kite logo on the project page.',
@@ -321,12 +322,16 @@ export const changelog: ChangelogRelease[] = [
               Changed: [
                 'The changelog is grouped into categories, so changes to the same part of Kite are listed together.',
                 'Each version in the changelog folds open and shut with the arrow next to it, and so does each category. The newest version always opens by itself.',
+                'The download page has an Android section and an install guide for Android, and says plainly which devices Kite can’t run on and why.',
                 'The download page has its own section for Windows, macOS and Linux, with each installer on its own row and a button per processor type. Your system’s section comes first, and quick links jump between sections.',
                 'The download cards on the home page lead to their platform’s section on the download page.',
                 'The download page and FAQ explain Kite, Kite Beta and Kite Nightly, and show the latest Nightly once one has finished.',
                 'The first release will be Kite Beta. The download page says so and explains what Beta means; Kite itself follows once Beta’s bugs are fixed.',
               ],
-              Fixed: ['The website build no longer fails when no site address is configured.'],
+              Fixed: [
+                'The website build no longer fails when no site address is configured.',
+                'The Linux install guide uses the real file names, and no longer says the AppImage updates itself, because it doesn’t yet.',
+              ],
             },
           },
           {

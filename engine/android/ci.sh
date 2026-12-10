@@ -1,0 +1,170 @@
+#!/bin/bash
+set -euo pipefail
+
+step="$1"
+arch="${ARCH:?ARCH must be arm64 or x64}"
+channel="${KITE_CHANNEL:?}"
+version="${CHROMIUM_VERSION:?}"
+work="${KITE_WORK:-${GITHUB_WORKSPACE:-$PWD}/work}"
+kite="${GITHUB_WORKSPACE:-$PWD}/kite"
+depot_tools_ref=70fc439585e87abc00bf2a2f320f275ebb61beab
+ungoogled_ref="${version}-1"
+slice_seconds="${KITE_SLICE_SECONDS:-15600}"
+src="${work}/src"
+out="${src}/out/Kite"
+
+case "${channel}" in
+  beta) package="io.github.rl_realhyper.kite.beta" ;;
+  nightly) package="io.github.rl_realhyper.kite.nightly" ;;
+  stable) package="io.github.rl_realhyper.kite" ;;
+  *) echo "unknown channel: ${channel}" >&2; exit 1 ;;
+esac
+
+depot_tools() {
+  local dir="${work}/depot_tools"
+  if [ ! -d "${dir}" ]; then
+    git init -q "${dir}"
+    git -C "${dir}" fetch -q --depth 1 https://chromium.googlesource.com/chromium/tools/depot_tools.git "${depot_tools_ref}"
+    git -C "${dir}" checkout -q FETCH_HEAD
+  fi
+  export PATH="${dir}:${PATH}"
+  export DEPOT_TOOLS_UPDATE=0
+  export DEPOT_TOOLS_METRICS=0
+}
+
+free_disk() {
+  sudo rm -rf /usr/local/lib/android /usr/local/.ghcup /usr/lib/jvm /usr/lib/google-cloud-sdk /usr/lib/dotnet /usr/share/swift /opt/hostedtoolcache /usr/local/share/powershell /usr/local/share/chromium /usr/local/lib/node_modules
+  sudo docker image prune --all --force >/dev/null 2>&1 || true
+  df -h /
+}
+
+fetch() {
+  mkdir -p "${work}"
+  cat > "${work}/.gclient" <<EOF
+solutions = [{
+  "name": "src",
+  "url": "https://chromium.googlesource.com/chromium/src.git@refs/tags/${version}",
+  "managed": False,
+  "custom_deps": {},
+  "custom_vars": {"checkout_pgo_profiles": False, "checkout_nacl": False},
+}]
+target_os = ["android"]
+target_os_only = True
+EOF
+  (cd "${work}" && gclient sync --no-history --shallow --nohooks -D --jobs 8)
+  sudo "${src}/build/install-build-deps.sh" --android --no-prompt --no-chromeos-fonts
+  (cd "${work}" && gclient runhooks)
+  df -h /
+}
+
+ungoogle() {
+  local ug="${work}/ungoogled-chromium"
+  git clone -q --depth 1 --branch "${ungoogled_ref}" https://github.com/ungoogled-software/ungoogled-chromium.git "${ug}"
+  [ "$(tr -d '[:space:]' < "${ug}/chromium_version.txt")" = "${version}" ] || { echo "::error title=Version mismatch::ungoogled-chromium ${ungoogled_ref} is not Chromium ${version}"; exit 1; }
+  python3 "${ug}/utils/patches.py" apply "${src}" "${ug}/patches"
+  if [ -d "${kite}/patches" ] && ls "${kite}"/patches/*.patch >/dev/null 2>&1; then
+    for patch in "${kite}"/patches/*.patch; do
+      patch -d "${src}" -p1 --no-backup-if-mismatch < "${patch}"
+    done
+  fi
+  python3 "${ug}/utils/domain_substitution.py" apply -r "${ug}/domain_regex.list" -f "${ug}/domain_substitution.list" -c "${work}/domsub-cache.tar.gz" "${src}"
+}
+
+write_args() {
+  mkdir -p "${out}"
+  cat > "${out}/args.gn" <<EOF
+target_os = "android"
+target_cpu = "${arch}"
+is_official_build = true
+is_debug = false
+is_component_build = false
+symbol_level = 0
+blink_symbol_level = 0
+v8_symbol_level = 0
+dcheck_always_on = false
+chrome_pgo_phase = 0
+treat_warnings_as_errors = false
+disable_fieldtrial_testing_config = true
+enable_reporting = false
+enable_remoting = false
+enable_mdns = false
+enable_service_discovery = false
+safe_browsing_mode = 0
+google_api_key = ""
+google_default_client_id = ""
+google_default_client_secret = ""
+use_official_google_api_keys = false
+enable_chrome_android_internal = false
+android_static_analysis = "off"
+chrome_public_manifest_package = "${package}"
+proprietary_codecs = true
+ffmpeg_branding = "Chrome"
+EOF
+  (cd "${src}" && gn gen "${out#"${src}/"}")
+}
+
+compile() {
+  local final="$1"
+  cd "${src}"
+  set +e
+  timeout -k 5m -s INT "${slice_seconds}s" autoninja -C "${out#"${src}/"}" chrome_public_apk 2>&1 | tee -a "${RUNNER_TEMP:-/tmp}/engine.log"
+  local rc=${PIPESTATUS[0]}
+  set -e
+  local progress
+  progress="$(grep -oE '^\[[0-9,]+/[0-9,]+\]' "${RUNNER_TEMP:-/tmp}/engine.log" | tail -1 || true)"
+  echo "::notice title=Android ${arch} progress::Compiled ${progress:-nothing yet}. Free disk: $(df -h / | awk 'NR==2 {print $4}')"
+  if [ "${rc}" -eq 0 ] && [ -f "${out}/apks/ChromePublic.apk" ]; then
+    echo "status=completed" >> "${GITHUB_OUTPUT}"
+    return 0
+  fi
+  if [ "${final}" != true ] && [ "${rc}" -eq 124 ]; then
+    echo "status=running" >> "${GITHUB_OUTPUT}"
+    return 0
+  fi
+  return "${rc}"
+}
+
+pack() {
+  mkdir -p "${GITHUB_WORKSPACE}/tree"
+  find "${src}" -name .git -prune -exec rm -rf {} + 2>/dev/null || true
+  tar -C "${work}" --remove-files -cf - src depot_tools | zstd -T0 -3 | split -b 4000m - "${GITHUB_WORKSPACE}/tree/tree.tar.zst."
+  ls -la "${GITHUB_WORKSPACE}/tree"
+  df -h /
+}
+
+unpack() {
+  mkdir -p "${work}"
+  for chunk in "${GITHUB_WORKSPACE}"/tree/tree.tar.zst.*; do
+    cat "${chunk}"
+    rm -f "${chunk}"
+  done | zstd -d | tar -C "${work}" -xf -
+  df -h /
+}
+
+collect() {
+  local name="kite-${channel}-${KITE_VERSION:?}-android-${arch}.apk"
+  mkdir -p "${GITHUB_WORKSPACE}/apk"
+  cp "${out}/apks/ChromePublic.apk" "${GITHUB_WORKSPACE}/apk/${name}"
+  ls -la "${GITHUB_WORKSPACE}/apk"
+}
+
+case "${step}" in
+  prepare)
+    free_disk
+    depot_tools
+    fetch
+    ungoogle
+    python3 "${kite}/engine/brand.py" "${src}" "${kite}" "${channel}" android
+    write_args
+    ;;
+  compile)
+    sudo "${src}/build/install-build-deps.sh" --android --no-prompt --no-chromeos-fonts >/dev/null
+    depot_tools
+    compile "${2:-false}"
+    ;;
+  pack) pack ;;
+  free) free_disk ;;
+  unpack) unpack ;;
+  collect) collect ;;
+  *) echo "unknown step: ${step}" >&2; exit 2 ;;
+esac

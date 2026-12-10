@@ -27,6 +27,11 @@ WINDOWS_IDS = {
 }
 
 
+THEMED_ICON = """<?xml version="1.0" encoding="utf-8"?>
+<bitmap xmlns:android="http://schemas.android.com/apk/res/android" android:src="@drawable/kite_themed_icon" android:gravity="fill" />
+"""
+
+
 class BrandingError(Exception):
     pass
 
@@ -174,15 +179,34 @@ def brand_macos(src, kite, channel):
     replace_once(src / "chrome/common/chrome_paths_mac.mm", 'product_dir_name = "Chromium";', f'product_dir_name = "{config["product"]}";')
 
 
+def brand_android(src, kite, channel):
+    product = CHANNELS[channel]["product"]
+    base = src / "chrome/android/java/res_chromium_base"
+    constants = base / "values/channel_constants.xml"
+    text = read(constants)
+    if text.count(">Chromium") < 1:
+        fail("channel_constants.xml has no Chromium app name")
+    write(constants, text.replace(">Chromium", f">{product}"))
+    icons = icon_dir(kite, channel) / "android/res"
+    for density in ("mdpi", "hdpi", "xhdpi", "xxhdpi", "xxxhdpi"):
+        for name in ("app_icon.png", "layered_app_icon.png", "layered_app_icon_background.png"):
+            copy(icons / f"mipmap-{density}" / name, base / f"mipmap-{density}" / name)
+    (base / "drawable-nodpi").mkdir(exist_ok=True)
+    copy(icons / "drawable-nodpi/kite_themed_icon.png", base / "drawable-nodpi/kite_themed_icon.png")
+    themed = base / "drawable/themed_app_icon.xml"
+    read(themed)
+    write(themed, THEMED_ICON)
+
+
 def main():
     if len(sys.argv) != 5:
-        print("usage: brand.py <chromium src> <kite checkout> <channel> <windows|macos>", file=sys.stderr)
+        print("usage: brand.py <chromium src> <kite checkout> <channel> <windows|macos|android>", file=sys.stderr)
         return 2
     src, kite, channel, target = Path(sys.argv[1]), Path(sys.argv[2]), sys.argv[3], sys.argv[4]
     if channel not in CHANNELS:
         print(f"unknown channel: {channel}", file=sys.stderr)
         return 2
-    if target not in ("windows", "macos"):
+    if target not in ("windows", "macos", "android"):
         print(f"unknown target: {target}", file=sys.stderr)
         return 2
     try:
@@ -195,8 +219,10 @@ def main():
         copy_product_logos(src, kite, channel)
         if target == "windows":
             brand_windows(src, kite, channel)
-        else:
+        elif target == "macos":
             brand_macos(src, kite, channel)
+        else:
+            brand_android(src, kite, channel)
     except BrandingError:
         return 1
     print(f"Branded as {product} for {target}")
