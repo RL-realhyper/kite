@@ -44,6 +44,12 @@ finish-args:
   - --talk-name=org.freedesktop.secrets
   - --system-talk-name=org.freedesktop.UPower
 modules:
+  - name: zypak
+    sources:
+      - type: git
+        url: https://github.com/refi64/zypak
+        tag: v2025.09
+        commit: 693a71c5ffa80ec9c9ce2ae03b1ccc493c698e53
   - name: ${slug}
     buildsystem: simple
     build-commands:
@@ -52,6 +58,7 @@ modules:
       - install -Dm644 ${base}/${slug}.desktop /app/share/applications/${slug}.desktop
       - mkdir -p /app/share/icons && cp -a ${base}/icons/hicolor /app/share/icons/
       - install -Dm644 metainfo.xml /app/share/metainfo/${app_id}.metainfo.xml
+      - install -Dm644 cobalt.ini /app/etc/cobalt.ini
     sources:
       - type: dir
         path: source
@@ -95,8 +102,14 @@ build_flatpak() {
   tar -xJf "${tarball}" -C "${fp}/source"
   cat > "${fp}/source/launcher.sh" <<EOF
 #!/bin/sh
-export CHROME_WRAPPER="/app/bin/${slug}"
-exec zypak-wrapper /app/${slug}/chrome --class=${app_id} "\$@"
+exec cobalt "\$@"
+EOF
+  cat > "${fp}/source/cobalt.ini" <<EOF
+[Application]
+Name=${slug}
+EntryPoint=/app/${slug}/chrome
+WrapperScript=/app/bin/${slug}
+ConfigDir=${slug}
 EOF
   flatpak_metainfo > "${fp}/source/metainfo.xml"
   flatpak_manifest "${base}" > "${fp}/${app_id}.yml"

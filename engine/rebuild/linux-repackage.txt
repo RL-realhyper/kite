@@ -1,2 +1,4 @@
 # run id and channel of a finished Linux compile to package
 48491774973 beta
+# package the finished compile again with fixed .deb and Flatpak
+48491774973 beta
