@@ -25,6 +25,7 @@
     "site:dev": "npm run dev -w website",
     "site:build": "npm run build -w website",
     "strip-comments": "node tools/strip-comments.mjs",
+    "prototype": "npm run ui:build && node tools/prototype.mjs",
     "workflows": "node tools/engine-workflows.mjs",
     "workflows:check": "node tools/engine-workflows.mjs --check"
   },

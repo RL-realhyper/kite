@@ -54,6 +54,7 @@ export const changelog: ChangelogRelease[] = [
             'Automatic builds for Windows (x64 and Arm64: installer and portable zip) and macOS (Apple silicon and Intel: disk image), for both Beta and Nightly, on GitHub’s free build machines. Each is named Kite Beta or Kite Nightly with its own icon, profile folder, Start menu entry and file associations, so it installs next to other browsers.',
             'Windows uses the transparent kite for the taskbar and the full tile for the Start menu. macOS builds are ad-hoc signed instead of using a paid Apple certificate, so the first launch needs Open Anyway.',
             'Every build’s files get SHA-256 checksums per platform and build attestations. Nightly has its own rolling pre-release for each platform.',
+            'A web prototype of the Kite window (npm run prototype) to try tabs, the new tab page, settings, downloads, extensions and the VPN panel before the installers are ready. Websites open as sample pages with a link to the real site.',
             'Import cards show the same Kite browser icon for every browser instead of other companies’ logos.',
           ],
           Fixed: [

@@ -98,6 +98,7 @@ export class KiteBrowser extends LitElement {
     .article .related { display: flex; flex-wrap: wrap; gap: 10px; }
     .article .related a { padding: 8px 14px; border-radius: 999px; background: var(--kite-theme-bg-surface-sunken); color: var(--kite-theme-text-link); text-decoration: none; font-size: 14px; }
     .article .hint { font-size: 13px; color: var(--kite-theme-text-secondary); }
+    .article .preview { margin: 0 0 22px; padding: 10px 14px; border-radius: var(--kite-radius-md); font-size: 13.5px; color: var(--kite-theme-text-secondary); background: var(--kite-theme-bg-surface-sunken); }
     .comet { position: absolute; top: 0; left: 0; height: 3px; z-index: 5; border-radius: 0 3px 3px 0; pointer-events: none;
       background: linear-gradient(90deg, transparent, var(--kite-theme-accent-default) 60%, #F3A6C8); box-shadow: 0 0 12px var(--kite-theme-accent-default); transition: width 200ms linear, opacity 400ms; }
     .comet::after { content: ''; position: absolute; right: -3px; top: -3px; width: 9px; height: 9px; border-radius: 50%; background: #fff; box-shadow: 0 0 10px #fff, 0 0 18px var(--kite-theme-accent-default); }
@@ -331,6 +332,7 @@ export class KiteBrowser extends LitElement {
     const host = hostOf(tab.url);
     const links = [['Cirrus, the highest clouds', 'cirrus-clouds'], ['Storm season', 'storm-season'], ['Reading a weather map', 'weather-maps']];
     return html`<div class="article"><div class="col">
+      <p class="preview">This preview shows a sample page instead of the real site. <a href=${tab.url} target="_blank" rel="noopener noreferrer">Open ${host} in a new window</a></p>
       <span class="kicker">${host}</span><h1>${tab.title}</h1><span class="meta">6 min read</span><div class="hero"></div>
       ${ARTICLES.default.map((p) => html`<p>${p}</p>`)}
       <div class="related">${links.map(([label, slug]) => html`<a href="https://${host}/${slug}" @click=${(e: MouseEvent) => { e.preventDefault(); if (e.ctrlKey || e.metaKey) this.openChild(`https://${host}/${slug}`, true); else this.go(`https://${host}/${slug}`); }}

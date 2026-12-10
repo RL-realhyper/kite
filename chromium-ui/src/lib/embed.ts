@@ -1,3 +1,5 @@
+export const parentOrigin = (): string => (location.origin === 'null' ? '*' : location.origin);
+
 const FORWARDED = new Set(['t', 'n', 'w', 'l', 'j', 'h', 'd', 'p', 'f', ',', '=', '-', '0', 'tab', '1', '2', '3', '4', '5', '6', '7', '8', '9']);
 
 export function forwardBrowserShortcuts(): void {
@@ -6,6 +8,6 @@ export function forwardBrowserShortcuts(): void {
     if (!(e.ctrlKey || e.metaKey)) return;
     if (!FORWARDED.has(e.key.toLowerCase())) return;
     e.preventDefault();
-    window.parent.postMessage({ type: 'kite-key', key: e.key, shift: e.shiftKey }, location.origin);
+    window.parent.postMessage({ type: 'kite-key', key: e.key, shift: e.shiftKey }, parentOrigin());
   });
 }

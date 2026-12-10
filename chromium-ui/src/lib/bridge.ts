@@ -1,3 +1,4 @@
+import { parentOrigin } from './embed';
 import { ExtensionStore, type Extension, type UnpackedResult } from './extensions';
 import { Vault, type VaultRecord, type VaultStatus } from './vault';
 import { DEFAULT_PREFS, PREF_STORAGE_KEY, type PrefValue, type Prefs } from './prefs';
@@ -173,7 +174,7 @@ class LocalBridge implements BrowserBridge {
   async getBlockedThisWeek() { return 2481; }
   async navigate(input: string) {
     const url = resolveInput(input, String(this.prefs['search.engine']));
-    if (window.parent !== window) window.parent.postMessage({ type: 'kite-navigate', url }, location.origin);
+    if (window.parent !== window) window.parent.postMessage({ type: 'kite-navigate', url }, parentOrigin());
     return url;
   }
   private prefs: Prefs;
