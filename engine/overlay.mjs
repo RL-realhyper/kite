@@ -68,9 +68,11 @@ function overlayMacos() {
     'python3 "$_main_repo/utils/domain_substitution.py" apply -r "$_main_repo/domain_regex.list" -f "$_main_repo/domain_substitution.list" "$_src_dir"',
     'python3 "$_root_dir/kite/engine/brand.py" "$_src_dir" "$_root_dir/kite" "$(cat "$_root_dir/.kite-channel")" macos',
   );
-  const artifacts = join(scripts, 'github_prepare_artifacts.sh');
-  copyFileSync(join(kite, 'engine', 'macos', 'prepare-artifacts.sh'), artifacts);
-  chmodSync(artifacts, 0o755);
+  for (const [ours, theirs] of [['prepare-artifacts.sh', 'github_prepare_artifacts.sh'], ['pack-source.sh', 'github_pack_resources.sh']]) {
+    const path = join(scripts, theirs);
+    copyFileSync(join(kite, 'engine', 'macos', ours), path);
+    chmodSync(path, 0o755);
+  }
 }
 
 if (!CHANNELS.includes(channel)) fail('Unknown channel', `KITE_CHANNEL must be beta, nightly or stable, got '${channel}'`);

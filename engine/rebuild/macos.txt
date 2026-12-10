@@ -1,0 +1,2 @@
+2026-12-10 first build
+2026-12-10 pack only the build folder and delete files as they are archived, so the free runner disk does not fill up

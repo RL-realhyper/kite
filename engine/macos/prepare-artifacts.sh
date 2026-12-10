@@ -10,9 +10,11 @@ if [[ -f "${root}/build_finished_${target_cpu}.log" ]]; then
   exit 0
 fi
 
+command -v gtar >/dev/null || brew install gnu-tar
 gsync --file-system "${src}"
-tar -C "${root}/build" -c -f - src | zstd -11 -T0 -o "${root}/build_src.tar.zst"
-(cd "${root}" && sha256sum build_src.tar.zst > sums.txt)
-mkdir -p "${root}/upload_part_build"
-mv "${root}/build_src.tar.zst" "${root}/sums.txt" "${root}/upload_part_build/"
+out="${root}/upload_part_build"
+mkdir -p "${out}"
 df -h "${root}" | tail -1
+gtar -C "${root}/build" --remove-files -cf - src | zstd -5 -T0 -o "${out}/build_src.tar.zst"
+(cd "${out}" && sha256sum build_src.tar.zst > sums.txt)
+ls -la "${out}"

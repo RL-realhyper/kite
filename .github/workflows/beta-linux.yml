@@ -6,13 +6,14 @@ on:
     branches: [main]
     paths:
       - engine/version.txt
+      - engine/rebuild/linux.txt
 
 permissions:
   contents: read
 
 concurrency:
   group: beta-linux
-  cancel-in-progress: false
+  cancel-in-progress: true
 
 env:
   ARCH: x86_64
@@ -376,7 +377,7 @@ jobs:
         if: ${{ failure() }}
         run: |
           if [ -f "${RUNNER_TEMP}/engine.log" ]; then
-            body="$(tail -n 80 "${RUNNER_TEMP}/engine.log" | cut -c1-300 | sed -e 's/%/%25/g' | awk '{printf "%s%%0A", $0}')"
+            body="$( { tr '\r' '\n' < "${RUNNER_TEMP}/engine.log" | grep -v '^[[:space:]]*$' | tail -n 80; echo "Free disk: $(df -h . | tail -1)"; } | cut -c1-300 | sed -e 's/%/%25/g' | awk '{printf "%s%%0A", $0}')"
             echo "::error title=Packaging failed (last 80 lines)::${body}"
           fi
       - name: Upload the packages

@@ -42,8 +42,7 @@ const two = (n) => String(n).padStart(2, '0');
 
 function triggers(channel, os) {
   if (channel === 'nightly') return '  workflow_dispatch:\n  schedule:\n    - cron: "0 3 * * *"';
-  const paths = ['engine/version.txt'];
-  if (os !== 'linux') paths.push(`.github/workflows/beta-${os}.yml`);
+  const paths = ['engine/version.txt', `engine/rebuild/${os}.txt`];
   return `  workflow_dispatch:\n  push:\n    branches: [main]\n    paths:\n${paths.map((p) => `      - ${p}`).join('\n')}`;
 }
 
@@ -68,7 +67,7 @@ const failureReport = (title) => `      - name: Report failure
         if: \${{ failure() }}
         run: |
           if [ -f "\${RUNNER_TEMP}/engine.log" ]; then
-            body="$(tail -n 80 "\${RUNNER_TEMP}/engine.log" | cut -c1-300 | sed -e 's/%/%25/g' | awk '{printf "%s%%0A", $0}')"
+            body="$( { tr '\\r' '\\n' < "\${RUNNER_TEMP}/engine.log" | grep -v '^[[:space:]]*$' | tail -n 80; echo "Free disk: $(df -h . | tail -1)"; } | cut -c1-300 | sed -e 's/%/%25/g' | awk '{printf "%s%%0A", $0}')"
             echo "::error title=${title} failed (last 80 lines)::\${body}"
           fi`;
 
@@ -508,7 +507,7 @@ permissions:
 
 concurrency:
   group: ${channel}-${os}
-  cancel-in-progress: false
+  cancel-in-progress: ${channel === 'beta'}
 
 env:
 ${arch}  KITE_CHANNEL: ${channel}
