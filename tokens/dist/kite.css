@@ -1,0 +1,231 @@
+:root {
+  --kite-color-day-pearl: #FBFDFF;
+  --kite-color-day-mist: #EAF3FF;
+  --kite-color-day-sky: #BFDDFF;
+  --kite-color-day-azure: #6FB1FF;
+  --kite-color-day-deep-sky: #2F6BFF;
+  --kite-color-day-deep-sky-ink: #2257E6;
+  --kite-color-day-halo-gold: #FFD98A;
+  --kite-color-day-blush: #FFE3EC;
+  --kite-color-day-lavender: #E6E0FF;
+  --kite-color-day-slate-navy: #0E1A33;
+  --kite-color-twilight-midnight: #070B1C;
+  --kite-color-twilight-dusk-indigo: #141B3D;
+  --kite-color-twilight-violet-haze: #3A3470;
+  --kite-color-twilight-rose-glow: #F3A6C8;
+  --kite-color-twilight-star-white: #F5F7FF;
+  --kite-color-twilight-azure: #6FB1FF;
+  --kite-color-contrast-black: #000000;
+  --kite-color-contrast-white: #FFFFFF;
+  --kite-color-contrast-yellow: #FFE500;
+  --kite-color-contrast-cyan: #00E5FF;
+  --kite-font-family-ui: "Plus Jakarta Sans", system-ui, sans-serif;
+  --kite-font-family-display: "Instrument Serif", Georgia, serif;
+  --kite-font-family-mono: "Geist Mono", ui-monospace, monospace;
+  --kite-font-weight-regular: 400;
+  --kite-font-weight-medium: 500;
+  --kite-font-weight-semibold: 600;
+  --kite-font-weight-bold: 700;
+  --kite-font-size-2xs: 12px;
+  --kite-font-size-xs: 13px;
+  --kite-font-size-sm: 14px;
+  --kite-font-size-md: 16px;
+  --kite-font-size-lg: 18px;
+  --kite-font-size-xl: 20px;
+  --kite-font-size-2xl: 24px;
+  --kite-font-size-3xl: 30px;
+  --kite-font-size-4xl: 38px;
+  --kite-font-size-5xl: 48px;
+  --kite-font-size-6xl: 64px;
+  --kite-font-size-7xl: 80px;
+  --kite-font-line-height-tight: 1.1;
+  --kite-font-line-height-snug: 1.3;
+  --kite-font-line-height-normal: 1.5;
+  --kite-space-0: 0px;
+  --kite-space-1: 4px;
+  --kite-space-2: 8px;
+  --kite-space-3: 12px;
+  --kite-space-4: 16px;
+  --kite-space-5: 20px;
+  --kite-space-6: 24px;
+  --kite-space-8: 32px;
+  --kite-space-10: 40px;
+  --kite-space-12: 48px;
+  --kite-space-16: 64px;
+  --kite-space-20: 80px;
+  --kite-space-24: 96px;
+  --kite-space-0-5: 2px;
+  --kite-radius-xs: 8px;
+  --kite-radius-sm: 12px;
+  --kite-radius-md: 16px;
+  --kite-radius-lg: 20px;
+  --kite-radius-xl: 24px;
+  --kite-radius-2xl: 28px;
+  --kite-radius-pill: 999px;
+  --kite-blur-glass-sm: 12px;
+  --kite-blur-glass: 24px;
+  --kite-blur-glass-lg: 40px;
+  --kite-stroke-hairline: 1px;
+  --kite-stroke-icon: 1.75px;
+  --kite-stroke-focus: 2px;
+  --kite-motion-duration-instant: 90ms;
+  --kite-motion-duration-fast: 160ms;
+  --kite-motion-duration-base: 240ms;
+  --kite-motion-duration-slow: 400ms;
+  --kite-motion-duration-slower: 640ms;
+  --kite-motion-duration-cinematic: 1200ms;
+  --kite-motion-easing-standard: cubic-bezier(0.2, 0, 0, 1);
+  --kite-motion-easing-emphasized: cubic-bezier(0.05, 0.7, 0.1, 1);
+  --kite-motion-easing-exit: cubic-bezier(0.3, 0, 1, 1);
+  --kite-motion-easing-drift: cubic-bezier(0.45, 0, 0.55, 1);
+  --kite-motion-spring-soft-stiffness: 120;
+  --kite-motion-spring-soft-damping: 20;
+  --kite-motion-spring-snappy-stiffness: 380;
+  --kite-motion-spring-snappy-damping: 30;
+  --kite-motion-spring-floaty-stiffness: 60;
+  --kite-motion-spring-floaty-damping: 12;
+  --kite-motion-stagger-child: 40ms;
+}
+
+:root,
+[data-theme="day"] {
+  --kite-theme-bg-canvas: var(--kite-color-day-pearl);
+  --kite-theme-bg-sky-top: var(--kite-color-day-sky);
+  --kite-theme-bg-sky-bottom: var(--kite-color-day-mist);
+  --kite-theme-bg-surface: #FFFFFFB8;
+  --kite-theme-bg-surface-strong: var(--kite-color-day-pearl);
+  --kite-theme-bg-surface-sunken: var(--kite-color-day-mist);
+  --kite-theme-text-primary: var(--kite-color-day-slate-navy);
+  --kite-theme-text-secondary: #0E1A33B3;
+  --kite-theme-text-on-accent: var(--kite-color-day-pearl);
+  --kite-theme-text-link: var(--kite-color-day-deep-sky-ink);
+  --kite-theme-accent-default: var(--kite-color-day-deep-sky);
+  --kite-theme-accent-strong: var(--kite-color-day-deep-sky-ink);
+  --kite-theme-accent-soft: var(--kite-color-day-azure);
+  --kite-theme-accent-halo: var(--kite-color-day-halo-gold);
+  --kite-theme-accent-blush: var(--kite-color-day-blush);
+  --kite-theme-accent-lavender: var(--kite-color-day-lavender);
+  --kite-theme-border-luminous: #FFFFFFCC;
+  --kite-theme-border-subtle: #0E1A331F;
+  --kite-theme-focus-ring: var(--kite-color-day-deep-sky);
+  --kite-theme-shadow-color: #2F6BFF24;
+}
+
+[data-theme="twilight"] {
+  --kite-theme-bg-canvas: var(--kite-color-twilight-midnight);
+  --kite-theme-bg-sky-top: var(--kite-color-twilight-midnight);
+  --kite-theme-bg-sky-bottom: var(--kite-color-twilight-violet-haze);
+  --kite-theme-bg-surface: #141B3DB8;
+  --kite-theme-bg-surface-strong: var(--kite-color-twilight-dusk-indigo);
+  --kite-theme-bg-surface-sunken: var(--kite-color-twilight-midnight);
+  --kite-theme-text-primary: var(--kite-color-twilight-star-white);
+  --kite-theme-text-secondary: #F5F7FFB3;
+  --kite-theme-text-on-accent: var(--kite-color-twilight-midnight);
+  --kite-theme-text-link: var(--kite-color-twilight-azure);
+  --kite-theme-accent-default: var(--kite-color-twilight-azure);
+  --kite-theme-accent-strong: var(--kite-color-twilight-azure);
+  --kite-theme-accent-soft: var(--kite-color-twilight-violet-haze);
+  --kite-theme-accent-halo: var(--kite-color-twilight-rose-glow);
+  --kite-theme-accent-blush: var(--kite-color-twilight-rose-glow);
+  --kite-theme-accent-lavender: var(--kite-color-twilight-violet-haze);
+  --kite-theme-border-luminous: #F5F7FF2E;
+  --kite-theme-border-subtle: #F5F7FF1F;
+  --kite-theme-focus-ring: var(--kite-color-twilight-azure);
+  --kite-theme-shadow-color: #00000066;
+}
+
+[data-theme="high-contrast"] {
+  --kite-theme-bg-canvas: var(--kite-color-contrast-black);
+  --kite-theme-bg-sky-top: var(--kite-color-contrast-black);
+  --kite-theme-bg-sky-bottom: var(--kite-color-contrast-black);
+  --kite-theme-bg-surface: var(--kite-color-contrast-black);
+  --kite-theme-bg-surface-strong: var(--kite-color-contrast-black);
+  --kite-theme-bg-surface-sunken: var(--kite-color-contrast-black);
+  --kite-theme-text-primary: var(--kite-color-contrast-white);
+  --kite-theme-text-secondary: var(--kite-color-contrast-white);
+  --kite-theme-text-on-accent: var(--kite-color-contrast-black);
+  --kite-theme-text-link: var(--kite-color-contrast-cyan);
+  --kite-theme-accent-default: var(--kite-color-contrast-yellow);
+  --kite-theme-accent-strong: var(--kite-color-contrast-yellow);
+  --kite-theme-accent-soft: var(--kite-color-contrast-cyan);
+  --kite-theme-accent-halo: var(--kite-color-contrast-yellow);
+  --kite-theme-accent-blush: var(--kite-color-contrast-white);
+  --kite-theme-accent-lavender: var(--kite-color-contrast-white);
+  --kite-theme-border-luminous: var(--kite-color-contrast-white);
+  --kite-theme-border-subtle: var(--kite-color-contrast-white);
+  --kite-theme-focus-ring: var(--kite-color-contrast-yellow);
+  --kite-theme-shadow-color: #00000000;
+}
+
+[data-theme="oled"] {
+  --kite-theme-bg-canvas: #000000;
+  --kite-theme-bg-sky-top: #000000;
+  --kite-theme-bg-sky-bottom: #05060D;
+  --kite-theme-bg-surface: #0B0D16;
+  --kite-theme-bg-surface-strong: #10131F;
+  --kite-theme-bg-surface-sunken: #000000;
+  --kite-theme-text-primary: #E4E7F2;
+  --kite-theme-text-secondary: #9AA1B8;
+  --kite-theme-text-on-accent: #000000;
+  --kite-theme-text-link: #6FB1FF;
+  --kite-theme-accent-default: #6FB1FF;
+  --kite-theme-accent-strong: #6FB1FF;
+  --kite-theme-accent-soft: #141833;
+  --kite-theme-accent-halo: #C98AA8;
+  --kite-theme-accent-blush: #C98AA8;
+  --kite-theme-accent-lavender: #161A33;
+  --kite-theme-border-luminous: #FFFFFF1A;
+  --kite-theme-border-subtle: #FFFFFF14;
+  --kite-theme-focus-ring: #6FB1FF;
+  --kite-theme-shadow-color: #00000000;
+}
+
+@media (prefers-color-scheme: dark) {
+  :root:not([data-theme]) {
+    --kite-theme-bg-canvas: var(--kite-color-twilight-midnight);
+    --kite-theme-bg-sky-top: var(--kite-color-twilight-midnight);
+    --kite-theme-bg-sky-bottom: var(--kite-color-twilight-violet-haze);
+    --kite-theme-bg-surface: #141B3DB8;
+    --kite-theme-bg-surface-strong: var(--kite-color-twilight-dusk-indigo);
+    --kite-theme-bg-surface-sunken: var(--kite-color-twilight-midnight);
+    --kite-theme-text-primary: var(--kite-color-twilight-star-white);
+    --kite-theme-text-secondary: #F5F7FFB3;
+    --kite-theme-text-on-accent: var(--kite-color-twilight-midnight);
+    --kite-theme-text-link: var(--kite-color-twilight-azure);
+    --kite-theme-accent-default: var(--kite-color-twilight-azure);
+    --kite-theme-accent-strong: var(--kite-color-twilight-azure);
+    --kite-theme-accent-soft: var(--kite-color-twilight-violet-haze);
+    --kite-theme-accent-halo: var(--kite-color-twilight-rose-glow);
+    --kite-theme-accent-blush: var(--kite-color-twilight-rose-glow);
+    --kite-theme-accent-lavender: var(--kite-color-twilight-violet-haze);
+    --kite-theme-border-luminous: #F5F7FF2E;
+    --kite-theme-border-subtle: #F5F7FF1F;
+    --kite-theme-focus-ring: var(--kite-color-twilight-azure);
+    --kite-theme-shadow-color: #00000066;
+  }
+}
+
+@media (prefers-contrast: more) {
+  :root:not([data-theme]) {
+    --kite-theme-bg-canvas: var(--kite-color-contrast-black);
+    --kite-theme-bg-sky-top: var(--kite-color-contrast-black);
+    --kite-theme-bg-sky-bottom: var(--kite-color-contrast-black);
+    --kite-theme-bg-surface: var(--kite-color-contrast-black);
+    --kite-theme-bg-surface-strong: var(--kite-color-contrast-black);
+    --kite-theme-bg-surface-sunken: var(--kite-color-contrast-black);
+    --kite-theme-text-primary: var(--kite-color-contrast-white);
+    --kite-theme-text-secondary: var(--kite-color-contrast-white);
+    --kite-theme-text-on-accent: var(--kite-color-contrast-black);
+    --kite-theme-text-link: var(--kite-color-contrast-cyan);
+    --kite-theme-accent-default: var(--kite-color-contrast-yellow);
+    --kite-theme-accent-strong: var(--kite-color-contrast-yellow);
+    --kite-theme-accent-soft: var(--kite-color-contrast-cyan);
+    --kite-theme-accent-halo: var(--kite-color-contrast-yellow);
+    --kite-theme-accent-blush: var(--kite-color-contrast-white);
+    --kite-theme-accent-lavender: var(--kite-color-contrast-white);
+    --kite-theme-border-luminous: var(--kite-color-contrast-white);
+    --kite-theme-border-subtle: var(--kite-color-contrast-white);
+    --kite-theme-focus-ring: var(--kite-color-contrast-yellow);
+    --kite-theme-shadow-color: #00000000;
+  }
+}

@@ -1,0 +1,37 @@
+{
+  "theme": {
+    "$type": "color",
+    "bg": {
+      "canvas": { "$value": "{color.contrast.black}" },
+      "sky-top": { "$value": "{color.contrast.black}" },
+      "sky-bottom": { "$value": "{color.contrast.black}" },
+      "surface": { "$value": "{color.contrast.black}" },
+      "surface-strong": { "$value": "{color.contrast.black}" },
+      "surface-sunken": { "$value": "{color.contrast.black}" }
+    },
+    "text": {
+      "primary": { "$value": "{color.contrast.white}" },
+      "secondary": { "$value": "{color.contrast.white}" },
+      "on-accent": { "$value": "{color.contrast.black}" },
+      "link": { "$value": "{color.contrast.cyan}" }
+    },
+    "accent": {
+      "default": { "$value": "{color.contrast.yellow}" },
+      "strong": { "$value": "{color.contrast.yellow}", "$description": "Fill for buttons, switches and other surfaces that carry on-accent text (AA 4.5:1)" },
+      "soft": { "$value": "{color.contrast.cyan}" },
+      "halo": { "$value": "{color.contrast.yellow}" },
+      "blush": { "$value": "{color.contrast.white}" },
+      "lavender": { "$value": "{color.contrast.white}" }
+    },
+    "border": {
+      "luminous": { "$value": "{color.contrast.white}" },
+      "subtle": { "$value": "{color.contrast.white}" }
+    },
+    "focus": {
+      "ring": { "$value": "{color.contrast.yellow}" }
+    },
+    "shadow": {
+      "color": { "$value": "#00000000" }
+    }
+  }
+}

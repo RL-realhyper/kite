@@ -1,0 +1,37 @@
+{
+  "theme": {
+    "$type": "color",
+    "bg": {
+      "canvas": { "$value": "{color.day.pearl}" },
+      "sky-top": { "$value": "{color.day.sky}" },
+      "sky-bottom": { "$value": "{color.day.mist}" },
+      "surface": { "$value": "#FFFFFFB8", "$description": "Frosted glass fill (white at 72% alpha); pair with blur.glass" },
+      "surface-strong": { "$value": "{color.day.pearl}" },
+      "surface-sunken": { "$value": "{color.day.mist}" }
+    },
+    "text": {
+      "primary": { "$value": "{color.day.slate-navy}" },
+      "secondary": { "$value": "#0E1A33B3", "$description": "Slate-navy at 70%" },
+      "on-accent": { "$value": "{color.day.pearl}" },
+      "link": { "$value": "{color.day.deep-sky-ink}" }
+    },
+    "accent": {
+      "default": { "$value": "{color.day.deep-sky}" },
+      "strong": { "$value": "{color.day.deep-sky-ink}", "$description": "Fill for buttons, switches and other surfaces that carry on-accent text (AA 4.5:1)" },
+      "soft": { "$value": "{color.day.azure}" },
+      "halo": { "$value": "{color.day.halo-gold}" },
+      "blush": { "$value": "{color.day.blush}" },
+      "lavender": { "$value": "{color.day.lavender}" }
+    },
+    "border": {
+      "luminous": { "$value": "#FFFFFFCC", "$description": "1px inner border on glass" },
+      "subtle": { "$value": "#0E1A331F" }
+    },
+    "focus": {
+      "ring": { "$value": "{color.day.deep-sky}" }
+    },
+    "shadow": {
+      "color": { "$value": "#2F6BFF24" }
+    }
+  }
+}

@@ -1,0 +1,37 @@
+{
+  "theme": {
+    "$type": "color",
+    "bg": {
+      "canvas": { "$value": "#000000", "$description": "True black: OLED pixels switch off" },
+      "sky-top": { "$value": "#000000" },
+      "sky-bottom": { "$value": "#05060D" },
+      "surface": { "$value": "#0B0D16", "$description": "Opaque, so no blur is needed behind it" },
+      "surface-strong": { "$value": "#10131F" },
+      "surface-sunken": { "$value": "#000000" }
+    },
+    "text": {
+      "primary": { "$value": "#E4E7F2", "$description": "Slightly dimmed white: less glare and wear than pure white" },
+      "secondary": { "$value": "#9AA1B8" },
+      "on-accent": { "$value": "#000000" },
+      "link": { "$value": "#6FB1FF" }
+    },
+    "accent": {
+      "default": { "$value": "#6FB1FF" },
+      "strong": { "$value": "#6FB1FF", "$description": "Fill for buttons, switches and other surfaces that carry on-accent text (AA 4.5:1)" },
+      "soft": { "$value": "#141833" },
+      "halo": { "$value": "#C98AA8" },
+      "blush": { "$value": "#C98AA8" },
+      "lavender": { "$value": "#161A33" }
+    },
+    "border": {
+      "luminous": { "$value": "#FFFFFF1A", "$description": "1px inner border, the only outline on black" },
+      "subtle": { "$value": "#FFFFFF14" }
+    },
+    "focus": {
+      "ring": { "$value": "#6FB1FF" }
+    },
+    "shadow": {
+      "color": { "$value": "#00000000", "$description": "Shadows are invisible on black, so none are drawn" }
+    }
+  }
+}

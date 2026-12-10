@@ -1,0 +1,1934 @@
+{
+  "$schema": "kite-figma-variables/1",
+  "collections": [
+    {
+      "name": "Primitives",
+      "modes": [
+        "Value"
+      ],
+      "variables": [
+        {
+          "name": "color/day/pearl",
+          "type": "COLOR",
+          "scopes": [],
+          "codeSyntax": {
+            "WEB": "var(--kite-color-day-pearl)"
+          },
+          "description": "Pearl white",
+          "values": {
+            "Value": {
+              "r": 0.984314,
+              "g": 0.992157,
+              "b": 1,
+              "a": 1
+            }
+          }
+        },
+        {
+          "name": "color/day/mist",
+          "type": "COLOR",
+          "scopes": [],
+          "codeSyntax": {
+            "WEB": "var(--kite-color-day-mist)"
+          },
+          "values": {
+            "Value": {
+              "r": 0.917647,
+              "g": 0.952941,
+              "b": 1,
+              "a": 1
+            }
+          }
+        },
+        {
+          "name": "color/day/sky",
+          "type": "COLOR",
+          "scopes": [],
+          "codeSyntax": {
+            "WEB": "var(--kite-color-day-sky)"
+          },
+          "values": {
+            "Value": {
+              "r": 0.74902,
+              "g": 0.866667,
+              "b": 1,
+              "a": 1
+            }
+          }
+        },
+        {
+          "name": "color/day/azure",
+          "type": "COLOR",
+          "scopes": [],
+          "codeSyntax": {
+            "WEB": "var(--kite-color-day-azure)"
+          },
+          "values": {
+            "Value": {
+              "r": 0.435294,
+              "g": 0.694118,
+              "b": 1,
+              "a": 1
+            }
+          }
+        },
+        {
+          "name": "color/day/deep-sky",
+          "type": "COLOR",
+          "scopes": [],
+          "codeSyntax": {
+            "WEB": "var(--kite-color-day-deep-sky)"
+          },
+          "description": "Accent",
+          "values": {
+            "Value": {
+              "r": 0.184314,
+              "g": 0.419608,
+              "b": 1,
+              "a": 1
+            }
+          }
+        },
+        {
+          "name": "color/day/deep-sky-ink",
+          "type": "COLOR",
+          "scopes": [],
+          "codeSyntax": {
+            "WEB": "var(--kite-color-day-deep-sky-ink)"
+          },
+          "description": "Derived: darker deep sky so accent-coloured body text meets WCAG AA (4.5:1) on pearl. Not in the original brief.",
+          "values": {
+            "Value": {
+              "r": 0.133333,
+              "g": 0.341176,
+              "b": 0.901961,
+              "a": 1
+            }
+          }
+        },
+        {
+          "name": "color/day/halo-gold",
+          "type": "COLOR",
+          "scopes": [],
+          "codeSyntax": {
+            "WEB": "var(--kite-color-day-halo-gold)"
+          },
+          "values": {
+            "Value": {
+              "r": 1,
+              "g": 0.85098,
+              "b": 0.541176,
+              "a": 1
+            }
+          }
+        },
+        {
+          "name": "color/day/blush",
+          "type": "COLOR",
+          "scopes": [],
+          "codeSyntax": {
+            "WEB": "var(--kite-color-day-blush)"
+          },
+          "values": {
+            "Value": {
+              "r": 1,
+              "g": 0.890196,
+              "b": 0.92549,
+              "a": 1
+            }
+          }
+        },
+        {
+          "name": "color/day/lavender",
+          "type": "COLOR",
+          "scopes": [],
+          "codeSyntax": {
+            "WEB": "var(--kite-color-day-lavender)"
+          },
+          "values": {
+            "Value": {
+              "r": 0.901961,
+              "g": 0.878431,
+              "b": 1,
+              "a": 1
+            }
+          }
+        },
+        {
+          "name": "color/day/slate-navy",
+          "type": "COLOR",
+          "scopes": [],
+          "codeSyntax": {
+            "WEB": "var(--kite-color-day-slate-navy)"
+          },
+          "description": "Text",
+          "values": {
+            "Value": {
+              "r": 0.054902,
+              "g": 0.101961,
+              "b": 0.2,
+              "a": 1
+            }
+          }
+        },
+        {
+          "name": "color/twilight/midnight",
+          "type": "COLOR",
+          "scopes": [],
+          "codeSyntax": {
+            "WEB": "var(--kite-color-twilight-midnight)"
+          },
+          "values": {
+            "Value": {
+              "r": 0.027451,
+              "g": 0.043137,
+              "b": 0.109804,
+              "a": 1
+            }
+          }
+        },
+        {
+          "name": "color/twilight/dusk-indigo",
+          "type": "COLOR",
+          "scopes": [],
+          "codeSyntax": {
+            "WEB": "var(--kite-color-twilight-dusk-indigo)"
+          },
+          "values": {
+            "Value": {
+              "r": 0.078431,
+              "g": 0.105882,
+              "b": 0.239216,
+              "a": 1
+            }
+          }
+        },
+        {
+          "name": "color/twilight/violet-haze",
+          "type": "COLOR",
+          "scopes": [],
+          "codeSyntax": {
+            "WEB": "var(--kite-color-twilight-violet-haze)"
+          },
+          "values": {
+            "Value": {
+              "r": 0.227451,
+              "g": 0.203922,
+              "b": 0.439216,
+              "a": 1
+            }
+          }
+        },
+        {
+          "name": "color/twilight/rose-glow",
+          "type": "COLOR",
+          "scopes": [],
+          "codeSyntax": {
+            "WEB": "var(--kite-color-twilight-rose-glow)"
+          },
+          "values": {
+            "Value": {
+              "r": 0.952941,
+              "g": 0.65098,
+              "b": 0.784314,
+              "a": 1
+            }
+          }
+        },
+        {
+          "name": "color/twilight/star-white",
+          "type": "COLOR",
+          "scopes": [],
+          "codeSyntax": {
+            "WEB": "var(--kite-color-twilight-star-white)"
+          },
+          "values": {
+            "Value": {
+              "r": 0.960784,
+              "g": 0.968627,
+              "b": 1,
+              "a": 1
+            }
+          }
+        },
+        {
+          "name": "color/twilight/azure",
+          "type": "COLOR",
+          "scopes": [],
+          "codeSyntax": {
+            "WEB": "var(--kite-color-twilight-azure)"
+          },
+          "description": "Same azure accent as Day",
+          "values": {
+            "Value": {
+              "r": 0.435294,
+              "g": 0.694118,
+              "b": 1,
+              "a": 1
+            }
+          }
+        },
+        {
+          "name": "color/contrast/black",
+          "type": "COLOR",
+          "scopes": [],
+          "codeSyntax": {
+            "WEB": "var(--kite-color-contrast-black)"
+          },
+          "values": {
+            "Value": {
+              "r": 0,
+              "g": 0,
+              "b": 0,
+              "a": 1
+            }
+          }
+        },
+        {
+          "name": "color/contrast/white",
+          "type": "COLOR",
+          "scopes": [],
+          "codeSyntax": {
+            "WEB": "var(--kite-color-contrast-white)"
+          },
+          "values": {
+            "Value": {
+              "r": 1,
+              "g": 1,
+              "b": 1,
+              "a": 1
+            }
+          }
+        },
+        {
+          "name": "color/contrast/yellow",
+          "type": "COLOR",
+          "scopes": [],
+          "codeSyntax": {
+            "WEB": "var(--kite-color-contrast-yellow)"
+          },
+          "values": {
+            "Value": {
+              "r": 1,
+              "g": 0.898039,
+              "b": 0,
+              "a": 1
+            }
+          }
+        },
+        {
+          "name": "color/contrast/cyan",
+          "type": "COLOR",
+          "scopes": [],
+          "codeSyntax": {
+            "WEB": "var(--kite-color-contrast-cyan)"
+          },
+          "values": {
+            "Value": {
+              "r": 0,
+              "g": 0.898039,
+              "b": 1,
+              "a": 1
+            }
+          }
+        },
+        {
+          "name": "font/family/ui",
+          "type": "STRING",
+          "scopes": [
+            "FONT_FAMILY"
+          ],
+          "codeSyntax": {
+            "WEB": "var(--kite-font-family-ui)"
+          },
+          "description": "Self-hosted (SIL OFL). No third-party font requests.",
+          "values": {
+            "Value": "Plus Jakarta Sans"
+          }
+        },
+        {
+          "name": "font/family/display",
+          "type": "STRING",
+          "scopes": [
+            "FONT_FAMILY"
+          ],
+          "codeSyntax": {
+            "WEB": "var(--kite-font-family-display)"
+          },
+          "description": "Self-hosted (SIL OFL). Hero headings only.",
+          "values": {
+            "Value": "Instrument Serif"
+          }
+        },
+        {
+          "name": "font/family/mono",
+          "type": "STRING",
+          "scopes": [
+            "FONT_FAMILY"
+          ],
+          "codeSyntax": {
+            "WEB": "var(--kite-font-family-mono)"
+          },
+          "description": "Self-hosted (SIL OFL).",
+          "values": {
+            "Value": "Geist Mono"
+          }
+        },
+        {
+          "name": "font/weight/regular",
+          "type": "FLOAT",
+          "scopes": [
+            "FONT_WEIGHT"
+          ],
+          "codeSyntax": {
+            "WEB": "var(--kite-font-weight-regular)"
+          },
+          "values": {
+            "Value": 400
+          }
+        },
+        {
+          "name": "font/weight/medium",
+          "type": "FLOAT",
+          "scopes": [
+            "FONT_WEIGHT"
+          ],
+          "codeSyntax": {
+            "WEB": "var(--kite-font-weight-medium)"
+          },
+          "values": {
+            "Value": 500
+          }
+        },
+        {
+          "name": "font/weight/semibold",
+          "type": "FLOAT",
+          "scopes": [
+            "FONT_WEIGHT"
+          ],
+          "codeSyntax": {
+            "WEB": "var(--kite-font-weight-semibold)"
+          },
+          "values": {
+            "Value": 600
+          }
+        },
+        {
+          "name": "font/weight/bold",
+          "type": "FLOAT",
+          "scopes": [
+            "FONT_WEIGHT"
+          ],
+          "codeSyntax": {
+            "WEB": "var(--kite-font-weight-bold)"
+          },
+          "values": {
+            "Value": 700
+          }
+        },
+        {
+          "name": "font/size/2xs",
+          "type": "FLOAT",
+          "scopes": [
+            "FONT_SIZE"
+          ],
+          "codeSyntax": {
+            "WEB": "var(--kite-font-size-2xs)"
+          },
+          "values": {
+            "Value": 12
+          }
+        },
+        {
+          "name": "font/size/xs",
+          "type": "FLOAT",
+          "scopes": [
+            "FONT_SIZE"
+          ],
+          "codeSyntax": {
+            "WEB": "var(--kite-font-size-xs)"
+          },
+          "values": {
+            "Value": 13
+          }
+        },
+        {
+          "name": "font/size/sm",
+          "type": "FLOAT",
+          "scopes": [
+            "FONT_SIZE"
+          ],
+          "codeSyntax": {
+            "WEB": "var(--kite-font-size-sm)"
+          },
+          "values": {
+            "Value": 14
+          }
+        },
+        {
+          "name": "font/size/md",
+          "type": "FLOAT",
+          "scopes": [
+            "FONT_SIZE"
+          ],
+          "codeSyntax": {
+            "WEB": "var(--kite-font-size-md)"
+          },
+          "values": {
+            "Value": 16
+          }
+        },
+        {
+          "name": "font/size/lg",
+          "type": "FLOAT",
+          "scopes": [
+            "FONT_SIZE"
+          ],
+          "codeSyntax": {
+            "WEB": "var(--kite-font-size-lg)"
+          },
+          "values": {
+            "Value": 18
+          }
+        },
+        {
+          "name": "font/size/xl",
+          "type": "FLOAT",
+          "scopes": [
+            "FONT_SIZE"
+          ],
+          "codeSyntax": {
+            "WEB": "var(--kite-font-size-xl)"
+          },
+          "values": {
+            "Value": 20
+          }
+        },
+        {
+          "name": "font/size/2xl",
+          "type": "FLOAT",
+          "scopes": [
+            "FONT_SIZE"
+          ],
+          "codeSyntax": {
+            "WEB": "var(--kite-font-size-2xl)"
+          },
+          "values": {
+            "Value": 24
+          }
+        },
+        {
+          "name": "font/size/3xl",
+          "type": "FLOAT",
+          "scopes": [
+            "FONT_SIZE"
+          ],
+          "codeSyntax": {
+            "WEB": "var(--kite-font-size-3xl)"
+          },
+          "values": {
+            "Value": 30
+          }
+        },
+        {
+          "name": "font/size/4xl",
+          "type": "FLOAT",
+          "scopes": [
+            "FONT_SIZE"
+          ],
+          "codeSyntax": {
+            "WEB": "var(--kite-font-size-4xl)"
+          },
+          "values": {
+            "Value": 38
+          }
+        },
+        {
+          "name": "font/size/5xl",
+          "type": "FLOAT",
+          "scopes": [
+            "FONT_SIZE"
+          ],
+          "codeSyntax": {
+            "WEB": "var(--kite-font-size-5xl)"
+          },
+          "values": {
+            "Value": 48
+          }
+        },
+        {
+          "name": "font/size/6xl",
+          "type": "FLOAT",
+          "scopes": [
+            "FONT_SIZE"
+          ],
+          "codeSyntax": {
+            "WEB": "var(--kite-font-size-6xl)"
+          },
+          "values": {
+            "Value": 64
+          }
+        },
+        {
+          "name": "font/size/7xl",
+          "type": "FLOAT",
+          "scopes": [
+            "FONT_SIZE"
+          ],
+          "codeSyntax": {
+            "WEB": "var(--kite-font-size-7xl)"
+          },
+          "values": {
+            "Value": 80
+          }
+        },
+        {
+          "name": "font/line-height/tight",
+          "type": "FLOAT",
+          "scopes": [],
+          "codeSyntax": {
+            "WEB": "var(--kite-font-line-height-tight)"
+          },
+          "values": {
+            "Value": 1.1
+          }
+        },
+        {
+          "name": "font/line-height/snug",
+          "type": "FLOAT",
+          "scopes": [],
+          "codeSyntax": {
+            "WEB": "var(--kite-font-line-height-snug)"
+          },
+          "values": {
+            "Value": 1.3
+          }
+        },
+        {
+          "name": "font/line-height/normal",
+          "type": "FLOAT",
+          "scopes": [],
+          "codeSyntax": {
+            "WEB": "var(--kite-font-line-height-normal)"
+          },
+          "values": {
+            "Value": 1.5
+          }
+        },
+        {
+          "name": "space/0",
+          "type": "FLOAT",
+          "scopes": [
+            "GAP",
+            "WIDTH_HEIGHT"
+          ],
+          "codeSyntax": {
+            "WEB": "var(--kite-space-0)"
+          },
+          "values": {
+            "Value": 0
+          }
+        },
+        {
+          "name": "space/1",
+          "type": "FLOAT",
+          "scopes": [
+            "GAP",
+            "WIDTH_HEIGHT"
+          ],
+          "codeSyntax": {
+            "WEB": "var(--kite-space-1)"
+          },
+          "values": {
+            "Value": 4
+          }
+        },
+        {
+          "name": "space/2",
+          "type": "FLOAT",
+          "scopes": [
+            "GAP",
+            "WIDTH_HEIGHT"
+          ],
+          "codeSyntax": {
+            "WEB": "var(--kite-space-2)"
+          },
+          "values": {
+            "Value": 8
+          }
+        },
+        {
+          "name": "space/3",
+          "type": "FLOAT",
+          "scopes": [
+            "GAP",
+            "WIDTH_HEIGHT"
+          ],
+          "codeSyntax": {
+            "WEB": "var(--kite-space-3)"
+          },
+          "values": {
+            "Value": 12
+          }
+        },
+        {
+          "name": "space/4",
+          "type": "FLOAT",
+          "scopes": [
+            "GAP",
+            "WIDTH_HEIGHT"
+          ],
+          "codeSyntax": {
+            "WEB": "var(--kite-space-4)"
+          },
+          "values": {
+            "Value": 16
+          }
+        },
+        {
+          "name": "space/5",
+          "type": "FLOAT",
+          "scopes": [
+            "GAP",
+            "WIDTH_HEIGHT"
+          ],
+          "codeSyntax": {
+            "WEB": "var(--kite-space-5)"
+          },
+          "values": {
+            "Value": 20
+          }
+        },
+        {
+          "name": "space/6",
+          "type": "FLOAT",
+          "scopes": [
+            "GAP",
+            "WIDTH_HEIGHT"
+          ],
+          "codeSyntax": {
+            "WEB": "var(--kite-space-6)"
+          },
+          "values": {
+            "Value": 24
+          }
+        },
+        {
+          "name": "space/8",
+          "type": "FLOAT",
+          "scopes": [
+            "GAP",
+            "WIDTH_HEIGHT"
+          ],
+          "codeSyntax": {
+            "WEB": "var(--kite-space-8)"
+          },
+          "values": {
+            "Value": 32
+          }
+        },
+        {
+          "name": "space/10",
+          "type": "FLOAT",
+          "scopes": [
+            "GAP",
+            "WIDTH_HEIGHT"
+          ],
+          "codeSyntax": {
+            "WEB": "var(--kite-space-10)"
+          },
+          "values": {
+            "Value": 40
+          }
+        },
+        {
+          "name": "space/12",
+          "type": "FLOAT",
+          "scopes": [
+            "GAP",
+            "WIDTH_HEIGHT"
+          ],
+          "codeSyntax": {
+            "WEB": "var(--kite-space-12)"
+          },
+          "values": {
+            "Value": 48
+          }
+        },
+        {
+          "name": "space/16",
+          "type": "FLOAT",
+          "scopes": [
+            "GAP",
+            "WIDTH_HEIGHT"
+          ],
+          "codeSyntax": {
+            "WEB": "var(--kite-space-16)"
+          },
+          "values": {
+            "Value": 64
+          }
+        },
+        {
+          "name": "space/20",
+          "type": "FLOAT",
+          "scopes": [
+            "GAP",
+            "WIDTH_HEIGHT"
+          ],
+          "codeSyntax": {
+            "WEB": "var(--kite-space-20)"
+          },
+          "values": {
+            "Value": 80
+          }
+        },
+        {
+          "name": "space/24",
+          "type": "FLOAT",
+          "scopes": [
+            "GAP",
+            "WIDTH_HEIGHT"
+          ],
+          "codeSyntax": {
+            "WEB": "var(--kite-space-24)"
+          },
+          "values": {
+            "Value": 96
+          }
+        },
+        {
+          "name": "space/0-5",
+          "type": "FLOAT",
+          "scopes": [
+            "GAP",
+            "WIDTH_HEIGHT"
+          ],
+          "codeSyntax": {
+            "WEB": "var(--kite-space-0-5)"
+          },
+          "values": {
+            "Value": 2
+          }
+        },
+        {
+          "name": "radius/xs",
+          "type": "FLOAT",
+          "scopes": [
+            "CORNER_RADIUS"
+          ],
+          "codeSyntax": {
+            "WEB": "var(--kite-radius-xs)"
+          },
+          "values": {
+            "Value": 8
+          }
+        },
+        {
+          "name": "radius/sm",
+          "type": "FLOAT",
+          "scopes": [
+            "CORNER_RADIUS"
+          ],
+          "codeSyntax": {
+            "WEB": "var(--kite-radius-sm)"
+          },
+          "values": {
+            "Value": 12
+          }
+        },
+        {
+          "name": "radius/md",
+          "type": "FLOAT",
+          "scopes": [
+            "CORNER_RADIUS"
+          ],
+          "codeSyntax": {
+            "WEB": "var(--kite-radius-md)"
+          },
+          "values": {
+            "Value": 16
+          }
+        },
+        {
+          "name": "radius/lg",
+          "type": "FLOAT",
+          "scopes": [
+            "CORNER_RADIUS"
+          ],
+          "codeSyntax": {
+            "WEB": "var(--kite-radius-lg)"
+          },
+          "values": {
+            "Value": 20
+          }
+        },
+        {
+          "name": "radius/xl",
+          "type": "FLOAT",
+          "scopes": [
+            "CORNER_RADIUS"
+          ],
+          "codeSyntax": {
+            "WEB": "var(--kite-radius-xl)"
+          },
+          "values": {
+            "Value": 24
+          }
+        },
+        {
+          "name": "radius/2xl",
+          "type": "FLOAT",
+          "scopes": [
+            "CORNER_RADIUS"
+          ],
+          "codeSyntax": {
+            "WEB": "var(--kite-radius-2xl)"
+          },
+          "values": {
+            "Value": 28
+          }
+        },
+        {
+          "name": "radius/pill",
+          "type": "FLOAT",
+          "scopes": [
+            "CORNER_RADIUS"
+          ],
+          "codeSyntax": {
+            "WEB": "var(--kite-radius-pill)"
+          },
+          "values": {
+            "Value": 999
+          }
+        },
+        {
+          "name": "blur/glass-sm",
+          "type": "FLOAT",
+          "scopes": [
+            "EFFECT_FLOAT"
+          ],
+          "codeSyntax": {
+            "WEB": "var(--kite-blur-glass-sm)"
+          },
+          "values": {
+            "Value": 12
+          }
+        },
+        {
+          "name": "blur/glass",
+          "type": "FLOAT",
+          "scopes": [
+            "EFFECT_FLOAT"
+          ],
+          "codeSyntax": {
+            "WEB": "var(--kite-blur-glass)"
+          },
+          "values": {
+            "Value": 24
+          }
+        },
+        {
+          "name": "blur/glass-lg",
+          "type": "FLOAT",
+          "scopes": [
+            "EFFECT_FLOAT"
+          ],
+          "codeSyntax": {
+            "WEB": "var(--kite-blur-glass-lg)"
+          },
+          "values": {
+            "Value": 40
+          }
+        },
+        {
+          "name": "stroke/hairline",
+          "type": "FLOAT",
+          "scopes": [
+            "STROKE_FLOAT"
+          ],
+          "codeSyntax": {
+            "WEB": "var(--kite-stroke-hairline)"
+          },
+          "values": {
+            "Value": 1
+          }
+        },
+        {
+          "name": "stroke/icon",
+          "type": "FLOAT",
+          "scopes": [
+            "STROKE_FLOAT"
+          ],
+          "codeSyntax": {
+            "WEB": "var(--kite-stroke-icon)"
+          },
+          "description": "Icon stroke on the 24px grid",
+          "values": {
+            "Value": 1.75
+          }
+        },
+        {
+          "name": "stroke/focus",
+          "type": "FLOAT",
+          "scopes": [
+            "STROKE_FLOAT"
+          ],
+          "codeSyntax": {
+            "WEB": "var(--kite-stroke-focus)"
+          },
+          "values": {
+            "Value": 2
+          }
+        },
+        {
+          "name": "motion/duration/instant",
+          "type": "FLOAT",
+          "scopes": [],
+          "codeSyntax": {
+            "WEB": "var(--kite-motion-duration-instant)"
+          },
+          "values": {
+            "Value": 90
+          }
+        },
+        {
+          "name": "motion/duration/fast",
+          "type": "FLOAT",
+          "scopes": [],
+          "codeSyntax": {
+            "WEB": "var(--kite-motion-duration-fast)"
+          },
+          "values": {
+            "Value": 160
+          }
+        },
+        {
+          "name": "motion/duration/base",
+          "type": "FLOAT",
+          "scopes": [],
+          "codeSyntax": {
+            "WEB": "var(--kite-motion-duration-base)"
+          },
+          "values": {
+            "Value": 240
+          }
+        },
+        {
+          "name": "motion/duration/slow",
+          "type": "FLOAT",
+          "scopes": [],
+          "codeSyntax": {
+            "WEB": "var(--kite-motion-duration-slow)"
+          },
+          "values": {
+            "Value": 400
+          }
+        },
+        {
+          "name": "motion/duration/slower",
+          "type": "FLOAT",
+          "scopes": [],
+          "codeSyntax": {
+            "WEB": "var(--kite-motion-duration-slower)"
+          },
+          "values": {
+            "Value": 640
+          }
+        },
+        {
+          "name": "motion/duration/cinematic",
+          "type": "FLOAT",
+          "scopes": [],
+          "codeSyntax": {
+            "WEB": "var(--kite-motion-duration-cinematic)"
+          },
+          "values": {
+            "Value": 1200
+          }
+        },
+        {
+          "name": "motion/easing/standard",
+          "type": "STRING",
+          "scopes": [],
+          "codeSyntax": {
+            "WEB": "var(--kite-motion-easing-standard)"
+          },
+          "values": {
+            "Value": "0.2, 0, 0, 1"
+          }
+        },
+        {
+          "name": "motion/easing/emphasized",
+          "type": "STRING",
+          "scopes": [],
+          "codeSyntax": {
+            "WEB": "var(--kite-motion-easing-emphasized)"
+          },
+          "values": {
+            "Value": "0.05, 0.7, 0.1, 1"
+          }
+        },
+        {
+          "name": "motion/easing/exit",
+          "type": "STRING",
+          "scopes": [],
+          "codeSyntax": {
+            "WEB": "var(--kite-motion-easing-exit)"
+          },
+          "values": {
+            "Value": "0.3, 0, 1, 1"
+          }
+        },
+        {
+          "name": "motion/easing/drift",
+          "type": "STRING",
+          "scopes": [],
+          "codeSyntax": {
+            "WEB": "var(--kite-motion-easing-drift)"
+          },
+          "description": "Slow symmetric ease for clouds and floating",
+          "values": {
+            "Value": "0.45, 0, 0.55, 1"
+          }
+        },
+        {
+          "name": "motion/spring/soft/stiffness",
+          "type": "FLOAT",
+          "scopes": [],
+          "codeSyntax": {
+            "WEB": "var(--kite-motion-spring-soft-stiffness)"
+          },
+          "values": {
+            "Value": 120
+          }
+        },
+        {
+          "name": "motion/spring/soft/damping",
+          "type": "FLOAT",
+          "scopes": [],
+          "codeSyntax": {
+            "WEB": "var(--kite-motion-spring-soft-damping)"
+          },
+          "values": {
+            "Value": 20
+          }
+        },
+        {
+          "name": "motion/spring/snappy/stiffness",
+          "type": "FLOAT",
+          "scopes": [],
+          "codeSyntax": {
+            "WEB": "var(--kite-motion-spring-snappy-stiffness)"
+          },
+          "values": {
+            "Value": 380
+          }
+        },
+        {
+          "name": "motion/spring/snappy/damping",
+          "type": "FLOAT",
+          "scopes": [],
+          "codeSyntax": {
+            "WEB": "var(--kite-motion-spring-snappy-damping)"
+          },
+          "values": {
+            "Value": 30
+          }
+        },
+        {
+          "name": "motion/spring/floaty/stiffness",
+          "type": "FLOAT",
+          "scopes": [],
+          "codeSyntax": {
+            "WEB": "var(--kite-motion-spring-floaty-stiffness)"
+          },
+          "values": {
+            "Value": 60
+          }
+        },
+        {
+          "name": "motion/spring/floaty/damping",
+          "type": "FLOAT",
+          "scopes": [],
+          "codeSyntax": {
+            "WEB": "var(--kite-motion-spring-floaty-damping)"
+          },
+          "values": {
+            "Value": 12
+          }
+        },
+        {
+          "name": "motion/stagger/child",
+          "type": "FLOAT",
+          "scopes": [],
+          "codeSyntax": {
+            "WEB": "var(--kite-motion-stagger-child)"
+          },
+          "values": {
+            "Value": 40
+          }
+        }
+      ]
+    },
+    {
+      "name": "Theme",
+      "modes": [
+        "Day",
+        "Twilight",
+        "High contrast",
+        "OLED"
+      ],
+      "variables": [
+        {
+          "name": "bg/canvas",
+          "type": "COLOR",
+          "scopes": [
+            "FRAME_FILL",
+            "SHAPE_FILL"
+          ],
+          "codeSyntax": {
+            "WEB": "var(--kite-theme-bg-canvas)"
+          },
+          "values": {
+            "Day": {
+              "alias": {
+                "collection": "Primitives",
+                "name": "color/day/pearl"
+              }
+            },
+            "Twilight": {
+              "alias": {
+                "collection": "Primitives",
+                "name": "color/twilight/midnight"
+              }
+            },
+            "High contrast": {
+              "alias": {
+                "collection": "Primitives",
+                "name": "color/contrast/black"
+              }
+            },
+            "OLED": {
+              "r": 0,
+              "g": 0,
+              "b": 0,
+              "a": 1
+            }
+          }
+        },
+        {
+          "name": "bg/sky-top",
+          "type": "COLOR",
+          "scopes": [
+            "FRAME_FILL",
+            "SHAPE_FILL"
+          ],
+          "codeSyntax": {
+            "WEB": "var(--kite-theme-bg-sky-top)"
+          },
+          "values": {
+            "Day": {
+              "alias": {
+                "collection": "Primitives",
+                "name": "color/day/sky"
+              }
+            },
+            "Twilight": {
+              "alias": {
+                "collection": "Primitives",
+                "name": "color/twilight/midnight"
+              }
+            },
+            "High contrast": {
+              "alias": {
+                "collection": "Primitives",
+                "name": "color/contrast/black"
+              }
+            },
+            "OLED": {
+              "r": 0,
+              "g": 0,
+              "b": 0,
+              "a": 1
+            }
+          }
+        },
+        {
+          "name": "bg/sky-bottom",
+          "type": "COLOR",
+          "scopes": [
+            "FRAME_FILL",
+            "SHAPE_FILL"
+          ],
+          "codeSyntax": {
+            "WEB": "var(--kite-theme-bg-sky-bottom)"
+          },
+          "values": {
+            "Day": {
+              "alias": {
+                "collection": "Primitives",
+                "name": "color/day/mist"
+              }
+            },
+            "Twilight": {
+              "alias": {
+                "collection": "Primitives",
+                "name": "color/twilight/violet-haze"
+              }
+            },
+            "High contrast": {
+              "alias": {
+                "collection": "Primitives",
+                "name": "color/contrast/black"
+              }
+            },
+            "OLED": {
+              "r": 0.019608,
+              "g": 0.023529,
+              "b": 0.05098,
+              "a": 1
+            }
+          }
+        },
+        {
+          "name": "bg/surface",
+          "type": "COLOR",
+          "scopes": [
+            "FRAME_FILL",
+            "SHAPE_FILL"
+          ],
+          "codeSyntax": {
+            "WEB": "var(--kite-theme-bg-surface)"
+          },
+          "description": "Frosted glass fill (white at 72% alpha); pair with blur.glass",
+          "values": {
+            "Day": {
+              "r": 1,
+              "g": 1,
+              "b": 1,
+              "a": 0.721569
+            },
+            "Twilight": {
+              "r": 0.078431,
+              "g": 0.105882,
+              "b": 0.239216,
+              "a": 0.721569
+            },
+            "High contrast": {
+              "alias": {
+                "collection": "Primitives",
+                "name": "color/contrast/black"
+              }
+            },
+            "OLED": {
+              "r": 0.043137,
+              "g": 0.05098,
+              "b": 0.086275,
+              "a": 1
+            }
+          }
+        },
+        {
+          "name": "bg/surface-strong",
+          "type": "COLOR",
+          "scopes": [
+            "FRAME_FILL",
+            "SHAPE_FILL"
+          ],
+          "codeSyntax": {
+            "WEB": "var(--kite-theme-bg-surface-strong)"
+          },
+          "values": {
+            "Day": {
+              "alias": {
+                "collection": "Primitives",
+                "name": "color/day/pearl"
+              }
+            },
+            "Twilight": {
+              "alias": {
+                "collection": "Primitives",
+                "name": "color/twilight/dusk-indigo"
+              }
+            },
+            "High contrast": {
+              "alias": {
+                "collection": "Primitives",
+                "name": "color/contrast/black"
+              }
+            },
+            "OLED": {
+              "r": 0.062745,
+              "g": 0.07451,
+              "b": 0.121569,
+              "a": 1
+            }
+          }
+        },
+        {
+          "name": "bg/surface-sunken",
+          "type": "COLOR",
+          "scopes": [
+            "FRAME_FILL",
+            "SHAPE_FILL"
+          ],
+          "codeSyntax": {
+            "WEB": "var(--kite-theme-bg-surface-sunken)"
+          },
+          "values": {
+            "Day": {
+              "alias": {
+                "collection": "Primitives",
+                "name": "color/day/mist"
+              }
+            },
+            "Twilight": {
+              "alias": {
+                "collection": "Primitives",
+                "name": "color/twilight/midnight"
+              }
+            },
+            "High contrast": {
+              "alias": {
+                "collection": "Primitives",
+                "name": "color/contrast/black"
+              }
+            },
+            "OLED": {
+              "r": 0,
+              "g": 0,
+              "b": 0,
+              "a": 1
+            }
+          }
+        },
+        {
+          "name": "text/primary",
+          "type": "COLOR",
+          "scopes": [
+            "TEXT_FILL"
+          ],
+          "codeSyntax": {
+            "WEB": "var(--kite-theme-text-primary)"
+          },
+          "values": {
+            "Day": {
+              "alias": {
+                "collection": "Primitives",
+                "name": "color/day/slate-navy"
+              }
+            },
+            "Twilight": {
+              "alias": {
+                "collection": "Primitives",
+                "name": "color/twilight/star-white"
+              }
+            },
+            "High contrast": {
+              "alias": {
+                "collection": "Primitives",
+                "name": "color/contrast/white"
+              }
+            },
+            "OLED": {
+              "r": 0.894118,
+              "g": 0.905882,
+              "b": 0.94902,
+              "a": 1
+            }
+          }
+        },
+        {
+          "name": "text/secondary",
+          "type": "COLOR",
+          "scopes": [
+            "TEXT_FILL"
+          ],
+          "codeSyntax": {
+            "WEB": "var(--kite-theme-text-secondary)"
+          },
+          "description": "Slate-navy at 70%",
+          "values": {
+            "Day": {
+              "r": 0.054902,
+              "g": 0.101961,
+              "b": 0.2,
+              "a": 0.701961
+            },
+            "Twilight": {
+              "r": 0.960784,
+              "g": 0.968627,
+              "b": 1,
+              "a": 0.701961
+            },
+            "High contrast": {
+              "alias": {
+                "collection": "Primitives",
+                "name": "color/contrast/white"
+              }
+            },
+            "OLED": {
+              "r": 0.603922,
+              "g": 0.631373,
+              "b": 0.721569,
+              "a": 1
+            }
+          }
+        },
+        {
+          "name": "text/on-accent",
+          "type": "COLOR",
+          "scopes": [
+            "TEXT_FILL"
+          ],
+          "codeSyntax": {
+            "WEB": "var(--kite-theme-text-on-accent)"
+          },
+          "values": {
+            "Day": {
+              "alias": {
+                "collection": "Primitives",
+                "name": "color/day/pearl"
+              }
+            },
+            "Twilight": {
+              "alias": {
+                "collection": "Primitives",
+                "name": "color/twilight/midnight"
+              }
+            },
+            "High contrast": {
+              "alias": {
+                "collection": "Primitives",
+                "name": "color/contrast/black"
+              }
+            },
+            "OLED": {
+              "r": 0,
+              "g": 0,
+              "b": 0,
+              "a": 1
+            }
+          }
+        },
+        {
+          "name": "text/link",
+          "type": "COLOR",
+          "scopes": [
+            "TEXT_FILL"
+          ],
+          "codeSyntax": {
+            "WEB": "var(--kite-theme-text-link)"
+          },
+          "values": {
+            "Day": {
+              "alias": {
+                "collection": "Primitives",
+                "name": "color/day/deep-sky-ink"
+              }
+            },
+            "Twilight": {
+              "alias": {
+                "collection": "Primitives",
+                "name": "color/twilight/azure"
+              }
+            },
+            "High contrast": {
+              "alias": {
+                "collection": "Primitives",
+                "name": "color/contrast/cyan"
+              }
+            },
+            "OLED": {
+              "r": 0.435294,
+              "g": 0.694118,
+              "b": 1,
+              "a": 1
+            }
+          }
+        },
+        {
+          "name": "accent/default",
+          "type": "COLOR",
+          "scopes": [
+            "FRAME_FILL",
+            "SHAPE_FILL",
+            "STROKE_COLOR",
+            "TEXT_FILL"
+          ],
+          "codeSyntax": {
+            "WEB": "var(--kite-theme-accent-default)"
+          },
+          "values": {
+            "Day": {
+              "alias": {
+                "collection": "Primitives",
+                "name": "color/day/deep-sky"
+              }
+            },
+            "Twilight": {
+              "alias": {
+                "collection": "Primitives",
+                "name": "color/twilight/azure"
+              }
+            },
+            "High contrast": {
+              "alias": {
+                "collection": "Primitives",
+                "name": "color/contrast/yellow"
+              }
+            },
+            "OLED": {
+              "r": 0.435294,
+              "g": 0.694118,
+              "b": 1,
+              "a": 1
+            }
+          }
+        },
+        {
+          "name": "accent/strong",
+          "type": "COLOR",
+          "scopes": [
+            "FRAME_FILL",
+            "SHAPE_FILL",
+            "STROKE_COLOR",
+            "TEXT_FILL"
+          ],
+          "codeSyntax": {
+            "WEB": "var(--kite-theme-accent-strong)"
+          },
+          "description": "Fill for buttons, switches and other surfaces that carry on-accent text (AA 4.5:1)",
+          "values": {
+            "Day": {
+              "alias": {
+                "collection": "Primitives",
+                "name": "color/day/deep-sky-ink"
+              }
+            },
+            "Twilight": {
+              "alias": {
+                "collection": "Primitives",
+                "name": "color/twilight/azure"
+              }
+            },
+            "High contrast": {
+              "alias": {
+                "collection": "Primitives",
+                "name": "color/contrast/yellow"
+              }
+            },
+            "OLED": {
+              "r": 0.435294,
+              "g": 0.694118,
+              "b": 1,
+              "a": 1
+            }
+          }
+        },
+        {
+          "name": "accent/soft",
+          "type": "COLOR",
+          "scopes": [
+            "FRAME_FILL",
+            "SHAPE_FILL",
+            "STROKE_COLOR",
+            "TEXT_FILL"
+          ],
+          "codeSyntax": {
+            "WEB": "var(--kite-theme-accent-soft)"
+          },
+          "values": {
+            "Day": {
+              "alias": {
+                "collection": "Primitives",
+                "name": "color/day/azure"
+              }
+            },
+            "Twilight": {
+              "alias": {
+                "collection": "Primitives",
+                "name": "color/twilight/violet-haze"
+              }
+            },
+            "High contrast": {
+              "alias": {
+                "collection": "Primitives",
+                "name": "color/contrast/cyan"
+              }
+            },
+            "OLED": {
+              "r": 0.078431,
+              "g": 0.094118,
+              "b": 0.2,
+              "a": 1
+            }
+          }
+        },
+        {
+          "name": "accent/halo",
+          "type": "COLOR",
+          "scopes": [
+            "FRAME_FILL",
+            "SHAPE_FILL",
+            "STROKE_COLOR",
+            "TEXT_FILL"
+          ],
+          "codeSyntax": {
+            "WEB": "var(--kite-theme-accent-halo)"
+          },
+          "values": {
+            "Day": {
+              "alias": {
+                "collection": "Primitives",
+                "name": "color/day/halo-gold"
+              }
+            },
+            "Twilight": {
+              "alias": {
+                "collection": "Primitives",
+                "name": "color/twilight/rose-glow"
+              }
+            },
+            "High contrast": {
+              "alias": {
+                "collection": "Primitives",
+                "name": "color/contrast/yellow"
+              }
+            },
+            "OLED": {
+              "r": 0.788235,
+              "g": 0.541176,
+              "b": 0.658824,
+              "a": 1
+            }
+          }
+        },
+        {
+          "name": "accent/blush",
+          "type": "COLOR",
+          "scopes": [
+            "FRAME_FILL",
+            "SHAPE_FILL",
+            "STROKE_COLOR",
+            "TEXT_FILL"
+          ],
+          "codeSyntax": {
+            "WEB": "var(--kite-theme-accent-blush)"
+          },
+          "values": {
+            "Day": {
+              "alias": {
+                "collection": "Primitives",
+                "name": "color/day/blush"
+              }
+            },
+            "Twilight": {
+              "alias": {
+                "collection": "Primitives",
+                "name": "color/twilight/rose-glow"
+              }
+            },
+            "High contrast": {
+              "alias": {
+                "collection": "Primitives",
+                "name": "color/contrast/white"
+              }
+            },
+            "OLED": {
+              "r": 0.788235,
+              "g": 0.541176,
+              "b": 0.658824,
+              "a": 1
+            }
+          }
+        },
+        {
+          "name": "accent/lavender",
+          "type": "COLOR",
+          "scopes": [
+            "FRAME_FILL",
+            "SHAPE_FILL",
+            "STROKE_COLOR",
+            "TEXT_FILL"
+          ],
+          "codeSyntax": {
+            "WEB": "var(--kite-theme-accent-lavender)"
+          },
+          "values": {
+            "Day": {
+              "alias": {
+                "collection": "Primitives",
+                "name": "color/day/lavender"
+              }
+            },
+            "Twilight": {
+              "alias": {
+                "collection": "Primitives",
+                "name": "color/twilight/violet-haze"
+              }
+            },
+            "High contrast": {
+              "alias": {
+                "collection": "Primitives",
+                "name": "color/contrast/white"
+              }
+            },
+            "OLED": {
+              "r": 0.086275,
+              "g": 0.101961,
+              "b": 0.2,
+              "a": 1
+            }
+          }
+        },
+        {
+          "name": "border/luminous",
+          "type": "COLOR",
+          "scopes": [
+            "STROKE_COLOR"
+          ],
+          "codeSyntax": {
+            "WEB": "var(--kite-theme-border-luminous)"
+          },
+          "description": "1px inner border on glass",
+          "values": {
+            "Day": {
+              "r": 1,
+              "g": 1,
+              "b": 1,
+              "a": 0.8
+            },
+            "Twilight": {
+              "r": 0.960784,
+              "g": 0.968627,
+              "b": 1,
+              "a": 0.180392
+            },
+            "High contrast": {
+              "alias": {
+                "collection": "Primitives",
+                "name": "color/contrast/white"
+              }
+            },
+            "OLED": {
+              "r": 1,
+              "g": 1,
+              "b": 1,
+              "a": 0.101961
+            }
+          }
+        },
+        {
+          "name": "border/subtle",
+          "type": "COLOR",
+          "scopes": [
+            "STROKE_COLOR"
+          ],
+          "codeSyntax": {
+            "WEB": "var(--kite-theme-border-subtle)"
+          },
+          "values": {
+            "Day": {
+              "r": 0.054902,
+              "g": 0.101961,
+              "b": 0.2,
+              "a": 0.121569
+            },
+            "Twilight": {
+              "r": 0.960784,
+              "g": 0.968627,
+              "b": 1,
+              "a": 0.121569
+            },
+            "High contrast": {
+              "alias": {
+                "collection": "Primitives",
+                "name": "color/contrast/white"
+              }
+            },
+            "OLED": {
+              "r": 1,
+              "g": 1,
+              "b": 1,
+              "a": 0.078431
+            }
+          }
+        },
+        {
+          "name": "focus/ring",
+          "type": "COLOR",
+          "scopes": [
+            "STROKE_COLOR"
+          ],
+          "codeSyntax": {
+            "WEB": "var(--kite-theme-focus-ring)"
+          },
+          "values": {
+            "Day": {
+              "alias": {
+                "collection": "Primitives",
+                "name": "color/day/deep-sky"
+              }
+            },
+            "Twilight": {
+              "alias": {
+                "collection": "Primitives",
+                "name": "color/twilight/azure"
+              }
+            },
+            "High contrast": {
+              "alias": {
+                "collection": "Primitives",
+                "name": "color/contrast/yellow"
+              }
+            },
+            "OLED": {
+              "r": 0.435294,
+              "g": 0.694118,
+              "b": 1,
+              "a": 1
+            }
+          }
+        },
+        {
+          "name": "shadow/color",
+          "type": "COLOR",
+          "scopes": [
+            "EFFECT_COLOR"
+          ],
+          "codeSyntax": {
+            "WEB": "var(--kite-theme-shadow-color)"
+          },
+          "values": {
+            "Day": {
+              "r": 0.184314,
+              "g": 0.419608,
+              "b": 1,
+              "a": 0.141176
+            },
+            "Twilight": {
+              "r": 0,
+              "g": 0,
+              "b": 0,
+              "a": 0.4
+            },
+            "High contrast": {
+              "r": 0,
+              "g": 0,
+              "b": 0,
+              "a": 0
+            },
+            "OLED": {
+              "r": 0,
+              "g": 0,
+              "b": 0,
+              "a": 0
+            }
+          }
+        }
+      ]
+    }
+  ]
+}

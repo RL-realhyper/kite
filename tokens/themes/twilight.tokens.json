@@ -1,0 +1,37 @@
+{
+  "theme": {
+    "$type": "color",
+    "bg": {
+      "canvas": { "$value": "{color.twilight.midnight}" },
+      "sky-top": { "$value": "{color.twilight.midnight}" },
+      "sky-bottom": { "$value": "{color.twilight.violet-haze}" },
+      "surface": { "$value": "#141B3DB8", "$description": "Dusk-indigo glass at 72% alpha; pair with blur.glass" },
+      "surface-strong": { "$value": "{color.twilight.dusk-indigo}" },
+      "surface-sunken": { "$value": "{color.twilight.midnight}" }
+    },
+    "text": {
+      "primary": { "$value": "{color.twilight.star-white}" },
+      "secondary": { "$value": "#F5F7FFB3", "$description": "Star-white at 70%" },
+      "on-accent": { "$value": "{color.twilight.midnight}" },
+      "link": { "$value": "{color.twilight.azure}" }
+    },
+    "accent": {
+      "default": { "$value": "{color.twilight.azure}" },
+      "strong": { "$value": "{color.twilight.azure}", "$description": "Fill for buttons, switches and other surfaces that carry on-accent text (AA 4.5:1)" },
+      "soft": { "$value": "{color.twilight.violet-haze}" },
+      "halo": { "$value": "{color.twilight.rose-glow}" },
+      "blush": { "$value": "{color.twilight.rose-glow}" },
+      "lavender": { "$value": "{color.twilight.violet-haze}" }
+    },
+    "border": {
+      "luminous": { "$value": "#F5F7FF2E", "$description": "1px inner border on glass" },
+      "subtle": { "$value": "#F5F7FF1F" }
+    },
+    "focus": {
+      "ring": { "$value": "{color.twilight.azure}" }
+    },
+    "shadow": {
+      "color": { "$value": "#00000066" }
+    }
+  }
+}

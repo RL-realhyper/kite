@@ -1,0 +1,137 @@
+{
+  "color": {
+    "day": {
+      "$type": "color",
+      "pearl": { "$value": "#FBFDFF", "$description": "Pearl white" },
+      "mist": { "$value": "#EAF3FF" },
+      "sky": { "$value": "#BFDDFF" },
+      "azure": { "$value": "#6FB1FF" },
+      "deep-sky": { "$value": "#2F6BFF", "$description": "Accent" },
+      "deep-sky-ink": { "$value": "#2257E6", "$description": "Derived: darker deep sky so accent-coloured body text meets WCAG AA (4.5:1) on pearl. Not in the original brief." },
+      "halo-gold": { "$value": "#FFD98A" },
+      "blush": { "$value": "#FFE3EC" },
+      "lavender": { "$value": "#E6E0FF" },
+      "slate-navy": { "$value": "#0E1A33", "$description": "Text" }
+    },
+    "twilight": {
+      "$type": "color",
+      "midnight": { "$value": "#070B1C" },
+      "dusk-indigo": { "$value": "#141B3D" },
+      "violet-haze": { "$value": "#3A3470" },
+      "rose-glow": { "$value": "#F3A6C8" },
+      "star-white": { "$value": "#F5F7FF" },
+      "azure": { "$value": "#6FB1FF", "$description": "Same azure accent as Day" }
+    },
+    "contrast": {
+      "$type": "color",
+      "black": { "$value": "#000000" },
+      "white": { "$value": "#FFFFFF" },
+      "yellow": { "$value": "#FFE500" },
+      "cyan": { "$value": "#00E5FF" }
+    }
+  },
+  "font": {
+    "family": {
+      "$type": "fontFamily",
+      "ui": { "$value": ["Plus Jakarta Sans", "system-ui", "sans-serif"], "$description": "Self-hosted (SIL OFL). No third-party font requests." },
+      "display": { "$value": ["Instrument Serif", "Georgia", "serif"], "$description": "Self-hosted (SIL OFL). Hero headings only." },
+      "mono": { "$value": ["Geist Mono", "ui-monospace", "monospace"], "$description": "Self-hosted (SIL OFL)." }
+    },
+    "weight": {
+      "$type": "fontWeight",
+      "regular": { "$value": 400 },
+      "medium": { "$value": 500 },
+      "semibold": { "$value": 600 },
+      "bold": { "$value": 700 }
+    },
+    "size": {
+      "$type": "dimension",
+      "2xs": { "$value": { "value": 12, "unit": "px" } },
+      "xs": { "$value": { "value": 13, "unit": "px" } },
+      "sm": { "$value": { "value": 14, "unit": "px" } },
+      "md": { "$value": { "value": 16, "unit": "px" } },
+      "lg": { "$value": { "value": 18, "unit": "px" } },
+      "xl": { "$value": { "value": 20, "unit": "px" } },
+      "2xl": { "$value": { "value": 24, "unit": "px" } },
+      "3xl": { "$value": { "value": 30, "unit": "px" } },
+      "4xl": { "$value": { "value": 38, "unit": "px" } },
+      "5xl": { "$value": { "value": 48, "unit": "px" } },
+      "6xl": { "$value": { "value": 64, "unit": "px" } },
+      "7xl": { "$value": { "value": 80, "unit": "px" } }
+    },
+    "line-height": {
+      "$type": "number",
+      "tight": { "$value": 1.1 },
+      "snug": { "$value": 1.3 },
+      "normal": { "$value": 1.5 }
+    }
+  },
+  "space": {
+    "$type": "dimension",
+    "0": { "$value": { "value": 0, "unit": "px" } },
+    "0-5": { "$value": { "value": 2, "unit": "px" } },
+    "1": { "$value": { "value": 4, "unit": "px" } },
+    "2": { "$value": { "value": 8, "unit": "px" } },
+    "3": { "$value": { "value": 12, "unit": "px" } },
+    "4": { "$value": { "value": 16, "unit": "px" } },
+    "5": { "$value": { "value": 20, "unit": "px" } },
+    "6": { "$value": { "value": 24, "unit": "px" } },
+    "8": { "$value": { "value": 32, "unit": "px" } },
+    "10": { "$value": { "value": 40, "unit": "px" } },
+    "12": { "$value": { "value": 48, "unit": "px" } },
+    "16": { "$value": { "value": 64, "unit": "px" } },
+    "20": { "$value": { "value": 80, "unit": "px" } },
+    "24": { "$value": { "value": 96, "unit": "px" } }
+  },
+  "radius": {
+    "$type": "dimension",
+    "xs": { "$value": { "value": 8, "unit": "px" } },
+    "sm": { "$value": { "value": 12, "unit": "px" } },
+    "md": { "$value": { "value": 16, "unit": "px" } },
+    "lg": { "$value": { "value": 20, "unit": "px" } },
+    "xl": { "$value": { "value": 24, "unit": "px" } },
+    "2xl": { "$value": { "value": 28, "unit": "px" } },
+    "pill": { "$value": { "value": 999, "unit": "px" } }
+  },
+  "blur": {
+    "$type": "dimension",
+    "glass-sm": { "$value": { "value": 12, "unit": "px" } },
+    "glass": { "$value": { "value": 24, "unit": "px" } },
+    "glass-lg": { "$value": { "value": 40, "unit": "px" } }
+  },
+  "stroke": {
+    "$type": "dimension",
+    "hairline": { "$value": { "value": 1, "unit": "px" } },
+    "icon": { "$value": { "value": 1.75, "unit": "px" }, "$description": "Icon stroke on the 24px grid" },
+    "focus": { "$value": { "value": 2, "unit": "px" } }
+  },
+  "motion": {
+    "duration": {
+      "$type": "duration",
+      "instant": { "$value": { "value": 90, "unit": "ms" } },
+      "fast": { "$value": { "value": 160, "unit": "ms" } },
+      "base": { "$value": { "value": 240, "unit": "ms" } },
+      "slow": { "$value": { "value": 400, "unit": "ms" } },
+      "slower": { "$value": { "value": 640, "unit": "ms" } },
+      "cinematic": { "$value": { "value": 1200, "unit": "ms" } }
+    },
+    "easing": {
+      "$type": "cubicBezier",
+      "standard": { "$value": [0.2, 0, 0, 1] },
+      "emphasized": { "$value": [0.05, 0.7, 0.1, 1] },
+      "exit": { "$value": [0.3, 0, 1, 1] },
+      "drift": { "$value": [0.45, 0, 0.55, 1], "$description": "Slow symmetric ease for clouds and floating" }
+    },
+    "spring": {
+      "$type": "number",
+      "$description": "Spring presets for the motion system (mass 1). Consumed by motion/ as {stiffness, damping}.",
+      "soft": { "stiffness": { "$value": 120 }, "damping": { "$value": 20 } },
+      "snappy": { "stiffness": { "$value": 380 }, "damping": { "$value": 30 } },
+      "floaty": { "stiffness": { "$value": 60 }, "damping": { "$value": 12 } }
+    },
+    "stagger": {
+      "$type": "duration",
+      "child": { "$value": { "value": 40, "unit": "ms" } }
+    }
+  }
+}
