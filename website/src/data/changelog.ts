@@ -45,6 +45,7 @@ export const changelog: ChangelogRelease[] = [
             'Browser shortcuts now work inside the new tab page, Settings, Downloads and Extensions too.',
             'Changing a setting now updates every open Kite page straight away.',
             'Kite’s source code is now on GitHub, with the kite logo on the project page.',
+            'An automatic Linux build for Kite Beta on GitHub’s free build machines. It builds the engine in five-hour parts, names it Kite Beta with its own icon and profile folder, packages an AppImage and a tarball with SHA-256 checksums and build attestations, and saves them as a draft pre-release for review.',
             'The first release will be Kite Beta. The download page now says so and explains what Beta means; Kite itself follows once Beta’s bugs are fixed.',
             'Import cards show the same Kite browser icon for every browser instead of other companies’ logos.',
           ],

@@ -1,0 +1,98 @@
+name: Kite engine step (Linux)
+description: Prepares or continues the Kite engine build inside the builder container and hands the build tree to the next job
+
+inputs:
+  prepare-only:
+    description: "'true' to fetch, patch, brand and configure the source without compiling"
+    required: false
+    default: "false"
+  final:
+    description: "'true' for the last build slice, which must finish the build"
+    required: false
+    default: "false"
+
+outputs:
+  status:
+    description: "'running' when the build needs another slice, 'completed' when chrome is built"
+    value: ${{ steps.build.outputs.status }}
+
+runs:
+  using: composite
+  steps:
+    - name: Download builder image
+      uses: actions/download-artifact@v4
+      with:
+        name: docker-image-${{ env.ARCH }}
+        path: /tmp
+
+    - name: Load builder image
+      shell: bash
+      run: docker load -i /tmp/chromium-builder.tar && rm /tmp/chromium-builder.tar
+
+    - name: Download build tree
+      if: ${{ inputs.prepare-only != 'true' }}
+      uses: actions/download-artifact@v4
+      with:
+        name: build-cache-${{ env.ARCH }}
+        path: .github/cache/
+
+    - name: Unpack build tree
+      if: ${{ inputs.prepare-only != 'true' }}
+      shell: bash
+      run: bash ./.github/scripts/import-cache.sh
+
+    - name: Free disk space
+      if: ${{ inputs.prepare-only == 'true' }}
+      shell: bash
+      run: |
+        sudo rm -rf /usr/local/lib/android /usr/local/.ghcup /usr/lib/jvm /usr/lib/google-cloud-sdk /usr/lib/dotnet /usr/share/swift /opt/hostedtoolcache/CodeQL
+        df -h /
+
+    - name: Build
+      id: build
+      shell: bash
+      env:
+        _prepare_only: ${{ inputs.prepare-only }}
+        _use_existing_image: "true"
+        _gha_final: ${{ inputs.final }}
+      run: |
+        set -o pipefail
+        bash ./scripts/docker-build.sh 2>&1 | tee "${RUNNER_TEMP}/engine.log"
+
+    - name: Report progress
+      if: ${{ success() }}
+      shell: bash
+      run: |
+        step="$(grep -oE '^\[[0-9]+/[0-9]+\]' "${RUNNER_TEMP}/engine.log" | tail -1 || true)"
+        free="$(df -h / | awk 'NR==2 {print $4}')"
+        if [ "${{ inputs.prepare-only }}" = true ]; then
+          echo "::notice title=Engine prepared::Source fetched, patched, branded and configured. Free disk: ${free}"
+        else
+          echo "::notice title=Engine progress::Compiled ${step:-no ninja steps yet} (status: ${{ steps.build.outputs.status || 'unknown' }}). Free disk: ${free}"
+        fi
+
+    - name: Report failure
+      if: ${{ failure() }}
+      shell: bash
+      run: |
+        df -h / || true
+        if [ -f "${RUNNER_TEMP}/engine.log" ]; then
+          tail -n 80 "${RUNNER_TEMP}/engine.log" | cut -c1-300 > "${RUNNER_TEMP}/tail.log"
+          body="$(sed -e 's/%/%25/g' -e 's/\r//g' "${RUNNER_TEMP}/tail.log" | awk '{printf "%s%%0A", $0}')"
+          echo "::error title=Engine step failed (last 80 lines)::${body}"
+        else
+          echo "::error title=Engine step failed::No build log was written, so the failure happened before the build container started."
+        fi
+
+    - name: Pack build tree
+      shell: bash
+      run: bash ./.github/scripts/export-cache.sh
+
+    - name: Upload build tree
+      uses: actions/upload-artifact@v4
+      with:
+        name: build-cache-${{ env.ARCH }}
+        path: .github/cache/build-cache-${{ env.ARCH }}.tar.zst
+        if-no-files-found: error
+        retention-days: 3
+        overwrite: true

@@ -4,8 +4,8 @@
 
 | Component | Use in Kite | License | Status |
 |---|---|---|---|
-| Chromium | Browser engine | BSD-3-Clause (plus many bundled third-party licenses, collected at build time) | planned, not yet included |
-| ungoogled-chromium (+ windows, macos, portablelinux repos) | De-Googling patches, build scripts | BSD-3-Clause | planned, not yet included |
+| Chromium 159.0.8154.58 | Browser engine | BSD-3-Clause (plus many bundled third-party licenses, collected at build time) | fetched and compiled by the Linux Beta build; not stored in this repository |
+| ungoogled-chromium 159.0.8154.58-1 and ungoogled-chromium-portablelinux | De-Googling patches, Linux build container and scripts | BSD-3-Clause | used by the Linux Beta build at a pinned commit; not stored in this repository |
 | adblock-rust (Brave) | Native content blocker | MPL-2.0 | planned, not yet included |
 | Brave adblock cxx bridge (if ported) | Rust ↔ C++ glue | MPL-2.0 | planned, not yet included |
 | wireguard-go | Userspace WireGuard in the VPN helper | MIT | planned, not yet included |
