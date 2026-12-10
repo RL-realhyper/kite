@@ -1,0 +1,26 @@
+---
+import Prose from '../../layouts/Prose.astro';
+---
+<Prose title="Install on Windows" lede="Kite runs on Windows 10 and 11, on both x64 and Arm64 PCs.">
+  <h2>Pick a download</h2>
+  <ul>
+    <li><strong>KiteSetup.exe</strong>: the easiest option. It picks the right version for your PC and can install just for you, with no admin rights needed.</li>
+    <li><strong>.msi</strong>: for IT teams and silent installs (<code>msiexec /i Kite-x64.msi /qn</code>).</li>
+    <li><strong>Portable .zip</strong>: unzip anywhere and run <code>kite.exe</code>. Nothing is installed.</li>
+  </ul>
+
+  <h2>“Windows protected your PC”</h2>
+  <p>Kite’s installer isn’t signed with a paid code-signing certificate, so Microsoft SmartScreen doesn’t recognise it yet and shows a blue warning. That’s expected.</p>
+  <ol>
+    <li>First, <a href="/docs/verify/">verify the file</a> so you know it’s really from us.</li>
+    <li>In the warning, click <strong>More info</strong>.</li>
+    <li>Click <strong>Run anyway</strong>.</li>
+  </ol>
+  <p>You only see this once. Updates are downloaded and signature-checked by Kite itself.</p>
+
+  <h2>Make Kite your default browser</h2>
+  <p>Open Kite’s Settings → Get started → <strong>Make default</strong>. Windows opens its Default apps page; pick Kite there.</p>
+
+  <h2>Uninstall</h2>
+  <p>Settings → Apps → Installed apps → Kite → Uninstall. You’ll be asked whether to keep your profile.</p>
+</Prose>

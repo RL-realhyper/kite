@@ -1,0 +1,61 @@
+---
+import Base from '../layouts/Base.astro';
+import Icon from '../components/Icon.astro';
+
+const groups = [
+  { title: 'Privacy', icon: 'shield-check', items: [
+    ['Native ad and tracker blocking', 'Built into the network layer, not an extension, so it keeps working whatever happens to extension rules.'],
+    ['Fingerprinting protection', 'Per-site, per-session randomness for canvas, WebGL, audio and other signals sites use to recognise you.'],
+    ['Link cleaning', 'Tracking parameters like utm_ and fbclid are stripped from links you open and copy.'],
+    ['Cross-site cookie blocking', 'Third-party cookies are blocked and storage is partitioned per site.'],
+    ['HTTPS upgrades and secure DNS', 'Every connection is upgraded when possible, and DNS lookups are encrypted.'],
+    ['No telemetry, ever', 'No usage stats, crash reports or daily pings. There’s nothing to opt out of.'],
+  ] },
+  { title: 'Your data', icon: 'lock', items: [
+    ['AES-256 encryption', 'Passwords, cards, addresses and cookies are encrypted on your device. You can add a master password, or encrypt history and bookmarks too.'],
+    ['Sync without an account', 'Pair devices with a 12-word code. End-to-end encrypted, device to device, with no Kite server.'],
+    ['Import from anywhere', 'Bring bookmarks and history from Chrome, Edge, Brave, Firefox, a bookmarks file or any profile folder, with undo.'],
+    ['Delete browsing data', 'History, cookies, cache and more, for any time range, or automatically when Kite closes.'],
+  ] },
+  { title: 'Make it yours', icon: 'sparkle', items: [
+    ['Themes and accents', 'Day, Twilight, a sky that follows the time of day, or match your system. Pick any accent colour and Kite keeps text readable.'],
+    ['Live new-tab skies', 'Dawn, golden hour, starry night, aurora, or your own image. It never leaves your computer.'],
+    ['Tabs your way', 'Horizontal or vertical tabs, tab groups that form on their own, and a toolbar you arrange yourself.'],
+    ['Accessibility', 'High contrast, colour filters, a readability font, spacing controls, caret browsing, paused animations and read-aloud.'],
+    ['Save your setup', 'Export every setting to a file and load it anywhere.'],
+  ] },
+  { title: 'Speed', icon: 'bolt', items: [
+    ['Smart Memory Saver', 'Tabs you haven’t used in a while sleep and wake instantly. Tabs playing audio, in a call or holding unsaved text never sleep.'],
+    ['Lighter pages', 'Blocking trackers before they load means less to download and run.'],
+    ['Crash restore', 'If Kite or your computer shuts down unexpectedly, your windows, tabs and groups come back.'],
+    ['Downloads with live speed', 'See MB/s, time left and progress for every file.'],
+  ] },
+  { title: 'Everything else', icon: 'extensions', items: [
+    ['Chrome extensions', 'Kite runs the same extensions as Chrome, straight from the Chrome Web Store.'],
+    ['Built-in Mullvad VPN', 'Bring your own Mullvad account and route Kite through WireGuard, with a kill switch.'],
+    ['Languages', 'Spell check that stays on your device, and translation that runs locally.'],
+    ['Command palette', 'Press Ctrl+K (⌘K on Mac) to reach any action or setting.'],
+  ] },
+];
+---
+<Base title="Features" description="Everything Kite does: native blocking, fingerprinting protection, AES-256 encryption, account-free sync, import, deep personalization and more.">
+  <section class="head"><div class="wrap stack"><h1 class="display display-l">Everything Kite does</h1><p class="lede">Private by default, and shaped to your liking.</p></div></section>
+  {groups.map((g) => (
+    <section class="section group">
+      <div class="wrap">
+        <h2 class="gtitle reveal"><span class="badge"><Icon name={g.icon} /></span>{g.title}</h2>
+        <div class="grid-3">
+          {g.items.map(([t, d]) => <article class="glass card reveal"><h3>{t}</h3><p class="muted">{d}</p></article>)}
+        </div>
+      </div>
+    </section>
+  ))}
+</Base>
+
+<style>
+  .head { padding: 170px 0 8px; background: linear-gradient(180deg, var(--kite-theme-bg-sky-top), var(--kite-theme-bg-canvas)); }
+  .group { padding-block: 48px; }
+  .gtitle { display: flex; align-items: center; gap: 14px; font: 600 26px/1.2 var(--font-ui); margin-bottom: 24px; }
+  .card h3 { font: 600 18px/1.35 var(--font-ui); margin-bottom: 8px; }
+  .card p { margin: 0; font-size: 15px; }
+</style>

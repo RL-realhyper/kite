@@ -1,0 +1,19 @@
+---
+import Prose from '../../layouts/Prose.astro';
+---
+<Prose title="Build from source" lede="Kite’s pages and website build in seconds on any computer. The browser engine build comes later.">
+  <h2>Get the source</h2>
+  <p>Download the latest source archive from the <a href="/source/">source page</a> and unpack it.</p>
+  <h2>Requirements</h2>
+  <ul><li>Node.js 22 or newer</li><li>About 500 MB of disk space for dependencies</li></ul>
+  <h2>Build</h2>
+  <code class="code">npm install
+npm test
+npm run ui:build
+npm run site:build</code>
+  <h2>Work on Kite’s pages</h2>
+  <code class="code">npm run ui:dev</code>
+  <p>This serves Kite’s settings and downloads pages at <code>http://localhost:5173</code>.</p>
+  <h2>The browser engine</h2>
+  <p>Kite is built on ungoogled-chromium with Kite’s own patches on top. A full Chromium build needs at least 100 GB of disk and several hours. Engine build scripts will be published here once they’re ready.</p>
+</Prose>

@@ -1,0 +1,17 @@
+---
+import Prose from '../../layouts/Prose.astro';
+---
+<Prose title="FAQ and troubleshooting">
+  <h2>A site looks broken</h2>
+  <p>Click the shield in the address bar and choose <strong>Site broken? Repair</strong>. Kite relaxes protection for that site only. If that fixes it, the change sticks for that site.</p>
+  <h2>Can I use Chrome extensions?</h2>
+  <p>Yes. Kite installs extensions straight from the Chrome Web Store. Extensions built on the older Manifest V2 no longer work in any Chromium browser, but Kite’s built-in blocker covers what ad blockers used to do.</p>
+  <h2>How does sync work without an account?</h2>
+  <p>Your devices pair with a private 12-word code. Data is encrypted with AES-256 before it leaves a device, and travels directly between your devices or through a folder you already sync. There’s no Kite server that could see it.</p>
+  <h2>I lost my sync code</h2>
+  <p>On any device that’s still syncing, open Settings → Sync → Show sync code.</p>
+  <h2>The VPN won’t connect</h2>
+  <p>Check that your Mullvad account still has time left, then try another location or turn on obfuscation in Settings → VPN.</p>
+  <h2>Does Kite send anything about me anywhere?</h2>
+  <p>No. See <a href="/privacy/">Privacy</a> for the short list of connections Kite makes on its own.</p>
+</Prose>

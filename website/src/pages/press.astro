@@ -1,0 +1,43 @@
+---
+import Base from '../layouts/Base.astro';
+const marks = [
+  { file: 'kite-mark-color.svg', name: 'Kite mark, colour', bg: '#FBFDFF' },
+  { file: 'kite-mark-dark.svg', name: 'Kite mark, for dark backgrounds', bg: '#070B1C' },
+  { file: 'kite-mark-mono.svg', name: 'Kite mark, single colour', bg: '#EAF3FF' },
+  { file: 'app-icon.svg', name: 'App icon', bg: '#F3F6FB' },
+  { file: 'app-icon-beta.svg', name: 'App icon, Beta', bg: '#F3F6FB' },
+  { file: 'app-icon-nightly.svg', name: 'App icon, Nightly', bg: '#F3F6FB' },
+];
+const colors = [['Pearl', '#FBFDFF'], ['Mist', '#EAF3FF'], ['Sky', '#BFDDFF'], ['Azure', '#6FB1FF'], ['Deep sky', '#2F6BFF'], ['Halo gold', '#FFD98A'], ['Blush', '#FFE3EC'], ['Lavender', '#E6E0FF'], ['Slate navy', '#0E1A33'], ['Midnight', '#070B1C'], ['Dusk indigo', '#141B3D'], ['Violet haze', '#3A3470'], ['Rose glow', '#F3A6C8']];
+---
+<Base title="Press" description="Kite logos, app icons and brand colours.">
+  <section class="head"><div class="wrap stack"><h1 class="display display-l">Press kit</h1><p class="lede">Logos, app icons and colours. Please don’t change the kite’s shape or colours.</p></div></section>
+  <section class="section" style="padding-top:32px">
+    <div class="wrap stack">
+      <div class="grid-3">
+        {marks.map((m) => (
+          <figure class="glass tile">
+            <div class="art" style={`background:${m.bg}`}><img src={`/press/${m.file}`} alt={m.name} loading="lazy" /></div>
+            <figcaption><span>{m.name}</span><a href={`/press/${m.file}`} download>SVG</a></figcaption>
+          </figure>
+        ))}
+      </div>
+      <h2 class="ctitle">Colours</h2>
+      <div class="swatches">{colors.map(([n, c]) => <div class="sw"><span style={`background:${c}`}></span><b>{n}</b><code class="mono">{c}</code></div>)}</div>
+      <p class="muted">Type: Plus Jakarta Sans for the interface, Instrument Serif for headlines, Geist Mono for code. All three are open-source fonts.</p>
+    </div>
+  </section>
+</Base>
+
+<style>
+  .head { padding: 170px 0 8px; background: linear-gradient(180deg, var(--kite-theme-bg-sky-top), var(--kite-theme-bg-canvas)); }
+  .tile { margin: 0; padding: 12px; }
+  .art { display: grid; place-items: center; height: 200px; border-radius: 18px; }
+  .art img { max-height: 150px; }
+  figcaption { display: flex; justify-content: space-between; padding: 14px 8px 4px; font-weight: 500; }
+  .ctitle { font: 600 24px/1.3 var(--font-ui); margin-top: 32px; }
+  .swatches { display: grid; grid-template-columns: repeat(auto-fill, minmax(150px, 1fr)); gap: 14px; }
+  .sw { display: flex; flex-direction: column; gap: 4px; }
+  .sw span { height: 72px; border-radius: 16px; box-shadow: inset 0 0 0 1px var(--kite-theme-border-subtle); }
+  .sw code { color: var(--kite-theme-text-secondary); font-size: 13px; }
+</style>

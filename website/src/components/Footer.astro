@@ -1,0 +1,21 @@
+---
+import KiteMark from './KiteMark.astro';
+import { footerLinks, site } from '../data/site';
+---
+<footer class="footer">
+  <div class="wrap row">
+    <a class="logo" href="/"><KiteMark size={28} /><span>Kite</span></a>
+    <ul>{footerLinks.map((l) => <li><a href={l.href}>{l.label}</a></li>)}</ul>
+  </div>
+  <p class="wrap fine">Free and open source under the Mozilla Public License 2.0. This site sets no cookies and loads nothing from anyone else. {site.vpnDisclaimer}</p>
+</footer>
+
+<style>
+  .footer { padding: 56px 0 40px; background: linear-gradient(180deg, transparent, color-mix(in srgb, var(--kite-theme-bg-sky-bottom) 60%, transparent)); border-top: 1px solid var(--kite-theme-border-subtle); }
+  .row { display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 24px; }
+  .logo { display: inline-flex; align-items: center; gap: 10px; color: var(--kite-theme-text-primary); text-decoration: none; font: 600 19px/1 var(--font-ui); }
+  ul { display: flex; flex-wrap: wrap; gap: 8px 24px; margin: 0; padding: 0; list-style: none; }
+  ul a { color: var(--kite-theme-text-secondary); text-decoration: none; font-size: 14px; }
+  ul a:hover { color: var(--kite-theme-text-primary); }
+  .fine { margin-top: 24px; font-size: 13px; color: var(--kite-theme-text-secondary); }
+</style>

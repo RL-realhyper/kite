@@ -1,0 +1,19 @@
+---
+interface Props { size?: number; variant?: 'color' | 'dark'; class?: string; id?: string }
+const { size = 32, variant = 'color', class: className, id } = Astro.props;
+const uid = `k${Math.random().toString(36).slice(2, 8)}`;
+const [l1, l2, r1, r2, tail, bow] = variant === 'dark'
+  ? ['#6FB1FF', '#B3ACE4', '#9FAEF0', '#F3A6C8', '#F5F7FF', '#F5F7FF']
+  : ['#6FB1FF', '#4A8BFF', '#4A8BFF', '#2F6BFF', 'currentColor', '#FFD98A'];
+---
+<svg id={id} class={className} width={size * 0.6} height={size} viewBox="14 4 36 58" role="img" aria-label="Kite">
+  <defs>
+    <linearGradient id={`${uid}l`} x1="17" y1="5" x2="32" y2="43" gradientUnits="userSpaceOnUse"><stop offset="0" stop-color={l1} /><stop offset="1" stop-color={l2} /></linearGradient>
+    <linearGradient id={`${uid}r`} x1="47" y1="5" x2="32" y2="43" gradientUnits="userSpaceOnUse"><stop offset="0" stop-color={r1} /><stop offset="1" stop-color={r2} /></linearGradient>
+  </defs>
+  <path d="M31.2 5.6L17 19 31.2 42.2z" fill={`url(#${uid}l)`} />
+  <path d="M32.8 5.6L47 19 32.8 42.2z" fill={`url(#${uid}r)`} />
+  <path class="tail" d="M32 43c1.2 5-5.2 5.6-3.6 10.2 1.2 3.4 5.6 3.4 5.6 7.8" fill="none" stroke={tail} stroke-width="1.75" stroke-linecap="round" />
+  <path d="M26.4 49.2l3.2 1.6-3.2 1.6z" fill={bow} /><path d="M32.8 49.2l-3.2 1.6 3.2 1.6z" fill={bow} />
+  <path d="M30.6 56.2l3.2 1.6-3.2 1.6z" fill={bow} /><path d="M37 56.2l-3.2 1.6 3.2 1.6z" fill={bow} />
+</svg>

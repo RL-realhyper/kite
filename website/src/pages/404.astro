@@ -1,0 +1,19 @@
+---
+import Base from '../layouts/Base.astro';
+import KiteMark from '../components/KiteMark.astro';
+---
+<Base title="Lost in the clouds">
+  <section class="lost">
+    <div class="drift"><KiteMark size={140} /></div>
+    <h1 class="display display-l">Lost in the clouds</h1>
+    <p class="lede center">This page flew away. Let’s get you back on the ground.</p>
+    <a class="btn primary" href="/">Back home</a>
+  </section>
+</Base>
+
+<style>
+  .lost { min-height: 100vh; display: grid; place-content: center; justify-items: center; gap: 20px; text-align: center; padding: 120px 24px;
+    background: radial-gradient(60% 40% at 50% 100%, rgb(255 255 255 / 0.7), transparent), linear-gradient(180deg, var(--kite-theme-bg-sky-top), var(--kite-theme-bg-canvas)); }
+  .drift { color: var(--kite-theme-text-primary); animation: drift 7s ease-in-out infinite; }
+  @keyframes drift { 0%, 100% { transform: translate(-20px, 0) rotate(-14deg); } 50% { transform: translate(20px, -18px) rotate(-6deg); } }
+</style>

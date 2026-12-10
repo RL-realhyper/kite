@@ -1,0 +1,21 @@
+---
+import Base from './Base.astro';
+interface Props { title: string; lede?: string; description?: string; eyebrow?: string }
+const { title, lede, description, eyebrow } = Astro.props;
+---
+<Base title={title} description={description ?? lede}>
+  <section class="head">
+    <div class="wrap stack">
+      {eyebrow && <span class="eyebrow" style="align-self:flex-start">{eyebrow}</span>}
+      <h1 class="display display-l">{title}</h1>
+      {lede && <p class="lede">{lede}</p>}
+    </div>
+  </section>
+  <section class="section" style="padding-top:40px">
+    <div class="wrap"><div class="prose"><slot /></div></div>
+  </section>
+</Base>
+
+<style>
+  .head { padding: 170px 0 32px; background: linear-gradient(180deg, var(--kite-theme-bg-sky-top), var(--kite-theme-bg-canvas)); }
+</style>

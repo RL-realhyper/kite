@@ -1,0 +1,26 @@
+---
+import Prose from '../../layouts/Prose.astro';
+---
+<Prose title="Install on macOS" lede="Kite runs on Apple silicon and Intel Macs.">
+  <h2>Install</h2>
+  <ol>
+    <li>Open the <code>.dmg</code> you downloaded.</li>
+    <li>Drag Kite into your Applications folder.</li>
+    <li>Eject the disk image.</li>
+  </ol>
+
+  <h2>The first time you open Kite</h2>
+  <p>Kite isn’t notarized by Apple, because that needs a paid Apple Developer membership. Recent versions of macOS block apps like this the first time and no longer offer the old right-click → Open shortcut. Here’s how to allow it:</p>
+  <ol>
+    <li><a href="/docs/verify/">Verify the download</a> first.</li>
+    <li>Open Kite from Applications. macOS says it can’t be opened. Click <strong>Done</strong>.</li>
+    <li>Open <strong>System Settings → Privacy &amp; Security</strong> and scroll down to Security.</li>
+    <li>Next to the message about Kite, click <strong>Open Anyway</strong> and confirm with your password or Touch ID.</li>
+  </ol>
+  <p>The button only appears for about an hour after the blocked launch. You only need to do this once; Kite’s own updater keeps it up to date after that.</p>
+  <p>Please don’t turn off Gatekeeper for your whole Mac to get around this.</p>
+
+  <h3>For advanced users</h3>
+  <p>After verifying the download, you can remove the quarantine flag in Terminal instead:</p>
+  <code class="code">xattr -d com.apple.quarantine /Applications/Kite.app</code>
+</Prose>

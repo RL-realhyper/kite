@@ -1,0 +1,72 @@
+---
+import KiteMark from './KiteMark.astro';
+import Icon from './Icon.astro';
+import { nav } from '../data/site';
+const path = Astro.url.pathname;
+---
+<header class="nav-shell" transition:persist>
+  <nav class="nav glass" aria-label="Main">
+    <a class="logo" href="/" aria-label="Kite home"><KiteMark size={30} /><span>Kite</span></a>
+    <ul class="links">
+      {nav.map((l) => <li><a href={l.href} aria-current={path.startsWith(l.href) ? 'page' : undefined}>{l.label}</a></li>)}
+    </ul>
+    <button class="icon-btn theme-toggle" type="button" aria-label="Switch between day and twilight">
+      <span class="sun"><Icon name="sun" size={20} /></span><span class="moon"><Icon name="moon" size={20} /></span>
+    </button>
+    <a class="btn primary small" href="/download/">Download</a>
+    <button class="icon-btn menu-toggle" type="button" aria-label="Menu" aria-expanded="false"><Icon name="menu" size={22} /></button>
+  </nav>
+  <div class="sheet glass" hidden>
+    {nav.map((l) => <a href={l.href}>{l.label}</a>)}
+    <a href="/download/">Download</a>
+  </div>
+</header>
+
+<style>
+  .nav-shell { position: fixed; inset: 16px 0 auto; z-index: 50; display: grid; justify-items: center; pointer-events: none; }
+  .nav { pointer-events: auto; width: min(1200px, calc(100vw - 32px)); display: flex; align-items: center; gap: 24px; padding: 10px 10px 10px 22px; border-radius: 999px;
+    transition: box-shadow 300ms, background 300ms; }
+  .logo { display: inline-flex; align-items: center; gap: 10px; color: var(--kite-theme-text-primary); text-decoration: none; font: 600 20px/1 var(--font-ui); }
+  .links { display: flex; gap: 28px; margin: 0 auto; padding: 0; list-style: none; }
+  .links a { color: var(--kite-theme-text-primary); text-decoration: none; font: 500 15px/1 var(--font-ui); position: relative; }
+  .links a::after { content: ''; position: absolute; left: 0; right: 0; bottom: -6px; height: 2px; border-radius: 2px; background: var(--kite-theme-accent-default); transform: scaleX(0); transition: transform 240ms var(--ease-spring); }
+  .links a:hover::after, .links a[aria-current='page']::after { transform: scaleX(1); }
+  .icon-btn { display: grid; place-items: center; width: 40px; height: 40px; border: none; border-radius: 14px; background: none; color: var(--kite-theme-text-secondary); cursor: pointer; }
+  .icon-btn:hover { background: var(--kite-theme-bg-surface-sunken); color: var(--kite-theme-text-primary); }
+  .theme-toggle span { display: grid; transition: transform 500ms var(--ease-spring), opacity 300ms; grid-area: 1 / 1; }
+  :global([data-theme='twilight']) .theme-toggle .sun, :global(:root:not([data-theme='twilight'])) .theme-toggle .moon { opacity: 1; }
+  :global(:root:not([data-theme='twilight'])) .theme-toggle .sun { opacity: 0; transform: rotate(-90deg) scale(0.5); }
+  :global([data-theme='twilight']) .theme-toggle .moon { opacity: 0; transform: rotate(90deg) scale(0.5); }
+  .btn.small { padding: 11px 20px; font-size: 14px; }
+  .menu-toggle { display: none; }
+  .sheet { pointer-events: auto; position: absolute; top: 72px; width: min(420px, calc(100vw - 32px)); padding: 12px; display: flex; flex-direction: column; }
+  .sheet[hidden] { display: none; }
+  .sheet a { padding: 14px 16px; border-radius: 14px; color: var(--kite-theme-text-primary); text-decoration: none; font-weight: 500; }
+  .sheet a:hover { background: var(--kite-theme-bg-surface-sunken); }
+  @media (max-width: 900px) {
+    .links, .btn.small { display: none; }
+    .nav { justify-content: space-between; }
+    .menu-toggle { display: grid; }
+  }
+</style>
+
+<script>
+  const setup = () => {
+    const root = document.documentElement;
+    const toggle = document.querySelector<HTMLButtonElement>('.theme-toggle');
+    toggle?.addEventListener('click', () => {
+      const next = root.dataset.theme === 'twilight' ? 'day' : 'twilight';
+      const apply = () => { root.dataset.theme = next; localStorage.setItem('kite-theme', next); window.dispatchEvent(new CustomEvent('kite-theme', { detail: next })); };
+      const doc = document as Document & { startViewTransition?: (cb: () => void) => unknown };
+      if (doc.startViewTransition && !matchMedia('(prefers-reduced-motion: reduce)').matches) doc.startViewTransition(apply); else apply();
+    });
+    const menu = document.querySelector<HTMLButtonElement>('.menu-toggle');
+    const sheet = document.querySelector<HTMLElement>('.sheet');
+    menu?.addEventListener('click', () => {
+      const open = sheet!.hidden;
+      sheet!.hidden = !open;
+      menu.setAttribute('aria-expanded', String(open));
+    });
+  };
+  document.addEventListener('astro:page-load', setup);
+</script>

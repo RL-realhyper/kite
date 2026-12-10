@@ -1,0 +1,218 @@
+---
+import Base from '../layouts/Base.astro';
+import Sky from '../components/Sky.astro';
+import KiteMark from '../components/KiteMark.astro';
+import Icon from '../components/Icon.astro';
+import DownloadCard from '../components/DownloadCard.astro';
+import { platforms } from '../data/platforms';
+
+const features = [
+  { icon: 'shield-check', title: 'Blocks trackers before they load', body: 'A native blocker in the network layer stops ads and trackers before a single byte leaves your machine. Pages get lighter.' },
+  { icon: 'fingerprint', title: 'Harder to recognise', body: 'Small per-site randomness makes it much harder to link your visits. No browser can make you invisible, and we won’t pretend otherwise.' },
+  { icon: 'vpn', title: 'Bring your own Mullvad', body: 'Paste your own Mullvad account number and Kite’s traffic flies through WireGuard. You pay Mullvad directly; we never see it.' },
+  { icon: 'lock', title: 'Encrypted with AES-256', body: 'Passwords, cards, addresses and cookies are encrypted on your device, with the key kept in your system’s secure storage.' },
+  { icon: 'cloud', title: 'Sync without an account', body: 'Pair your devices with a 12-word code. Everything is end-to-end encrypted, and there’s no Kite server in the middle.' },
+  { icon: 'sparkle', title: 'Make it yours', body: 'Themes, accent colours, live skies, vertical tabs, a toolbar you arrange yourself, and dozens of accessibility options.' },
+];
+const honest = ['Kite’s VPN covers Kite only, not your other apps.', 'Fingerprinting protection reduces uniqueness; it can’t erase it.', 'Installers are unsigned (no paid certificates). We publish checksums and build attestations instead.', 'Kite is not Tor. Use Tor Browser if you need anonymity.'];
+const requests = ['example.com/article', 'cdn.example.com/app.js', 'ads.trackernet.example/pixel', 'example.com/style.css', 'analytics.spyglass.example/collect', 'img.example.com/hero.webp', 'tags.adbroker.example/bid', 'fonts.example.com/serif.woff2', 'beacon.metrics.example/ping', 'example.com/api/comments'];
+---
+<Base>
+  <section class="hero">
+    <Sky height="100%" />
+    <div class="kite-wrap" aria-hidden="true"><svg class="string" viewBox="0 0 300 600" preserveAspectRatio="none"><path d="M150 0 C 190 160, 90 320, -120 600" /></svg><KiteMark id="hero-kite" size={190} /></div>
+    <div class="hero-inner wrap">
+      <span class="eyebrow reveal"><Icon name="sparkle" size={14} /> Private by default · Free · Open source</span>
+      <h1 class="display display-xl reveal">The browser that feels like flying.</h1>
+      <p class="lede reveal">Kite blocks trackers and ads at the network layer, scrambles fingerprints, and can route through your own Mullvad VPN account. Calm, fast and honest.</p>
+      <div class="actions reveal">
+        <a class="btn primary" href="/download/"><Icon name="downloads" size={18} />Download Kite</a>
+        <a class="btn" href="#blocking">See what Kite blocks</a>
+      </div>
+    </div>
+    <div class="scroll-cue" aria-hidden="true"><span></span></div>
+  </section>
+
+  <section class="section">
+    <div class="wrap stack">
+      <h2 class="display display-l center reveal" style="max-width:900px">Calm on the surface. Serious underneath.</h2>
+      <div class="grid-3">
+        {features.map((f, i) => (
+          <article class="glass card tilt reveal" style={`transition-delay:${i * 60}ms`}>
+            <span class="badge"><Icon name={f.icon} /></span>
+            <h3>{f.title}</h3>
+            <p class="muted">{f.body}</p>
+          </article>
+        ))}
+      </div>
+    </div>
+  </section>
+
+  <section class="section demo-band" id="blocking">
+    <div class="wrap demo-grid">
+      <div class="stack reveal">
+        <span class="eyebrow"><Icon name="shield-check" size={14} /> Live demo</span>
+        <h2 class="display display-m">Watch a page load, without the baggage.</h2>
+        <p class="muted">This is a simulation of what Kite’s Shield does on a typical news page: every request is checked on your device, and trackers are stopped before they connect.</p>
+        <button class="btn" id="replay"><Icon name="reload" size={18} />Load the page again</button>
+      </div>
+      <div class="glass browser reveal" aria-label="Simulated page load">
+        <div class="bar"><span></span><span></span><span></span><div class="url mono">example.com/article</div><div class="count" aria-live="polite"><Icon name="shield-check" size={16} /><b id="blocked">0</b></div></div>
+        <ul class="requests mono" id="requests" data-requests={JSON.stringify(requests)}></ul>
+      </div>
+    </div>
+  </section>
+
+  <section class="section">
+    <div class="wrap demo-grid flip">
+      <div class="glass fp reveal">
+        <p class="muted mono">What three sites see as your “canvas fingerprint”</p>
+        <div class="fp-rows" id="fp">
+          {['news.example', 'shop.example', 'video.example'].map((s) => <div class="fp-row"><span>{s}</span><code class="mono">————————</code></div>)}
+        </div>
+        <button class="btn" id="scramble"><Icon name="fingerprint" size={18} />New session</button>
+      </div>
+      <div class="stack reveal">
+        <span class="eyebrow"><Icon name="fingerprint" size={14} /> Fingerprinting</span>
+        <h2 class="display display-m">A different you for every site.</h2>
+        <p class="muted">Sites try to recognise you by measuring tiny details of your computer. Kite adds a little noise that’s different for each site and each session, so those measurements stop lining up.</p>
+      </div>
+    </div>
+  </section>
+
+  <section class="section honest">
+    <div class="wrap stack" style="max-width:820px">
+      <h2 class="display display-l center reveal">What Kite can’t do</h2>
+      <ul class="honest-list">
+        {honest.map((h) => <li class="reveal"><Icon name="info" size={20} /><span>{h}</span></li>)}
+      </ul>
+    </div>
+  </section>
+
+  <section class="section" id="download">
+    <div class="wrap stack">
+      <h2 class="display display-l center reveal">Take off.</h2>
+      <p class="lede center reveal">Free for Linux, macOS and Windows. Builds are coming soon.</p>
+      <div class="grid-3">{platforms.map((p) => <DownloadCard {...p} />)}</div>
+    </div>
+  </section>
+</Base>
+
+<style>
+  .hero { position: relative; min-height: max(100vh, 720px); display: grid; place-items: center; overflow: hidden; isolation: isolate; }
+  .hero-inner { position: relative; z-index: 2; display: flex; flex-direction: column; align-items: center; text-align: center; gap: 24px; padding: 140px 0 120px; }
+  .hero h1 { max-width: 920px; }
+  .actions { display: flex; flex-wrap: wrap; gap: 12px; justify-content: center; }
+  .kite-wrap { position: absolute; z-index: 1; right: 12%; top: 16%; will-change: transform; }
+  .kite-wrap :global(svg#hero-kite) { color: #0E1A33; filter: drop-shadow(0 20px 30px rgb(47 107 255 / 0.25)); animation: bob 6s ease-in-out infinite; }
+  :global([data-theme='twilight']) .kite-wrap :global(svg#hero-kite) { color: #F5F7FF; }
+  .string { position: absolute; left: 0; top: 150px; width: 300px; height: 700px; overflow: visible; }
+  .string path { fill: none; stroke: currentColor; stroke-width: 1.2; opacity: 0.3; color: var(--kite-theme-text-primary); }
+  @keyframes bob { 0%, 100% { transform: rotate(-12deg) translateY(0); } 50% { transform: rotate(-8deg) translateY(-14px); } }
+  .scroll-cue { position: absolute; bottom: 28px; left: 50%; width: 24px; height: 38px; margin-left: -12px; border-radius: 12px; box-shadow: inset 0 0 0 2px var(--kite-theme-text-secondary); z-index: 2; opacity: 0.6; }
+  .scroll-cue span { position: absolute; left: 50%; top: 8px; width: 4px; height: 8px; margin-left: -2px; border-radius: 2px; background: var(--kite-theme-text-secondary); animation: cue 1.8s ease-in-out infinite; }
+  @keyframes cue { 50% { transform: translateY(10px); opacity: 0.3; } }
+  @media (max-width: 900px) { .kite-wrap { right: 50%; transform: translateX(50%); top: 8%; scale: 0.55; } .hero-inner { padding-top: 230px; } }
+
+  .card h3 { font: 600 19px/1.35 var(--font-ui); margin: 18px 0 8px; }
+  .card p { margin: 0; font-size: 15px; }
+  .tilt { transition: transform 400ms var(--ease-spring), opacity 700ms, box-shadow 300ms; transform-style: preserve-3d; }
+
+  .demo-band { background: linear-gradient(180deg, transparent, color-mix(in srgb, var(--kite-theme-accent-lavender) 40%, transparent), transparent); }
+  .demo-grid { display: grid; grid-template-columns: 1fr 1.1fr; gap: 56px; align-items: center; }
+  .demo-grid.flip { grid-template-columns: 1.1fr 1fr; }
+  @media (max-width: 900px) { .demo-grid, .demo-grid.flip { grid-template-columns: 1fr; } }
+  .browser { overflow: hidden; padding: 0; }
+  .bar { display: flex; align-items: center; gap: 8px; padding: 14px 16px; border-bottom: 1px solid var(--kite-theme-border-subtle); }
+  .bar > span { width: 10px; height: 10px; border-radius: 50%; background: var(--kite-theme-border-subtle); }
+  .url { flex: 1; margin-left: 8px; padding: 6px 12px; border-radius: 999px; background: var(--kite-theme-bg-surface-sunken); font-size: 12.5px; color: var(--kite-theme-text-secondary); }
+  .count { display: inline-flex; align-items: center; gap: 6px; padding: 6px 12px; border-radius: 999px; background: var(--kite-theme-accent-lavender); color: var(--kite-theme-accent-default); font-size: 13px; }
+  .requests { list-style: none; margin: 0; padding: 12px; min-height: 380px; font-size: 13px; }
+  .requests :global(li) { display: flex; justify-content: space-between; gap: 12px; padding: 8px 12px; border-radius: 10px; animation: in 400ms var(--kite-motion-easing-emphasized) both; }
+  .requests :global(li.blocked) { color: var(--kite-theme-text-secondary); text-decoration: line-through; animation: in 400ms both, sweep 700ms 300ms var(--kite-motion-easing-emphasized) forwards; }
+  .requests :global(li em) { font-style: normal; font-size: 12px; color: var(--kite-theme-accent-default); }
+  .requests :global(li.blocked em) { color: #B42343; }
+  @keyframes in { from { opacity: 0; transform: translateX(-12px); } }
+  @keyframes sweep { to { opacity: 0.45; background: color-mix(in srgb, var(--kite-theme-accent-blush) 60%, transparent); } }
+
+  .fp { padding: 28px; display: flex; flex-direction: column; gap: 16px; }
+  .fp-rows { display: flex; flex-direction: column; gap: 10px; }
+  .fp-row { display: flex; justify-content: space-between; align-items: center; padding: 14px 16px; border-radius: 14px; background: var(--kite-theme-bg-surface-sunken); }
+  .fp-row code { color: var(--kite-theme-accent-default); letter-spacing: 0.08em; transition: filter 300ms; }
+  .fp-row code.scrambling { filter: blur(3px); }
+
+  .honest { background: linear-gradient(180deg, transparent, var(--kite-theme-accent-lavender)); }
+  .honest-list { list-style: none; margin: 16px 0 0; padding: 0; display: flex; flex-direction: column; gap: 14px; }
+  .honest-list li { display: flex; gap: 14px; align-items: flex-start; font-size: 18px; color: var(--kite-theme-accent-default); }
+  .honest-list li span { color: var(--kite-theme-text-primary); }
+</style>
+
+<script>
+  const BLOCK = /ads\.|tracker|analytics|tags\.|beacon|metrics|adbroker|spyglass/;
+  let timers: number[] = [];
+  let cleanup: Array<() => void> = [];
+
+  function playRequests() {
+    const list = document.getElementById('requests');
+    const counter = document.getElementById('blocked');
+    if (!list || !counter) return;
+    timers.forEach(clearTimeout); timers = [];
+    list.innerHTML = ''; counter.textContent = '0';
+    const reqs: string[] = JSON.parse(list.dataset.requests ?? '[]');
+    let blocked = 0;
+    reqs.forEach((r, i) => timers.push(window.setTimeout(() => {
+      const li = document.createElement('li');
+      const isBlocked = BLOCK.test(r);
+      li.className = isBlocked ? 'blocked' : '';
+      li.innerHTML = `<span></span><em>${isBlocked ? 'blocked' : 'allowed'}</em>`;
+      li.firstElementChild!.textContent = r;
+      list.appendChild(li);
+      if (isBlocked) counter.textContent = String(++blocked);
+    }, 220 * i + 200)));
+  }
+
+  function scramble() {
+    document.querySelectorAll<HTMLElement>('#fp code').forEach((el, i) => {
+      el.classList.add('scrambling');
+      setTimeout(() => {
+        const bytes = crypto.getRandomValues(new Uint8Array(4));
+        el.textContent = Array.from(bytes, (b) => b.toString(16).padStart(2, '0')).join('').toUpperCase();
+        el.classList.remove('scrambling');
+      }, 250 + i * 120);
+    });
+  }
+
+  function kiteMotion() {
+    const kite = document.querySelector<HTMLElement>('.kite-wrap');
+    if (!kite || matchMedia('(prefers-reduced-motion: reduce)').matches) return;
+    let tx = 0, ty = 0, x = 0, y = 0, raf = 0;
+    const move = (e: PointerEvent) => { tx = (e.clientX / innerWidth - 0.5) * 30; ty = (e.clientY / innerHeight - 0.5) * 20; };
+    const loop = () => {
+      x += (tx - x) * 0.06; y += (ty - y) * 0.06;
+      kite.style.translate = `${x}px ${y - scrollY * 0.35}px`;
+      raf = requestAnimationFrame(loop);
+    };
+    addEventListener('pointermove', move, { passive: true });
+    raf = requestAnimationFrame(loop);
+    cleanup.push(() => { cancelAnimationFrame(raf); removeEventListener('pointermove', move); });
+  }
+
+  function tilt() {
+    document.querySelectorAll<HTMLElement>('.tilt').forEach((el) => {
+      el.addEventListener('pointermove', (e) => { const r = el.getBoundingClientRect(); el.style.transform = `perspective(900px) rotateX(${((e.clientY - r.top) / r.height - 0.5) * -6}deg) rotateY(${((e.clientX - r.left) / r.width - 0.5) * 6}deg)`; });
+      el.addEventListener('pointerleave', () => { el.style.transform = ''; });
+    });
+  }
+
+  document.addEventListener('astro:page-load', () => {
+    cleanup.forEach((f) => f()); cleanup = [];
+    if (!document.getElementById('requests')) return;
+    const io = new IntersectionObserver(([e]) => { if (e.isIntersecting) { playRequests(); io.disconnect(); } }, { threshold: 0.4 });
+    io.observe(document.getElementById('requests')!);
+    document.getElementById('replay')?.addEventListener('click', playRequests);
+    document.getElementById('scramble')?.addEventListener('click', scramble);
+    scramble();
+    kiteMotion();
+    if (!matchMedia('(prefers-reduced-motion: reduce)').matches) tilt();
+  });
+</script>

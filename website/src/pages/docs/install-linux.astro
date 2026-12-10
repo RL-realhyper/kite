@@ -1,0 +1,25 @@
+---
+import Prose from '../../layouts/Prose.astro';
+---
+<Prose title="Install on Linux" lede="Kite runs on x64 and Arm64, on X11 and Wayland.">
+  <h2>Debian, Ubuntu and friends</h2>
+  <code class="code">sudo apt install ./kite_&lt;version&gt;_amd64.deb</code>
+  <h2>Fedora, openSUSE and friends</h2>
+  <code class="code">sudo dnf install ./kite-&lt;version&gt;.x86_64.rpm</code>
+  <h2>Flatpak</h2>
+  <code class="code">flatpak install --user ./kite-&lt;version&gt;.flatpak</code>
+  <h2>AppImage</h2>
+  <p>No installation needed. Make it executable and run it:</p>
+  <code class="code">chmod +x Kite-&lt;version&gt;-x86_64.AppImage
+./Kite-&lt;version&gt;-x86_64.AppImage</code>
+  <p>The AppImage can update itself.</p>
+  <h2>Tarball</h2>
+  <code class="code">tar -xf kite-&lt;version&gt;-linux-x64.tar.xz
+./kite/kite</code>
+
+  <h2>Ubuntu 24.04 and newer</h2>
+  <p>Ubuntu restricts the kernel feature Chromium uses for its sandbox unless the app ships an AppArmor profile. The .deb installs one for you. If you use the AppImage or tarball and Kite won’t start, install the .deb instead. Please don’t turn the restriction off for your whole system.</p>
+
+  <h2>Default browser</h2>
+  <code class="code">xdg-settings set default-web-browser kite.desktop</code>
+</Prose>

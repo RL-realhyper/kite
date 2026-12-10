@@ -1,0 +1,78 @@
+---
+import Base from '../layouts/Base.astro';
+import Icon from '../components/Icon.astro';
+import DownloadCard from '../components/DownloadCard.astro';
+import { isBeta, platforms, productName, release } from '../data/platforms';
+---
+<Base title={`Download ${productName}`} description="Download Kite for Windows, macOS and Linux. Every file comes with a SHA-256 checksum, a signature and a build attestation.">
+  <section class="head">
+    <div class="wrap stack" style="align-items:center;text-align:center">
+      <h1 class="display display-l">Download {productName}</h1>
+      <p class="lede" id="detected">Free for Windows, macOS and Linux.</p>
+      {!release.version && (
+        <div class="soon glass"><Icon name="sparkle" size={18} /><span>Kite is still in development. The first release will be Kite Beta. There are no builds yet, and this page will never link to a download until a real, verified release exists.</span></div>
+      )}
+      {isBeta && (
+        <div class="beta glass"><Icon name="warning" size={18} /><span><strong>What Beta means:</strong> Kite Beta is for trying Kite early. It installs next to Kite with its own icon and profile, and it may still have bugs, so keep another browser around for anything important. Kite itself follows once the bugs people find in Beta are fixed.</span></div>
+      )}
+    </div>
+  </section>
+
+  <section class="section" style="padding-top:24px">
+    <div class="wrap grid-3" id="cards">{platforms.map((p) => <DownloadCard {...p} />)}</div>
+  </section>
+
+  <section class="section" style="padding-top:0">
+    <div class="wrap stack" style="max-width:820px">
+      <h2 class="display display-m center">Verify your download</h2>
+      <p class="muted center">Kite’s installers aren’t signed with paid certificates, so these three checks are how you know a file is really ours.</p>
+      <code class="code"><span class="c"># 1. The checksum matches SHA256SUMS</span>
+shasum -a 256 Kite-&lt;version&gt;-arm64.dmg
+<span class="c"># 2. SHA256SUMS is signed with Kite’s release key</span>
+minisign -Vm SHA256SUMS -p kite.pub
+<span class="c"># 3. The file was built by Kite’s public build pipeline</span>
+gh attestation verify Kite-&lt;version&gt;-arm64.dmg</code>
+      <p class="muted center">On Windows, use <code class="mono">Get-FileHash .\KiteSetup.exe -Algorithm SHA256</code> for the first step. Full steps are in the <a href="/docs/verify/">verification guide</a>.</p>
+    </div>
+  </section>
+</Base>
+
+<style>
+  .head { padding: 170px 0 24px; background: linear-gradient(180deg, var(--kite-theme-bg-sky-top), var(--kite-theme-bg-canvas)); }
+  .soon { display: flex; align-items: center; gap: 14px; max-width: 720px; padding: 16px 22px; text-align: left; background: color-mix(in srgb, var(--kite-theme-accent-halo) 45%, var(--kite-theme-bg-surface)); border-radius: 20px; }
+  .soon :global(svg), .beta :global(svg) { flex: none; }
+  .beta { display: flex; align-items: flex-start; gap: 14px; max-width: 720px; padding: 16px 22px; text-align: left; border-radius: 20px; background: color-mix(in srgb, var(--kite-theme-accent-lavender) 70%, var(--kite-theme-bg-surface)); }
+</style>
+
+<script>
+  type Detected = { os: 'macos' | 'windows' | 'linux' | 'other'; arch: 'arm64' | 'x64' | 'unknown' };
+
+  async function detect(): Promise<Detected> {
+    const nav = navigator as Navigator & { userAgentData?: { platform: string; getHighEntropyValues(h: string[]): Promise<{ architecture?: string; bitness?: string }> } };
+    const ua = navigator.userAgent;
+    const platform = nav.userAgentData?.platform ?? ua;
+    const os = /mac/i.test(platform) ? 'macos' : /win/i.test(platform) ? 'windows' : /linux|x11|cros/i.test(platform) && !/android/i.test(ua) ? 'linux' : 'other';
+    let arch: Detected['arch'] = 'unknown';
+    try {
+      const hints = await nav.userAgentData?.getHighEntropyValues(['architecture', 'bitness']);
+      if (hints?.architecture) arch = hints.architecture === 'arm' ? 'arm64' : 'x64';
+    } catch { arch = 'unknown'; }
+    if (arch === 'unknown' && /aarch64|arm64/i.test(ua)) arch = 'arm64';
+    if (arch === 'unknown' && os === 'windows' && /x64|win64|wow64/i.test(ua)) arch = 'x64';
+    return { os, arch };
+  }
+
+  const NAMES = { macos: 'macOS', windows: 'Windows', linux: 'Linux' } as const;
+  const ARCH = { macos: { arm64: 'Apple silicon', x64: 'Intel' }, windows: { arm64: 'Arm64', x64: 'x64' }, linux: { arm64: 'Arm64', x64: 'x64' } } as const;
+
+  document.addEventListener('astro:page-load', async () => {
+    const cards = document.getElementById('cards');
+    if (!cards) return;
+    const { os, arch } = await detect();
+    if (os === 'other') return;
+    const label = arch === 'unknown' ? NAMES[os] : `${NAMES[os]} (${ARCH[os][arch]})`;
+    document.getElementById('detected')!.textContent = `Looks like you’re on ${label}.`;
+    const card = cards.querySelector<HTMLElement>(`[data-platform="${os}"]`);
+    if (card) { card.classList.add('featured'); cards.prepend(card); }
+  });
+</script>

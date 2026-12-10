@@ -1,0 +1,21 @@
+---
+import Prose from '../../layouts/Prose.astro';
+---
+<Prose title="Verify a download" lede="Three checks that prove a file came from Kite and wasn’t changed on the way to you.">
+  <h2>1. Check the SHA-256</h2>
+  <p>Every release includes a <code>SHA256SUMS</code> file listing the hash of every download. Compute your file’s hash and compare:</p>
+  <code class="code"><span class="c"># macOS and Linux</span>
+shasum -a 256 Kite-&lt;version&gt;-arm64.dmg
+<span class="c"># Windows (PowerShell)</span>
+Get-FileHash .\KiteSetup.exe -Algorithm SHA256</code>
+
+  <h2>2. Check the signature</h2>
+  <p><code>SHA256SUMS</code> is signed with Kite’s release key using <a href="https://jedisct1.github.io/minisign/" rel="noopener">minisign</a>. The public key is published on this site and in the source.</p>
+  <code class="code">minisign -Vm SHA256SUMS -p kite.pub</code>
+
+  <h2>3. Check the build attestation</h2>
+  <p>Every file is built by Kite’s public build pipeline, which records a signed attestation of exactly which source and workflow produced it.</p>
+  <code class="code">gh attestation verify Kite-&lt;version&gt;-arm64.dmg</code>
+
+  <p>If any check fails, don’t run the file, and please <a href="/security/">tell us</a>.</p>
+</Prose>

@@ -1,0 +1,36 @@
+---
+import Icon from './Icon.astro';
+import { filesFor, release } from '../data/platforms';
+interface Props { id: string; name: string; formats: string; note: string; guide: string; featured?: boolean }
+const { id, name, formats, note, guide, featured = false } = Astro.props;
+const files = filesFor(id);
+const primary = files[0];
+const mb = (b: number) => `${(b / 1048576).toFixed(0)} MB`;
+---
+<article class:list={['dl glass', { featured }]} data-platform={id}>
+  <header>
+    <span class="badge"><Icon name="browser" size={24} /></span>
+    <div><h3>Kite for {name}</h3><p class="muted">{formats}</p></div>
+  </header>
+  <div class="meta mono">
+    <span>{release.channel === 'beta' ? 'Beta' : 'Version'} {release.version ?? '—'}</span>
+    <span>SHA-256 {primary ? `${primary.sha256.slice(0, 8)}…${primary.sha256.slice(-4)}` : '— (published with each release)'}</span>
+  </div>
+  {primary
+    ? <a class="btn primary" href={primary.url} download><Icon name="downloads" size={18} />Download · {mb(primary.size)}</a>
+    : <span class="btn" aria-disabled="true">Coming soon</span>}
+  <a class="guide" href={guide}>{note} Install guide →</a>
+</article>
+
+<style>
+  .dl { display: flex; flex-direction: column; gap: 18px; padding: 28px; transition: transform 300ms var(--ease-spring), box-shadow 300ms; }
+  .dl:hover { transform: translateY(-4px); }
+  .featured { box-shadow: inset 0 0 0 2px var(--kite-theme-accent-default), 0 30px 80px -40px var(--kite-theme-accent-default); }
+  header { display: flex; gap: 14px; align-items: center; }
+  h3 { font: 600 20px/1.3 var(--font-ui); }
+  header p { margin: 2px 0 0; font-size: 14px; }
+  .meta { display: flex; flex-direction: column; gap: 4px; padding: 12px 14px; border-radius: 14px; background: var(--kite-theme-bg-surface-sunken); color: var(--kite-theme-text-secondary); font-size: 12.5px; }
+  .btn { justify-content: center; }
+  .guide { font-size: 13px; line-height: 1.5; text-decoration: none; }
+  .guide:hover { text-decoration: underline; }
+</style>

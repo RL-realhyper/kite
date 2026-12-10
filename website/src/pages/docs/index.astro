@@ -1,0 +1,25 @@
+---
+import Prose from '../../layouts/Prose.astro';
+import Icon from '../../components/Icon.astro';
+const docs = [
+  { href: '/docs/install-windows/', icon: 'browser', title: 'Install on Windows', body: 'Installer, MSI or portable ZIP, and what to do when SmartScreen warns you.' },
+  { href: '/docs/install-macos/', icon: 'browser', title: 'Install on macOS', body: 'Open the .dmg and let macOS run an app from outside the App Store.' },
+  { href: '/docs/install-linux/', icon: 'browser', title: 'Install on Linux', body: 'AppImage, .deb, .rpm, Flatpak or a plain tarball.' },
+  { href: '/docs/verify/', icon: 'shield-check', title: 'Verify a download', body: 'Check checksums, signatures and build attestations.' },
+  { href: '/docs/build/', icon: 'command', title: 'Build from source', body: 'Build Kite’s pages, website and, later, the browser itself.' },
+  { href: '/docs/faq/', icon: 'info', title: 'FAQ and troubleshooting', body: 'Extensions, sync, the VPN, and when a site breaks.' },
+];
+---
+<Prose title="Docs" lede="Install Kite, check it’s genuine, and fix things when they go wrong.">
+  <div class="docs">
+    {docs.map((d) => <a class="glass card doc" href={d.href}><span class="badge"><Icon name={d.icon} /></span><span><strong>{d.title}</strong><span class="muted">{d.body}</span></span></a>)}
+  </div>
+</Prose>
+
+<style>
+  .docs { display: grid; gap: 16px; grid-template-columns: repeat(auto-fit, minmax(300px, 1fr)); }
+  .doc { display: flex; gap: 16px; align-items: flex-start; padding: 22px; text-decoration: none; color: inherit; transition: transform 260ms var(--ease-spring); }
+  .doc:hover { transform: translateY(-3px); }
+  .doc strong { display: block; font-size: 17px; margin-bottom: 4px; }
+  .doc .muted { font-size: 14px; }
+</style>

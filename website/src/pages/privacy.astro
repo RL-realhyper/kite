@@ -1,0 +1,29 @@
+---
+import Prose from '../layouts/Prose.astro';
+---
+<Prose title="Privacy, plainly" lede="What Kite protects you from, what it doesn’t, and what we do with your data. Short version: we don’t get any.">
+  <h2>What Kite collects</h2>
+  <p><strong>Nothing.</strong> Kite has no telemetry, analytics, crash reporting or “anonymous usage statistics”. There’s no account. Your history, bookmarks, passwords and settings stay on your devices.</p>
+  <p>Kite connects to the internet on its own only to check for updates and to refresh its filter lists, both from Kite’s own download host. If you install extensions from the Chrome Web Store, Kite also checks the store for updates to them. That’s the whole list.</p>
+
+  <h2>What Kite protects you from</h2>
+  <ul>
+    <li><strong>Ads and trackers</strong>, blocked in the network layer before they connect.</li>
+    <li><strong>Cross-site tracking</strong> through third-party cookies, storage, link decoration and bounce redirects.</li>
+    <li><strong>Fingerprinting</strong>, by adding per-site randomness and trimming high-entropy signals, which makes it much harder to link your visits.</li>
+    <li><strong>Snooping on your connection</strong>, with HTTPS upgrades, encrypted DNS and, optionally, your own Mullvad VPN.</li>
+    <li><strong>Someone with access to your files</strong>: saved passwords, cards, addresses and cookies are encrypted with AES-256, with the key held in your system’s secure storage.</li>
+  </ul>
+
+  <h2>What Kite can’t protect you from</h2>
+  <ul>
+    <li><strong>Signing in.</strong> If you log in to a site, it knows it’s you.</li>
+    <li><strong>Being completely unfingerprintable.</strong> No browser can promise that. Kite reduces how unique you look; it can’t make you identical to everyone else.</li>
+    <li><strong>Your other apps.</strong> Kite’s VPN covers Kite’s traffic only.</li>
+    <li><strong>Anonymity against powerful adversaries.</strong> Kite is not Tor. If your safety depends on anonymity, use Tor Browser.</li>
+    <li><strong>A compromised computer.</strong> Malware running as you can read what you can read.</li>
+  </ul>
+
+  <h2>This website</h2>
+  <p>This site sets no cookies, runs no analytics and loads nothing from other servers. Fonts and every image are served from here.</p>
+</Prose>
