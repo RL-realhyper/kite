@@ -67,6 +67,8 @@ ungoogle() {
   git clone -q --depth 1 --branch "${ungoogled_ref}" https://github.com/ungoogled-software/ungoogled-chromium.git "${ug}"
   [ "$(tr -d '[:space:]' < "${ug}/chromium_version.txt")" = "${version}" ] || { echo "::error title=Version mismatch::ungoogled-chromium ${ungoogled_ref} is not Chromium ${version}"; exit 1; }
   echo "== Kite: ungoogled-chromium patches"
+  grep -vxF -f "${kite}/engine/android/skip-patches.txt" "${ug}/patches/series" > "${ug}/patches/series.android" || true
+  mv "${ug}/patches/series.android" "${ug}/patches/series"
   python3 "${ug}/utils/patches.py" apply "${src}" "${ug}/patches"
   if [ -d "${kite}/patches" ] && ls "${kite}"/patches/*.patch >/dev/null 2>&1; then
     for patch in "${kite}"/patches/*.patch; do
@@ -108,7 +110,13 @@ proprietary_codecs = true
 ffmpeg_branding = "Chrome"
 EOF
   echo "== Kite: gn gen"
-  (cd "${src}" && gn gen "${out#"${src}/"}")
+  if ! (cd "${src}" && gn gen "${out#"${src}/"}") > "${work}/gn.log" 2>&1; then
+    cat "${work}/gn.log"
+    echo "== Kite: start of the gn error"
+    grep -m1 -A20 "^ERROR" "${work}/gn.log" || head -25 "${work}/gn.log"
+    return 1
+  fi
+  cat "${work}/gn.log"
 }
 
 compile() {

@@ -1,0 +1,1 @@
+extra/ungoogled-chromium/enable-extra-locales.patch

@@ -2,3 +2,4 @@ Android build restart marker
 2026-12-10 first Android build
 2026-12-10 rerun with clearer failure reports
 2026-12-10 rerun after bootstrapping depot_tools
+2026-12-10 rerun without the desktop-only extra locales patch
