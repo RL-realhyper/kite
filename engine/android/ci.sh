@@ -61,7 +61,7 @@ EOF
   (cd "${work}" && gclient runhooks)
   echo "== Kite: host sysroot"
   python3 "${src}/build/linux/sysroot_scripts/install-sysroot.py" --arch=amd64
-  if [ "${arch}" = arm64 ]; then python3 "${src}/build/linux/sysroot_scripts/install-sysroot.py" --arch=i386; fi
+  python3 "${src}/build/linux/sysroot_scripts/install-sysroot.py" --arch=i386
   df -h /
 }
 
