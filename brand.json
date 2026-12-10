@@ -1,0 +1,14 @@
+{
+  "productName": "Kite",
+  "productNameLong": "Kite Browser",
+  "shortId": "kite",
+  "reverseDomainId": "io.github.OWNER.Kite",
+  "windowsAppUserModelId": "Kite.Browser",
+  "tagline": "The browser that feels like flying.",
+  "channels": {
+    "stable": { "name": "Kite", "icon": "assets/art/app-icon.svg", "sky": "Day sky" },
+    "beta": { "name": "Kite Beta", "icon": "assets/art/app-icon-beta.svg", "sky": "Dawn sky" },
+    "nightly": { "name": "Kite Nightly", "icon": "assets/art/app-icon-nightly.svg", "sky": "Night sky" }
+  },
+  "vpnDisclaimer": "Works with Mullvad VPN. Kite is not affiliated with or endorsed by Mullvad VPN AB."
+}

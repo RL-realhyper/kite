@@ -1,0 +1,26 @@
+# Third-party notices
+
+> Stub. **Nothing below is included in the repository yet.** Each entry is *planned, not yet included*. When a component is added, its full license text goes in `LICENSES/` and its status here changes to "included". License information is from research on 2026-12-09 and must be re-verified when each component is added.
+
+| Component | Use in Kite | License | Status |
+|---|---|---|---|
+| Chromium | Browser engine | BSD-3-Clause (plus many bundled third-party licenses, collected at build time) | planned, not yet included |
+| ungoogled-chromium (+ windows, macos, portablelinux repos) | De-Googling patches, build scripts | BSD-3-Clause | planned, not yet included |
+| adblock-rust (Brave) | Native content blocker | MPL-2.0 | planned, not yet included |
+| Brave adblock cxx bridge (if ported) | Rust ↔ C++ glue | MPL-2.0 | planned, not yet included |
+| wireguard-go | Userspace WireGuard in the VPN helper | MIT | planned, not yet included |
+| gVisor (netstack) | Userspace network stack in the VPN helper | Apache-2.0 | planned, not yet included |
+| udp-over-tcp (Mullvad) | Protocol reference for udp2tcp obfuscation | MIT OR Apache-2.0 | reference only, not included |
+| Plus Jakarta Sans | UI font (self-hosted) | SIL OFL 1.1 | planned, not yet included |
+| Instrument Serif | Display font (self-hosted) | SIL OFL 1.1 | planned, not yet included |
+| Geist Mono | Monospace font (self-hosted) | SIL OFL 1.1 | planned, not yet included |
+| EasyList / EasyPrivacy | Filter lists (data) | GPLv3 / CC BY-SA 3.0 (dual) — **license to verify per list** | planned, not yet included |
+| uBlock filters (incl. Annoyances) | Filter lists (data) | GPLv3 — **license to verify per list** | planned, not yet included |
+| AdGuard Tracking Protection / URL Tracking | Filter lists (data) | GPLv3 — **license to verify per list** | planned, not yet included |
+| Peter Lowe's list | Filter list (data) | Custom terms — **license to verify** | planned, not yet included |
+
+Filter lists are shipped as separate data files with attribution, not compiled into Kite's MPL-2.0 code.
+
+Mullvad VPN's own application code (GPL-3.0) is **not** used; see [docs/DECISIONS.md](docs/DECISIONS.md) ADR-002.
+
+"Mullvad" is a trademark of Mullvad VPN AB. Kite is not affiliated with or endorsed by Mullvad VPN AB.

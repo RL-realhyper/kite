@@ -1,0 +1,35 @@
+{
+  "name": "kite",
+  "private": true,
+  "type": "module",
+  "license": "MPL-2.0",
+  "description": "Kite: a private, Chromium-based desktop browser.",
+  "workspaces": [
+    "chromium-ui",
+    "website"
+  ],
+  "engines": {
+    "node": ">=22"
+  },
+  "scripts": {
+    "tokens": "node tokens/build.mjs",
+    "test:tokens": "node --test \"tests/tokens/**/*.test.mjs\"",
+    "test:secrets": "node --test \"tests/secret-scan/**/*.test.mjs\"",
+    "test:assets": "node --test \"tests/assets/**/*.test.mjs\"",
+    "test": "npm run test:tokens && npm run test:secrets && npm run test:assets",
+    "assets:ingest": "node tools/assets/ingest-figma-export.mjs",
+    "assets:app-icons": "node tools/assets/app-icons.mjs",
+    "secret-scan": "node tools/secret-scan.mjs --all",
+    "ui:dev": "npm run dev -w chromium-ui",
+    "ui:build": "npm run build -w chromium-ui",
+    "site:dev": "npm run dev -w website",
+    "site:build": "npm run build -w website",
+    "strip-comments": "node tools/strip-comments.mjs"
+  },
+  "devDependencies": {
+    "@resvg/resvg-js": "2.6.2",
+    "style-dictionary": "5.8.0",
+    "svgo": "4.1.0",
+    "typescript": "6.0.3"
+  }
+}
