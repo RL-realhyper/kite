@@ -4,8 +4,10 @@
 
 | Component | Use in Kite | License | Status |
 |---|---|---|---|
-| Chromium 159.0.8154.58 | Browser engine | BSD-3-Clause (plus many bundled third-party licenses, collected at build time) | fetched and compiled by the Linux Beta build; not stored in this repository |
-| ungoogled-chromium 159.0.8154.58-1 and ungoogled-chromium-portablelinux | De-Googling patches, Linux build container and scripts | BSD-3-Clause | used by the Linux Beta build at a pinned commit; not stored in this repository |
+| Chromium 159.0.8154.58 | Browser engine | BSD-3-Clause (plus many bundled third-party licenses, collected at build time) | fetched and compiled by the Linux and Windows builds (macOS uses 158.0.8127.88 until its build scripts catch up); not stored in this repository |
+| ungoogled-chromium 159.0.8154.58-1 and ungoogled-chromium-portablelinux | De-Googling patches, Linux build container and scripts | BSD-3-Clause | used by the Linux builds at a pinned commit; not stored in this repository |
+| ungoogled-chromium-windows 159.0.8154.58-1.1 | Windows build scripts, patches and installer packaging | BSD-3-Clause | used by the Windows builds at a pinned commit; not stored in this repository |
+| ungoogled-chromium-macos 158.0.8127.88-1.1 | macOS build scripts, patches and the app entitlements used for ad-hoc signing | BSD-3-Clause | used by the macOS builds at a pinned commit; not stored in this repository |
 | adblock-rust (Brave) | Native content blocker | MPL-2.0 | planned, not yet included |
 | Brave adblock cxx bridge (if ported) | Rust ↔ C++ glue | MPL-2.0 | planned, not yet included |
 | wireguard-go | Userspace WireGuard in the VPN helper | MIT | planned, not yet included |

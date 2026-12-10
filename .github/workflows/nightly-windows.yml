@@ -1,0 +1,2842 @@
+name: Nightly · Windows
+
+on:
+  workflow_dispatch:
+  schedule:
+    - cron: "0 3 * * *"
+
+permissions:
+  contents: read
+
+concurrency:
+  group: nightly-windows
+  cancel-in-progress: false
+
+env:
+  KITE_CHANNEL: nightly
+  CHROMIUM_VERSION: 159.0.8154.58
+  UPSTREAM_REPO: ungoogled-software/ungoogled-chromium-windows
+  UPSTREAM_REF: c1ce31f871301152b3f3bd7b298fbdd1bcc03add
+
+defaults:
+  run:
+    shell: bash
+
+jobs:
+  changes:
+    name: Check for new code
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+    outputs:
+      build: ${{ steps.check.outputs.build }}
+    steps:
+      - name: Compare main with the last Nightly
+        id: check
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          last="$(gh api "repos/${GITHUB_REPOSITORY}/git/ref/tags/nightly-windows" --jq .object.sha 2>/dev/null || true)"
+          if [ "${GITHUB_EVENT_NAME}" != workflow_dispatch ] && [ "${last}" = "${GITHUB_SHA}" ]; then
+            echo "::notice title=No new code::Kite Nightly for Windows is already built from ${GITHUB_SHA::7}."
+            echo "build=false" >> "$GITHUB_OUTPUT"
+          else
+            echo "build=true" >> "$GITHUB_OUTPUT"
+          fi
+
+  windows_x64_01:
+    name: Windows x64, part 1 of 16
+    runs-on: windows-2022
+    timeout-minutes: 360
+    needs: changes
+    if: needs.changes.outputs.build == 'true'
+    outputs:
+      status: ${{ steps.build.outputs.status }}
+    steps:
+      - name: Check out the engine build scripts
+        uses: actions/checkout@v4
+        with:
+          repository: ${{ env.UPSTREAM_REPO }}
+          ref: ${{ env.UPSTREAM_REF }}
+          submodules: recursive
+          persist-credentials: false
+      - name: Check out Kite
+        uses: actions/checkout@v4
+        with:
+          path: kite
+          persist-credentials: false
+      - name: Layer Kite onto the engine
+        run: node kite/engine/overlay.mjs windows
+      - name: Prepare the build machine
+        uses: ./.github/actions/prepare
+        with:
+          python-version: "3.12"
+      - name: Fetch, patch, brand and compile
+        id: build
+        working-directory: C:/ungoogled-chromium-windows
+        run: |
+          python -m pip install --quiet httplib2==0.22.0 clang==21.1.7
+          set +e
+          python -u build.py --ci -j 2 2>&1 | tee "${RUNNER_TEMP}/engine.log"
+          code=${PIPESTATUS[0]}
+          set -e
+          progress="$(grep -o '\[[0-9]*/[0-9]*\]' "${RUNNER_TEMP}/engine.log" | tail -1 || true)"
+          if [ "${code}" -eq 0 ]; then
+            echo "status=completed" >> "$GITHUB_OUTPUT"
+            echo "::notice title=Windows x64 compiled::The browser and installer are built ${progress}"
+          elif [ "${code}" -eq 124 ]; then
+            echo "status=running" >> "$GITHUB_OUTPUT"
+            echo "::notice title=Windows x64 progress::Compiled ${progress:-nothing yet} in part 1. Free disk: $(df -h . | tail -1 | awk '{print $4}')"
+          else
+            exit "${code}"
+          fi
+      - name: Report failure
+        if: ${{ failure() }}
+        run: |
+          if [ -f "${RUNNER_TEMP}/engine.log" ]; then
+            body="$(tail -n 80 "${RUNNER_TEMP}/engine.log" | cut -c1-300 | sed -e 's/%/%25/g' | awk '{printf "%s%%0A", $0}')"
+            echo "::error title=Windows x64 part 1 failed (last 80 lines)::${body}"
+          fi
+      - name: Save the build tree
+        if: ${{ steps.build.outputs.status == 'running' }}
+        run: 7z a -tzip C:/ungoogled-chromium-windows/artifacts.zip C:/ungoogled-chromium-windows/build/src -mx=3 -mtc=on > /dev/null
+      - name: Upload the build tree
+        if: ${{ steps.build.outputs.status == 'running' }}
+        uses: actions/upload-artifact@v4
+        with:
+          name: windows-build-x64
+          path: C:/ungoogled-chromium-windows/artifacts.zip
+          overwrite: true
+          compression-level: 0
+          retention-days: 3
+      - name: Upload the installer and zip
+        if: ${{ steps.build.outputs.status == 'completed' }}
+        uses: actions/upload-artifact@v4
+        with:
+          name: windows-raw-x64
+          path: |
+            C:/ungoogled-chromium-windows/build/ungoogled-chromium_*.exe
+            C:/ungoogled-chromium-windows/build/ungoogled-chromium_*.zip
+          if-no-files-found: error
+          compression-level: 0
+          retention-days: 3
+
+  windows_x64_02:
+    name: Windows x64, part 2 of 16
+    runs-on: windows-2022
+    timeout-minutes: 360
+    needs: windows_x64_01
+    if: needs.windows_x64_01.outputs.status == 'running'
+    outputs:
+      status: ${{ steps.build.outputs.status }}
+    steps:
+      - name: Check out the engine build scripts
+        uses: actions/checkout@v4
+        with:
+          repository: ${{ env.UPSTREAM_REPO }}
+          ref: ${{ env.UPSTREAM_REF }}
+          submodules: recursive
+          persist-credentials: false
+      - name: Check out Kite
+        uses: actions/checkout@v4
+        with:
+          path: kite
+          persist-credentials: false
+      - name: Layer Kite onto the engine
+        run: node kite/engine/overlay.mjs windows
+      - name: Prepare the build machine
+        uses: ./.github/actions/prepare
+        with:
+          python-version: "3.12"
+      - name: Download build tree
+        uses: actions/download-artifact@v4
+        with:
+          name: windows-build-x64
+          path: C:/ungoogled-chromium-windows/build
+      - name: Unpack build tree
+        working-directory: C:/ungoogled-chromium-windows/build
+        run: |
+          7z x artifacts.zip -y > /dev/null
+          rm artifacts.zip
+      - name: Compile
+        id: build
+        working-directory: C:/ungoogled-chromium-windows
+        run: |
+          python -m pip install --quiet httplib2==0.22.0 clang==21.1.7
+          set +e
+          python -u build.py --ci -j 2 2>&1 | tee "${RUNNER_TEMP}/engine.log"
+          code=${PIPESTATUS[0]}
+          set -e
+          progress="$(grep -o '\[[0-9]*/[0-9]*\]' "${RUNNER_TEMP}/engine.log" | tail -1 || true)"
+          if [ "${code}" -eq 0 ]; then
+            echo "status=completed" >> "$GITHUB_OUTPUT"
+            echo "::notice title=Windows x64 compiled::The browser and installer are built ${progress}"
+          elif [ "${code}" -eq 124 ]; then
+            echo "status=running" >> "$GITHUB_OUTPUT"
+            echo "::notice title=Windows x64 progress::Compiled ${progress:-nothing yet} in part 2. Free disk: $(df -h . | tail -1 | awk '{print $4}')"
+          else
+            exit "${code}"
+          fi
+      - name: Report failure
+        if: ${{ failure() }}
+        run: |
+          if [ -f "${RUNNER_TEMP}/engine.log" ]; then
+            body="$(tail -n 80 "${RUNNER_TEMP}/engine.log" | cut -c1-300 | sed -e 's/%/%25/g' | awk '{printf "%s%%0A", $0}')"
+            echo "::error title=Windows x64 part 2 failed (last 80 lines)::${body}"
+          fi
+      - name: Save the build tree
+        if: ${{ steps.build.outputs.status == 'running' }}
+        run: 7z a -tzip C:/ungoogled-chromium-windows/artifacts.zip C:/ungoogled-chromium-windows/build/src -mx=3 -mtc=on > /dev/null
+      - name: Upload the build tree
+        if: ${{ steps.build.outputs.status == 'running' }}
+        uses: actions/upload-artifact@v4
+        with:
+          name: windows-build-x64
+          path: C:/ungoogled-chromium-windows/artifacts.zip
+          overwrite: true
+          compression-level: 0
+          retention-days: 3
+      - name: Upload the installer and zip
+        if: ${{ steps.build.outputs.status == 'completed' }}
+        uses: actions/upload-artifact@v4
+        with:
+          name: windows-raw-x64
+          path: |
+            C:/ungoogled-chromium-windows/build/ungoogled-chromium_*.exe
+            C:/ungoogled-chromium-windows/build/ungoogled-chromium_*.zip
+          if-no-files-found: error
+          compression-level: 0
+          retention-days: 3
+
+  windows_x64_03:
+    name: Windows x64, part 3 of 16
+    runs-on: windows-2022
+    timeout-minutes: 360
+    needs: windows_x64_02
+    if: needs.windows_x64_02.outputs.status == 'running'
+    outputs:
+      status: ${{ steps.build.outputs.status }}
+    steps:
+      - name: Check out the engine build scripts
+        uses: actions/checkout@v4
+        with:
+          repository: ${{ env.UPSTREAM_REPO }}
+          ref: ${{ env.UPSTREAM_REF }}
+          submodules: recursive
+          persist-credentials: false
+      - name: Check out Kite
+        uses: actions/checkout@v4
+        with:
+          path: kite
+          persist-credentials: false
+      - name: Layer Kite onto the engine
+        run: node kite/engine/overlay.mjs windows
+      - name: Prepare the build machine
+        uses: ./.github/actions/prepare
+        with:
+          python-version: "3.12"
+      - name: Download build tree
+        uses: actions/download-artifact@v4
+        with:
+          name: windows-build-x64
+          path: C:/ungoogled-chromium-windows/build
+      - name: Unpack build tree
+        working-directory: C:/ungoogled-chromium-windows/build
+        run: |
+          7z x artifacts.zip -y > /dev/null
+          rm artifacts.zip
+      - name: Compile
+        id: build
+        working-directory: C:/ungoogled-chromium-windows
+        run: |
+          python -m pip install --quiet httplib2==0.22.0 clang==21.1.7
+          set +e
+          python -u build.py --ci -j 2 2>&1 | tee "${RUNNER_TEMP}/engine.log"
+          code=${PIPESTATUS[0]}
+          set -e
+          progress="$(grep -o '\[[0-9]*/[0-9]*\]' "${RUNNER_TEMP}/engine.log" | tail -1 || true)"
+          if [ "${code}" -eq 0 ]; then
+            echo "status=completed" >> "$GITHUB_OUTPUT"
+            echo "::notice title=Windows x64 compiled::The browser and installer are built ${progress}"
+          elif [ "${code}" -eq 124 ]; then
+            echo "status=running" >> "$GITHUB_OUTPUT"
+            echo "::notice title=Windows x64 progress::Compiled ${progress:-nothing yet} in part 3. Free disk: $(df -h . | tail -1 | awk '{print $4}')"
+          else
+            exit "${code}"
+          fi
+      - name: Report failure
+        if: ${{ failure() }}
+        run: |
+          if [ -f "${RUNNER_TEMP}/engine.log" ]; then
+            body="$(tail -n 80 "${RUNNER_TEMP}/engine.log" | cut -c1-300 | sed -e 's/%/%25/g' | awk '{printf "%s%%0A", $0}')"
+            echo "::error title=Windows x64 part 3 failed (last 80 lines)::${body}"
+          fi
+      - name: Save the build tree
+        if: ${{ steps.build.outputs.status == 'running' }}
+        run: 7z a -tzip C:/ungoogled-chromium-windows/artifacts.zip C:/ungoogled-chromium-windows/build/src -mx=3 -mtc=on > /dev/null
+      - name: Upload the build tree
+        if: ${{ steps.build.outputs.status == 'running' }}
+        uses: actions/upload-artifact@v4
+        with:
+          name: windows-build-x64
+          path: C:/ungoogled-chromium-windows/artifacts.zip
+          overwrite: true
+          compression-level: 0
+          retention-days: 3
+      - name: Upload the installer and zip
+        if: ${{ steps.build.outputs.status == 'completed' }}
+        uses: actions/upload-artifact@v4
+        with:
+          name: windows-raw-x64
+          path: |
+            C:/ungoogled-chromium-windows/build/ungoogled-chromium_*.exe
+            C:/ungoogled-chromium-windows/build/ungoogled-chromium_*.zip
+          if-no-files-found: error
+          compression-level: 0
+          retention-days: 3
+
+  windows_x64_04:
+    name: Windows x64, part 4 of 16
+    runs-on: windows-2022
+    timeout-minutes: 360
+    needs: windows_x64_03
+    if: needs.windows_x64_03.outputs.status == 'running'
+    outputs:
+      status: ${{ steps.build.outputs.status }}
+    steps:
+      - name: Check out the engine build scripts
+        uses: actions/checkout@v4
+        with:
+          repository: ${{ env.UPSTREAM_REPO }}
+          ref: ${{ env.UPSTREAM_REF }}
+          submodules: recursive
+          persist-credentials: false
+      - name: Check out Kite
+        uses: actions/checkout@v4
+        with:
+          path: kite
+          persist-credentials: false
+      - name: Layer Kite onto the engine
+        run: node kite/engine/overlay.mjs windows
+      - name: Prepare the build machine
+        uses: ./.github/actions/prepare
+        with:
+          python-version: "3.12"
+      - name: Download build tree
+        uses: actions/download-artifact@v4
+        with:
+          name: windows-build-x64
+          path: C:/ungoogled-chromium-windows/build
+      - name: Unpack build tree
+        working-directory: C:/ungoogled-chromium-windows/build
+        run: |
+          7z x artifacts.zip -y > /dev/null
+          rm artifacts.zip
+      - name: Compile
+        id: build
+        working-directory: C:/ungoogled-chromium-windows
+        run: |
+          python -m pip install --quiet httplib2==0.22.0 clang==21.1.7
+          set +e
+          python -u build.py --ci -j 2 2>&1 | tee "${RUNNER_TEMP}/engine.log"
+          code=${PIPESTATUS[0]}
+          set -e
+          progress="$(grep -o '\[[0-9]*/[0-9]*\]' "${RUNNER_TEMP}/engine.log" | tail -1 || true)"
+          if [ "${code}" -eq 0 ]; then
+            echo "status=completed" >> "$GITHUB_OUTPUT"
+            echo "::notice title=Windows x64 compiled::The browser and installer are built ${progress}"
+          elif [ "${code}" -eq 124 ]; then
+            echo "status=running" >> "$GITHUB_OUTPUT"
+            echo "::notice title=Windows x64 progress::Compiled ${progress:-nothing yet} in part 4. Free disk: $(df -h . | tail -1 | awk '{print $4}')"
+          else
+            exit "${code}"
+          fi
+      - name: Report failure
+        if: ${{ failure() }}
+        run: |
+          if [ -f "${RUNNER_TEMP}/engine.log" ]; then
+            body="$(tail -n 80 "${RUNNER_TEMP}/engine.log" | cut -c1-300 | sed -e 's/%/%25/g' | awk '{printf "%s%%0A", $0}')"
+            echo "::error title=Windows x64 part 4 failed (last 80 lines)::${body}"
+          fi
+      - name: Save the build tree
+        if: ${{ steps.build.outputs.status == 'running' }}
+        run: 7z a -tzip C:/ungoogled-chromium-windows/artifacts.zip C:/ungoogled-chromium-windows/build/src -mx=3 -mtc=on > /dev/null
+      - name: Upload the build tree
+        if: ${{ steps.build.outputs.status == 'running' }}
+        uses: actions/upload-artifact@v4
+        with:
+          name: windows-build-x64
+          path: C:/ungoogled-chromium-windows/artifacts.zip
+          overwrite: true
+          compression-level: 0
+          retention-days: 3
+      - name: Upload the installer and zip
+        if: ${{ steps.build.outputs.status == 'completed' }}
+        uses: actions/upload-artifact@v4
+        with:
+          name: windows-raw-x64
+          path: |
+            C:/ungoogled-chromium-windows/build/ungoogled-chromium_*.exe
+            C:/ungoogled-chromium-windows/build/ungoogled-chromium_*.zip
+          if-no-files-found: error
+          compression-level: 0
+          retention-days: 3
+
+  windows_x64_05:
+    name: Windows x64, part 5 of 16
+    runs-on: windows-2022
+    timeout-minutes: 360
+    needs: windows_x64_04
+    if: needs.windows_x64_04.outputs.status == 'running'
+    outputs:
+      status: ${{ steps.build.outputs.status }}
+    steps:
+      - name: Check out the engine build scripts
+        uses: actions/checkout@v4
+        with:
+          repository: ${{ env.UPSTREAM_REPO }}
+          ref: ${{ env.UPSTREAM_REF }}
+          submodules: recursive
+          persist-credentials: false
+      - name: Check out Kite
+        uses: actions/checkout@v4
+        with:
+          path: kite
+          persist-credentials: false
+      - name: Layer Kite onto the engine
+        run: node kite/engine/overlay.mjs windows
+      - name: Prepare the build machine
+        uses: ./.github/actions/prepare
+        with:
+          python-version: "3.12"
+      - name: Download build tree
+        uses: actions/download-artifact@v4
+        with:
+          name: windows-build-x64
+          path: C:/ungoogled-chromium-windows/build
+      - name: Unpack build tree
+        working-directory: C:/ungoogled-chromium-windows/build
+        run: |
+          7z x artifacts.zip -y > /dev/null
+          rm artifacts.zip
+      - name: Compile
+        id: build
+        working-directory: C:/ungoogled-chromium-windows
+        run: |
+          python -m pip install --quiet httplib2==0.22.0 clang==21.1.7
+          set +e
+          python -u build.py --ci -j 2 2>&1 | tee "${RUNNER_TEMP}/engine.log"
+          code=${PIPESTATUS[0]}
+          set -e
+          progress="$(grep -o '\[[0-9]*/[0-9]*\]' "${RUNNER_TEMP}/engine.log" | tail -1 || true)"
+          if [ "${code}" -eq 0 ]; then
+            echo "status=completed" >> "$GITHUB_OUTPUT"
+            echo "::notice title=Windows x64 compiled::The browser and installer are built ${progress}"
+          elif [ "${code}" -eq 124 ]; then
+            echo "status=running" >> "$GITHUB_OUTPUT"
+            echo "::notice title=Windows x64 progress::Compiled ${progress:-nothing yet} in part 5. Free disk: $(df -h . | tail -1 | awk '{print $4}')"
+          else
+            exit "${code}"
+          fi
+      - name: Report failure
+        if: ${{ failure() }}
+        run: |
+          if [ -f "${RUNNER_TEMP}/engine.log" ]; then
+            body="$(tail -n 80 "${RUNNER_TEMP}/engine.log" | cut -c1-300 | sed -e 's/%/%25/g' | awk '{printf "%s%%0A", $0}')"
+            echo "::error title=Windows x64 part 5 failed (last 80 lines)::${body}"
+          fi
+      - name: Save the build tree
+        if: ${{ steps.build.outputs.status == 'running' }}
+        run: 7z a -tzip C:/ungoogled-chromium-windows/artifacts.zip C:/ungoogled-chromium-windows/build/src -mx=3 -mtc=on > /dev/null
+      - name: Upload the build tree
+        if: ${{ steps.build.outputs.status == 'running' }}
+        uses: actions/upload-artifact@v4
+        with:
+          name: windows-build-x64
+          path: C:/ungoogled-chromium-windows/artifacts.zip
+          overwrite: true
+          compression-level: 0
+          retention-days: 3
+      - name: Upload the installer and zip
+        if: ${{ steps.build.outputs.status == 'completed' }}
+        uses: actions/upload-artifact@v4
+        with:
+          name: windows-raw-x64
+          path: |
+            C:/ungoogled-chromium-windows/build/ungoogled-chromium_*.exe
+            C:/ungoogled-chromium-windows/build/ungoogled-chromium_*.zip
+          if-no-files-found: error
+          compression-level: 0
+          retention-days: 3
+
+  windows_x64_06:
+    name: Windows x64, part 6 of 16
+    runs-on: windows-2022
+    timeout-minutes: 360
+    needs: windows_x64_05
+    if: needs.windows_x64_05.outputs.status == 'running'
+    outputs:
+      status: ${{ steps.build.outputs.status }}
+    steps:
+      - name: Check out the engine build scripts
+        uses: actions/checkout@v4
+        with:
+          repository: ${{ env.UPSTREAM_REPO }}
+          ref: ${{ env.UPSTREAM_REF }}
+          submodules: recursive
+          persist-credentials: false
+      - name: Check out Kite
+        uses: actions/checkout@v4
+        with:
+          path: kite
+          persist-credentials: false
+      - name: Layer Kite onto the engine
+        run: node kite/engine/overlay.mjs windows
+      - name: Prepare the build machine
+        uses: ./.github/actions/prepare
+        with:
+          python-version: "3.12"
+      - name: Download build tree
+        uses: actions/download-artifact@v4
+        with:
+          name: windows-build-x64
+          path: C:/ungoogled-chromium-windows/build
+      - name: Unpack build tree
+        working-directory: C:/ungoogled-chromium-windows/build
+        run: |
+          7z x artifacts.zip -y > /dev/null
+          rm artifacts.zip
+      - name: Compile
+        id: build
+        working-directory: C:/ungoogled-chromium-windows
+        run: |
+          python -m pip install --quiet httplib2==0.22.0 clang==21.1.7
+          set +e
+          python -u build.py --ci -j 2 2>&1 | tee "${RUNNER_TEMP}/engine.log"
+          code=${PIPESTATUS[0]}
+          set -e
+          progress="$(grep -o '\[[0-9]*/[0-9]*\]' "${RUNNER_TEMP}/engine.log" | tail -1 || true)"
+          if [ "${code}" -eq 0 ]; then
+            echo "status=completed" >> "$GITHUB_OUTPUT"
+            echo "::notice title=Windows x64 compiled::The browser and installer are built ${progress}"
+          elif [ "${code}" -eq 124 ]; then
+            echo "status=running" >> "$GITHUB_OUTPUT"
+            echo "::notice title=Windows x64 progress::Compiled ${progress:-nothing yet} in part 6. Free disk: $(df -h . | tail -1 | awk '{print $4}')"
+          else
+            exit "${code}"
+          fi
+      - name: Report failure
+        if: ${{ failure() }}
+        run: |
+          if [ -f "${RUNNER_TEMP}/engine.log" ]; then
+            body="$(tail -n 80 "${RUNNER_TEMP}/engine.log" | cut -c1-300 | sed -e 's/%/%25/g' | awk '{printf "%s%%0A", $0}')"
+            echo "::error title=Windows x64 part 6 failed (last 80 lines)::${body}"
+          fi
+      - name: Save the build tree
+        if: ${{ steps.build.outputs.status == 'running' }}
+        run: 7z a -tzip C:/ungoogled-chromium-windows/artifacts.zip C:/ungoogled-chromium-windows/build/src -mx=3 -mtc=on > /dev/null
+      - name: Upload the build tree
+        if: ${{ steps.build.outputs.status == 'running' }}
+        uses: actions/upload-artifact@v4
+        with:
+          name: windows-build-x64
+          path: C:/ungoogled-chromium-windows/artifacts.zip
+          overwrite: true
+          compression-level: 0
+          retention-days: 3
+      - name: Upload the installer and zip
+        if: ${{ steps.build.outputs.status == 'completed' }}
+        uses: actions/upload-artifact@v4
+        with:
+          name: windows-raw-x64
+          path: |
+            C:/ungoogled-chromium-windows/build/ungoogled-chromium_*.exe
+            C:/ungoogled-chromium-windows/build/ungoogled-chromium_*.zip
+          if-no-files-found: error
+          compression-level: 0
+          retention-days: 3
+
+  windows_x64_07:
+    name: Windows x64, part 7 of 16
+    runs-on: windows-2022
+    timeout-minutes: 360
+    needs: windows_x64_06
+    if: needs.windows_x64_06.outputs.status == 'running'
+    outputs:
+      status: ${{ steps.build.outputs.status }}
+    steps:
+      - name: Check out the engine build scripts
+        uses: actions/checkout@v4
+        with:
+          repository: ${{ env.UPSTREAM_REPO }}
+          ref: ${{ env.UPSTREAM_REF }}
+          submodules: recursive
+          persist-credentials: false
+      - name: Check out Kite
+        uses: actions/checkout@v4
+        with:
+          path: kite
+          persist-credentials: false
+      - name: Layer Kite onto the engine
+        run: node kite/engine/overlay.mjs windows
+      - name: Prepare the build machine
+        uses: ./.github/actions/prepare
+        with:
+          python-version: "3.12"
+      - name: Download build tree
+        uses: actions/download-artifact@v4
+        with:
+          name: windows-build-x64
+          path: C:/ungoogled-chromium-windows/build
+      - name: Unpack build tree
+        working-directory: C:/ungoogled-chromium-windows/build
+        run: |
+          7z x artifacts.zip -y > /dev/null
+          rm artifacts.zip
+      - name: Compile
+        id: build
+        working-directory: C:/ungoogled-chromium-windows
+        run: |
+          python -m pip install --quiet httplib2==0.22.0 clang==21.1.7
+          set +e
+          python -u build.py --ci -j 2 2>&1 | tee "${RUNNER_TEMP}/engine.log"
+          code=${PIPESTATUS[0]}
+          set -e
+          progress="$(grep -o '\[[0-9]*/[0-9]*\]' "${RUNNER_TEMP}/engine.log" | tail -1 || true)"
+          if [ "${code}" -eq 0 ]; then
+            echo "status=completed" >> "$GITHUB_OUTPUT"
+            echo "::notice title=Windows x64 compiled::The browser and installer are built ${progress}"
+          elif [ "${code}" -eq 124 ]; then
+            echo "status=running" >> "$GITHUB_OUTPUT"
+            echo "::notice title=Windows x64 progress::Compiled ${progress:-nothing yet} in part 7. Free disk: $(df -h . | tail -1 | awk '{print $4}')"
+          else
+            exit "${code}"
+          fi
+      - name: Report failure
+        if: ${{ failure() }}
+        run: |
+          if [ -f "${RUNNER_TEMP}/engine.log" ]; then
+            body="$(tail -n 80 "${RUNNER_TEMP}/engine.log" | cut -c1-300 | sed -e 's/%/%25/g' | awk '{printf "%s%%0A", $0}')"
+            echo "::error title=Windows x64 part 7 failed (last 80 lines)::${body}"
+          fi
+      - name: Save the build tree
+        if: ${{ steps.build.outputs.status == 'running' }}
+        run: 7z a -tzip C:/ungoogled-chromium-windows/artifacts.zip C:/ungoogled-chromium-windows/build/src -mx=3 -mtc=on > /dev/null
+      - name: Upload the build tree
+        if: ${{ steps.build.outputs.status == 'running' }}
+        uses: actions/upload-artifact@v4
+        with:
+          name: windows-build-x64
+          path: C:/ungoogled-chromium-windows/artifacts.zip
+          overwrite: true
+          compression-level: 0
+          retention-days: 3
+      - name: Upload the installer and zip
+        if: ${{ steps.build.outputs.status == 'completed' }}
+        uses: actions/upload-artifact@v4
+        with:
+          name: windows-raw-x64
+          path: |
+            C:/ungoogled-chromium-windows/build/ungoogled-chromium_*.exe
+            C:/ungoogled-chromium-windows/build/ungoogled-chromium_*.zip
+          if-no-files-found: error
+          compression-level: 0
+          retention-days: 3
+
+  windows_x64_08:
+    name: Windows x64, part 8 of 16
+    runs-on: windows-2022
+    timeout-minutes: 360
+    needs: windows_x64_07
+    if: needs.windows_x64_07.outputs.status == 'running'
+    outputs:
+      status: ${{ steps.build.outputs.status }}
+    steps:
+      - name: Check out the engine build scripts
+        uses: actions/checkout@v4
+        with:
+          repository: ${{ env.UPSTREAM_REPO }}
+          ref: ${{ env.UPSTREAM_REF }}
+          submodules: recursive
+          persist-credentials: false
+      - name: Check out Kite
+        uses: actions/checkout@v4
+        with:
+          path: kite
+          persist-credentials: false
+      - name: Layer Kite onto the engine
+        run: node kite/engine/overlay.mjs windows
+      - name: Prepare the build machine
+        uses: ./.github/actions/prepare
+        with:
+          python-version: "3.12"
+      - name: Download build tree
+        uses: actions/download-artifact@v4
+        with:
+          name: windows-build-x64
+          path: C:/ungoogled-chromium-windows/build
+      - name: Unpack build tree
+        working-directory: C:/ungoogled-chromium-windows/build
+        run: |
+          7z x artifacts.zip -y > /dev/null
+          rm artifacts.zip
+      - name: Compile
+        id: build
+        working-directory: C:/ungoogled-chromium-windows
+        run: |
+          python -m pip install --quiet httplib2==0.22.0 clang==21.1.7
+          set +e
+          python -u build.py --ci -j 2 2>&1 | tee "${RUNNER_TEMP}/engine.log"
+          code=${PIPESTATUS[0]}
+          set -e
+          progress="$(grep -o '\[[0-9]*/[0-9]*\]' "${RUNNER_TEMP}/engine.log" | tail -1 || true)"
+          if [ "${code}" -eq 0 ]; then
+            echo "status=completed" >> "$GITHUB_OUTPUT"
+            echo "::notice title=Windows x64 compiled::The browser and installer are built ${progress}"
+          elif [ "${code}" -eq 124 ]; then
+            echo "status=running" >> "$GITHUB_OUTPUT"
+            echo "::notice title=Windows x64 progress::Compiled ${progress:-nothing yet} in part 8. Free disk: $(df -h . | tail -1 | awk '{print $4}')"
+          else
+            exit "${code}"
+          fi
+      - name: Report failure
+        if: ${{ failure() }}
+        run: |
+          if [ -f "${RUNNER_TEMP}/engine.log" ]; then
+            body="$(tail -n 80 "${RUNNER_TEMP}/engine.log" | cut -c1-300 | sed -e 's/%/%25/g' | awk '{printf "%s%%0A", $0}')"
+            echo "::error title=Windows x64 part 8 failed (last 80 lines)::${body}"
+          fi
+      - name: Save the build tree
+        if: ${{ steps.build.outputs.status == 'running' }}
+        run: 7z a -tzip C:/ungoogled-chromium-windows/artifacts.zip C:/ungoogled-chromium-windows/build/src -mx=3 -mtc=on > /dev/null
+      - name: Upload the build tree
+        if: ${{ steps.build.outputs.status == 'running' }}
+        uses: actions/upload-artifact@v4
+        with:
+          name: windows-build-x64
+          path: C:/ungoogled-chromium-windows/artifacts.zip
+          overwrite: true
+          compression-level: 0
+          retention-days: 3
+      - name: Upload the installer and zip
+        if: ${{ steps.build.outputs.status == 'completed' }}
+        uses: actions/upload-artifact@v4
+        with:
+          name: windows-raw-x64
+          path: |
+            C:/ungoogled-chromium-windows/build/ungoogled-chromium_*.exe
+            C:/ungoogled-chromium-windows/build/ungoogled-chromium_*.zip
+          if-no-files-found: error
+          compression-level: 0
+          retention-days: 3
+
+  windows_x64_09:
+    name: Windows x64, part 9 of 16
+    runs-on: windows-2022
+    timeout-minutes: 360
+    needs: windows_x64_08
+    if: needs.windows_x64_08.outputs.status == 'running'
+    outputs:
+      status: ${{ steps.build.outputs.status }}
+    steps:
+      - name: Check out the engine build scripts
+        uses: actions/checkout@v4
+        with:
+          repository: ${{ env.UPSTREAM_REPO }}
+          ref: ${{ env.UPSTREAM_REF }}
+          submodules: recursive
+          persist-credentials: false
+      - name: Check out Kite
+        uses: actions/checkout@v4
+        with:
+          path: kite
+          persist-credentials: false
+      - name: Layer Kite onto the engine
+        run: node kite/engine/overlay.mjs windows
+      - name: Prepare the build machine
+        uses: ./.github/actions/prepare
+        with:
+          python-version: "3.12"
+      - name: Download build tree
+        uses: actions/download-artifact@v4
+        with:
+          name: windows-build-x64
+          path: C:/ungoogled-chromium-windows/build
+      - name: Unpack build tree
+        working-directory: C:/ungoogled-chromium-windows/build
+        run: |
+          7z x artifacts.zip -y > /dev/null
+          rm artifacts.zip
+      - name: Compile
+        id: build
+        working-directory: C:/ungoogled-chromium-windows
+        run: |
+          python -m pip install --quiet httplib2==0.22.0 clang==21.1.7
+          set +e
+          python -u build.py --ci -j 2 2>&1 | tee "${RUNNER_TEMP}/engine.log"
+          code=${PIPESTATUS[0]}
+          set -e
+          progress="$(grep -o '\[[0-9]*/[0-9]*\]' "${RUNNER_TEMP}/engine.log" | tail -1 || true)"
+          if [ "${code}" -eq 0 ]; then
+            echo "status=completed" >> "$GITHUB_OUTPUT"
+            echo "::notice title=Windows x64 compiled::The browser and installer are built ${progress}"
+          elif [ "${code}" -eq 124 ]; then
+            echo "status=running" >> "$GITHUB_OUTPUT"
+            echo "::notice title=Windows x64 progress::Compiled ${progress:-nothing yet} in part 9. Free disk: $(df -h . | tail -1 | awk '{print $4}')"
+          else
+            exit "${code}"
+          fi
+      - name: Report failure
+        if: ${{ failure() }}
+        run: |
+          if [ -f "${RUNNER_TEMP}/engine.log" ]; then
+            body="$(tail -n 80 "${RUNNER_TEMP}/engine.log" | cut -c1-300 | sed -e 's/%/%25/g' | awk '{printf "%s%%0A", $0}')"
+            echo "::error title=Windows x64 part 9 failed (last 80 lines)::${body}"
+          fi
+      - name: Save the build tree
+        if: ${{ steps.build.outputs.status == 'running' }}
+        run: 7z a -tzip C:/ungoogled-chromium-windows/artifacts.zip C:/ungoogled-chromium-windows/build/src -mx=3 -mtc=on > /dev/null
+      - name: Upload the build tree
+        if: ${{ steps.build.outputs.status == 'running' }}
+        uses: actions/upload-artifact@v4
+        with:
+          name: windows-build-x64
+          path: C:/ungoogled-chromium-windows/artifacts.zip
+          overwrite: true
+          compression-level: 0
+          retention-days: 3
+      - name: Upload the installer and zip
+        if: ${{ steps.build.outputs.status == 'completed' }}
+        uses: actions/upload-artifact@v4
+        with:
+          name: windows-raw-x64
+          path: |
+            C:/ungoogled-chromium-windows/build/ungoogled-chromium_*.exe
+            C:/ungoogled-chromium-windows/build/ungoogled-chromium_*.zip
+          if-no-files-found: error
+          compression-level: 0
+          retention-days: 3
+
+  windows_x64_10:
+    name: Windows x64, part 10 of 16
+    runs-on: windows-2022
+    timeout-minutes: 360
+    needs: windows_x64_09
+    if: needs.windows_x64_09.outputs.status == 'running'
+    outputs:
+      status: ${{ steps.build.outputs.status }}
+    steps:
+      - name: Check out the engine build scripts
+        uses: actions/checkout@v4
+        with:
+          repository: ${{ env.UPSTREAM_REPO }}
+          ref: ${{ env.UPSTREAM_REF }}
+          submodules: recursive
+          persist-credentials: false
+      - name: Check out Kite
+        uses: actions/checkout@v4
+        with:
+          path: kite
+          persist-credentials: false
+      - name: Layer Kite onto the engine
+        run: node kite/engine/overlay.mjs windows
+      - name: Prepare the build machine
+        uses: ./.github/actions/prepare
+        with:
+          python-version: "3.12"
+      - name: Download build tree
+        uses: actions/download-artifact@v4
+        with:
+          name: windows-build-x64
+          path: C:/ungoogled-chromium-windows/build
+      - name: Unpack build tree
+        working-directory: C:/ungoogled-chromium-windows/build
+        run: |
+          7z x artifacts.zip -y > /dev/null
+          rm artifacts.zip
+      - name: Compile
+        id: build
+        working-directory: C:/ungoogled-chromium-windows
+        run: |
+          python -m pip install --quiet httplib2==0.22.0 clang==21.1.7
+          set +e
+          python -u build.py --ci -j 2 2>&1 | tee "${RUNNER_TEMP}/engine.log"
+          code=${PIPESTATUS[0]}
+          set -e
+          progress="$(grep -o '\[[0-9]*/[0-9]*\]' "${RUNNER_TEMP}/engine.log" | tail -1 || true)"
+          if [ "${code}" -eq 0 ]; then
+            echo "status=completed" >> "$GITHUB_OUTPUT"
+            echo "::notice title=Windows x64 compiled::The browser and installer are built ${progress}"
+          elif [ "${code}" -eq 124 ]; then
+            echo "status=running" >> "$GITHUB_OUTPUT"
+            echo "::notice title=Windows x64 progress::Compiled ${progress:-nothing yet} in part 10. Free disk: $(df -h . | tail -1 | awk '{print $4}')"
+          else
+            exit "${code}"
+          fi
+      - name: Report failure
+        if: ${{ failure() }}
+        run: |
+          if [ -f "${RUNNER_TEMP}/engine.log" ]; then
+            body="$(tail -n 80 "${RUNNER_TEMP}/engine.log" | cut -c1-300 | sed -e 's/%/%25/g' | awk '{printf "%s%%0A", $0}')"
+            echo "::error title=Windows x64 part 10 failed (last 80 lines)::${body}"
+          fi
+      - name: Save the build tree
+        if: ${{ steps.build.outputs.status == 'running' }}
+        run: 7z a -tzip C:/ungoogled-chromium-windows/artifacts.zip C:/ungoogled-chromium-windows/build/src -mx=3 -mtc=on > /dev/null
+      - name: Upload the build tree
+        if: ${{ steps.build.outputs.status == 'running' }}
+        uses: actions/upload-artifact@v4
+        with:
+          name: windows-build-x64
+          path: C:/ungoogled-chromium-windows/artifacts.zip
+          overwrite: true
+          compression-level: 0
+          retention-days: 3
+      - name: Upload the installer and zip
+        if: ${{ steps.build.outputs.status == 'completed' }}
+        uses: actions/upload-artifact@v4
+        with:
+          name: windows-raw-x64
+          path: |
+            C:/ungoogled-chromium-windows/build/ungoogled-chromium_*.exe
+            C:/ungoogled-chromium-windows/build/ungoogled-chromium_*.zip
+          if-no-files-found: error
+          compression-level: 0
+          retention-days: 3
+
+  windows_x64_11:
+    name: Windows x64, part 11 of 16
+    runs-on: windows-2022
+    timeout-minutes: 360
+    needs: windows_x64_10
+    if: needs.windows_x64_10.outputs.status == 'running'
+    outputs:
+      status: ${{ steps.build.outputs.status }}
+    steps:
+      - name: Check out the engine build scripts
+        uses: actions/checkout@v4
+        with:
+          repository: ${{ env.UPSTREAM_REPO }}
+          ref: ${{ env.UPSTREAM_REF }}
+          submodules: recursive
+          persist-credentials: false
+      - name: Check out Kite
+        uses: actions/checkout@v4
+        with:
+          path: kite
+          persist-credentials: false
+      - name: Layer Kite onto the engine
+        run: node kite/engine/overlay.mjs windows
+      - name: Prepare the build machine
+        uses: ./.github/actions/prepare
+        with:
+          python-version: "3.12"
+      - name: Download build tree
+        uses: actions/download-artifact@v4
+        with:
+          name: windows-build-x64
+          path: C:/ungoogled-chromium-windows/build
+      - name: Unpack build tree
+        working-directory: C:/ungoogled-chromium-windows/build
+        run: |
+          7z x artifacts.zip -y > /dev/null
+          rm artifacts.zip
+      - name: Compile
+        id: build
+        working-directory: C:/ungoogled-chromium-windows
+        run: |
+          python -m pip install --quiet httplib2==0.22.0 clang==21.1.7
+          set +e
+          python -u build.py --ci -j 2 2>&1 | tee "${RUNNER_TEMP}/engine.log"
+          code=${PIPESTATUS[0]}
+          set -e
+          progress="$(grep -o '\[[0-9]*/[0-9]*\]' "${RUNNER_TEMP}/engine.log" | tail -1 || true)"
+          if [ "${code}" -eq 0 ]; then
+            echo "status=completed" >> "$GITHUB_OUTPUT"
+            echo "::notice title=Windows x64 compiled::The browser and installer are built ${progress}"
+          elif [ "${code}" -eq 124 ]; then
+            echo "status=running" >> "$GITHUB_OUTPUT"
+            echo "::notice title=Windows x64 progress::Compiled ${progress:-nothing yet} in part 11. Free disk: $(df -h . | tail -1 | awk '{print $4}')"
+          else
+            exit "${code}"
+          fi
+      - name: Report failure
+        if: ${{ failure() }}
+        run: |
+          if [ -f "${RUNNER_TEMP}/engine.log" ]; then
+            body="$(tail -n 80 "${RUNNER_TEMP}/engine.log" | cut -c1-300 | sed -e 's/%/%25/g' | awk '{printf "%s%%0A", $0}')"
+            echo "::error title=Windows x64 part 11 failed (last 80 lines)::${body}"
+          fi
+      - name: Save the build tree
+        if: ${{ steps.build.outputs.status == 'running' }}
+        run: 7z a -tzip C:/ungoogled-chromium-windows/artifacts.zip C:/ungoogled-chromium-windows/build/src -mx=3 -mtc=on > /dev/null
+      - name: Upload the build tree
+        if: ${{ steps.build.outputs.status == 'running' }}
+        uses: actions/upload-artifact@v4
+        with:
+          name: windows-build-x64
+          path: C:/ungoogled-chromium-windows/artifacts.zip
+          overwrite: true
+          compression-level: 0
+          retention-days: 3
+      - name: Upload the installer and zip
+        if: ${{ steps.build.outputs.status == 'completed' }}
+        uses: actions/upload-artifact@v4
+        with:
+          name: windows-raw-x64
+          path: |
+            C:/ungoogled-chromium-windows/build/ungoogled-chromium_*.exe
+            C:/ungoogled-chromium-windows/build/ungoogled-chromium_*.zip
+          if-no-files-found: error
+          compression-level: 0
+          retention-days: 3
+
+  windows_x64_12:
+    name: Windows x64, part 12 of 16
+    runs-on: windows-2022
+    timeout-minutes: 360
+    needs: windows_x64_11
+    if: needs.windows_x64_11.outputs.status == 'running'
+    outputs:
+      status: ${{ steps.build.outputs.status }}
+    steps:
+      - name: Check out the engine build scripts
+        uses: actions/checkout@v4
+        with:
+          repository: ${{ env.UPSTREAM_REPO }}
+          ref: ${{ env.UPSTREAM_REF }}
+          submodules: recursive
+          persist-credentials: false
+      - name: Check out Kite
+        uses: actions/checkout@v4
+        with:
+          path: kite
+          persist-credentials: false
+      - name: Layer Kite onto the engine
+        run: node kite/engine/overlay.mjs windows
+      - name: Prepare the build machine
+        uses: ./.github/actions/prepare
+        with:
+          python-version: "3.12"
+      - name: Download build tree
+        uses: actions/download-artifact@v4
+        with:
+          name: windows-build-x64
+          path: C:/ungoogled-chromium-windows/build
+      - name: Unpack build tree
+        working-directory: C:/ungoogled-chromium-windows/build
+        run: |
+          7z x artifacts.zip -y > /dev/null
+          rm artifacts.zip
+      - name: Compile
+        id: build
+        working-directory: C:/ungoogled-chromium-windows
+        run: |
+          python -m pip install --quiet httplib2==0.22.0 clang==21.1.7
+          set +e
+          python -u build.py --ci -j 2 2>&1 | tee "${RUNNER_TEMP}/engine.log"
+          code=${PIPESTATUS[0]}
+          set -e
+          progress="$(grep -o '\[[0-9]*/[0-9]*\]' "${RUNNER_TEMP}/engine.log" | tail -1 || true)"
+          if [ "${code}" -eq 0 ]; then
+            echo "status=completed" >> "$GITHUB_OUTPUT"
+            echo "::notice title=Windows x64 compiled::The browser and installer are built ${progress}"
+          elif [ "${code}" -eq 124 ]; then
+            echo "status=running" >> "$GITHUB_OUTPUT"
+            echo "::notice title=Windows x64 progress::Compiled ${progress:-nothing yet} in part 12. Free disk: $(df -h . | tail -1 | awk '{print $4}')"
+          else
+            exit "${code}"
+          fi
+      - name: Report failure
+        if: ${{ failure() }}
+        run: |
+          if [ -f "${RUNNER_TEMP}/engine.log" ]; then
+            body="$(tail -n 80 "${RUNNER_TEMP}/engine.log" | cut -c1-300 | sed -e 's/%/%25/g' | awk '{printf "%s%%0A", $0}')"
+            echo "::error title=Windows x64 part 12 failed (last 80 lines)::${body}"
+          fi
+      - name: Save the build tree
+        if: ${{ steps.build.outputs.status == 'running' }}
+        run: 7z a -tzip C:/ungoogled-chromium-windows/artifacts.zip C:/ungoogled-chromium-windows/build/src -mx=3 -mtc=on > /dev/null
+      - name: Upload the build tree
+        if: ${{ steps.build.outputs.status == 'running' }}
+        uses: actions/upload-artifact@v4
+        with:
+          name: windows-build-x64
+          path: C:/ungoogled-chromium-windows/artifacts.zip
+          overwrite: true
+          compression-level: 0
+          retention-days: 3
+      - name: Upload the installer and zip
+        if: ${{ steps.build.outputs.status == 'completed' }}
+        uses: actions/upload-artifact@v4
+        with:
+          name: windows-raw-x64
+          path: |
+            C:/ungoogled-chromium-windows/build/ungoogled-chromium_*.exe
+            C:/ungoogled-chromium-windows/build/ungoogled-chromium_*.zip
+          if-no-files-found: error
+          compression-level: 0
+          retention-days: 3
+
+  windows_x64_13:
+    name: Windows x64, part 13 of 16
+    runs-on: windows-2022
+    timeout-minutes: 360
+    needs: windows_x64_12
+    if: needs.windows_x64_12.outputs.status == 'running'
+    outputs:
+      status: ${{ steps.build.outputs.status }}
+    steps:
+      - name: Check out the engine build scripts
+        uses: actions/checkout@v4
+        with:
+          repository: ${{ env.UPSTREAM_REPO }}
+          ref: ${{ env.UPSTREAM_REF }}
+          submodules: recursive
+          persist-credentials: false
+      - name: Check out Kite
+        uses: actions/checkout@v4
+        with:
+          path: kite
+          persist-credentials: false
+      - name: Layer Kite onto the engine
+        run: node kite/engine/overlay.mjs windows
+      - name: Prepare the build machine
+        uses: ./.github/actions/prepare
+        with:
+          python-version: "3.12"
+      - name: Download build tree
+        uses: actions/download-artifact@v4
+        with:
+          name: windows-build-x64
+          path: C:/ungoogled-chromium-windows/build
+      - name: Unpack build tree
+        working-directory: C:/ungoogled-chromium-windows/build
+        run: |
+          7z x artifacts.zip -y > /dev/null
+          rm artifacts.zip
+      - name: Compile
+        id: build
+        working-directory: C:/ungoogled-chromium-windows
+        run: |
+          python -m pip install --quiet httplib2==0.22.0 clang==21.1.7
+          set +e
+          python -u build.py --ci -j 2 2>&1 | tee "${RUNNER_TEMP}/engine.log"
+          code=${PIPESTATUS[0]}
+          set -e
+          progress="$(grep -o '\[[0-9]*/[0-9]*\]' "${RUNNER_TEMP}/engine.log" | tail -1 || true)"
+          if [ "${code}" -eq 0 ]; then
+            echo "status=completed" >> "$GITHUB_OUTPUT"
+            echo "::notice title=Windows x64 compiled::The browser and installer are built ${progress}"
+          elif [ "${code}" -eq 124 ]; then
+            echo "status=running" >> "$GITHUB_OUTPUT"
+            echo "::notice title=Windows x64 progress::Compiled ${progress:-nothing yet} in part 13. Free disk: $(df -h . | tail -1 | awk '{print $4}')"
+          else
+            exit "${code}"
+          fi
+      - name: Report failure
+        if: ${{ failure() }}
+        run: |
+          if [ -f "${RUNNER_TEMP}/engine.log" ]; then
+            body="$(tail -n 80 "${RUNNER_TEMP}/engine.log" | cut -c1-300 | sed -e 's/%/%25/g' | awk '{printf "%s%%0A", $0}')"
+            echo "::error title=Windows x64 part 13 failed (last 80 lines)::${body}"
+          fi
+      - name: Save the build tree
+        if: ${{ steps.build.outputs.status == 'running' }}
+        run: 7z a -tzip C:/ungoogled-chromium-windows/artifacts.zip C:/ungoogled-chromium-windows/build/src -mx=3 -mtc=on > /dev/null
+      - name: Upload the build tree
+        if: ${{ steps.build.outputs.status == 'running' }}
+        uses: actions/upload-artifact@v4
+        with:
+          name: windows-build-x64
+          path: C:/ungoogled-chromium-windows/artifacts.zip
+          overwrite: true
+          compression-level: 0
+          retention-days: 3
+      - name: Upload the installer and zip
+        if: ${{ steps.build.outputs.status == 'completed' }}
+        uses: actions/upload-artifact@v4
+        with:
+          name: windows-raw-x64
+          path: |
+            C:/ungoogled-chromium-windows/build/ungoogled-chromium_*.exe
+            C:/ungoogled-chromium-windows/build/ungoogled-chromium_*.zip
+          if-no-files-found: error
+          compression-level: 0
+          retention-days: 3
+
+  windows_x64_14:
+    name: Windows x64, part 14 of 16
+    runs-on: windows-2022
+    timeout-minutes: 360
+    needs: windows_x64_13
+    if: needs.windows_x64_13.outputs.status == 'running'
+    outputs:
+      status: ${{ steps.build.outputs.status }}
+    steps:
+      - name: Check out the engine build scripts
+        uses: actions/checkout@v4
+        with:
+          repository: ${{ env.UPSTREAM_REPO }}
+          ref: ${{ env.UPSTREAM_REF }}
+          submodules: recursive
+          persist-credentials: false
+      - name: Check out Kite
+        uses: actions/checkout@v4
+        with:
+          path: kite
+          persist-credentials: false
+      - name: Layer Kite onto the engine
+        run: node kite/engine/overlay.mjs windows
+      - name: Prepare the build machine
+        uses: ./.github/actions/prepare
+        with:
+          python-version: "3.12"
+      - name: Download build tree
+        uses: actions/download-artifact@v4
+        with:
+          name: windows-build-x64
+          path: C:/ungoogled-chromium-windows/build
+      - name: Unpack build tree
+        working-directory: C:/ungoogled-chromium-windows/build
+        run: |
+          7z x artifacts.zip -y > /dev/null
+          rm artifacts.zip
+      - name: Compile
+        id: build
+        working-directory: C:/ungoogled-chromium-windows
+        run: |
+          python -m pip install --quiet httplib2==0.22.0 clang==21.1.7
+          set +e
+          python -u build.py --ci -j 2 2>&1 | tee "${RUNNER_TEMP}/engine.log"
+          code=${PIPESTATUS[0]}
+          set -e
+          progress="$(grep -o '\[[0-9]*/[0-9]*\]' "${RUNNER_TEMP}/engine.log" | tail -1 || true)"
+          if [ "${code}" -eq 0 ]; then
+            echo "status=completed" >> "$GITHUB_OUTPUT"
+            echo "::notice title=Windows x64 compiled::The browser and installer are built ${progress}"
+          elif [ "${code}" -eq 124 ]; then
+            echo "status=running" >> "$GITHUB_OUTPUT"
+            echo "::notice title=Windows x64 progress::Compiled ${progress:-nothing yet} in part 14. Free disk: $(df -h . | tail -1 | awk '{print $4}')"
+          else
+            exit "${code}"
+          fi
+      - name: Report failure
+        if: ${{ failure() }}
+        run: |
+          if [ -f "${RUNNER_TEMP}/engine.log" ]; then
+            body="$(tail -n 80 "${RUNNER_TEMP}/engine.log" | cut -c1-300 | sed -e 's/%/%25/g' | awk '{printf "%s%%0A", $0}')"
+            echo "::error title=Windows x64 part 14 failed (last 80 lines)::${body}"
+          fi
+      - name: Save the build tree
+        if: ${{ steps.build.outputs.status == 'running' }}
+        run: 7z a -tzip C:/ungoogled-chromium-windows/artifacts.zip C:/ungoogled-chromium-windows/build/src -mx=3 -mtc=on > /dev/null
+      - name: Upload the build tree
+        if: ${{ steps.build.outputs.status == 'running' }}
+        uses: actions/upload-artifact@v4
+        with:
+          name: windows-build-x64
+          path: C:/ungoogled-chromium-windows/artifacts.zip
+          overwrite: true
+          compression-level: 0
+          retention-days: 3
+      - name: Upload the installer and zip
+        if: ${{ steps.build.outputs.status == 'completed' }}
+        uses: actions/upload-artifact@v4
+        with:
+          name: windows-raw-x64
+          path: |
+            C:/ungoogled-chromium-windows/build/ungoogled-chromium_*.exe
+            C:/ungoogled-chromium-windows/build/ungoogled-chromium_*.zip
+          if-no-files-found: error
+          compression-level: 0
+          retention-days: 3
+
+  windows_x64_15:
+    name: Windows x64, part 15 of 16
+    runs-on: windows-2022
+    timeout-minutes: 360
+    needs: windows_x64_14
+    if: needs.windows_x64_14.outputs.status == 'running'
+    outputs:
+      status: ${{ steps.build.outputs.status }}
+    steps:
+      - name: Check out the engine build scripts
+        uses: actions/checkout@v4
+        with:
+          repository: ${{ env.UPSTREAM_REPO }}
+          ref: ${{ env.UPSTREAM_REF }}
+          submodules: recursive
+          persist-credentials: false
+      - name: Check out Kite
+        uses: actions/checkout@v4
+        with:
+          path: kite
+          persist-credentials: false
+      - name: Layer Kite onto the engine
+        run: node kite/engine/overlay.mjs windows
+      - name: Prepare the build machine
+        uses: ./.github/actions/prepare
+        with:
+          python-version: "3.12"
+      - name: Download build tree
+        uses: actions/download-artifact@v4
+        with:
+          name: windows-build-x64
+          path: C:/ungoogled-chromium-windows/build
+      - name: Unpack build tree
+        working-directory: C:/ungoogled-chromium-windows/build
+        run: |
+          7z x artifacts.zip -y > /dev/null
+          rm artifacts.zip
+      - name: Compile
+        id: build
+        working-directory: C:/ungoogled-chromium-windows
+        run: |
+          python -m pip install --quiet httplib2==0.22.0 clang==21.1.7
+          set +e
+          python -u build.py --ci -j 2 2>&1 | tee "${RUNNER_TEMP}/engine.log"
+          code=${PIPESTATUS[0]}
+          set -e
+          progress="$(grep -o '\[[0-9]*/[0-9]*\]' "${RUNNER_TEMP}/engine.log" | tail -1 || true)"
+          if [ "${code}" -eq 0 ]; then
+            echo "status=completed" >> "$GITHUB_OUTPUT"
+            echo "::notice title=Windows x64 compiled::The browser and installer are built ${progress}"
+          elif [ "${code}" -eq 124 ]; then
+            echo "status=running" >> "$GITHUB_OUTPUT"
+            echo "::notice title=Windows x64 progress::Compiled ${progress:-nothing yet} in part 15. Free disk: $(df -h . | tail -1 | awk '{print $4}')"
+          else
+            exit "${code}"
+          fi
+      - name: Report failure
+        if: ${{ failure() }}
+        run: |
+          if [ -f "${RUNNER_TEMP}/engine.log" ]; then
+            body="$(tail -n 80 "${RUNNER_TEMP}/engine.log" | cut -c1-300 | sed -e 's/%/%25/g' | awk '{printf "%s%%0A", $0}')"
+            echo "::error title=Windows x64 part 15 failed (last 80 lines)::${body}"
+          fi
+      - name: Save the build tree
+        if: ${{ steps.build.outputs.status == 'running' }}
+        run: 7z a -tzip C:/ungoogled-chromium-windows/artifacts.zip C:/ungoogled-chromium-windows/build/src -mx=3 -mtc=on > /dev/null
+      - name: Upload the build tree
+        if: ${{ steps.build.outputs.status == 'running' }}
+        uses: actions/upload-artifact@v4
+        with:
+          name: windows-build-x64
+          path: C:/ungoogled-chromium-windows/artifacts.zip
+          overwrite: true
+          compression-level: 0
+          retention-days: 3
+      - name: Upload the installer and zip
+        if: ${{ steps.build.outputs.status == 'completed' }}
+        uses: actions/upload-artifact@v4
+        with:
+          name: windows-raw-x64
+          path: |
+            C:/ungoogled-chromium-windows/build/ungoogled-chromium_*.exe
+            C:/ungoogled-chromium-windows/build/ungoogled-chromium_*.zip
+          if-no-files-found: error
+          compression-level: 0
+          retention-days: 3
+
+  windows_x64_16:
+    name: Windows x64, part 16 of 16
+    runs-on: windows-2022
+    timeout-minutes: 360
+    needs: windows_x64_15
+    if: needs.windows_x64_15.outputs.status == 'running'
+    steps:
+      - name: Check out the engine build scripts
+        uses: actions/checkout@v4
+        with:
+          repository: ${{ env.UPSTREAM_REPO }}
+          ref: ${{ env.UPSTREAM_REF }}
+          submodules: recursive
+          persist-credentials: false
+      - name: Check out Kite
+        uses: actions/checkout@v4
+        with:
+          path: kite
+          persist-credentials: false
+      - name: Layer Kite onto the engine
+        run: node kite/engine/overlay.mjs windows
+      - name: Prepare the build machine
+        uses: ./.github/actions/prepare
+        with:
+          python-version: "3.12"
+      - name: Download build tree
+        uses: actions/download-artifact@v4
+        with:
+          name: windows-build-x64
+          path: C:/ungoogled-chromium-windows/build
+      - name: Unpack build tree
+        working-directory: C:/ungoogled-chromium-windows/build
+        run: |
+          7z x artifacts.zip -y > /dev/null
+          rm artifacts.zip
+      - name: Compile
+        id: build
+        working-directory: C:/ungoogled-chromium-windows
+        run: |
+          python -m pip install --quiet httplib2==0.22.0 clang==21.1.7
+          set +e
+          python -u build.py --ci -j 2 2>&1 | tee "${RUNNER_TEMP}/engine.log"
+          code=${PIPESTATUS[0]}
+          set -e
+          progress="$(grep -o '\[[0-9]*/[0-9]*\]' "${RUNNER_TEMP}/engine.log" | tail -1 || true)"
+          if [ "${code}" -eq 0 ]; then
+            echo "status=completed" >> "$GITHUB_OUTPUT"
+            echo "::notice title=Windows x64 compiled::The browser and installer are built ${progress}"
+          elif [ "${code}" -eq 124 ]; then
+            echo "::error title=Windows x64 needs more parts::Still compiling after 16 parts ${progress}."
+            exit 1
+          else
+            exit "${code}"
+          fi
+      - name: Report failure
+        if: ${{ failure() }}
+        run: |
+          if [ -f "${RUNNER_TEMP}/engine.log" ]; then
+            body="$(tail -n 80 "${RUNNER_TEMP}/engine.log" | cut -c1-300 | sed -e 's/%/%25/g' | awk '{printf "%s%%0A", $0}')"
+            echo "::error title=Windows x64 part 16 failed (last 80 lines)::${body}"
+          fi
+      - name: Upload the installer and zip
+        if: ${{ success() }}
+        uses: actions/upload-artifact@v4
+        with:
+          name: windows-raw-x64
+          path: |
+            C:/ungoogled-chromium-windows/build/ungoogled-chromium_*.exe
+            C:/ungoogled-chromium-windows/build/ungoogled-chromium_*.zip
+          if-no-files-found: error
+          compression-level: 0
+          retention-days: 3
+
+  windows_arm64_01:
+    name: Windows arm64, part 1 of 16
+    runs-on: windows-2022
+    timeout-minutes: 360
+    needs: changes
+    if: needs.changes.outputs.build == 'true'
+    outputs:
+      status: ${{ steps.build.outputs.status }}
+    steps:
+      - name: Check out the engine build scripts
+        uses: actions/checkout@v4
+        with:
+          repository: ${{ env.UPSTREAM_REPO }}
+          ref: ${{ env.UPSTREAM_REF }}
+          submodules: recursive
+          persist-credentials: false
+      - name: Check out Kite
+        uses: actions/checkout@v4
+        with:
+          path: kite
+          persist-credentials: false
+      - name: Layer Kite onto the engine
+        run: node kite/engine/overlay.mjs windows
+      - name: Prepare the build machine
+        uses: ./.github/actions/prepare
+        with:
+          python-version: "3.12"
+      - name: Fetch, patch, brand and compile
+        id: build
+        working-directory: C:/ungoogled-chromium-windows
+        run: |
+          python -m pip install --quiet httplib2==0.22.0 clang==21.1.7
+          set +e
+          python -u build.py --ci -j 2 --arm 2>&1 | tee "${RUNNER_TEMP}/engine.log"
+          code=${PIPESTATUS[0]}
+          set -e
+          progress="$(grep -o '\[[0-9]*/[0-9]*\]' "${RUNNER_TEMP}/engine.log" | tail -1 || true)"
+          if [ "${code}" -eq 0 ]; then
+            echo "status=completed" >> "$GITHUB_OUTPUT"
+            echo "::notice title=Windows arm64 compiled::The browser and installer are built ${progress}"
+          elif [ "${code}" -eq 124 ]; then
+            echo "status=running" >> "$GITHUB_OUTPUT"
+            echo "::notice title=Windows arm64 progress::Compiled ${progress:-nothing yet} in part 1. Free disk: $(df -h . | tail -1 | awk '{print $4}')"
+          else
+            exit "${code}"
+          fi
+      - name: Report failure
+        if: ${{ failure() }}
+        run: |
+          if [ -f "${RUNNER_TEMP}/engine.log" ]; then
+            body="$(tail -n 80 "${RUNNER_TEMP}/engine.log" | cut -c1-300 | sed -e 's/%/%25/g' | awk '{printf "%s%%0A", $0}')"
+            echo "::error title=Windows arm64 part 1 failed (last 80 lines)::${body}"
+          fi
+      - name: Save the build tree
+        if: ${{ steps.build.outputs.status == 'running' }}
+        run: 7z a -tzip C:/ungoogled-chromium-windows/artifacts.zip C:/ungoogled-chromium-windows/build/src -mx=3 -mtc=on > /dev/null
+      - name: Upload the build tree
+        if: ${{ steps.build.outputs.status == 'running' }}
+        uses: actions/upload-artifact@v4
+        with:
+          name: windows-build-arm64
+          path: C:/ungoogled-chromium-windows/artifacts.zip
+          overwrite: true
+          compression-level: 0
+          retention-days: 3
+      - name: Upload the installer and zip
+        if: ${{ steps.build.outputs.status == 'completed' }}
+        uses: actions/upload-artifact@v4
+        with:
+          name: windows-raw-arm64
+          path: |
+            C:/ungoogled-chromium-windows/build/ungoogled-chromium_*.exe
+            C:/ungoogled-chromium-windows/build/ungoogled-chromium_*.zip
+          if-no-files-found: error
+          compression-level: 0
+          retention-days: 3
+
+  windows_arm64_02:
+    name: Windows arm64, part 2 of 16
+    runs-on: windows-2022
+    timeout-minutes: 360
+    needs: windows_arm64_01
+    if: needs.windows_arm64_01.outputs.status == 'running'
+    outputs:
+      status: ${{ steps.build.outputs.status }}
+    steps:
+      - name: Check out the engine build scripts
+        uses: actions/checkout@v4
+        with:
+          repository: ${{ env.UPSTREAM_REPO }}
+          ref: ${{ env.UPSTREAM_REF }}
+          submodules: recursive
+          persist-credentials: false
+      - name: Check out Kite
+        uses: actions/checkout@v4
+        with:
+          path: kite
+          persist-credentials: false
+      - name: Layer Kite onto the engine
+        run: node kite/engine/overlay.mjs windows
+      - name: Prepare the build machine
+        uses: ./.github/actions/prepare
+        with:
+          python-version: "3.12"
+      - name: Download build tree
+        uses: actions/download-artifact@v4
+        with:
+          name: windows-build-arm64
+          path: C:/ungoogled-chromium-windows/build
+      - name: Unpack build tree
+        working-directory: C:/ungoogled-chromium-windows/build
+        run: |
+          7z x artifacts.zip -y > /dev/null
+          rm artifacts.zip
+      - name: Compile
+        id: build
+        working-directory: C:/ungoogled-chromium-windows
+        run: |
+          python -m pip install --quiet httplib2==0.22.0 clang==21.1.7
+          set +e
+          python -u build.py --ci -j 2 --arm 2>&1 | tee "${RUNNER_TEMP}/engine.log"
+          code=${PIPESTATUS[0]}
+          set -e
+          progress="$(grep -o '\[[0-9]*/[0-9]*\]' "${RUNNER_TEMP}/engine.log" | tail -1 || true)"
+          if [ "${code}" -eq 0 ]; then
+            echo "status=completed" >> "$GITHUB_OUTPUT"
+            echo "::notice title=Windows arm64 compiled::The browser and installer are built ${progress}"
+          elif [ "${code}" -eq 124 ]; then
+            echo "status=running" >> "$GITHUB_OUTPUT"
+            echo "::notice title=Windows arm64 progress::Compiled ${progress:-nothing yet} in part 2. Free disk: $(df -h . | tail -1 | awk '{print $4}')"
+          else
+            exit "${code}"
+          fi
+      - name: Report failure
+        if: ${{ failure() }}
+        run: |
+          if [ -f "${RUNNER_TEMP}/engine.log" ]; then
+            body="$(tail -n 80 "${RUNNER_TEMP}/engine.log" | cut -c1-300 | sed -e 's/%/%25/g' | awk '{printf "%s%%0A", $0}')"
+            echo "::error title=Windows arm64 part 2 failed (last 80 lines)::${body}"
+          fi
+      - name: Save the build tree
+        if: ${{ steps.build.outputs.status == 'running' }}
+        run: 7z a -tzip C:/ungoogled-chromium-windows/artifacts.zip C:/ungoogled-chromium-windows/build/src -mx=3 -mtc=on > /dev/null
+      - name: Upload the build tree
+        if: ${{ steps.build.outputs.status == 'running' }}
+        uses: actions/upload-artifact@v4
+        with:
+          name: windows-build-arm64
+          path: C:/ungoogled-chromium-windows/artifacts.zip
+          overwrite: true
+          compression-level: 0
+          retention-days: 3
+      - name: Upload the installer and zip
+        if: ${{ steps.build.outputs.status == 'completed' }}
+        uses: actions/upload-artifact@v4
+        with:
+          name: windows-raw-arm64
+          path: |
+            C:/ungoogled-chromium-windows/build/ungoogled-chromium_*.exe
+            C:/ungoogled-chromium-windows/build/ungoogled-chromium_*.zip
+          if-no-files-found: error
+          compression-level: 0
+          retention-days: 3
+
+  windows_arm64_03:
+    name: Windows arm64, part 3 of 16
+    runs-on: windows-2022
+    timeout-minutes: 360
+    needs: windows_arm64_02
+    if: needs.windows_arm64_02.outputs.status == 'running'
+    outputs:
+      status: ${{ steps.build.outputs.status }}
+    steps:
+      - name: Check out the engine build scripts
+        uses: actions/checkout@v4
+        with:
+          repository: ${{ env.UPSTREAM_REPO }}
+          ref: ${{ env.UPSTREAM_REF }}
+          submodules: recursive
+          persist-credentials: false
+      - name: Check out Kite
+        uses: actions/checkout@v4
+        with:
+          path: kite
+          persist-credentials: false
+      - name: Layer Kite onto the engine
+        run: node kite/engine/overlay.mjs windows
+      - name: Prepare the build machine
+        uses: ./.github/actions/prepare
+        with:
+          python-version: "3.12"
+      - name: Download build tree
+        uses: actions/download-artifact@v4
+        with:
+          name: windows-build-arm64
+          path: C:/ungoogled-chromium-windows/build
+      - name: Unpack build tree
+        working-directory: C:/ungoogled-chromium-windows/build
+        run: |
+          7z x artifacts.zip -y > /dev/null
+          rm artifacts.zip
+      - name: Compile
+        id: build
+        working-directory: C:/ungoogled-chromium-windows
+        run: |
+          python -m pip install --quiet httplib2==0.22.0 clang==21.1.7
+          set +e
+          python -u build.py --ci -j 2 --arm 2>&1 | tee "${RUNNER_TEMP}/engine.log"
+          code=${PIPESTATUS[0]}
+          set -e
+          progress="$(grep -o '\[[0-9]*/[0-9]*\]' "${RUNNER_TEMP}/engine.log" | tail -1 || true)"
+          if [ "${code}" -eq 0 ]; then
+            echo "status=completed" >> "$GITHUB_OUTPUT"
+            echo "::notice title=Windows arm64 compiled::The browser and installer are built ${progress}"
+          elif [ "${code}" -eq 124 ]; then
+            echo "status=running" >> "$GITHUB_OUTPUT"
+            echo "::notice title=Windows arm64 progress::Compiled ${progress:-nothing yet} in part 3. Free disk: $(df -h . | tail -1 | awk '{print $4}')"
+          else
+            exit "${code}"
+          fi
+      - name: Report failure
+        if: ${{ failure() }}
+        run: |
+          if [ -f "${RUNNER_TEMP}/engine.log" ]; then
+            body="$(tail -n 80 "${RUNNER_TEMP}/engine.log" | cut -c1-300 | sed -e 's/%/%25/g' | awk '{printf "%s%%0A", $0}')"
+            echo "::error title=Windows arm64 part 3 failed (last 80 lines)::${body}"
+          fi
+      - name: Save the build tree
+        if: ${{ steps.build.outputs.status == 'running' }}
+        run: 7z a -tzip C:/ungoogled-chromium-windows/artifacts.zip C:/ungoogled-chromium-windows/build/src -mx=3 -mtc=on > /dev/null
+      - name: Upload the build tree
+        if: ${{ steps.build.outputs.status == 'running' }}
+        uses: actions/upload-artifact@v4
+        with:
+          name: windows-build-arm64
+          path: C:/ungoogled-chromium-windows/artifacts.zip
+          overwrite: true
+          compression-level: 0
+          retention-days: 3
+      - name: Upload the installer and zip
+        if: ${{ steps.build.outputs.status == 'completed' }}
+        uses: actions/upload-artifact@v4
+        with:
+          name: windows-raw-arm64
+          path: |
+            C:/ungoogled-chromium-windows/build/ungoogled-chromium_*.exe
+            C:/ungoogled-chromium-windows/build/ungoogled-chromium_*.zip
+          if-no-files-found: error
+          compression-level: 0
+          retention-days: 3
+
+  windows_arm64_04:
+    name: Windows arm64, part 4 of 16
+    runs-on: windows-2022
+    timeout-minutes: 360
+    needs: windows_arm64_03
+    if: needs.windows_arm64_03.outputs.status == 'running'
+    outputs:
+      status: ${{ steps.build.outputs.status }}
+    steps:
+      - name: Check out the engine build scripts
+        uses: actions/checkout@v4
+        with:
+          repository: ${{ env.UPSTREAM_REPO }}
+          ref: ${{ env.UPSTREAM_REF }}
+          submodules: recursive
+          persist-credentials: false
+      - name: Check out Kite
+        uses: actions/checkout@v4
+        with:
+          path: kite
+          persist-credentials: false
+      - name: Layer Kite onto the engine
+        run: node kite/engine/overlay.mjs windows
+      - name: Prepare the build machine
+        uses: ./.github/actions/prepare
+        with:
+          python-version: "3.12"
+      - name: Download build tree
+        uses: actions/download-artifact@v4
+        with:
+          name: windows-build-arm64
+          path: C:/ungoogled-chromium-windows/build
+      - name: Unpack build tree
+        working-directory: C:/ungoogled-chromium-windows/build
+        run: |
+          7z x artifacts.zip -y > /dev/null
+          rm artifacts.zip
+      - name: Compile
+        id: build
+        working-directory: C:/ungoogled-chromium-windows
+        run: |
+          python -m pip install --quiet httplib2==0.22.0 clang==21.1.7
+          set +e
+          python -u build.py --ci -j 2 --arm 2>&1 | tee "${RUNNER_TEMP}/engine.log"
+          code=${PIPESTATUS[0]}
+          set -e
+          progress="$(grep -o '\[[0-9]*/[0-9]*\]' "${RUNNER_TEMP}/engine.log" | tail -1 || true)"
+          if [ "${code}" -eq 0 ]; then
+            echo "status=completed" >> "$GITHUB_OUTPUT"
+            echo "::notice title=Windows arm64 compiled::The browser and installer are built ${progress}"
+          elif [ "${code}" -eq 124 ]; then
+            echo "status=running" >> "$GITHUB_OUTPUT"
+            echo "::notice title=Windows arm64 progress::Compiled ${progress:-nothing yet} in part 4. Free disk: $(df -h . | tail -1 | awk '{print $4}')"
+          else
+            exit "${code}"
+          fi
+      - name: Report failure
+        if: ${{ failure() }}
+        run: |
+          if [ -f "${RUNNER_TEMP}/engine.log" ]; then
+            body="$(tail -n 80 "${RUNNER_TEMP}/engine.log" | cut -c1-300 | sed -e 's/%/%25/g' | awk '{printf "%s%%0A", $0}')"
+            echo "::error title=Windows arm64 part 4 failed (last 80 lines)::${body}"
+          fi
+      - name: Save the build tree
+        if: ${{ steps.build.outputs.status == 'running' }}
+        run: 7z a -tzip C:/ungoogled-chromium-windows/artifacts.zip C:/ungoogled-chromium-windows/build/src -mx=3 -mtc=on > /dev/null
+      - name: Upload the build tree
+        if: ${{ steps.build.outputs.status == 'running' }}
+        uses: actions/upload-artifact@v4
+        with:
+          name: windows-build-arm64
+          path: C:/ungoogled-chromium-windows/artifacts.zip
+          overwrite: true
+          compression-level: 0
+          retention-days: 3
+      - name: Upload the installer and zip
+        if: ${{ steps.build.outputs.status == 'completed' }}
+        uses: actions/upload-artifact@v4
+        with:
+          name: windows-raw-arm64
+          path: |
+            C:/ungoogled-chromium-windows/build/ungoogled-chromium_*.exe
+            C:/ungoogled-chromium-windows/build/ungoogled-chromium_*.zip
+          if-no-files-found: error
+          compression-level: 0
+          retention-days: 3
+
+  windows_arm64_05:
+    name: Windows arm64, part 5 of 16
+    runs-on: windows-2022
+    timeout-minutes: 360
+    needs: windows_arm64_04
+    if: needs.windows_arm64_04.outputs.status == 'running'
+    outputs:
+      status: ${{ steps.build.outputs.status }}
+    steps:
+      - name: Check out the engine build scripts
+        uses: actions/checkout@v4
+        with:
+          repository: ${{ env.UPSTREAM_REPO }}
+          ref: ${{ env.UPSTREAM_REF }}
+          submodules: recursive
+          persist-credentials: false
+      - name: Check out Kite
+        uses: actions/checkout@v4
+        with:
+          path: kite
+          persist-credentials: false
+      - name: Layer Kite onto the engine
+        run: node kite/engine/overlay.mjs windows
+      - name: Prepare the build machine
+        uses: ./.github/actions/prepare
+        with:
+          python-version: "3.12"
+      - name: Download build tree
+        uses: actions/download-artifact@v4
+        with:
+          name: windows-build-arm64
+          path: C:/ungoogled-chromium-windows/build
+      - name: Unpack build tree
+        working-directory: C:/ungoogled-chromium-windows/build
+        run: |
+          7z x artifacts.zip -y > /dev/null
+          rm artifacts.zip
+      - name: Compile
+        id: build
+        working-directory: C:/ungoogled-chromium-windows
+        run: |
+          python -m pip install --quiet httplib2==0.22.0 clang==21.1.7
+          set +e
+          python -u build.py --ci -j 2 --arm 2>&1 | tee "${RUNNER_TEMP}/engine.log"
+          code=${PIPESTATUS[0]}
+          set -e
+          progress="$(grep -o '\[[0-9]*/[0-9]*\]' "${RUNNER_TEMP}/engine.log" | tail -1 || true)"
+          if [ "${code}" -eq 0 ]; then
+            echo "status=completed" >> "$GITHUB_OUTPUT"
+            echo "::notice title=Windows arm64 compiled::The browser and installer are built ${progress}"
+          elif [ "${code}" -eq 124 ]; then
+            echo "status=running" >> "$GITHUB_OUTPUT"
+            echo "::notice title=Windows arm64 progress::Compiled ${progress:-nothing yet} in part 5. Free disk: $(df -h . | tail -1 | awk '{print $4}')"
+          else
+            exit "${code}"
+          fi
+      - name: Report failure
+        if: ${{ failure() }}
+        run: |
+          if [ -f "${RUNNER_TEMP}/engine.log" ]; then
+            body="$(tail -n 80 "${RUNNER_TEMP}/engine.log" | cut -c1-300 | sed -e 's/%/%25/g' | awk '{printf "%s%%0A", $0}')"
+            echo "::error title=Windows arm64 part 5 failed (last 80 lines)::${body}"
+          fi
+      - name: Save the build tree
+        if: ${{ steps.build.outputs.status == 'running' }}
+        run: 7z a -tzip C:/ungoogled-chromium-windows/artifacts.zip C:/ungoogled-chromium-windows/build/src -mx=3 -mtc=on > /dev/null
+      - name: Upload the build tree
+        if: ${{ steps.build.outputs.status == 'running' }}
+        uses: actions/upload-artifact@v4
+        with:
+          name: windows-build-arm64
+          path: C:/ungoogled-chromium-windows/artifacts.zip
+          overwrite: true
+          compression-level: 0
+          retention-days: 3
+      - name: Upload the installer and zip
+        if: ${{ steps.build.outputs.status == 'completed' }}
+        uses: actions/upload-artifact@v4
+        with:
+          name: windows-raw-arm64
+          path: |
+            C:/ungoogled-chromium-windows/build/ungoogled-chromium_*.exe
+            C:/ungoogled-chromium-windows/build/ungoogled-chromium_*.zip
+          if-no-files-found: error
+          compression-level: 0
+          retention-days: 3
+
+  windows_arm64_06:
+    name: Windows arm64, part 6 of 16
+    runs-on: windows-2022
+    timeout-minutes: 360
+    needs: windows_arm64_05
+    if: needs.windows_arm64_05.outputs.status == 'running'
+    outputs:
+      status: ${{ steps.build.outputs.status }}
+    steps:
+      - name: Check out the engine build scripts
+        uses: actions/checkout@v4
+        with:
+          repository: ${{ env.UPSTREAM_REPO }}
+          ref: ${{ env.UPSTREAM_REF }}
+          submodules: recursive
+          persist-credentials: false
+      - name: Check out Kite
+        uses: actions/checkout@v4
+        with:
+          path: kite
+          persist-credentials: false
+      - name: Layer Kite onto the engine
+        run: node kite/engine/overlay.mjs windows
+      - name: Prepare the build machine
+        uses: ./.github/actions/prepare
+        with:
+          python-version: "3.12"
+      - name: Download build tree
+        uses: actions/download-artifact@v4
+        with:
+          name: windows-build-arm64
+          path: C:/ungoogled-chromium-windows/build
+      - name: Unpack build tree
+        working-directory: C:/ungoogled-chromium-windows/build
+        run: |
+          7z x artifacts.zip -y > /dev/null
+          rm artifacts.zip
+      - name: Compile
+        id: build
+        working-directory: C:/ungoogled-chromium-windows
+        run: |
+          python -m pip install --quiet httplib2==0.22.0 clang==21.1.7
+          set +e
+          python -u build.py --ci -j 2 --arm 2>&1 | tee "${RUNNER_TEMP}/engine.log"
+          code=${PIPESTATUS[0]}
+          set -e
+          progress="$(grep -o '\[[0-9]*/[0-9]*\]' "${RUNNER_TEMP}/engine.log" | tail -1 || true)"
+          if [ "${code}" -eq 0 ]; then
+            echo "status=completed" >> "$GITHUB_OUTPUT"
+            echo "::notice title=Windows arm64 compiled::The browser and installer are built ${progress}"
+          elif [ "${code}" -eq 124 ]; then
+            echo "status=running" >> "$GITHUB_OUTPUT"
+            echo "::notice title=Windows arm64 progress::Compiled ${progress:-nothing yet} in part 6. Free disk: $(df -h . | tail -1 | awk '{print $4}')"
+          else
+            exit "${code}"
+          fi
+      - name: Report failure
+        if: ${{ failure() }}
+        run: |
+          if [ -f "${RUNNER_TEMP}/engine.log" ]; then
+            body="$(tail -n 80 "${RUNNER_TEMP}/engine.log" | cut -c1-300 | sed -e 's/%/%25/g' | awk '{printf "%s%%0A", $0}')"
+            echo "::error title=Windows arm64 part 6 failed (last 80 lines)::${body}"
+          fi
+      - name: Save the build tree
+        if: ${{ steps.build.outputs.status == 'running' }}
+        run: 7z a -tzip C:/ungoogled-chromium-windows/artifacts.zip C:/ungoogled-chromium-windows/build/src -mx=3 -mtc=on > /dev/null
+      - name: Upload the build tree
+        if: ${{ steps.build.outputs.status == 'running' }}
+        uses: actions/upload-artifact@v4
+        with:
+          name: windows-build-arm64
+          path: C:/ungoogled-chromium-windows/artifacts.zip
+          overwrite: true
+          compression-level: 0
+          retention-days: 3
+      - name: Upload the installer and zip
+        if: ${{ steps.build.outputs.status == 'completed' }}
+        uses: actions/upload-artifact@v4
+        with:
+          name: windows-raw-arm64
+          path: |
+            C:/ungoogled-chromium-windows/build/ungoogled-chromium_*.exe
+            C:/ungoogled-chromium-windows/build/ungoogled-chromium_*.zip
+          if-no-files-found: error
+          compression-level: 0
+          retention-days: 3
+
+  windows_arm64_07:
+    name: Windows arm64, part 7 of 16
+    runs-on: windows-2022
+    timeout-minutes: 360
+    needs: windows_arm64_06
+    if: needs.windows_arm64_06.outputs.status == 'running'
+    outputs:
+      status: ${{ steps.build.outputs.status }}
+    steps:
+      - name: Check out the engine build scripts
+        uses: actions/checkout@v4
+        with:
+          repository: ${{ env.UPSTREAM_REPO }}
+          ref: ${{ env.UPSTREAM_REF }}
+          submodules: recursive
+          persist-credentials: false
+      - name: Check out Kite
+        uses: actions/checkout@v4
+        with:
+          path: kite
+          persist-credentials: false
+      - name: Layer Kite onto the engine
+        run: node kite/engine/overlay.mjs windows
+      - name: Prepare the build machine
+        uses: ./.github/actions/prepare
+        with:
+          python-version: "3.12"
+      - name: Download build tree
+        uses: actions/download-artifact@v4
+        with:
+          name: windows-build-arm64
+          path: C:/ungoogled-chromium-windows/build
+      - name: Unpack build tree
+        working-directory: C:/ungoogled-chromium-windows/build
+        run: |
+          7z x artifacts.zip -y > /dev/null
+          rm artifacts.zip
+      - name: Compile
+        id: build
+        working-directory: C:/ungoogled-chromium-windows
+        run: |
+          python -m pip install --quiet httplib2==0.22.0 clang==21.1.7
+          set +e
+          python -u build.py --ci -j 2 --arm 2>&1 | tee "${RUNNER_TEMP}/engine.log"
+          code=${PIPESTATUS[0]}
+          set -e
+          progress="$(grep -o '\[[0-9]*/[0-9]*\]' "${RUNNER_TEMP}/engine.log" | tail -1 || true)"
+          if [ "${code}" -eq 0 ]; then
+            echo "status=completed" >> "$GITHUB_OUTPUT"
+            echo "::notice title=Windows arm64 compiled::The browser and installer are built ${progress}"
+          elif [ "${code}" -eq 124 ]; then
+            echo "status=running" >> "$GITHUB_OUTPUT"
+            echo "::notice title=Windows arm64 progress::Compiled ${progress:-nothing yet} in part 7. Free disk: $(df -h . | tail -1 | awk '{print $4}')"
+          else
+            exit "${code}"
+          fi
+      - name: Report failure
+        if: ${{ failure() }}
+        run: |
+          if [ -f "${RUNNER_TEMP}/engine.log" ]; then
+            body="$(tail -n 80 "${RUNNER_TEMP}/engine.log" | cut -c1-300 | sed -e 's/%/%25/g' | awk '{printf "%s%%0A", $0}')"
+            echo "::error title=Windows arm64 part 7 failed (last 80 lines)::${body}"
+          fi
+      - name: Save the build tree
+        if: ${{ steps.build.outputs.status == 'running' }}
+        run: 7z a -tzip C:/ungoogled-chromium-windows/artifacts.zip C:/ungoogled-chromium-windows/build/src -mx=3 -mtc=on > /dev/null
+      - name: Upload the build tree
+        if: ${{ steps.build.outputs.status == 'running' }}
+        uses: actions/upload-artifact@v4
+        with:
+          name: windows-build-arm64
+          path: C:/ungoogled-chromium-windows/artifacts.zip
+          overwrite: true
+          compression-level: 0
+          retention-days: 3
+      - name: Upload the installer and zip
+        if: ${{ steps.build.outputs.status == 'completed' }}
+        uses: actions/upload-artifact@v4
+        with:
+          name: windows-raw-arm64
+          path: |
+            C:/ungoogled-chromium-windows/build/ungoogled-chromium_*.exe
+            C:/ungoogled-chromium-windows/build/ungoogled-chromium_*.zip
+          if-no-files-found: error
+          compression-level: 0
+          retention-days: 3
+
+  windows_arm64_08:
+    name: Windows arm64, part 8 of 16
+    runs-on: windows-2022
+    timeout-minutes: 360
+    needs: windows_arm64_07
+    if: needs.windows_arm64_07.outputs.status == 'running'
+    outputs:
+      status: ${{ steps.build.outputs.status }}
+    steps:
+      - name: Check out the engine build scripts
+        uses: actions/checkout@v4
+        with:
+          repository: ${{ env.UPSTREAM_REPO }}
+          ref: ${{ env.UPSTREAM_REF }}
+          submodules: recursive
+          persist-credentials: false
+      - name: Check out Kite
+        uses: actions/checkout@v4
+        with:
+          path: kite
+          persist-credentials: false
+      - name: Layer Kite onto the engine
+        run: node kite/engine/overlay.mjs windows
+      - name: Prepare the build machine
+        uses: ./.github/actions/prepare
+        with:
+          python-version: "3.12"
+      - name: Download build tree
+        uses: actions/download-artifact@v4
+        with:
+          name: windows-build-arm64
+          path: C:/ungoogled-chromium-windows/build
+      - name: Unpack build tree
+        working-directory: C:/ungoogled-chromium-windows/build
+        run: |
+          7z x artifacts.zip -y > /dev/null
+          rm artifacts.zip
+      - name: Compile
+        id: build
+        working-directory: C:/ungoogled-chromium-windows
+        run: |
+          python -m pip install --quiet httplib2==0.22.0 clang==21.1.7
+          set +e
+          python -u build.py --ci -j 2 --arm 2>&1 | tee "${RUNNER_TEMP}/engine.log"
+          code=${PIPESTATUS[0]}
+          set -e
+          progress="$(grep -o '\[[0-9]*/[0-9]*\]' "${RUNNER_TEMP}/engine.log" | tail -1 || true)"
+          if [ "${code}" -eq 0 ]; then
+            echo "status=completed" >> "$GITHUB_OUTPUT"
+            echo "::notice title=Windows arm64 compiled::The browser and installer are built ${progress}"
+          elif [ "${code}" -eq 124 ]; then
+            echo "status=running" >> "$GITHUB_OUTPUT"
+            echo "::notice title=Windows arm64 progress::Compiled ${progress:-nothing yet} in part 8. Free disk: $(df -h . | tail -1 | awk '{print $4}')"
+          else
+            exit "${code}"
+          fi
+      - name: Report failure
+        if: ${{ failure() }}
+        run: |
+          if [ -f "${RUNNER_TEMP}/engine.log" ]; then
+            body="$(tail -n 80 "${RUNNER_TEMP}/engine.log" | cut -c1-300 | sed -e 's/%/%25/g' | awk '{printf "%s%%0A", $0}')"
+            echo "::error title=Windows arm64 part 8 failed (last 80 lines)::${body}"
+          fi
+      - name: Save the build tree
+        if: ${{ steps.build.outputs.status == 'running' }}
+        run: 7z a -tzip C:/ungoogled-chromium-windows/artifacts.zip C:/ungoogled-chromium-windows/build/src -mx=3 -mtc=on > /dev/null
+      - name: Upload the build tree
+        if: ${{ steps.build.outputs.status == 'running' }}
+        uses: actions/upload-artifact@v4
+        with:
+          name: windows-build-arm64
+          path: C:/ungoogled-chromium-windows/artifacts.zip
+          overwrite: true
+          compression-level: 0
+          retention-days: 3
+      - name: Upload the installer and zip
+        if: ${{ steps.build.outputs.status == 'completed' }}
+        uses: actions/upload-artifact@v4
+        with:
+          name: windows-raw-arm64
+          path: |
+            C:/ungoogled-chromium-windows/build/ungoogled-chromium_*.exe
+            C:/ungoogled-chromium-windows/build/ungoogled-chromium_*.zip
+          if-no-files-found: error
+          compression-level: 0
+          retention-days: 3
+
+  windows_arm64_09:
+    name: Windows arm64, part 9 of 16
+    runs-on: windows-2022
+    timeout-minutes: 360
+    needs: windows_arm64_08
+    if: needs.windows_arm64_08.outputs.status == 'running'
+    outputs:
+      status: ${{ steps.build.outputs.status }}
+    steps:
+      - name: Check out the engine build scripts
+        uses: actions/checkout@v4
+        with:
+          repository: ${{ env.UPSTREAM_REPO }}
+          ref: ${{ env.UPSTREAM_REF }}
+          submodules: recursive
+          persist-credentials: false
+      - name: Check out Kite
+        uses: actions/checkout@v4
+        with:
+          path: kite
+          persist-credentials: false
+      - name: Layer Kite onto the engine
+        run: node kite/engine/overlay.mjs windows
+      - name: Prepare the build machine
+        uses: ./.github/actions/prepare
+        with:
+          python-version: "3.12"
+      - name: Download build tree
+        uses: actions/download-artifact@v4
+        with:
+          name: windows-build-arm64
+          path: C:/ungoogled-chromium-windows/build
+      - name: Unpack build tree
+        working-directory: C:/ungoogled-chromium-windows/build
+        run: |
+          7z x artifacts.zip -y > /dev/null
+          rm artifacts.zip
+      - name: Compile
+        id: build
+        working-directory: C:/ungoogled-chromium-windows
+        run: |
+          python -m pip install --quiet httplib2==0.22.0 clang==21.1.7
+          set +e
+          python -u build.py --ci -j 2 --arm 2>&1 | tee "${RUNNER_TEMP}/engine.log"
+          code=${PIPESTATUS[0]}
+          set -e
+          progress="$(grep -o '\[[0-9]*/[0-9]*\]' "${RUNNER_TEMP}/engine.log" | tail -1 || true)"
+          if [ "${code}" -eq 0 ]; then
+            echo "status=completed" >> "$GITHUB_OUTPUT"
+            echo "::notice title=Windows arm64 compiled::The browser and installer are built ${progress}"
+          elif [ "${code}" -eq 124 ]; then
+            echo "status=running" >> "$GITHUB_OUTPUT"
+            echo "::notice title=Windows arm64 progress::Compiled ${progress:-nothing yet} in part 9. Free disk: $(df -h . | tail -1 | awk '{print $4}')"
+          else
+            exit "${code}"
+          fi
+      - name: Report failure
+        if: ${{ failure() }}
+        run: |
+          if [ -f "${RUNNER_TEMP}/engine.log" ]; then
+            body="$(tail -n 80 "${RUNNER_TEMP}/engine.log" | cut -c1-300 | sed -e 's/%/%25/g' | awk '{printf "%s%%0A", $0}')"
+            echo "::error title=Windows arm64 part 9 failed (last 80 lines)::${body}"
+          fi
+      - name: Save the build tree
+        if: ${{ steps.build.outputs.status == 'running' }}
+        run: 7z a -tzip C:/ungoogled-chromium-windows/artifacts.zip C:/ungoogled-chromium-windows/build/src -mx=3 -mtc=on > /dev/null
+      - name: Upload the build tree
+        if: ${{ steps.build.outputs.status == 'running' }}
+        uses: actions/upload-artifact@v4
+        with:
+          name: windows-build-arm64
+          path: C:/ungoogled-chromium-windows/artifacts.zip
+          overwrite: true
+          compression-level: 0
+          retention-days: 3
+      - name: Upload the installer and zip
+        if: ${{ steps.build.outputs.status == 'completed' }}
+        uses: actions/upload-artifact@v4
+        with:
+          name: windows-raw-arm64
+          path: |
+            C:/ungoogled-chromium-windows/build/ungoogled-chromium_*.exe
+            C:/ungoogled-chromium-windows/build/ungoogled-chromium_*.zip
+          if-no-files-found: error
+          compression-level: 0
+          retention-days: 3
+
+  windows_arm64_10:
+    name: Windows arm64, part 10 of 16
+    runs-on: windows-2022
+    timeout-minutes: 360
+    needs: windows_arm64_09
+    if: needs.windows_arm64_09.outputs.status == 'running'
+    outputs:
+      status: ${{ steps.build.outputs.status }}
+    steps:
+      - name: Check out the engine build scripts
+        uses: actions/checkout@v4
+        with:
+          repository: ${{ env.UPSTREAM_REPO }}
+          ref: ${{ env.UPSTREAM_REF }}
+          submodules: recursive
+          persist-credentials: false
+      - name: Check out Kite
+        uses: actions/checkout@v4
+        with:
+          path: kite
+          persist-credentials: false
+      - name: Layer Kite onto the engine
+        run: node kite/engine/overlay.mjs windows
+      - name: Prepare the build machine
+        uses: ./.github/actions/prepare
+        with:
+          python-version: "3.12"
+      - name: Download build tree
+        uses: actions/download-artifact@v4
+        with:
+          name: windows-build-arm64
+          path: C:/ungoogled-chromium-windows/build
+      - name: Unpack build tree
+        working-directory: C:/ungoogled-chromium-windows/build
+        run: |
+          7z x artifacts.zip -y > /dev/null
+          rm artifacts.zip
+      - name: Compile
+        id: build
+        working-directory: C:/ungoogled-chromium-windows
+        run: |
+          python -m pip install --quiet httplib2==0.22.0 clang==21.1.7
+          set +e
+          python -u build.py --ci -j 2 --arm 2>&1 | tee "${RUNNER_TEMP}/engine.log"
+          code=${PIPESTATUS[0]}
+          set -e
+          progress="$(grep -o '\[[0-9]*/[0-9]*\]' "${RUNNER_TEMP}/engine.log" | tail -1 || true)"
+          if [ "${code}" -eq 0 ]; then
+            echo "status=completed" >> "$GITHUB_OUTPUT"
+            echo "::notice title=Windows arm64 compiled::The browser and installer are built ${progress}"
+          elif [ "${code}" -eq 124 ]; then
+            echo "status=running" >> "$GITHUB_OUTPUT"
+            echo "::notice title=Windows arm64 progress::Compiled ${progress:-nothing yet} in part 10. Free disk: $(df -h . | tail -1 | awk '{print $4}')"
+          else
+            exit "${code}"
+          fi
+      - name: Report failure
+        if: ${{ failure() }}
+        run: |
+          if [ -f "${RUNNER_TEMP}/engine.log" ]; then
+            body="$(tail -n 80 "${RUNNER_TEMP}/engine.log" | cut -c1-300 | sed -e 's/%/%25/g' | awk '{printf "%s%%0A", $0}')"
+            echo "::error title=Windows arm64 part 10 failed (last 80 lines)::${body}"
+          fi
+      - name: Save the build tree
+        if: ${{ steps.build.outputs.status == 'running' }}
+        run: 7z a -tzip C:/ungoogled-chromium-windows/artifacts.zip C:/ungoogled-chromium-windows/build/src -mx=3 -mtc=on > /dev/null
+      - name: Upload the build tree
+        if: ${{ steps.build.outputs.status == 'running' }}
+        uses: actions/upload-artifact@v4
+        with:
+          name: windows-build-arm64
+          path: C:/ungoogled-chromium-windows/artifacts.zip
+          overwrite: true
+          compression-level: 0
+          retention-days: 3
+      - name: Upload the installer and zip
+        if: ${{ steps.build.outputs.status == 'completed' }}
+        uses: actions/upload-artifact@v4
+        with:
+          name: windows-raw-arm64
+          path: |
+            C:/ungoogled-chromium-windows/build/ungoogled-chromium_*.exe
+            C:/ungoogled-chromium-windows/build/ungoogled-chromium_*.zip
+          if-no-files-found: error
+          compression-level: 0
+          retention-days: 3
+
+  windows_arm64_11:
+    name: Windows arm64, part 11 of 16
+    runs-on: windows-2022
+    timeout-minutes: 360
+    needs: windows_arm64_10
+    if: needs.windows_arm64_10.outputs.status == 'running'
+    outputs:
+      status: ${{ steps.build.outputs.status }}
+    steps:
+      - name: Check out the engine build scripts
+        uses: actions/checkout@v4
+        with:
+          repository: ${{ env.UPSTREAM_REPO }}
+          ref: ${{ env.UPSTREAM_REF }}
+          submodules: recursive
+          persist-credentials: false
+      - name: Check out Kite
+        uses: actions/checkout@v4
+        with:
+          path: kite
+          persist-credentials: false
+      - name: Layer Kite onto the engine
+        run: node kite/engine/overlay.mjs windows
+      - name: Prepare the build machine
+        uses: ./.github/actions/prepare
+        with:
+          python-version: "3.12"
+      - name: Download build tree
+        uses: actions/download-artifact@v4
+        with:
+          name: windows-build-arm64
+          path: C:/ungoogled-chromium-windows/build
+      - name: Unpack build tree
+        working-directory: C:/ungoogled-chromium-windows/build
+        run: |
+          7z x artifacts.zip -y > /dev/null
+          rm artifacts.zip
+      - name: Compile
+        id: build
+        working-directory: C:/ungoogled-chromium-windows
+        run: |
+          python -m pip install --quiet httplib2==0.22.0 clang==21.1.7
+          set +e
+          python -u build.py --ci -j 2 --arm 2>&1 | tee "${RUNNER_TEMP}/engine.log"
+          code=${PIPESTATUS[0]}
+          set -e
+          progress="$(grep -o '\[[0-9]*/[0-9]*\]' "${RUNNER_TEMP}/engine.log" | tail -1 || true)"
+          if [ "${code}" -eq 0 ]; then
+            echo "status=completed" >> "$GITHUB_OUTPUT"
+            echo "::notice title=Windows arm64 compiled::The browser and installer are built ${progress}"
+          elif [ "${code}" -eq 124 ]; then
+            echo "status=running" >> "$GITHUB_OUTPUT"
+            echo "::notice title=Windows arm64 progress::Compiled ${progress:-nothing yet} in part 11. Free disk: $(df -h . | tail -1 | awk '{print $4}')"
+          else
+            exit "${code}"
+          fi
+      - name: Report failure
+        if: ${{ failure() }}
+        run: |
+          if [ -f "${RUNNER_TEMP}/engine.log" ]; then
+            body="$(tail -n 80 "${RUNNER_TEMP}/engine.log" | cut -c1-300 | sed -e 's/%/%25/g' | awk '{printf "%s%%0A", $0}')"
+            echo "::error title=Windows arm64 part 11 failed (last 80 lines)::${body}"
+          fi
+      - name: Save the build tree
+        if: ${{ steps.build.outputs.status == 'running' }}
+        run: 7z a -tzip C:/ungoogled-chromium-windows/artifacts.zip C:/ungoogled-chromium-windows/build/src -mx=3 -mtc=on > /dev/null
+      - name: Upload the build tree
+        if: ${{ steps.build.outputs.status == 'running' }}
+        uses: actions/upload-artifact@v4
+        with:
+          name: windows-build-arm64
+          path: C:/ungoogled-chromium-windows/artifacts.zip
+          overwrite: true
+          compression-level: 0
+          retention-days: 3
+      - name: Upload the installer and zip
+        if: ${{ steps.build.outputs.status == 'completed' }}
+        uses: actions/upload-artifact@v4
+        with:
+          name: windows-raw-arm64
+          path: |
+            C:/ungoogled-chromium-windows/build/ungoogled-chromium_*.exe
+            C:/ungoogled-chromium-windows/build/ungoogled-chromium_*.zip
+          if-no-files-found: error
+          compression-level: 0
+          retention-days: 3
+
+  windows_arm64_12:
+    name: Windows arm64, part 12 of 16
+    runs-on: windows-2022
+    timeout-minutes: 360
+    needs: windows_arm64_11
+    if: needs.windows_arm64_11.outputs.status == 'running'
+    outputs:
+      status: ${{ steps.build.outputs.status }}
+    steps:
+      - name: Check out the engine build scripts
+        uses: actions/checkout@v4
+        with:
+          repository: ${{ env.UPSTREAM_REPO }}
+          ref: ${{ env.UPSTREAM_REF }}
+          submodules: recursive
+          persist-credentials: false
+      - name: Check out Kite
+        uses: actions/checkout@v4
+        with:
+          path: kite
+          persist-credentials: false
+      - name: Layer Kite onto the engine
+        run: node kite/engine/overlay.mjs windows
+      - name: Prepare the build machine
+        uses: ./.github/actions/prepare
+        with:
+          python-version: "3.12"
+      - name: Download build tree
+        uses: actions/download-artifact@v4
+        with:
+          name: windows-build-arm64
+          path: C:/ungoogled-chromium-windows/build
+      - name: Unpack build tree
+        working-directory: C:/ungoogled-chromium-windows/build
+        run: |
+          7z x artifacts.zip -y > /dev/null
+          rm artifacts.zip
+      - name: Compile
+        id: build
+        working-directory: C:/ungoogled-chromium-windows
+        run: |
+          python -m pip install --quiet httplib2==0.22.0 clang==21.1.7
+          set +e
+          python -u build.py --ci -j 2 --arm 2>&1 | tee "${RUNNER_TEMP}/engine.log"
+          code=${PIPESTATUS[0]}
+          set -e
+          progress="$(grep -o '\[[0-9]*/[0-9]*\]' "${RUNNER_TEMP}/engine.log" | tail -1 || true)"
+          if [ "${code}" -eq 0 ]; then
+            echo "status=completed" >> "$GITHUB_OUTPUT"
+            echo "::notice title=Windows arm64 compiled::The browser and installer are built ${progress}"
+          elif [ "${code}" -eq 124 ]; then
+            echo "status=running" >> "$GITHUB_OUTPUT"
+            echo "::notice title=Windows arm64 progress::Compiled ${progress:-nothing yet} in part 12. Free disk: $(df -h . | tail -1 | awk '{print $4}')"
+          else
+            exit "${code}"
+          fi
+      - name: Report failure
+        if: ${{ failure() }}
+        run: |
+          if [ -f "${RUNNER_TEMP}/engine.log" ]; then
+            body="$(tail -n 80 "${RUNNER_TEMP}/engine.log" | cut -c1-300 | sed -e 's/%/%25/g' | awk '{printf "%s%%0A", $0}')"
+            echo "::error title=Windows arm64 part 12 failed (last 80 lines)::${body}"
+          fi
+      - name: Save the build tree
+        if: ${{ steps.build.outputs.status == 'running' }}
+        run: 7z a -tzip C:/ungoogled-chromium-windows/artifacts.zip C:/ungoogled-chromium-windows/build/src -mx=3 -mtc=on > /dev/null
+      - name: Upload the build tree
+        if: ${{ steps.build.outputs.status == 'running' }}
+        uses: actions/upload-artifact@v4
+        with:
+          name: windows-build-arm64
+          path: C:/ungoogled-chromium-windows/artifacts.zip
+          overwrite: true
+          compression-level: 0
+          retention-days: 3
+      - name: Upload the installer and zip
+        if: ${{ steps.build.outputs.status == 'completed' }}
+        uses: actions/upload-artifact@v4
+        with:
+          name: windows-raw-arm64
+          path: |
+            C:/ungoogled-chromium-windows/build/ungoogled-chromium_*.exe
+            C:/ungoogled-chromium-windows/build/ungoogled-chromium_*.zip
+          if-no-files-found: error
+          compression-level: 0
+          retention-days: 3
+
+  windows_arm64_13:
+    name: Windows arm64, part 13 of 16
+    runs-on: windows-2022
+    timeout-minutes: 360
+    needs: windows_arm64_12
+    if: needs.windows_arm64_12.outputs.status == 'running'
+    outputs:
+      status: ${{ steps.build.outputs.status }}
+    steps:
+      - name: Check out the engine build scripts
+        uses: actions/checkout@v4
+        with:
+          repository: ${{ env.UPSTREAM_REPO }}
+          ref: ${{ env.UPSTREAM_REF }}
+          submodules: recursive
+          persist-credentials: false
+      - name: Check out Kite
+        uses: actions/checkout@v4
+        with:
+          path: kite
+          persist-credentials: false
+      - name: Layer Kite onto the engine
+        run: node kite/engine/overlay.mjs windows
+      - name: Prepare the build machine
+        uses: ./.github/actions/prepare
+        with:
+          python-version: "3.12"
+      - name: Download build tree
+        uses: actions/download-artifact@v4
+        with:
+          name: windows-build-arm64
+          path: C:/ungoogled-chromium-windows/build
+      - name: Unpack build tree
+        working-directory: C:/ungoogled-chromium-windows/build
+        run: |
+          7z x artifacts.zip -y > /dev/null
+          rm artifacts.zip
+      - name: Compile
+        id: build
+        working-directory: C:/ungoogled-chromium-windows
+        run: |
+          python -m pip install --quiet httplib2==0.22.0 clang==21.1.7
+          set +e
+          python -u build.py --ci -j 2 --arm 2>&1 | tee "${RUNNER_TEMP}/engine.log"
+          code=${PIPESTATUS[0]}
+          set -e
+          progress="$(grep -o '\[[0-9]*/[0-9]*\]' "${RUNNER_TEMP}/engine.log" | tail -1 || true)"
+          if [ "${code}" -eq 0 ]; then
+            echo "status=completed" >> "$GITHUB_OUTPUT"
+            echo "::notice title=Windows arm64 compiled::The browser and installer are built ${progress}"
+          elif [ "${code}" -eq 124 ]; then
+            echo "status=running" >> "$GITHUB_OUTPUT"
+            echo "::notice title=Windows arm64 progress::Compiled ${progress:-nothing yet} in part 13. Free disk: $(df -h . | tail -1 | awk '{print $4}')"
+          else
+            exit "${code}"
+          fi
+      - name: Report failure
+        if: ${{ failure() }}
+        run: |
+          if [ -f "${RUNNER_TEMP}/engine.log" ]; then
+            body="$(tail -n 80 "${RUNNER_TEMP}/engine.log" | cut -c1-300 | sed -e 's/%/%25/g' | awk '{printf "%s%%0A", $0}')"
+            echo "::error title=Windows arm64 part 13 failed (last 80 lines)::${body}"
+          fi
+      - name: Save the build tree
+        if: ${{ steps.build.outputs.status == 'running' }}
+        run: 7z a -tzip C:/ungoogled-chromium-windows/artifacts.zip C:/ungoogled-chromium-windows/build/src -mx=3 -mtc=on > /dev/null
+      - name: Upload the build tree
+        if: ${{ steps.build.outputs.status == 'running' }}
+        uses: actions/upload-artifact@v4
+        with:
+          name: windows-build-arm64
+          path: C:/ungoogled-chromium-windows/artifacts.zip
+          overwrite: true
+          compression-level: 0
+          retention-days: 3
+      - name: Upload the installer and zip
+        if: ${{ steps.build.outputs.status == 'completed' }}
+        uses: actions/upload-artifact@v4
+        with:
+          name: windows-raw-arm64
+          path: |
+            C:/ungoogled-chromium-windows/build/ungoogled-chromium_*.exe
+            C:/ungoogled-chromium-windows/build/ungoogled-chromium_*.zip
+          if-no-files-found: error
+          compression-level: 0
+          retention-days: 3
+
+  windows_arm64_14:
+    name: Windows arm64, part 14 of 16
+    runs-on: windows-2022
+    timeout-minutes: 360
+    needs: windows_arm64_13
+    if: needs.windows_arm64_13.outputs.status == 'running'
+    outputs:
+      status: ${{ steps.build.outputs.status }}
+    steps:
+      - name: Check out the engine build scripts
+        uses: actions/checkout@v4
+        with:
+          repository: ${{ env.UPSTREAM_REPO }}
+          ref: ${{ env.UPSTREAM_REF }}
+          submodules: recursive
+          persist-credentials: false
+      - name: Check out Kite
+        uses: actions/checkout@v4
+        with:
+          path: kite
+          persist-credentials: false
+      - name: Layer Kite onto the engine
+        run: node kite/engine/overlay.mjs windows
+      - name: Prepare the build machine
+        uses: ./.github/actions/prepare
+        with:
+          python-version: "3.12"
+      - name: Download build tree
+        uses: actions/download-artifact@v4
+        with:
+          name: windows-build-arm64
+          path: C:/ungoogled-chromium-windows/build
+      - name: Unpack build tree
+        working-directory: C:/ungoogled-chromium-windows/build
+        run: |
+          7z x artifacts.zip -y > /dev/null
+          rm artifacts.zip
+      - name: Compile
+        id: build
+        working-directory: C:/ungoogled-chromium-windows
+        run: |
+          python -m pip install --quiet httplib2==0.22.0 clang==21.1.7
+          set +e
+          python -u build.py --ci -j 2 --arm 2>&1 | tee "${RUNNER_TEMP}/engine.log"
+          code=${PIPESTATUS[0]}
+          set -e
+          progress="$(grep -o '\[[0-9]*/[0-9]*\]' "${RUNNER_TEMP}/engine.log" | tail -1 || true)"
+          if [ "${code}" -eq 0 ]; then
+            echo "status=completed" >> "$GITHUB_OUTPUT"
+            echo "::notice title=Windows arm64 compiled::The browser and installer are built ${progress}"
+          elif [ "${code}" -eq 124 ]; then
+            echo "status=running" >> "$GITHUB_OUTPUT"
+            echo "::notice title=Windows arm64 progress::Compiled ${progress:-nothing yet} in part 14. Free disk: $(df -h . | tail -1 | awk '{print $4}')"
+          else
+            exit "${code}"
+          fi
+      - name: Report failure
+        if: ${{ failure() }}
+        run: |
+          if [ -f "${RUNNER_TEMP}/engine.log" ]; then
+            body="$(tail -n 80 "${RUNNER_TEMP}/engine.log" | cut -c1-300 | sed -e 's/%/%25/g' | awk '{printf "%s%%0A", $0}')"
+            echo "::error title=Windows arm64 part 14 failed (last 80 lines)::${body}"
+          fi
+      - name: Save the build tree
+        if: ${{ steps.build.outputs.status == 'running' }}
+        run: 7z a -tzip C:/ungoogled-chromium-windows/artifacts.zip C:/ungoogled-chromium-windows/build/src -mx=3 -mtc=on > /dev/null
+      - name: Upload the build tree
+        if: ${{ steps.build.outputs.status == 'running' }}
+        uses: actions/upload-artifact@v4
+        with:
+          name: windows-build-arm64
+          path: C:/ungoogled-chromium-windows/artifacts.zip
+          overwrite: true
+          compression-level: 0
+          retention-days: 3
+      - name: Upload the installer and zip
+        if: ${{ steps.build.outputs.status == 'completed' }}
+        uses: actions/upload-artifact@v4
+        with:
+          name: windows-raw-arm64
+          path: |
+            C:/ungoogled-chromium-windows/build/ungoogled-chromium_*.exe
+            C:/ungoogled-chromium-windows/build/ungoogled-chromium_*.zip
+          if-no-files-found: error
+          compression-level: 0
+          retention-days: 3
+
+  windows_arm64_15:
+    name: Windows arm64, part 15 of 16
+    runs-on: windows-2022
+    timeout-minutes: 360
+    needs: windows_arm64_14
+    if: needs.windows_arm64_14.outputs.status == 'running'
+    outputs:
+      status: ${{ steps.build.outputs.status }}
+    steps:
+      - name: Check out the engine build scripts
+        uses: actions/checkout@v4
+        with:
+          repository: ${{ env.UPSTREAM_REPO }}
+          ref: ${{ env.UPSTREAM_REF }}
+          submodules: recursive
+          persist-credentials: false
+      - name: Check out Kite
+        uses: actions/checkout@v4
+        with:
+          path: kite
+          persist-credentials: false
+      - name: Layer Kite onto the engine
+        run: node kite/engine/overlay.mjs windows
+      - name: Prepare the build machine
+        uses: ./.github/actions/prepare
+        with:
+          python-version: "3.12"
+      - name: Download build tree
+        uses: actions/download-artifact@v4
+        with:
+          name: windows-build-arm64
+          path: C:/ungoogled-chromium-windows/build
+      - name: Unpack build tree
+        working-directory: C:/ungoogled-chromium-windows/build
+        run: |
+          7z x artifacts.zip -y > /dev/null
+          rm artifacts.zip
+      - name: Compile
+        id: build
+        working-directory: C:/ungoogled-chromium-windows
+        run: |
+          python -m pip install --quiet httplib2==0.22.0 clang==21.1.7
+          set +e
+          python -u build.py --ci -j 2 --arm 2>&1 | tee "${RUNNER_TEMP}/engine.log"
+          code=${PIPESTATUS[0]}
+          set -e
+          progress="$(grep -o '\[[0-9]*/[0-9]*\]' "${RUNNER_TEMP}/engine.log" | tail -1 || true)"
+          if [ "${code}" -eq 0 ]; then
+            echo "status=completed" >> "$GITHUB_OUTPUT"
+            echo "::notice title=Windows arm64 compiled::The browser and installer are built ${progress}"
+          elif [ "${code}" -eq 124 ]; then
+            echo "status=running" >> "$GITHUB_OUTPUT"
+            echo "::notice title=Windows arm64 progress::Compiled ${progress:-nothing yet} in part 15. Free disk: $(df -h . | tail -1 | awk '{print $4}')"
+          else
+            exit "${code}"
+          fi
+      - name: Report failure
+        if: ${{ failure() }}
+        run: |
+          if [ -f "${RUNNER_TEMP}/engine.log" ]; then
+            body="$(tail -n 80 "${RUNNER_TEMP}/engine.log" | cut -c1-300 | sed -e 's/%/%25/g' | awk '{printf "%s%%0A", $0}')"
+            echo "::error title=Windows arm64 part 15 failed (last 80 lines)::${body}"
+          fi
+      - name: Save the build tree
+        if: ${{ steps.build.outputs.status == 'running' }}
+        run: 7z a -tzip C:/ungoogled-chromium-windows/artifacts.zip C:/ungoogled-chromium-windows/build/src -mx=3 -mtc=on > /dev/null
+      - name: Upload the build tree
+        if: ${{ steps.build.outputs.status == 'running' }}
+        uses: actions/upload-artifact@v4
+        with:
+          name: windows-build-arm64
+          path: C:/ungoogled-chromium-windows/artifacts.zip
+          overwrite: true
+          compression-level: 0
+          retention-days: 3
+      - name: Upload the installer and zip
+        if: ${{ steps.build.outputs.status == 'completed' }}
+        uses: actions/upload-artifact@v4
+        with:
+          name: windows-raw-arm64
+          path: |
+            C:/ungoogled-chromium-windows/build/ungoogled-chromium_*.exe
+            C:/ungoogled-chromium-windows/build/ungoogled-chromium_*.zip
+          if-no-files-found: error
+          compression-level: 0
+          retention-days: 3
+
+  windows_arm64_16:
+    name: Windows arm64, part 16 of 16
+    runs-on: windows-2022
+    timeout-minutes: 360
+    needs: windows_arm64_15
+    if: needs.windows_arm64_15.outputs.status == 'running'
+    steps:
+      - name: Check out the engine build scripts
+        uses: actions/checkout@v4
+        with:
+          repository: ${{ env.UPSTREAM_REPO }}
+          ref: ${{ env.UPSTREAM_REF }}
+          submodules: recursive
+          persist-credentials: false
+      - name: Check out Kite
+        uses: actions/checkout@v4
+        with:
+          path: kite
+          persist-credentials: false
+      - name: Layer Kite onto the engine
+        run: node kite/engine/overlay.mjs windows
+      - name: Prepare the build machine
+        uses: ./.github/actions/prepare
+        with:
+          python-version: "3.12"
+      - name: Download build tree
+        uses: actions/download-artifact@v4
+        with:
+          name: windows-build-arm64
+          path: C:/ungoogled-chromium-windows/build
+      - name: Unpack build tree
+        working-directory: C:/ungoogled-chromium-windows/build
+        run: |
+          7z x artifacts.zip -y > /dev/null
+          rm artifacts.zip
+      - name: Compile
+        id: build
+        working-directory: C:/ungoogled-chromium-windows
+        run: |
+          python -m pip install --quiet httplib2==0.22.0 clang==21.1.7
+          set +e
+          python -u build.py --ci -j 2 --arm 2>&1 | tee "${RUNNER_TEMP}/engine.log"
+          code=${PIPESTATUS[0]}
+          set -e
+          progress="$(grep -o '\[[0-9]*/[0-9]*\]' "${RUNNER_TEMP}/engine.log" | tail -1 || true)"
+          if [ "${code}" -eq 0 ]; then
+            echo "status=completed" >> "$GITHUB_OUTPUT"
+            echo "::notice title=Windows arm64 compiled::The browser and installer are built ${progress}"
+          elif [ "${code}" -eq 124 ]; then
+            echo "::error title=Windows arm64 needs more parts::Still compiling after 16 parts ${progress}."
+            exit 1
+          else
+            exit "${code}"
+          fi
+      - name: Report failure
+        if: ${{ failure() }}
+        run: |
+          if [ -f "${RUNNER_TEMP}/engine.log" ]; then
+            body="$(tail -n 80 "${RUNNER_TEMP}/engine.log" | cut -c1-300 | sed -e 's/%/%25/g' | awk '{printf "%s%%0A", $0}')"
+            echo "::error title=Windows arm64 part 16 failed (last 80 lines)::${body}"
+          fi
+      - name: Upload the installer and zip
+        if: ${{ success() }}
+        uses: actions/upload-artifact@v4
+        with:
+          name: windows-raw-arm64
+          path: |
+            C:/ungoogled-chromium-windows/build/ungoogled-chromium_*.exe
+            C:/ungoogled-chromium-windows/build/ungoogled-chromium_*.zip
+          if-no-files-found: error
+          compression-level: 0
+          retention-days: 3
+
+  release:
+    name: Publish Nightly
+    runs-on: ubuntu-latest
+    timeout-minutes: 60
+    needs: [changes, windows_x64_16, windows_arm64_16]
+    if: ${{ !cancelled() && needs.changes.outputs.build == 'true' }}
+    permissions:
+      contents: write
+      id-token: write
+      attestations: write
+    steps:
+      - name: Check out Kite
+        uses: actions/checkout@v4
+        with:
+          path: kite
+          persist-credentials: false
+      - name: Version
+        id: meta
+        run: echo "version=$(bash kite/engine/version.sh "$KITE_CHANNEL" kite)" >> "$GITHUB_OUTPUT"
+      - name: Download what finished
+        uses: actions/download-artifact@v4
+        with:
+          pattern: windows-raw-*
+          path: raw
+          merge-multiple: true
+      - name: Name the files
+        run: |
+          if [ -z "$(ls -A raw 2>/dev/null)" ]; then
+            echo "::error title=Nothing to publish::No Windows build finished in this run."
+            exit 1
+          fi
+          bash kite/engine/windows/package.sh raw release "$KITE_CHANNEL" "${{ steps.meta.outputs.version }}"
+      - name: Checksums
+        run: |
+          cd release
+          sha256sum * > SHA256SUMS-windows
+          cat SHA256SUMS-windows
+      - name: Attest build provenance
+        continue-on-error: true
+        uses: actions/attest-build-provenance@v2
+        with:
+          subject-path: release/*
+      - name: Keep a copy with the run
+        uses: actions/upload-artifact@v4
+        with:
+          name: kite-nightly-${{ steps.meta.outputs.version }}-windows
+          path: release/
+          compression-level: 0
+          retention-days: 30
+      - name: Replace the rolling Nightly release
+        env:
+          GH_TOKEN: ${{ github.token }}
+          VERSION: ${{ steps.meta.outputs.version }}
+        run: |
+          tag="nightly-windows"
+          notes="Kite Nightly ${VERSION} for Windows, built automatically from ${GITHUB_SHA::7} on Chromium ${CHROMIUM_VERSION}. Nightly builds come straight from the newest code and nobody tests them by hand, so expect bugs. Nightly installs next to Kite and Kite Beta with its own icon and profile. The files are not signed with paid certificates; verify them with SHA256SUMS-windows and gh attestation verify."
+          if gh release view "${tag}" -R "${GITHUB_REPOSITORY}" >/dev/null 2>&1; then
+            gh release delete "${tag}" --cleanup-tag --yes -R "${GITHUB_REPOSITORY}"
+          fi
+          gh release create "${tag}" release/* --prerelease --latest=false --target "${GITHUB_SHA}" --title "Kite Nightly ${VERSION} for Windows" --notes "${notes}" -R "${GITHUB_REPOSITORY}"
+          echo "::notice title=Kite Nightly for Windows published::${VERSION} is live on the ${tag} release."

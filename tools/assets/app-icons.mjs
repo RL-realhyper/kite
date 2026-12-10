@@ -58,6 +58,8 @@ export function buildAppIcons(root = repoRoot, channel = 'stable') {
     put(`${id}-taskbar.ico`, writeIco(ICO_SIZES.map((s) => renderPng(taskbarSvg, s))));
     put(join('png', `${id}-taskbar-256.png`), renderPng(taskbarSvg, 256));
   }
+  put(join('win', 'Logo.png'), png(150));
+  put(join('win', 'SmallLogo.png'), png(70));
   put(`${id}.icns`, writeIcns(Object.fromEntries(Object.entries(ICNS_TYPES).map(([t, s]) => [t, png(s)]))));
   for (const s of HICOLOR_SIZES) put(join('linux', 'hicolor', `${s}x${s}`, 'apps', `${id}.png`), png(s));
   put(join('linux', 'hicolor', 'scalable', 'apps', `${id}.svg`), appSvg);

@@ -51,6 +51,9 @@ export const changelog: ChangelogRelease[] = [
             'The download page and FAQ explain Kite, Kite Beta and Kite Nightly, and show the latest Nightly once one has finished.',
             'The download page now has its own section for Windows, macOS and Linux, with each installer (Installer, MSI, portable ZIP, disk image, AppImage, tarball, deb, rpm and Flatpak) on its own row with a button per processor type. Your system’s section comes first, and quick links jump between sections.',
             'The download cards on the home page now lead to their platform’s section on the download page.',
+            'Automatic builds for Windows (x64 and Arm64: installer and portable zip) and macOS (Apple silicon and Intel: disk image), for both Beta and Nightly, on GitHub’s free build machines. Each is named Kite Beta or Kite Nightly with its own icon, profile folder, Start menu entry and file associations, so it installs next to other browsers.',
+            'Windows uses the transparent kite for the taskbar and the full tile for the Start menu. macOS builds are ad-hoc signed instead of using a paid Apple certificate, so the first launch needs Open Anyway.',
+            'Every build’s files get SHA-256 checksums per platform and build attestations. Nightly has its own rolling pre-release for each platform.',
             'Import cards show the same Kite browser icon for every browser instead of other companies’ logos.',
           ],
           Fixed: [

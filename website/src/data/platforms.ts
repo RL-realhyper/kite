@@ -31,7 +31,7 @@ export const installers: Record<PlatformId, Installer[]> = {
   windows: [
     { kind: 'setup', name: 'Installer', ext: '.exe', recommended: true, arches: ['x64', 'arm64'], description: 'The easiest option. Installs just for you, with no admin rights, and keeps Kite up to date.' },
     { kind: 'msi', name: 'MSI package', ext: '.msi', arches: ['x64', 'arm64'], description: 'For IT teams and silent installs across many PCs.' },
-    { kind: 'zip', name: 'Portable', ext: '.zip', arches: ['x64', 'arm64'], description: 'Unzip anywhere and run kite.exe. Nothing is installed.' },
+    { kind: 'zip', name: 'Portable', ext: '.zip', arches: ['x64', 'arm64'], description: 'Unzip anywhere and run chrome.exe from the folder. Nothing is installed.' },
   ],
   macos: [
     { kind: 'dmg', name: 'Disk image', ext: '.dmg', recommended: true, arches: ['arm64', 'x64'], description: 'Open it and drag Kite into Applications. Pick Apple silicon for M-series Macs and Intel for older ones.' },

@@ -3,49 +3,76 @@ import { fileURLToPath } from 'node:url';
 import { dirname, join, resolve } from 'node:path';
 
 const root = join(dirname(fileURLToPath(import.meta.url)), '..');
-const UPSTREAM_REPO = 'ungoogled-software/ungoogled-chromium-portablelinux';
-const UPSTREAM_REF = '1aef139ec96c03983ce2d5f6e25f6484a0b057fa';
-const COMPILE_PARTS = 10;
+const pinnedChromium = readFileSync(join(root, 'CHROMIUM_VERSION'), 'utf8').trim();
 
-const CHANNELS = {
-  beta: {
-    file: 'beta-linux.yml',
-    title: 'Beta · Linux',
-    product: 'Kite Beta',
-    triggers: `  workflow_dispatch:
-  push:
-    branches: [main]
-    paths:
-      - engine/version.txt`,
+const PLATFORMS = {
+  linux: {
+    title: 'Linux',
+    repo: 'ungoogled-software/ungoogled-chromium-portablelinux',
+    ref: '1aef139ec96c03983ce2d5f6e25f6484a0b057fa',
+    chromium: pinnedChromium,
+    arches: ['x86_64'],
+    parts: 10,
   },
-  nightly: {
-    file: 'nightly-linux.yml',
-    title: 'Nightly · Linux',
-    product: 'Kite Nightly',
-    triggers: `  workflow_dispatch:
-  schedule:
-    - cron: "0 3 * * *"`,
+  windows: {
+    title: 'Windows',
+    repo: 'ungoogled-software/ungoogled-chromium-windows',
+    ref: 'c1ce31f871301152b3f3bd7b298fbdd1bcc03add',
+    chromium: pinnedChromium,
+    arches: ['x64', 'arm64'],
+    parts: 16,
+  },
+  macos: {
+    title: 'macOS',
+    repo: 'ungoogled-software/ungoogled-chromium-macos',
+    ref: '9f14cd89073a25065e581ce2105d7e8c02a255b0',
+    chromium: '158.0.8127.88',
+    arches: ['arm64', 'x86_64'],
+    parts: 24,
+    runner: 'macos-26',
   },
 };
 
-const checkout = `      - name: Check out the engine build scripts
+const CHANNELS = {
+  beta: { title: 'Beta', product: 'Kite Beta' },
+  nightly: { title: 'Nightly', product: 'Kite Nightly' },
+};
+
+const two = (n) => String(n).padStart(2, '0');
+
+function triggers(channel, os) {
+  if (channel === 'nightly') return '  workflow_dispatch:\n  schedule:\n    - cron: "0 3 * * *"';
+  const paths = ['engine/version.txt'];
+  if (os !== 'linux') paths.push(`.github/workflows/beta-${os}.yml`);
+  return `  workflow_dispatch:\n  push:\n    branches: [main]\n    paths:\n${paths.map((p) => `      - ${p}`).join('\n')}`;
+}
+
+const checkoutKite = `      - name: Check out Kite
+        uses: actions/checkout@v4
+        with:
+          path: kite
+          persist-credentials: false`;
+
+function checkoutEngine(submodules) {
+  return `      - name: Check out the engine build scripts
         uses: actions/checkout@v4
         with:
           repository: \${{ env.UPSTREAM_REPO }}
           ref: \${{ env.UPSTREAM_REF }}
-          submodules: true
+          submodules: ${submodules}
           persist-credentials: false
-      - name: Check out Kite
-        uses: actions/checkout@v4
-        with:
-          path: kite
-          persist-credentials: false
-      - name: Layer Kite onto the engine
-        run: bash kite/engine/linux/overlay.sh`;
+${checkoutKite}`;
+}
 
-const jobId = (part) => `build_${String(part).padStart(2, '0')}`;
+const failureReport = (title) => `      - name: Report failure
+        if: \${{ failure() }}
+        run: |
+          if [ -f "\${RUNNER_TEMP}/engine.log" ]; then
+            body="$(tail -n 80 "\${RUNNER_TEMP}/engine.log" | cut -c1-300 | sed -e 's/%/%25/g' | awk '{printf "%s%%0A", $0}')"
+            echo "::error title=${title} failed (last 80 lines)::\${body}"
+          fi`;
 
-function changesJob() {
+function changesJob(os) {
   return `  changes:
     name: Check for new code
     runs-on: ubuntu-latest
@@ -58,9 +85,9 @@ function changesJob() {
         env:
           GH_TOKEN: \${{ github.token }}
         run: |
-          last="$(gh api "repos/\${GITHUB_REPOSITORY}/git/ref/tags/nightly" --jq .object.sha 2>/dev/null || true)"
+          last="$(gh api "repos/\${GITHUB_REPOSITORY}/git/ref/tags/nightly-${os}" --jq .object.sha 2>/dev/null || true)"
           if [ "\${GITHUB_EVENT_NAME}" != workflow_dispatch ] && [ "\${last}" = "\${GITHUB_SHA}" ]; then
-            echo "::notice title=No new code::Kite Nightly is already built from \${GITHUB_SHA::7}."
+            echo "::notice title=No new code::Kite Nightly for ${PLATFORMS[os].title} is already built from \${GITHUB_SHA::7}."
             echo "build=false" >> "$GITHUB_OUTPUT"
           else
             echo "build=true" >> "$GITHUB_OUTPUT"
@@ -69,12 +96,20 @@ function changesJob() {
 `;
 }
 
-function prepareJob(gated) {
-  return `  prepare:
+function firstJobGate(gated) {
+  return gated ? `    needs: changes\n    if: needs.changes.outputs.build == 'true'\n` : '';
+}
+
+function linuxJobs(gated) {
+  const { parts } = PLATFORMS.linux;
+  const checkout = `${checkoutEngine('true')}
+      - name: Layer Kite onto the engine
+        run: bash kite/engine/linux/overlay.sh`;
+  let jobs = `  prepare:
     name: Prepare source
     runs-on: ubuntu-latest
     timeout-minutes: 300
-${gated ? `    needs: changes\n    if: needs.changes.outputs.build == 'true'\n` : ''}    steps:
+${firstJobGate(gated)}    steps:
 ${checkout}
       - uses: docker/setup-buildx-action@v3
       - name: Build the builder image
@@ -97,57 +132,30 @@ ${checkout}
         with:
           prepare-only: "true"
 `;
-}
-
-function compileJob(part) {
-  const previous = part === 1 ? 'prepare' : jobId(part - 1);
-  const last = part === COMPILE_PARTS;
-  const condition = part === 1 ? '' : `    if: needs.${previous}.outputs.status == 'running'\n`;
-  const outputs = last ? '' : `    outputs:\n      status: \${{ steps.build.outputs.status }}\n`;
-  const final = last ? '        with:\n          final: "true"\n' : '';
-  return `
-  ${jobId(part)}:
-    name: Compile, part ${part} of ${COMPILE_PARTS}
+  for (let part = 1; part <= parts; part++) {
+    const previous = part === 1 ? 'prepare' : `build_${two(part - 1)}`;
+    const last = part === parts;
+    jobs += `
+  build_${two(part)}:
+    name: Compile, part ${part} of ${parts}
     runs-on: ubuntu-latest
     timeout-minutes: 360
     needs: ${previous}
-${condition}${outputs}    steps:
+${part === 1 ? '' : `    if: needs.${previous}.outputs.status == 'running'\n`}${last ? '' : `    outputs:\n      status: \${{ steps.build.outputs.status }}\n`}    steps:
 ${checkout}
       - name: Compile
         id: build
         uses: ./kite/.github/actions/engine-linux
-${final}`;
-}
-
-function versionStep(channel) {
-  if (channel !== 'nightly') {
-    return `      - name: Version
-        id: meta
-        run: echo "version=$(tr -d '[:space:]' < kite/engine/version.txt)" >> "$GITHUB_OUTPUT"`;
+${last ? '        with:\n          final: "true"\n' : ''}`;
   }
-  return `      - name: Version
-        id: meta
-        run: |
-          core="$(tr -d '[:space:]' < kite/engine/version.txt)"
-          day="$(git -C kite log -1 --format=%cd --date=format:%Y%m%d)"
-          echo "version=\${core%%-*}-nightly.\${day}" >> "$GITHUB_OUTPUT"`;
-}
-
-function packageJob(channel) {
-  const last = jobId(COMPILE_PARTS);
-  return `
+  const lastId = `build_${two(parts)}`;
+  jobs += `
   package:
     name: Package AppImage and tarball
     runs-on: ubuntu-latest
     timeout-minutes: 120
-    needs: [prepare, ${last}]
-    if: \${{ !cancelled() && !failure() && needs.prepare.result == 'success' && contains(fromJSON('["success", "skipped"]'), needs.${last}.result) }}
-    permissions:
-      contents: read
-      id-token: write
-      attestations: write
-    outputs:
-      version: \${{ steps.meta.outputs.version }}
+    needs: [prepare, ${lastId}]
+    if: \${{ !cancelled() && !failure() && needs.prepare.result == 'success' && contains(fromJSON('["success", "skipped"]'), needs.${lastId}.result) }}
     steps:
 ${checkout}
       - uses: docker/setup-buildx-action@v3
@@ -160,150 +168,377 @@ ${checkout}
         run: bash ./.github/scripts/import-cache.sh
       - name: Check the build finished
         run: |
-          test -x build/src/out/Default/chrome || { echo "::error title=No browser binary::The compile parts ended without producing chrome. The build needs more than ${COMPILE_PARTS} parts or a part failed."; exit 1; }
-${versionStep(channel)}
+          test -x build/src/out/Default/chrome || { echo "::error title=No browser binary::The compile parts ended without producing chrome. The build needs more than ${parts} parts or a part failed."; exit 1; }
       - name: Package
-        env:
-          KITE_VERSION: \${{ steps.meta.outputs.version }}
         run: |
+          export KITE_VERSION="$(bash kite/engine/version.sh "$KITE_CHANNEL" kite)"
           docker buildx build --load -t kite-packager -f ./docker/package.Dockerfile .
-          docker run --rm -i -u "$(id -u):$(id -g)" -e APPIMAGE_EXTRACT_AND_RUN=1 -e KITE_VERSION -v "$PWD:/repo" kite-packager bash /repo/kite/engine/linux/package.sh 2>&1 | tee "\${RUNNER_TEMP}/package.log"
-      - name: Report packaging failure
-        if: \${{ failure() }}
+          docker run --rm -i -u "$(id -u):$(id -g)" -e APPIMAGE_EXTRACT_AND_RUN=1 -e KITE_VERSION -v "$PWD:/repo" kite-packager bash /repo/kite/engine/linux/package.sh 2>&1 | tee "\${RUNNER_TEMP}/engine.log"
+${failureReport('Packaging')}
+      - name: Upload the packages
+        uses: actions/upload-artifact@v4
+        with:
+          name: linux-raw-\${{ env.ARCH }}
+          path: |
+            build/release/*.AppImage
+            build/release/*.tar.xz
+          if-no-files-found: error
+          compression-level: 0
+          retention-days: 3
+`;
+  return { jobs, ends: ['package'] };
+}
+
+function windowsChain(arch, gated) {
+  const { parts } = PLATFORMS.windows;
+  const label = `Windows ${arch}`;
+  const flag = arch === 'arm64' ? ' --arm' : '';
+  let jobs = '';
+  for (let part = 1; part <= parts; part++) {
+    const id = `windows_${arch}_${two(part)}`;
+    const previous = `windows_${arch}_${two(part - 1)}`;
+    const last = part === parts;
+    const head = part === 1 ? firstJobGate(gated) : `    needs: ${previous}\n    if: needs.${previous}.outputs.status == 'running'\n`;
+    const resume = part === 1 ? '' : `      - name: Download build tree
+        uses: actions/download-artifact@v4
+        with:
+          name: windows-build-${arch}
+          path: C:/ungoogled-chromium-windows/build
+      - name: Unpack build tree
+        working-directory: C:/ungoogled-chromium-windows/build
         run: |
-          if [ -f "\${RUNNER_TEMP}/package.log" ]; then
-            body="$(tail -n 60 "\${RUNNER_TEMP}/package.log" | cut -c1-300 | sed -e 's/%/%25/g' | awk '{printf "%s%%0A", $0}')"
-            echo "::error title=Packaging failed (last 60 lines)::\${body}"
+          7z x artifacts.zip -y > /dev/null
+          rm artifacts.zip
+`;
+    jobs += `
+  ${id}:
+    name: ${label}, part ${part} of ${parts}
+    runs-on: windows-2022
+    timeout-minutes: 360
+${head}${last ? '' : `    outputs:\n      status: \${{ steps.build.outputs.status }}\n`}    steps:
+${checkoutEngine('recursive')}
+      - name: Layer Kite onto the engine
+        run: node kite/engine/overlay.mjs windows
+      - name: Prepare the build machine
+        uses: ./.github/actions/prepare
+        with:
+          python-version: "3.12"
+${resume}      - name: ${part === 1 ? 'Fetch, patch, brand and compile' : 'Compile'}
+        id: build
+        working-directory: C:/ungoogled-chromium-windows
+        run: |
+          python -m pip install --quiet httplib2==0.22.0 clang==21.1.7
+          set +e
+          python -u build.py --ci -j 2${flag} 2>&1 | tee "\${RUNNER_TEMP}/engine.log"
+          code=\${PIPESTATUS[0]}
+          set -e
+          progress="$(grep -o '\\[[0-9]*/[0-9]*\\]' "\${RUNNER_TEMP}/engine.log" | tail -1 || true)"
+          if [ "\${code}" -eq 0 ]; then
+            echo "status=completed" >> "$GITHUB_OUTPUT"
+            echo "::notice title=${label} compiled::The browser and installer are built \${progress}"
+          elif [ "\${code}" -eq 124 ]; then
+${last ? `            echo "::error title=${label} needs more parts::Still compiling after ${parts} parts \${progress}."
+            exit 1` : `            echo "status=running" >> "$GITHUB_OUTPUT"
+            echo "::notice title=${label} progress::Compiled \${progress:-nothing yet} in part ${part}. Free disk: $(df -h . | tail -1 | awk '{print $4}')"`}
+          else
+            exit "\${code}"
           fi
+${failureReport(`${label} part ${part}`)}
+${last ? '' : `      - name: Save the build tree
+        if: \${{ steps.build.outputs.status == 'running' }}
+        run: 7z a -tzip C:/ungoogled-chromium-windows/artifacts.zip C:/ungoogled-chromium-windows/build/src -mx=3 -mtc=on > /dev/null
+      - name: Upload the build tree
+        if: \${{ steps.build.outputs.status == 'running' }}
+        uses: actions/upload-artifact@v4
+        with:
+          name: windows-build-${arch}
+          path: C:/ungoogled-chromium-windows/artifacts.zip
+          overwrite: true
+          compression-level: 0
+          retention-days: 3
+`}      - name: Upload the installer and zip
+        if: \${{ ${last ? "success()" : "steps.build.outputs.status == 'completed'"} }}
+        uses: actions/upload-artifact@v4
+        with:
+          name: windows-raw-${arch}
+          path: |
+            C:/ungoogled-chromium-windows/build/ungoogled-chromium_*.exe
+            C:/ungoogled-chromium-windows/build/ungoogled-chromium_*.zip
+          if-no-files-found: error
+          compression-level: 0
+          retention-days: 3
+`;
+  }
+  return { jobs, end: `windows_${arch}_${two(parts)}` };
+}
+
+function macSetup() {
+  return `      - name: Note the start time
+        run: date +%s > ./epoch_job_start.txt
+      - name: Free disk space
+        run: sudo rm -rf "$ANDROID_HOME"
+      - name: Copy the build scripts to the root
+        run: cp -va ./.github/scripts/ ./
+      - name: Prepare Xcode
+        run: ./github_prepare_xcode.sh
+      - name: Turn off Spotlight
+        run: sudo mdutil -a -i off`;
+}
+
+function macChain(arch, gated) {
+  const { parts, runner } = PLATFORMS.macos;
+  const label = `macOS ${arch}`;
+  const source = `macos_${arch}_source`;
+  const checkout = `${checkoutEngine('true')}
+      - name: Layer Kite onto the engine
+        run: node kite/engine/overlay.mjs macos`;
+  let jobs = `
+  ${source}:
+    name: ${label}, fetch, patch and brand
+    runs-on: ${runner}
+    timeout-minutes: 360
+${firstJobGate(gated)}    steps:
+${checkout}
+${macSetup()}
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.13"
+      - name: Set up the toolchain
+        run: ./github_setup_env_toolchain.sh ${arch} 2>&1 | tee -a "\${RUNNER_TEMP}/engine.log"
+      - name: Fetch, patch and brand the source
+        run: ./github_fetch_resources.sh ${arch} 2>&1 | tee -a "\${RUNNER_TEMP}/engine.log"
+      - name: Pack the source
+        run: ./github_pack_resources.sh 2>&1 | tee -a "\${RUNNER_TEMP}/engine.log"
+${failureReport(`${label} source`)}
+      - name: Upload the source
+        uses: actions/upload-artifact@v4
+        with:
+          name: macos-source-${arch}
+          path: upload_build_resources/
+          compression-level: 0
+          retention-days: 3
+`;
+  for (let part = 1; part <= parts; part++) {
+    const id = `macos_${arch}_${two(part)}`;
+    const previous = part === 1 ? source : `macos_${arch}_${two(part - 1)}`;
+    const last = part === parts;
+    const condition = part === 1 ? '' : `    if: needs.${previous}.outputs.status == 'running'\n`;
+    const start = part === 1
+      ? `      - name: Set up the toolchain
+        run: ./github_setup_env_toolchain.sh ${arch} 2>&1 | tee -a "\${RUNNER_TEMP}/engine.log"
+      - name: Download the source
+        uses: actions/download-artifact@v4
+        with:
+          name: macos-source-${arch}
+      - name: Unpack the source
+        run: ./github_unpack_resources.sh 2>&1 | tee -a "\${RUNNER_TEMP}/engine.log"
+      - name: Configure
+        run: ./github_before_build.sh ${arch} 2>&1 | tee -a "\${RUNNER_TEMP}/engine.log"`
+      : `      - name: Download build tree
+        uses: actions/download-artifact@v4
+        with:
+          name: macos-build-${arch}
+      - name: Set up the toolchain
+        run: ./github_setup_env_toolchain.sh ${arch} 2>&1 | tee -a "\${RUNNER_TEMP}/engine.log"
+      - name: Unpack build tree
+        run: ./github_unpack_archive.sh 2>&1 | tee -a "\${RUNNER_TEMP}/engine.log"`;
+    jobs += `
+  ${id}:
+    name: ${label}, part ${part} of ${parts}
+    runs-on: ${runner}
+    timeout-minutes: 360
+    needs: ${previous}
+${condition}${last ? '' : `    outputs:\n      status: \${{ steps.build.outputs.status }}\n`}    steps:
+${checkout}
+${macSetup()}
+${start}
+      - name: Compile
+        id: build
+        run: ./github_build.sh ${arch} 2>&1 | tee -a "\${RUNNER_TEMP}/engine.log"
+      - name: Report progress
+        run: |
+          progress="$(grep -o '\\[[0-9]*/[0-9]*\\]' "\${RUNNER_TEMP}/engine.log" | tail -1 || true)"
+          echo "::notice title=${label} progress::Compiled \${progress:-nothing yet} in part ${part}. Free disk: $(df -h . | tail -1 | awk '{print $4}')"
+${last ? `      - name: Check the build finished
+        run: |
+          test -f "build_finished_${arch}.log" || { echo "::error title=${label} needs more parts::Still compiling after ${parts} parts."; exit 1; }
+` : ''}      - name: Sign, package or save the build
+        run: ./github_prepare_artifacts.sh ${arch} 2>&1 | tee -a "\${RUNNER_TEMP}/engine.log"
+${failureReport(`${label} part ${part}`)}
+${last ? '' : `      - name: Upload the build tree
+        if: \${{ steps.build.outputs.status == 'running' }}
+        uses: actions/upload-artifact@v4
+        with:
+          name: macos-build-${arch}
+          path: upload_part_build/
+          overwrite: true
+          compression-level: 0
+          retention-days: 3
+`}      - name: Upload the disk image
+        if: \${{ steps.build.outputs.status == 'finished' }}
+        uses: actions/upload-artifact@v4
+        with:
+          name: macos-raw-${arch}
+          path: release_asset/*.dmg
+          if-no-files-found: error
+          compression-level: 0
+          retention-days: 3
+`;
+  }
+  return { jobs, end: `macos_${arch}_${two(parts)}` };
+}
+
+function publishStep(channel, os) {
+  const title = PLATFORMS[os].title;
+  if (channel === 'nightly') {
+    return `      - name: Replace the rolling Nightly release
+        env:
+          GH_TOKEN: \${{ github.token }}
+          VERSION: \${{ steps.meta.outputs.version }}
+        run: |
+          tag="nightly-${os}"
+          notes="Kite Nightly \${VERSION} for ${title}, built automatically from \${GITHUB_SHA::7} on Chromium \${CHROMIUM_VERSION}. Nightly builds come straight from the newest code and nobody tests them by hand, so expect bugs. Nightly installs next to Kite and Kite Beta with its own icon and profile. The files are not signed with paid certificates; verify them with SHA256SUMS-${os} and gh attestation verify."
+          if gh release view "\${tag}" -R "\${GITHUB_REPOSITORY}" >/dev/null 2>&1; then
+            gh release delete "\${tag}" --cleanup-tag --yes -R "\${GITHUB_REPOSITORY}"
+          fi
+          gh release create "\${tag}" release/* --prerelease --latest=false --target "\${GITHUB_SHA}" --title "Kite Nightly \${VERSION} for ${title}" --notes "\${notes}" -R "\${GITHUB_REPOSITORY}"
+          echo "::notice title=Kite Nightly for ${title} published::\${VERSION} is live on the \${tag} release."`;
+  }
+  return `      - name: Add the files to the draft pre-release
+        env:
+          GH_TOKEN: \${{ github.token }}
+          VERSION: \${{ steps.meta.outputs.version }}
+        run: |
+          tag="v\${VERSION}"
+          notes="Kite Beta \${VERSION}. Files are added here as each platform's build finishes. Beta builds may have bugs. The files are not signed with paid certificates; verify them with the SHA256SUMS files and gh attestation verify."
+          for attempt in 1 2 3 4 5; do
+            if gh release view "\${tag}" -R "\${GITHUB_REPOSITORY}" >/dev/null 2>&1; then
+              gh release upload "\${tag}" release/* --clobber -R "\${GITHUB_REPOSITORY}" && break
+            elif gh release create "\${tag}" release/* --draft --prerelease --target "\${GITHUB_SHA}" --title "Kite Beta \${VERSION}" --notes "\${notes}" -R "\${GITHUB_REPOSITORY}"; then
+              break
+            fi
+            [ "\${attempt}" -lt 5 ] || { echo "::error title=Release upload failed::Could not add the ${title} files to \${tag}."; exit 1; }
+            sleep 20
+          done
+          echo "::notice title=${title} files added to the draft::\${tag} has the ${title} files. Publish it from the Releases page after testing."`;
+}
+
+function releaseJob(channel, os, ends, gated) {
+  const needs = [...(gated ? ['changes'] : []), ...ends];
+  const condition = gated ? `!cancelled() && needs.changes.outputs.build == 'true'` : '!cancelled()';
+  const name = os === 'windows'
+    ? '          bash kite/engine/windows/package.sh raw release "$KITE_CHANNEL" "${{ steps.meta.outputs.version }}"'
+    : '          mkdir -p release\n          cp raw/* release/';
+  return `
+  release:
+    name: ${channel === 'nightly' ? 'Publish Nightly' : 'Add to the draft pre-release'}
+    runs-on: ubuntu-latest
+    timeout-minutes: 60
+    needs: [${needs.join(', ')}]
+    if: \${{ ${condition} }}
+    permissions:
+      contents: write
+      id-token: write
+      attestations: write
+    steps:
+${checkoutKite}
+      - name: Version
+        id: meta
+        run: echo "version=$(bash kite/engine/version.sh "$KITE_CHANNEL" kite)" >> "$GITHUB_OUTPUT"
+      - name: Download what finished
+        uses: actions/download-artifact@v4
+        with:
+          pattern: ${os}-raw-*
+          path: raw
+          merge-multiple: true
+      - name: Name the files
+        run: |
+          if [ -z "$(ls -A raw 2>/dev/null)" ]; then
+            echo "::error title=Nothing to publish::No ${PLATFORMS[os].title} build finished in this run."
+            exit 1
+          fi
+${name}
+      - name: Checksums
+        run: |
+          cd release
+          sha256sum * > SHA256SUMS-${os}
+          cat SHA256SUMS-${os}
       - name: Attest build provenance
         continue-on-error: true
         uses: actions/attest-build-provenance@v2
         with:
-          subject-path: |
-            build/release/*.AppImage
-            build/release/*.tar.xz
-      - name: Upload the packages
+          subject-path: release/*
+      - name: Keep a copy with the run
         uses: actions/upload-artifact@v4
         with:
-          name: kite-\${{ env.KITE_CHANNEL }}-\${{ steps.meta.outputs.version }}-\${{ env.ARCH }}
-          path: |
-            build/release/*.AppImage
-            build/release/*.tar.xz
-            build/release/SHA256SUMS
-          if-no-files-found: error
+          name: kite-${channel}-\${{ steps.meta.outputs.version }}-${os}
+          path: release/
           compression-level: 0
           retention-days: 30
-      - name: Summary
-        run: |
-          echo "::notice title=Kite \${{ env.KITE_CHANNEL }} built::$(tr '\\n' ' ' < build/release/SHA256SUMS)"
+${publishStep(channel, os)}
 `;
 }
 
-const downloadPackages = `      - name: Download packages
-        uses: actions/download-artifact@v4
-        with:
-          name: kite-\${{ env.KITE_CHANNEL }}-\${{ needs.package.outputs.version }}-\${{ env.ARCH }}
-          path: release`;
-
-function releaseJob(channel) {
-  if (channel === 'nightly') {
-    return `
-  publish:
-    name: Publish Nightly
-    runs-on: ubuntu-latest
-    timeout-minutes: 30
-    needs: package
-    permissions:
-      contents: write
-    steps:
-${downloadPackages}
-      - name: Replace the rolling Nightly release
-        env:
-          GH_TOKEN: \${{ github.token }}
-          VERSION: \${{ needs.package.outputs.version }}
-        run: |
-          notes="Kite Nightly \${VERSION} for Linux (x86_64), built automatically from \${GITHUB_SHA::7} on Chromium \${CHROMIUM_VERSION}. Nightly builds come straight from the newest code and are not tested by hand, so expect bugs. It installs next to Kite and Kite Beta with its own icon and profile. Verify downloads with SHA256SUMS and gh attestation verify."
-          if gh release view nightly -R "\${GITHUB_REPOSITORY}" >/dev/null 2>&1; then
-            gh release delete nightly --cleanup-tag --yes -R "\${GITHUB_REPOSITORY}"
-          fi
-          gh release create nightly release/* --prerelease --latest=false --target "\${GITHUB_SHA}" --title "Kite Nightly \${VERSION}" --notes "\${notes}" -R "\${GITHUB_REPOSITORY}"
-          echo "::notice title=Kite Nightly published::\${VERSION} is live on the nightly release."
-`;
-  }
-  return `
-  draft-release:
-    name: Draft pre-release
-    runs-on: ubuntu-latest
-    timeout-minutes: 30
-    needs: package
-    permissions:
-      contents: write
-    steps:
-${downloadPackages}
-      - name: Create or update the draft
-        env:
-          GH_TOKEN: \${{ github.token }}
-          TAG: v\${{ needs.package.outputs.version }}
-        run: |
-          notes="Kite Beta \${TAG#v} for Linux (x86_64), built from \${GITHUB_SHA::7} on Chromium \${CHROMIUM_VERSION}. Beta builds may have bugs. Verify downloads with SHA256SUMS and gh attestation verify."
-          if gh release view "\${TAG}" -R "\${GITHUB_REPOSITORY}" >/dev/null 2>&1; then
-            gh release upload "\${TAG}" release/* --clobber -R "\${GITHUB_REPOSITORY}"
-          else
-            gh release create "\${TAG}" release/* --draft --prerelease --target "\${GITHUB_SHA}" --title "Kite Beta \${TAG#v}" --notes "\${notes}" -R "\${GITHUB_REPOSITORY}"
-          fi
-          echo "::notice title=Draft pre-release ready::\${TAG} is saved as a draft. Publish it from the Releases page after testing."
-`;
-}
-
-export function workflow(channel) {
-  const config = CHANNELS[channel];
-  const chromium = readFileSync(join(root, 'CHROMIUM_VERSION'), 'utf8').trim();
+export function workflow(channel, os) {
+  const platform = PLATFORMS[os];
   const gated = channel === 'nightly';
-  let jobs = gated ? changesJob() : '';
-  jobs += prepareJob(gated);
-  for (let part = 1; part <= COMPILE_PARTS; part++) jobs += compileJob(part);
-  jobs += packageJob(channel);
-  jobs += releaseJob(channel);
-  return `name: ${config.title}
+  let jobs = gated ? changesJob(os) : '';
+  let ends = [];
+  if (os === 'linux') {
+    const linux = linuxJobs(gated);
+    jobs += linux.jobs;
+    ends = linux.ends;
+  } else {
+    const chain = os === 'windows' ? windowsChain : macChain;
+    for (const arch of platform.arches) {
+      const built = chain(arch, gated);
+      jobs += built.jobs;
+      ends.push(built.end);
+    }
+  }
+  jobs += releaseJob(channel, os, ends, gated);
+  const arch = os === 'linux' ? '  ARCH: x86_64\n' : '';
+  return `name: ${CHANNELS[channel].title} · ${platform.title}
 
 on:
-${config.triggers}
+${triggers(channel, os)}
 
 permissions:
   contents: read
 
 concurrency:
-  group: ${channel}-linux
+  group: ${channel}-${os}
   cancel-in-progress: false
 
 env:
-  ARCH: x86_64
-  KITE_CHANNEL: ${channel}
-  CHROMIUM_VERSION: ${chromium}
-  UPSTREAM_REPO: ${UPSTREAM_REPO}
-  UPSTREAM_REF: ${UPSTREAM_REF}
+${arch}  KITE_CHANNEL: ${channel}
+  CHROMIUM_VERSION: ${platform.chromium}
+  UPSTREAM_REPO: ${platform.repo}
+  UPSTREAM_REF: ${platform.ref}
 
 defaults:
   run:
     shell: bash
 
 jobs:
-${jobs}`;
+${jobs.replace(/^\n+/, '').replace(/\n{3,}/g, '\n\n')}`;
 }
+
+export const files = Object.keys(CHANNELS).flatMap((channel) => Object.keys(PLATFORMS).map((os) => ({ channel, os, file: `${channel}-${os}.yml` })));
 
 function main() {
   const check = process.argv.includes('--check');
   const stale = [];
-  for (const channel of Object.keys(CHANNELS)) {
-    const path = join(root, '.github', 'workflows', CHANNELS[channel].file);
-    const text = workflow(channel);
+  for (const { channel, os, file } of files) {
+    const path = join(root, '.github', 'workflows', file);
+    const text = workflow(channel, os);
     if (check) {
       let current = '';
       try { current = readFileSync(path, 'utf8'); } catch { current = ''; }
-      if (current.replace(/\r\n/g, '\n') !== text) stale.push(CHANNELS[channel].file);
+      if (current.replace(/\r\n/g, '\n') !== text) stale.push(file);
     } else {
       writeFileSync(path, text);
-      console.log(`wrote .github/workflows/${CHANNELS[channel].file}`);
+      console.log(`wrote .github/workflows/${file}`);
     }
   }
   if (stale.length) {

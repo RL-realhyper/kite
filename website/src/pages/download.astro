@@ -41,7 +41,7 @@ const mb = (b: number) => `${(b / 1048576).toFixed(0)} MB`;
                 <span class="mono muted">Nightly {nightly.version}{nightly.date ? ` · ${nightly.date}` : ''}</span>
                 {nightly.files.map((f) => <a class="btn" href={f.url} download><Icon name="downloads" size={18} />{f.name} · {mb(f.size)}</a>)}
               </div>
-            : <p class="mono muted">No Nightly build has finished yet. The first one is Linux only.</p>}
+            : <p class="mono muted">No Nightly build has finished yet. Nightly builds are made for Linux, Windows and macOS.</p>}
         </div>
       </div>
     </div>

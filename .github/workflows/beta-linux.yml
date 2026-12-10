@@ -341,12 +341,6 @@ jobs:
     timeout-minutes: 120
     needs: [prepare, build_10]
     if: ${{ !cancelled() && !failure() && needs.prepare.result == 'success' && contains(fromJSON('["success", "skipped"]'), needs.build_10.result) }}
-    permissions:
-      contents: read
-      id-token: write
-      attestations: write
-    outputs:
-      version: ${{ steps.meta.outputs.version }}
     steps:
       - name: Check out the engine build scripts
         uses: actions/checkout@v4
@@ -373,66 +367,93 @@ jobs:
       - name: Check the build finished
         run: |
           test -x build/src/out/Default/chrome || { echo "::error title=No browser binary::The compile parts ended without producing chrome. The build needs more than 10 parts or a part failed."; exit 1; }
-      - name: Version
-        id: meta
-        run: echo "version=$(tr -d '[:space:]' < kite/engine/version.txt)" >> "$GITHUB_OUTPUT"
       - name: Package
-        env:
-          KITE_VERSION: ${{ steps.meta.outputs.version }}
         run: |
+          export KITE_VERSION="$(bash kite/engine/version.sh "$KITE_CHANNEL" kite)"
           docker buildx build --load -t kite-packager -f ./docker/package.Dockerfile .
-          docker run --rm -i -u "$(id -u):$(id -g)" -e APPIMAGE_EXTRACT_AND_RUN=1 -e KITE_VERSION -v "$PWD:/repo" kite-packager bash /repo/kite/engine/linux/package.sh 2>&1 | tee "${RUNNER_TEMP}/package.log"
-      - name: Report packaging failure
+          docker run --rm -i -u "$(id -u):$(id -g)" -e APPIMAGE_EXTRACT_AND_RUN=1 -e KITE_VERSION -v "$PWD:/repo" kite-packager bash /repo/kite/engine/linux/package.sh 2>&1 | tee "${RUNNER_TEMP}/engine.log"
+      - name: Report failure
         if: ${{ failure() }}
         run: |
-          if [ -f "${RUNNER_TEMP}/package.log" ]; then
-            body="$(tail -n 60 "${RUNNER_TEMP}/package.log" | cut -c1-300 | sed -e 's/%/%25/g' | awk '{printf "%s%%0A", $0}')"
-            echo "::error title=Packaging failed (last 60 lines)::${body}"
+          if [ -f "${RUNNER_TEMP}/engine.log" ]; then
+            body="$(tail -n 80 "${RUNNER_TEMP}/engine.log" | cut -c1-300 | sed -e 's/%/%25/g' | awk '{printf "%s%%0A", $0}')"
+            echo "::error title=Packaging failed (last 80 lines)::${body}"
           fi
+      - name: Upload the packages
+        uses: actions/upload-artifact@v4
+        with:
+          name: linux-raw-${{ env.ARCH }}
+          path: |
+            build/release/*.AppImage
+            build/release/*.tar.xz
+          if-no-files-found: error
+          compression-level: 0
+          retention-days: 3
+
+  release:
+    name: Add to the draft pre-release
+    runs-on: ubuntu-latest
+    timeout-minutes: 60
+    needs: [package]
+    if: ${{ !cancelled() }}
+    permissions:
+      contents: write
+      id-token: write
+      attestations: write
+    steps:
+      - name: Check out Kite
+        uses: actions/checkout@v4
+        with:
+          path: kite
+          persist-credentials: false
+      - name: Version
+        id: meta
+        run: echo "version=$(bash kite/engine/version.sh "$KITE_CHANNEL" kite)" >> "$GITHUB_OUTPUT"
+      - name: Download what finished
+        uses: actions/download-artifact@v4
+        with:
+          pattern: linux-raw-*
+          path: raw
+          merge-multiple: true
+      - name: Name the files
+        run: |
+          if [ -z "$(ls -A raw 2>/dev/null)" ]; then
+            echo "::error title=Nothing to publish::No Linux build finished in this run."
+            exit 1
+          fi
+          mkdir -p release
+          cp raw/* release/
+      - name: Checksums
+        run: |
+          cd release
+          sha256sum * > SHA256SUMS-linux
+          cat SHA256SUMS-linux
       - name: Attest build provenance
         continue-on-error: true
         uses: actions/attest-build-provenance@v2
         with:
-          subject-path: |
-            build/release/*.AppImage
-            build/release/*.tar.xz
-      - name: Upload the packages
+          subject-path: release/*
+      - name: Keep a copy with the run
         uses: actions/upload-artifact@v4
         with:
-          name: kite-${{ env.KITE_CHANNEL }}-${{ steps.meta.outputs.version }}-${{ env.ARCH }}
-          path: |
-            build/release/*.AppImage
-            build/release/*.tar.xz
-            build/release/SHA256SUMS
-          if-no-files-found: error
+          name: kite-beta-${{ steps.meta.outputs.version }}-linux
+          path: release/
           compression-level: 0
           retention-days: 30
-      - name: Summary
-        run: |
-          echo "::notice title=Kite ${{ env.KITE_CHANNEL }} built::$(tr '\n' ' ' < build/release/SHA256SUMS)"
-
-  draft-release:
-    name: Draft pre-release
-    runs-on: ubuntu-latest
-    timeout-minutes: 30
-    needs: package
-    permissions:
-      contents: write
-    steps:
-      - name: Download packages
-        uses: actions/download-artifact@v4
-        with:
-          name: kite-${{ env.KITE_CHANNEL }}-${{ needs.package.outputs.version }}-${{ env.ARCH }}
-          path: release
-      - name: Create or update the draft
+      - name: Add the files to the draft pre-release
         env:
           GH_TOKEN: ${{ github.token }}
-          TAG: v${{ needs.package.outputs.version }}
+          VERSION: ${{ steps.meta.outputs.version }}
         run: |
-          notes="Kite Beta ${TAG#v} for Linux (x86_64), built from ${GITHUB_SHA::7} on Chromium ${CHROMIUM_VERSION}. Beta builds may have bugs. Verify downloads with SHA256SUMS and gh attestation verify."
-          if gh release view "${TAG}" -R "${GITHUB_REPOSITORY}" >/dev/null 2>&1; then
-            gh release upload "${TAG}" release/* --clobber -R "${GITHUB_REPOSITORY}"
-          else
-            gh release create "${TAG}" release/* --draft --prerelease --target "${GITHUB_SHA}" --title "Kite Beta ${TAG#v}" --notes "${notes}" -R "${GITHUB_REPOSITORY}"
-          fi
-          echo "::notice title=Draft pre-release ready::${TAG} is saved as a draft. Publish it from the Releases page after testing."
+          tag="v${VERSION}"
+          notes="Kite Beta ${VERSION}. Files are added here as each platform's build finishes. Beta builds may have bugs. The files are not signed with paid certificates; verify them with the SHA256SUMS files and gh attestation verify."
+          for attempt in 1 2 3 4 5; do
+            if gh release view "${tag}" -R "${GITHUB_REPOSITORY}" >/dev/null 2>&1; then
+              gh release upload "${tag}" release/* --clobber -R "${GITHUB_REPOSITORY}" && break
+            elif gh release create "${tag}" release/* --draft --prerelease --target "${GITHUB_SHA}" --title "Kite Beta ${VERSION}" --notes "${notes}" -R "${GITHUB_REPOSITORY}"; then
+              break
+            fi
+            [ "${attempt}" -lt 5 ] || { echo "::error title=Release upload failed::Could not add the Linux files to ${tag}."; exit 1; }
+            sleep 20
+          done
+          echo "::notice title=Linux files added to the draft::${tag} has the Linux files. Publish it from the Releases page after testing."

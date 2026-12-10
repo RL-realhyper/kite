@@ -1,0 +1,3851 @@
+name: Nightly · macOS
+
+on:
+  workflow_dispatch:
+  schedule:
+    - cron: "0 3 * * *"
+
+permissions:
+  contents: read
+
+concurrency:
+  group: nightly-macos
+  cancel-in-progress: false
+
+env:
+  KITE_CHANNEL: nightly
+  CHROMIUM_VERSION: 158.0.8127.88
+  UPSTREAM_REPO: ungoogled-software/ungoogled-chromium-macos
+  UPSTREAM_REF: 9f14cd89073a25065e581ce2105d7e8c02a255b0
+
+defaults:
+  run:
+    shell: bash
+
+jobs:
+  changes:
+    name: Check for new code
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+    outputs:
+      build: ${{ steps.check.outputs.build }}
+    steps:
+      - name: Compare main with the last Nightly
+        id: check
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          last="$(gh api "repos/${GITHUB_REPOSITORY}/git/ref/tags/nightly-macos" --jq .object.sha 2>/dev/null || true)"
+          if [ "${GITHUB_EVENT_NAME}" != workflow_dispatch ] && [ "${last}" = "${GITHUB_SHA}" ]; then
+            echo "::notice title=No new code::Kite Nightly for macOS is already built from ${GITHUB_SHA::7}."
+            echo "build=false" >> "$GITHUB_OUTPUT"
+          else
+            echo "build=true" >> "$GITHUB_OUTPUT"
+          fi
+
+  macos_arm64_source:
+    name: macOS arm64, fetch, patch and brand
+    runs-on: macos-26
+    timeout-minutes: 360
+    needs: changes
+    if: needs.changes.outputs.build == 'true'
+    steps:
+      - name: Check out the engine build scripts
+        uses: actions/checkout@v4
+        with:
+          repository: ${{ env.UPSTREAM_REPO }}
+          ref: ${{ env.UPSTREAM_REF }}
+          submodules: true
+          persist-credentials: false
+      - name: Check out Kite
+        uses: actions/checkout@v4
+        with:
+          path: kite
+          persist-credentials: false
+      - name: Layer Kite onto the engine
+        run: node kite/engine/overlay.mjs macos
+      - name: Note the start time
+        run: date +%s > ./epoch_job_start.txt
+      - name: Free disk space
+        run: sudo rm -rf "$ANDROID_HOME"
+      - name: Copy the build scripts to the root
+        run: cp -va ./.github/scripts/ ./
+      - name: Prepare Xcode
+        run: ./github_prepare_xcode.sh
+      - name: Turn off Spotlight
+        run: sudo mdutil -a -i off
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.13"
+      - name: Set up the toolchain
+        run: ./github_setup_env_toolchain.sh arm64 2>&1 | tee -a "${RUNNER_TEMP}/engine.log"
+      - name: Fetch, patch and brand the source
+        run: ./github_fetch_resources.sh arm64 2>&1 | tee -a "${RUNNER_TEMP}/engine.log"
+      - name: Pack the source
+        run: ./github_pack_resources.sh 2>&1 | tee -a "${RUNNER_TEMP}/engine.log"
+      - name: Report failure
+        if: ${{ failure() }}
+        run: |
+          if [ -f "${RUNNER_TEMP}/engine.log" ]; then
+            body="$(tail -n 80 "${RUNNER_TEMP}/engine.log" | cut -c1-300 | sed -e 's/%/%25/g' | awk '{printf "%s%%0A", $0}')"
+            echo "::error title=macOS arm64 source failed (last 80 lines)::${body}"
+          fi
+      - name: Upload the source
+        uses: actions/upload-artifact@v4
+        with:
+          name: macos-source-arm64
+          path: upload_build_resources/
+          compression-level: 0
+          retention-days: 3
+
+  macos_arm64_01:
+    name: macOS arm64, part 1 of 24
+    runs-on: macos-26
+    timeout-minutes: 360
+    needs: macos_arm64_source
+    outputs:
+      status: ${{ steps.build.outputs.status }}
+    steps:
+      - name: Check out the engine build scripts
+        uses: actions/checkout@v4
+        with:
+          repository: ${{ env.UPSTREAM_REPO }}
+          ref: ${{ env.UPSTREAM_REF }}
+          submodules: true
+          persist-credentials: false
+      - name: Check out Kite
+        uses: actions/checkout@v4
+        with:
+          path: kite
+          persist-credentials: false
+      - name: Layer Kite onto the engine
+        run: node kite/engine/overlay.mjs macos
+      - name: Note the start time
+        run: date +%s > ./epoch_job_start.txt
+      - name: Free disk space
+        run: sudo rm -rf "$ANDROID_HOME"
+      - name: Copy the build scripts to the root
+        run: cp -va ./.github/scripts/ ./
+      - name: Prepare Xcode
+        run: ./github_prepare_xcode.sh
+      - name: Turn off Spotlight
+        run: sudo mdutil -a -i off
+      - name: Set up the toolchain
+        run: ./github_setup_env_toolchain.sh arm64 2>&1 | tee -a "${RUNNER_TEMP}/engine.log"
+      - name: Download the source
+        uses: actions/download-artifact@v4
+        with:
+          name: macos-source-arm64
+      - name: Unpack the source
+        run: ./github_unpack_resources.sh 2>&1 | tee -a "${RUNNER_TEMP}/engine.log"
+      - name: Configure
+        run: ./github_before_build.sh arm64 2>&1 | tee -a "${RUNNER_TEMP}/engine.log"
+      - name: Compile
+        id: build
+        run: ./github_build.sh arm64 2>&1 | tee -a "${RUNNER_TEMP}/engine.log"
+      - name: Report progress
+        run: |
+          progress="$(grep -o '\[[0-9]*/[0-9]*\]' "${RUNNER_TEMP}/engine.log" | tail -1 || true)"
+          echo "::notice title=macOS arm64 progress::Compiled ${progress:-nothing yet} in part 1. Free disk: $(df -h . | tail -1 | awk '{print $4}')"
+      - name: Sign, package or save the build
+        run: ./github_prepare_artifacts.sh arm64 2>&1 | tee -a "${RUNNER_TEMP}/engine.log"
+      - name: Report failure
+        if: ${{ failure() }}
+        run: |
+          if [ -f "${RUNNER_TEMP}/engine.log" ]; then
+            body="$(tail -n 80 "${RUNNER_TEMP}/engine.log" | cut -c1-300 | sed -e 's/%/%25/g' | awk '{printf "%s%%0A", $0}')"
+            echo "::error title=macOS arm64 part 1 failed (last 80 lines)::${body}"
+          fi
+      - name: Upload the build tree
+        if: ${{ steps.build.outputs.status == 'running' }}
+        uses: actions/upload-artifact@v4
+        with:
+          name: macos-build-arm64
+          path: upload_part_build/
+          overwrite: true
+          compression-level: 0
+          retention-days: 3
+      - name: Upload the disk image
+        if: ${{ steps.build.outputs.status == 'finished' }}
+        uses: actions/upload-artifact@v4
+        with:
+          name: macos-raw-arm64
+          path: release_asset/*.dmg
+          if-no-files-found: error
+          compression-level: 0
+          retention-days: 3
+
+  macos_arm64_02:
+    name: macOS arm64, part 2 of 24
+    runs-on: macos-26
+    timeout-minutes: 360
+    needs: macos_arm64_01
+    if: needs.macos_arm64_01.outputs.status == 'running'
+    outputs:
+      status: ${{ steps.build.outputs.status }}
+    steps:
+      - name: Check out the engine build scripts
+        uses: actions/checkout@v4
+        with:
+          repository: ${{ env.UPSTREAM_REPO }}
+          ref: ${{ env.UPSTREAM_REF }}
+          submodules: true
+          persist-credentials: false
+      - name: Check out Kite
+        uses: actions/checkout@v4
+        with:
+          path: kite
+          persist-credentials: false
+      - name: Layer Kite onto the engine
+        run: node kite/engine/overlay.mjs macos
+      - name: Note the start time
+        run: date +%s > ./epoch_job_start.txt
+      - name: Free disk space
+        run: sudo rm -rf "$ANDROID_HOME"
+      - name: Copy the build scripts to the root
+        run: cp -va ./.github/scripts/ ./
+      - name: Prepare Xcode
+        run: ./github_prepare_xcode.sh
+      - name: Turn off Spotlight
+        run: sudo mdutil -a -i off
+      - name: Download build tree
+        uses: actions/download-artifact@v4
+        with:
+          name: macos-build-arm64
+      - name: Set up the toolchain
+        run: ./github_setup_env_toolchain.sh arm64 2>&1 | tee -a "${RUNNER_TEMP}/engine.log"
+      - name: Unpack build tree
+        run: ./github_unpack_archive.sh 2>&1 | tee -a "${RUNNER_TEMP}/engine.log"
+      - name: Compile
+        id: build
+        run: ./github_build.sh arm64 2>&1 | tee -a "${RUNNER_TEMP}/engine.log"
+      - name: Report progress
+        run: |
+          progress="$(grep -o '\[[0-9]*/[0-9]*\]' "${RUNNER_TEMP}/engine.log" | tail -1 || true)"
+          echo "::notice title=macOS arm64 progress::Compiled ${progress:-nothing yet} in part 2. Free disk: $(df -h . | tail -1 | awk '{print $4}')"
+      - name: Sign, package or save the build
+        run: ./github_prepare_artifacts.sh arm64 2>&1 | tee -a "${RUNNER_TEMP}/engine.log"
+      - name: Report failure
+        if: ${{ failure() }}
+        run: |
+          if [ -f "${RUNNER_TEMP}/engine.log" ]; then
+            body="$(tail -n 80 "${RUNNER_TEMP}/engine.log" | cut -c1-300 | sed -e 's/%/%25/g' | awk '{printf "%s%%0A", $0}')"
+            echo "::error title=macOS arm64 part 2 failed (last 80 lines)::${body}"
+          fi
+      - name: Upload the build tree
+        if: ${{ steps.build.outputs.status == 'running' }}
+        uses: actions/upload-artifact@v4
+        with:
+          name: macos-build-arm64
+          path: upload_part_build/
+          overwrite: true
+          compression-level: 0
+          retention-days: 3
+      - name: Upload the disk image
+        if: ${{ steps.build.outputs.status == 'finished' }}
+        uses: actions/upload-artifact@v4
+        with:
+          name: macos-raw-arm64
+          path: release_asset/*.dmg
+          if-no-files-found: error
+          compression-level: 0
+          retention-days: 3
+
+  macos_arm64_03:
+    name: macOS arm64, part 3 of 24
+    runs-on: macos-26
+    timeout-minutes: 360
+    needs: macos_arm64_02
+    if: needs.macos_arm64_02.outputs.status == 'running'
+    outputs:
+      status: ${{ steps.build.outputs.status }}
+    steps:
+      - name: Check out the engine build scripts
+        uses: actions/checkout@v4
+        with:
+          repository: ${{ env.UPSTREAM_REPO }}
+          ref: ${{ env.UPSTREAM_REF }}
+          submodules: true
+          persist-credentials: false
+      - name: Check out Kite
+        uses: actions/checkout@v4
+        with:
+          path: kite
+          persist-credentials: false
+      - name: Layer Kite onto the engine
+        run: node kite/engine/overlay.mjs macos
+      - name: Note the start time
+        run: date +%s > ./epoch_job_start.txt
+      - name: Free disk space
+        run: sudo rm -rf "$ANDROID_HOME"
+      - name: Copy the build scripts to the root
+        run: cp -va ./.github/scripts/ ./
+      - name: Prepare Xcode
+        run: ./github_prepare_xcode.sh
+      - name: Turn off Spotlight
+        run: sudo mdutil -a -i off
+      - name: Download build tree
+        uses: actions/download-artifact@v4
+        with:
+          name: macos-build-arm64
+      - name: Set up the toolchain
+        run: ./github_setup_env_toolchain.sh arm64 2>&1 | tee -a "${RUNNER_TEMP}/engine.log"
+      - name: Unpack build tree
+        run: ./github_unpack_archive.sh 2>&1 | tee -a "${RUNNER_TEMP}/engine.log"
+      - name: Compile
+        id: build
+        run: ./github_build.sh arm64 2>&1 | tee -a "${RUNNER_TEMP}/engine.log"
+      - name: Report progress
+        run: |
+          progress="$(grep -o '\[[0-9]*/[0-9]*\]' "${RUNNER_TEMP}/engine.log" | tail -1 || true)"
+          echo "::notice title=macOS arm64 progress::Compiled ${progress:-nothing yet} in part 3. Free disk: $(df -h . | tail -1 | awk '{print $4}')"
+      - name: Sign, package or save the build
+        run: ./github_prepare_artifacts.sh arm64 2>&1 | tee -a "${RUNNER_TEMP}/engine.log"
+      - name: Report failure
+        if: ${{ failure() }}
+        run: |
+          if [ -f "${RUNNER_TEMP}/engine.log" ]; then
+            body="$(tail -n 80 "${RUNNER_TEMP}/engine.log" | cut -c1-300 | sed -e 's/%/%25/g' | awk '{printf "%s%%0A", $0}')"
+            echo "::error title=macOS arm64 part 3 failed (last 80 lines)::${body}"
+          fi
+      - name: Upload the build tree
+        if: ${{ steps.build.outputs.status == 'running' }}
+        uses: actions/upload-artifact@v4
+        with:
+          name: macos-build-arm64
+          path: upload_part_build/
+          overwrite: true
+          compression-level: 0
+          retention-days: 3
+      - name: Upload the disk image
+        if: ${{ steps.build.outputs.status == 'finished' }}
+        uses: actions/upload-artifact@v4
+        with:
+          name: macos-raw-arm64
+          path: release_asset/*.dmg
+          if-no-files-found: error
+          compression-level: 0
+          retention-days: 3
+
+  macos_arm64_04:
+    name: macOS arm64, part 4 of 24
+    runs-on: macos-26
+    timeout-minutes: 360
+    needs: macos_arm64_03
+    if: needs.macos_arm64_03.outputs.status == 'running'
+    outputs:
+      status: ${{ steps.build.outputs.status }}
+    steps:
+      - name: Check out the engine build scripts
+        uses: actions/checkout@v4
+        with:
+          repository: ${{ env.UPSTREAM_REPO }}
+          ref: ${{ env.UPSTREAM_REF }}
+          submodules: true
+          persist-credentials: false
+      - name: Check out Kite
+        uses: actions/checkout@v4
+        with:
+          path: kite
+          persist-credentials: false
+      - name: Layer Kite onto the engine
+        run: node kite/engine/overlay.mjs macos
+      - name: Note the start time
+        run: date +%s > ./epoch_job_start.txt
+      - name: Free disk space
+        run: sudo rm -rf "$ANDROID_HOME"
+      - name: Copy the build scripts to the root
+        run: cp -va ./.github/scripts/ ./
+      - name: Prepare Xcode
+        run: ./github_prepare_xcode.sh
+      - name: Turn off Spotlight
+        run: sudo mdutil -a -i off
+      - name: Download build tree
+        uses: actions/download-artifact@v4
+        with:
+          name: macos-build-arm64
+      - name: Set up the toolchain
+        run: ./github_setup_env_toolchain.sh arm64 2>&1 | tee -a "${RUNNER_TEMP}/engine.log"
+      - name: Unpack build tree
+        run: ./github_unpack_archive.sh 2>&1 | tee -a "${RUNNER_TEMP}/engine.log"
+      - name: Compile
+        id: build
+        run: ./github_build.sh arm64 2>&1 | tee -a "${RUNNER_TEMP}/engine.log"
+      - name: Report progress
+        run: |
+          progress="$(grep -o '\[[0-9]*/[0-9]*\]' "${RUNNER_TEMP}/engine.log" | tail -1 || true)"
+          echo "::notice title=macOS arm64 progress::Compiled ${progress:-nothing yet} in part 4. Free disk: $(df -h . | tail -1 | awk '{print $4}')"
+      - name: Sign, package or save the build
+        run: ./github_prepare_artifacts.sh arm64 2>&1 | tee -a "${RUNNER_TEMP}/engine.log"
+      - name: Report failure
+        if: ${{ failure() }}
+        run: |
+          if [ -f "${RUNNER_TEMP}/engine.log" ]; then
+            body="$(tail -n 80 "${RUNNER_TEMP}/engine.log" | cut -c1-300 | sed -e 's/%/%25/g' | awk '{printf "%s%%0A", $0}')"
+            echo "::error title=macOS arm64 part 4 failed (last 80 lines)::${body}"
+          fi
+      - name: Upload the build tree
+        if: ${{ steps.build.outputs.status == 'running' }}
+        uses: actions/upload-artifact@v4
+        with:
+          name: macos-build-arm64
+          path: upload_part_build/
+          overwrite: true
+          compression-level: 0
+          retention-days: 3
+      - name: Upload the disk image
+        if: ${{ steps.build.outputs.status == 'finished' }}
+        uses: actions/upload-artifact@v4
+        with:
+          name: macos-raw-arm64
+          path: release_asset/*.dmg
+          if-no-files-found: error
+          compression-level: 0
+          retention-days: 3
+
+  macos_arm64_05:
+    name: macOS arm64, part 5 of 24
+    runs-on: macos-26
+    timeout-minutes: 360
+    needs: macos_arm64_04
+    if: needs.macos_arm64_04.outputs.status == 'running'
+    outputs:
+      status: ${{ steps.build.outputs.status }}
+    steps:
+      - name: Check out the engine build scripts
+        uses: actions/checkout@v4
+        with:
+          repository: ${{ env.UPSTREAM_REPO }}
+          ref: ${{ env.UPSTREAM_REF }}
+          submodules: true
+          persist-credentials: false
+      - name: Check out Kite
+        uses: actions/checkout@v4
+        with:
+          path: kite
+          persist-credentials: false
+      - name: Layer Kite onto the engine
+        run: node kite/engine/overlay.mjs macos
+      - name: Note the start time
+        run: date +%s > ./epoch_job_start.txt
+      - name: Free disk space
+        run: sudo rm -rf "$ANDROID_HOME"
+      - name: Copy the build scripts to the root
+        run: cp -va ./.github/scripts/ ./
+      - name: Prepare Xcode
+        run: ./github_prepare_xcode.sh
+      - name: Turn off Spotlight
+        run: sudo mdutil -a -i off
+      - name: Download build tree
+        uses: actions/download-artifact@v4
+        with:
+          name: macos-build-arm64
+      - name: Set up the toolchain
+        run: ./github_setup_env_toolchain.sh arm64 2>&1 | tee -a "${RUNNER_TEMP}/engine.log"
+      - name: Unpack build tree
+        run: ./github_unpack_archive.sh 2>&1 | tee -a "${RUNNER_TEMP}/engine.log"
+      - name: Compile
+        id: build
+        run: ./github_build.sh arm64 2>&1 | tee -a "${RUNNER_TEMP}/engine.log"
+      - name: Report progress
+        run: |
+          progress="$(grep -o '\[[0-9]*/[0-9]*\]' "${RUNNER_TEMP}/engine.log" | tail -1 || true)"
+          echo "::notice title=macOS arm64 progress::Compiled ${progress:-nothing yet} in part 5. Free disk: $(df -h . | tail -1 | awk '{print $4}')"
+      - name: Sign, package or save the build
+        run: ./github_prepare_artifacts.sh arm64 2>&1 | tee -a "${RUNNER_TEMP}/engine.log"
+      - name: Report failure
+        if: ${{ failure() }}
+        run: |
+          if [ -f "${RUNNER_TEMP}/engine.log" ]; then
+            body="$(tail -n 80 "${RUNNER_TEMP}/engine.log" | cut -c1-300 | sed -e 's/%/%25/g' | awk '{printf "%s%%0A", $0}')"
+            echo "::error title=macOS arm64 part 5 failed (last 80 lines)::${body}"
+          fi
+      - name: Upload the build tree
+        if: ${{ steps.build.outputs.status == 'running' }}
+        uses: actions/upload-artifact@v4
+        with:
+          name: macos-build-arm64
+          path: upload_part_build/
+          overwrite: true
+          compression-level: 0
+          retention-days: 3
+      - name: Upload the disk image
+        if: ${{ steps.build.outputs.status == 'finished' }}
+        uses: actions/upload-artifact@v4
+        with:
+          name: macos-raw-arm64
+          path: release_asset/*.dmg
+          if-no-files-found: error
+          compression-level: 0
+          retention-days: 3
+
+  macos_arm64_06:
+    name: macOS arm64, part 6 of 24
+    runs-on: macos-26
+    timeout-minutes: 360
+    needs: macos_arm64_05
+    if: needs.macos_arm64_05.outputs.status == 'running'
+    outputs:
+      status: ${{ steps.build.outputs.status }}
+    steps:
+      - name: Check out the engine build scripts
+        uses: actions/checkout@v4
+        with:
+          repository: ${{ env.UPSTREAM_REPO }}
+          ref: ${{ env.UPSTREAM_REF }}
+          submodules: true
+          persist-credentials: false
+      - name: Check out Kite
+        uses: actions/checkout@v4
+        with:
+          path: kite
+          persist-credentials: false
+      - name: Layer Kite onto the engine
+        run: node kite/engine/overlay.mjs macos
+      - name: Note the start time
+        run: date +%s > ./epoch_job_start.txt
+      - name: Free disk space
+        run: sudo rm -rf "$ANDROID_HOME"
+      - name: Copy the build scripts to the root
+        run: cp -va ./.github/scripts/ ./
+      - name: Prepare Xcode
+        run: ./github_prepare_xcode.sh
+      - name: Turn off Spotlight
+        run: sudo mdutil -a -i off
+      - name: Download build tree
+        uses: actions/download-artifact@v4
+        with:
+          name: macos-build-arm64
+      - name: Set up the toolchain
+        run: ./github_setup_env_toolchain.sh arm64 2>&1 | tee -a "${RUNNER_TEMP}/engine.log"
+      - name: Unpack build tree
+        run: ./github_unpack_archive.sh 2>&1 | tee -a "${RUNNER_TEMP}/engine.log"
+      - name: Compile
+        id: build
+        run: ./github_build.sh arm64 2>&1 | tee -a "${RUNNER_TEMP}/engine.log"
+      - name: Report progress
+        run: |
+          progress="$(grep -o '\[[0-9]*/[0-9]*\]' "${RUNNER_TEMP}/engine.log" | tail -1 || true)"
+          echo "::notice title=macOS arm64 progress::Compiled ${progress:-nothing yet} in part 6. Free disk: $(df -h . | tail -1 | awk '{print $4}')"
+      - name: Sign, package or save the build
+        run: ./github_prepare_artifacts.sh arm64 2>&1 | tee -a "${RUNNER_TEMP}/engine.log"
+      - name: Report failure
+        if: ${{ failure() }}
+        run: |
+          if [ -f "${RUNNER_TEMP}/engine.log" ]; then
+            body="$(tail -n 80 "${RUNNER_TEMP}/engine.log" | cut -c1-300 | sed -e 's/%/%25/g' | awk '{printf "%s%%0A", $0}')"
+            echo "::error title=macOS arm64 part 6 failed (last 80 lines)::${body}"
+          fi
+      - name: Upload the build tree
+        if: ${{ steps.build.outputs.status == 'running' }}
+        uses: actions/upload-artifact@v4
+        with:
+          name: macos-build-arm64
+          path: upload_part_build/
+          overwrite: true
+          compression-level: 0
+          retention-days: 3
+      - name: Upload the disk image
+        if: ${{ steps.build.outputs.status == 'finished' }}
+        uses: actions/upload-artifact@v4
+        with:
+          name: macos-raw-arm64
+          path: release_asset/*.dmg
+          if-no-files-found: error
+          compression-level: 0
+          retention-days: 3
+
+  macos_arm64_07:
+    name: macOS arm64, part 7 of 24
+    runs-on: macos-26
+    timeout-minutes: 360
+    needs: macos_arm64_06
+    if: needs.macos_arm64_06.outputs.status == 'running'
+    outputs:
+      status: ${{ steps.build.outputs.status }}
+    steps:
+      - name: Check out the engine build scripts
+        uses: actions/checkout@v4
+        with:
+          repository: ${{ env.UPSTREAM_REPO }}
+          ref: ${{ env.UPSTREAM_REF }}
+          submodules: true
+          persist-credentials: false
+      - name: Check out Kite
+        uses: actions/checkout@v4
+        with:
+          path: kite
+          persist-credentials: false
+      - name: Layer Kite onto the engine
+        run: node kite/engine/overlay.mjs macos
+      - name: Note the start time
+        run: date +%s > ./epoch_job_start.txt
+      - name: Free disk space
+        run: sudo rm -rf "$ANDROID_HOME"
+      - name: Copy the build scripts to the root
+        run: cp -va ./.github/scripts/ ./
+      - name: Prepare Xcode
+        run: ./github_prepare_xcode.sh
+      - name: Turn off Spotlight
+        run: sudo mdutil -a -i off
+      - name: Download build tree
+        uses: actions/download-artifact@v4
+        with:
+          name: macos-build-arm64
+      - name: Set up the toolchain
+        run: ./github_setup_env_toolchain.sh arm64 2>&1 | tee -a "${RUNNER_TEMP}/engine.log"
+      - name: Unpack build tree
+        run: ./github_unpack_archive.sh 2>&1 | tee -a "${RUNNER_TEMP}/engine.log"
+      - name: Compile
+        id: build
+        run: ./github_build.sh arm64 2>&1 | tee -a "${RUNNER_TEMP}/engine.log"
+      - name: Report progress
+        run: |
+          progress="$(grep -o '\[[0-9]*/[0-9]*\]' "${RUNNER_TEMP}/engine.log" | tail -1 || true)"
+          echo "::notice title=macOS arm64 progress::Compiled ${progress:-nothing yet} in part 7. Free disk: $(df -h . | tail -1 | awk '{print $4}')"
+      - name: Sign, package or save the build
+        run: ./github_prepare_artifacts.sh arm64 2>&1 | tee -a "${RUNNER_TEMP}/engine.log"
+      - name: Report failure
+        if: ${{ failure() }}
+        run: |
+          if [ -f "${RUNNER_TEMP}/engine.log" ]; then
+            body="$(tail -n 80 "${RUNNER_TEMP}/engine.log" | cut -c1-300 | sed -e 's/%/%25/g' | awk '{printf "%s%%0A", $0}')"
+            echo "::error title=macOS arm64 part 7 failed (last 80 lines)::${body}"
+          fi
+      - name: Upload the build tree
+        if: ${{ steps.build.outputs.status == 'running' }}
+        uses: actions/upload-artifact@v4
+        with:
+          name: macos-build-arm64
+          path: upload_part_build/
+          overwrite: true
+          compression-level: 0
+          retention-days: 3
+      - name: Upload the disk image
+        if: ${{ steps.build.outputs.status == 'finished' }}
+        uses: actions/upload-artifact@v4
+        with:
+          name: macos-raw-arm64
+          path: release_asset/*.dmg
+          if-no-files-found: error
+          compression-level: 0
+          retention-days: 3
+
+  macos_arm64_08:
+    name: macOS arm64, part 8 of 24
+    runs-on: macos-26
+    timeout-minutes: 360
+    needs: macos_arm64_07
+    if: needs.macos_arm64_07.outputs.status == 'running'
+    outputs:
+      status: ${{ steps.build.outputs.status }}
+    steps:
+      - name: Check out the engine build scripts
+        uses: actions/checkout@v4
+        with:
+          repository: ${{ env.UPSTREAM_REPO }}
+          ref: ${{ env.UPSTREAM_REF }}
+          submodules: true
+          persist-credentials: false
+      - name: Check out Kite
+        uses: actions/checkout@v4
+        with:
+          path: kite
+          persist-credentials: false
+      - name: Layer Kite onto the engine
+        run: node kite/engine/overlay.mjs macos
+      - name: Note the start time
+        run: date +%s > ./epoch_job_start.txt
+      - name: Free disk space
+        run: sudo rm -rf "$ANDROID_HOME"
+      - name: Copy the build scripts to the root
+        run: cp -va ./.github/scripts/ ./
+      - name: Prepare Xcode
+        run: ./github_prepare_xcode.sh
+      - name: Turn off Spotlight
+        run: sudo mdutil -a -i off
+      - name: Download build tree
+        uses: actions/download-artifact@v4
+        with:
+          name: macos-build-arm64
+      - name: Set up the toolchain
+        run: ./github_setup_env_toolchain.sh arm64 2>&1 | tee -a "${RUNNER_TEMP}/engine.log"
+      - name: Unpack build tree
+        run: ./github_unpack_archive.sh 2>&1 | tee -a "${RUNNER_TEMP}/engine.log"
+      - name: Compile
+        id: build
+        run: ./github_build.sh arm64 2>&1 | tee -a "${RUNNER_TEMP}/engine.log"
+      - name: Report progress
+        run: |
+          progress="$(grep -o '\[[0-9]*/[0-9]*\]' "${RUNNER_TEMP}/engine.log" | tail -1 || true)"
+          echo "::notice title=macOS arm64 progress::Compiled ${progress:-nothing yet} in part 8. Free disk: $(df -h . | tail -1 | awk '{print $4}')"
+      - name: Sign, package or save the build
+        run: ./github_prepare_artifacts.sh arm64 2>&1 | tee -a "${RUNNER_TEMP}/engine.log"
+      - name: Report failure
+        if: ${{ failure() }}
+        run: |
+          if [ -f "${RUNNER_TEMP}/engine.log" ]; then
+            body="$(tail -n 80 "${RUNNER_TEMP}/engine.log" | cut -c1-300 | sed -e 's/%/%25/g' | awk '{printf "%s%%0A", $0}')"
+            echo "::error title=macOS arm64 part 8 failed (last 80 lines)::${body}"
+          fi
+      - name: Upload the build tree
+        if: ${{ steps.build.outputs.status == 'running' }}
+        uses: actions/upload-artifact@v4
+        with:
+          name: macos-build-arm64
+          path: upload_part_build/
+          overwrite: true
+          compression-level: 0
+          retention-days: 3
+      - name: Upload the disk image
+        if: ${{ steps.build.outputs.status == 'finished' }}
+        uses: actions/upload-artifact@v4
+        with:
+          name: macos-raw-arm64
+          path: release_asset/*.dmg
+          if-no-files-found: error
+          compression-level: 0
+          retention-days: 3
+
+  macos_arm64_09:
+    name: macOS arm64, part 9 of 24
+    runs-on: macos-26
+    timeout-minutes: 360
+    needs: macos_arm64_08
+    if: needs.macos_arm64_08.outputs.status == 'running'
+    outputs:
+      status: ${{ steps.build.outputs.status }}
+    steps:
+      - name: Check out the engine build scripts
+        uses: actions/checkout@v4
+        with:
+          repository: ${{ env.UPSTREAM_REPO }}
+          ref: ${{ env.UPSTREAM_REF }}
+          submodules: true
+          persist-credentials: false
+      - name: Check out Kite
+        uses: actions/checkout@v4
+        with:
+          path: kite
+          persist-credentials: false
+      - name: Layer Kite onto the engine
+        run: node kite/engine/overlay.mjs macos
+      - name: Note the start time
+        run: date +%s > ./epoch_job_start.txt
+      - name: Free disk space
+        run: sudo rm -rf "$ANDROID_HOME"
+      - name: Copy the build scripts to the root
+        run: cp -va ./.github/scripts/ ./
+      - name: Prepare Xcode
+        run: ./github_prepare_xcode.sh
+      - name: Turn off Spotlight
+        run: sudo mdutil -a -i off
+      - name: Download build tree
+        uses: actions/download-artifact@v4
+        with:
+          name: macos-build-arm64
+      - name: Set up the toolchain
+        run: ./github_setup_env_toolchain.sh arm64 2>&1 | tee -a "${RUNNER_TEMP}/engine.log"
+      - name: Unpack build tree
+        run: ./github_unpack_archive.sh 2>&1 | tee -a "${RUNNER_TEMP}/engine.log"
+      - name: Compile
+        id: build
+        run: ./github_build.sh arm64 2>&1 | tee -a "${RUNNER_TEMP}/engine.log"
+      - name: Report progress
+        run: |
+          progress="$(grep -o '\[[0-9]*/[0-9]*\]' "${RUNNER_TEMP}/engine.log" | tail -1 || true)"
+          echo "::notice title=macOS arm64 progress::Compiled ${progress:-nothing yet} in part 9. Free disk: $(df -h . | tail -1 | awk '{print $4}')"
+      - name: Sign, package or save the build
+        run: ./github_prepare_artifacts.sh arm64 2>&1 | tee -a "${RUNNER_TEMP}/engine.log"
+      - name: Report failure
+        if: ${{ failure() }}
+        run: |
+          if [ -f "${RUNNER_TEMP}/engine.log" ]; then
+            body="$(tail -n 80 "${RUNNER_TEMP}/engine.log" | cut -c1-300 | sed -e 's/%/%25/g' | awk '{printf "%s%%0A", $0}')"
+            echo "::error title=macOS arm64 part 9 failed (last 80 lines)::${body}"
+          fi
+      - name: Upload the build tree
+        if: ${{ steps.build.outputs.status == 'running' }}
+        uses: actions/upload-artifact@v4
+        with:
+          name: macos-build-arm64
+          path: upload_part_build/
+          overwrite: true
+          compression-level: 0
+          retention-days: 3
+      - name: Upload the disk image
+        if: ${{ steps.build.outputs.status == 'finished' }}
+        uses: actions/upload-artifact@v4
+        with:
+          name: macos-raw-arm64
+          path: release_asset/*.dmg
+          if-no-files-found: error
+          compression-level: 0
+          retention-days: 3
+
+  macos_arm64_10:
+    name: macOS arm64, part 10 of 24
+    runs-on: macos-26
+    timeout-minutes: 360
+    needs: macos_arm64_09
+    if: needs.macos_arm64_09.outputs.status == 'running'
+    outputs:
+      status: ${{ steps.build.outputs.status }}
+    steps:
+      - name: Check out the engine build scripts
+        uses: actions/checkout@v4
+        with:
+          repository: ${{ env.UPSTREAM_REPO }}
+          ref: ${{ env.UPSTREAM_REF }}
+          submodules: true
+          persist-credentials: false
+      - name: Check out Kite
+        uses: actions/checkout@v4
+        with:
+          path: kite
+          persist-credentials: false
+      - name: Layer Kite onto the engine
+        run: node kite/engine/overlay.mjs macos
+      - name: Note the start time
+        run: date +%s > ./epoch_job_start.txt
+      - name: Free disk space
+        run: sudo rm -rf "$ANDROID_HOME"
+      - name: Copy the build scripts to the root
+        run: cp -va ./.github/scripts/ ./
+      - name: Prepare Xcode
+        run: ./github_prepare_xcode.sh
+      - name: Turn off Spotlight
+        run: sudo mdutil -a -i off
+      - name: Download build tree
+        uses: actions/download-artifact@v4
+        with:
+          name: macos-build-arm64
+      - name: Set up the toolchain
+        run: ./github_setup_env_toolchain.sh arm64 2>&1 | tee -a "${RUNNER_TEMP}/engine.log"
+      - name: Unpack build tree
+        run: ./github_unpack_archive.sh 2>&1 | tee -a "${RUNNER_TEMP}/engine.log"
+      - name: Compile
+        id: build
+        run: ./github_build.sh arm64 2>&1 | tee -a "${RUNNER_TEMP}/engine.log"
+      - name: Report progress
+        run: |
+          progress="$(grep -o '\[[0-9]*/[0-9]*\]' "${RUNNER_TEMP}/engine.log" | tail -1 || true)"
+          echo "::notice title=macOS arm64 progress::Compiled ${progress:-nothing yet} in part 10. Free disk: $(df -h . | tail -1 | awk '{print $4}')"
+      - name: Sign, package or save the build
+        run: ./github_prepare_artifacts.sh arm64 2>&1 | tee -a "${RUNNER_TEMP}/engine.log"
+      - name: Report failure
+        if: ${{ failure() }}
+        run: |
+          if [ -f "${RUNNER_TEMP}/engine.log" ]; then
+            body="$(tail -n 80 "${RUNNER_TEMP}/engine.log" | cut -c1-300 | sed -e 's/%/%25/g' | awk '{printf "%s%%0A", $0}')"
+            echo "::error title=macOS arm64 part 10 failed (last 80 lines)::${body}"
+          fi
+      - name: Upload the build tree
+        if: ${{ steps.build.outputs.status == 'running' }}
+        uses: actions/upload-artifact@v4
+        with:
+          name: macos-build-arm64
+          path: upload_part_build/
+          overwrite: true
+          compression-level: 0
+          retention-days: 3
+      - name: Upload the disk image
+        if: ${{ steps.build.outputs.status == 'finished' }}
+        uses: actions/upload-artifact@v4
+        with:
+          name: macos-raw-arm64
+          path: release_asset/*.dmg
+          if-no-files-found: error
+          compression-level: 0
+          retention-days: 3
+
+  macos_arm64_11:
+    name: macOS arm64, part 11 of 24
+    runs-on: macos-26
+    timeout-minutes: 360
+    needs: macos_arm64_10
+    if: needs.macos_arm64_10.outputs.status == 'running'
+    outputs:
+      status: ${{ steps.build.outputs.status }}
+    steps:
+      - name: Check out the engine build scripts
+        uses: actions/checkout@v4
+        with:
+          repository: ${{ env.UPSTREAM_REPO }}
+          ref: ${{ env.UPSTREAM_REF }}
+          submodules: true
+          persist-credentials: false
+      - name: Check out Kite
+        uses: actions/checkout@v4
+        with:
+          path: kite
+          persist-credentials: false
+      - name: Layer Kite onto the engine
+        run: node kite/engine/overlay.mjs macos
+      - name: Note the start time
+        run: date +%s > ./epoch_job_start.txt
+      - name: Free disk space
+        run: sudo rm -rf "$ANDROID_HOME"
+      - name: Copy the build scripts to the root
+        run: cp -va ./.github/scripts/ ./
+      - name: Prepare Xcode
+        run: ./github_prepare_xcode.sh
+      - name: Turn off Spotlight
+        run: sudo mdutil -a -i off
+      - name: Download build tree
+        uses: actions/download-artifact@v4
+        with:
+          name: macos-build-arm64
+      - name: Set up the toolchain
+        run: ./github_setup_env_toolchain.sh arm64 2>&1 | tee -a "${RUNNER_TEMP}/engine.log"
+      - name: Unpack build tree
+        run: ./github_unpack_archive.sh 2>&1 | tee -a "${RUNNER_TEMP}/engine.log"
+      - name: Compile
+        id: build
+        run: ./github_build.sh arm64 2>&1 | tee -a "${RUNNER_TEMP}/engine.log"
+      - name: Report progress
+        run: |
+          progress="$(grep -o '\[[0-9]*/[0-9]*\]' "${RUNNER_TEMP}/engine.log" | tail -1 || true)"
+          echo "::notice title=macOS arm64 progress::Compiled ${progress:-nothing yet} in part 11. Free disk: $(df -h . | tail -1 | awk '{print $4}')"
+      - name: Sign, package or save the build
+        run: ./github_prepare_artifacts.sh arm64 2>&1 | tee -a "${RUNNER_TEMP}/engine.log"
+      - name: Report failure
+        if: ${{ failure() }}
+        run: |
+          if [ -f "${RUNNER_TEMP}/engine.log" ]; then
+            body="$(tail -n 80 "${RUNNER_TEMP}/engine.log" | cut -c1-300 | sed -e 's/%/%25/g' | awk '{printf "%s%%0A", $0}')"
+            echo "::error title=macOS arm64 part 11 failed (last 80 lines)::${body}"
+          fi
+      - name: Upload the build tree
+        if: ${{ steps.build.outputs.status == 'running' }}
+        uses: actions/upload-artifact@v4
+        with:
+          name: macos-build-arm64
+          path: upload_part_build/
+          overwrite: true
+          compression-level: 0
+          retention-days: 3
+      - name: Upload the disk image
+        if: ${{ steps.build.outputs.status == 'finished' }}
+        uses: actions/upload-artifact@v4
+        with:
+          name: macos-raw-arm64
+          path: release_asset/*.dmg
+          if-no-files-found: error
+          compression-level: 0
+          retention-days: 3
+
+  macos_arm64_12:
+    name: macOS arm64, part 12 of 24
+    runs-on: macos-26
+    timeout-minutes: 360
+    needs: macos_arm64_11
+    if: needs.macos_arm64_11.outputs.status == 'running'
+    outputs:
+      status: ${{ steps.build.outputs.status }}
+    steps:
+      - name: Check out the engine build scripts
+        uses: actions/checkout@v4
+        with:
+          repository: ${{ env.UPSTREAM_REPO }}
+          ref: ${{ env.UPSTREAM_REF }}
+          submodules: true
+          persist-credentials: false
+      - name: Check out Kite
+        uses: actions/checkout@v4
+        with:
+          path: kite
+          persist-credentials: false
+      - name: Layer Kite onto the engine
+        run: node kite/engine/overlay.mjs macos
+      - name: Note the start time
+        run: date +%s > ./epoch_job_start.txt
+      - name: Free disk space
+        run: sudo rm -rf "$ANDROID_HOME"
+      - name: Copy the build scripts to the root
+        run: cp -va ./.github/scripts/ ./
+      - name: Prepare Xcode
+        run: ./github_prepare_xcode.sh
+      - name: Turn off Spotlight
+        run: sudo mdutil -a -i off
+      - name: Download build tree
+        uses: actions/download-artifact@v4
+        with:
+          name: macos-build-arm64
+      - name: Set up the toolchain
+        run: ./github_setup_env_toolchain.sh arm64 2>&1 | tee -a "${RUNNER_TEMP}/engine.log"
+      - name: Unpack build tree
+        run: ./github_unpack_archive.sh 2>&1 | tee -a "${RUNNER_TEMP}/engine.log"
+      - name: Compile
+        id: build
+        run: ./github_build.sh arm64 2>&1 | tee -a "${RUNNER_TEMP}/engine.log"
+      - name: Report progress
+        run: |
+          progress="$(grep -o '\[[0-9]*/[0-9]*\]' "${RUNNER_TEMP}/engine.log" | tail -1 || true)"
+          echo "::notice title=macOS arm64 progress::Compiled ${progress:-nothing yet} in part 12. Free disk: $(df -h . | tail -1 | awk '{print $4}')"
+      - name: Sign, package or save the build
+        run: ./github_prepare_artifacts.sh arm64 2>&1 | tee -a "${RUNNER_TEMP}/engine.log"
+      - name: Report failure
+        if: ${{ failure() }}
+        run: |
+          if [ -f "${RUNNER_TEMP}/engine.log" ]; then
+            body="$(tail -n 80 "${RUNNER_TEMP}/engine.log" | cut -c1-300 | sed -e 's/%/%25/g' | awk '{printf "%s%%0A", $0}')"
+            echo "::error title=macOS arm64 part 12 failed (last 80 lines)::${body}"
+          fi
+      - name: Upload the build tree
+        if: ${{ steps.build.outputs.status == 'running' }}
+        uses: actions/upload-artifact@v4
+        with:
+          name: macos-build-arm64
+          path: upload_part_build/
+          overwrite: true
+          compression-level: 0
+          retention-days: 3
+      - name: Upload the disk image
+        if: ${{ steps.build.outputs.status == 'finished' }}
+        uses: actions/upload-artifact@v4
+        with:
+          name: macos-raw-arm64
+          path: release_asset/*.dmg
+          if-no-files-found: error
+          compression-level: 0
+          retention-days: 3
+
+  macos_arm64_13:
+    name: macOS arm64, part 13 of 24
+    runs-on: macos-26
+    timeout-minutes: 360
+    needs: macos_arm64_12
+    if: needs.macos_arm64_12.outputs.status == 'running'
+    outputs:
+      status: ${{ steps.build.outputs.status }}
+    steps:
+      - name: Check out the engine build scripts
+        uses: actions/checkout@v4
+        with:
+          repository: ${{ env.UPSTREAM_REPO }}
+          ref: ${{ env.UPSTREAM_REF }}
+          submodules: true
+          persist-credentials: false
+      - name: Check out Kite
+        uses: actions/checkout@v4
+        with:
+          path: kite
+          persist-credentials: false
+      - name: Layer Kite onto the engine
+        run: node kite/engine/overlay.mjs macos
+      - name: Note the start time
+        run: date +%s > ./epoch_job_start.txt
+      - name: Free disk space
+        run: sudo rm -rf "$ANDROID_HOME"
+      - name: Copy the build scripts to the root
+        run: cp -va ./.github/scripts/ ./
+      - name: Prepare Xcode
+        run: ./github_prepare_xcode.sh
+      - name: Turn off Spotlight
+        run: sudo mdutil -a -i off
+      - name: Download build tree
+        uses: actions/download-artifact@v4
+        with:
+          name: macos-build-arm64
+      - name: Set up the toolchain
+        run: ./github_setup_env_toolchain.sh arm64 2>&1 | tee -a "${RUNNER_TEMP}/engine.log"
+      - name: Unpack build tree
+        run: ./github_unpack_archive.sh 2>&1 | tee -a "${RUNNER_TEMP}/engine.log"
+      - name: Compile
+        id: build
+        run: ./github_build.sh arm64 2>&1 | tee -a "${RUNNER_TEMP}/engine.log"
+      - name: Report progress
+        run: |
+          progress="$(grep -o '\[[0-9]*/[0-9]*\]' "${RUNNER_TEMP}/engine.log" | tail -1 || true)"
+          echo "::notice title=macOS arm64 progress::Compiled ${progress:-nothing yet} in part 13. Free disk: $(df -h . | tail -1 | awk '{print $4}')"
+      - name: Sign, package or save the build
+        run: ./github_prepare_artifacts.sh arm64 2>&1 | tee -a "${RUNNER_TEMP}/engine.log"
+      - name: Report failure
+        if: ${{ failure() }}
+        run: |
+          if [ -f "${RUNNER_TEMP}/engine.log" ]; then
+            body="$(tail -n 80 "${RUNNER_TEMP}/engine.log" | cut -c1-300 | sed -e 's/%/%25/g' | awk '{printf "%s%%0A", $0}')"
+            echo "::error title=macOS arm64 part 13 failed (last 80 lines)::${body}"
+          fi
+      - name: Upload the build tree
+        if: ${{ steps.build.outputs.status == 'running' }}
+        uses: actions/upload-artifact@v4
+        with:
+          name: macos-build-arm64
+          path: upload_part_build/
+          overwrite: true
+          compression-level: 0
+          retention-days: 3
+      - name: Upload the disk image
+        if: ${{ steps.build.outputs.status == 'finished' }}
+        uses: actions/upload-artifact@v4
+        with:
+          name: macos-raw-arm64
+          path: release_asset/*.dmg
+          if-no-files-found: error
+          compression-level: 0
+          retention-days: 3
+
+  macos_arm64_14:
+    name: macOS arm64, part 14 of 24
+    runs-on: macos-26
+    timeout-minutes: 360
+    needs: macos_arm64_13
+    if: needs.macos_arm64_13.outputs.status == 'running'
+    outputs:
+      status: ${{ steps.build.outputs.status }}
+    steps:
+      - name: Check out the engine build scripts
+        uses: actions/checkout@v4
+        with:
+          repository: ${{ env.UPSTREAM_REPO }}
+          ref: ${{ env.UPSTREAM_REF }}
+          submodules: true
+          persist-credentials: false
+      - name: Check out Kite
+        uses: actions/checkout@v4
+        with:
+          path: kite
+          persist-credentials: false
+      - name: Layer Kite onto the engine
+        run: node kite/engine/overlay.mjs macos
+      - name: Note the start time
+        run: date +%s > ./epoch_job_start.txt
+      - name: Free disk space
+        run: sudo rm -rf "$ANDROID_HOME"
+      - name: Copy the build scripts to the root
+        run: cp -va ./.github/scripts/ ./
+      - name: Prepare Xcode
+        run: ./github_prepare_xcode.sh
+      - name: Turn off Spotlight
+        run: sudo mdutil -a -i off
+      - name: Download build tree
+        uses: actions/download-artifact@v4
+        with:
+          name: macos-build-arm64
+      - name: Set up the toolchain
+        run: ./github_setup_env_toolchain.sh arm64 2>&1 | tee -a "${RUNNER_TEMP}/engine.log"
+      - name: Unpack build tree
+        run: ./github_unpack_archive.sh 2>&1 | tee -a "${RUNNER_TEMP}/engine.log"
+      - name: Compile
+        id: build
+        run: ./github_build.sh arm64 2>&1 | tee -a "${RUNNER_TEMP}/engine.log"
+      - name: Report progress
+        run: |
+          progress="$(grep -o '\[[0-9]*/[0-9]*\]' "${RUNNER_TEMP}/engine.log" | tail -1 || true)"
+          echo "::notice title=macOS arm64 progress::Compiled ${progress:-nothing yet} in part 14. Free disk: $(df -h . | tail -1 | awk '{print $4}')"
+      - name: Sign, package or save the build
+        run: ./github_prepare_artifacts.sh arm64 2>&1 | tee -a "${RUNNER_TEMP}/engine.log"
+      - name: Report failure
+        if: ${{ failure() }}
+        run: |
+          if [ -f "${RUNNER_TEMP}/engine.log" ]; then
+            body="$(tail -n 80 "${RUNNER_TEMP}/engine.log" | cut -c1-300 | sed -e 's/%/%25/g' | awk '{printf "%s%%0A", $0}')"
+            echo "::error title=macOS arm64 part 14 failed (last 80 lines)::${body}"
+          fi
+      - name: Upload the build tree
+        if: ${{ steps.build.outputs.status == 'running' }}
+        uses: actions/upload-artifact@v4
+        with:
+          name: macos-build-arm64
+          path: upload_part_build/
+          overwrite: true
+          compression-level: 0
+          retention-days: 3
+      - name: Upload the disk image
+        if: ${{ steps.build.outputs.status == 'finished' }}
+        uses: actions/upload-artifact@v4
+        with:
+          name: macos-raw-arm64
+          path: release_asset/*.dmg
+          if-no-files-found: error
+          compression-level: 0
+          retention-days: 3
+
+  macos_arm64_15:
+    name: macOS arm64, part 15 of 24
+    runs-on: macos-26
+    timeout-minutes: 360
+    needs: macos_arm64_14
+    if: needs.macos_arm64_14.outputs.status == 'running'
+    outputs:
+      status: ${{ steps.build.outputs.status }}
+    steps:
+      - name: Check out the engine build scripts
+        uses: actions/checkout@v4
+        with:
+          repository: ${{ env.UPSTREAM_REPO }}
+          ref: ${{ env.UPSTREAM_REF }}
+          submodules: true
+          persist-credentials: false
+      - name: Check out Kite
+        uses: actions/checkout@v4
+        with:
+          path: kite
+          persist-credentials: false
+      - name: Layer Kite onto the engine
+        run: node kite/engine/overlay.mjs macos
+      - name: Note the start time
+        run: date +%s > ./epoch_job_start.txt
+      - name: Free disk space
+        run: sudo rm -rf "$ANDROID_HOME"
+      - name: Copy the build scripts to the root
+        run: cp -va ./.github/scripts/ ./
+      - name: Prepare Xcode
+        run: ./github_prepare_xcode.sh
+      - name: Turn off Spotlight
+        run: sudo mdutil -a -i off
+      - name: Download build tree
+        uses: actions/download-artifact@v4
+        with:
+          name: macos-build-arm64
+      - name: Set up the toolchain
+        run: ./github_setup_env_toolchain.sh arm64 2>&1 | tee -a "${RUNNER_TEMP}/engine.log"
+      - name: Unpack build tree
+        run: ./github_unpack_archive.sh 2>&1 | tee -a "${RUNNER_TEMP}/engine.log"
+      - name: Compile
+        id: build
+        run: ./github_build.sh arm64 2>&1 | tee -a "${RUNNER_TEMP}/engine.log"
+      - name: Report progress
+        run: |
+          progress="$(grep -o '\[[0-9]*/[0-9]*\]' "${RUNNER_TEMP}/engine.log" | tail -1 || true)"
+          echo "::notice title=macOS arm64 progress::Compiled ${progress:-nothing yet} in part 15. Free disk: $(df -h . | tail -1 | awk '{print $4}')"
+      - name: Sign, package or save the build
+        run: ./github_prepare_artifacts.sh arm64 2>&1 | tee -a "${RUNNER_TEMP}/engine.log"
+      - name: Report failure
+        if: ${{ failure() }}
+        run: |
+          if [ -f "${RUNNER_TEMP}/engine.log" ]; then
+            body="$(tail -n 80 "${RUNNER_TEMP}/engine.log" | cut -c1-300 | sed -e 's/%/%25/g' | awk '{printf "%s%%0A", $0}')"
+            echo "::error title=macOS arm64 part 15 failed (last 80 lines)::${body}"
+          fi
+      - name: Upload the build tree
+        if: ${{ steps.build.outputs.status == 'running' }}
+        uses: actions/upload-artifact@v4
+        with:
+          name: macos-build-arm64
+          path: upload_part_build/
+          overwrite: true
+          compression-level: 0
+          retention-days: 3
+      - name: Upload the disk image
+        if: ${{ steps.build.outputs.status == 'finished' }}
+        uses: actions/upload-artifact@v4
+        with:
+          name: macos-raw-arm64
+          path: release_asset/*.dmg
+          if-no-files-found: error
+          compression-level: 0
+          retention-days: 3
+
+  macos_arm64_16:
+    name: macOS arm64, part 16 of 24
+    runs-on: macos-26
+    timeout-minutes: 360
+    needs: macos_arm64_15
+    if: needs.macos_arm64_15.outputs.status == 'running'
+    outputs:
+      status: ${{ steps.build.outputs.status }}
+    steps:
+      - name: Check out the engine build scripts
+        uses: actions/checkout@v4
+        with:
+          repository: ${{ env.UPSTREAM_REPO }}
+          ref: ${{ env.UPSTREAM_REF }}
+          submodules: true
+          persist-credentials: false
+      - name: Check out Kite
+        uses: actions/checkout@v4
+        with:
+          path: kite
+          persist-credentials: false
+      - name: Layer Kite onto the engine
+        run: node kite/engine/overlay.mjs macos
+      - name: Note the start time
+        run: date +%s > ./epoch_job_start.txt
+      - name: Free disk space
+        run: sudo rm -rf "$ANDROID_HOME"
+      - name: Copy the build scripts to the root
+        run: cp -va ./.github/scripts/ ./
+      - name: Prepare Xcode
+        run: ./github_prepare_xcode.sh
+      - name: Turn off Spotlight
+        run: sudo mdutil -a -i off
+      - name: Download build tree
+        uses: actions/download-artifact@v4
+        with:
+          name: macos-build-arm64
+      - name: Set up the toolchain
+        run: ./github_setup_env_toolchain.sh arm64 2>&1 | tee -a "${RUNNER_TEMP}/engine.log"
+      - name: Unpack build tree
+        run: ./github_unpack_archive.sh 2>&1 | tee -a "${RUNNER_TEMP}/engine.log"
+      - name: Compile
+        id: build
+        run: ./github_build.sh arm64 2>&1 | tee -a "${RUNNER_TEMP}/engine.log"
+      - name: Report progress
+        run: |
+          progress="$(grep -o '\[[0-9]*/[0-9]*\]' "${RUNNER_TEMP}/engine.log" | tail -1 || true)"
+          echo "::notice title=macOS arm64 progress::Compiled ${progress:-nothing yet} in part 16. Free disk: $(df -h . | tail -1 | awk '{print $4}')"
+      - name: Sign, package or save the build
+        run: ./github_prepare_artifacts.sh arm64 2>&1 | tee -a "${RUNNER_TEMP}/engine.log"
+      - name: Report failure
+        if: ${{ failure() }}
+        run: |
+          if [ -f "${RUNNER_TEMP}/engine.log" ]; then
+            body="$(tail -n 80 "${RUNNER_TEMP}/engine.log" | cut -c1-300 | sed -e 's/%/%25/g' | awk '{printf "%s%%0A", $0}')"
+            echo "::error title=macOS arm64 part 16 failed (last 80 lines)::${body}"
+          fi
+      - name: Upload the build tree
+        if: ${{ steps.build.outputs.status == 'running' }}
+        uses: actions/upload-artifact@v4
+        with:
+          name: macos-build-arm64
+          path: upload_part_build/
+          overwrite: true
+          compression-level: 0
+          retention-days: 3
+      - name: Upload the disk image
+        if: ${{ steps.build.outputs.status == 'finished' }}
+        uses: actions/upload-artifact@v4
+        with:
+          name: macos-raw-arm64
+          path: release_asset/*.dmg
+          if-no-files-found: error
+          compression-level: 0
+          retention-days: 3
+
+  macos_arm64_17:
+    name: macOS arm64, part 17 of 24
+    runs-on: macos-26
+    timeout-minutes: 360
+    needs: macos_arm64_16
+    if: needs.macos_arm64_16.outputs.status == 'running'
+    outputs:
+      status: ${{ steps.build.outputs.status }}
+    steps:
+      - name: Check out the engine build scripts
+        uses: actions/checkout@v4
+        with:
+          repository: ${{ env.UPSTREAM_REPO }}
+          ref: ${{ env.UPSTREAM_REF }}
+          submodules: true
+          persist-credentials: false
+      - name: Check out Kite
+        uses: actions/checkout@v4
+        with:
+          path: kite
+          persist-credentials: false
+      - name: Layer Kite onto the engine
+        run: node kite/engine/overlay.mjs macos
+      - name: Note the start time
+        run: date +%s > ./epoch_job_start.txt
+      - name: Free disk space
+        run: sudo rm -rf "$ANDROID_HOME"
+      - name: Copy the build scripts to the root
+        run: cp -va ./.github/scripts/ ./
+      - name: Prepare Xcode
+        run: ./github_prepare_xcode.sh
+      - name: Turn off Spotlight
+        run: sudo mdutil -a -i off
+      - name: Download build tree
+        uses: actions/download-artifact@v4
+        with:
+          name: macos-build-arm64
+      - name: Set up the toolchain
+        run: ./github_setup_env_toolchain.sh arm64 2>&1 | tee -a "${RUNNER_TEMP}/engine.log"
+      - name: Unpack build tree
+        run: ./github_unpack_archive.sh 2>&1 | tee -a "${RUNNER_TEMP}/engine.log"
+      - name: Compile
+        id: build
+        run: ./github_build.sh arm64 2>&1 | tee -a "${RUNNER_TEMP}/engine.log"
+      - name: Report progress
+        run: |
+          progress="$(grep -o '\[[0-9]*/[0-9]*\]' "${RUNNER_TEMP}/engine.log" | tail -1 || true)"
+          echo "::notice title=macOS arm64 progress::Compiled ${progress:-nothing yet} in part 17. Free disk: $(df -h . | tail -1 | awk '{print $4}')"
+      - name: Sign, package or save the build
+        run: ./github_prepare_artifacts.sh arm64 2>&1 | tee -a "${RUNNER_TEMP}/engine.log"
+      - name: Report failure
+        if: ${{ failure() }}
+        run: |
+          if [ -f "${RUNNER_TEMP}/engine.log" ]; then
+            body="$(tail -n 80 "${RUNNER_TEMP}/engine.log" | cut -c1-300 | sed -e 's/%/%25/g' | awk '{printf "%s%%0A", $0}')"
+            echo "::error title=macOS arm64 part 17 failed (last 80 lines)::${body}"
+          fi
+      - name: Upload the build tree
+        if: ${{ steps.build.outputs.status == 'running' }}
+        uses: actions/upload-artifact@v4
+        with:
+          name: macos-build-arm64
+          path: upload_part_build/
+          overwrite: true
+          compression-level: 0
+          retention-days: 3
+      - name: Upload the disk image
+        if: ${{ steps.build.outputs.status == 'finished' }}
+        uses: actions/upload-artifact@v4
+        with:
+          name: macos-raw-arm64
+          path: release_asset/*.dmg
+          if-no-files-found: error
+          compression-level: 0
+          retention-days: 3
+
+  macos_arm64_18:
+    name: macOS arm64, part 18 of 24
+    runs-on: macos-26
+    timeout-minutes: 360
+    needs: macos_arm64_17
+    if: needs.macos_arm64_17.outputs.status == 'running'
+    outputs:
+      status: ${{ steps.build.outputs.status }}
+    steps:
+      - name: Check out the engine build scripts
+        uses: actions/checkout@v4
+        with:
+          repository: ${{ env.UPSTREAM_REPO }}
+          ref: ${{ env.UPSTREAM_REF }}
+          submodules: true
+          persist-credentials: false
+      - name: Check out Kite
+        uses: actions/checkout@v4
+        with:
+          path: kite
+          persist-credentials: false
+      - name: Layer Kite onto the engine
+        run: node kite/engine/overlay.mjs macos
+      - name: Note the start time
+        run: date +%s > ./epoch_job_start.txt
+      - name: Free disk space
+        run: sudo rm -rf "$ANDROID_HOME"
+      - name: Copy the build scripts to the root
+        run: cp -va ./.github/scripts/ ./
+      - name: Prepare Xcode
+        run: ./github_prepare_xcode.sh
+      - name: Turn off Spotlight
+        run: sudo mdutil -a -i off
+      - name: Download build tree
+        uses: actions/download-artifact@v4
+        with:
+          name: macos-build-arm64
+      - name: Set up the toolchain
+        run: ./github_setup_env_toolchain.sh arm64 2>&1 | tee -a "${RUNNER_TEMP}/engine.log"
+      - name: Unpack build tree
+        run: ./github_unpack_archive.sh 2>&1 | tee -a "${RUNNER_TEMP}/engine.log"
+      - name: Compile
+        id: build
+        run: ./github_build.sh arm64 2>&1 | tee -a "${RUNNER_TEMP}/engine.log"
+      - name: Report progress
+        run: |
+          progress="$(grep -o '\[[0-9]*/[0-9]*\]' "${RUNNER_TEMP}/engine.log" | tail -1 || true)"
+          echo "::notice title=macOS arm64 progress::Compiled ${progress:-nothing yet} in part 18. Free disk: $(df -h . | tail -1 | awk '{print $4}')"
+      - name: Sign, package or save the build
+        run: ./github_prepare_artifacts.sh arm64 2>&1 | tee -a "${RUNNER_TEMP}/engine.log"
+      - name: Report failure
+        if: ${{ failure() }}
+        run: |
+          if [ -f "${RUNNER_TEMP}/engine.log" ]; then
+            body="$(tail -n 80 "${RUNNER_TEMP}/engine.log" | cut -c1-300 | sed -e 's/%/%25/g' | awk '{printf "%s%%0A", $0}')"
+            echo "::error title=macOS arm64 part 18 failed (last 80 lines)::${body}"
+          fi
+      - name: Upload the build tree
+        if: ${{ steps.build.outputs.status == 'running' }}
+        uses: actions/upload-artifact@v4
+        with:
+          name: macos-build-arm64
+          path: upload_part_build/
+          overwrite: true
+          compression-level: 0
+          retention-days: 3
+      - name: Upload the disk image
+        if: ${{ steps.build.outputs.status == 'finished' }}
+        uses: actions/upload-artifact@v4
+        with:
+          name: macos-raw-arm64
+          path: release_asset/*.dmg
+          if-no-files-found: error
+          compression-level: 0
+          retention-days: 3
+
+  macos_arm64_19:
+    name: macOS arm64, part 19 of 24
+    runs-on: macos-26
+    timeout-minutes: 360
+    needs: macos_arm64_18
+    if: needs.macos_arm64_18.outputs.status == 'running'
+    outputs:
+      status: ${{ steps.build.outputs.status }}
+    steps:
+      - name: Check out the engine build scripts
+        uses: actions/checkout@v4
+        with:
+          repository: ${{ env.UPSTREAM_REPO }}
+          ref: ${{ env.UPSTREAM_REF }}
+          submodules: true
+          persist-credentials: false
+      - name: Check out Kite
+        uses: actions/checkout@v4
+        with:
+          path: kite
+          persist-credentials: false
+      - name: Layer Kite onto the engine
+        run: node kite/engine/overlay.mjs macos
+      - name: Note the start time
+        run: date +%s > ./epoch_job_start.txt
+      - name: Free disk space
+        run: sudo rm -rf "$ANDROID_HOME"
+      - name: Copy the build scripts to the root
+        run: cp -va ./.github/scripts/ ./
+      - name: Prepare Xcode
+        run: ./github_prepare_xcode.sh
+      - name: Turn off Spotlight
+        run: sudo mdutil -a -i off
+      - name: Download build tree
+        uses: actions/download-artifact@v4
+        with:
+          name: macos-build-arm64
+      - name: Set up the toolchain
+        run: ./github_setup_env_toolchain.sh arm64 2>&1 | tee -a "${RUNNER_TEMP}/engine.log"
+      - name: Unpack build tree
+        run: ./github_unpack_archive.sh 2>&1 | tee -a "${RUNNER_TEMP}/engine.log"
+      - name: Compile
+        id: build
+        run: ./github_build.sh arm64 2>&1 | tee -a "${RUNNER_TEMP}/engine.log"
+      - name: Report progress
+        run: |
+          progress="$(grep -o '\[[0-9]*/[0-9]*\]' "${RUNNER_TEMP}/engine.log" | tail -1 || true)"
+          echo "::notice title=macOS arm64 progress::Compiled ${progress:-nothing yet} in part 19. Free disk: $(df -h . | tail -1 | awk '{print $4}')"
+      - name: Sign, package or save the build
+        run: ./github_prepare_artifacts.sh arm64 2>&1 | tee -a "${RUNNER_TEMP}/engine.log"
+      - name: Report failure
+        if: ${{ failure() }}
+        run: |
+          if [ -f "${RUNNER_TEMP}/engine.log" ]; then
+            body="$(tail -n 80 "${RUNNER_TEMP}/engine.log" | cut -c1-300 | sed -e 's/%/%25/g' | awk '{printf "%s%%0A", $0}')"
+            echo "::error title=macOS arm64 part 19 failed (last 80 lines)::${body}"
+          fi
+      - name: Upload the build tree
+        if: ${{ steps.build.outputs.status == 'running' }}
+        uses: actions/upload-artifact@v4
+        with:
+          name: macos-build-arm64
+          path: upload_part_build/
+          overwrite: true
+          compression-level: 0
+          retention-days: 3
+      - name: Upload the disk image
+        if: ${{ steps.build.outputs.status == 'finished' }}
+        uses: actions/upload-artifact@v4
+        with:
+          name: macos-raw-arm64
+          path: release_asset/*.dmg
+          if-no-files-found: error
+          compression-level: 0
+          retention-days: 3
+
+  macos_arm64_20:
+    name: macOS arm64, part 20 of 24
+    runs-on: macos-26
+    timeout-minutes: 360
+    needs: macos_arm64_19
+    if: needs.macos_arm64_19.outputs.status == 'running'
+    outputs:
+      status: ${{ steps.build.outputs.status }}
+    steps:
+      - name: Check out the engine build scripts
+        uses: actions/checkout@v4
+        with:
+          repository: ${{ env.UPSTREAM_REPO }}
+          ref: ${{ env.UPSTREAM_REF }}
+          submodules: true
+          persist-credentials: false
+      - name: Check out Kite
+        uses: actions/checkout@v4
+        with:
+          path: kite
+          persist-credentials: false
+      - name: Layer Kite onto the engine
+        run: node kite/engine/overlay.mjs macos
+      - name: Note the start time
+        run: date +%s > ./epoch_job_start.txt
+      - name: Free disk space
+        run: sudo rm -rf "$ANDROID_HOME"
+      - name: Copy the build scripts to the root
+        run: cp -va ./.github/scripts/ ./
+      - name: Prepare Xcode
+        run: ./github_prepare_xcode.sh
+      - name: Turn off Spotlight
+        run: sudo mdutil -a -i off
+      - name: Download build tree
+        uses: actions/download-artifact@v4
+        with:
+          name: macos-build-arm64
+      - name: Set up the toolchain
+        run: ./github_setup_env_toolchain.sh arm64 2>&1 | tee -a "${RUNNER_TEMP}/engine.log"
+      - name: Unpack build tree
+        run: ./github_unpack_archive.sh 2>&1 | tee -a "${RUNNER_TEMP}/engine.log"
+      - name: Compile
+        id: build
+        run: ./github_build.sh arm64 2>&1 | tee -a "${RUNNER_TEMP}/engine.log"
+      - name: Report progress
+        run: |
+          progress="$(grep -o '\[[0-9]*/[0-9]*\]' "${RUNNER_TEMP}/engine.log" | tail -1 || true)"
+          echo "::notice title=macOS arm64 progress::Compiled ${progress:-nothing yet} in part 20. Free disk: $(df -h . | tail -1 | awk '{print $4}')"
+      - name: Sign, package or save the build
+        run: ./github_prepare_artifacts.sh arm64 2>&1 | tee -a "${RUNNER_TEMP}/engine.log"
+      - name: Report failure
+        if: ${{ failure() }}
+        run: |
+          if [ -f "${RUNNER_TEMP}/engine.log" ]; then
+            body="$(tail -n 80 "${RUNNER_TEMP}/engine.log" | cut -c1-300 | sed -e 's/%/%25/g' | awk '{printf "%s%%0A", $0}')"
+            echo "::error title=macOS arm64 part 20 failed (last 80 lines)::${body}"
+          fi
+      - name: Upload the build tree
+        if: ${{ steps.build.outputs.status == 'running' }}
+        uses: actions/upload-artifact@v4
+        with:
+          name: macos-build-arm64
+          path: upload_part_build/
+          overwrite: true
+          compression-level: 0
+          retention-days: 3
+      - name: Upload the disk image
+        if: ${{ steps.build.outputs.status == 'finished' }}
+        uses: actions/upload-artifact@v4
+        with:
+          name: macos-raw-arm64
+          path: release_asset/*.dmg
+          if-no-files-found: error
+          compression-level: 0
+          retention-days: 3
+
+  macos_arm64_21:
+    name: macOS arm64, part 21 of 24
+    runs-on: macos-26
+    timeout-minutes: 360
+    needs: macos_arm64_20
+    if: needs.macos_arm64_20.outputs.status == 'running'
+    outputs:
+      status: ${{ steps.build.outputs.status }}
+    steps:
+      - name: Check out the engine build scripts
+        uses: actions/checkout@v4
+        with:
+          repository: ${{ env.UPSTREAM_REPO }}
+          ref: ${{ env.UPSTREAM_REF }}
+          submodules: true
+          persist-credentials: false
+      - name: Check out Kite
+        uses: actions/checkout@v4
+        with:
+          path: kite
+          persist-credentials: false
+      - name: Layer Kite onto the engine
+        run: node kite/engine/overlay.mjs macos
+      - name: Note the start time
+        run: date +%s > ./epoch_job_start.txt
+      - name: Free disk space
+        run: sudo rm -rf "$ANDROID_HOME"
+      - name: Copy the build scripts to the root
+        run: cp -va ./.github/scripts/ ./
+      - name: Prepare Xcode
+        run: ./github_prepare_xcode.sh
+      - name: Turn off Spotlight
+        run: sudo mdutil -a -i off
+      - name: Download build tree
+        uses: actions/download-artifact@v4
+        with:
+          name: macos-build-arm64
+      - name: Set up the toolchain
+        run: ./github_setup_env_toolchain.sh arm64 2>&1 | tee -a "${RUNNER_TEMP}/engine.log"
+      - name: Unpack build tree
+        run: ./github_unpack_archive.sh 2>&1 | tee -a "${RUNNER_TEMP}/engine.log"
+      - name: Compile
+        id: build
+        run: ./github_build.sh arm64 2>&1 | tee -a "${RUNNER_TEMP}/engine.log"
+      - name: Report progress
+        run: |
+          progress="$(grep -o '\[[0-9]*/[0-9]*\]' "${RUNNER_TEMP}/engine.log" | tail -1 || true)"
+          echo "::notice title=macOS arm64 progress::Compiled ${progress:-nothing yet} in part 21. Free disk: $(df -h . | tail -1 | awk '{print $4}')"
+      - name: Sign, package or save the build
+        run: ./github_prepare_artifacts.sh arm64 2>&1 | tee -a "${RUNNER_TEMP}/engine.log"
+      - name: Report failure
+        if: ${{ failure() }}
+        run: |
+          if [ -f "${RUNNER_TEMP}/engine.log" ]; then
+            body="$(tail -n 80 "${RUNNER_TEMP}/engine.log" | cut -c1-300 | sed -e 's/%/%25/g' | awk '{printf "%s%%0A", $0}')"
+            echo "::error title=macOS arm64 part 21 failed (last 80 lines)::${body}"
+          fi
+      - name: Upload the build tree
+        if: ${{ steps.build.outputs.status == 'running' }}
+        uses: actions/upload-artifact@v4
+        with:
+          name: macos-build-arm64
+          path: upload_part_build/
+          overwrite: true
+          compression-level: 0
+          retention-days: 3
+      - name: Upload the disk image
+        if: ${{ steps.build.outputs.status == 'finished' }}
+        uses: actions/upload-artifact@v4
+        with:
+          name: macos-raw-arm64
+          path: release_asset/*.dmg
+          if-no-files-found: error
+          compression-level: 0
+          retention-days: 3
+
+  macos_arm64_22:
+    name: macOS arm64, part 22 of 24
+    runs-on: macos-26
+    timeout-minutes: 360
+    needs: macos_arm64_21
+    if: needs.macos_arm64_21.outputs.status == 'running'
+    outputs:
+      status: ${{ steps.build.outputs.status }}
+    steps:
+      - name: Check out the engine build scripts
+        uses: actions/checkout@v4
+        with:
+          repository: ${{ env.UPSTREAM_REPO }}
+          ref: ${{ env.UPSTREAM_REF }}
+          submodules: true
+          persist-credentials: false
+      - name: Check out Kite
+        uses: actions/checkout@v4
+        with:
+          path: kite
+          persist-credentials: false
+      - name: Layer Kite onto the engine
+        run: node kite/engine/overlay.mjs macos
+      - name: Note the start time
+        run: date +%s > ./epoch_job_start.txt
+      - name: Free disk space
+        run: sudo rm -rf "$ANDROID_HOME"
+      - name: Copy the build scripts to the root
+        run: cp -va ./.github/scripts/ ./
+      - name: Prepare Xcode
+        run: ./github_prepare_xcode.sh
+      - name: Turn off Spotlight
+        run: sudo mdutil -a -i off
+      - name: Download build tree
+        uses: actions/download-artifact@v4
+        with:
+          name: macos-build-arm64
+      - name: Set up the toolchain
+        run: ./github_setup_env_toolchain.sh arm64 2>&1 | tee -a "${RUNNER_TEMP}/engine.log"
+      - name: Unpack build tree
+        run: ./github_unpack_archive.sh 2>&1 | tee -a "${RUNNER_TEMP}/engine.log"
+      - name: Compile
+        id: build
+        run: ./github_build.sh arm64 2>&1 | tee -a "${RUNNER_TEMP}/engine.log"
+      - name: Report progress
+        run: |
+          progress="$(grep -o '\[[0-9]*/[0-9]*\]' "${RUNNER_TEMP}/engine.log" | tail -1 || true)"
+          echo "::notice title=macOS arm64 progress::Compiled ${progress:-nothing yet} in part 22. Free disk: $(df -h . | tail -1 | awk '{print $4}')"
+      - name: Sign, package or save the build
+        run: ./github_prepare_artifacts.sh arm64 2>&1 | tee -a "${RUNNER_TEMP}/engine.log"
+      - name: Report failure
+        if: ${{ failure() }}
+        run: |
+          if [ -f "${RUNNER_TEMP}/engine.log" ]; then
+            body="$(tail -n 80 "${RUNNER_TEMP}/engine.log" | cut -c1-300 | sed -e 's/%/%25/g' | awk '{printf "%s%%0A", $0}')"
+            echo "::error title=macOS arm64 part 22 failed (last 80 lines)::${body}"
+          fi
+      - name: Upload the build tree
+        if: ${{ steps.build.outputs.status == 'running' }}
+        uses: actions/upload-artifact@v4
+        with:
+          name: macos-build-arm64
+          path: upload_part_build/
+          overwrite: true
+          compression-level: 0
+          retention-days: 3
+      - name: Upload the disk image
+        if: ${{ steps.build.outputs.status == 'finished' }}
+        uses: actions/upload-artifact@v4
+        with:
+          name: macos-raw-arm64
+          path: release_asset/*.dmg
+          if-no-files-found: error
+          compression-level: 0
+          retention-days: 3
+
+  macos_arm64_23:
+    name: macOS arm64, part 23 of 24
+    runs-on: macos-26
+    timeout-minutes: 360
+    needs: macos_arm64_22
+    if: needs.macos_arm64_22.outputs.status == 'running'
+    outputs:
+      status: ${{ steps.build.outputs.status }}
+    steps:
+      - name: Check out the engine build scripts
+        uses: actions/checkout@v4
+        with:
+          repository: ${{ env.UPSTREAM_REPO }}
+          ref: ${{ env.UPSTREAM_REF }}
+          submodules: true
+          persist-credentials: false
+      - name: Check out Kite
+        uses: actions/checkout@v4
+        with:
+          path: kite
+          persist-credentials: false
+      - name: Layer Kite onto the engine
+        run: node kite/engine/overlay.mjs macos
+      - name: Note the start time
+        run: date +%s > ./epoch_job_start.txt
+      - name: Free disk space
+        run: sudo rm -rf "$ANDROID_HOME"
+      - name: Copy the build scripts to the root
+        run: cp -va ./.github/scripts/ ./
+      - name: Prepare Xcode
+        run: ./github_prepare_xcode.sh
+      - name: Turn off Spotlight
+        run: sudo mdutil -a -i off
+      - name: Download build tree
+        uses: actions/download-artifact@v4
+        with:
+          name: macos-build-arm64
+      - name: Set up the toolchain
+        run: ./github_setup_env_toolchain.sh arm64 2>&1 | tee -a "${RUNNER_TEMP}/engine.log"
+      - name: Unpack build tree
+        run: ./github_unpack_archive.sh 2>&1 | tee -a "${RUNNER_TEMP}/engine.log"
+      - name: Compile
+        id: build
+        run: ./github_build.sh arm64 2>&1 | tee -a "${RUNNER_TEMP}/engine.log"
+      - name: Report progress
+        run: |
+          progress="$(grep -o '\[[0-9]*/[0-9]*\]' "${RUNNER_TEMP}/engine.log" | tail -1 || true)"
+          echo "::notice title=macOS arm64 progress::Compiled ${progress:-nothing yet} in part 23. Free disk: $(df -h . | tail -1 | awk '{print $4}')"
+      - name: Sign, package or save the build
+        run: ./github_prepare_artifacts.sh arm64 2>&1 | tee -a "${RUNNER_TEMP}/engine.log"
+      - name: Report failure
+        if: ${{ failure() }}
+        run: |
+          if [ -f "${RUNNER_TEMP}/engine.log" ]; then
+            body="$(tail -n 80 "${RUNNER_TEMP}/engine.log" | cut -c1-300 | sed -e 's/%/%25/g' | awk '{printf "%s%%0A", $0}')"
+            echo "::error title=macOS arm64 part 23 failed (last 80 lines)::${body}"
+          fi
+      - name: Upload the build tree
+        if: ${{ steps.build.outputs.status == 'running' }}
+        uses: actions/upload-artifact@v4
+        with:
+          name: macos-build-arm64
+          path: upload_part_build/
+          overwrite: true
+          compression-level: 0
+          retention-days: 3
+      - name: Upload the disk image
+        if: ${{ steps.build.outputs.status == 'finished' }}
+        uses: actions/upload-artifact@v4
+        with:
+          name: macos-raw-arm64
+          path: release_asset/*.dmg
+          if-no-files-found: error
+          compression-level: 0
+          retention-days: 3
+
+  macos_arm64_24:
+    name: macOS arm64, part 24 of 24
+    runs-on: macos-26
+    timeout-minutes: 360
+    needs: macos_arm64_23
+    if: needs.macos_arm64_23.outputs.status == 'running'
+    steps:
+      - name: Check out the engine build scripts
+        uses: actions/checkout@v4
+        with:
+          repository: ${{ env.UPSTREAM_REPO }}
+          ref: ${{ env.UPSTREAM_REF }}
+          submodules: true
+          persist-credentials: false
+      - name: Check out Kite
+        uses: actions/checkout@v4
+        with:
+          path: kite
+          persist-credentials: false
+      - name: Layer Kite onto the engine
+        run: node kite/engine/overlay.mjs macos
+      - name: Note the start time
+        run: date +%s > ./epoch_job_start.txt
+      - name: Free disk space
+        run: sudo rm -rf "$ANDROID_HOME"
+      - name: Copy the build scripts to the root
+        run: cp -va ./.github/scripts/ ./
+      - name: Prepare Xcode
+        run: ./github_prepare_xcode.sh
+      - name: Turn off Spotlight
+        run: sudo mdutil -a -i off
+      - name: Download build tree
+        uses: actions/download-artifact@v4
+        with:
+          name: macos-build-arm64
+      - name: Set up the toolchain
+        run: ./github_setup_env_toolchain.sh arm64 2>&1 | tee -a "${RUNNER_TEMP}/engine.log"
+      - name: Unpack build tree
+        run: ./github_unpack_archive.sh 2>&1 | tee -a "${RUNNER_TEMP}/engine.log"
+      - name: Compile
+        id: build
+        run: ./github_build.sh arm64 2>&1 | tee -a "${RUNNER_TEMP}/engine.log"
+      - name: Report progress
+        run: |
+          progress="$(grep -o '\[[0-9]*/[0-9]*\]' "${RUNNER_TEMP}/engine.log" | tail -1 || true)"
+          echo "::notice title=macOS arm64 progress::Compiled ${progress:-nothing yet} in part 24. Free disk: $(df -h . | tail -1 | awk '{print $4}')"
+      - name: Check the build finished
+        run: |
+          test -f "build_finished_arm64.log" || { echo "::error title=macOS arm64 needs more parts::Still compiling after 24 parts."; exit 1; }
+      - name: Sign, package or save the build
+        run: ./github_prepare_artifacts.sh arm64 2>&1 | tee -a "${RUNNER_TEMP}/engine.log"
+      - name: Report failure
+        if: ${{ failure() }}
+        run: |
+          if [ -f "${RUNNER_TEMP}/engine.log" ]; then
+            body="$(tail -n 80 "${RUNNER_TEMP}/engine.log" | cut -c1-300 | sed -e 's/%/%25/g' | awk '{printf "%s%%0A", $0}')"
+            echo "::error title=macOS arm64 part 24 failed (last 80 lines)::${body}"
+          fi
+      - name: Upload the disk image
+        if: ${{ steps.build.outputs.status == 'finished' }}
+        uses: actions/upload-artifact@v4
+        with:
+          name: macos-raw-arm64
+          path: release_asset/*.dmg
+          if-no-files-found: error
+          compression-level: 0
+          retention-days: 3
+
+  macos_x86_64_source:
+    name: macOS x86_64, fetch, patch and brand
+    runs-on: macos-26
+    timeout-minutes: 360
+    needs: changes
+    if: needs.changes.outputs.build == 'true'
+    steps:
+      - name: Check out the engine build scripts
+        uses: actions/checkout@v4
+        with:
+          repository: ${{ env.UPSTREAM_REPO }}
+          ref: ${{ env.UPSTREAM_REF }}
+          submodules: true
+          persist-credentials: false
+      - name: Check out Kite
+        uses: actions/checkout@v4
+        with:
+          path: kite
+          persist-credentials: false
+      - name: Layer Kite onto the engine
+        run: node kite/engine/overlay.mjs macos
+      - name: Note the start time
+        run: date +%s > ./epoch_job_start.txt
+      - name: Free disk space
+        run: sudo rm -rf "$ANDROID_HOME"
+      - name: Copy the build scripts to the root
+        run: cp -va ./.github/scripts/ ./
+      - name: Prepare Xcode
+        run: ./github_prepare_xcode.sh
+      - name: Turn off Spotlight
+        run: sudo mdutil -a -i off
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.13"
+      - name: Set up the toolchain
+        run: ./github_setup_env_toolchain.sh x86_64 2>&1 | tee -a "${RUNNER_TEMP}/engine.log"
+      - name: Fetch, patch and brand the source
+        run: ./github_fetch_resources.sh x86_64 2>&1 | tee -a "${RUNNER_TEMP}/engine.log"
+      - name: Pack the source
+        run: ./github_pack_resources.sh 2>&1 | tee -a "${RUNNER_TEMP}/engine.log"
+      - name: Report failure
+        if: ${{ failure() }}
+        run: |
+          if [ -f "${RUNNER_TEMP}/engine.log" ]; then
+            body="$(tail -n 80 "${RUNNER_TEMP}/engine.log" | cut -c1-300 | sed -e 's/%/%25/g' | awk '{printf "%s%%0A", $0}')"
+            echo "::error title=macOS x86_64 source failed (last 80 lines)::${body}"
+          fi
+      - name: Upload the source
+        uses: actions/upload-artifact@v4
+        with:
+          name: macos-source-x86_64
+          path: upload_build_resources/
+          compression-level: 0
+          retention-days: 3
+
+  macos_x86_64_01:
+    name: macOS x86_64, part 1 of 24
+    runs-on: macos-26
+    timeout-minutes: 360
+    needs: macos_x86_64_source
+    outputs:
+      status: ${{ steps.build.outputs.status }}
+    steps:
+      - name: Check out the engine build scripts
+        uses: actions/checkout@v4
+        with:
+          repository: ${{ env.UPSTREAM_REPO }}
+          ref: ${{ env.UPSTREAM_REF }}
+          submodules: true
+          persist-credentials: false
+      - name: Check out Kite
+        uses: actions/checkout@v4
+        with:
+          path: kite
+          persist-credentials: false
+      - name: Layer Kite onto the engine
+        run: node kite/engine/overlay.mjs macos
+      - name: Note the start time
+        run: date +%s > ./epoch_job_start.txt
+      - name: Free disk space
+        run: sudo rm -rf "$ANDROID_HOME"
+      - name: Copy the build scripts to the root
+        run: cp -va ./.github/scripts/ ./
+      - name: Prepare Xcode
+        run: ./github_prepare_xcode.sh
+      - name: Turn off Spotlight
+        run: sudo mdutil -a -i off
+      - name: Set up the toolchain
+        run: ./github_setup_env_toolchain.sh x86_64 2>&1 | tee -a "${RUNNER_TEMP}/engine.log"
+      - name: Download the source
+        uses: actions/download-artifact@v4
+        with:
+          name: macos-source-x86_64
+      - name: Unpack the source
+        run: ./github_unpack_resources.sh 2>&1 | tee -a "${RUNNER_TEMP}/engine.log"
+      - name: Configure
+        run: ./github_before_build.sh x86_64 2>&1 | tee -a "${RUNNER_TEMP}/engine.log"
+      - name: Compile
+        id: build
+        run: ./github_build.sh x86_64 2>&1 | tee -a "${RUNNER_TEMP}/engine.log"
+      - name: Report progress
+        run: |
+          progress="$(grep -o '\[[0-9]*/[0-9]*\]' "${RUNNER_TEMP}/engine.log" | tail -1 || true)"
+          echo "::notice title=macOS x86_64 progress::Compiled ${progress:-nothing yet} in part 1. Free disk: $(df -h . | tail -1 | awk '{print $4}')"
+      - name: Sign, package or save the build
+        run: ./github_prepare_artifacts.sh x86_64 2>&1 | tee -a "${RUNNER_TEMP}/engine.log"
+      - name: Report failure
+        if: ${{ failure() }}
+        run: |
+          if [ -f "${RUNNER_TEMP}/engine.log" ]; then
+            body="$(tail -n 80 "${RUNNER_TEMP}/engine.log" | cut -c1-300 | sed -e 's/%/%25/g' | awk '{printf "%s%%0A", $0}')"
+            echo "::error title=macOS x86_64 part 1 failed (last 80 lines)::${body}"
+          fi
+      - name: Upload the build tree
+        if: ${{ steps.build.outputs.status == 'running' }}
+        uses: actions/upload-artifact@v4
+        with:
+          name: macos-build-x86_64
+          path: upload_part_build/
+          overwrite: true
+          compression-level: 0
+          retention-days: 3
+      - name: Upload the disk image
+        if: ${{ steps.build.outputs.status == 'finished' }}
+        uses: actions/upload-artifact@v4
+        with:
+          name: macos-raw-x86_64
+          path: release_asset/*.dmg
+          if-no-files-found: error
+          compression-level: 0
+          retention-days: 3
+
+  macos_x86_64_02:
+    name: macOS x86_64, part 2 of 24
+    runs-on: macos-26
+    timeout-minutes: 360
+    needs: macos_x86_64_01
+    if: needs.macos_x86_64_01.outputs.status == 'running'
+    outputs:
+      status: ${{ steps.build.outputs.status }}
+    steps:
+      - name: Check out the engine build scripts
+        uses: actions/checkout@v4
+        with:
+          repository: ${{ env.UPSTREAM_REPO }}
+          ref: ${{ env.UPSTREAM_REF }}
+          submodules: true
+          persist-credentials: false
+      - name: Check out Kite
+        uses: actions/checkout@v4
+        with:
+          path: kite
+          persist-credentials: false
+      - name: Layer Kite onto the engine
+        run: node kite/engine/overlay.mjs macos
+      - name: Note the start time
+        run: date +%s > ./epoch_job_start.txt
+      - name: Free disk space
+        run: sudo rm -rf "$ANDROID_HOME"
+      - name: Copy the build scripts to the root
+        run: cp -va ./.github/scripts/ ./
+      - name: Prepare Xcode
+        run: ./github_prepare_xcode.sh
+      - name: Turn off Spotlight
+        run: sudo mdutil -a -i off
+      - name: Download build tree
+        uses: actions/download-artifact@v4
+        with:
+          name: macos-build-x86_64
+      - name: Set up the toolchain
+        run: ./github_setup_env_toolchain.sh x86_64 2>&1 | tee -a "${RUNNER_TEMP}/engine.log"
+      - name: Unpack build tree
+        run: ./github_unpack_archive.sh 2>&1 | tee -a "${RUNNER_TEMP}/engine.log"
+      - name: Compile
+        id: build
+        run: ./github_build.sh x86_64 2>&1 | tee -a "${RUNNER_TEMP}/engine.log"
+      - name: Report progress
+        run: |
+          progress="$(grep -o '\[[0-9]*/[0-9]*\]' "${RUNNER_TEMP}/engine.log" | tail -1 || true)"
+          echo "::notice title=macOS x86_64 progress::Compiled ${progress:-nothing yet} in part 2. Free disk: $(df -h . | tail -1 | awk '{print $4}')"
+      - name: Sign, package or save the build
+        run: ./github_prepare_artifacts.sh x86_64 2>&1 | tee -a "${RUNNER_TEMP}/engine.log"
+      - name: Report failure
+        if: ${{ failure() }}
+        run: |
+          if [ -f "${RUNNER_TEMP}/engine.log" ]; then
+            body="$(tail -n 80 "${RUNNER_TEMP}/engine.log" | cut -c1-300 | sed -e 's/%/%25/g' | awk '{printf "%s%%0A", $0}')"
+            echo "::error title=macOS x86_64 part 2 failed (last 80 lines)::${body}"
+          fi
+      - name: Upload the build tree
+        if: ${{ steps.build.outputs.status == 'running' }}
+        uses: actions/upload-artifact@v4
+        with:
+          name: macos-build-x86_64
+          path: upload_part_build/
+          overwrite: true
+          compression-level: 0
+          retention-days: 3
+      - name: Upload the disk image
+        if: ${{ steps.build.outputs.status == 'finished' }}
+        uses: actions/upload-artifact@v4
+        with:
+          name: macos-raw-x86_64
+          path: release_asset/*.dmg
+          if-no-files-found: error
+          compression-level: 0
+          retention-days: 3
+
+  macos_x86_64_03:
+    name: macOS x86_64, part 3 of 24
+    runs-on: macos-26
+    timeout-minutes: 360
+    needs: macos_x86_64_02
+    if: needs.macos_x86_64_02.outputs.status == 'running'
+    outputs:
+      status: ${{ steps.build.outputs.status }}
+    steps:
+      - name: Check out the engine build scripts
+        uses: actions/checkout@v4
+        with:
+          repository: ${{ env.UPSTREAM_REPO }}
+          ref: ${{ env.UPSTREAM_REF }}
+          submodules: true
+          persist-credentials: false
+      - name: Check out Kite
+        uses: actions/checkout@v4
+        with:
+          path: kite
+          persist-credentials: false
+      - name: Layer Kite onto the engine
+        run: node kite/engine/overlay.mjs macos
+      - name: Note the start time
+        run: date +%s > ./epoch_job_start.txt
+      - name: Free disk space
+        run: sudo rm -rf "$ANDROID_HOME"
+      - name: Copy the build scripts to the root
+        run: cp -va ./.github/scripts/ ./
+      - name: Prepare Xcode
+        run: ./github_prepare_xcode.sh
+      - name: Turn off Spotlight
+        run: sudo mdutil -a -i off
+      - name: Download build tree
+        uses: actions/download-artifact@v4
+        with:
+          name: macos-build-x86_64
+      - name: Set up the toolchain
+        run: ./github_setup_env_toolchain.sh x86_64 2>&1 | tee -a "${RUNNER_TEMP}/engine.log"
+      - name: Unpack build tree
+        run: ./github_unpack_archive.sh 2>&1 | tee -a "${RUNNER_TEMP}/engine.log"
+      - name: Compile
+        id: build
+        run: ./github_build.sh x86_64 2>&1 | tee -a "${RUNNER_TEMP}/engine.log"
+      - name: Report progress
+        run: |
+          progress="$(grep -o '\[[0-9]*/[0-9]*\]' "${RUNNER_TEMP}/engine.log" | tail -1 || true)"
+          echo "::notice title=macOS x86_64 progress::Compiled ${progress:-nothing yet} in part 3. Free disk: $(df -h . | tail -1 | awk '{print $4}')"
+      - name: Sign, package or save the build
+        run: ./github_prepare_artifacts.sh x86_64 2>&1 | tee -a "${RUNNER_TEMP}/engine.log"
+      - name: Report failure
+        if: ${{ failure() }}
+        run: |
+          if [ -f "${RUNNER_TEMP}/engine.log" ]; then
+            body="$(tail -n 80 "${RUNNER_TEMP}/engine.log" | cut -c1-300 | sed -e 's/%/%25/g' | awk '{printf "%s%%0A", $0}')"
+            echo "::error title=macOS x86_64 part 3 failed (last 80 lines)::${body}"
+          fi
+      - name: Upload the build tree
+        if: ${{ steps.build.outputs.status == 'running' }}
+        uses: actions/upload-artifact@v4
+        with:
+          name: macos-build-x86_64
+          path: upload_part_build/
+          overwrite: true
+          compression-level: 0
+          retention-days: 3
+      - name: Upload the disk image
+        if: ${{ steps.build.outputs.status == 'finished' }}
+        uses: actions/upload-artifact@v4
+        with:
+          name: macos-raw-x86_64
+          path: release_asset/*.dmg
+          if-no-files-found: error
+          compression-level: 0
+          retention-days: 3
+
+  macos_x86_64_04:
+    name: macOS x86_64, part 4 of 24
+    runs-on: macos-26
+    timeout-minutes: 360
+    needs: macos_x86_64_03
+    if: needs.macos_x86_64_03.outputs.status == 'running'
+    outputs:
+      status: ${{ steps.build.outputs.status }}
+    steps:
+      - name: Check out the engine build scripts
+        uses: actions/checkout@v4
+        with:
+          repository: ${{ env.UPSTREAM_REPO }}
+          ref: ${{ env.UPSTREAM_REF }}
+          submodules: true
+          persist-credentials: false
+      - name: Check out Kite
+        uses: actions/checkout@v4
+        with:
+          path: kite
+          persist-credentials: false
+      - name: Layer Kite onto the engine
+        run: node kite/engine/overlay.mjs macos
+      - name: Note the start time
+        run: date +%s > ./epoch_job_start.txt
+      - name: Free disk space
+        run: sudo rm -rf "$ANDROID_HOME"
+      - name: Copy the build scripts to the root
+        run: cp -va ./.github/scripts/ ./
+      - name: Prepare Xcode
+        run: ./github_prepare_xcode.sh
+      - name: Turn off Spotlight
+        run: sudo mdutil -a -i off
+      - name: Download build tree
+        uses: actions/download-artifact@v4
+        with:
+          name: macos-build-x86_64
+      - name: Set up the toolchain
+        run: ./github_setup_env_toolchain.sh x86_64 2>&1 | tee -a "${RUNNER_TEMP}/engine.log"
+      - name: Unpack build tree
+        run: ./github_unpack_archive.sh 2>&1 | tee -a "${RUNNER_TEMP}/engine.log"
+      - name: Compile
+        id: build
+        run: ./github_build.sh x86_64 2>&1 | tee -a "${RUNNER_TEMP}/engine.log"
+      - name: Report progress
+        run: |
+          progress="$(grep -o '\[[0-9]*/[0-9]*\]' "${RUNNER_TEMP}/engine.log" | tail -1 || true)"
+          echo "::notice title=macOS x86_64 progress::Compiled ${progress:-nothing yet} in part 4. Free disk: $(df -h . | tail -1 | awk '{print $4}')"
+      - name: Sign, package or save the build
+        run: ./github_prepare_artifacts.sh x86_64 2>&1 | tee -a "${RUNNER_TEMP}/engine.log"
+      - name: Report failure
+        if: ${{ failure() }}
+        run: |
+          if [ -f "${RUNNER_TEMP}/engine.log" ]; then
+            body="$(tail -n 80 "${RUNNER_TEMP}/engine.log" | cut -c1-300 | sed -e 's/%/%25/g' | awk '{printf "%s%%0A", $0}')"
+            echo "::error title=macOS x86_64 part 4 failed (last 80 lines)::${body}"
+          fi
+      - name: Upload the build tree
+        if: ${{ steps.build.outputs.status == 'running' }}
+        uses: actions/upload-artifact@v4
+        with:
+          name: macos-build-x86_64
+          path: upload_part_build/
+          overwrite: true
+          compression-level: 0
+          retention-days: 3
+      - name: Upload the disk image
+        if: ${{ steps.build.outputs.status == 'finished' }}
+        uses: actions/upload-artifact@v4
+        with:
+          name: macos-raw-x86_64
+          path: release_asset/*.dmg
+          if-no-files-found: error
+          compression-level: 0
+          retention-days: 3
+
+  macos_x86_64_05:
+    name: macOS x86_64, part 5 of 24
+    runs-on: macos-26
+    timeout-minutes: 360
+    needs: macos_x86_64_04
+    if: needs.macos_x86_64_04.outputs.status == 'running'
+    outputs:
+      status: ${{ steps.build.outputs.status }}
+    steps:
+      - name: Check out the engine build scripts
+        uses: actions/checkout@v4
+        with:
+          repository: ${{ env.UPSTREAM_REPO }}
+          ref: ${{ env.UPSTREAM_REF }}
+          submodules: true
+          persist-credentials: false
+      - name: Check out Kite
+        uses: actions/checkout@v4
+        with:
+          path: kite
+          persist-credentials: false
+      - name: Layer Kite onto the engine
+        run: node kite/engine/overlay.mjs macos
+      - name: Note the start time
+        run: date +%s > ./epoch_job_start.txt
+      - name: Free disk space
+        run: sudo rm -rf "$ANDROID_HOME"
+      - name: Copy the build scripts to the root
+        run: cp -va ./.github/scripts/ ./
+      - name: Prepare Xcode
+        run: ./github_prepare_xcode.sh
+      - name: Turn off Spotlight
+        run: sudo mdutil -a -i off
+      - name: Download build tree
+        uses: actions/download-artifact@v4
+        with:
+          name: macos-build-x86_64
+      - name: Set up the toolchain
+        run: ./github_setup_env_toolchain.sh x86_64 2>&1 | tee -a "${RUNNER_TEMP}/engine.log"
+      - name: Unpack build tree
+        run: ./github_unpack_archive.sh 2>&1 | tee -a "${RUNNER_TEMP}/engine.log"
+      - name: Compile
+        id: build
+        run: ./github_build.sh x86_64 2>&1 | tee -a "${RUNNER_TEMP}/engine.log"
+      - name: Report progress
+        run: |
+          progress="$(grep -o '\[[0-9]*/[0-9]*\]' "${RUNNER_TEMP}/engine.log" | tail -1 || true)"
+          echo "::notice title=macOS x86_64 progress::Compiled ${progress:-nothing yet} in part 5. Free disk: $(df -h . | tail -1 | awk '{print $4}')"
+      - name: Sign, package or save the build
+        run: ./github_prepare_artifacts.sh x86_64 2>&1 | tee -a "${RUNNER_TEMP}/engine.log"
+      - name: Report failure
+        if: ${{ failure() }}
+        run: |
+          if [ -f "${RUNNER_TEMP}/engine.log" ]; then
+            body="$(tail -n 80 "${RUNNER_TEMP}/engine.log" | cut -c1-300 | sed -e 's/%/%25/g' | awk '{printf "%s%%0A", $0}')"
+            echo "::error title=macOS x86_64 part 5 failed (last 80 lines)::${body}"
+          fi
+      - name: Upload the build tree
+        if: ${{ steps.build.outputs.status == 'running' }}
+        uses: actions/upload-artifact@v4
+        with:
+          name: macos-build-x86_64
+          path: upload_part_build/
+          overwrite: true
+          compression-level: 0
+          retention-days: 3
+      - name: Upload the disk image
+        if: ${{ steps.build.outputs.status == 'finished' }}
+        uses: actions/upload-artifact@v4
+        with:
+          name: macos-raw-x86_64
+          path: release_asset/*.dmg
+          if-no-files-found: error
+          compression-level: 0
+          retention-days: 3
+
+  macos_x86_64_06:
+    name: macOS x86_64, part 6 of 24
+    runs-on: macos-26
+    timeout-minutes: 360
+    needs: macos_x86_64_05
+    if: needs.macos_x86_64_05.outputs.status == 'running'
+    outputs:
+      status: ${{ steps.build.outputs.status }}
+    steps:
+      - name: Check out the engine build scripts
+        uses: actions/checkout@v4
+        with:
+          repository: ${{ env.UPSTREAM_REPO }}
+          ref: ${{ env.UPSTREAM_REF }}
+          submodules: true
+          persist-credentials: false
+      - name: Check out Kite
+        uses: actions/checkout@v4
+        with:
+          path: kite
+          persist-credentials: false
+      - name: Layer Kite onto the engine
+        run: node kite/engine/overlay.mjs macos
+      - name: Note the start time
+        run: date +%s > ./epoch_job_start.txt
+      - name: Free disk space
+        run: sudo rm -rf "$ANDROID_HOME"
+      - name: Copy the build scripts to the root
+        run: cp -va ./.github/scripts/ ./
+      - name: Prepare Xcode
+        run: ./github_prepare_xcode.sh
+      - name: Turn off Spotlight
+        run: sudo mdutil -a -i off
+      - name: Download build tree
+        uses: actions/download-artifact@v4
+        with:
+          name: macos-build-x86_64
+      - name: Set up the toolchain
+        run: ./github_setup_env_toolchain.sh x86_64 2>&1 | tee -a "${RUNNER_TEMP}/engine.log"
+      - name: Unpack build tree
+        run: ./github_unpack_archive.sh 2>&1 | tee -a "${RUNNER_TEMP}/engine.log"
+      - name: Compile
+        id: build
+        run: ./github_build.sh x86_64 2>&1 | tee -a "${RUNNER_TEMP}/engine.log"
+      - name: Report progress
+        run: |
+          progress="$(grep -o '\[[0-9]*/[0-9]*\]' "${RUNNER_TEMP}/engine.log" | tail -1 || true)"
+          echo "::notice title=macOS x86_64 progress::Compiled ${progress:-nothing yet} in part 6. Free disk: $(df -h . | tail -1 | awk '{print $4}')"
+      - name: Sign, package or save the build
+        run: ./github_prepare_artifacts.sh x86_64 2>&1 | tee -a "${RUNNER_TEMP}/engine.log"
+      - name: Report failure
+        if: ${{ failure() }}
+        run: |
+          if [ -f "${RUNNER_TEMP}/engine.log" ]; then
+            body="$(tail -n 80 "${RUNNER_TEMP}/engine.log" | cut -c1-300 | sed -e 's/%/%25/g' | awk '{printf "%s%%0A", $0}')"
+            echo "::error title=macOS x86_64 part 6 failed (last 80 lines)::${body}"
+          fi
+      - name: Upload the build tree
+        if: ${{ steps.build.outputs.status == 'running' }}
+        uses: actions/upload-artifact@v4
+        with:
+          name: macos-build-x86_64
+          path: upload_part_build/
+          overwrite: true
+          compression-level: 0
+          retention-days: 3
+      - name: Upload the disk image
+        if: ${{ steps.build.outputs.status == 'finished' }}
+        uses: actions/upload-artifact@v4
+        with:
+          name: macos-raw-x86_64
+          path: release_asset/*.dmg
+          if-no-files-found: error
+          compression-level: 0
+          retention-days: 3
+
+  macos_x86_64_07:
+    name: macOS x86_64, part 7 of 24
+    runs-on: macos-26
+    timeout-minutes: 360
+    needs: macos_x86_64_06
+    if: needs.macos_x86_64_06.outputs.status == 'running'
+    outputs:
+      status: ${{ steps.build.outputs.status }}
+    steps:
+      - name: Check out the engine build scripts
+        uses: actions/checkout@v4
+        with:
+          repository: ${{ env.UPSTREAM_REPO }}
+          ref: ${{ env.UPSTREAM_REF }}
+          submodules: true
+          persist-credentials: false
+      - name: Check out Kite
+        uses: actions/checkout@v4
+        with:
+          path: kite
+          persist-credentials: false
+      - name: Layer Kite onto the engine
+        run: node kite/engine/overlay.mjs macos
+      - name: Note the start time
+        run: date +%s > ./epoch_job_start.txt
+      - name: Free disk space
+        run: sudo rm -rf "$ANDROID_HOME"
+      - name: Copy the build scripts to the root
+        run: cp -va ./.github/scripts/ ./
+      - name: Prepare Xcode
+        run: ./github_prepare_xcode.sh
+      - name: Turn off Spotlight
+        run: sudo mdutil -a -i off
+      - name: Download build tree
+        uses: actions/download-artifact@v4
+        with:
+          name: macos-build-x86_64
+      - name: Set up the toolchain
+        run: ./github_setup_env_toolchain.sh x86_64 2>&1 | tee -a "${RUNNER_TEMP}/engine.log"
+      - name: Unpack build tree
+        run: ./github_unpack_archive.sh 2>&1 | tee -a "${RUNNER_TEMP}/engine.log"
+      - name: Compile
+        id: build
+        run: ./github_build.sh x86_64 2>&1 | tee -a "${RUNNER_TEMP}/engine.log"
+      - name: Report progress
+        run: |
+          progress="$(grep -o '\[[0-9]*/[0-9]*\]' "${RUNNER_TEMP}/engine.log" | tail -1 || true)"
+          echo "::notice title=macOS x86_64 progress::Compiled ${progress:-nothing yet} in part 7. Free disk: $(df -h . | tail -1 | awk '{print $4}')"
+      - name: Sign, package or save the build
+        run: ./github_prepare_artifacts.sh x86_64 2>&1 | tee -a "${RUNNER_TEMP}/engine.log"
+      - name: Report failure
+        if: ${{ failure() }}
+        run: |
+          if [ -f "${RUNNER_TEMP}/engine.log" ]; then
+            body="$(tail -n 80 "${RUNNER_TEMP}/engine.log" | cut -c1-300 | sed -e 's/%/%25/g' | awk '{printf "%s%%0A", $0}')"
+            echo "::error title=macOS x86_64 part 7 failed (last 80 lines)::${body}"
+          fi
+      - name: Upload the build tree
+        if: ${{ steps.build.outputs.status == 'running' }}
+        uses: actions/upload-artifact@v4
+        with:
+          name: macos-build-x86_64
+          path: upload_part_build/
+          overwrite: true
+          compression-level: 0
+          retention-days: 3
+      - name: Upload the disk image
+        if: ${{ steps.build.outputs.status == 'finished' }}
+        uses: actions/upload-artifact@v4
+        with:
+          name: macos-raw-x86_64
+          path: release_asset/*.dmg
+          if-no-files-found: error
+          compression-level: 0
+          retention-days: 3
+
+  macos_x86_64_08:
+    name: macOS x86_64, part 8 of 24
+    runs-on: macos-26
+    timeout-minutes: 360
+    needs: macos_x86_64_07
+    if: needs.macos_x86_64_07.outputs.status == 'running'
+    outputs:
+      status: ${{ steps.build.outputs.status }}
+    steps:
+      - name: Check out the engine build scripts
+        uses: actions/checkout@v4
+        with:
+          repository: ${{ env.UPSTREAM_REPO }}
+          ref: ${{ env.UPSTREAM_REF }}
+          submodules: true
+          persist-credentials: false
+      - name: Check out Kite
+        uses: actions/checkout@v4
+        with:
+          path: kite
+          persist-credentials: false
+      - name: Layer Kite onto the engine
+        run: node kite/engine/overlay.mjs macos
+      - name: Note the start time
+        run: date +%s > ./epoch_job_start.txt
+      - name: Free disk space
+        run: sudo rm -rf "$ANDROID_HOME"
+      - name: Copy the build scripts to the root
+        run: cp -va ./.github/scripts/ ./
+      - name: Prepare Xcode
+        run: ./github_prepare_xcode.sh
+      - name: Turn off Spotlight
+        run: sudo mdutil -a -i off
+      - name: Download build tree
+        uses: actions/download-artifact@v4
+        with:
+          name: macos-build-x86_64
+      - name: Set up the toolchain
+        run: ./github_setup_env_toolchain.sh x86_64 2>&1 | tee -a "${RUNNER_TEMP}/engine.log"
+      - name: Unpack build tree
+        run: ./github_unpack_archive.sh 2>&1 | tee -a "${RUNNER_TEMP}/engine.log"
+      - name: Compile
+        id: build
+        run: ./github_build.sh x86_64 2>&1 | tee -a "${RUNNER_TEMP}/engine.log"
+      - name: Report progress
+        run: |
+          progress="$(grep -o '\[[0-9]*/[0-9]*\]' "${RUNNER_TEMP}/engine.log" | tail -1 || true)"
+          echo "::notice title=macOS x86_64 progress::Compiled ${progress:-nothing yet} in part 8. Free disk: $(df -h . | tail -1 | awk '{print $4}')"
+      - name: Sign, package or save the build
+        run: ./github_prepare_artifacts.sh x86_64 2>&1 | tee -a "${RUNNER_TEMP}/engine.log"
+      - name: Report failure
+        if: ${{ failure() }}
+        run: |
+          if [ -f "${RUNNER_TEMP}/engine.log" ]; then
+            body="$(tail -n 80 "${RUNNER_TEMP}/engine.log" | cut -c1-300 | sed -e 's/%/%25/g' | awk '{printf "%s%%0A", $0}')"
+            echo "::error title=macOS x86_64 part 8 failed (last 80 lines)::${body}"
+          fi
+      - name: Upload the build tree
+        if: ${{ steps.build.outputs.status == 'running' }}
+        uses: actions/upload-artifact@v4
+        with:
+          name: macos-build-x86_64
+          path: upload_part_build/
+          overwrite: true
+          compression-level: 0
+          retention-days: 3
+      - name: Upload the disk image
+        if: ${{ steps.build.outputs.status == 'finished' }}
+        uses: actions/upload-artifact@v4
+        with:
+          name: macos-raw-x86_64
+          path: release_asset/*.dmg
+          if-no-files-found: error
+          compression-level: 0
+          retention-days: 3
+
+  macos_x86_64_09:
+    name: macOS x86_64, part 9 of 24
+    runs-on: macos-26
+    timeout-minutes: 360
+    needs: macos_x86_64_08
+    if: needs.macos_x86_64_08.outputs.status == 'running'
+    outputs:
+      status: ${{ steps.build.outputs.status }}
+    steps:
+      - name: Check out the engine build scripts
+        uses: actions/checkout@v4
+        with:
+          repository: ${{ env.UPSTREAM_REPO }}
+          ref: ${{ env.UPSTREAM_REF }}
+          submodules: true
+          persist-credentials: false
+      - name: Check out Kite
+        uses: actions/checkout@v4
+        with:
+          path: kite
+          persist-credentials: false
+      - name: Layer Kite onto the engine
+        run: node kite/engine/overlay.mjs macos
+      - name: Note the start time
+        run: date +%s > ./epoch_job_start.txt
+      - name: Free disk space
+        run: sudo rm -rf "$ANDROID_HOME"
+      - name: Copy the build scripts to the root
+        run: cp -va ./.github/scripts/ ./
+      - name: Prepare Xcode
+        run: ./github_prepare_xcode.sh
+      - name: Turn off Spotlight
+        run: sudo mdutil -a -i off
+      - name: Download build tree
+        uses: actions/download-artifact@v4
+        with:
+          name: macos-build-x86_64
+      - name: Set up the toolchain
+        run: ./github_setup_env_toolchain.sh x86_64 2>&1 | tee -a "${RUNNER_TEMP}/engine.log"
+      - name: Unpack build tree
+        run: ./github_unpack_archive.sh 2>&1 | tee -a "${RUNNER_TEMP}/engine.log"
+      - name: Compile
+        id: build
+        run: ./github_build.sh x86_64 2>&1 | tee -a "${RUNNER_TEMP}/engine.log"
+      - name: Report progress
+        run: |
+          progress="$(grep -o '\[[0-9]*/[0-9]*\]' "${RUNNER_TEMP}/engine.log" | tail -1 || true)"
+          echo "::notice title=macOS x86_64 progress::Compiled ${progress:-nothing yet} in part 9. Free disk: $(df -h . | tail -1 | awk '{print $4}')"
+      - name: Sign, package or save the build
+        run: ./github_prepare_artifacts.sh x86_64 2>&1 | tee -a "${RUNNER_TEMP}/engine.log"
+      - name: Report failure
+        if: ${{ failure() }}
+        run: |
+          if [ -f "${RUNNER_TEMP}/engine.log" ]; then
+            body="$(tail -n 80 "${RUNNER_TEMP}/engine.log" | cut -c1-300 | sed -e 's/%/%25/g' | awk '{printf "%s%%0A", $0}')"
+            echo "::error title=macOS x86_64 part 9 failed (last 80 lines)::${body}"
+          fi
+      - name: Upload the build tree
+        if: ${{ steps.build.outputs.status == 'running' }}
+        uses: actions/upload-artifact@v4
+        with:
+          name: macos-build-x86_64
+          path: upload_part_build/
+          overwrite: true
+          compression-level: 0
+          retention-days: 3
+      - name: Upload the disk image
+        if: ${{ steps.build.outputs.status == 'finished' }}
+        uses: actions/upload-artifact@v4
+        with:
+          name: macos-raw-x86_64
+          path: release_asset/*.dmg
+          if-no-files-found: error
+          compression-level: 0
+          retention-days: 3
+
+  macos_x86_64_10:
+    name: macOS x86_64, part 10 of 24
+    runs-on: macos-26
+    timeout-minutes: 360
+    needs: macos_x86_64_09
+    if: needs.macos_x86_64_09.outputs.status == 'running'
+    outputs:
+      status: ${{ steps.build.outputs.status }}
+    steps:
+      - name: Check out the engine build scripts
+        uses: actions/checkout@v4
+        with:
+          repository: ${{ env.UPSTREAM_REPO }}
+          ref: ${{ env.UPSTREAM_REF }}
+          submodules: true
+          persist-credentials: false
+      - name: Check out Kite
+        uses: actions/checkout@v4
+        with:
+          path: kite
+          persist-credentials: false
+      - name: Layer Kite onto the engine
+        run: node kite/engine/overlay.mjs macos
+      - name: Note the start time
+        run: date +%s > ./epoch_job_start.txt
+      - name: Free disk space
+        run: sudo rm -rf "$ANDROID_HOME"
+      - name: Copy the build scripts to the root
+        run: cp -va ./.github/scripts/ ./
+      - name: Prepare Xcode
+        run: ./github_prepare_xcode.sh
+      - name: Turn off Spotlight
+        run: sudo mdutil -a -i off
+      - name: Download build tree
+        uses: actions/download-artifact@v4
+        with:
+          name: macos-build-x86_64
+      - name: Set up the toolchain
+        run: ./github_setup_env_toolchain.sh x86_64 2>&1 | tee -a "${RUNNER_TEMP}/engine.log"
+      - name: Unpack build tree
+        run: ./github_unpack_archive.sh 2>&1 | tee -a "${RUNNER_TEMP}/engine.log"
+      - name: Compile
+        id: build
+        run: ./github_build.sh x86_64 2>&1 | tee -a "${RUNNER_TEMP}/engine.log"
+      - name: Report progress
+        run: |
+          progress="$(grep -o '\[[0-9]*/[0-9]*\]' "${RUNNER_TEMP}/engine.log" | tail -1 || true)"
+          echo "::notice title=macOS x86_64 progress::Compiled ${progress:-nothing yet} in part 10. Free disk: $(df -h . | tail -1 | awk '{print $4}')"
+      - name: Sign, package or save the build
+        run: ./github_prepare_artifacts.sh x86_64 2>&1 | tee -a "${RUNNER_TEMP}/engine.log"
+      - name: Report failure
+        if: ${{ failure() }}
+        run: |
+          if [ -f "${RUNNER_TEMP}/engine.log" ]; then
+            body="$(tail -n 80 "${RUNNER_TEMP}/engine.log" | cut -c1-300 | sed -e 's/%/%25/g' | awk '{printf "%s%%0A", $0}')"
+            echo "::error title=macOS x86_64 part 10 failed (last 80 lines)::${body}"
+          fi
+      - name: Upload the build tree
+        if: ${{ steps.build.outputs.status == 'running' }}
+        uses: actions/upload-artifact@v4
+        with:
+          name: macos-build-x86_64
+          path: upload_part_build/
+          overwrite: true
+          compression-level: 0
+          retention-days: 3
+      - name: Upload the disk image
+        if: ${{ steps.build.outputs.status == 'finished' }}
+        uses: actions/upload-artifact@v4
+        with:
+          name: macos-raw-x86_64
+          path: release_asset/*.dmg
+          if-no-files-found: error
+          compression-level: 0
+          retention-days: 3
+
+  macos_x86_64_11:
+    name: macOS x86_64, part 11 of 24
+    runs-on: macos-26
+    timeout-minutes: 360
+    needs: macos_x86_64_10
+    if: needs.macos_x86_64_10.outputs.status == 'running'
+    outputs:
+      status: ${{ steps.build.outputs.status }}
+    steps:
+      - name: Check out the engine build scripts
+        uses: actions/checkout@v4
+        with:
+          repository: ${{ env.UPSTREAM_REPO }}
+          ref: ${{ env.UPSTREAM_REF }}
+          submodules: true
+          persist-credentials: false
+      - name: Check out Kite
+        uses: actions/checkout@v4
+        with:
+          path: kite
+          persist-credentials: false
+      - name: Layer Kite onto the engine
+        run: node kite/engine/overlay.mjs macos
+      - name: Note the start time
+        run: date +%s > ./epoch_job_start.txt
+      - name: Free disk space
+        run: sudo rm -rf "$ANDROID_HOME"
+      - name: Copy the build scripts to the root
+        run: cp -va ./.github/scripts/ ./
+      - name: Prepare Xcode
+        run: ./github_prepare_xcode.sh
+      - name: Turn off Spotlight
+        run: sudo mdutil -a -i off
+      - name: Download build tree
+        uses: actions/download-artifact@v4
+        with:
+          name: macos-build-x86_64
+      - name: Set up the toolchain
+        run: ./github_setup_env_toolchain.sh x86_64 2>&1 | tee -a "${RUNNER_TEMP}/engine.log"
+      - name: Unpack build tree
+        run: ./github_unpack_archive.sh 2>&1 | tee -a "${RUNNER_TEMP}/engine.log"
+      - name: Compile
+        id: build
+        run: ./github_build.sh x86_64 2>&1 | tee -a "${RUNNER_TEMP}/engine.log"
+      - name: Report progress
+        run: |
+          progress="$(grep -o '\[[0-9]*/[0-9]*\]' "${RUNNER_TEMP}/engine.log" | tail -1 || true)"
+          echo "::notice title=macOS x86_64 progress::Compiled ${progress:-nothing yet} in part 11. Free disk: $(df -h . | tail -1 | awk '{print $4}')"
+      - name: Sign, package or save the build
+        run: ./github_prepare_artifacts.sh x86_64 2>&1 | tee -a "${RUNNER_TEMP}/engine.log"
+      - name: Report failure
+        if: ${{ failure() }}
+        run: |
+          if [ -f "${RUNNER_TEMP}/engine.log" ]; then
+            body="$(tail -n 80 "${RUNNER_TEMP}/engine.log" | cut -c1-300 | sed -e 's/%/%25/g' | awk '{printf "%s%%0A", $0}')"
+            echo "::error title=macOS x86_64 part 11 failed (last 80 lines)::${body}"
+          fi
+      - name: Upload the build tree
+        if: ${{ steps.build.outputs.status == 'running' }}
+        uses: actions/upload-artifact@v4
+        with:
+          name: macos-build-x86_64
+          path: upload_part_build/
+          overwrite: true
+          compression-level: 0
+          retention-days: 3
+      - name: Upload the disk image
+        if: ${{ steps.build.outputs.status == 'finished' }}
+        uses: actions/upload-artifact@v4
+        with:
+          name: macos-raw-x86_64
+          path: release_asset/*.dmg
+          if-no-files-found: error
+          compression-level: 0
+          retention-days: 3
+
+  macos_x86_64_12:
+    name: macOS x86_64, part 12 of 24
+    runs-on: macos-26
+    timeout-minutes: 360
+    needs: macos_x86_64_11
+    if: needs.macos_x86_64_11.outputs.status == 'running'
+    outputs:
+      status: ${{ steps.build.outputs.status }}
+    steps:
+      - name: Check out the engine build scripts
+        uses: actions/checkout@v4
+        with:
+          repository: ${{ env.UPSTREAM_REPO }}
+          ref: ${{ env.UPSTREAM_REF }}
+          submodules: true
+          persist-credentials: false
+      - name: Check out Kite
+        uses: actions/checkout@v4
+        with:
+          path: kite
+          persist-credentials: false
+      - name: Layer Kite onto the engine
+        run: node kite/engine/overlay.mjs macos
+      - name: Note the start time
+        run: date +%s > ./epoch_job_start.txt
+      - name: Free disk space
+        run: sudo rm -rf "$ANDROID_HOME"
+      - name: Copy the build scripts to the root
+        run: cp -va ./.github/scripts/ ./
+      - name: Prepare Xcode
+        run: ./github_prepare_xcode.sh
+      - name: Turn off Spotlight
+        run: sudo mdutil -a -i off
+      - name: Download build tree
+        uses: actions/download-artifact@v4
+        with:
+          name: macos-build-x86_64
+      - name: Set up the toolchain
+        run: ./github_setup_env_toolchain.sh x86_64 2>&1 | tee -a "${RUNNER_TEMP}/engine.log"
+      - name: Unpack build tree
+        run: ./github_unpack_archive.sh 2>&1 | tee -a "${RUNNER_TEMP}/engine.log"
+      - name: Compile
+        id: build
+        run: ./github_build.sh x86_64 2>&1 | tee -a "${RUNNER_TEMP}/engine.log"
+      - name: Report progress
+        run: |
+          progress="$(grep -o '\[[0-9]*/[0-9]*\]' "${RUNNER_TEMP}/engine.log" | tail -1 || true)"
+          echo "::notice title=macOS x86_64 progress::Compiled ${progress:-nothing yet} in part 12. Free disk: $(df -h . | tail -1 | awk '{print $4}')"
+      - name: Sign, package or save the build
+        run: ./github_prepare_artifacts.sh x86_64 2>&1 | tee -a "${RUNNER_TEMP}/engine.log"
+      - name: Report failure
+        if: ${{ failure() }}
+        run: |
+          if [ -f "${RUNNER_TEMP}/engine.log" ]; then
+            body="$(tail -n 80 "${RUNNER_TEMP}/engine.log" | cut -c1-300 | sed -e 's/%/%25/g' | awk '{printf "%s%%0A", $0}')"
+            echo "::error title=macOS x86_64 part 12 failed (last 80 lines)::${body}"
+          fi
+      - name: Upload the build tree
+        if: ${{ steps.build.outputs.status == 'running' }}
+        uses: actions/upload-artifact@v4
+        with:
+          name: macos-build-x86_64
+          path: upload_part_build/
+          overwrite: true
+          compression-level: 0
+          retention-days: 3
+      - name: Upload the disk image
+        if: ${{ steps.build.outputs.status == 'finished' }}
+        uses: actions/upload-artifact@v4
+        with:
+          name: macos-raw-x86_64
+          path: release_asset/*.dmg
+          if-no-files-found: error
+          compression-level: 0
+          retention-days: 3
+
+  macos_x86_64_13:
+    name: macOS x86_64, part 13 of 24
+    runs-on: macos-26
+    timeout-minutes: 360
+    needs: macos_x86_64_12
+    if: needs.macos_x86_64_12.outputs.status == 'running'
+    outputs:
+      status: ${{ steps.build.outputs.status }}
+    steps:
+      - name: Check out the engine build scripts
+        uses: actions/checkout@v4
+        with:
+          repository: ${{ env.UPSTREAM_REPO }}
+          ref: ${{ env.UPSTREAM_REF }}
+          submodules: true
+          persist-credentials: false
+      - name: Check out Kite
+        uses: actions/checkout@v4
+        with:
+          path: kite
+          persist-credentials: false
+      - name: Layer Kite onto the engine
+        run: node kite/engine/overlay.mjs macos
+      - name: Note the start time
+        run: date +%s > ./epoch_job_start.txt
+      - name: Free disk space
+        run: sudo rm -rf "$ANDROID_HOME"
+      - name: Copy the build scripts to the root
+        run: cp -va ./.github/scripts/ ./
+      - name: Prepare Xcode
+        run: ./github_prepare_xcode.sh
+      - name: Turn off Spotlight
+        run: sudo mdutil -a -i off
+      - name: Download build tree
+        uses: actions/download-artifact@v4
+        with:
+          name: macos-build-x86_64
+      - name: Set up the toolchain
+        run: ./github_setup_env_toolchain.sh x86_64 2>&1 | tee -a "${RUNNER_TEMP}/engine.log"
+      - name: Unpack build tree
+        run: ./github_unpack_archive.sh 2>&1 | tee -a "${RUNNER_TEMP}/engine.log"
+      - name: Compile
+        id: build
+        run: ./github_build.sh x86_64 2>&1 | tee -a "${RUNNER_TEMP}/engine.log"
+      - name: Report progress
+        run: |
+          progress="$(grep -o '\[[0-9]*/[0-9]*\]' "${RUNNER_TEMP}/engine.log" | tail -1 || true)"
+          echo "::notice title=macOS x86_64 progress::Compiled ${progress:-nothing yet} in part 13. Free disk: $(df -h . | tail -1 | awk '{print $4}')"
+      - name: Sign, package or save the build
+        run: ./github_prepare_artifacts.sh x86_64 2>&1 | tee -a "${RUNNER_TEMP}/engine.log"
+      - name: Report failure
+        if: ${{ failure() }}
+        run: |
+          if [ -f "${RUNNER_TEMP}/engine.log" ]; then
+            body="$(tail -n 80 "${RUNNER_TEMP}/engine.log" | cut -c1-300 | sed -e 's/%/%25/g' | awk '{printf "%s%%0A", $0}')"
+            echo "::error title=macOS x86_64 part 13 failed (last 80 lines)::${body}"
+          fi
+      - name: Upload the build tree
+        if: ${{ steps.build.outputs.status == 'running' }}
+        uses: actions/upload-artifact@v4
+        with:
+          name: macos-build-x86_64
+          path: upload_part_build/
+          overwrite: true
+          compression-level: 0
+          retention-days: 3
+      - name: Upload the disk image
+        if: ${{ steps.build.outputs.status == 'finished' }}
+        uses: actions/upload-artifact@v4
+        with:
+          name: macos-raw-x86_64
+          path: release_asset/*.dmg
+          if-no-files-found: error
+          compression-level: 0
+          retention-days: 3
+
+  macos_x86_64_14:
+    name: macOS x86_64, part 14 of 24
+    runs-on: macos-26
+    timeout-minutes: 360
+    needs: macos_x86_64_13
+    if: needs.macos_x86_64_13.outputs.status == 'running'
+    outputs:
+      status: ${{ steps.build.outputs.status }}
+    steps:
+      - name: Check out the engine build scripts
+        uses: actions/checkout@v4
+        with:
+          repository: ${{ env.UPSTREAM_REPO }}
+          ref: ${{ env.UPSTREAM_REF }}
+          submodules: true
+          persist-credentials: false
+      - name: Check out Kite
+        uses: actions/checkout@v4
+        with:
+          path: kite
+          persist-credentials: false
+      - name: Layer Kite onto the engine
+        run: node kite/engine/overlay.mjs macos
+      - name: Note the start time
+        run: date +%s > ./epoch_job_start.txt
+      - name: Free disk space
+        run: sudo rm -rf "$ANDROID_HOME"
+      - name: Copy the build scripts to the root
+        run: cp -va ./.github/scripts/ ./
+      - name: Prepare Xcode
+        run: ./github_prepare_xcode.sh
+      - name: Turn off Spotlight
+        run: sudo mdutil -a -i off
+      - name: Download build tree
+        uses: actions/download-artifact@v4
+        with:
+          name: macos-build-x86_64
+      - name: Set up the toolchain
+        run: ./github_setup_env_toolchain.sh x86_64 2>&1 | tee -a "${RUNNER_TEMP}/engine.log"
+      - name: Unpack build tree
+        run: ./github_unpack_archive.sh 2>&1 | tee -a "${RUNNER_TEMP}/engine.log"
+      - name: Compile
+        id: build
+        run: ./github_build.sh x86_64 2>&1 | tee -a "${RUNNER_TEMP}/engine.log"
+      - name: Report progress
+        run: |
+          progress="$(grep -o '\[[0-9]*/[0-9]*\]' "${RUNNER_TEMP}/engine.log" | tail -1 || true)"
+          echo "::notice title=macOS x86_64 progress::Compiled ${progress:-nothing yet} in part 14. Free disk: $(df -h . | tail -1 | awk '{print $4}')"
+      - name: Sign, package or save the build
+        run: ./github_prepare_artifacts.sh x86_64 2>&1 | tee -a "${RUNNER_TEMP}/engine.log"
+      - name: Report failure
+        if: ${{ failure() }}
+        run: |
+          if [ -f "${RUNNER_TEMP}/engine.log" ]; then
+            body="$(tail -n 80 "${RUNNER_TEMP}/engine.log" | cut -c1-300 | sed -e 's/%/%25/g' | awk '{printf "%s%%0A", $0}')"
+            echo "::error title=macOS x86_64 part 14 failed (last 80 lines)::${body}"
+          fi
+      - name: Upload the build tree
+        if: ${{ steps.build.outputs.status == 'running' }}
+        uses: actions/upload-artifact@v4
+        with:
+          name: macos-build-x86_64
+          path: upload_part_build/
+          overwrite: true
+          compression-level: 0
+          retention-days: 3
+      - name: Upload the disk image
+        if: ${{ steps.build.outputs.status == 'finished' }}
+        uses: actions/upload-artifact@v4
+        with:
+          name: macos-raw-x86_64
+          path: release_asset/*.dmg
+          if-no-files-found: error
+          compression-level: 0
+          retention-days: 3
+
+  macos_x86_64_15:
+    name: macOS x86_64, part 15 of 24
+    runs-on: macos-26
+    timeout-minutes: 360
+    needs: macos_x86_64_14
+    if: needs.macos_x86_64_14.outputs.status == 'running'
+    outputs:
+      status: ${{ steps.build.outputs.status }}
+    steps:
+      - name: Check out the engine build scripts
+        uses: actions/checkout@v4
+        with:
+          repository: ${{ env.UPSTREAM_REPO }}
+          ref: ${{ env.UPSTREAM_REF }}
+          submodules: true
+          persist-credentials: false
+      - name: Check out Kite
+        uses: actions/checkout@v4
+        with:
+          path: kite
+          persist-credentials: false
+      - name: Layer Kite onto the engine
+        run: node kite/engine/overlay.mjs macos
+      - name: Note the start time
+        run: date +%s > ./epoch_job_start.txt
+      - name: Free disk space
+        run: sudo rm -rf "$ANDROID_HOME"
+      - name: Copy the build scripts to the root
+        run: cp -va ./.github/scripts/ ./
+      - name: Prepare Xcode
+        run: ./github_prepare_xcode.sh
+      - name: Turn off Spotlight
+        run: sudo mdutil -a -i off
+      - name: Download build tree
+        uses: actions/download-artifact@v4
+        with:
+          name: macos-build-x86_64
+      - name: Set up the toolchain
+        run: ./github_setup_env_toolchain.sh x86_64 2>&1 | tee -a "${RUNNER_TEMP}/engine.log"
+      - name: Unpack build tree
+        run: ./github_unpack_archive.sh 2>&1 | tee -a "${RUNNER_TEMP}/engine.log"
+      - name: Compile
+        id: build
+        run: ./github_build.sh x86_64 2>&1 | tee -a "${RUNNER_TEMP}/engine.log"
+      - name: Report progress
+        run: |
+          progress="$(grep -o '\[[0-9]*/[0-9]*\]' "${RUNNER_TEMP}/engine.log" | tail -1 || true)"
+          echo "::notice title=macOS x86_64 progress::Compiled ${progress:-nothing yet} in part 15. Free disk: $(df -h . | tail -1 | awk '{print $4}')"
+      - name: Sign, package or save the build
+        run: ./github_prepare_artifacts.sh x86_64 2>&1 | tee -a "${RUNNER_TEMP}/engine.log"
+      - name: Report failure
+        if: ${{ failure() }}
+        run: |
+          if [ -f "${RUNNER_TEMP}/engine.log" ]; then
+            body="$(tail -n 80 "${RUNNER_TEMP}/engine.log" | cut -c1-300 | sed -e 's/%/%25/g' | awk '{printf "%s%%0A", $0}')"
+            echo "::error title=macOS x86_64 part 15 failed (last 80 lines)::${body}"
+          fi
+      - name: Upload the build tree
+        if: ${{ steps.build.outputs.status == 'running' }}
+        uses: actions/upload-artifact@v4
+        with:
+          name: macos-build-x86_64
+          path: upload_part_build/
+          overwrite: true
+          compression-level: 0
+          retention-days: 3
+      - name: Upload the disk image
+        if: ${{ steps.build.outputs.status == 'finished' }}
+        uses: actions/upload-artifact@v4
+        with:
+          name: macos-raw-x86_64
+          path: release_asset/*.dmg
+          if-no-files-found: error
+          compression-level: 0
+          retention-days: 3
+
+  macos_x86_64_16:
+    name: macOS x86_64, part 16 of 24
+    runs-on: macos-26
+    timeout-minutes: 360
+    needs: macos_x86_64_15
+    if: needs.macos_x86_64_15.outputs.status == 'running'
+    outputs:
+      status: ${{ steps.build.outputs.status }}
+    steps:
+      - name: Check out the engine build scripts
+        uses: actions/checkout@v4
+        with:
+          repository: ${{ env.UPSTREAM_REPO }}
+          ref: ${{ env.UPSTREAM_REF }}
+          submodules: true
+          persist-credentials: false
+      - name: Check out Kite
+        uses: actions/checkout@v4
+        with:
+          path: kite
+          persist-credentials: false
+      - name: Layer Kite onto the engine
+        run: node kite/engine/overlay.mjs macos
+      - name: Note the start time
+        run: date +%s > ./epoch_job_start.txt
+      - name: Free disk space
+        run: sudo rm -rf "$ANDROID_HOME"
+      - name: Copy the build scripts to the root
+        run: cp -va ./.github/scripts/ ./
+      - name: Prepare Xcode
+        run: ./github_prepare_xcode.sh
+      - name: Turn off Spotlight
+        run: sudo mdutil -a -i off
+      - name: Download build tree
+        uses: actions/download-artifact@v4
+        with:
+          name: macos-build-x86_64
+      - name: Set up the toolchain
+        run: ./github_setup_env_toolchain.sh x86_64 2>&1 | tee -a "${RUNNER_TEMP}/engine.log"
+      - name: Unpack build tree
+        run: ./github_unpack_archive.sh 2>&1 | tee -a "${RUNNER_TEMP}/engine.log"
+      - name: Compile
+        id: build
+        run: ./github_build.sh x86_64 2>&1 | tee -a "${RUNNER_TEMP}/engine.log"
+      - name: Report progress
+        run: |
+          progress="$(grep -o '\[[0-9]*/[0-9]*\]' "${RUNNER_TEMP}/engine.log" | tail -1 || true)"
+          echo "::notice title=macOS x86_64 progress::Compiled ${progress:-nothing yet} in part 16. Free disk: $(df -h . | tail -1 | awk '{print $4}')"
+      - name: Sign, package or save the build
+        run: ./github_prepare_artifacts.sh x86_64 2>&1 | tee -a "${RUNNER_TEMP}/engine.log"
+      - name: Report failure
+        if: ${{ failure() }}
+        run: |
+          if [ -f "${RUNNER_TEMP}/engine.log" ]; then
+            body="$(tail -n 80 "${RUNNER_TEMP}/engine.log" | cut -c1-300 | sed -e 's/%/%25/g' | awk '{printf "%s%%0A", $0}')"
+            echo "::error title=macOS x86_64 part 16 failed (last 80 lines)::${body}"
+          fi
+      - name: Upload the build tree
+        if: ${{ steps.build.outputs.status == 'running' }}
+        uses: actions/upload-artifact@v4
+        with:
+          name: macos-build-x86_64
+          path: upload_part_build/
+          overwrite: true
+          compression-level: 0
+          retention-days: 3
+      - name: Upload the disk image
+        if: ${{ steps.build.outputs.status == 'finished' }}
+        uses: actions/upload-artifact@v4
+        with:
+          name: macos-raw-x86_64
+          path: release_asset/*.dmg
+          if-no-files-found: error
+          compression-level: 0
+          retention-days: 3
+
+  macos_x86_64_17:
+    name: macOS x86_64, part 17 of 24
+    runs-on: macos-26
+    timeout-minutes: 360
+    needs: macos_x86_64_16
+    if: needs.macos_x86_64_16.outputs.status == 'running'
+    outputs:
+      status: ${{ steps.build.outputs.status }}
+    steps:
+      - name: Check out the engine build scripts
+        uses: actions/checkout@v4
+        with:
+          repository: ${{ env.UPSTREAM_REPO }}
+          ref: ${{ env.UPSTREAM_REF }}
+          submodules: true
+          persist-credentials: false
+      - name: Check out Kite
+        uses: actions/checkout@v4
+        with:
+          path: kite
+          persist-credentials: false
+      - name: Layer Kite onto the engine
+        run: node kite/engine/overlay.mjs macos
+      - name: Note the start time
+        run: date +%s > ./epoch_job_start.txt
+      - name: Free disk space
+        run: sudo rm -rf "$ANDROID_HOME"
+      - name: Copy the build scripts to the root
+        run: cp -va ./.github/scripts/ ./
+      - name: Prepare Xcode
+        run: ./github_prepare_xcode.sh
+      - name: Turn off Spotlight
+        run: sudo mdutil -a -i off
+      - name: Download build tree
+        uses: actions/download-artifact@v4
+        with:
+          name: macos-build-x86_64
+      - name: Set up the toolchain
+        run: ./github_setup_env_toolchain.sh x86_64 2>&1 | tee -a "${RUNNER_TEMP}/engine.log"
+      - name: Unpack build tree
+        run: ./github_unpack_archive.sh 2>&1 | tee -a "${RUNNER_TEMP}/engine.log"
+      - name: Compile
+        id: build
+        run: ./github_build.sh x86_64 2>&1 | tee -a "${RUNNER_TEMP}/engine.log"
+      - name: Report progress
+        run: |
+          progress="$(grep -o '\[[0-9]*/[0-9]*\]' "${RUNNER_TEMP}/engine.log" | tail -1 || true)"
+          echo "::notice title=macOS x86_64 progress::Compiled ${progress:-nothing yet} in part 17. Free disk: $(df -h . | tail -1 | awk '{print $4}')"
+      - name: Sign, package or save the build
+        run: ./github_prepare_artifacts.sh x86_64 2>&1 | tee -a "${RUNNER_TEMP}/engine.log"
+      - name: Report failure
+        if: ${{ failure() }}
+        run: |
+          if [ -f "${RUNNER_TEMP}/engine.log" ]; then
+            body="$(tail -n 80 "${RUNNER_TEMP}/engine.log" | cut -c1-300 | sed -e 's/%/%25/g' | awk '{printf "%s%%0A", $0}')"
+            echo "::error title=macOS x86_64 part 17 failed (last 80 lines)::${body}"
+          fi
+      - name: Upload the build tree
+        if: ${{ steps.build.outputs.status == 'running' }}
+        uses: actions/upload-artifact@v4
+        with:
+          name: macos-build-x86_64
+          path: upload_part_build/
+          overwrite: true
+          compression-level: 0
+          retention-days: 3
+      - name: Upload the disk image
+        if: ${{ steps.build.outputs.status == 'finished' }}
+        uses: actions/upload-artifact@v4
+        with:
+          name: macos-raw-x86_64
+          path: release_asset/*.dmg
+          if-no-files-found: error
+          compression-level: 0
+          retention-days: 3
+
+  macos_x86_64_18:
+    name: macOS x86_64, part 18 of 24
+    runs-on: macos-26
+    timeout-minutes: 360
+    needs: macos_x86_64_17
+    if: needs.macos_x86_64_17.outputs.status == 'running'
+    outputs:
+      status: ${{ steps.build.outputs.status }}
+    steps:
+      - name: Check out the engine build scripts
+        uses: actions/checkout@v4
+        with:
+          repository: ${{ env.UPSTREAM_REPO }}
+          ref: ${{ env.UPSTREAM_REF }}
+          submodules: true
+          persist-credentials: false
+      - name: Check out Kite
+        uses: actions/checkout@v4
+        with:
+          path: kite
+          persist-credentials: false
+      - name: Layer Kite onto the engine
+        run: node kite/engine/overlay.mjs macos
+      - name: Note the start time
+        run: date +%s > ./epoch_job_start.txt
+      - name: Free disk space
+        run: sudo rm -rf "$ANDROID_HOME"
+      - name: Copy the build scripts to the root
+        run: cp -va ./.github/scripts/ ./
+      - name: Prepare Xcode
+        run: ./github_prepare_xcode.sh
+      - name: Turn off Spotlight
+        run: sudo mdutil -a -i off
+      - name: Download build tree
+        uses: actions/download-artifact@v4
+        with:
+          name: macos-build-x86_64
+      - name: Set up the toolchain
+        run: ./github_setup_env_toolchain.sh x86_64 2>&1 | tee -a "${RUNNER_TEMP}/engine.log"
+      - name: Unpack build tree
+        run: ./github_unpack_archive.sh 2>&1 | tee -a "${RUNNER_TEMP}/engine.log"
+      - name: Compile
+        id: build
+        run: ./github_build.sh x86_64 2>&1 | tee -a "${RUNNER_TEMP}/engine.log"
+      - name: Report progress
+        run: |
+          progress="$(grep -o '\[[0-9]*/[0-9]*\]' "${RUNNER_TEMP}/engine.log" | tail -1 || true)"
+          echo "::notice title=macOS x86_64 progress::Compiled ${progress:-nothing yet} in part 18. Free disk: $(df -h . | tail -1 | awk '{print $4}')"
+      - name: Sign, package or save the build
+        run: ./github_prepare_artifacts.sh x86_64 2>&1 | tee -a "${RUNNER_TEMP}/engine.log"
+      - name: Report failure
+        if: ${{ failure() }}
+        run: |
+          if [ -f "${RUNNER_TEMP}/engine.log" ]; then
+            body="$(tail -n 80 "${RUNNER_TEMP}/engine.log" | cut -c1-300 | sed -e 's/%/%25/g' | awk '{printf "%s%%0A", $0}')"
+            echo "::error title=macOS x86_64 part 18 failed (last 80 lines)::${body}"
+          fi
+      - name: Upload the build tree
+        if: ${{ steps.build.outputs.status == 'running' }}
+        uses: actions/upload-artifact@v4
+        with:
+          name: macos-build-x86_64
+          path: upload_part_build/
+          overwrite: true
+          compression-level: 0
+          retention-days: 3
+      - name: Upload the disk image
+        if: ${{ steps.build.outputs.status == 'finished' }}
+        uses: actions/upload-artifact@v4
+        with:
+          name: macos-raw-x86_64
+          path: release_asset/*.dmg
+          if-no-files-found: error
+          compression-level: 0
+          retention-days: 3
+
+  macos_x86_64_19:
+    name: macOS x86_64, part 19 of 24
+    runs-on: macos-26
+    timeout-minutes: 360
+    needs: macos_x86_64_18
+    if: needs.macos_x86_64_18.outputs.status == 'running'
+    outputs:
+      status: ${{ steps.build.outputs.status }}
+    steps:
+      - name: Check out the engine build scripts
+        uses: actions/checkout@v4
+        with:
+          repository: ${{ env.UPSTREAM_REPO }}
+          ref: ${{ env.UPSTREAM_REF }}
+          submodules: true
+          persist-credentials: false
+      - name: Check out Kite
+        uses: actions/checkout@v4
+        with:
+          path: kite
+          persist-credentials: false
+      - name: Layer Kite onto the engine
+        run: node kite/engine/overlay.mjs macos
+      - name: Note the start time
+        run: date +%s > ./epoch_job_start.txt
+      - name: Free disk space
+        run: sudo rm -rf "$ANDROID_HOME"
+      - name: Copy the build scripts to the root
+        run: cp -va ./.github/scripts/ ./
+      - name: Prepare Xcode
+        run: ./github_prepare_xcode.sh
+      - name: Turn off Spotlight
+        run: sudo mdutil -a -i off
+      - name: Download build tree
+        uses: actions/download-artifact@v4
+        with:
+          name: macos-build-x86_64
+      - name: Set up the toolchain
+        run: ./github_setup_env_toolchain.sh x86_64 2>&1 | tee -a "${RUNNER_TEMP}/engine.log"
+      - name: Unpack build tree
+        run: ./github_unpack_archive.sh 2>&1 | tee -a "${RUNNER_TEMP}/engine.log"
+      - name: Compile
+        id: build
+        run: ./github_build.sh x86_64 2>&1 | tee -a "${RUNNER_TEMP}/engine.log"
+      - name: Report progress
+        run: |
+          progress="$(grep -o '\[[0-9]*/[0-9]*\]' "${RUNNER_TEMP}/engine.log" | tail -1 || true)"
+          echo "::notice title=macOS x86_64 progress::Compiled ${progress:-nothing yet} in part 19. Free disk: $(df -h . | tail -1 | awk '{print $4}')"
+      - name: Sign, package or save the build
+        run: ./github_prepare_artifacts.sh x86_64 2>&1 | tee -a "${RUNNER_TEMP}/engine.log"
+      - name: Report failure
+        if: ${{ failure() }}
+        run: |
+          if [ -f "${RUNNER_TEMP}/engine.log" ]; then
+            body="$(tail -n 80 "${RUNNER_TEMP}/engine.log" | cut -c1-300 | sed -e 's/%/%25/g' | awk '{printf "%s%%0A", $0}')"
+            echo "::error title=macOS x86_64 part 19 failed (last 80 lines)::${body}"
+          fi
+      - name: Upload the build tree
+        if: ${{ steps.build.outputs.status == 'running' }}
+        uses: actions/upload-artifact@v4
+        with:
+          name: macos-build-x86_64
+          path: upload_part_build/
+          overwrite: true
+          compression-level: 0
+          retention-days: 3
+      - name: Upload the disk image
+        if: ${{ steps.build.outputs.status == 'finished' }}
+        uses: actions/upload-artifact@v4
+        with:
+          name: macos-raw-x86_64
+          path: release_asset/*.dmg
+          if-no-files-found: error
+          compression-level: 0
+          retention-days: 3
+
+  macos_x86_64_20:
+    name: macOS x86_64, part 20 of 24
+    runs-on: macos-26
+    timeout-minutes: 360
+    needs: macos_x86_64_19
+    if: needs.macos_x86_64_19.outputs.status == 'running'
+    outputs:
+      status: ${{ steps.build.outputs.status }}
+    steps:
+      - name: Check out the engine build scripts
+        uses: actions/checkout@v4
+        with:
+          repository: ${{ env.UPSTREAM_REPO }}
+          ref: ${{ env.UPSTREAM_REF }}
+          submodules: true
+          persist-credentials: false
+      - name: Check out Kite
+        uses: actions/checkout@v4
+        with:
+          path: kite
+          persist-credentials: false
+      - name: Layer Kite onto the engine
+        run: node kite/engine/overlay.mjs macos
+      - name: Note the start time
+        run: date +%s > ./epoch_job_start.txt
+      - name: Free disk space
+        run: sudo rm -rf "$ANDROID_HOME"
+      - name: Copy the build scripts to the root
+        run: cp -va ./.github/scripts/ ./
+      - name: Prepare Xcode
+        run: ./github_prepare_xcode.sh
+      - name: Turn off Spotlight
+        run: sudo mdutil -a -i off
+      - name: Download build tree
+        uses: actions/download-artifact@v4
+        with:
+          name: macos-build-x86_64
+      - name: Set up the toolchain
+        run: ./github_setup_env_toolchain.sh x86_64 2>&1 | tee -a "${RUNNER_TEMP}/engine.log"
+      - name: Unpack build tree
+        run: ./github_unpack_archive.sh 2>&1 | tee -a "${RUNNER_TEMP}/engine.log"
+      - name: Compile
+        id: build
+        run: ./github_build.sh x86_64 2>&1 | tee -a "${RUNNER_TEMP}/engine.log"
+      - name: Report progress
+        run: |
+          progress="$(grep -o '\[[0-9]*/[0-9]*\]' "${RUNNER_TEMP}/engine.log" | tail -1 || true)"
+          echo "::notice title=macOS x86_64 progress::Compiled ${progress:-nothing yet} in part 20. Free disk: $(df -h . | tail -1 | awk '{print $4}')"
+      - name: Sign, package or save the build
+        run: ./github_prepare_artifacts.sh x86_64 2>&1 | tee -a "${RUNNER_TEMP}/engine.log"
+      - name: Report failure
+        if: ${{ failure() }}
+        run: |
+          if [ -f "${RUNNER_TEMP}/engine.log" ]; then
+            body="$(tail -n 80 "${RUNNER_TEMP}/engine.log" | cut -c1-300 | sed -e 's/%/%25/g' | awk '{printf "%s%%0A", $0}')"
+            echo "::error title=macOS x86_64 part 20 failed (last 80 lines)::${body}"
+          fi
+      - name: Upload the build tree
+        if: ${{ steps.build.outputs.status == 'running' }}
+        uses: actions/upload-artifact@v4
+        with:
+          name: macos-build-x86_64
+          path: upload_part_build/
+          overwrite: true
+          compression-level: 0
+          retention-days: 3
+      - name: Upload the disk image
+        if: ${{ steps.build.outputs.status == 'finished' }}
+        uses: actions/upload-artifact@v4
+        with:
+          name: macos-raw-x86_64
+          path: release_asset/*.dmg
+          if-no-files-found: error
+          compression-level: 0
+          retention-days: 3
+
+  macos_x86_64_21:
+    name: macOS x86_64, part 21 of 24
+    runs-on: macos-26
+    timeout-minutes: 360
+    needs: macos_x86_64_20
+    if: needs.macos_x86_64_20.outputs.status == 'running'
+    outputs:
+      status: ${{ steps.build.outputs.status }}
+    steps:
+      - name: Check out the engine build scripts
+        uses: actions/checkout@v4
+        with:
+          repository: ${{ env.UPSTREAM_REPO }}
+          ref: ${{ env.UPSTREAM_REF }}
+          submodules: true
+          persist-credentials: false
+      - name: Check out Kite
+        uses: actions/checkout@v4
+        with:
+          path: kite
+          persist-credentials: false
+      - name: Layer Kite onto the engine
+        run: node kite/engine/overlay.mjs macos
+      - name: Note the start time
+        run: date +%s > ./epoch_job_start.txt
+      - name: Free disk space
+        run: sudo rm -rf "$ANDROID_HOME"
+      - name: Copy the build scripts to the root
+        run: cp -va ./.github/scripts/ ./
+      - name: Prepare Xcode
+        run: ./github_prepare_xcode.sh
+      - name: Turn off Spotlight
+        run: sudo mdutil -a -i off
+      - name: Download build tree
+        uses: actions/download-artifact@v4
+        with:
+          name: macos-build-x86_64
+      - name: Set up the toolchain
+        run: ./github_setup_env_toolchain.sh x86_64 2>&1 | tee -a "${RUNNER_TEMP}/engine.log"
+      - name: Unpack build tree
+        run: ./github_unpack_archive.sh 2>&1 | tee -a "${RUNNER_TEMP}/engine.log"
+      - name: Compile
+        id: build
+        run: ./github_build.sh x86_64 2>&1 | tee -a "${RUNNER_TEMP}/engine.log"
+      - name: Report progress
+        run: |
+          progress="$(grep -o '\[[0-9]*/[0-9]*\]' "${RUNNER_TEMP}/engine.log" | tail -1 || true)"
+          echo "::notice title=macOS x86_64 progress::Compiled ${progress:-nothing yet} in part 21. Free disk: $(df -h . | tail -1 | awk '{print $4}')"
+      - name: Sign, package or save the build
+        run: ./github_prepare_artifacts.sh x86_64 2>&1 | tee -a "${RUNNER_TEMP}/engine.log"
+      - name: Report failure
+        if: ${{ failure() }}
+        run: |
+          if [ -f "${RUNNER_TEMP}/engine.log" ]; then
+            body="$(tail -n 80 "${RUNNER_TEMP}/engine.log" | cut -c1-300 | sed -e 's/%/%25/g' | awk '{printf "%s%%0A", $0}')"
+            echo "::error title=macOS x86_64 part 21 failed (last 80 lines)::${body}"
+          fi
+      - name: Upload the build tree
+        if: ${{ steps.build.outputs.status == 'running' }}
+        uses: actions/upload-artifact@v4
+        with:
+          name: macos-build-x86_64
+          path: upload_part_build/
+          overwrite: true
+          compression-level: 0
+          retention-days: 3
+      - name: Upload the disk image
+        if: ${{ steps.build.outputs.status == 'finished' }}
+        uses: actions/upload-artifact@v4
+        with:
+          name: macos-raw-x86_64
+          path: release_asset/*.dmg
+          if-no-files-found: error
+          compression-level: 0
+          retention-days: 3
+
+  macos_x86_64_22:
+    name: macOS x86_64, part 22 of 24
+    runs-on: macos-26
+    timeout-minutes: 360
+    needs: macos_x86_64_21
+    if: needs.macos_x86_64_21.outputs.status == 'running'
+    outputs:
+      status: ${{ steps.build.outputs.status }}
+    steps:
+      - name: Check out the engine build scripts
+        uses: actions/checkout@v4
+        with:
+          repository: ${{ env.UPSTREAM_REPO }}
+          ref: ${{ env.UPSTREAM_REF }}
+          submodules: true
+          persist-credentials: false
+      - name: Check out Kite
+        uses: actions/checkout@v4
+        with:
+          path: kite
+          persist-credentials: false
+      - name: Layer Kite onto the engine
+        run: node kite/engine/overlay.mjs macos
+      - name: Note the start time
+        run: date +%s > ./epoch_job_start.txt
+      - name: Free disk space
+        run: sudo rm -rf "$ANDROID_HOME"
+      - name: Copy the build scripts to the root
+        run: cp -va ./.github/scripts/ ./
+      - name: Prepare Xcode
+        run: ./github_prepare_xcode.sh
+      - name: Turn off Spotlight
+        run: sudo mdutil -a -i off
+      - name: Download build tree
+        uses: actions/download-artifact@v4
+        with:
+          name: macos-build-x86_64
+      - name: Set up the toolchain
+        run: ./github_setup_env_toolchain.sh x86_64 2>&1 | tee -a "${RUNNER_TEMP}/engine.log"
+      - name: Unpack build tree
+        run: ./github_unpack_archive.sh 2>&1 | tee -a "${RUNNER_TEMP}/engine.log"
+      - name: Compile
+        id: build
+        run: ./github_build.sh x86_64 2>&1 | tee -a "${RUNNER_TEMP}/engine.log"
+      - name: Report progress
+        run: |
+          progress="$(grep -o '\[[0-9]*/[0-9]*\]' "${RUNNER_TEMP}/engine.log" | tail -1 || true)"
+          echo "::notice title=macOS x86_64 progress::Compiled ${progress:-nothing yet} in part 22. Free disk: $(df -h . | tail -1 | awk '{print $4}')"
+      - name: Sign, package or save the build
+        run: ./github_prepare_artifacts.sh x86_64 2>&1 | tee -a "${RUNNER_TEMP}/engine.log"
+      - name: Report failure
+        if: ${{ failure() }}
+        run: |
+          if [ -f "${RUNNER_TEMP}/engine.log" ]; then
+            body="$(tail -n 80 "${RUNNER_TEMP}/engine.log" | cut -c1-300 | sed -e 's/%/%25/g' | awk '{printf "%s%%0A", $0}')"
+            echo "::error title=macOS x86_64 part 22 failed (last 80 lines)::${body}"
+          fi
+      - name: Upload the build tree
+        if: ${{ steps.build.outputs.status == 'running' }}
+        uses: actions/upload-artifact@v4
+        with:
+          name: macos-build-x86_64
+          path: upload_part_build/
+          overwrite: true
+          compression-level: 0
+          retention-days: 3
+      - name: Upload the disk image
+        if: ${{ steps.build.outputs.status == 'finished' }}
+        uses: actions/upload-artifact@v4
+        with:
+          name: macos-raw-x86_64
+          path: release_asset/*.dmg
+          if-no-files-found: error
+          compression-level: 0
+          retention-days: 3
+
+  macos_x86_64_23:
+    name: macOS x86_64, part 23 of 24
+    runs-on: macos-26
+    timeout-minutes: 360
+    needs: macos_x86_64_22
+    if: needs.macos_x86_64_22.outputs.status == 'running'
+    outputs:
+      status: ${{ steps.build.outputs.status }}
+    steps:
+      - name: Check out the engine build scripts
+        uses: actions/checkout@v4
+        with:
+          repository: ${{ env.UPSTREAM_REPO }}
+          ref: ${{ env.UPSTREAM_REF }}
+          submodules: true
+          persist-credentials: false
+      - name: Check out Kite
+        uses: actions/checkout@v4
+        with:
+          path: kite
+          persist-credentials: false
+      - name: Layer Kite onto the engine
+        run: node kite/engine/overlay.mjs macos
+      - name: Note the start time
+        run: date +%s > ./epoch_job_start.txt
+      - name: Free disk space
+        run: sudo rm -rf "$ANDROID_HOME"
+      - name: Copy the build scripts to the root
+        run: cp -va ./.github/scripts/ ./
+      - name: Prepare Xcode
+        run: ./github_prepare_xcode.sh
+      - name: Turn off Spotlight
+        run: sudo mdutil -a -i off
+      - name: Download build tree
+        uses: actions/download-artifact@v4
+        with:
+          name: macos-build-x86_64
+      - name: Set up the toolchain
+        run: ./github_setup_env_toolchain.sh x86_64 2>&1 | tee -a "${RUNNER_TEMP}/engine.log"
+      - name: Unpack build tree
+        run: ./github_unpack_archive.sh 2>&1 | tee -a "${RUNNER_TEMP}/engine.log"
+      - name: Compile
+        id: build
+        run: ./github_build.sh x86_64 2>&1 | tee -a "${RUNNER_TEMP}/engine.log"
+      - name: Report progress
+        run: |
+          progress="$(grep -o '\[[0-9]*/[0-9]*\]' "${RUNNER_TEMP}/engine.log" | tail -1 || true)"
+          echo "::notice title=macOS x86_64 progress::Compiled ${progress:-nothing yet} in part 23. Free disk: $(df -h . | tail -1 | awk '{print $4}')"
+      - name: Sign, package or save the build
+        run: ./github_prepare_artifacts.sh x86_64 2>&1 | tee -a "${RUNNER_TEMP}/engine.log"
+      - name: Report failure
+        if: ${{ failure() }}
+        run: |
+          if [ -f "${RUNNER_TEMP}/engine.log" ]; then
+            body="$(tail -n 80 "${RUNNER_TEMP}/engine.log" | cut -c1-300 | sed -e 's/%/%25/g' | awk '{printf "%s%%0A", $0}')"
+            echo "::error title=macOS x86_64 part 23 failed (last 80 lines)::${body}"
+          fi
+      - name: Upload the build tree
+        if: ${{ steps.build.outputs.status == 'running' }}
+        uses: actions/upload-artifact@v4
+        with:
+          name: macos-build-x86_64
+          path: upload_part_build/
+          overwrite: true
+          compression-level: 0
+          retention-days: 3
+      - name: Upload the disk image
+        if: ${{ steps.build.outputs.status == 'finished' }}
+        uses: actions/upload-artifact@v4
+        with:
+          name: macos-raw-x86_64
+          path: release_asset/*.dmg
+          if-no-files-found: error
+          compression-level: 0
+          retention-days: 3
+
+  macos_x86_64_24:
+    name: macOS x86_64, part 24 of 24
+    runs-on: macos-26
+    timeout-minutes: 360
+    needs: macos_x86_64_23
+    if: needs.macos_x86_64_23.outputs.status == 'running'
+    steps:
+      - name: Check out the engine build scripts
+        uses: actions/checkout@v4
+        with:
+          repository: ${{ env.UPSTREAM_REPO }}
+          ref: ${{ env.UPSTREAM_REF }}
+          submodules: true
+          persist-credentials: false
+      - name: Check out Kite
+        uses: actions/checkout@v4
+        with:
+          path: kite
+          persist-credentials: false
+      - name: Layer Kite onto the engine
+        run: node kite/engine/overlay.mjs macos
+      - name: Note the start time
+        run: date +%s > ./epoch_job_start.txt
+      - name: Free disk space
+        run: sudo rm -rf "$ANDROID_HOME"
+      - name: Copy the build scripts to the root
+        run: cp -va ./.github/scripts/ ./
+      - name: Prepare Xcode
+        run: ./github_prepare_xcode.sh
+      - name: Turn off Spotlight
+        run: sudo mdutil -a -i off
+      - name: Download build tree
+        uses: actions/download-artifact@v4
+        with:
+          name: macos-build-x86_64
+      - name: Set up the toolchain
+        run: ./github_setup_env_toolchain.sh x86_64 2>&1 | tee -a "${RUNNER_TEMP}/engine.log"
+      - name: Unpack build tree
+        run: ./github_unpack_archive.sh 2>&1 | tee -a "${RUNNER_TEMP}/engine.log"
+      - name: Compile
+        id: build
+        run: ./github_build.sh x86_64 2>&1 | tee -a "${RUNNER_TEMP}/engine.log"
+      - name: Report progress
+        run: |
+          progress="$(grep -o '\[[0-9]*/[0-9]*\]' "${RUNNER_TEMP}/engine.log" | tail -1 || true)"
+          echo "::notice title=macOS x86_64 progress::Compiled ${progress:-nothing yet} in part 24. Free disk: $(df -h . | tail -1 | awk '{print $4}')"
+      - name: Check the build finished
+        run: |
+          test -f "build_finished_x86_64.log" || { echo "::error title=macOS x86_64 needs more parts::Still compiling after 24 parts."; exit 1; }
+      - name: Sign, package or save the build
+        run: ./github_prepare_artifacts.sh x86_64 2>&1 | tee -a "${RUNNER_TEMP}/engine.log"
+      - name: Report failure
+        if: ${{ failure() }}
+        run: |
+          if [ -f "${RUNNER_TEMP}/engine.log" ]; then
+            body="$(tail -n 80 "${RUNNER_TEMP}/engine.log" | cut -c1-300 | sed -e 's/%/%25/g' | awk '{printf "%s%%0A", $0}')"
+            echo "::error title=macOS x86_64 part 24 failed (last 80 lines)::${body}"
+          fi
+      - name: Upload the disk image
+        if: ${{ steps.build.outputs.status == 'finished' }}
+        uses: actions/upload-artifact@v4
+        with:
+          name: macos-raw-x86_64
+          path: release_asset/*.dmg
+          if-no-files-found: error
+          compression-level: 0
+          retention-days: 3
+
+  release:
+    name: Publish Nightly
+    runs-on: ubuntu-latest
+    timeout-minutes: 60
+    needs: [changes, macos_arm64_24, macos_x86_64_24]
+    if: ${{ !cancelled() && needs.changes.outputs.build == 'true' }}
+    permissions:
+      contents: write
+      id-token: write
+      attestations: write
+    steps:
+      - name: Check out Kite
+        uses: actions/checkout@v4
+        with:
+          path: kite
+          persist-credentials: false
+      - name: Version
+        id: meta
+        run: echo "version=$(bash kite/engine/version.sh "$KITE_CHANNEL" kite)" >> "$GITHUB_OUTPUT"
+      - name: Download what finished
+        uses: actions/download-artifact@v4
+        with:
+          pattern: macos-raw-*
+          path: raw
+          merge-multiple: true
+      - name: Name the files
+        run: |
+          if [ -z "$(ls -A raw 2>/dev/null)" ]; then
+            echo "::error title=Nothing to publish::No macOS build finished in this run."
+            exit 1
+          fi
+          mkdir -p release
+          cp raw/* release/
+      - name: Checksums
+        run: |
+          cd release
+          sha256sum * > SHA256SUMS-macos
+          cat SHA256SUMS-macos
+      - name: Attest build provenance
+        continue-on-error: true
+        uses: actions/attest-build-provenance@v2
+        with:
+          subject-path: release/*
+      - name: Keep a copy with the run
+        uses: actions/upload-artifact@v4
+        with:
+          name: kite-nightly-${{ steps.meta.outputs.version }}-macos
+          path: release/
+          compression-level: 0
+          retention-days: 30
+      - name: Replace the rolling Nightly release
+        env:
+          GH_TOKEN: ${{ github.token }}
+          VERSION: ${{ steps.meta.outputs.version }}
+        run: |
+          tag="nightly-macos"
+          notes="Kite Nightly ${VERSION} for macOS, built automatically from ${GITHUB_SHA::7} on Chromium ${CHROMIUM_VERSION}. Nightly builds come straight from the newest code and nobody tests them by hand, so expect bugs. Nightly installs next to Kite and Kite Beta with its own icon and profile. The files are not signed with paid certificates; verify them with SHA256SUMS-macos and gh attestation verify."
+          if gh release view "${tag}" -R "${GITHUB_REPOSITORY}" >/dev/null 2>&1; then
+            gh release delete "${tag}" --cleanup-tag --yes -R "${GITHUB_REPOSITORY}"
+          fi
+          gh release create "${tag}" release/* --prerelease --latest=false --target "${GITHUB_SHA}" --title "Kite Nightly ${VERSION} for macOS" --notes "${notes}" -R "${GITHUB_REPOSITORY}"
+          echo "::notice title=Kite Nightly for macOS published::${VERSION} is live on the ${tag} release."
