@@ -331,6 +331,7 @@ export const changelog: ChangelogRelease[] = [
               Fixed: [
                 'The website build no longer fails when no site address is configured.',
                 'The Linux install guide uses the real file names, and no longer says the AppImage updates itself, because it doesn’t yet.',
+                'Linux packaging no longer depends on a GitHub lookup that can be rate-limited; it uses a pinned, checksum-checked appimagetool instead.',
               ],
             },
           },

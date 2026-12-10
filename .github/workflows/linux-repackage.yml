@@ -1,0 +1,116 @@
+name: Linux packages from a finished compile
+
+on:
+  push:
+    branches: [main]
+    paths:
+      - engine/rebuild/linux-repackage.txt
+
+permissions:
+  contents: read
+
+concurrency:
+  group: linux-repackage
+  cancel-in-progress: false
+
+env:
+  ARCH: x86_64
+  UPSTREAM_REPO: ungoogled-software/ungoogled-chromium-portablelinux
+  UPSTREAM_REF: 1aef139ec96c03983ce2d5f6e25f6484a0b057fa
+
+defaults:
+  run:
+    shell: bash
+
+jobs:
+  package:
+    name: Package and add to the draft pre-release
+    runs-on: ubuntu-latest
+    timeout-minutes: 150
+    permissions:
+      actions: read
+      contents: write
+      id-token: write
+      attestations: write
+    steps:
+      - name: Check out the engine build scripts
+        uses: actions/checkout@v4
+        with:
+          repository: ${{ env.UPSTREAM_REPO }}
+          ref: ${{ env.UPSTREAM_REF }}
+          submodules: true
+          persist-credentials: false
+      - name: Check out Kite
+        uses: actions/checkout@v4
+        with:
+          path: kite
+          persist-credentials: false
+      - name: Pick the compile run
+        id: pick
+        run: |
+          read -r run channel < <(grep -v "^#" kite/engine/rebuild/linux-repackage.txt | grep . | tail -1)
+          [ -n "${run}" ] && [ -n "${channel}" ] || { echo "::error title=No run named::Put a line like 123456789 beta in engine/rebuild/linux-repackage.txt"; exit 1; }
+          echo "run=${run}" >> "$GITHUB_OUTPUT"
+          echo "channel=${channel}" >> "$GITHUB_OUTPUT"
+          echo "KITE_CHANNEL=${channel}" >> "$GITHUB_ENV"
+      - name: Layer Kite onto the engine
+        run: bash kite/engine/linux/overlay.sh
+      - name: Download the finished build tree
+        uses: actions/download-artifact@v4
+        with:
+          name: build-cache-${{ env.ARCH }}
+          path: .github/cache/
+          run-id: ${{ steps.pick.outputs.run }}
+          github-token: ${{ github.token }}
+      - name: Unpack build tree
+        run: bash ./.github/scripts/import-cache.sh
+      - name: Check the build finished
+        run: test -x build/src/out/Default/chrome || { echo "::error title=No browser binary::Run ${{ steps.pick.outputs.run }} did not finish compiling."; exit 1; }
+      - name: Package AppImage and tarball
+        run: bash kite/engine/linux/package-ci.sh 2>&1 | tee "${RUNNER_TEMP}/engine.log"
+      - name: Report failure
+        if: ${{ failure() }}
+        run: |
+          if [ -f "${RUNNER_TEMP}/engine.log" ]; then
+            body="$(tail -n 40 "${RUNNER_TEMP}/engine.log" | cut -c1-300 | sed -e 's/%/%25/g' | awk '{printf "%s%%0A", $0}')"
+            echo "::error title=Packaging failed (last lines)::${body}"
+          fi
+      - name: Version
+        id: meta
+        run: echo "version=$(bash kite/engine/version.sh "$KITE_CHANNEL" kite)" >> "$GITHUB_OUTPUT"
+      - name: Collect the files
+        run: |
+          mkdir -p release
+          cp build/release/*.AppImage build/release/*.tar.xz release/
+          rm -rf build .github/cache
+          bash kite/engine/linux/distro-packages.sh release "$KITE_CHANNEL" || echo "::warning title=Distro packages skipped::The .deb, .rpm and Flatpak packages could not be made in this run."
+      - name: Install the packages on Debian, Ubuntu, Fedora and openSUSE
+        continue-on-error: true
+        run: bash kite/engine/linux/try-packages.sh release
+      - name: Checksums
+        run: |
+          cd release
+          sha256sum * > SHA256SUMS-linux
+          cat SHA256SUMS-linux
+      - name: Attest build provenance
+        continue-on-error: true
+        uses: actions/attest-build-provenance@v2
+        with:
+          subject-path: release/*
+      - name: Add the files to the draft pre-release
+        env:
+          GH_TOKEN: ${{ github.token }}
+          VERSION: ${{ steps.meta.outputs.version }}
+        run: |
+          tag="v${VERSION}"
+          notes="Kite Beta ${VERSION}. Files are added here as each platform's build finishes. Beta builds may have bugs. The files are not signed with paid certificates; verify them with the SHA256SUMS files and gh attestation verify."
+          for attempt in 1 2 3 4 5; do
+            if gh release view "${tag}" -R "${GITHUB_REPOSITORY}" >/dev/null 2>&1; then
+              gh release upload "${tag}" release/* --clobber -R "${GITHUB_REPOSITORY}" && break
+            elif gh release create "${tag}" release/* --draft --prerelease --target "${GITHUB_SHA}" --title "Kite Beta ${VERSION}" --notes "${notes}" -R "${GITHUB_REPOSITORY}"; then
+              break
+            fi
+            [ "${attempt}" -lt 5 ] || { echo "::error title=Release upload failed::Could not add the Linux files to ${tag}."; exit 1; }
+            sleep 20
+          done
+          echo "::notice title=Linux files added to the draft::${tag} has the Linux files. Publish it from the Releases page after testing."

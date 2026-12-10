@@ -411,10 +411,7 @@ jobs:
         run: |
           test -x build/src/out/Default/chrome || { echo "::error title=No browser binary::The compile parts ended without producing chrome. The build needs more than 10 parts or a part failed."; exit 1; }
       - name: Package
-        run: |
-          export KITE_VERSION="$(bash kite/engine/version.sh "$KITE_CHANNEL" kite)"
-          docker buildx build --load -t kite-packager -f ./docker/package.Dockerfile .
-          docker run --rm -i -u "$(id -u):$(id -g)" -e APPIMAGE_EXTRACT_AND_RUN=1 -e KITE_VERSION -v "$PWD:/repo" kite-packager bash /repo/kite/engine/linux/package.sh 2>&1 | tee "${RUNNER_TEMP}/engine.log"
+        run: bash kite/engine/linux/package-ci.sh 2>&1 | tee "${RUNNER_TEMP}/engine.log"
       - name: Report failure
         if: ${{ failure() }}
         run: |
@@ -800,10 +797,7 @@ jobs:
         run: |
           test -x build/src/out/Default/chrome || { echo "::error title=No browser binary::The compile parts ended without producing chrome. The build needs more than 10 parts or a part failed."; exit 1; }
       - name: Package
-        run: |
-          export KITE_VERSION="$(bash kite/engine/version.sh "$KITE_CHANNEL" kite)"
-          docker buildx build --load -t kite-packager -f ./docker/package.Dockerfile .
-          docker run --rm -i -u "$(id -u):$(id -g)" -e APPIMAGE_EXTRACT_AND_RUN=1 -e KITE_VERSION -v "$PWD:/repo" kite-packager bash /repo/kite/engine/linux/package.sh 2>&1 | tee "${RUNNER_TEMP}/engine.log"
+        run: bash kite/engine/linux/package-ci.sh 2>&1 | tee "${RUNNER_TEMP}/engine.log"
       - name: Report failure
         if: ${{ failure() }}
         run: |

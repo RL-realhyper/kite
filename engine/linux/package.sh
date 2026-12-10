@@ -1,7 +1,7 @@
 #!/bin/bash
 set -euo pipefail
 
-root=/repo
+root="${KITE_ROOT:-/repo}"
 kite="${root}/kite"
 channel="$(cat "${root}/.kite-channel")"
 version="${KITE_VERSION:-$(tr -d '[:space:]' < "${kite}/engine/version.txt")}"
