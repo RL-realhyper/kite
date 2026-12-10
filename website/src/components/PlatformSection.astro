@@ -1,0 +1,62 @@
+---
+import Icon from './Icon.astro';
+import { archLabels, fileFor, installers, productName, release, type PlatformId } from '../data/platforms';
+interface Props { id: PlatformId; name: string; note: string; guide: string }
+const { id, name, note, guide } = Astro.props;
+const mb = (b: number) => `${(b / 1048576).toFixed(0)} MB`;
+---
+<section class="platform glass" id={id} data-platform={id} aria-labelledby={`${id}-title`}>
+  <header>
+    <span class="badge"><Icon name="browser" size={24} /></span>
+    <div class="title">
+      <h2 id={`${id}-title`}>{productName} for {name}</h2>
+      <p class="muted">{release.version ? `Version ${release.version}` : 'No release yet'} · {note}</p>
+    </div>
+    <span class="yours" hidden>Your system</span>
+    <a class="guide" href={guide}>Install guide<Icon name="chevron-right" size={16} /></a>
+  </header>
+  <ul class="rows" role="list">
+    {installers[id].map((installer) => (
+      <li class:list={['row', { recommended: installer.recommended }]}>
+        <div class="info">
+          <h3>{installer.name} <span class="ext mono">{installer.ext}</span>{installer.recommended && <span class="tag">Recommended</span>}</h3>
+          <p class="muted">{installer.description}</p>
+        </div>
+        <div class="actions">
+          {installer.arches.map((arch) => {
+            const file = fileFor(id, installer.kind, arch);
+            const label = archLabels[id][arch];
+            return file
+              ? <a class:list={['btn', { primary: installer.recommended }]} href={file.url} download data-arch={arch} title={`SHA-256 ${file.sha256}`}><Icon name="downloads" size={18} />{label} · {mb(file.size)}</a>
+              : <span class="btn soon" aria-disabled="true" data-arch={arch}>{label} · Coming soon</span>;
+          })}
+        </div>
+      </li>
+    ))}
+  </ul>
+</section>
+
+<style>
+  .platform { padding: clamp(22px, 3vw, 32px); scroll-margin-top: 110px; transition: box-shadow 300ms; }
+  .platform.detected { box-shadow: inset 0 0 0 2px var(--kite-theme-accent-default), 0 30px 80px -44px var(--kite-theme-accent-default); }
+  header { display: flex; align-items: center; gap: 16px; flex-wrap: wrap; padding-bottom: 18px; border-bottom: 1px solid var(--kite-theme-border-subtle); }
+  .title { flex: 1 1 240px; min-width: 0; }
+  h2 { font: 400 clamp(26px, 2.6vw, 34px)/1.15 var(--font-display); }
+  header p { margin: 4px 0 0; font-size: 14px; }
+  .yours { padding: 6px 12px; border-radius: 999px; font: 600 12.5px/1 var(--font-ui); background: var(--kite-theme-accent-lavender); color: var(--kite-theme-text-primary); }
+  .guide { display: inline-flex; align-items: center; gap: 4px; font-size: 14px; font-weight: 600; text-decoration: none; }
+  .guide:hover { text-decoration: underline; }
+  .rows { list-style: none; margin: 0; padding: 0; }
+  .row { display: flex; align-items: center; gap: 20px; flex-wrap: wrap; padding: 18px 0; border-bottom: 1px solid var(--kite-theme-border-subtle); }
+  .row:last-child { border-bottom: none; padding-bottom: 0; }
+  .info { flex: 1 1 320px; min-width: 0; }
+  h3 { display: flex; align-items: center; gap: 10px; flex-wrap: wrap; font: 600 17px/1.3 var(--font-ui); }
+  .ext { font-size: 13px; color: var(--kite-theme-text-secondary); }
+  .tag { padding: 3px 10px; border-radius: 999px; font: 600 12px/1.4 var(--font-ui); background: color-mix(in srgb, var(--kite-theme-accent-halo) 55%, var(--kite-theme-bg-surface)); color: var(--kite-theme-text-primary); }
+  .info p { margin: 4px 0 0; font-size: 14.5px; }
+  .actions { display: flex; gap: 10px; flex-wrap: wrap; }
+  .actions .btn { padding: 11px 18px; font-size: 14px; }
+  .actions .soon { opacity: 1; color: var(--kite-theme-text-secondary); background: var(--kite-theme-bg-surface-sunken); box-shadow: none; font-weight: 500; }
+  .actions .btn.suggested:not(.soon) { box-shadow: inset 0 0 0 2px var(--kite-theme-accent-default); }
+  @media (max-width: 640px) { .actions { width: 100%; } .actions .btn { flex: 1 1 auto; justify-content: center; } }
+</style>

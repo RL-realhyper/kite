@@ -18,7 +18,7 @@ const mb = (b: number) => `${(b / 1048576).toFixed(0)} MB`;
   </div>
   {primary
     ? <a class="btn primary" href={primary.url} download><Icon name="downloads" size={18} />Download · {mb(primary.size)}</a>
-    : <span class="btn" aria-disabled="true">Coming soon</span>}
+    : <a class="btn" href={`/download/#${id}`}>See every {name} installer<Icon name="chevron-right" size={16} /></a>}
   <a class="guide" href={guide}>{note} Install guide →</a>
 </article>
 
