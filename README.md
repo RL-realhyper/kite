@@ -1,6 +1,8 @@
-# Kite
+<p align="center"><img src="assets/art/taskbar.svg" width="112" alt="The Kite logo, a blue kite with a ribboned tail"></p>
 
-A private, calm, Chromium-based browser for Windows, macOS and Linux.
+<h1 align="center">Kite</h1>
+
+<p align="center">A private, calm, Chromium-based browser for Windows, macOS and Linux.</p>
 
 Kite blocks ads and trackers in the network layer, makes fingerprinting harder, encrypts your saved data with AES-256, syncs your devices without an account, and can route its traffic through your own Mullvad VPN account. It also lets you shape almost everything about how it looks and behaves.
 
