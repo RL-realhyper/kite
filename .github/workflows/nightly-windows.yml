@@ -70,6 +70,14 @@ jobs:
         uses: ./.github/actions/prepare
         with:
           python-version: "3.12"
+      - uses: actions/setup-node@v4
+        with:
+          node-version: '22'
+      - name: Build Kite's pages
+        working-directory: kite
+        run: |
+          npm ci --no-audit --no-fund
+          npm run ui:build
       - name: Fetch, patch, brand and compile
         id: build
         working-directory: C:/ungoogled-chromium-windows
@@ -1543,6 +1551,14 @@ jobs:
         uses: ./.github/actions/prepare
         with:
           python-version: "3.12"
+      - uses: actions/setup-node@v4
+        with:
+          node-version: '22'
+      - name: Build Kite's pages
+        working-directory: kite
+        run: |
+          npm ci --no-audit --no-fund
+          npm run ui:build
       - name: Fetch, patch, brand and compile
         id: build
         working-directory: C:/ungoogled-chromium-windows

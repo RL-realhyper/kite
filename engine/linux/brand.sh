@@ -91,4 +91,7 @@ for size in 24 48 64 128 256; do
   cp "${icon_prefix}-${size}.png" "${theme}/linux/product_logo_${size}.png"
 done
 
+python3 "${kite}/engine/strings.py" "${src}" "${product}" || fail "could not rename Chromium in the string tables"
+python3 "${kite}/engine/webui.py" "${src}" "${kite}" || fail "could not build Kite's pages into the browser"
+
 echo "Branded as ${product}: profile ~/.config/${profile_dir}, icons from ${icon_prefix#"${kite}"/}-*.png"

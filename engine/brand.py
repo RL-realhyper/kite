@@ -5,6 +5,10 @@ import sys
 import tempfile
 from pathlib import Path
 
+sys.path.insert(0, str(Path(__file__).resolve().parent))
+import strings
+import webui
+
 CHANNELS = {
     "stable": {"product": "Kite", "slug": "kite", "icons": "", "progid": "KiteHTM", "pdfid": "KitePDF", "app_id": "Kite"},
     "beta": {"product": "Kite Beta", "slug": "kite-beta", "icons": "beta", "progid": "KiteBetaHTM", "pdfid": "KiteBetaPDF", "app_id": "KiteBeta"},
@@ -217,10 +221,20 @@ def main():
         suffix = "" if channel == "stable" else f".{channel}"
         set_branding(src, product, f"io.github.rl-realhyper.kite{suffix}")
         copy_product_logos(src, kite, channel)
+        try:
+            for line in strings.rebrand_strings(src, product):
+                print(line)
+        except strings.StringsError as error:
+            fail(str(error))
         if target == "windows":
             brand_windows(src, kite, channel)
         elif target == "macos":
             brand_macos(src, kite, channel)
+        if target in ("windows", "macos"):
+            try:
+                print(f"Kite pages built in: {webui.apply(src, kite)} files")
+            except webui.WebUIError as error:
+                fail(str(error))
         else:
             brand_android(src, kite, channel)
     except BrandingError:

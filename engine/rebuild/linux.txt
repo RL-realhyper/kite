@@ -1,0 +1,2 @@
+Linux build restart marker
+2026-12-10 Kite name, defaults and new tab page in the browser

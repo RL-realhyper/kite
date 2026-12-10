@@ -45,6 +45,8 @@ for binary in "${bundle}/chrome" "${bundle}/chrome_crashpad_handler" "${bundle}"
 done
 echo "stripped symbols: ${before} MB -> $(du -sm "${bundle}" | cut -f1) MB"
 
+cp "${kite}/engine/initial_preferences.json" "${bundle}/initial_preferences"
+
 cat > "${bundle}/${slug}" <<EOF
 #!/bin/sh
 here="\$(dirname "\$(readlink -f "\$0")")"

@@ -47,6 +47,14 @@ jobs:
           persist-credentials: false
       - name: Layer Kite onto the engine
         run: bash kite/engine/linux/overlay.sh
+      - uses: actions/setup-node@v4
+        with:
+          node-version: '22'
+      - name: Build Kite's pages
+        working-directory: kite
+        run: |
+          npm ci --no-audit --no-fund
+          npm run ui:build
       - uses: docker/setup-buildx-action@v3
       - name: Build the builder image
         uses: docker/build-push-action@v5
@@ -431,6 +439,14 @@ jobs:
           persist-credentials: false
       - name: Layer Kite onto the engine
         run: bash kite/engine/linux/overlay.sh
+      - uses: actions/setup-node@v4
+        with:
+          node-version: '22'
+      - name: Build Kite's pages
+        working-directory: kite
+        run: |
+          npm ci --no-audit --no-fund
+          npm run ui:build
       - uses: docker/setup-buildx-action@v3
       - name: Build the builder image
         uses: docker/build-push-action@v5

@@ -103,6 +103,16 @@ function changesJob(os) {
 `;
 }
 
+const buildPages = `      - uses: actions/setup-node@v4
+        with:
+          node-version: '22'
+      - name: Build Kite's pages
+        working-directory: kite
+        run: |
+          npm ci --no-audit --no-fund
+          npm run ui:build
+`;
+
 function firstJobGate(gated) {
   return gated ? `    needs: changes\n    if: needs.changes.outputs.build == 'true'\n` : '';
 }
@@ -126,7 +136,7 @@ function linuxJobs(arch, gated) {
 ${env}    timeout-minutes: 300
 ${firstJobGate(gated)}    steps:
 ${checkout}
-      - uses: docker/setup-buildx-action@v3
+${buildPages}      - uses: docker/setup-buildx-action@v3
       - name: Build the builder image
         uses: docker/build-push-action@v5
         with:
@@ -236,7 +246,7 @@ ${checkoutEngine('recursive')}
         uses: ./.github/actions/prepare
         with:
           python-version: "3.12"
-${resume}      - name: ${part === 1 ? 'Fetch, patch, brand and compile' : 'Compile'}
+${part === 1 ? buildPages : ''}${resume}      - name: ${part === 1 ? 'Fetch, patch, brand and compile' : 'Compile'}
         id: build
         working-directory: C:/ungoogled-chromium-windows
         run: |
@@ -319,7 +329,7 @@ function macChain(arch, gated) {
     timeout-minutes: 360
 ${firstJobGate(gated)}    steps:
 ${checkout}
-${macSetup()}
+${buildPages}${macSetup()}
       - uses: actions/setup-python@v5
         with:
           python-version: "3.13"

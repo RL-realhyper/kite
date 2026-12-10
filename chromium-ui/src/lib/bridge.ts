@@ -1,4 +1,5 @@
 import { parentOrigin } from './embed';
+import { insideKite } from './runtime';
 import { ExtensionStore, type Extension, type UnpackedResult } from './extensions';
 import { Vault, type VaultRecord, type VaultStatus } from './vault';
 import { DEFAULT_PREFS, PREF_STORAGE_KEY, type PrefValue, type Prefs } from './prefs';
@@ -90,7 +91,7 @@ export interface BrowserBridge {
   getShortcuts(): Promise<Shortcut[]>;
   addShortcut(title: string, url: string): Promise<Shortcut[]>;
   removeShortcut(id: string): Promise<Shortcut[]>;
-  getBlockedThisWeek(): Promise<number>;
+  getBlockedThisWeek(): Promise<number | null>;
   navigate(input: string): Promise<string>;
   getPrefs(): Promise<Prefs>;
   setPref(key: string, value: PrefValue): Promise<void>;
@@ -168,7 +169,7 @@ const DEFAULT_SHORTCUTS: Shortcut[] = [
   { id: 's3', title: 'News', url: 'https://news.example' },
   { id: 's4', title: 'Mail', url: 'https://mail.example' },
   { id: 's5', title: 'Code', url: 'https://codeberg.org' },
-];
+].filter((s) => !insideKite || !s.url.endsWith('.example'));
 
 class LocalBridge implements BrowserBridge {
   private shortcuts: Shortcut[] = (() => { try { return JSON.parse(localStorage.getItem(SHORTCUT_KEY) ?? '') as Shortcut[]; } catch { return DEFAULT_SHORTCUTS; } })();
@@ -180,10 +181,11 @@ class LocalBridge implements BrowserBridge {
     return this.saveShortcuts();
   }
   async removeShortcut(id: string) { this.shortcuts = this.shortcuts.filter((s) => s.id !== id); return this.saveShortcuts(); }
-  async getBlockedThisWeek() { return 2481; }
+  async getBlockedThisWeek() { return insideKite ? null : 2481; }
   async navigate(input: string) {
     const url = resolveInput(input, String(this.prefs['search.engine']));
     if (window.parent !== window) window.parent.postMessage({ type: 'kite-navigate', url }, parentOrigin());
+    else if (insideKite) location.assign(url);
     return url;
   }
   private prefs: Prefs;

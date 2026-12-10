@@ -38,6 +38,7 @@ for archive in "${raw}"/*_windows_*.zip; do
     mkdir "${work}/${name}"
     mv "${work}/unpacked"/* "${work}/${name}/"
   fi
+  cp "$(dirname "$0")/../initial_preferences.json" "${work}/${name}/initial_preferences"
   (cd "${work}" && zip -q -r -9 -X "${release}/${name}.zip" "${name}")
   rm -rf "${work}"
   found=$((found + 1))

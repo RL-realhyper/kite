@@ -105,7 +105,8 @@ export const changelog: ChangelogRelease[] = [
           {
             date: '2026-12-10',
             changes: {
-              Added: ['The kite on the new tab page now matches the version you run: blue for Kite, lavender for Beta and dawn colours for Nightly.'],
+              Added: [
+                'The real browser now opens Kite’s own new tab page, the same sky, search box and shortcuts as the prototype, built into the browser. It hides the blocked-tracker count until Kite Shield is in the browser, and the placeholder shortcuts are gone.','The kite on the new tab page now matches the version you run: blue for Kite, lavender for Beta and dawn colours for Nightly.'],
             },
           },
           {
@@ -217,6 +218,7 @@ export const changelog: ChangelogRelease[] = [
             date: '2026-12-10',
             changes: {
               Added: [
+                'Kite’s starting settings for new profiles on Linux and in the Windows zip and MSI: DuckDuckGo as the search engine (with Brave Search, Startpage and Mojeek to choose from), search suggestions off, HTTPS-only, cross-site cookies blocked, no page preloading, no Google Translate prompts, Kite’s blue as the browser colour, and no first-run import or default-browser prompts.',
                 'Kite tells you when a new version is out: an Update button in the toolbar and a short notice under it, with Later to hide it until the next version. It reads one small version file from Kite’s website once a day and sends nothing about you; you can turn it off in Settings → System.',
                 'A What’s new tab that opens once after each update, with the highlights and every change grouped like the website changelog. It’s also in the Help menu and on the About page, and you can stop it opening by itself.',
                 'The About page shows the real version and channel, and Check for updates works.','OLED theme: true black so OLED pixels switch off, softer white text, no glows or shadows, and a dimmer starry sky on the new tab page.'],
@@ -311,7 +313,8 @@ export const changelog: ChangelogRelease[] = [
                 'Windows uses the transparent kite for the taskbar and the full tile for the Start menu. macOS builds are ad-hoc signed instead of using a paid Apple certificate, so the first launch needs Open Anyway.',
                 'Kite Beta builds when its version number changes; day-to-day changes go to Nightly first.',
               ],
-              Fixed: ['Kite’s own pages now load Kite’s fonts (Plus Jakarta Sans, Instrument Serif and Geist Mono) instead of falling back to your system font, and every icon sits exactly in the middle of its space instead of 2 pixels low.'],
+              Fixed: [
+                'The browser now says Kite Beta (or Kite, or Kite Nightly) everywhere Chromium used to say Chromium: window titles, menus, About and settings, in every language, with all translations kept.','Kite’s own pages now load Kite’s fonts (Plus Jakarta Sans, Instrument Serif and Geist Mono) instead of falling back to your system font, and every icon sits exactly in the middle of its space instead of 2 pixels low.'],
             },
           },
           {

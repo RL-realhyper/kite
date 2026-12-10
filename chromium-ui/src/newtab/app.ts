@@ -27,7 +27,7 @@ export class NewTabApp extends LitElement {
   };
   prefs: Prefs = {};
   shortcuts: Shortcut[] = [];
-  blocked = 0;
+  blocked: number | null = null;
   now = new Date();
   customizing = false;
   adding = false;
@@ -350,7 +350,7 @@ export class NewTabApp extends LitElement {
             <button class="tile glass" @click=${() => (this.adding = true)}><span class="glyph"><kite-icon name="plus" size="16"></kite-icon></span><span class="t">Add</span></button>
           </nav>` : nothing}
       </main>
-      ${p['ntp.stats'] ? html`<div class="chip glass"><kite-icon name="shield-check" size="16"></kite-icon>${this.blocked.toLocaleString()} trackers blocked this week · stays on this device</div>` : nothing}
+      ${p['ntp.stats'] && this.blocked !== null ? html`<div class="chip glass"><kite-icon name="shield-check" size="16"></kite-icon>${this.blocked.toLocaleString()} trackers blocked this week · stays on this device</div>` : nothing}
       <div class="corner"><button class="round glass" aria-label="Customize new tab" title="Customize" @click=${() => (this.customizing = !this.customizing)}><kite-icon name="settings" size="18"></kite-icon></button></div>
       ${this.customizing ? this.renderCustomize() : nothing}
       ${this.adding ? this.renderAddDialog() : nothing}

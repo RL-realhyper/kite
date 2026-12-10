@@ -1,0 +1,126 @@
+import re
+import sys
+from pathlib import Path
+
+NAME = re.compile(r"\bChromium\b(?!\s+(?:Authors|OS\b|open[\s-]+source|[Pp]roject|Embedded))")
+STRING_TABLES = [
+    "chrome/app/chromium_strings.grd",
+    "components/components_chromium_strings.grd",
+    "chrome/browser/ui/android/strings/android_chromium_strings.grd",
+]
+TRANSLATION = re.compile(r'(<translation id=")(\d+)(">)(.*?)(</translation>)', re.S)
+TRANSLATION_FILE = re.compile(r'<file path="([^"]+\.xtb)"')
+PART_FILE = re.compile(r'<part file="([^"]+)"')
+
+
+def read(path):
+    with open(path, encoding="utf-8", newline="") as handle:
+        return handle.read()
+
+
+def write(path, text):
+    with open(path, "w", encoding="utf-8", newline="") as handle:
+        handle.write(text)
+
+
+class StringsError(Exception):
+    pass
+
+
+def rename(text, product):
+    return NAME.sub(product, text)
+
+
+def grit_modules(src):
+    sys.path.insert(0, str(src / "tools/grit"))
+    from grit import grd_reader
+    return grd_reader
+
+
+KNOWN = {"os", "defs", "pp_ifdef", "pp_if", "and", "or", "not", "in", "True", "False"}
+CONDITION = re.compile(r'expr="([^"]*)"')
+IDENTIFIER = re.compile(r"\b[A-Za-z_][A-Za-z0-9_]*\b")
+
+
+def conditions(texts):
+    names = set()
+    for text in texts:
+        for expr in CONDITION.findall(text):
+            for name in IDENTIFIER.findall(expr.replace("&quot;", "\"")):
+                if name not in KNOWN and not name.startswith("is_"):
+                    names.add(name)
+    return {name: False for name in names}
+
+
+def message_ids(grd_reader, path, defines):
+    root = grd_reader.Parse(str(path), debug=False, defines=defines, target_platform="linux")
+    ids = []
+    for node in root.Preorder():
+        if node.name == "message" and node.clique is not None:
+            ids.append((node.attrs.get("name"), node.clique.GetMessage().GetId()))
+    return ids
+
+
+def rebrand_table(src, grd_reader, relative, product):
+    grd = src / relative
+    if not grd.is_file():
+        if relative == STRING_TABLES[0]:
+            raise StringsError(f"missing {relative}")
+        return 0, 0
+    original = read(grd)
+    sources = [grd] + [grd.parent / part for part in PART_FILE.findall(original)]
+    texts = {path: read(path) for path in sources if path.is_file()}
+    if all(rename(text, product) == text for text in texts.values()):
+        return 0, 0
+    defines = conditions(texts.values())
+    before = message_ids(grd_reader, grd, defines)
+    for path, text in texts.items():
+        write(path, rename(text, product))
+    after = message_ids(grd_reader, grd, defines)
+    if [n for n, _ in before] != [n for n, _ in after]:
+        for path, text in texts.items():
+            write(path, text)
+        raise StringsError(f"{relative}: message list changed while renaming")
+    moved = {old: new for (_, old), (_, new) in zip(before, after) if old != new}
+    translations = 0
+    for xtb_path in TRANSLATION_FILE.findall(original):
+        xtb = grd.parent / xtb_path
+        if not xtb.is_file():
+            continue
+        text = read(xtb)
+
+        def move(match):
+            ident = moved.get(match.group(2), match.group(2))
+            return f"{match.group(1)}{ident}{match.group(3)}{rename(match.group(4), product)}{match.group(5)}"
+
+        updated = TRANSLATION.sub(move, text)
+        if updated != text:
+            write(xtb, updated)
+            translations += 1
+    return len(moved), translations
+
+
+def rebrand_strings(src, product):
+    grd_reader = grit_modules(src)
+    report = []
+    for relative in STRING_TABLES:
+        messages, files = rebrand_table(src, grd_reader, relative, product)
+        report.append(f"{relative}: {messages} messages renamed, {files} translation files updated")
+    return report
+
+
+def main():
+    if len(sys.argv) != 3:
+        print("usage: strings.py <chromium src> <product name>", file=sys.stderr)
+        return 2
+    try:
+        for line in rebrand_strings(Path(sys.argv[1]), sys.argv[2]):
+            print(line)
+    except StringsError as error:
+        print(f"::error title=Kite strings::{error}")
+        return 1
+    return 0
+
+
+if __name__ == "__main__":
+    sys.exit(main())

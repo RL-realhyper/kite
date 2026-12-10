@@ -45,6 +45,14 @@ jobs:
           persist-credentials: false
       - name: Layer Kite onto the engine
         run: node kite/engine/overlay.mjs macos
+      - uses: actions/setup-node@v4
+        with:
+          node-version: '22'
+      - name: Build Kite's pages
+        working-directory: kite
+        run: |
+          npm ci --no-audit --no-fund
+          npm run ui:build
       - name: Note the start time
         run: date +%s > ./epoch_job_start.txt
       - name: Free disk space
@@ -1915,6 +1923,14 @@ jobs:
           persist-credentials: false
       - name: Layer Kite onto the engine
         run: node kite/engine/overlay.mjs macos
+      - uses: actions/setup-node@v4
+        with:
+          node-version: '22'
+      - name: Build Kite's pages
+        working-directory: kite
+        run: |
+          npm ci --no-audit --no-fund
+          npm run ui:build
       - name: Note the start time
         run: date +%s > ./epoch_job_start.txt
       - name: Free disk space

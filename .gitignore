@@ -55,3 +55,4 @@ website/public/.well-known/
 website/public/robots.txt
 website/public/_headers
 
+__pycache__/

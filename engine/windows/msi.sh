@@ -39,6 +39,7 @@ for archive in "${raw}"/*_windows_*.zip; do
     source_dir="${entries[0]}"
   fi
   [ -f "${source_dir}/chrome.exe" ] || { echo "no chrome.exe in ${archive}" >&2; exit 1; }
+  cp "${kite}/engine/initial_preferences.json" "${source_dir}/initial_preferences"
   target="${release}/${slug}-${version}-windows-${arch}.msi"
   wix build "$(cygpath -w "${here}/msi/kite.wxs")" \
     -acceptEula wix7 \

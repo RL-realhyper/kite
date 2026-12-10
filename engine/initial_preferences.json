@@ -1,0 +1,73 @@
+{
+  "distribution": {
+    "skip_first_run_ui": true,
+    "import_bookmarks": false,
+    "import_history": false,
+    "import_home_page": false,
+    "import_search_engine": false,
+    "make_chrome_default_for_user": false,
+    "suppress_first_run_default_browser_prompt": true,
+    "suppress_first_run_bubble": true
+  },
+  "search_provider_overrides_version": 1,
+  "search_provider_overrides": [
+    {
+      "name": "DuckDuckGo",
+      "keyword": "duckduckgo.com",
+      "search_url": "https://duckduckgo.com/?q={searchTerms}",
+      "suggest_url": "https://duckduckgo.com/ac/?q={searchTerms}&type=list",
+      "favicon_url": "https://duckduckgo.com/favicon.ico",
+      "encoding": "UTF-8",
+      "id": 92
+    },
+    {
+      "name": "Brave Search",
+      "keyword": "search.brave.com",
+      "search_url": "https://search.brave.com/search?q={searchTerms}",
+      "suggest_url": "https://search.brave.com/api/suggest?q={searchTerms}",
+      "favicon_url": "https://search.brave.com/favicon.ico",
+      "encoding": "UTF-8",
+      "id": 1001
+    },
+    {
+      "name": "Startpage",
+      "keyword": "startpage.com",
+      "search_url": "https://www.startpage.com/sp/search?query={searchTerms}",
+      "suggest_url": "https://www.startpage.com/osuggestions?q={searchTerms}",
+      "favicon_url": "https://www.startpage.com/favicon.ico",
+      "encoding": "UTF-8",
+      "id": 1002
+    },
+    {
+      "name": "Mojeek",
+      "keyword": "mojeek.com",
+      "search_url": "https://www.mojeek.com/search?q={searchTerms}",
+      "favicon_url": "https://www.mojeek.com/favicon.ico",
+      "encoding": "UTF-8",
+      "id": 1003
+    }
+  ],
+  "homepage_is_newtabpage": true,
+  "browser": {
+    "show_home_button": true,
+    "theme": {
+      "user_color2": -13669377
+    }
+  },
+  "https_only_mode_enabled": true,
+  "search": {
+    "suggest_enabled": false
+  },
+  "net": {
+    "network_prediction_options": 2
+  },
+  "profile": {
+    "cookie_controls_mode": 1
+  },
+  "alternate_error_pages": {
+    "enabled": false
+  },
+  "translate": {
+    "enabled": false
+  }
+}
