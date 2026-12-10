@@ -76,7 +76,8 @@ export const changelog: ChangelogRelease[] = [
                 'The address bar keeps the Shield count and bookmark button while you type, shows a search icon, and has a softer outline instead of a glow.',
                 'Browser shortcuts now work inside the new tab page, Settings, Downloads and Extensions too.',
               ],
-              Fixed: ['Clicking the address bar now puts the cursor in it straight away.'],
+              Fixed: [
+                'The lock and the address in the address bar, and the blocked-tracker count on the shield, now sit exactly in the middle instead of slightly low.','Clicking the address bar now puts the cursor in it straight away.'],
             },
           },
           {

@@ -75,16 +75,18 @@ export class KiteBrowser extends LitElement {
     .omni.focused { background: var(--kite-theme-bg-surface-strong); box-shadow: inset 0 0 0 1.5px color-mix(in srgb, var(--kite-theme-focus-ring) 65%, transparent); }
     .omni > kite-icon { color: var(--kite-theme-text-secondary); flex: none; }
     .url { flex: 1; min-width: 0; display: flex; overflow: hidden; white-space: nowrap; font: 400 14px/1 var(--kite-font-family-ui); cursor: text; }
+    .url > span { text-box: trim-both cap alphabetic; }
     .url .host { color: var(--kite-theme-text-primary); }
     .url .path, .url .ph { color: var(--kite-theme-text-secondary); }
     .omni input { flex: 1; min-width: 0; border: none; outline: none; background: none; color: var(--kite-theme-text-primary); font: 400 14px/1 var(--kite-font-family-ui); }
     .omni input:focus-visible { outline: none; }
-    .shield { display: inline-flex; align-items: center; gap: 4px; padding: 6px 12px; border: none; border-radius: 999px; cursor: pointer; font: 500 13px/1 var(--kite-font-family-ui);
+    .shield { display: inline-flex; align-items: center; gap: 5px; height: 28px; padding: 0 12px 0 9px; border: none; border-radius: 999px; cursor: pointer; font: 500 13px/1 var(--kite-font-family-ui);
       background: color-mix(in srgb, var(--kite-theme-accent-lavender) 70%, transparent); color: var(--kite-theme-text-primary); font-variant-numeric: tabular-nums; }
     .shield kite-icon { color: var(--kite-theme-accent-default); }
+    .shield .n, .update-chip .label { text-box: trim-both cap alphabetic; }
     .star { display: grid; place-items: center; width: 36px; height: 36px; border: none; border-radius: 50%; background: none; color: var(--kite-theme-text-secondary); cursor: pointer; }
     .star[aria-pressed='true'] { color: var(--kite-theme-accent-default); }
-    .update-chip { all: unset; box-sizing: border-box; cursor: pointer; display: inline-flex; align-items: center; gap: 6px; height: 32px; padding: 0 12px; margin: 0 2px; border-radius: 999px; font: 600 13px/1 var(--kite-font-family-ui); color: #fff; background: var(--kite-ui-accent-strong, var(--kite-ui-accent)); box-shadow: 0 6px 16px -8px var(--kite-ui-accent); }
+    .update-chip { all: unset; box-sizing: border-box; cursor: pointer; display: inline-flex; align-items: center; gap: 6px; height: 32px; padding: 0 13px 0 10px; margin: 0 2px; border-radius: 999px; font: 600 13px/1 var(--kite-font-family-ui); color: #fff; background: var(--kite-ui-accent-strong, var(--kite-ui-accent)); box-shadow: 0 6px 16px -8px var(--kite-ui-accent); }
     .update-chip:hover { filter: brightness(1.08); }
     .update-chip:focus-visible { outline: 2px solid var(--kite-ui-accent); outline-offset: 2px; }
     .notice { display: flex; align-items: center; gap: 12px; margin: 0 12px 8px; padding: 10px 14px; border-radius: 16px; font-size: 14px;
@@ -349,7 +351,7 @@ export class KiteBrowser extends LitElement {
     return html`<div class="omni ${this.editing ? 'focused' : ''}" @click=${() => { if (!this.editing) this.editing = true; }}>
       <kite-icon name=${this.editing ? 'search' : internal ? 'kite' : 'lock'} size="16"></kite-icon>
       ${field}
-      <button class="shield" data-panel="shield" aria-label="Shield: ${tab.blocked} blocked" @pointerdown=${(e: Event) => e.preventDefault()} @click=${(e: Event) => { e.stopPropagation(); this.editing = false; this.panel = this.panel === 'shield' ? null : 'shield'; }}><kite-icon name="shield-check" size="16"></kite-icon>${tab.blocked}</button>
+      <button class="shield" data-panel="shield" aria-label="Shield: ${tab.blocked} blocked" @pointerdown=${(e: Event) => e.preventDefault()} @click=${(e: Event) => { e.stopPropagation(); this.editing = false; this.panel = this.panel === 'shield' ? null : 'shield'; }}><kite-icon name="shield-check" size="16"></kite-icon><span class="n">${tab.blocked}</span></button>
       <button class="star" aria-label=${saved ? 'Remove bookmark' : 'Bookmark this page'} aria-pressed=${String(saved)} @pointerdown=${(e: Event) => e.preventDefault()} @click=${(e: Event) => { e.stopPropagation(); this.toggleBookmark(tab); }}><kite-icon name="bookmark-add" size="18"></kite-icon></button>
     </div>`;
   }
@@ -401,7 +403,7 @@ export class KiteBrowser extends LitElement {
           <button class="tb" aria-label="Forward" title="Forward" ?disabled=${!m.canGo(tab.id, 1)} @click=${() => { m.go(tab.id, 1); this.simulateLoad(tab.id); }}><kite-icon name="forward" size="20"></kite-icon></button>
           <button class="tb" aria-label=${tab.loading ? 'Stop' : 'Reload'} title=${tab.loading ? 'Stop' : 'Reload'} @click=${() => { if (tab.loading) { clearInterval(this.loads.get(tab.id)); m.setProgress(tab.id, 1); } else { m.navigate(tab.id, tab.url, true); this.simulateLoad(tab.id); } }}><kite-icon name=${tab.loading ? 'close' : 'reload'} size="20"></kite-icon></button>
           ${this.renderOmnibox(tab)}
-          ${this.newVersion?.status === 'available' ? html`<button class="update-chip" title="${CHANNEL_NAMES[currentChannel()]} ${this.newVersion.latest} is out" @click=${() => this.menuAction(this.newVersion?.downloadUrl ?? 'kite://settings#about')}><kite-icon name="downloads" size="16"></kite-icon>Update</button>` : nothing}
+          ${this.newVersion?.status === 'available' ? html`<button class="update-chip" title="${CHANNEL_NAMES[currentChannel()]} ${this.newVersion.latest} is out" @click=${() => this.menuAction(this.newVersion?.downloadUrl ?? 'kite://settings#about')}><kite-icon name="downloads" size="16"></kite-icon><span class="label">Update</span></button>` : nothing}
           ${right.map((id) => (id === 'extensions' ? html`${this.renderPinned()}${this.renderTool(id)}` : this.renderTool(id)))}
         </div>
         ${this.updateShown ? html`<div class="notice" role="status"><kite-icon name="sparkle" size="18"></kite-icon><span>${CHANNEL_NAMES[currentChannel()]} ${this.updateShown.latest} is out. You have ${this.updateShown.current}.</span><kite-button @click=${() => this.menuAction(this.updateShown?.downloadUrl ?? 'kite://settings#about')}>Get the update</kite-button><kite-button tone="ghost" @click=${() => this.dismissUpdate()}>Later</kite-button></div>` : nothing}
