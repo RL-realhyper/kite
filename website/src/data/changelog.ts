@@ -275,6 +275,12 @@ export const changelog: ChangelogRelease[] = [
         icon: 'sparkle',
         days: [
           {
+            date: '2026-12-11',
+            changes: {
+              Changed: ['Chromium’s own pages inside Kite (settings, history, downloads, extensions, flags and the rest) use Kite’s font and Kite’s rounder cards with softer shadows.'],
+            },
+          },
+          {
             date: '2026-12-09',
             changes: {
               Added: [

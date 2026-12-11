@@ -1,3 +1,4 @@
+import base64
 import shutil
 import sys
 from pathlib import Path
@@ -76,6 +77,19 @@ def write(path, text):
         handle.write(text)
 
 
+FONT_FILES = [
+    ("plus-jakarta-sans-latin-wght-normal.woff2", "U+0000-00FF, U+0131, U+0152-0153, U+02BB-02BC, U+02C6, U+02DA, U+02DC, U+0304, U+0308, U+0329, U+2000-206F, U+20AC, U+2122, U+2191, U+2193, U+2212, U+2215, U+FEFF, U+FFFD"),
+    ("plus-jakarta-sans-latin-ext-wght-normal.woff2", "U+0100-02BA, U+02BD-02C5, U+02C7-02CC, U+02CE-02D7, U+02DD-02FF, U+0304, U+0308, U+0329, U+1D00-1DBF, U+1E00-1E9F, U+1EF2-1EFF, U+2020, U+20A0-20AB, U+20AD-20C0, U+2113, U+2C60-2C7F, U+A720-A7FF"),
+]
+FONT_FAMILY = "Kite Sans"
+SHARED_VARS = """
+html {
+  --cr-card-border-radius: 20px;
+  --cr-card-shadow: 0 0 0 1px rgb(14 26 51 / 0.06), 0 18px 40px -28px rgb(7 11 28 / 0.45);
+}
+"""
+
+
 class WebUIError(Exception):
     pass
 
@@ -147,10 +161,50 @@ def serve_on_new_tab_page(src):
     replace_once(ui, NTP_SOURCE, KITE_SOURCE)
 
 
+def font_faces(kite):
+    folder = kite / "node_modules/@fontsource-variable/plus-jakarta-sans/files"
+    faces = []
+    for name, unicode_range in FONT_FILES:
+        path = folder / name
+        if not path.is_file():
+            raise WebUIError(f"{path} is missing; run npm ci first")
+        data = base64.b64encode(path.read_bytes()).decode("ascii")
+        faces.append(
+            "@font-face {\n"
+            f"  font-family: '{FONT_FAMILY}';\n"
+            "  font-style: normal;\n"
+            "  font-weight: 200 800;\n"
+            f"  src: url(data:font/woff2;base64,{data}) format('woff2');\n"
+            f"  unicode-range: {unicode_range};\n"
+            "}\n"
+        )
+    return "".join(faces)
+
+
+def restyle_chromium_pages(src, kite):
+    text = src / "ui/webui/resources/css/text_defaults_md.css"
+    content = read(text)
+    if FONT_FAMILY not in content:
+        original = "font-family: $i18nRaw{fontfamilyMd};"
+        if content.count(original) != 2:
+            raise WebUIError("text_defaults_md.css changed; review the Kite font override")
+        content = font_faces(kite) + "\n" + content.replace(
+            original, f"font-family: '{FONT_FAMILY}', $i18nRaw{{fontfamilyMd}};"
+        )
+        write(text, content)
+    shared = src / "ui/webui/resources/cr_elements/cr_shared_vars.css"
+    content = read(shared)
+    if "--cr-card-border-radius: 20px;" not in content:
+        if "--cr-card-border-radius:" not in content:
+            raise WebUIError("cr_shared_vars.css changed; review the Kite card style")
+        write(shared, content.rstrip("\n") + "\n" + SHARED_VARS)
+
+
 def apply(src, kite):
     count = copy_pages(src, kite)
     register_resources(src)
     serve_on_new_tab_page(src)
+    restyle_chromium_pages(src, kite)
     return count
 
 
