@@ -35,7 +35,7 @@ export const changelog: ChangelogRelease[] = [
           {
             date: '2026-12-11',
             changes: {
-              Changed: ['While tabs switch, the space around the shrinking page fills with soft rounded tiles in Kite’s blue and gold that fade in and settle, instead of an empty white area.'],
+              Changed: ['While tabs switch, the space around the shrinking page is filled with mirrored copies of the page itself, like a motion tile, so the edges never go empty.'],
               Added: ['Switching tabs in Kite’s interface preview animates: the tab you leave sinks inward, blurs and fades, and the new one grows out from the same spot into full view. Inside the browser itself this comes with the native interface work, because Chromium draws the page area in its own code.'],
             },
           },
@@ -294,6 +294,7 @@ export const changelog: ChangelogRelease[] = [
           {
             date: '2026-12-11',
             changes: {
+              Fixed: ['Menus and panels opened from the toolbar are real frosted glass again: the toolbar’s own blur had stopped them from blurring the page behind. The glass is also clearer and stronger, with a soft light edge along the top.'],
               Added: ['Kite’s day and twilight colours now paint the browser itself: window frame, tabs, toolbar, address bar and menus. Choosing another accent colour in Kite’s settings recolours the browser too, and a theme you install yourself still takes over.'],
               Changed: [
                 'The Downloads and What’s new pages now use the same frosted-glass cards and blur-in motion as the rest of Kite.','Chromium’s own pages inside Kite (settings, history, downloads, extensions, flags and the rest) use Kite’s font and Kite’s rounder cards with softer shadows.'],

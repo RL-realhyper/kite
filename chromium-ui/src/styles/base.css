@@ -6,8 +6,9 @@
 @supports not (backdrop-filter: blur(1px)) { :root { --kite-glass-bg: var(--kite-theme-bg-surface-strong) !important; } }
 
 :root {
-  --kite-glass-bg: color-mix(in srgb, var(--kite-theme-bg-surface-strong) 70%, transparent);
-  --kite-glass-filter: blur(30px) saturate(180%);
+  --kite-glass-bg: color-mix(in srgb, var(--kite-theme-bg-surface-strong) 56%, transparent);
+  --kite-glass-filter: blur(40px) saturate(190%) brightness(1.04);
+  --kite-glass-sheen: linear-gradient(180deg, color-mix(in srgb, var(--kite-theme-border-luminous) 55%, transparent) 0, transparent 42%);
   --kite-scale: 1;
   --kite-density: 1;
   --kite-corner: 1;

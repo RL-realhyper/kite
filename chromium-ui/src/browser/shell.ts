@@ -66,7 +66,8 @@ export class KiteBrowser extends LitElement {
   static styles = [focusRing, tileStyles, css`
     :host { position: fixed; inset: 0; display: grid; grid-template-columns: minmax(0, 1fr); grid-template-rows: auto 1fr; color: var(--kite-theme-text-primary); font-family: var(--kite-font-family-ui); background: var(--kite-theme-bg-canvas); }
     :host([vertical]) { grid-template-columns: 260px minmax(0, 1fr); grid-template-rows: auto 1fr; }
-    .chrome { min-width: 0; position: relative; z-index: 20; background: var(--kite-theme-bg-surface); backdrop-filter: blur(24px) saturate(1.2); border-bottom: 1px solid var(--kite-theme-border-subtle); }
+    .chrome { min-width: 0; position: relative; z-index: 20; border-bottom: 1px solid var(--kite-theme-border-subtle); }
+    .chrome::before { content: ''; position: absolute; inset: 0; z-index: -1; pointer-events: none; background: var(--kite-glass-bg); -webkit-backdrop-filter: var(--kite-glass-filter); backdrop-filter: var(--kite-glass-filter); }
     :host([vertical]) .chrome { grid-column: 2; }
     .side { grid-row: 1 / span 2; display: flex; flex-direction: column; background: var(--kite-theme-bg-surface-sunken); border-right: 1px solid var(--kite-theme-border-subtle); min-height: 0; }
     .tabrow { display: flex; align-items: center; gap: 4px; padding: 8px 12px 4px; min-width: 0; }
@@ -104,13 +105,12 @@ export class KiteBrowser extends LitElement {
     @keyframes drop { from { opacity: 0; transform: translateY(-8px); } }
     .notice span { flex: 1; }
     .content { position: relative; min-height: 0; overflow: hidden; background: var(--kite-theme-bg-canvas); }
-    .content::before { content: ''; position: absolute; inset: -22px; z-index: 0; pointer-events: none; opacity: 0;
-      background: linear-gradient(160deg, color-mix(in srgb, var(--kite-theme-accent-default) 18%, transparent), color-mix(in srgb, var(--kite-theme-accent-halo) 16%, transparent));
-      -webkit-mask: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='44' height='44'%3E%3Crect x='4' y='4' width='36' height='36' rx='10' fill='black'/%3E%3C/svg%3E") center / 44px 44px, radial-gradient(farthest-side at 50% 45%, #000 55%, rgb(0 0 0 / 0.45) 100%);
-      -webkit-mask-composite: source-in; mask: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='44' height='44'%3E%3Crect x='4' y='4' width='36' height='36' rx='10' fill='black'/%3E%3C/svg%3E") center / 44px 44px, radial-gradient(farthest-side at 50% 45%, #000 55%, rgb(0 0 0 / 0.45) 100%);
-      mask-composite: intersect; transform: scale(1.06); transition: opacity 260ms var(--kite-motion-easing-standard), transform 520ms var(--kite-motion-easing-emphasized); }
-    .content.switching::before { opacity: 1; transform: scale(1); }
-    :host-context([data-motion='off']) .content::before, :host-context([data-motion='reduced']) .content::before { display: none; }
+    .tile { position: absolute; inset: 0; }
+    .content.switching .tile.l { -webkit-box-reflect: left; }
+    .content.switching .tile.r { -webkit-box-reflect: right; }
+    .content.switching .tile.u { -webkit-box-reflect: above; }
+    .content.switching .tile.d { -webkit-box-reflect: below; }
+    :host-context([data-motion='off']) .content.switching .tile, :host-context([data-motion='reduced']) .content.switching .tile { -webkit-box-reflect: none; }
     :host([vertical]) .content { grid-column: 2; }
     .page { position: absolute; inset: 0; z-index: 1; transform-origin: 50% 45%; }
     .page.navigated { animation: swap var(--kite-motion-duration-base) var(--kite-motion-easing-standard); }
@@ -440,7 +440,7 @@ export class KiteBrowser extends LitElement {
       if (switched && this.model.tabs.some((t) => t.id === last.tab.id)) {
         this.outgoing = last;
         clearTimeout(this.outgoingTimer);
-        this.outgoingTimer = window.setTimeout(() => { this.outgoing = null; this.requestUpdate(); }, 320);
+        this.outgoingTimer = window.setTimeout(() => { this.outgoing = null; this.requestUpdate(); }, 440);
       }
     }
     this.lastPage = current;
@@ -514,7 +514,7 @@ export class KiteBrowser extends LitElement {
       <main class="content ${this.outgoing ? 'switching' : ''}">
         ${tab.loading || tab.progress < 1 && tab.progress > 0 ? html`<div class="comet" style="width:${Math.max(4, tab.progress * 100)}%;opacity:${tab.loading ? 1 : 0}"></div>` : nothing}
         ${this.wipe ? html`<div class="wipe"></div>` : nothing}
-        ${repeat(pages, (p) => p.key, (p) => html`<div class="page ${p.key === this.outgoing?.key ? 'leaving' : this.entrance.get(p.key) ?? ''}" style=${this.zoomOf(p.tab.id) === 1 ? '' : `--zoom:${this.zoomOf(p.tab.id)}`}>${this.renderPage(p.tab)}</div>`)}
+        ${repeat(pages, (p) => p.key, (p) => html`<div class="page ${p.key === this.outgoing?.key ? 'leaving' : this.entrance.get(p.key) ?? ''}" style=${this.zoomOf(p.tab.id) === 1 ? '' : `--zoom:${this.zoomOf(p.tab.id)}`}><div class="tile l"><div class="tile r"><div class="tile u"><div class="tile d">${this.renderPage(p.tab)}</div></div></div></div></div>`)}
       </main>
       ${this.shooting ? html`<kite-screenshot .target=${this.renderRoot.querySelector('main.content') as HTMLElement | null} @screenshot-done=${(e: CustomEvent) => { this.shooting = false; if (e.detail) this.notify(e.detail); }}></kite-screenshot>` : nothing}
       ${this.toast ? html`<div class="toast" role="status">${this.toast}</div>` : nothing}`;
