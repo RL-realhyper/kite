@@ -92,6 +92,7 @@ for size in 24 48 64 128 256; do
 done
 
 python3 "${kite}/engine/strings.py" "${src}" "${product}" || fail "could not rename Chromium in the string tables"
+python3 "${kite}/engine/kite_native.py" "${src}" "${kite}" || fail "could not add Kite's flags"
 python3 "${kite}/engine/webui.py" "${src}" "${kite}" || fail "could not build Kite's pages into the browser"
 
 echo "Branded as ${product}: profile ~/.config/${profile_dir}, icons from ${icon_prefix#"${kite}"/}-*.png"

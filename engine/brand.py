@@ -8,6 +8,7 @@ from pathlib import Path
 sys.path.insert(0, str(Path(__file__).resolve().parent))
 import strings
 import webui
+import kite_native
 
 CHANNELS = {
     "stable": {"product": "Kite", "slug": "kite", "icons": "", "progid": "KiteHTM", "pdfid": "KitePDF", "app_id": "Kite"},
@@ -232,8 +233,9 @@ def main():
             brand_macos(src, kite, channel)
         if target in ("windows", "macos"):
             try:
+                print(f"Kite flags added: {kite_native.apply(src, kite)}")
                 print(f"Kite pages built in: {webui.apply(src, kite)} files")
-            except webui.WebUIError as error:
+            except (kite_native.NativeError, webui.WebUIError) as error:
                 fail(str(error))
         else:
             brand_android(src, kite, channel)

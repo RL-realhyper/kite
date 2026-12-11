@@ -43,21 +43,27 @@ NTP_SOURCE = """  webui::SetupWebUIDataSource(
       source, kNewTabPageThirdPartyResources,
       IDR_NEW_TAB_PAGE_THIRD_PARTY_NEW_TAB_PAGE_THIRD_PARTY_HTML);"""
 
-KITE_SOURCE = """  webui::SetupWebUIDataSource(source, kKiteWebuiResources,
-                              IDR_KITE_WEBUI_NEWTAB_HTML);
-  source->DisableTrustedTypesCSP();
-  source->OverrideContentSecurityPolicy(
-      network::mojom::CSPDirectiveName::ScriptSrc, "script-src 'self';");
-  source->OverrideContentSecurityPolicy(
-      network::mojom::CSPDirectiveName::StyleSrc,
-      "style-src 'self' 'unsafe-inline';");
-  source->OverrideContentSecurityPolicy(
-      network::mojom::CSPDirectiveName::ImgSrc,
-      "img-src 'self' data: blob:;");
-  source->OverrideContentSecurityPolicy(
-      network::mojom::CSPDirectiveName::FontSrc, "font-src 'self' data:;");
-  source->OverrideContentSecurityPolicy(
-      network::mojom::CSPDirectiveName::ConnectSrc, "connect-src 'self';");"""
+KITE_SOURCE = """  if (base::FeatureList::IsEnabled(features::kKiteNewTabPage)) {
+    webui::SetupWebUIDataSource(source, kKiteWebuiResources,
+                                IDR_KITE_WEBUI_NEWTAB_HTML);
+    source->DisableTrustedTypesCSP();
+    source->OverrideContentSecurityPolicy(
+        network::mojom::CSPDirectiveName::ScriptSrc, "script-src 'self';");
+    source->OverrideContentSecurityPolicy(
+        network::mojom::CSPDirectiveName::StyleSrc,
+        "style-src 'self' 'unsafe-inline';");
+    source->OverrideContentSecurityPolicy(
+        network::mojom::CSPDirectiveName::ImgSrc,
+        "img-src 'self' data: blob:;");
+    source->OverrideContentSecurityPolicy(
+        network::mojom::CSPDirectiveName::FontSrc, "font-src 'self' data:;");
+    source->OverrideContentSecurityPolicy(
+        network::mojom::CSPDirectiveName::ConnectSrc, "connect-src 'self';");
+  } else {
+    webui::SetupWebUIDataSource(
+        source, kNewTabPageThirdPartyResources,
+        IDR_NEW_TAB_PAGE_THIRD_PARTY_NEW_TAB_PAGE_THIRD_PARTY_HTML);
+  }"""
 
 
 def read(path):

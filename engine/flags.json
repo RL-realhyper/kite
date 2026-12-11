@@ -1,0 +1,10 @@
+[
+  {
+    "name": "kite-new-tab-page",
+    "feature": "kKiteNewTabPage",
+    "title": "Kite new tab page",
+    "description": "Show Kite's own new tab page, with the sky, search box and shortcuts. Turn it off to get Chromium's plain new tab page.",
+    "enabled": true,
+    "platforms": "kOsDesktop"
+  }
+]

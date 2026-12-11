@@ -215,6 +215,12 @@ export const changelog: ChangelogRelease[] = [
         icon: 'settings',
         days: [
           {
+            date: '2026-12-11',
+            changes: {
+              Added: ['Kite’s own switches in chrome://flags, starting with one that turns Kite’s new tab page off to get Chromium’s plain one back. More arrive with each feature, and every Kite flag really switches something.'],
+            },
+          },
+          {
             date: '2026-12-10',
             changes: {
               Added: [
