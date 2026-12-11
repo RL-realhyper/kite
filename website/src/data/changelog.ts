@@ -329,6 +329,7 @@ export const changelog: ChangelogRelease[] = [
             date: '2026-12-11',
             changes: {
               Fixed: [
+                'Kite’s card style for Chromium’s pages is matched by value, whatever the line endings, and can no longer stop a build if Chromium changes those values.',
                 'Windows builds now put together Kite’s own pages before the build machine copies its workspace, so the Kite pages are there when the browser is branded.',
                 'Kite’s rounder card style for Chromium’s built-in pages now changes Chromium’s own values in place, so it passes Chromium’s stylesheet checks during the build.',
                 'Windows build parts now stop compiling at a deadline set from when the part started, so unpacking and saving the build always fit inside GitHub’s six-hour limit.',

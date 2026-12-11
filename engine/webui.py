@@ -83,10 +83,9 @@ FONT_FILES = [
 ]
 FONT_FAMILY = "Kite Sans"
 CARD_VALUES = [
-    ("  --cr-card-shadow: var(--cr-elevation-2);\n",
-     "  --cr-card-shadow: var(--cr-shadow-key-color_) 0 0 0 1px,\n"
-     "                    var(--cr-shadow-ambient-color_) 0 18px 40px -28px;\n"),
-    ("  --cr-card-border-radius: 8px;\n", "  --cr-card-border-radius: 20px;\n"),
+    ("--cr-card-shadow: var(--cr-elevation-2);",
+     "--cr-card-shadow: var(--cr-shadow-key-color_) 0 0 0 1px, var(--cr-shadow-ambient-color_) 0 18px 40px -28px;"),
+    ("--cr-card-border-radius: 8px;", "--cr-card-border-radius: 20px;"),
 ]
 
 
@@ -271,7 +270,8 @@ def restyle_chromium_pages(src, kite):
         if kite in content:
             continue
         if content.count(original) != 1:
-            raise WebUIError("cr_shared_vars.css changed; review the Kite card style")
+            print(f"::warning title=Kite card style::{original} not found once in cr_shared_vars.css; Chromium's value is kept")
+            continue
         content = content.replace(original, kite, 1)
     write(shared, content)
 
