@@ -111,7 +111,9 @@ export const changelog: ChangelogRelease[] = [
           {
             date: '2026-12-11',
             changes: {
-              Changed: ['The new tab page reads the browser’s real settings, so its search box uses the search engine you picked for the address bar.'],
+              Fixed: ['Kite’s pages allow their own built-in font files, so no font is blocked when they load.'],
+              Changed: [
+                'On narrow screens the new tab page’s search box fits the width, and the tracker counter stays on one line in the middle.','The new tab page reads the browser’s real settings, so its search box uses the search engine you picked for the address bar.'],
             },
           },
           {

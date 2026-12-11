@@ -83,6 +83,13 @@ export class NewTabApp extends LitElement {
     .tile:hover .remove, .remove:focus-visible { opacity: 1; }
     .chip { position: absolute; left: 24px; bottom: 24px; display: inline-flex; align-items: center; gap: 8px; padding: 8px 16px; border-radius: 999px; font: 500 13px/1 var(--kite-font-family-ui); }
     .chip kite-icon { color: var(--kite-theme-accent-default); }
+    @media (max-width: 560px) {
+      .search { box-sizing: border-box; width: calc(100vw - 32px); padding-left: 16px; gap: 8px; }
+      .engine { padding: 8px 10px; font-size: 13px; }
+      .tiles { gap: 12px; }
+      .chip { left: 50%; transform: translateX(-50%); white-space: nowrap; }
+      .chip .local { display: none; }
+    }
     .corner { position: absolute; right: 24px; bottom: 24px; }
     .round { display: grid; place-items: center; width: 40px; height: 40px; border-radius: 50%; border: none; padding: 0; cursor: pointer; color: var(--kite-theme-text-secondary);
       transition: color var(--kite-motion-duration-fast), background var(--kite-motion-duration-fast); }
@@ -350,7 +357,7 @@ export class NewTabApp extends LitElement {
             <button class="tile glass" @click=${() => (this.adding = true)}><span class="glyph"><kite-icon name="plus" size="16"></kite-icon></span><span class="t">Add</span></button>
           </nav>` : nothing}
       </main>
-      ${p['ntp.stats'] && this.blocked !== null ? html`<div class="chip glass"><kite-icon name="shield-check" size="16"></kite-icon>${this.blocked.toLocaleString()} trackers blocked this week · stays on this device</div>` : nothing}
+      ${p['ntp.stats'] && this.blocked !== null ? html`<div class="chip glass"><kite-icon name="shield-check" size="16"></kite-icon>${this.blocked.toLocaleString()} trackers blocked this week<span class="local"> · stays on this device</span></div>` : nothing}
       <div class="corner"><button class="round glass" aria-label="Customize new tab" title="Customize" @click=${() => (this.customizing = !this.customizing)}><kite-icon name="settings" size="18"></kite-icon></button></div>
       ${this.customizing ? this.renderCustomize() : nothing}
       ${this.adding ? this.renderAddDialog() : nothing}
