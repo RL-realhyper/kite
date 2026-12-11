@@ -101,6 +101,7 @@ INCLUDES = [
     '#include "ui/color/color_mixer.h"\n',
     '#include "ui/color/color_provider.h"\n',
     '#include "ui/color/color_provider_key.h"\n',
+    '#include "ui/color/color_transform.h"\n',
     '#include "ui/color/system_theme.h"\n',
 ]
 
@@ -172,7 +173,7 @@ def build_scheme(spec, palette):
 
 def cpp_assignments(scheme, indent):
     return "".join(
-        f"{indent}mixer[ui::{name}] = {{SkColorSetRGB(0x{r:02X}, 0x{g:02X}, 0x{b:02X})}};\n"
+        f"{indent}mixer[ui::{name}] = ui::ColorTransform(SkColorSetRGB(0x{r:02X}, 0x{g:02X}, 0x{b:02X}));\n"
         for name, (r, g, b) in scheme.items()
     )
 
