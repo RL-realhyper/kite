@@ -1,0 +1,142 @@
+import re
+import sys
+from pathlib import Path
+
+PALETTE_FILE = "ui/android/java/res/values/color_palette.xml"
+ADDRESS_BAR_FILE = "chrome/browser/ui/android/toolbar/java/src/org/chromium/chrome/browser/toolbar/settings/AddressBarPreference.java"
+TOP_DEFAULT = """    private static final @ToolbarPositionAndSource int DEFAULT_POSITION_AND_SOURCE =
+            ToolbarPositionAndSource.TOP_SETTINGS;"""
+BOTTOM_DEFAULT = """    private static final @ToolbarPositionAndSource int DEFAULT_POSITION_AND_SOURCE =
+            ToolbarPositionAndSource.BOTTOM_SETTINGS;"""
+
+SEEDS = {
+    "primary": ("#2F6BFF", 1.0),
+    "secondary": ("#6FB1FF", 0.45),
+    "tertiary": ("#F3A6C8", 0.8),
+    "neutral": ("#2F6BFF", 0.06),
+    "neutral_variant": ("#2F6BFF", 0.12),
+}
+ENTRY = re.compile(r'(<color name="baseline_(primary|secondary|tertiary|neutral_variant|neutral)_(\d+)(?:_alpha_(\d+))?"[^>]*>)#([0-9A-Fa-f]{6}|[0-9A-Fa-f]{8})(</color>)')
+
+
+class AndroidKiteError(Exception):
+    pass
+
+
+def read(path):
+    with open(path, encoding="utf-8", newline="") as handle:
+        return handle.read()
+
+
+def write(path, text):
+    with open(path, "w", encoding="utf-8", newline="") as handle:
+        handle.write(text)
+
+
+def to_linear(c):
+    c /= 255
+    return c / 12.92 if c <= 0.04045 else ((c + 0.055) / 1.055) ** 2.4
+
+
+def from_linear(c):
+    c = 12.92 * c if c <= 0.0031308 else 1.055 * c ** (1 / 2.4) - 0.055
+    return round(max(0.0, min(1.0, c)) * 255)
+
+
+def oklab_of(hex_color):
+    r, g, b = (to_linear(int(hex_color[i:i + 2], 16)) for i in (1, 3, 5))
+    l = (0.4122214708 * r + 0.5363325363 * g + 0.0514459929 * b) ** (1 / 3)
+    m = (0.2119034982 * r + 0.6806995451 * g + 0.1073969566 * b) ** (1 / 3)
+    s = (0.0883024619 * r + 0.2817188376 * g + 0.6299787005 * b) ** (1 / 3)
+    return (0.2104542553 * l + 0.7936177850 * m - 0.0040720468 * s,
+            1.9779984951 * l - 2.4285922050 * m + 0.4505937099 * s,
+            0.0259040371 * l + 0.7827717662 * m - 0.8086757660 * s)
+
+
+def linear_of_oklab(lightness, a, b):
+    l = (lightness + 0.3963377774 * a + 0.2158037573 * b) ** 3
+    m = (lightness - 0.1055613458 * a - 0.0638541728 * b) ** 3
+    s = (lightness - 0.0894841775 * a - 1.2914855480 * b) ** 3
+    return (4.0767416621 * l - 3.3077115913 * m + 0.2309699292 * s,
+            -1.2684380046 * l + 2.6097574011 * m - 0.3413193965 * s,
+            -0.0041960863 * l - 0.7034186147 * m + 1.7076147010 * s)
+
+
+def lstar(rgb):
+    y = 0.2126 * rgb[0] + 0.7152 * rgb[1] + 0.0722 * rgb[2]
+    return 116 * y ** (1 / 3) - 16 if y > 0.008856 else 903.3 * y
+
+
+def in_gamut(rgb):
+    return all(-0.0005 <= c <= 1.0005 for c in rgb)
+
+
+def tone(seed, strength, level):
+    _, a, b = oklab_of(seed)
+    if level <= 0:
+        return "#000000"
+    if level >= 100:
+        return "#FFFFFF"
+    scale = strength
+    while True:
+        low, high = 0.0, 1.0
+        for _ in range(40):
+            mid = (low + high) / 2
+            if lstar(linear_of_oklab(mid, a * scale, b * scale)) < level:
+                low = mid
+            else:
+                high = mid
+        rgb = linear_of_oklab(high, a * scale, b * scale)
+        if in_gamut(rgb) or scale <= 0:
+            return "#%02X%02X%02X" % tuple(from_linear(c) for c in rgb)
+        scale = max(0.0, scale - 0.02)
+
+
+def recolour(text):
+    count = 0
+
+    def replace(match):
+        nonlocal count
+        head, group, level, alpha, _, tail = match.groups()
+        seed, strength = SEEDS[group]
+        colour = tone(seed, strength, int(level))[1:]
+        count += 1
+        if alpha is not None:
+            return f"{head}#{round(int(alpha) * 2.55):02X}{colour}{tail}"
+        return f"{head}#{colour}{tail}"
+
+    return ENTRY.sub(replace, text), count
+
+
+def apply(src):
+    palette = src / PALETTE_FILE
+    text = read(palette)
+    if "<!-- kite -->" not in text:
+        text, count = recolour(text)
+        if count < 30:
+            raise AndroidKiteError(f"{PALETTE_FILE} changed; only {count} baseline colours found")
+        text = text.replace("<resources", "<!-- kite -->\n<resources", 1)
+        write(palette, text)
+    address = src / ADDRESS_BAR_FILE
+    java = read(address)
+    if BOTTOM_DEFAULT not in java:
+        if java.count(TOP_DEFAULT) != 1:
+            raise AndroidKiteError("AddressBarPreference.java changed; review the bottom address bar default")
+        write(address, java.replace(TOP_DEFAULT, BOTTOM_DEFAULT, 1))
+
+
+def main():
+    if len(sys.argv) != 2:
+        print("usage: android_kite.py <chromium src>", file=sys.stderr)
+        return 2
+    try:
+        apply(Path(sys.argv[1]))
+    except AndroidKiteError as error:
+        print(f"::error title=Kite Android look::{error}")
+        return 1
+    print("Kite colours and bottom address bar set for Android")
+    return 0
+
+
+if __name__ == "__main__":
+    sys.exit(main())

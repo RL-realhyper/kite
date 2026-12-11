@@ -9,6 +9,7 @@ sys.path.insert(0, str(Path(__file__).resolve().parent))
 import strings
 import webui
 import kite_native
+import android_kite
 
 CHANNELS = {
     "stable": {"product": "Kite", "slug": "kite", "icons": "", "progid": "KiteHTM", "pdfid": "KitePDF", "app_id": "Kite"},
@@ -222,6 +223,7 @@ def brand_android(src, kite, channel):
     themed = base / "drawable/themed_app_icon.xml"
     read(themed)
     write(themed, THEMED_ICON)
+    android_kite.apply(src)
 
 
 def main():
