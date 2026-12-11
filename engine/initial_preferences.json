@@ -69,5 +69,8 @@
   },
   "translate": {
     "enabled": false
-  }
+  },
+  "first_run_tabs": [
+    "chrome://kite/welcome"
+  ]
 }

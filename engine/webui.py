@@ -3,7 +3,7 @@ import shutil
 import sys
 from pathlib import Path
 
-PAGES = ["newtab.html", "whats-new.html"]
+PAGES = ["newtab.html", "settings.html", "welcome.html", "whats-new.html"]
 PREFIX = "kite_webui"
 
 BUILD_GN = """import("//tools/grit/grit_rule.gni")
@@ -161,6 +161,79 @@ def serve_on_new_tab_page(src):
     replace_once(ui, NTP_SOURCE, KITE_SOURCE)
 
 
+KITE_HOST_FILES = ["kite_prefs_handler.cc", "kite_prefs_handler.h", "kite_ui.cc", "kite_ui.h"]
+
+NTP_CONSTRUCTOR = """    : ui::MojoWebUIController(web_ui, /*enable_chrome_send=*/false),"""
+
+KITE_NTP_CONSTRUCTOR = """    : ui::MojoWebUIController(
+          web_ui,
+          base::FeatureList::IsEnabled(features::kKiteNewTabPage)),"""
+
+NTP_BODY = """  CreateAndAddNewTabPageThirdPartyUiHtmlSource(profile_, web_contents_);
+"""
+
+KITE_NTP_BODY = NTP_BODY + """  if (base::FeatureList::IsEnabled(features::kKiteNewTabPage)) {
+    web_ui->AddMessageHandler(std::make_unique<KitePrefsHandler>());
+  }
+"""
+
+
+def add_kite_host(src, kite):
+    folder = src / "chrome/browser/ui/webui/kite"
+    folder.mkdir(parents=True, exist_ok=True)
+    for name in KITE_HOST_FILES:
+        shutil.copyfile(kite / "engine/kite/webui" / name, folder / name)
+    ntp = src / "chrome/browser/ui/webui/new_tab_page_third_party"
+    replace_once(
+        ntp / "BUILD.gn",
+        '    "new_tab_page_third_party_ui.h",\n  ]\n',
+        '    "new_tab_page_third_party_ui.h",\n'
+        '    "//chrome/browser/ui/webui/kite/kite_prefs_handler.h",\n'
+        '    "//chrome/browser/ui/webui/kite/kite_ui.h",\n  ]\n',
+    )
+    replace_once(
+        ntp / "BUILD.gn",
+        '    "new_tab_page_third_party_ui.cc",\n  ]\n',
+        '    "new_tab_page_third_party_ui.cc",\n'
+        '    "//chrome/browser/ui/webui/kite/kite_prefs_handler.cc",\n'
+        '    "//chrome/browser/ui/webui/kite/kite_ui.cc",\n  ]\n',
+    )
+    replace_once(
+        ntp / "BUILD.gn",
+        '    "//components/prefs",\n',
+        '    "//components/prefs",\n    "//components/search_engines",\n    "//chrome/browser:browser_process",\n'
+        '    "//chrome/browser/search_engines",\n',
+    )
+    ui = ntp / "new_tab_page_third_party_ui.cc"
+    replace_once(
+        ui,
+        '#include "chrome/browser/ui/webui/favicon_source.h"\n',
+        '#include "chrome/browser/ui/webui/favicon_source.h"\n'
+        '#include "chrome/browser/ui/webui/kite/kite_prefs_handler.h"\n',
+    )
+    replace_once(ui, NTP_CONSTRUCTOR, KITE_NTP_CONSTRUCTOR)
+    replace_once(ui, NTP_BODY, KITE_NTP_BODY)
+    configs = src / "chrome/browser/ui/webui/chrome_web_ui_configs.cc"
+    replace_once(
+        configs,
+        '#include "chrome/browser/ui/webui/new_tab_page_third_party/new_tab_page_third_party_ui.h"\n',
+        '#include "chrome/browser/ui/webui/kite/kite_ui.h"\n'
+        '#include "chrome/browser/ui/webui/new_tab_page_third_party/new_tab_page_third_party_ui.h"\n',
+    )
+    replace_once(
+        configs,
+        "  map.AddWebUIConfig(std::make_unique<NewTabPageThirdPartyUIConfig>());\n",
+        "  map.AddWebUIConfig(std::make_unique<NewTabPageThirdPartyUIConfig>());\n"
+        "  map.AddWebUIConfig(std::make_unique<KiteUIConfig>());\n",
+    )
+    replace_once(
+        src / "chrome/browser/prefs/browser_prefs.cc",
+        '  TRACE_EVENT0("browser", "chrome::RegisterProfilePrefs");\n',
+        '  TRACE_EVENT0("browser", "chrome::RegisterProfilePrefs");\n'
+        '  registry->RegisterDictionaryPref("kite.ui");\n',
+    )
+
+
 def font_faces(kite):
     folder = kite / "node_modules/@fontsource-variable/plus-jakarta-sans/files"
     faces = []
@@ -204,6 +277,7 @@ def apply(src, kite):
     count = copy_pages(src, kite)
     register_resources(src)
     serve_on_new_tab_page(src)
+    add_kite_host(src, kite)
     restyle_chromium_pages(src, kite)
     return count
 

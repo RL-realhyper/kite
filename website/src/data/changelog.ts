@@ -103,6 +103,12 @@ export const changelog: ChangelogRelease[] = [
         icon: 'cloud',
         days: [
           {
+            date: '2026-12-11',
+            changes: {
+              Changed: ['The new tab page reads the browser’s real settings, so its search box uses the search engine you picked for the address bar.'],
+            },
+          },
+          {
             date: '2026-12-10',
             changes: {
               Added: [
@@ -217,7 +223,9 @@ export const changelog: ChangelogRelease[] = [
           {
             date: '2026-12-11',
             changes: {
-              Added: ['Kite’s own switches in chrome://flags, starting with one that turns Kite’s new tab page off to get Chromium’s plain one back. More arrive with each feature, and every Kite flag really switches something.'],
+              Added: [
+                'A three-step welcome opens the first time Kite starts: what Kite does, bringing bookmarks and passwords from another browser, and picking a search engine. Every step can be skipped.',
+                'Kite’s settings page is built into the browser at chrome://kite. It shows only settings that really change the browser: startup, theme and accent, search engine, HTTPS-only, cookies, preloading, WebRTC, passwords, autofill, downloads, translation, spelling, accessibility and Memory Saver, plus links to import your data and to every Chromium setting.','Kite’s own switches in chrome://flags, starting with one that turns Kite’s new tab page off to get Chromium’s plain one back. More arrive with each feature, and every Kite flag really switches something.'],
             },
           },
           {
@@ -277,6 +285,7 @@ export const changelog: ChangelogRelease[] = [
           {
             date: '2026-12-11',
             changes: {
+              Added: ['Kite’s day and twilight colours now paint the browser itself: window frame, tabs, toolbar, address bar and menus. Choosing another accent colour in Kite’s settings recolours the browser too, and a theme you install yourself still takes over.'],
               Changed: ['Chromium’s own pages inside Kite (settings, history, downloads, extensions, flags and the rest) use Kite’s font and Kite’s rounder cards with softer shadows.'],
             },
           },

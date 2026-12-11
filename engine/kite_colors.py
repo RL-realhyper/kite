@@ -1,0 +1,248 @@
+import json
+import sys
+from pathlib import Path
+
+ACCENT = "deep-sky"
+
+LIGHT = {
+    "kColorSysHeader": "mist",
+    "kColorSysHeaderInactive": ("mist", "pearl", 0.5),
+    "kColorSysHeaderContainer": ("mist", "sky", 0.45),
+    "kColorSysHeaderContainerInactive": ("mist", "sky", 0.25),
+    "kColorSysOnHeaderPrimary": "slate-navy",
+    "kColorSysOnHeaderPrimaryInactive": ("slate-navy", "mist", 0.3),
+    "kColorSysOnHeaderDivider": ("mist", "sky", 0.8),
+    "kColorSysOnHeaderDividerInactive": ("mist", "sky", 0.5),
+    "kColorSysStateHeaderHover": ("mist", "sky", 0.35),
+    "kColorSysStateHeaderHoverInactive": ("mist", "sky", 0.2),
+    "kColorSysStateHeaderSelect": ("mist", "sky", 0.6),
+    "kColorSysBase": "pearl",
+    "kColorSysBaseContainer": ("pearl", "mist", 0.7),
+    "kColorSysBaseContainerElevated": "pearl",
+    "kColorSysOmniboxContainer": ("pearl", "mist", 0.8),
+    "kColorSysSurface": "pearl",
+    "kColorSysSurfaceContainerLowest": "pearl",
+    "kColorSysSurfaceContainerLow": ("pearl", "mist", 0.3),
+    "kColorSysSurfaceContainer": ("pearl", "mist", 0.5),
+    "kColorSysSurfaceContainerHigh": ("pearl", "mist", 0.75),
+    "kColorSysSurfaceContainerHighest": "mist",
+    "kColorSysPrimary": "deep-sky-ink",
+    "kColorSysOnPrimary": "pearl",
+    "kColorSysPrimaryContainer": ("pearl", "sky", 0.7),
+    "kColorSysOnPrimaryContainer": "slate-navy",
+    "kColorSysOnSurface": "slate-navy",
+    "kColorSysOnSurfaceSubtle": ("slate-navy", "pearl", 0.3),
+    "kColorSysOnSurfaceSecondary": ("slate-navy", "pearl", 0.2),
+    "kColorSysOnSurfacePrimary": "deep-sky-ink",
+    "kColorSysTonalContainer": ("pearl", "sky", 0.6),
+    "kColorSysOnTonalContainer": "slate-navy",
+    "kColorSysDivider": ("pearl", "sky", 0.55),
+    "kColorSysOutline": ("pearl", "slate-navy", 0.45),
+    "kColorSysNeutralOutline": ("pearl", "slate-navy", 0.25),
+    "kColorSysStateFocusRing": "deep-sky",
+}
+
+DARK = {
+    "kColorSysHeader": "midnight",
+    "kColorSysHeaderInactive": ("midnight", "dusk-indigo", 0.3),
+    "kColorSysHeaderContainer": ("midnight", "dusk-indigo", 0.7),
+    "kColorSysHeaderContainerInactive": ("midnight", "dusk-indigo", 0.45),
+    "kColorSysOnHeaderPrimary": "star-white",
+    "kColorSysOnHeaderPrimaryInactive": ("star-white", "midnight", 0.3),
+    "kColorSysOnHeaderDivider": ("midnight", "violet-haze", 0.6),
+    "kColorSysOnHeaderDividerInactive": ("midnight", "violet-haze", 0.4),
+    "kColorSysStateHeaderHover": ("midnight", "dusk-indigo", 0.6),
+    "kColorSysStateHeaderHoverInactive": ("midnight", "dusk-indigo", 0.45),
+    "kColorSysStateHeaderSelect": ("midnight", "violet-haze", 0.5),
+    "kColorSysBase": "dusk-indigo",
+    "kColorSysBaseContainer": ("dusk-indigo", "midnight", 0.45),
+    "kColorSysBaseContainerElevated": ("dusk-indigo", "violet-haze", 0.25),
+    "kColorSysOmniboxContainer": ("dusk-indigo", "midnight", 0.45),
+    "kColorSysSurface": "dusk-indigo",
+    "kColorSysSurfaceContainerLowest": "midnight",
+    "kColorSysSurfaceContainerLow": ("dusk-indigo", "midnight", 0.4),
+    "kColorSysSurfaceContainer": "dusk-indigo",
+    "kColorSysSurfaceContainerHigh": ("dusk-indigo", "violet-haze", 0.25),
+    "kColorSysSurfaceContainerHighest": ("dusk-indigo", "violet-haze", 0.45),
+    "kColorSysPrimary": "azure",
+    "kColorSysOnPrimary": "midnight",
+    "kColorSysPrimaryContainer": "violet-haze",
+    "kColorSysOnPrimaryContainer": "star-white",
+    "kColorSysOnSurface": "star-white",
+    "kColorSysOnSurfaceSubtle": ("star-white", "dusk-indigo", 0.3),
+    "kColorSysOnSurfaceSecondary": ("star-white", "dusk-indigo", 0.2),
+    "kColorSysOnSurfacePrimary": "azure",
+    "kColorSysTonalContainer": "violet-haze",
+    "kColorSysOnTonalContainer": "star-white",
+    "kColorSysDivider": ("dusk-indigo", "violet-haze", 0.6),
+    "kColorSysOutline": ("dusk-indigo", "star-white", 0.4),
+    "kColorSysNeutralOutline": ("dusk-indigo", "star-white", 0.25),
+    "kColorSysStateFocusRing": "azure",
+}
+
+TEXT_PAIRS = [
+    ("kColorSysOnSurface", "kColorSysBase"),
+    ("kColorSysOnSurface", "kColorSysOmniboxContainer"),
+    ("kColorSysOnSurfaceSubtle", "kColorSysBase"),
+    ("kColorSysOnSurfaceSubtle", "kColorSysSurfaceContainerHighest"),
+    ("kColorSysOnSurfaceSecondary", "kColorSysBase"),
+    ("kColorSysOnSurfacePrimary", "kColorSysBase"),
+    ("kColorSysOnHeaderPrimary", "kColorSysHeader"),
+    ("kColorSysOnHeaderPrimary", "kColorSysStateHeaderSelect"),
+    ("kColorSysOnHeaderPrimaryInactive", "kColorSysHeaderInactive"),
+    ("kColorSysOnPrimary", "kColorSysPrimary"),
+    ("kColorSysOnPrimaryContainer", "kColorSysPrimaryContainer"),
+    ("kColorSysOnTonalContainer", "kColorSysTonalContainer"),
+]
+
+INCLUDES = [
+    '#include "third_party/skia/include/core/SkColor.h"\n',
+    '#include "ui/color/color_id.h"\n',
+    '#include "ui/color/color_mixer.h"\n',
+    '#include "ui/color/color_provider.h"\n',
+    '#include "ui/color/color_provider_key.h"\n',
+    '#include "ui/color/system_theme.h"\n',
+]
+
+MIXER_FILE = "chrome/browser/ui/color/chrome_color_mixers.cc"
+INCLUDE_ANCHOR = '#include "ui/color/color_provider_utils.h"\n'
+FUNCTION_ANCHOR = "}  // namespace\n\nvoid AddChromeColorMixers("
+CALL_ANCHOR = "  AddNativeChromeColorMixer(provider, key);\n"
+
+
+class ColorError(Exception):
+    pass
+
+
+def read(path):
+    with open(path, encoding="utf-8", newline="") as handle:
+        return handle.read()
+
+
+def write(path, text):
+    with open(path, "w", encoding="utf-8", newline="") as handle:
+        handle.write(text)
+
+
+def load_palette(kite):
+    tokens = json.loads(read(kite / "tokens/kite.tokens.json"))
+    palette = {}
+    for mode in ("day", "twilight"):
+        for name, token in tokens["color"][mode].items():
+            if name.startswith("$"):
+                continue
+            value = token["$value"].lstrip("#")
+            if len(value) != 6:
+                raise ColorError(f"color.{mode}.{name} must be an opaque #RRGGBB colour")
+            palette[name] = tuple(int(value[i:i + 2], 16) for i in (0, 2, 4))
+    return palette
+
+
+def resolve(spec, palette):
+    if isinstance(spec, str):
+        if spec not in palette:
+            raise ColorError(f"unknown Kite colour {spec}")
+        return palette[spec]
+    first, second, amount = spec
+    a, b = resolve(first, palette), resolve(second, palette)
+    return tuple(round(x + (y - x) * amount) for x, y in zip(a, b))
+
+
+def luminance(rgb):
+    def channel(value):
+        value /= 255
+        return value / 12.92 if value <= 0.04045 else ((value + 0.055) / 1.055) ** 2.4
+    r, g, b = (channel(v) for v in rgb)
+    return 0.2126 * r + 0.7152 * g + 0.0722 * b
+
+
+def contrast(a, b):
+    high, low = sorted((luminance(a), luminance(b)), reverse=True)
+    return (high + 0.05) / (low + 0.05)
+
+
+def build_scheme(spec, palette):
+    scheme = {name: resolve(value, palette) for name, value in spec.items()}
+    for text, background in TEXT_PAIRS:
+        ratio = contrast(scheme[text], scheme[background])
+        if ratio < 4.5:
+            raise ColorError(f"{text} on {background} is {ratio:.2f}:1, below WCAG AA")
+    return scheme
+
+
+def cpp_assignments(scheme, indent):
+    return "".join(
+        f"{indent}mixer[ui::{name}] = {{SkColorSetRGB(0x{r:02X}, 0x{g:02X}, 0x{b:02X})}};\n"
+        for name, (r, g, b) in scheme.items()
+    )
+
+
+def mixer_function(light, dark, accent):
+    r, g, b = accent
+    return (
+        "bool UsesKitePalette(const ui::ColorProviderKey& key) {\n"
+        "  if (key.custom_theme || key.app_controller ||\n"
+        "      key.forced_colors != ui::ColorProviderKey::ForcedColors::kNone ||\n"
+        "      key.contrast_mode != ui::ColorProviderKey::ContrastMode::kNormal ||\n"
+        "      key.system_theme != ui::SystemTheme::kDefault ||\n"
+        "      key.user_color_source ==\n"
+        "          ui::ColorProviderKey::UserColorSource::kGrayscale) {\n"
+        "    return false;\n"
+        "  }\n"
+        "  return !key.user_color.has_value() ||\n"
+        f"         key.user_color.value() == SkColorSetRGB(0x{r:02X}, 0x{g:02X}, 0x{b:02X});\n"
+        "}\n"
+        "\n"
+        "void AddKiteColorMixer(ui::ColorProvider* provider,\n"
+        "                       const ui::ColorProviderKey& key) {\n"
+        "  if (!UsesKitePalette(key)) {\n"
+        "    return;\n"
+        "  }\n"
+        "  ui::ColorMixer& mixer = provider->AddMixer();\n"
+        "  if (key.color_mode == ui::ColorProviderKey::ColorMode::kDark) {\n"
+        + cpp_assignments(dark, "    ")
+        + "    return;\n"
+        "  }\n"
+        + cpp_assignments(light, "  ")
+        + "}\n"
+        "\n"
+    )
+
+
+def apply(src, kite):
+    palette = load_palette(kite)
+    light = build_scheme(LIGHT, palette)
+    dark = build_scheme(DARK, palette)
+    path = src / MIXER_FILE
+    text = read(path)
+    if "AddKiteColorMixer" in text:
+        return len(light)
+    for anchor in (INCLUDE_ANCHOR, FUNCTION_ANCHOR, CALL_ANCHOR):
+        if text.count(anchor) != 1:
+            raise ColorError(f"{MIXER_FILE} changed; could not find: {anchor.strip()[:60]}")
+    text = text.replace(INCLUDE_ANCHOR, INCLUDE_ANCHOR + "".join(INCLUDES), 1)
+    text = text.replace(
+        FUNCTION_ANCHOR,
+        mixer_function(light, dark, palette[ACCENT]) + FUNCTION_ANCHOR,
+        1,
+    )
+    text = text.replace(CALL_ANCHOR, CALL_ANCHOR + "  AddKiteColorMixer(provider, key);\n", 1)
+    write(path, text)
+    return len(light)
+
+
+def main():
+    if len(sys.argv) != 3:
+        print("usage: kite_colors.py <chromium src> <kite checkout>", file=sys.stderr)
+        return 2
+    try:
+        count = apply(Path(sys.argv[1]), Path(sys.argv[2]))
+    except ColorError as error:
+        print(f"::error title=Kite colours::{error}")
+        return 1
+    print(f"Kite colours added: {count} for day and twilight")
+    return 0
+
+
+if __name__ == "__main__":
+    sys.exit(main())

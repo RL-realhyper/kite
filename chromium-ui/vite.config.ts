@@ -19,6 +19,7 @@ export default defineConfig({
         browser: resolve(__dirname, 'browser.html'),
         extensions: resolve(__dirname, 'extensions.html'),
         'whats-new': resolve(__dirname, 'whats-new.html'),
+        welcome: resolve(__dirname, 'welcome.html'),
       },
     },
   },

@@ -2,6 +2,10 @@ import json
 import sys
 from pathlib import Path
 
+sys.path.insert(0, str(Path(__file__).resolve().parent))
+
+import kite_colors
+
 
 class NativeError(Exception):
     pass
@@ -82,6 +86,10 @@ def apply(src, kite):
     flags = load_flags(kite)
     add_features(src, flags)
     add_flag_entries(src, flags)
+    try:
+        kite_colors.apply(src, kite)
+    except kite_colors.ColorError as error:
+        raise NativeError(str(error)) from error
     return len(flags)
 
 

@@ -1,0 +1,50 @@
+import type { nativeSettings } from '../lib/bridge';
+import { KITE_PAGE_PREFS, KITE_WIDGETS, NATIVE_PREFS, engineName } from '../lib/native-prefs';
+import type { Category, Row, Section } from './schema';
+
+type Native = NonNullable<ReturnType<typeof nativeSettings>>;
+
+const WORKING_ACTIONS = new Set(['open-whats-new']);
+
+const BROWSER_LINKS: Section = {
+  title: 'More from the browser',
+  rows: [
+    { kind: 'link', label: 'Import bookmarks, passwords and settings', description: 'From another browser on this device or a bookmarks file.', action: 'chrome:settings/importData', icon: 'downloads' },
+    { kind: 'link', label: 'All browser settings', description: 'Every Chromium setting, including site permissions, passwords and profiles.', action: 'chrome:settings', icon: 'settings' },
+    { kind: 'link', label: 'Version and engine details', action: 'chrome:version', icon: 'info' },
+  ],
+};
+
+function liveRow(row: Row, native: Native): Row | null {
+  if (row.kind === 'widget') return KITE_WIDGETS.has(row.widget) ? row : null;
+  if (row.kind === 'link' || row.kind === 'button') return WORKING_ACTIONS.has(row.action) ? row : null;
+  if (!('key' in row)) return null;
+  if (row.key === 'search.engine' && row.kind === 'select') {
+    const engines = native.searchEngines();
+    return engines.length ? { ...row, options: engines.map((e) => ({ value: engineName(e), label: e.name })) } : null;
+  }
+  if (KITE_PAGE_PREFS.has(row.key)) return row;
+  const mapping = NATIVE_PREFS[row.key];
+  if (!mapping || !native.isAvailable(row.key)) return null;
+  if (mapping.choices && 'options' in row) {
+    const options = row.options.filter((o) => mapping.choices!.includes(o.value));
+    return options.length > 1 ? { ...row, options } : null;
+  }
+  return row;
+}
+
+export function liveCategories(categories: Category[], native: Native): Category[] {
+  const result: Category[] = [];
+  for (const category of categories) {
+    const sections = category.sections
+      .map((section) => ({ ...section, rows: section.rows.map((r) => liveRow(r, native)).filter((r): r is Row => r !== null) }))
+      .filter((section) => section.rows.length > 0);
+    if (category.id === 'start') sections.unshift(BROWSER_LINKS);
+    if (sections.length) result.push({ ...category, sections });
+  }
+  return result;
+}
+
+export function isLocked(row: Row, native: Native): boolean {
+  return 'key' in row && !native.isEditable(row.key);
+}

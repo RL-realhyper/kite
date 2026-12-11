@@ -6,6 +6,10 @@ import { DEFAULT_PREFS, PREF_STORAGE_KEY, type PrefValue, type Prefs } from './p
 import { checkForUpdate, type UpdateInfo } from './updates';
 import { checkPassword, type BreachResult } from './breach';
 import { SiteShieldStore, sampleBlocked, type BlockedItem, type SiteShield } from './site-shield';
+import {
+  NATIVE_PREFS, addNativeListener, engineName, hasNativeSettings, sendWithPromise,
+  type NativeEntry, type NativeSnapshot, type SearchEngine,
+} from './native-prefs';
 
 export type ImportItem = 'bookmarks' | 'history' | 'searchEngines' | 'passwords';
 
@@ -188,8 +192,8 @@ class LocalBridge implements BrowserBridge {
     else if (insideKite) location.assign(url);
     return url;
   }
-  private prefs: Prefs;
-  private prefListeners = new Set<(p: Prefs) => void>();
+  protected prefs: Prefs;
+  protected prefListeners = new Set<(p: Prefs) => void>();
   private downloadListeners = new Set<(d: DownloadItem[]) => void>();
   private downloads: DownloadItem[];
   private sync: SyncState = { inChain: false, devices: [] };
@@ -414,9 +418,108 @@ class LocalBridge implements BrowserBridge {
   async checkForUpdates() { return checkForUpdate(this.prefs['system.updatesCheck'] !== false); }
 }
 
+const KITE_ONLY_THEMES = new Set(['oled', 'high-contrast']);
+
+class NativeBridge extends LocalBridge {
+  private native: Record<string, NativeEntry> = {};
+  private kite: Record<string, PrefValue> = {};
+  private engines: SearchEngine[] = [];
+  private ready: Promise<void>;
+
+  constructor() {
+    super();
+    this.ready = this.refresh();
+    addNativeListener('kite-prefs-changed', (snapshot) => {
+      this.apply(snapshot as NativeSnapshot);
+      this.emitPrefs();
+    });
+  }
+
+  private async refresh() {
+    const [snapshot, engines] = await Promise.all([
+      sendWithPromise<NativeSnapshot>('kiteGetPrefs'),
+      sendWithPromise<SearchEngine[]>('kiteGetSearchEngines').catch(() => []),
+    ]);
+    this.engines = engines;
+    this.apply(snapshot);
+  }
+
+  private apply(snapshot: NativeSnapshot) {
+    this.native = snapshot.native ?? {};
+    this.kite = snapshot.kite ?? {};
+    const prefs: Prefs = { ...DEFAULT_PREFS, ...this.kite };
+    for (const [key, mapping] of Object.entries(NATIVE_PREFS)) {
+      const entry = this.native[mapping.pref];
+      if (!entry) continue;
+      if (key === 'appearance.theme' && KITE_ONLY_THEMES.has(String(this.kite[key]))) continue;
+      const value = mapping.fromNative(entry.value);
+      if (value !== undefined) prefs[key] = value;
+    }
+    const engine = this.engines.find((e) => e.isDefault);
+    if (engine) prefs['search.engine'] = engineName(engine);
+    this.prefs = prefs;
+  }
+
+  private emitPrefs() {
+    for (const listener of this.prefListeners) listener({ ...this.prefs });
+  }
+
+  isAvailable(key: string): boolean {
+    if (key === 'search.engine') return this.engines.length > 0;
+    const mapping = NATIVE_PREFS[key];
+    return !mapping || this.native[mapping.pref] !== undefined;
+  }
+
+  isEditable(key: string): boolean {
+    const mapping = NATIVE_PREFS[key];
+    return !mapping || this.native[mapping.pref]?.editable !== false;
+  }
+
+  searchEngines(): SearchEngine[] {
+    return this.engines.filter((e) => e.canMakeDefault || e.isDefault);
+  }
+
+  override async getPrefs() {
+    await this.ready.catch(() => undefined);
+    return { ...this.prefs };
+  }
+
+  override async setPref(key: string, value: PrefValue) {
+    await this.ready.catch(() => undefined);
+    this.prefs = { ...this.prefs, [key]: value };
+    this.emitPrefs();
+    if (key === 'search.engine') {
+      const engine = this.engines.find((e) => engineName(e) === value && e.canMakeDefault);
+      if (engine) this.engines = await sendWithPromise<SearchEngine[]>('kiteSetSearchEngine', engine.id);
+      return;
+    }
+    const mapping = NATIVE_PREFS[key];
+    if (mapping) {
+      const nativeValue = key === 'appearance.theme' && value === 'oled' ? 2 : mapping.toNative(value);
+      if (nativeValue !== undefined && this.native[mapping.pref]?.editable) {
+        await sendWithPromise('kiteSetPref', mapping.pref, nativeValue).catch(() => undefined);
+      }
+      if (key !== 'appearance.theme') return;
+    }
+    this.kite = { ...this.kite, [key]: value };
+    await sendWithPromise('kiteSetKitePrefs', this.kite).catch(() => undefined);
+  }
+
+  override async resetPrefs(prefix?: string) {
+    await this.ready.catch(() => undefined);
+    this.kite = Object.fromEntries(Object.entries(this.kite).filter(([key]) => prefix && !key.startsWith(prefix)));
+    await sendWithPromise('kiteSetKitePrefs', this.kite).catch(() => undefined);
+  }
+}
+
 let instance: BrowserBridge | undefined;
 
 export function bridge(): BrowserBridge {
-  instance ??= new LocalBridge();
+  instance ??= insideKite && hasNativeSettings() ? new NativeBridge() : new LocalBridge();
   return instance;
+}
+
+export function nativeSettings(): NativeBridge | undefined {
+  const current = bridge();
+  return current instanceof NativeBridge ? current : undefined;
 }

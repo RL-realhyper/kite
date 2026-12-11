@@ -1,0 +1,36 @@
+#include "chrome/browser/ui/webui/kite/kite_ui.h"
+
+#include <memory>
+
+#include "chrome/browser/profiles/profile.h"
+#include "chrome/browser/ui/webui/kite/kite_prefs_handler.h"
+#include "chrome/grit/kite_webui_resources.h"
+#include "chrome/grit/kite_webui_resources_map.h"
+#include "content/public/browser/web_ui.h"
+#include "content/public/browser/web_ui_data_source.h"
+#include "services/network/public/mojom/content_security_policy.mojom.h"
+#include "ui/webui/webui_util.h"
+
+KiteUI::KiteUI(content::WebUI* web_ui) : content::WebUIController(web_ui) {
+  content::WebUIDataSource* source = content::WebUIDataSource::CreateAndAdd(
+      Profile::FromWebUI(web_ui), kKiteUIHost);
+  webui::SetupWebUIDataSource(source, kKiteWebuiResources,
+                              IDR_KITE_WEBUI_SETTINGS_HTML);
+  source->AddResourcePath("settings", IDR_KITE_WEBUI_SETTINGS_HTML);
+  source->AddResourcePath("welcome", IDR_KITE_WEBUI_WELCOME_HTML);
+  source->DisableTrustedTypesCSP();
+  source->OverrideContentSecurityPolicy(
+      network::mojom::CSPDirectiveName::ScriptSrc, "script-src 'self';");
+  source->OverrideContentSecurityPolicy(
+      network::mojom::CSPDirectiveName::StyleSrc,
+      "style-src 'self' 'unsafe-inline';");
+  source->OverrideContentSecurityPolicy(
+      network::mojom::CSPDirectiveName::ImgSrc, "img-src 'self' data: blob:;");
+  source->OverrideContentSecurityPolicy(
+      network::mojom::CSPDirectiveName::FontSrc, "font-src 'self' data:;");
+  source->OverrideContentSecurityPolicy(
+      network::mojom::CSPDirectiveName::ConnectSrc, "connect-src 'self';");
+  web_ui->AddMessageHandler(std::make_unique<KitePrefsHandler>());
+}
+
+KiteUI::~KiteUI() = default;

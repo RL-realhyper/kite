@@ -1,12 +1,13 @@
 import { LitElement, css, html, nothing, type TemplateResult } from 'lit';
 import { unsafeStatic, html as staticHtml } from 'lit/static-html.js';
-import { bridge } from '../lib/bridge';
+import { bridge, nativeSettings } from '../lib/bridge';
 import { openInBrowser } from '../lib/embed';
 import type { PrefValue, Prefs } from '../lib/prefs';
 import { applyAppearance, watchSystemAppearance } from '../lib/theme';
 import { focusRing } from '../components/controls';
 import { CATEGORIES, type Category, type Platform, type Row, type Section } from './schema';
 import type { ClearDataDialog, ImportDialog } from './dialogs';
+import { isLocked, liveCategories } from './live';
 
 function currentPlatform(): Platform {
   const ua = navigator.userAgent;
@@ -21,8 +22,9 @@ function rowText(row: Row): string {
 }
 
 export class SettingsApp extends LitElement {
-  static properties = { prefs: { state: true }, page: { state: true }, query: { state: true }, toast: { state: true }, navOpen: { state: true } };
+  static properties = { prefs: { state: true }, categories: { state: true }, page: { state: true }, query: { state: true }, toast: { state: true }, navOpen: { state: true } };
   prefs: Prefs = {};
+  categories: Category[] = CATEGORIES;
   page = 'start';
   query = '';
   toast = '';
@@ -90,10 +92,12 @@ export class SettingsApp extends LitElement {
   async connectedCallback() {
     super.connectedCallback();
     this.prefs = await bridge().getPrefs();
+    const native = nativeSettings();
+    if (native) this.categories = liveCategories(CATEGORIES, native);
     bridge().onPrefsChanged((p) => { this.prefs = p; applyAppearance(p); });
     applyAppearance(this.prefs);
     watchSystemAppearance(() => applyAppearance(this.prefs));
-    const fromHash = () => { const id = location.hash.slice(1); if (CATEGORIES.some((c) => c.id === id)) this.page = id; };
+    const fromHash = () => { const id = location.hash.slice(1); if (this.categories.some((c) => c.id === id)) this.page = id; };
     window.addEventListener('hashchange', fromHash);
     fromHash();
     this.addEventListener('pref-change', (e: Event) => { const { key, value } = (e as CustomEvent).detail; this.setPref(key, value); });
@@ -140,7 +144,9 @@ export class SettingsApp extends LitElement {
       case 'reset': if (confirm('Reset all settings to their defaults? Bookmarks, history and passwords are kept.')) { await bridge().resetPrefs(); this.notify('Settings reset'); } break;
       case 'default-browser': this.notify('Your system will ask you to confirm'); break;
       case 'open-whats-new': if (!openInBrowser('kite://whats-new')) location.href = 'whats-new.html'; break;
-      default: this.notify('This opens in Kite');
+      default:
+        if (name.startsWith('chrome:')) location.assign(`chrome://${name.slice(7)}`);
+        else this.notify('This opens in Kite');
     }
   }
 
@@ -176,7 +182,8 @@ export class SettingsApp extends LitElement {
 
   private renderRow(row: Row, crumb?: string) {
     if (row.platforms && !row.platforms.includes(this.platform)) return nothing;
-    const disabled = row.requires ? !this.prefs[row.requires] : false;
+    const native = nativeSettings();
+    const disabled = (row.requires ? !this.prefs[row.requires] : false) || (native ? isLocked(row, native) : false);
     const cls = (extra: string) => `row ${extra} ${disabled ? 'disabled' : ''}`;
     const head = (row.label || crumb) ? html`<div class="text">${crumb ? html`<div class="crumb">${crumb}</div>` : nothing}${row.label ? html`<div class="label">${row.label}</div>` : nothing}${row.description ? html`<div class="desc">${row.description}</div>` : nothing}</div>` : nothing;
     if (row.kind === 'widget') {
@@ -198,7 +205,7 @@ export class SettingsApp extends LitElement {
   private renderSearch() {
     const q = this.query.trim().toLowerCase();
     const hits: Array<{ category: Category; section: Section }> = [];
-    for (const category of CATEGORIES) for (const section of category.sections) {
+    for (const category of this.categories) for (const section of category.sections) {
       const rows = section.rows.filter((r) => rowText(r).includes(q) || section.title.toLowerCase().includes(q));
       if (rows.length) hits.push({ category, section: { ...section, rows } });
     }
@@ -206,12 +213,13 @@ export class SettingsApp extends LitElement {
   }
 
   render() {
-    const category = CATEGORIES.find((c) => c.id === this.page) ?? CATEGORIES[0];
-    const main = CATEGORIES.slice(0, -1);
+    const category = this.categories.find((c) => c.id === this.page) ?? this.categories[0];
+    const main = this.categories.filter((c) => c.id !== 'about');
+    const dividers = this.categories === CATEGORIES;
     return html`
       <nav class=${this.navOpen ? 'open' : ''} aria-label="Settings sections">
         <div class="brand"><kite-icon name="kite" size="26"></kite-icon>Settings</div>
-        ${main.map((c, i) => html`${i === 9 || i === 13 ? html`<hr />` : nothing}<a href="#${c.id}" aria-current=${this.page === c.id && !this.query ? 'page' : 'false'} @click=${() => { this.query = ''; this.navOpen = false; }}><kite-icon name=${c.icon} size="20"></kite-icon>${c.title}</a>`)}
+        ${main.map((c, i) => html`${dividers && (i === 9 || i === 13) ? html`<hr />` : nothing}<a href="#${c.id}" aria-current=${this.page === c.id && !this.query ? 'page' : 'false'} @click=${() => { this.query = ''; this.navOpen = false; }}><kite-icon name=${c.icon} size="20"></kite-icon>${c.title}</a>`)}
         <hr /><a href="#about" aria-current=${this.page === 'about' && !this.query ? 'page' : 'false'} @click=${() => (this.query = '')}><kite-icon name="kite" size="20"></kite-icon>About Kite</a>
       </nav>
       <main>
