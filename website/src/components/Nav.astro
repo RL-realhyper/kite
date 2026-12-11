@@ -41,6 +41,12 @@ const path = Astro.url.pathname;
   .menu-toggle { display: none; }
   .sheet { pointer-events: auto; position: absolute; top: 72px; width: min(420px, calc(100vw - 32px)); padding: 12px; display: flex; flex-direction: column; }
   .sheet[hidden] { display: none; }
+  .sheet { transform-origin: top right; }
+  .sheet.opening { animation: sheet-in 300ms var(--kite-motion-easing-emphasized) both; }
+  .sheet.closing { pointer-events: none; animation: sheet-out 200ms var(--kite-motion-easing-standard) forwards; }
+  @keyframes sheet-in { from { opacity: 0; transform: scale(0.94) translateY(-6px); filter: blur(12px); } }
+  @keyframes sheet-out { to { opacity: 0; transform: scale(0.94) translateY(-6px); filter: blur(12px); } }
+  @media (prefers-reduced-motion: reduce) { .sheet.opening, .sheet.closing { animation: none; } }
   .sheet a { padding: 14px 16px; border-radius: 14px; color: var(--kite-theme-text-primary); text-decoration: none; font-weight: 500; }
   .sheet a:hover { background: var(--kite-theme-bg-surface-sunken); }
   @media (max-width: 900px) {
@@ -62,10 +68,24 @@ const path = Astro.url.pathname;
     });
     const menu = document.querySelector<HTMLButtonElement>('.menu-toggle');
     const sheet = document.querySelector<HTMLElement>('.sheet');
+    const still = () => matchMedia('(prefers-reduced-motion: reduce)').matches;
     menu?.addEventListener('click', () => {
-      const open = sheet!.hidden;
-      sheet!.hidden = !open;
+      if (!sheet) return;
+      const open = sheet.hidden || sheet.classList.contains('closing');
       menu.setAttribute('aria-expanded', String(open));
+      sheet.classList.remove('opening', 'closing');
+      if (open) {
+        sheet.hidden = false;
+        if (!still()) sheet.classList.add('opening');
+        return;
+      }
+      if (still()) { sheet.hidden = true; return; }
+      sheet.classList.add('closing');
+      sheet.addEventListener('animationend', () => {
+        if (!sheet.classList.contains('closing')) return;
+        sheet.classList.remove('closing');
+        sheet.hidden = true;
+      }, { once: true });
     });
   };
   document.addEventListener('astro:page-load', setup);

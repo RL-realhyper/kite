@@ -41,7 +41,7 @@ export class TabStrip extends LitElement {
     .tab.grouped::after { content: ''; position: absolute; left: 10px; right: 10px; bottom: 1px; height: 2px; border-radius: 2px; background: var(--group); opacity: 0.85; }
     :host([vertical]) .tab.grouped::after { left: 2px; right: auto; top: 8px; bottom: 8px; width: 3px; height: auto; }
     .tab.enter { animation: enter var(--kite-motion-duration-slow) cubic-bezier(0.34, 1.3, 0.64, 1); }
-    @keyframes enter { from { opacity: 0; transform: translateY(6px) scale(0.92); } }
+    @keyframes enter { from { opacity: 0; transform: translateY(6px) scale(0.92); filter: blur(6px); } }
     .tab.leaving { pointer-events: none; animation: leave var(--kite-motion-duration-base) var(--kite-motion-easing-exit) forwards; }
     @keyframes leave { to { opacity: 0; transform: translateY(-10px) scale(0.96); filter: blur(4px); } }
     .fav { position: relative; display: grid; place-items: center; width: 16px; height: 16px; flex: none; color: var(--kite-theme-accent-default); }
@@ -68,6 +68,8 @@ export class TabStrip extends LitElement {
     .menu { position: fixed; z-index: 50; margin: 0; inset: auto; border: none; overflow: visible; color: inherit; min-width: 280px; padding: 8px; border-radius: 20px; background: var(--kite-glass-bg); -webkit-backdrop-filter: var(--kite-glass-filter); backdrop-filter: var(--kite-glass-filter);
       box-shadow: inset 0 0 0 1px var(--kite-theme-border-luminous), 0 18px 56px -18px rgb(7 11 28 / 0.5); animation: pop var(--kite-motion-duration-base) cubic-bezier(0.34, 1.3, 0.64, 1); }
     @keyframes pop { from { opacity: 0; transform: scale(0.95); filter: blur(10px); } }
+    .menu.closing { pointer-events: none; animation: menu-out 190ms var(--kite-motion-easing-standard) forwards; }
+    @keyframes menu-out { to { opacity: 0; transform: scale(0.95); filter: blur(10px); } }
     .menu button { all: unset; box-sizing: border-box; display: flex; align-items: center; gap: 12px; width: 100%; min-height: 38px; padding: 9px 14px 9px 12px; border-radius: 12px; cursor: pointer; font: 400 14px/1.25 var(--kite-font-family-ui); color: var(--kite-theme-text-primary); }
     .menu button:hover:not([disabled]), .menu button:focus-visible, .menu button[aria-expanded=true] { background: color-mix(in srgb, var(--kite-theme-accent-lavender) 70%, transparent); }
     .menu button[disabled] { cursor: default; color: var(--kite-theme-text-secondary); opacity: 0.6; }
@@ -102,7 +104,8 @@ export class TabStrip extends LitElement {
     if (this.menu && !e.composedPath().some((n) => n instanceof HTMLElement && n.classList.contains('menu'))) this.menu = null;
   };
 
-  protected willUpdate(_: PropertyValues) {
+  protected willUpdate(changed: PropertyValues) {
+    if (changed.has('menu') && changed.get('menu') && !this.menu) this.fadeOutMenu();
     this.rects.clear();
     this.renderRoot?.querySelectorAll<HTMLElement>('[data-key]').forEach((el) => this.rects.set(el.dataset.key!, el.getBoundingClientRect()));
   }
@@ -316,6 +319,21 @@ export class TabStrip extends LitElement {
       <div class="strip" role="tablist" aria-orientation=${this.vertical ? 'vertical' : 'horizontal'}>${repeat(items, (i) => i.key, (i) => i.render())}</div>
       <button class="new" aria-label="New tab" title="New tab (Ctrl+T)" @click=${() => m.open()}><kite-icon name="plus" size="18"></kite-icon></button>
       ${this.menu && (menuTab || menuGroup) ? html`<div class="menu" role="menu" popover="manual" style="left:${this.menu.x}px;top:${this.menu.y}px">${menuTab ? this.renderTabMenu(menuTab) : this.renderGroupMenu(menuGroup!)}</div>` : nothing}`;
+  }
+
+  private fadeOutMenu() {
+    const motion = document.documentElement.dataset.motion;
+    if (motion === 'off' || motion === 'reduced' || matchMedia('(prefers-reduced-motion: reduce)').matches) return;
+    const menu = this.renderRoot?.querySelector<HTMLElement>('.menu:not(.sub)');
+    if (!menu) return;
+    const ghost = menu.cloneNode(true) as HTMLElement;
+    ghost.classList.add('closing');
+    ghost.removeAttribute('role');
+    ghost.setAttribute('aria-hidden', 'true');
+    ghost.inert = true;
+    this.renderRoot.appendChild(ghost);
+    if (ghost.hasAttribute('popover')) ghost.showPopover();
+    window.setTimeout(() => ghost.remove(), 200);
   }
 
   private placeMenu(changed: PropertyValues) {

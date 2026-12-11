@@ -22,7 +22,7 @@ export class ScreenshotOverlay extends LitElement {
     .size { position: absolute; transform: translateY(calc(-100% - 8px)); padding: 3px 8px; border-radius: 8px; font: 600 12px/1.4 var(--kite-font-family-mono); background: var(--kite-theme-bg-surface-strong); }
     .bar { position: absolute; display: flex; gap: 6px; padding: 6px; border-radius: 999px; cursor: default; background: var(--kite-glass-bg); -webkit-backdrop-filter: var(--kite-glass-filter); backdrop-filter: var(--kite-glass-filter);
       box-shadow: inset 0 0 0 1px var(--kite-theme-border-luminous), 0 16px 40px -14px rgb(7 11 28 / 0.55); animation: pop var(--kite-motion-duration-base) cubic-bezier(0.34, 1.3, 0.64, 1); }
-    @keyframes pop { from { opacity: 0; transform: scale(0.95); } }
+    @keyframes pop { from { opacity: 0; transform: scale(0.94); filter: blur(10px); } }
     .bar button { all: unset; box-sizing: border-box; cursor: pointer; display: inline-flex; align-items: center; gap: 8px; height: 36px; padding: 0 14px 0 12px; border-radius: 999px; font: 600 13.5px/1 var(--kite-font-family-ui); }
     .bar button:hover, .bar button:focus-visible { background: color-mix(in srgb, var(--kite-theme-accent-lavender) 70%, transparent); }
     .bar button.primary { background: var(--kite-ui-accent-strong, var(--kite-ui-accent)); color: var(--kite-theme-text-on-accent, #fff); }

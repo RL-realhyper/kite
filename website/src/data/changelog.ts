@@ -297,6 +297,7 @@ export const changelog: ChangelogRelease[] = [
               Fixed: ['Menus and panels opened from the toolbar are real frosted glass again: the toolbar’s own blur had stopped them from blurring the page behind. The glass is also clearer and stronger, with a soft light edge along the top.'],
               Added: ['Kite’s day and twilight colours now paint the browser itself: window frame, tabs, toolbar, address bar and menus. Choosing another accent colour in Kite’s settings recolours the browser too, and a theme you install yourself still takes over.'],
               Changed: [
+                'Menus, panels, pop-ups, dialogs and notices now zoom in through a blur when they open, and the toolbar menus, the tab right-click menu and the website’s mobile menu zoom back out through a blur when they close.',
                 'The Downloads and What’s new pages now use the same frosted-glass cards and blur-in motion as the rest of Kite.','Chromium’s own pages inside Kite (settings, history, downloads, extensions, flags and the rest) use Kite’s font and Kite’s rounder cards with softer shadows.'],
             },
           },

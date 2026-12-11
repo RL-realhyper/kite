@@ -17,6 +17,13 @@ const panelBase = [focusRing, css`
   @keyframes open { from { transform: scale(0.94) translateY(-6px); } }
   @keyframes glass-in { from { opacity: 0; } }
   @keyframes content-in { from { opacity: 0; filter: blur(12px); } }
+  :host([closing]) { pointer-events: none; animation: close 200ms var(--kite-motion-easing-standard) forwards; }
+  :host([closing])::before { animation: glass-out 200ms var(--kite-motion-easing-standard) forwards; }
+  :host([closing]) > :not(style) { animation: content-out 200ms var(--kite-motion-easing-standard) forwards; }
+  @keyframes close { to { transform: scale(0.94) translateY(-6px); } }
+  @keyframes glass-out { to { opacity: 0; } }
+  @keyframes content-out { to { opacity: 0; filter: blur(12px); } }
+  @keyframes close-fade { to { opacity: 0; transform: scale(0.94) translateY(-6px); filter: blur(10px); } }
   :host-context([data-reduce-transparency='true'])::before { backdrop-filter: none; background: var(--kite-theme-bg-surface-strong); }
   .row { display: flex; align-items: center; gap: 12px; }
   .grow { flex: 1; min-width: 0; }
@@ -51,6 +58,7 @@ export class ShieldPanel extends LitElement {
     :host { width: 380px; max-height: min(720px, calc(100vh - 120px)); overflow-y: auto; scrollbar-width: thin; }
     :host { background: var(--kite-glass-sheen), var(--kite-glass-bg); -webkit-backdrop-filter: var(--kite-glass-filter); backdrop-filter: var(--kite-glass-filter); }
     :host::before { display: none; }
+    :host([closing]) { animation: close-fade 200ms var(--kite-motion-easing-standard) forwards; }
     .counter { all: unset; box-sizing: border-box; display: flex; align-items: center; gap: 14px; width: 100%; margin-top: 16px; padding: 16px 18px; border-radius: 22px; cursor: pointer;
       background: var(--kite-theme-bg-surface-sunken); transition: background var(--kite-motion-duration-fast); }
     .counter:hover:not([disabled]) { background: color-mix(in srgb, var(--kite-theme-accent-lavender) 45%, var(--kite-theme-bg-surface-sunken)); }
@@ -360,7 +368,7 @@ export class MainMenu extends LitElement {
     .zoom .split { width: 1px; height: 20px; margin: 0 4px; background: var(--kite-theme-border-subtle); }
     .sub { position: absolute; right: calc(100% + 6px); width: 320px; padding: 6px; border-radius: 18px; background: var(--kite-glass-sheen), var(--kite-glass-bg); -webkit-backdrop-filter: var(--kite-glass-filter); backdrop-filter: var(--kite-glass-filter);
       box-shadow: inset 0 0 0 1px var(--kite-theme-border-luminous), 0 20px 48px -18px rgb(7 11 28 / 0.45); animation: slide var(--kite-motion-duration-base) var(--kite-motion-easing-standard); }
-    @keyframes slide { from { opacity: 0; transform: translateX(6px); } }
+    @keyframes slide { from { opacity: 0; transform: translateX(6px) scale(0.96); filter: blur(8px); } }
     .heading { padding: 10px 12px 6px; font: 600 11px/1 var(--kite-font-family-ui); letter-spacing: 0.06em; text-transform: uppercase; color: var(--kite-theme-text-secondary); }
     .empty { padding: 4px 12px 10px; font-size: 13px; color: var(--kite-theme-text-secondary); }
     .title { overflow: hidden; text-overflow: ellipsis; }

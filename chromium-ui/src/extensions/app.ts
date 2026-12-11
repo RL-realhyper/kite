@@ -70,7 +70,7 @@ export class ExtensionsApp extends LitElement {
     .dev { justify-self: end; display: flex; align-items: center; gap: 12px; font-size: 14px; }
     .devbar { display: flex; flex-wrap: wrap; gap: 10px; padding: 12px clamp(16px, 4vw, 40px); border-bottom: 1px solid var(--kite-theme-border-subtle);
       background: color-mix(in srgb, var(--kite-theme-accent-lavender) 30%, transparent); animation: reveal var(--kite-motion-duration-base) var(--kite-motion-easing-standard); }
-    @keyframes reveal { from { opacity: 0; transform: translateY(-6px); } }
+    @keyframes reveal { from { opacity: 0; transform: translateY(-6px) scale(0.98); filter: blur(8px); } }
     .layout { display: grid; grid-template-columns: 210px 1fr; gap: 32px; padding: 28px clamp(16px, 4vw, 40px) 96px; }
     nav { display: flex; flex-direction: column; gap: 4px; position: sticky; top: 100px; align-self: start; }
     nav a { padding: 10px 14px; border-radius: 14px; color: var(--kite-theme-text-primary); text-decoration: none; font: 500 14px/1.2 var(--kite-font-family-ui); }
@@ -86,7 +86,7 @@ export class ExtensionsApp extends LitElement {
     .grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(300px, 1fr)); gap: 14px; }
     .card { display: flex; flex-direction: column; gap: 12px; padding: 18px; border-radius: 22px; background: var(--kite-theme-bg-surface);
       box-shadow: 0 0 0 1px var(--kite-theme-border-luminous), 0 14px 34px -28px var(--kite-theme-shadow-color); animation: lift var(--kite-motion-duration-slow) var(--kite-motion-easing-emphasized) both; }
-    @keyframes lift { from { opacity: 0; transform: translateY(8px); } }
+    @keyframes lift { from { opacity: 0; transform: translateY(8px); filter: blur(8px); } }
     .top { display: flex; gap: 14px; align-items: flex-start; }
     .tile { display: grid; place-items: center; width: 44px; height: 44px; flex: none; border-radius: 14px; font: 600 19px/1 var(--kite-font-family-ui); color: #0E1A33; overflow: hidden; transition: filter var(--kite-motion-duration-base), opacity var(--kite-motion-duration-base); }
     .tile img { width: 100%; height: 100%; object-fit: contain; }
@@ -127,10 +127,10 @@ export class ExtensionsApp extends LitElement {
     .key.recording { box-shadow: inset 0 0 0 2px var(--kite-theme-focus-ring); background: var(--kite-theme-bg-surface-strong); color: var(--kite-ui-accent); }
     .key.unset { color: var(--kite-theme-text-secondary); font-family: var(--kite-font-family-ui); }
     .scrim { position: fixed; inset: 0; z-index: 20; display: grid; place-items: center; background: rgb(7 11 28 / 0.3); animation: fade var(--kite-motion-duration-base); }
-    @keyframes fade { from { opacity: 0; } }
+    @keyframes fade { from { opacity: 0; backdrop-filter: blur(0); } }
     .dialog { width: min(440px, calc(100vw - 32px)); padding: 24px; border-radius: 26px; background: var(--kite-theme-bg-surface-strong); box-shadow: inset 0 0 0 1px var(--kite-theme-border-luminous), 0 30px 80px -24px rgb(7 11 28 / 0.5);
       animation: pop var(--kite-motion-duration-slow) cubic-bezier(0.34, 1.2, 0.64, 1); }
-    @keyframes pop { from { opacity: 0; transform: translateY(8px) scale(0.97); } }
+    @keyframes pop { from { opacity: 0; transform: translateY(8px) scale(0.94); filter: blur(12px); } }
     .dialog h2 { margin: 0 0 8px; font: 600 19px/1.3 var(--kite-font-family-ui); }
     .dialog p { margin: 0 0 18px; font-size: 14px; line-height: 1.55; color: var(--kite-theme-text-secondary); }
     .dialog .field { display: flex; flex-direction: column; gap: 6px; margin-bottom: 14px; font: 500 13px/1 var(--kite-font-family-ui); }

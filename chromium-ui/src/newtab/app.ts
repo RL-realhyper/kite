@@ -66,7 +66,7 @@ export class NewTabApp extends LitElement {
     .menu { position: absolute; top: calc(100% + 8px); right: 0; z-index: 5; min-width: 200px; padding: 6px; border-radius: 20px;
       background: var(--kite-theme-bg-surface-strong); box-shadow: inset 0 0 0 1px var(--kite-theme-border-luminous), 0 16px 48px -16px var(--kite-theme-shadow-color);
       animation: pop var(--kite-motion-duration-base) cubic-bezier(0.34, 1.3, 0.64, 1); transform-origin: top right; }
-    @keyframes pop { from { opacity: 0; transform: scale(0.94) translateY(-4px); } }
+    @keyframes pop { from { opacity: 0; transform: scale(0.92) translateY(-4px); filter: blur(10px); } }
     .menu button { all: unset; box-sizing: border-box; display: flex; align-items: center; justify-content: space-between; gap: 12px; width: 100%; padding: 9px 12px; border-radius: 12px; cursor: pointer; font: 400 14px/1.2 var(--kite-font-family-ui); }
     .menu button:hover, .menu button:focus-visible { background: color-mix(in srgb, var(--kite-theme-accent-lavender) 70%, transparent); outline: none; }
     .menu kite-icon { color: var(--kite-theme-accent-default); }
@@ -106,7 +106,7 @@ export class NewTabApp extends LitElement {
     aside { position: absolute; top: 16px; right: 16px; bottom: 16px; width: min(400px, calc(100vw - 32px)); overflow-y: auto; padding: 24px; border-radius: 28px; z-index: 9;
       background: var(--kite-theme-bg-surface-strong); box-shadow: inset 0 0 0 1px var(--kite-theme-border-luminous), 0 30px 80px -30px rgb(7 11 28 / 0.45);
       animation: slide var(--kite-motion-duration-slow) cubic-bezier(0.34, 1.2, 0.64, 1); }
-    @keyframes slide { from { opacity: 0; transform: translateX(32px); } }
+    @keyframes slide { from { opacity: 0; transform: translateX(32px) scale(0.97); filter: blur(10px); } }
     aside h2 { margin: 0 0 4px; font: 400 32px/1.1 var(--kite-font-family-display); }
     aside h3 { margin: 24px 0 8px; font: 600 12px/1 var(--kite-font-family-ui); letter-spacing: 0.06em; text-transform: uppercase; color: var(--kite-theme-text-secondary); }
     .note { margin: 0; font: 400 13px/1.5 var(--kite-font-family-ui); color: var(--kite-theme-text-secondary); }

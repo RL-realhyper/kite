@@ -61,7 +61,7 @@ export class SettingsApp extends LitElement {
     .card { border-radius: var(--kite-radius-card); background: var(--kite-theme-bg-surface); backdrop-filter: blur(24px);
       box-shadow: 0 0 0 1px var(--kite-theme-border-luminous), 0 16px 40px -28px var(--kite-theme-shadow-color); overflow: hidden; }
     :host-context([data-reduce-transparency='true']) .card { backdrop-filter: none; background: var(--kite-theme-bg-surface-strong); }
-    @keyframes lift { from { opacity: 0; transform: translateY(10px); } }
+    @keyframes lift { from { opacity: 0; transform: translateY(10px) scale(0.96); filter: blur(8px); } }
     @keyframes rise { from { opacity: 0; transform: translateY(14px) scale(0.985); filter: blur(10px); } }
     .view { display: flex; flex-direction: column; gap: calc(40px * var(--kite-density)); }
     .view > * { animation: rise 520ms var(--kite-motion-easing-emphasized) both; }

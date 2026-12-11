@@ -11,7 +11,7 @@ const dialogStyles = [widgetStyles, css`
   }
   dialog[open] { animation: rise var(--kite-motion-duration-slow) cubic-bezier(0.34, 1.3, 0.64, 1); }
   dialog::backdrop { background: rgb(7 11 28 / 0.35); backdrop-filter: blur(6px); }
-  @keyframes rise { from { opacity: 0; transform: translateY(16px) scale(0.97); } }
+  @keyframes rise { from { opacity: 0; transform: translateY(16px) scale(0.94); filter: blur(12px); } }
   .body { padding: 28px 32px 8px; display: flex; flex-direction: column; gap: 6px; }
   h2 { margin: 0 0 4px; font: 600 22px/1.25 var(--kite-font-family-ui); }
   footer { display: flex; justify-content: flex-end; gap: 8px; padding: 16px 32px 24px; }
