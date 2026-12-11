@@ -35,7 +35,6 @@ export const changelog: ChangelogRelease[] = [
           {
             date: '2026-12-11',
             changes: {
-              Changed: ['While tabs switch, the space around the shrinking page is filled with mirrored copies of the page itself, like a motion tile with mirrored edges, so the edges never go empty. The blur now runs over the whole view at once, so no dark lines appear at the edges or between the copies. The page itself gets a soft lit edge and shadow while the copies dim slightly, so the zoom stays easy to see on sites with a plain background.'],
               Added: ['Switching tabs in Kite’s interface preview animates: the tab you leave sinks inward, blurs and fades, and the new one grows out from the same spot into full view. Inside the browser itself this comes with the native interface work, because Chromium draws the page area in its own code.'],
             },
           },
