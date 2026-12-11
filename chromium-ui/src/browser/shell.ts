@@ -107,10 +107,10 @@ export class KiteBrowser extends LitElement {
     .notice span { flex: 1; }
     .content { position: relative; min-height: 0; overflow: hidden; background: var(--kite-theme-bg-canvas); }
     .tile { position: absolute; inset: 0; }
-    .content.switching .tile.l { -webkit-box-reflect: left -3px; }
-    .content.switching .tile.r { -webkit-box-reflect: right -3px; }
-    .content.switching .tile.u { -webkit-box-reflect: above -3px; }
-    .content.switching .tile.d { -webkit-box-reflect: below -3px; }
+    .content.switching .tile.l { -webkit-box-reflect: left -3px linear-gradient(rgb(0 0 0 / 0.72), rgb(0 0 0 / 0.72)); }
+    .content.switching .tile.r { -webkit-box-reflect: right -3px linear-gradient(rgb(0 0 0 / 0.72), rgb(0 0 0 / 0.72)); }
+    .content.switching .tile.u { -webkit-box-reflect: above -3px linear-gradient(rgb(0 0 0 / 0.72), rgb(0 0 0 / 0.72)); }
+    .content.switching .tile.d { -webkit-box-reflect: below -3px linear-gradient(rgb(0 0 0 / 0.72), rgb(0 0 0 / 0.72)); }
     :host-context([data-motion='off']) .veil, :host-context([data-motion='reduced']) .veil { display: none; }
     :host-context([data-motion='off']) .content.switching .tile, :host-context([data-motion='reduced']) .content.switching .tile { -webkit-box-reflect: none; }
     :host([vertical]) .content { grid-column: 2; }
@@ -119,8 +119,10 @@ export class KiteBrowser extends LitElement {
     .page.switched { animation: arrive 340ms var(--kite-motion-easing-emphasized) 70ms both; }
     .page.leaving { z-index: 0; pointer-events: none; animation: recede 300ms var(--kite-motion-easing-standard) forwards; }
     @keyframes swap { from { opacity: 0; transform: translateX(8px); } }
-    @keyframes recede { to { opacity: 0; transform: scale(0.92); } }
-    @keyframes arrive { from { opacity: 0; transform: scale(0.92); } }
+    @keyframes recede { to { opacity: 0; transform: scale(0.88); } }
+    @keyframes arrive { from { opacity: 0; transform: scale(0.88); } }
+    .content.switching .page::after { content: ''; position: absolute; inset: 0; z-index: 1; pointer-events: none; border-radius: 4px;
+      box-shadow: 0 0 0 1px var(--kite-theme-border-luminous), 0 28px 70px -18px rgb(7 11 28 / 0.55), 0 0 0 100vmax rgb(7 11 28 / 0.08); }
     .veil { position: absolute; inset: 0; z-index: 2; pointer-events: none; animation: veil 420ms var(--kite-motion-easing-standard) both; }
     @keyframes veil { 0% { -webkit-backdrop-filter: blur(0); backdrop-filter: blur(0); } 45% { -webkit-backdrop-filter: blur(16px); backdrop-filter: blur(16px); } 100% { -webkit-backdrop-filter: blur(0); backdrop-filter: blur(0); } }
     :host-context([data-motion='off']) .page, :host-context([data-motion='reduced']) .page { animation: none !important; }
