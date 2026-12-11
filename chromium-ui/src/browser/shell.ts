@@ -1,5 +1,5 @@
 import { LitElement, css, html, nothing } from 'lit';
-import { keyed } from 'lit/directives/keyed.js';
+import { repeat } from 'lit/directives/repeat.js';
 import { bridge } from '../lib/bridge';
 import type { Prefs } from '../lib/prefs';
 import { applyAppearance } from '../lib/theme';
@@ -57,6 +57,10 @@ export class KiteBrowser extends LitElement {
   private updateTimer?: number;
   wipe = false;
   private model = new BrowserModel();
+  private outgoing: { key: string; tab: Tab } | null = null;
+  private outgoingTimer?: number;
+  private lastPage: { key: string; tab: Tab } | null = null;
+  private entrance = new Map<string, 'switched' | 'navigated' | ''>();
   private loads = new Map<string, number>();
 
   static styles = [focusRing, tileStyles, css`
@@ -101,8 +105,15 @@ export class KiteBrowser extends LitElement {
     .notice span { flex: 1; }
     .content { position: relative; min-height: 0; overflow: hidden; }
     :host([vertical]) .content { grid-column: 2; }
-    .page { position: absolute; inset: 0; animation: swap var(--kite-motion-duration-base) var(--kite-motion-easing-standard); }
+    .page { position: absolute; inset: 0; z-index: 1; transform-origin: 50% 45%; }
+    .page.navigated { animation: swap var(--kite-motion-duration-base) var(--kite-motion-easing-standard); }
+    .page.switched { animation: arrive 340ms var(--kite-motion-easing-emphasized) 70ms both; }
+    .page.leaving { z-index: 0; pointer-events: none; animation: recede 300ms var(--kite-motion-easing-standard) forwards; }
     @keyframes swap { from { opacity: 0; transform: translateX(8px); } }
+    @keyframes recede { to { opacity: 0; transform: scale(0.92); filter: blur(16px); } }
+    @keyframes arrive { from { opacity: 0; transform: scale(0.92); filter: blur(16px); } }
+    :host-context([data-motion='off']) .page, :host-context([data-motion='reduced']) .page { animation: none !important; }
+    :host-context([data-motion='off']) .page.leaving, :host-context([data-motion='reduced']) .page.leaving { display: none; }
     iframe { width: 100%; height: 100%; border: none; display: block; }
     .article { height: 100%; overflow-y: auto; background: var(--kite-theme-bg-canvas); }
     .article .col { max-width: 720px; margin: 0 auto; padding: 48px 24px 96px; display: flex; flex-direction: column; gap: 18px; }
@@ -411,6 +422,26 @@ export class KiteBrowser extends LitElement {
     </div>`;
   }
 
+  private pageKey(tab: Tab) { return tab.id + tab.url; }
+
+  private pagesFor(tab: Tab) {
+    const current = { key: this.pageKey(tab), tab };
+    const last = this.lastPage;
+    if (last && last.key !== current.key) {
+      const switched = last.tab.id !== tab.id;
+      this.entrance.set(current.key, switched ? 'switched' : 'navigated');
+      if (switched && this.model.tabs.some((t) => t.id === last.tab.id)) {
+        this.outgoing = last;
+        clearTimeout(this.outgoingTimer);
+        this.outgoingTimer = window.setTimeout(() => { this.outgoing = null; this.requestUpdate(); }, 320);
+      }
+    }
+    this.lastPage = current;
+    const pages = this.outgoing && this.outgoing.key !== current.key ? [this.outgoing, current] : [current];
+    for (const key of [...this.entrance.keys()]) if (!pages.some((p) => p.key === key)) this.entrance.delete(key);
+    return pages;
+  }
+
   protected updated(changed: Map<string, unknown>) {
     if (changed.has('editing') && this.editing) (this.renderRoot.querySelector('.omni input') as HTMLInputElement | null)?.focus();
   }
@@ -475,7 +506,7 @@ export class KiteBrowser extends LitElement {
       <main class="content">
         ${tab.loading || tab.progress < 1 && tab.progress > 0 ? html`<div class="comet" style="width:${Math.max(4, tab.progress * 100)}%;opacity:${tab.loading ? 1 : 0}"></div>` : nothing}
         ${this.wipe ? html`<div class="wipe"></div>` : nothing}
-        ${keyed(tab.id + tab.url, html`<div class="page" style=${this.zoomOf(tab.id) === 1 ? '' : `--zoom:${this.zoomOf(tab.id)}`}>${this.renderPage(tab)}</div>`)}
+        ${repeat(this.pagesFor(tab), (p) => p.key, (p) => html`<div class="page ${p.key === this.outgoing?.key ? 'leaving' : this.entrance.get(p.key) ?? ''}" style=${this.zoomOf(p.tab.id) === 1 ? '' : `--zoom:${this.zoomOf(p.tab.id)}`}>${this.renderPage(p.tab)}</div>`)}
       </main>
       ${this.shooting ? html`<kite-screenshot .target=${this.renderRoot.querySelector('main.content') as HTMLElement | null} @screenshot-done=${(e: CustomEvent) => { this.shooting = false; if (e.detail) this.notify(e.detail); }}></kite-screenshot>` : nothing}
       ${this.toast ? html`<div class="toast" role="status">${this.toast}</div>` : nothing}`;

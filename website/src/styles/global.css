@@ -83,8 +83,13 @@ a.glass:hover, .glass.card:hover { transform: translateY(-4px); background: colo
   *, *::before, *::after { animation-duration: 1ms !important; transition-duration: 1ms !important; }
 }
 
-::view-transition-old(root), ::view-transition-new(root) { animation-duration: 420ms; animation-timing-function: var(--kite-motion-easing-emphasized); }
-::view-transition-old(root) { animation-name: drift-out; }
-::view-transition-new(root) { animation-name: drift-in; }
-@keyframes drift-out { to { opacity: 0; filter: blur(8px); transform: translateY(-12px); } }
-@keyframes drift-in { from { opacity: 0; filter: blur(8px); transform: translateY(12px); } }
+::view-transition-old(root) { animation: recede 300ms var(--kite-motion-easing-standard) both; transform-origin: 50% 40vh; }
+::view-transition-new(root) { animation: arrive 360ms var(--kite-motion-easing-emphasized) 70ms both; transform-origin: 50% 40vh; }
+@keyframes recede { to { opacity: 0; transform: scale(0.92); filter: blur(16px); } }
+@keyframes arrive { from { opacity: 0; transform: scale(0.92); filter: blur(16px); } }
+@keyframes drift { 0%, 100% { transform: translateY(0) rotate(0deg); } 50% { transform: translateY(-3px) rotate(-4deg); } }
+.logo svg { animation: drift 6s ease-in-out infinite; transform-origin: 50% 30%; }
+@media (prefers-reduced-motion: reduce) {
+  ::view-transition-old(root), ::view-transition-new(root) { animation: none; }
+  .logo svg { animation: none; }
+}

@@ -1,5 +1,6 @@
 import { LitElement, css, html, nothing, type TemplateResult } from 'lit';
 import { unsafeStatic, html as staticHtml } from 'lit/static-html.js';
+import { keyed } from 'lit/directives/keyed.js';
 import { bridge, nativeSettings } from '../lib/bridge';
 import { openInBrowser } from '../lib/embed';
 import type { PrefValue, Prefs } from '../lib/prefs';
@@ -58,10 +59,15 @@ export class SettingsApp extends LitElement {
     h1 { margin: 12px 0 0; font: 400 44px/1.1 var(--kite-font-family-display); letter-spacing: -0.01em; }
     h2 { margin: 0 0 12px 4px; font: 600 15px/1.3 var(--kite-font-family-ui); color: var(--kite-theme-text-secondary); }
     .card { border-radius: var(--kite-radius-card); background: var(--kite-theme-bg-surface); backdrop-filter: blur(24px);
-      box-shadow: 0 0 0 1px var(--kite-theme-border-luminous), 0 16px 40px -28px var(--kite-theme-shadow-color); overflow: hidden;
-      animation: lift var(--kite-motion-duration-slow) var(--kite-motion-easing-emphasized) both; }
+      box-shadow: 0 0 0 1px var(--kite-theme-border-luminous), 0 16px 40px -28px var(--kite-theme-shadow-color); overflow: hidden; }
     :host-context([data-reduce-transparency='true']) .card { backdrop-filter: none; background: var(--kite-theme-bg-surface-strong); }
     @keyframes lift { from { opacity: 0; transform: translateY(10px); } }
+    @keyframes rise { from { opacity: 0; transform: translateY(14px) scale(0.985); filter: blur(10px); } }
+    .view { display: flex; flex-direction: column; gap: calc(40px * var(--kite-density)); }
+    .view > * { animation: rise 520ms var(--kite-motion-easing-emphasized) both; }
+    .view > :nth-child(2) { animation-delay: 60ms; } .view > :nth-child(3) { animation-delay: 120ms; } .view > :nth-child(4) { animation-delay: 180ms; }
+    .view > :nth-child(5) { animation-delay: 240ms; } .view > :nth-child(n + 6) { animation-delay: 300ms; }
+    :host-context([data-motion='off']) .view > *, :host-context([data-motion='reduced']) .view > * { animation: none !important; }
     .row { display: flex; align-items: center; gap: 20px; padding: calc(16px * var(--kite-density)) 22px; min-height: 56px; }
     .row + .row { border-top: 1px solid var(--kite-theme-border-subtle); }
     .row.stack { flex-direction: column; align-items: stretch; gap: 12px; }
@@ -228,7 +234,7 @@ export class SettingsApp extends LitElement {
           <label class="search"><kite-icon name="search" size="18"></kite-icon><input type="search" placeholder="Search settings" aria-label="Search settings" .value=${this.query} @input=${(e: Event) => (this.query = (e.target as HTMLInputElement).value)} /></label>
         </div>
         <div class="content">
-          ${this.query.trim() ? this.renderSearch() : html`<h1>${category.title}</h1>${category.sections.map((s) => this.renderSection(s))}`}
+          ${this.query.trim() ? this.renderSearch() : keyed(category.id, html`<div class="view"><h1>${category.title}</h1>${category.sections.map((s) => this.renderSection(s))}</div>`)}
         </div>
       </main>
       <kite-clear-data-dialog></kite-clear-data-dialog>
