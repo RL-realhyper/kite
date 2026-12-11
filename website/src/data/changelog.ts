@@ -306,6 +306,12 @@ export const changelog: ChangelogRelease[] = [
         icon: 'tools',
         days: [
           {
+            date: '2026-12-11',
+            changes: {
+              Fixed: ['Linux Arm64 builds get past two problems in the upstream build scripts: the build container now has the lld linker that Arm needs, and a missing bracket in the upstream Arm64 patch for the Rust toolchain is repaired before building.'],
+            },
+          },
+          {
             date: '2026-12-10',
             changes: {
               Added: [

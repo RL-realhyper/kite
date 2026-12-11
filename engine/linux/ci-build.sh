@@ -13,6 +13,7 @@ slice_seconds="${KITE_SLICE_SECONDS:-18000}"
 if [ "${prepare_only}" = true ]; then
   fetch_sources false false ""
   apply_patches
+  bash /repo/kite/engine/linux/fixups.sh "${_src_dir}"
   apply_domsub
   bash /repo/kite/engine/linux/brand.sh "${_src_dir}" /repo/kite "${channel}"
   install_rustup
