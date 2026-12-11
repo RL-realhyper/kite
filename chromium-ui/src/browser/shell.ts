@@ -1,5 +1,6 @@
 import { LitElement, css, html, nothing } from 'lit';
 import { repeat } from 'lit/directives/repeat.js';
+import { keyed } from 'lit/directives/keyed.js';
 import { bridge } from '../lib/bridge';
 import type { Prefs } from '../lib/prefs';
 import { applyAppearance } from '../lib/theme';
@@ -106,10 +107,11 @@ export class KiteBrowser extends LitElement {
     .notice span { flex: 1; }
     .content { position: relative; min-height: 0; overflow: hidden; background: var(--kite-theme-bg-canvas); }
     .tile { position: absolute; inset: 0; }
-    .content.switching .tile.l { -webkit-box-reflect: left; }
-    .content.switching .tile.r { -webkit-box-reflect: right; }
-    .content.switching .tile.u { -webkit-box-reflect: above; }
-    .content.switching .tile.d { -webkit-box-reflect: below; }
+    .content.switching .tile.l { -webkit-box-reflect: left -3px; }
+    .content.switching .tile.r { -webkit-box-reflect: right -3px; }
+    .content.switching .tile.u { -webkit-box-reflect: above -3px; }
+    .content.switching .tile.d { -webkit-box-reflect: below -3px; }
+    :host-context([data-motion='off']) .veil, :host-context([data-motion='reduced']) .veil { display: none; }
     :host-context([data-motion='off']) .content.switching .tile, :host-context([data-motion='reduced']) .content.switching .tile { -webkit-box-reflect: none; }
     :host([vertical]) .content { grid-column: 2; }
     .page { position: absolute; inset: 0; z-index: 1; transform-origin: 50% 45%; }
@@ -117,8 +119,10 @@ export class KiteBrowser extends LitElement {
     .page.switched { animation: arrive 340ms var(--kite-motion-easing-emphasized) 70ms both; }
     .page.leaving { z-index: 0; pointer-events: none; animation: recede 300ms var(--kite-motion-easing-standard) forwards; }
     @keyframes swap { from { opacity: 0; transform: translateX(8px); } }
-    @keyframes recede { to { opacity: 0; transform: scale(0.92); filter: blur(16px); } }
-    @keyframes arrive { from { opacity: 0; transform: scale(0.92); filter: blur(16px); } }
+    @keyframes recede { to { opacity: 0; transform: scale(0.92); } }
+    @keyframes arrive { from { opacity: 0; transform: scale(0.92); } }
+    .veil { position: absolute; inset: 0; z-index: 2; pointer-events: none; animation: veil 420ms var(--kite-motion-easing-standard) both; }
+    @keyframes veil { 0% { -webkit-backdrop-filter: blur(0); backdrop-filter: blur(0); } 45% { -webkit-backdrop-filter: blur(16px); backdrop-filter: blur(16px); } 100% { -webkit-backdrop-filter: blur(0); backdrop-filter: blur(0); } }
     :host-context([data-motion='off']) .page, :host-context([data-motion='reduced']) .page { animation: none !important; }
     :host-context([data-motion='off']) .page.leaving, :host-context([data-motion='reduced']) .page.leaving { display: none; }
     iframe { width: 100%; height: 100%; border: none; display: block; }
@@ -515,6 +519,7 @@ export class KiteBrowser extends LitElement {
         ${tab.loading || tab.progress < 1 && tab.progress > 0 ? html`<div class="comet" style="width:${Math.max(4, tab.progress * 100)}%;opacity:${tab.loading ? 1 : 0}"></div>` : nothing}
         ${this.wipe ? html`<div class="wipe"></div>` : nothing}
         ${repeat(pages, (p) => p.key, (p) => html`<div class="page ${p.key === this.outgoing?.key ? 'leaving' : this.entrance.get(p.key) ?? ''}" style=${this.zoomOf(p.tab.id) === 1 ? '' : `--zoom:${this.zoomOf(p.tab.id)}`}><div class="tile l"><div class="tile r"><div class="tile u"><div class="tile d">${this.renderPage(p.tab)}</div></div></div></div></div>`)}
+        ${this.outgoing ? keyed(this.outgoing.key, html`<div class="veil"></div>`) : nothing}
       </main>
       ${this.shooting ? html`<kite-screenshot .target=${this.renderRoot.querySelector('main.content') as HTMLElement | null} @screenshot-done=${(e: CustomEvent) => { this.shooting = false; if (e.detail) this.notify(e.detail); }}></kite-screenshot>` : nothing}
       ${this.toast ? html`<div class="toast" role="status">${this.toast}</div>` : nothing}`;
