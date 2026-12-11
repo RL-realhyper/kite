@@ -139,6 +139,10 @@ compile() {
     echo "status=running" >> "${GITHUB_OUTPUT}"
     return 0
   fi
+  local log="${RUNNER_TEMP:-/tmp}/engine.log"
+  local errors
+  errors="$(grep -E "error:|Error:|FAILED:|ERROR" "${log}" | grep -v "^\[" | head -n 25 || true)"
+  { echo "== Kite: first errors"; echo "${errors}"; } | tee -a "${log}"
   return "${rc}"
 }
 

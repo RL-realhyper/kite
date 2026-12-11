@@ -33,7 +33,30 @@ WINDOWS_IDS = {
 
 
 THEMED_ICON = """<?xml version="1.0" encoding="utf-8"?>
-<bitmap xmlns:android="http://schemas.android.com/apk/res/android" android:src="@drawable/kite_themed_icon" android:gravity="fill" />
+<vector xmlns:android="http://schemas.android.com/apk/res/android"
+    android:width="90dp"
+    android:height="90dp"
+    android:viewportWidth="90"
+    android:viewportHeight="90">
+    <group
+        android:translateX="27"
+        android:translateY="27"
+        android:scaleX="0.5625"
+        android:scaleY="0.5625">
+        <path
+            android:pathData="M31.2,5.6 L17,19 L31.2,42.2 Z M32.8,5.6 L47,19 L32.8,42.2 Z"
+            android:fillColor="#000000"/>
+        <path
+            android:pathData="M32,43 C33.2,48 26.8,48.6 28.4,53.2 C29.6,56.6 34,56.6 34,61"
+            android:fillColor="#00000000"
+            android:strokeColor="#000000"
+            android:strokeWidth="1.75"
+            android:strokeLineCap="round"/>
+        <path
+            android:pathData="M26.4,49.2 L29.6,50.8 L26.4,52.4 Z M32.8,49.2 L29.6,50.8 L32.8,52.4 Z M30.6,56.2 L33.8,57.8 L30.6,59.4 Z M37,56.2 L33.8,57.8 L37,59.4 Z"
+            android:fillColor="#000000"/>
+    </group>
+</vector>
 """
 
 
@@ -196,8 +219,6 @@ def brand_android(src, kite, channel):
     for density in ("mdpi", "hdpi", "xhdpi", "xxhdpi", "xxxhdpi"):
         for name in ("app_icon.png", "layered_app_icon.png", "layered_app_icon_background.png"):
             copy(icons / f"mipmap-{density}" / name, base / f"mipmap-{density}" / name)
-    (base / "drawable-nodpi").mkdir(exist_ok=True)
-    copy(icons / "drawable-nodpi/kite_themed_icon.png", base / "drawable-nodpi/kite_themed_icon.png")
     themed = base / "drawable/themed_app_icon.xml"
     read(themed)
     write(themed, THEMED_ICON)
