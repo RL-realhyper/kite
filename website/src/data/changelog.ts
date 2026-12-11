@@ -35,6 +35,7 @@ export const changelog: ChangelogRelease[] = [
           {
             date: '2026-12-11',
             changes: {
+              Changed: ['While tabs switch, the space around the shrinking page fills with soft rounded tiles in Kite’s blue and gold that fade in and settle, instead of an empty white area.'],
               Added: ['Switching tabs in Kite’s interface preview animates: the tab you leave sinks inward, blurs and fades, and the new one grows out from the same spot into full view. Inside the browser itself this comes with the native interface work, because Chromium draws the page area in its own code.'],
             },
           },
