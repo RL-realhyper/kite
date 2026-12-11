@@ -48,7 +48,20 @@ function addKitePatches() {
   return patches.length;
 }
 
+function replaceOnce(path, from, to) {
+  const text = readFileSync(path, 'utf8');
+  if (text.includes(to)) return;
+  const count = text.split(from).length - 1;
+  if (count !== 1) fail('Kite overlay', `expected the text exactly once in ${path}, found ${count}`);
+  writeFileSync(path, text.replace(from, to));
+}
+
 function overlayWindows() {
+  replaceOnce(
+    join(root, 'build.py'),
+    'timeout=4.5*60*60)',
+    "timeout=max(1800, float(os.environ['KITE_DEADLINE']) - time.time()) if os.environ.get('KITE_DEADLINE') else 4.5*60*60)",
+  );
   insertAfter(
     join(root, 'build.py'),
     `        domain_substitution.apply_substitution(

@@ -239,6 +239,8 @@ function windowsChain(arch, gated) {
     runs-on: windows-2022
     timeout-minutes: 360
 ${head}${last ? '' : `    outputs:\n      status: \${{ steps.build.outputs.status }}\n`}    steps:
+      - name: Note the start time
+        run: date +%s > "\${RUNNER_TEMP}/job_start"
 ${checkoutEngine('recursive')}
       - name: Layer Kite onto the engine
         run: node kite/engine/overlay.mjs windows
@@ -251,6 +253,8 @@ ${part === 1 ? buildPages : ''}${resume}      - name: ${part === 1 ? 'Fetch, pat
         working-directory: C:/ungoogled-chromium-windows
         run: |
           python -m pip install --quiet httplib2==0.22.0 clang==21.1.7
+          export KITE_DEADLINE=$(( $(cat "\${RUNNER_TEMP}/job_start") + 360 * 60 - 85 * 60 ))
+          echo "Compiling until $(date -u -d "@\${KITE_DEADLINE}" +%H:%M) UTC in this part"
           set +e
           python -u build.py --ci -j 2${flag} 2>&1 | tee "\${RUNNER_TEMP}/engine.log"
           code=\${PIPESTATUS[0]}
