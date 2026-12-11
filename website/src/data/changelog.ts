@@ -223,6 +223,7 @@ export const changelog: ChangelogRelease[] = [
           {
             date: '2026-12-11',
             changes: {
+              Changed: ['The welcome screens animate: each one slides in through a soft blur with its contents arriving one after another, the kite mark drifts gently, the step dots stretch to show where you are, and the first screen no longer offers Skip. Motion follows your Motion setting.'],
               Added: [
                 'A three-step welcome opens the first time Kite starts: what Kite does, bringing bookmarks and passwords from another browser, and picking a search engine. Every step can be skipped.',
                 'Kite’s settings page is built into the browser at chrome://kite. It shows only settings that really change the browser: startup, theme and accent, search engine, HTTPS-only, cookies, preloading, WebRTC, passwords, autofill, downloads, translation, spelling, accessibility and Memory Saver, plus links to import your data and to every Chromium setting.','Kite’s own switches in chrome://flags, starting with one that turns Kite’s new tab page off to get Chromium’s plain one back. More arrive with each feature, and every Kite flag really switches something.'],

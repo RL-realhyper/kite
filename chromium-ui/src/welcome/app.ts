@@ -1,4 +1,5 @@
 import { LitElement, css, html, nothing } from 'lit';
+import { keyed } from 'lit/directives/keyed.js';
 import { bridge, nativeSettings } from '../lib/bridge';
 import { applyAppearance, watchSystemAppearance } from '../lib/theme';
 import { focusRing } from '../components/controls';
@@ -23,11 +24,23 @@ const NOTES = Object.fromEntries(FALLBACK_ENGINES.map((c) => [c.value, c.note]))
 const STEPS = ['welcome', 'import', 'search'] as const;
 type Step = (typeof STEPS)[number];
 
+const EXIT_MS = 220;
+
+function motionAllowed(): boolean {
+  const motion = document.documentElement.dataset.motion;
+  if (motion === 'off' || motion === 'reduced') return false;
+  return !matchMedia('(prefers-reduced-motion: reduce)').matches;
+}
+
+const pause = (ms: number) => new Promise((resolve) => setTimeout(resolve, ms));
+
 export class WelcomeApp extends LitElement {
-  static properties = { prefs: { state: true }, step: { state: true }, engines: { state: true } };
+  static properties = { prefs: { state: true }, step: { state: true }, engines: { state: true }, leaving: { state: true }, closing: { state: true } };
   prefs: Prefs = {};
   step: Step = 'welcome';
   engines: Choice[] = FALLBACK_ENGINES;
+  leaving = false;
+  closing = false;
 
   static styles = [focusRing, css`
     :host { display: grid; place-items: center; min-height: 100vh; padding: 32px 16px; box-sizing: border-box; font-family: var(--kite-font-family-ui);
@@ -37,7 +50,24 @@ export class WelcomeApp extends LitElement {
       box-shadow: 0 0 0 1px var(--kite-theme-border-luminous), 0 30px 70px -40px var(--kite-theme-shadow-color);
       animation: enter var(--kite-motion-duration-slow) var(--kite-motion-easing-emphasized) both; }
     :host-context([data-reduce-transparency='true']) .panel { backdrop-filter: none; background: var(--kite-theme-bg-surface-strong); }
-    @keyframes enter { from { opacity: 0; transform: translateY(12px) scale(0.98); filter: blur(8px); } }
+    @keyframes enter { from { opacity: 0; transform: translateY(16px) scale(0.97); filter: blur(12px); } }
+    @keyframes rise { from { opacity: 0; transform: translateX(22px); filter: blur(10px); } }
+    @keyframes drift { 0%, 100% { transform: translateY(0) rotate(0deg); } 50% { transform: translateY(-5px) rotate(-4deg); } }
+    @keyframes glow { 0%, 100% { opacity: 0.35; transform: scale(0.9); } 50% { opacity: 0.7; transform: scale(1.08); } }
+    @keyframes close { to { opacity: 0; transform: translateY(-10px) scale(0.96); filter: blur(14px); } }
+    .step { display: flex; flex-direction: column; gap: 22px; transition: opacity ${EXIT_MS}ms var(--kite-motion-easing-standard), transform ${EXIT_MS}ms var(--kite-motion-easing-standard), filter ${EXIT_MS}ms var(--kite-motion-easing-standard); }
+    .step.leaving { opacity: 0; transform: translateX(-22px); filter: blur(10px); }
+    .step > *, li, label.choice { animation: rise 560ms var(--kite-motion-easing-emphasized) both; }
+    .step > :nth-child(2) { animation-delay: 70ms; } .step > :nth-child(3) { animation-delay: 140ms; } .step > :nth-child(4) { animation-delay: 210ms; }
+    li:nth-child(1), label.choice:nth-child(1) { animation-delay: 260ms; } li:nth-child(2), label.choice:nth-child(2) { animation-delay: 330ms; }
+    li:nth-child(3), label.choice:nth-child(3) { animation-delay: 400ms; } label.choice:nth-child(4) { animation-delay: 470ms; } label.choice:nth-child(5) { animation-delay: 540ms; }
+    .mark { position: relative; width: max-content; }
+    .mark kite-icon { display: block; animation: drift 6s ease-in-out infinite; }
+    .mark::before { content: ''; position: absolute; inset: -14px; border-radius: 50%; background: radial-gradient(closest-side, var(--kite-theme-accent-soft), transparent); animation: glow 6s ease-in-out infinite; z-index: -1; }
+    .panel.closing { animation: close ${EXIT_MS + 120}ms var(--kite-motion-easing-standard) forwards; }
+    :host-context([data-motion='off']) *, :host-context([data-motion='off']) *::before,
+    :host-context([data-motion='reduced']) *, :host-context([data-motion='reduced']) *::before { animation: none !important; transition: none !important; }
+    @media (prefers-reduced-motion: reduce) { *, *::before { animation: none !important; transition: none !important; } }
     h1 { margin: 0; font: 400 clamp(34px, 6vw, 48px)/1.05 var(--kite-font-family-display); }
     p { margin: 0; font-size: 15px; line-height: 1.55; color: var(--kite-theme-text-secondary); }
     ul { margin: 0; padding: 0; list-style: none; display: grid; gap: 10px; }
@@ -54,8 +84,9 @@ export class WelcomeApp extends LitElement {
     .note { font-size: 13px; color: var(--kite-theme-text-secondary); }
     .actions { display: flex; gap: 10px; justify-content: space-between; align-items: center; flex-wrap: wrap; }
     .dots { display: flex; gap: 6px; }
-    .dot { width: 8px; height: 8px; border-radius: 50%; background: var(--kite-theme-border-subtle); }
-    .dot[data-on] { background: var(--kite-theme-accent-default); }
+    .dot { width: 8px; height: 8px; border-radius: 999px; background: var(--kite-theme-border-subtle);
+      transition: width 420ms var(--kite-motion-easing-emphasized), background-color 420ms var(--kite-motion-easing-standard); }
+    .dot[data-on] { width: 24px; background: var(--kite-theme-accent-default); }
     .buttons { display: flex; gap: 10px; }
   `];
 
@@ -72,8 +103,14 @@ export class WelcomeApp extends LitElement {
     }
   }
 
-  private go(step: Step) {
+  private async go(step: Step) {
+    if (this.leaving || step === this.step) return;
+    if (motionAllowed()) {
+      this.leaving = true;
+      await pause(EXIT_MS);
+    }
     this.step = step;
+    this.leaving = false;
   }
 
   private next() {
@@ -82,7 +119,12 @@ export class WelcomeApp extends LitElement {
     else this.finish();
   }
 
-  private finish() {
+  private async finish() {
+    if (this.closing) return;
+    if (motionAllowed()) {
+      this.closing = true;
+      await pause(EXIT_MS + 120);
+    }
     if (insideKite) location.assign('chrome://newtab');
     else location.href = 'newtab.html';
   }
@@ -98,7 +140,7 @@ export class WelcomeApp extends LitElement {
   private body() {
     switch (this.step) {
       case 'welcome':
-        return html`<kite-icon name="kite" size="48"></kite-icon>
+        return html`<div class="mark"><kite-icon name="kite" size="48"></kite-icon></div>
           <h1>Welcome to Kite</h1>
           <p>A calm browser that keeps what you do to yourself.</p>
           <ul>
@@ -128,12 +170,12 @@ export class WelcomeApp extends LitElement {
 
   render() {
     const last = this.step === STEPS[STEPS.length - 1];
-    return html`<main class="panel" aria-live="polite">
-      ${this.body()}
+    return html`<main class="panel ${this.closing ? 'closing' : ''}" aria-live="polite">
+      ${keyed(this.step, html`<div class="step ${this.leaving ? 'leaving' : ''}">${this.body()}</div>`)}
       <div class="actions">
         <div class="dots" aria-hidden="true">${STEPS.map((s) => html`<span class="dot" ?data-on=${s === this.step}></span>`)}</div>
         <div class="buttons">
-          ${last ? nothing : html`<kite-button tone="ghost" @click=${() => this.finish()}>Skip</kite-button>`}
+          ${last || this.step === 'welcome' ? nothing : html`<kite-button tone="ghost" @click=${() => this.finish()}>Skip</kite-button>`}
           <kite-button tone="primary" @click=${() => this.next()}>${last ? 'Start browsing' : 'Next'}</kite-button>
         </div>
       </div>
