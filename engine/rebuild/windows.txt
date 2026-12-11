@@ -2,3 +2,4 @@ Windows build restart marker
 2026-12-10 restart after the build tree save failed on a 7-Zip warning
 2026-12-11 compile deadline per part
 2026-12-11 Kite colours, chrome://kite settings and welcome
+2026-12-11 card style edited in place for the CSS lint

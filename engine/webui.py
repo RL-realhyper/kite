@@ -82,12 +82,12 @@ FONT_FILES = [
     ("plus-jakarta-sans-latin-ext-wght-normal.woff2", "U+0100-02BA, U+02BD-02C5, U+02C7-02CC, U+02CE-02D7, U+02DD-02FF, U+0304, U+0308, U+0329, U+1D00-1DBF, U+1E00-1E9F, U+1EF2-1EFF, U+2020, U+20A0-20AB, U+20AD-20C0, U+2113, U+2C60-2C7F, U+A720-A7FF"),
 ]
 FONT_FAMILY = "Kite Sans"
-SHARED_VARS = """
-html {
-  --cr-card-border-radius: 20px;
-  --cr-card-shadow: 0 0 0 1px rgb(14 26 51 / 0.06), 0 18px 40px -28px rgb(7 11 28 / 0.45);
-}
-"""
+CARD_VALUES = [
+    ("  --cr-card-shadow: var(--cr-elevation-2);\n",
+     "  --cr-card-shadow: var(--cr-shadow-key-color_) 0 0 0 1px,\n"
+     "                    var(--cr-shadow-ambient-color_) 0 18px 40px -28px;\n"),
+    ("  --cr-card-border-radius: 8px;\n", "  --cr-card-border-radius: 20px;\n"),
+]
 
 
 class WebUIError(Exception):
@@ -267,10 +267,13 @@ def restyle_chromium_pages(src, kite):
         write(text, content)
     shared = src / "ui/webui/resources/cr_elements/cr_shared_vars.css"
     content = read(shared)
-    if "--cr-card-border-radius: 20px;" not in content:
-        if "--cr-card-border-radius:" not in content:
+    for original, kite in CARD_VALUES:
+        if kite in content:
+            continue
+        if content.count(original) != 1:
             raise WebUIError("cr_shared_vars.css changed; review the Kite card style")
-        write(shared, content.rstrip("\n") + "\n" + SHARED_VARS)
+        content = content.replace(original, kite, 1)
+    write(shared, content)
 
 
 def apply(src, kite):

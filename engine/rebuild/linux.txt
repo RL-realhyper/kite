@@ -2,3 +2,4 @@ Linux build restart marker
 2026-12-10 Kite name, defaults and new tab page in the browser
 2026-12-11 Arm64 container gets lld; new glass and flags
 2026-12-11 Kite colours, chrome://kite settings and welcome
+2026-12-11 card style edited in place for the CSS lint
