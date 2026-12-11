@@ -50,7 +50,6 @@ solutions = [{
   "custom_vars": {"checkout_pgo_profiles": False, "checkout_nacl": False},
 }]
 target_os = ["android"]
-target_os_only = True
 EOF
   echo "== Kite: gclient sync"
   (cd "${work}" && gclient sync --no-history --shallow --nohooks -D --jobs 8)

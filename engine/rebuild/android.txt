@@ -6,3 +6,4 @@ Android build restart marker
 2026-12-10 rerun with the Android safe browsing build fix-up
 2026-12-10 rerun with the Linux host sysroot installed
 2026-12-10 rerun with both host sysroots
+2026-12-11 checkout keeps the Linux host dependencies

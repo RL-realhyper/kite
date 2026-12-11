@@ -18,6 +18,12 @@ if [ "${upstream_version}" != "${pinned_version}" ]; then
 fi
 
 cp "${kite}/engine/linux/ci-build.sh" "${root}/.github/scripts/build.sh"
+
+dockerfile="${root}/docker/build.Dockerfile"
+if ! grep -q "^RUN apt-get -y install lld" "${dockerfile}"; then
+  grep -q "^# create builder user" "${dockerfile}" || { echo "::error title=Kite overlay::docker/build.Dockerfile changed; review the lld install"; exit 1; }
+  sed -i "s|^# create builder user|RUN apt-get -y install lld\n\n# create builder user|" "${dockerfile}"
+fi
 printf '%s\n' "${channel}" > "${root}/.kite-channel"
 
 shopt -s nullglob
