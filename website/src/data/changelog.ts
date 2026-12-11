@@ -286,7 +286,8 @@ export const changelog: ChangelogRelease[] = [
             date: '2026-12-11',
             changes: {
               Added: ['Kite’s day and twilight colours now paint the browser itself: window frame, tabs, toolbar, address bar and menus. Choosing another accent colour in Kite’s settings recolours the browser too, and a theme you install yourself still takes over.'],
-              Changed: ['Chromium’s own pages inside Kite (settings, history, downloads, extensions, flags and the rest) use Kite’s font and Kite’s rounder cards with softer shadows.'],
+              Changed: [
+                'The Downloads and What’s new pages now use the same frosted-glass cards and blur-in motion as the rest of Kite.','Chromium’s own pages inside Kite (settings, history, downloads, extensions, flags and the rest) use Kite’s font and Kite’s rounder cards with softer shadows.'],
             },
           },
           {

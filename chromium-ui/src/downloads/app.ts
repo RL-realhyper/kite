@@ -25,9 +25,10 @@ export class DownloadsApp extends LitElement {
     .summary { display: flex; gap: 18px; flex-wrap: wrap; padding: 14px 18px; border-radius: var(--kite-radius-card); background: color-mix(in srgb, var(--kite-theme-accent-lavender) 45%, transparent); font: 500 14px/1.3 var(--kite-font-family-ui); }
     .summary strong { font: 600 22px/1 var(--kite-font-family-mono); color: var(--kite-ui-accent); }
     .group { margin: 18px 4px 2px; font: 600 12px/1 var(--kite-font-family-ui); letter-spacing: 0.08em; text-transform: uppercase; color: var(--kite-theme-text-secondary); }
-    .item { display: flex; gap: 16px; align-items: center; padding: 16px 18px; border-radius: var(--kite-radius-card); background: var(--kite-theme-bg-surface);
+    .item { display: flex; gap: 16px; align-items: center; padding: 16px 18px; border-radius: var(--kite-radius-card); background: var(--kite-glass-bg, var(--kite-theme-bg-surface)); backdrop-filter: var(--kite-glass-filter, none); -webkit-backdrop-filter: var(--kite-glass-filter, none);
       box-shadow: 0 0 0 1px var(--kite-theme-border-luminous), 0 12px 32px -26px var(--kite-theme-shadow-color); animation: lift var(--kite-motion-duration-slow) var(--kite-motion-easing-emphasized) both; }
-    @keyframes lift { from { opacity: 0; transform: translateY(8px); } }
+    @keyframes lift { from { opacity: 0; transform: translateY(8px); filter: blur(8px); } }
+    :host-context([data-reduce-transparency='true']) .item { backdrop-filter: none; background: var(--kite-theme-bg-surface-strong); }
     .badge { display: grid; place-items: center; width: 46px; height: 46px; flex: none; border-radius: 14px; background: var(--kite-theme-accent-lavender); color: var(--kite-ui-accent); }
     .badge.warn { background: var(--kite-theme-accent-halo); color: #0E1A33; }
     .info { flex: 1; min-width: 0; display: flex; flex-direction: column; gap: 4px; }

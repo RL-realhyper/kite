@@ -36,14 +36,15 @@ export class WhatsNewApp extends LitElement {
     .sub { margin: 8px 0 0; font-size: 15px; color: var(--kite-theme-text-secondary); }
     h2 { margin: 0; font: 600 13px/1 var(--kite-font-family-ui); letter-spacing: 0.08em; text-transform: uppercase; color: var(--kite-theme-text-secondary); }
     .grid { display: grid; gap: 14px; grid-template-columns: repeat(auto-fill, minmax(260px, 1fr)); }
-    .card { display: flex; flex-direction: column; gap: 12px; padding: 20px; border-radius: var(--kite-radius-card); background: var(--kite-theme-bg-surface);
+    .card { display: flex; flex-direction: column; gap: 12px; padding: 20px; border-radius: var(--kite-radius-card); background: var(--kite-glass-bg, var(--kite-theme-bg-surface)); backdrop-filter: var(--kite-glass-filter, none); -webkit-backdrop-filter: var(--kite-glass-filter, none);
       box-shadow: 0 0 0 1px var(--kite-theme-border-luminous), 0 16px 40px -30px var(--kite-theme-shadow-color); animation: lift var(--kite-motion-duration-slow) var(--kite-motion-easing-emphasized) both; }
     .card:nth-child(2) { animation-delay: 40ms; } .card:nth-child(3) { animation-delay: 80ms; } .card:nth-child(4) { animation-delay: 120ms; } .card:nth-child(5) { animation-delay: 160ms; } .card:nth-child(6) { animation-delay: 200ms; }
-    @keyframes lift { from { opacity: 0; transform: translateY(10px); } }
+    @keyframes lift { from { opacity: 0; transform: translateY(10px); filter: blur(8px); } }
+    :host-context([data-reduce-transparency='true']) .card, :host-context([data-reduce-transparency='true']) details { backdrop-filter: none; background: var(--kite-theme-bg-surface-strong); }
     .badge { display: grid; place-items: center; width: 40px; height: 40px; border-radius: 12px; background: var(--kite-theme-accent-lavender); color: var(--kite-ui-accent); }
     .card .area { font: 600 14px/1.3 var(--kite-font-family-ui); color: var(--kite-theme-text-secondary); }
     .card p { margin: 0; font-size: 15px; line-height: 1.5; }
-    details { border-radius: var(--kite-radius-card); background: var(--kite-theme-bg-surface); box-shadow: 0 0 0 1px var(--kite-theme-border-subtle); }
+    details { border-radius: var(--kite-radius-card); background: var(--kite-glass-bg, var(--kite-theme-bg-surface)); backdrop-filter: var(--kite-glass-filter, none); -webkit-backdrop-filter: var(--kite-glass-filter, none); box-shadow: 0 0 0 1px var(--kite-theme-border-subtle); }
     details + details { margin-top: 10px; }
     summary { display: flex; align-items: center; gap: 14px; padding: 16px 18px; cursor: pointer; list-style: none; border-radius: var(--kite-radius-card); }
     summary::-webkit-details-marker { display: none; }
