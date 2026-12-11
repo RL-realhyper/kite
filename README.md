@@ -2,7 +2,7 @@
 
 <h1 align="center">Kite</h1>
 
-<p align="center">A private, calm, Chromium-based browser for Windows, macOS and Linux.</p>
+<p align="center">A private, calm, Chromium-based browser for Windows, macOS, Linux and Android.</p>
 
 Kite blocks ads and trackers in the network layer, makes fingerprinting harder, encrypts your saved data with AES-256, syncs your devices without an account, and can route its traffic through your own Mullvad VPN account. It also lets you shape almost everything about how it looks and behaves.
 
