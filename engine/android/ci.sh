@@ -121,11 +121,18 @@ EOF
   cat "${work}/gn.log"
 }
 
+add_swap() {
+  if [ -f /kite-swap ] || ! command -v sudo > /dev/null; then return 0; fi
+  { sudo -n fallocate -l 8G /kite-swap && sudo -n chmod 600 /kite-swap && sudo -n mkswap /kite-swap > /dev/null && sudo -n swapon /kite-swap; } || echo "no extra swap"
+  free -h | sed -n 1,3p
+}
+
 compile() {
   local final="$1"
+  add_swap
   cd "${src}"
   set +e
-  timeout -k 5m -s INT "${slice_seconds}s" autoninja -C "${out#"${src}/"}" chrome_public_apk 2>&1 | tee -a "${RUNNER_TEMP:-/tmp}/engine.log"
+  timeout -k 5m -s INT "${slice_seconds}s" autoninja -j 3 -C "${out#"${src}/"}" chrome_public_apk 2>&1 | tee -a "${RUNNER_TEMP:-/tmp}/engine.log"
   local rc=${PIPESTATUS[0]}
   set -e
   local progress

@@ -330,6 +330,7 @@ export const changelog: ChangelogRelease[] = [
             date: '2026-12-11',
             changes: {
               Fixed: [
+                'Android builds compile three files at a time with extra swap space, so the free build machines no longer run out of memory partway through.',
                 'Kite’s card style for Chromium’s pages is matched by value, whatever the line endings, and can no longer stop a build if Chromium changes those values.',
                 'Windows builds now put together Kite’s own pages before the build machine copies its workspace, so the Kite pages are there when the browser is branded.',
                 'Kite’s rounder card style for Chromium’s built-in pages now changes Chromium’s own values in place, so it passes Chromium’s stylesheet checks during the build.',

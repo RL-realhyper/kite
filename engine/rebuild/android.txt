@@ -8,3 +8,4 @@ Android build restart marker
 2026-12-10 rerun with both host sysroots
 2026-12-11 checkout keeps the Linux host dependencies
 2026-12-11 themed icon as a vector, error summary
+2026-12-11 three jobs and swap; Kite palette and bottom address bar
