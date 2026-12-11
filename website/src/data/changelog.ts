@@ -329,6 +329,7 @@ export const changelog: ChangelogRelease[] = [
             date: '2026-12-11',
             changes: {
               Fixed: [
+                'Windows builds now put together Kite’s own pages before the build machine copies its workspace, so the Kite pages are there when the browser is branded.',
                 'Kite’s rounder card style for Chromium’s built-in pages now changes Chromium’s own values in place, so it passes Chromium’s stylesheet checks during the build.',
                 'Windows build parts now stop compiling at a deadline set from when the part started, so unpacking and saving the build always fit inside GitHub’s six-hour limit.',
                 'The Android themed (one-colour) icon is drawn as a vector inside Chromium’s own icon file, so Android builds no longer trip over an extra image file, and failed Android builds now report their first errors.','Linux Arm64 builds get past two problems in the upstream build scripts: the build container now has the lld linker that Arm needs, and a missing bracket in the upstream Arm64 patch for the Rust toolchain is repaired before building.'],

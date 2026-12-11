@@ -68,10 +68,6 @@ jobs:
           persist-credentials: false
       - name: Layer Kite onto the engine
         run: node kite/engine/overlay.mjs windows
-      - name: Prepare the build machine
-        uses: ./.github/actions/prepare
-        with:
-          python-version: "3.12"
       - uses: actions/setup-node@v4
         with:
           node-version: '22'
@@ -80,6 +76,10 @@ jobs:
         run: |
           npm ci --no-audit --no-fund
           npm run ui:build
+      - name: Prepare the build machine
+        uses: ./.github/actions/prepare
+        with:
+          python-version: "3.12"
       - name: Fetch, patch, brand and compile
         id: build
         working-directory: C:/ungoogled-chromium-windows
@@ -1613,10 +1613,6 @@ jobs:
           persist-credentials: false
       - name: Layer Kite onto the engine
         run: node kite/engine/overlay.mjs windows
-      - name: Prepare the build machine
-        uses: ./.github/actions/prepare
-        with:
-          python-version: "3.12"
       - uses: actions/setup-node@v4
         with:
           node-version: '22'
@@ -1625,6 +1621,10 @@ jobs:
         run: |
           npm ci --no-audit --no-fund
           npm run ui:build
+      - name: Prepare the build machine
+        uses: ./.github/actions/prepare
+        with:
+          python-version: "3.12"
       - name: Fetch, patch, brand and compile
         id: build
         working-directory: C:/ungoogled-chromium-windows

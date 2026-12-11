@@ -244,11 +244,11 @@ ${head}${last ? '' : `    outputs:\n      status: \${{ steps.build.outputs.statu
 ${checkoutEngine('recursive')}
       - name: Layer Kite onto the engine
         run: node kite/engine/overlay.mjs windows
-      - name: Prepare the build machine
+${part === 1 ? buildPages : ''}      - name: Prepare the build machine
         uses: ./.github/actions/prepare
         with:
           python-version: "3.12"
-${part === 1 ? buildPages : ''}${resume}      - name: ${part === 1 ? 'Fetch, patch, brand and compile' : 'Compile'}
+${resume}      - name: ${part === 1 ? 'Fetch, patch, brand and compile' : 'Compile'}
         id: build
         working-directory: C:/ungoogled-chromium-windows
         run: |
