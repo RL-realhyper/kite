@@ -44,7 +44,7 @@ export function manifests(all) {
   const main = versioned.find((release) => !release.tag_name.includes('-')) ?? versioned[0];
   const files = main ? filesOf([main]) : [];
   const nights = published.filter((release) => /^nightly-(android|linux|macos|windows)$/.test(release.tag_name));
-  const nightFiles = filesOf(nights);
+  const nightFiles = files.length ? filesOf(nights) : [];
   return {
     releases: files.length
       ? { channel: main.tag_name.includes('-') ? 'beta' : 'stable', version: main.tag_name.slice(1), date: main.published_at.slice(0, 10), files }

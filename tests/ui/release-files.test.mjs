@@ -42,6 +42,12 @@ test('the newest beta is offered, with the most common download first', () => {
   assert.deepEqual(releases.files.map((file) => file.name), ['kite-windows-x64-setup.exe', 'kite-windows-arm64-setup.exe', 'kite-windows-x64.zip']);
 });
 
+test('nightlies stay off the website until a first release is out', () => {
+  const night = release('nightly-linux', ['kite-nightly-x86_64.AppImage'], { name: 'Kite Nightly 0.1.0-nightly.20261217 for Linux' });
+  assert.deepEqual(manifests([night]).nightly, { channel: 'nightly', version: null, date: null, files: [] });
+  assert.equal(manifests([night, release('v0.1.0-beta.1', ['kite-windows-x64-setup.exe'])]).nightly.files.length, 1);
+});
+
 test('a finished release wins over a beta, and nightlies stay apart', () => {
   const result = manifests([
     release('v1.0.0', ['kite-macos-arm64.dmg']),
