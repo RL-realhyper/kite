@@ -24,6 +24,13 @@ body { margin: 0; line-height: 1.6; -webkit-font-smoothing: antialiased; overflo
 img, svg, canvas { display: block; max-width: 100%; }
 a { color: var(--kite-theme-text-link); text-underline-offset: 3px; }
 :focus-visible { outline: 2px solid var(--kite-theme-focus-ring); outline-offset: 3px; border-radius: 6px; }
+html { scrollbar-gutter: stable; }
+::-webkit-scrollbar { width: 14px; height: 14px; }
+::-webkit-scrollbar-track { background: transparent; }
+::-webkit-scrollbar-thumb { border: 4px solid transparent; border-radius: 999px; background: linear-gradient(180deg, var(--kite-theme-accent-soft), var(--kite-theme-accent-default)) padding-box; min-height: 48px; }
+::-webkit-scrollbar-thumb:hover { border-width: 3px; }
+::-webkit-scrollbar-button, ::-webkit-scrollbar-corner { display: none; background: transparent; }
+@supports not selector(::-webkit-scrollbar) { html { scrollbar-color: var(--kite-theme-accent-default) transparent; scrollbar-width: thin; } }
 ::selection { background: color-mix(in srgb, var(--kite-theme-accent-default) 30%, transparent); }
 
 h1, h2, h3 { margin: 0; font-weight: 400; line-height: 1.1; }

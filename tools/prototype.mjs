@@ -30,13 +30,12 @@ const STORAGE_FALLBACK = `(() => {
 })();
 `;
 
-const SEARCH = 'A working preview of the Kite browser window: tabs, tab groups, an address bar with a tracker shield, a live-sky new tab page, settings, downloads, extensions and a VPN panel. Websites open as sample pages, with a link to the real site. Looks like a calm, cloudy desktop web browser.';
 
 function prepare(html, { entry }) {
   let page = html.replace(/\s*<meta http-equiv="Content-Security-Policy"[^>]*>/i, '');
   page = page.replace('<head>', '<head>\n    <script src="./storage-fallback.js"></script>');
   if (entry) {
-    page = page.replace(/<title>[^<]*<\/title>/, `<title>Kite browser prototype</title>\n    <meta name="claude:search" content="${SEARCH}" />`);
+    page = page.replace(/<title>[^<]*<\/title>/, `<title>Kite browser prototype</title>`);
   }
   return page;
 }

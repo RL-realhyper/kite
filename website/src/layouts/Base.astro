@@ -29,6 +29,8 @@ const canonical = new URL(Astro.url.pathname, Astro.site);
     <meta property="og:url" content={canonical} />
     <meta property="og:image" content={new URL('/og.png', Astro.site)} />
     <meta name="twitter:card" content="summary_large_image" />
+    <meta name="twitter:site" content={`@${site.social.handle}`} />
+    <meta name="author" content={site.company} />
     <meta name="referrer" content="strict-origin-when-cross-origin" />
     <script is:inline>
       (() => {
@@ -50,6 +52,7 @@ const canonical = new URL(Astro.url.pathname, Astro.site);
       .skip:focus { top: 16px; }
     </style>
     <script>
+      import '../scripts/retro-cursor';
       const reveal = () => {
         document.querySelectorAll('main .glass, main h2, main .lede, main .grid-3 > *').forEach((el) => el.classList.add('reveal'));
         const items = document.querySelectorAll('.reveal');

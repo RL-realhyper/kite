@@ -3,6 +3,8 @@ import brand from '../../../brand.json';
 export const site = {
   name: brand.productName,
   tagline: brand.tagline,
+  company: brand.company,
+  social: brand.social,
   vpnDisclaimer: brand.vpnDisclaimer,
   version: '0.1.0',
   description: 'Kite is a private, calm, Chromium-based browser for Windows, macOS, Linux and Android. It blocks trackers, resists fingerprinting, encrypts your data and lets you make it yours.',

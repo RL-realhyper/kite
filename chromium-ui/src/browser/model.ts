@@ -1,3 +1,5 @@
+import { fileNameOf } from '../lib/local-files';
+
 export type GroupColor = 'sky' | 'lavender' | 'rose' | 'gold' | 'mint' | 'slate';
 
 export const GROUP_COLORS: Record<GroupColor, string> = {
@@ -34,6 +36,16 @@ export interface Session {
   tabs: Tab[];
   groups: Group[];
   activeId: string;
+  workspaces?: Workspace[];
+  workspaceId?: string;
+}
+
+export interface Workspace {
+  id: string;
+  name: string;
+  color: GroupColor;
+  icon: string;
+  stored?: Pick<Session, 'tabs' | 'groups' | 'activeId'>;
 }
 
 const SESSION_KEY = 'kite.session.v1';
@@ -48,6 +60,9 @@ export function hostOf(url: string): string {
 export function titleFor(url: string): string {
   if (url === NEWTAB) return 'New tab';
   if (url.startsWith('kite://whats-new')) return 'What’s new';
+  if (url.startsWith('kite://file/')) return fileNameOf(url);
+  if (url.startsWith('kite://file')) return 'Open a file';
+  if (url.startsWith('kite://error')) return 'Page didn’t load';
   if (url.startsWith('kite://')) return url.slice(7).replace(/^\w/, (c) => c.toUpperCase());
   try {
     const u = new URL(url);
@@ -64,6 +79,8 @@ function iconFor(url: string): string {
   if (url.startsWith('kite://settings')) return 'settings';
   if (url.startsWith('kite://downloads')) return 'downloads';
   if (url.startsWith('kite://whats-new')) return 'sparkle';
+  if (url.startsWith('kite://file')) return 'file';
+  if (url.startsWith('kite://error')) return 'warning';
   return 'globe';
 }
 
@@ -77,6 +94,8 @@ export class BrowserModel {
   tabs: Tab[] = [];
   groups: Group[] = [];
   activeId = '';
+  workspaces: Workspace[] = [{ id: 'main', name: 'Personal', color: 'sky', icon: 'home' }];
+  workspaceId = 'main';
   closed: Array<{ tab: Tab; index: number; group?: Group }> = [];
   crashed = false;
   sleepSettings = { enabled: true, keepAwake: [] as string[] };
@@ -107,6 +126,10 @@ export class BrowserModel {
       this.tabs = saved.tabs.map((t) => ({ ...t, loading: false, progress: 0 }));
       this.groups = saved.groups;
       this.activeId = this.tabs.some((t) => t.id === saved!.activeId) ? saved.activeId : this.tabs[0].id;
+      if (saved.workspaces?.some((w) => w.id === saved!.workspaceId)) {
+        this.workspaces = saved.workspaces;
+        this.workspaceId = saved.workspaceId!;
+      }
     } else {
       this.seed();
     }
@@ -136,8 +159,61 @@ export class BrowserModel {
 
   save() {
     if (this.ephemeral) return;
-    const session: Session = { tabs: this.tabs, groups: this.groups, activeId: this.activeId };
+    const session: Session = { tabs: this.tabs, groups: this.groups, activeId: this.activeId, workspaces: this.workspaces, workspaceId: this.workspaceId };
     localStorage.setItem(SESSION_KEY, JSON.stringify(session));
+  }
+
+  workspaceTabCount(id: string): number {
+    return id === this.workspaceId ? this.tabs.length : this.workspaces.find((w) => w.id === id)?.stored?.tabs.length ?? 1;
+  }
+
+  switchWorkspace(id: string) {
+    const from = this.workspaces.find((w) => w.id === this.workspaceId);
+    const to = this.workspaces.find((w) => w.id === id);
+    if (!to || to === from) return;
+    if (from) from.stored = { tabs: this.tabs, groups: this.groups, activeId: this.activeId };
+    const { stored } = to;
+    delete to.stored;
+    this.workspaceId = id;
+    this.tabs = stored?.tabs.length ? stored.tabs : [newTab()];
+    this.groups = stored?.groups ?? [];
+    this.activeId = this.tabs.some((t) => t.id === stored?.activeId) ? stored!.activeId : this.tabs[0].id;
+    this.emit();
+  }
+
+  addWorkspace(name: string): Workspace {
+    const used = new Set(this.workspaces.map((w) => w.color));
+    const color = (Object.keys(GROUP_COLORS) as GroupColor[]).find((c) => !used.has(c)) ?? 'sky';
+    const space: Workspace = { id: uid('w'), name, color, icon: 'cloud' };
+    this.workspaces = [...this.workspaces, space];
+    this.emit();
+    return space;
+  }
+
+  updateWorkspace(id: string, patch: Partial<Workspace>) {
+    const space = this.workspaces.find((w) => w.id === id);
+    if (!space) return;
+    Object.assign(space, patch, { id });
+    this.emit();
+  }
+
+  removeWorkspace(id: string) {
+    if (this.workspaces.length < 2) return;
+    if (id === this.workspaceId) this.switchWorkspace(this.workspaces.find((w) => w.id !== id)!.id);
+    this.workspaces = this.workspaces.filter((w) => w.id !== id);
+    this.emit();
+  }
+
+  moveToWorkspace(tabId: string, workspaceId: string) {
+    const target = this.workspaces.find((w) => w.id === workspaceId);
+    const tab = this.tabs.find((t) => t.id === tabId);
+    if (!target || !tab || workspaceId === this.workspaceId) return;
+    const moved: Tab = { ...tab, groupId: undefined, pinned: false };
+    const stored = target.stored ?? { tabs: [], groups: [], activeId: moved.id };
+    target.stored = { ...stored, tabs: [...stored.tabs, moved], activeId: moved.id };
+    this.close(tabId);
+    this.closed.pop();
+    this.emit();
   }
 
   get active(): Tab | undefined { return this.tabs.find((t) => t.id === this.activeId); }

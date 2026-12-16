@@ -2,7 +2,16 @@ import { LitElement, css, html, nothing } from 'lit';
 import { unsafeSVG } from 'lit/directives/unsafe-svg.js';
 import { iconSvg } from '../lib/icons';
 
+export const scrollbars = css`
+  ::-webkit-scrollbar, :host::-webkit-scrollbar { width: 12px; height: 12px; }
+  ::-webkit-scrollbar-track, :host::-webkit-scrollbar-track { margin: 10px 0; background: transparent; }
+  ::-webkit-scrollbar-thumb, :host::-webkit-scrollbar-thumb { min-height: 44px; border: 3.5px solid transparent; border-radius: 999px; background: color-mix(in srgb, var(--kite-ui-accent) 55%, transparent) padding-box; }
+  ::-webkit-scrollbar-thumb:hover, :host::-webkit-scrollbar-thumb:hover { border-width: 2.5px; background-color: var(--kite-ui-accent); }
+  ::-webkit-scrollbar-button, ::-webkit-scrollbar-corner, :host::-webkit-scrollbar-button, :host::-webkit-scrollbar-corner { display: none; background: transparent; }
+`;
+
 export const focusRing = css`
+  ${scrollbars}
   :focus-visible { outline: 2px solid var(--kite-ui-focus); outline-offset: 2px; }
 `;
 

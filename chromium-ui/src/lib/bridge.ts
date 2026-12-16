@@ -156,7 +156,6 @@ const SEARCH_URLS: Record<string, string> = {
   startpage: 'https://www.startpage.com/do/search?q=',
   mojeek: 'https://www.mojeek.com/search?q=',
   google: 'https://www.google.com/search?q=',
-  searxng: 'https://searx.example/search?q=',
 };
 
 export function resolveInput(input: string, engine: string): string {

@@ -25,14 +25,24 @@ jobs:
         env:
           SITE_URL: ${{ vars.SITE_URL }}
         run: npm run site:build
-      - name: Deploy to Cloudflare Workers
+      - name: Create the Cloudflare Pages project on the first run
+        if: env.CLOUDFLARE_READY == 'true'
+        continue-on-error: true
+        uses: cloudflare/wrangler-action@v3
+        with:
+          apiToken: ${{ secrets.CLOUDFLARE_API_TOKEN }}
+          accountId: ${{ secrets.CLOUDFLARE_ACCOUNT_ID }}
+          workingDirectory: website
+          quiet: true
+          command: pages project create getkite --production-branch=main
+      - name: Deploy to Cloudflare Pages
         if: env.CLOUDFLARE_READY == 'true'
         uses: cloudflare/wrangler-action@v3
         with:
           apiToken: ${{ secrets.CLOUDFLARE_API_TOKEN }}
           accountId: ${{ secrets.CLOUDFLARE_ACCOUNT_ID }}
           workingDirectory: website
-          command: deploy
+          command: pages deploy dist --project-name=getkite --branch=main
       - name: Note when deploy is skipped
         if: env.CLOUDFLARE_READY != 'true'
         run: echo "::notice::Built the website. Deploy skipped until the CLOUDFLARE_API_TOKEN and CLOUDFLARE_ACCOUNT_ID secrets are set."

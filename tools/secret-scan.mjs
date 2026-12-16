@@ -47,6 +47,21 @@ export const RULES = [
     re: /(?:CLOUDFLARE|CF)_?API_?TOKEN\s*[:=]\s*['"]?[A-Za-z0-9_-]{30,}/i,
   },
   {
+    id: 'service-api-key',
+    description: 'An API key from a cloud, payment or developer service.',
+    re: /\b(?:AIza[0-9A-Za-z_-]{35}|sk-(?:proj-|ant-)?[A-Za-z0-9_-]{32,}|xox[abprs]-[A-Za-z0-9-]{20,}|[rs]k_live_[A-Za-z0-9]{20,}|npm_[A-Za-z0-9]{36}|glpat-[A-Za-z0-9_-]{20,})/,
+  },
+  {
+    id: 'json-web-token',
+    description: 'A signed sign-in token (JWT).',
+    re: /\beyJ[A-Za-z0-9_-]{10,}\.eyJ[A-Za-z0-9_-]{10,}\.[A-Za-z0-9_-]{20,}/,
+  },
+  {
+    id: 'personal-email',
+    description: 'A personal email address. Use the GitHub no-reply address instead.',
+    re: /\b[A-Za-z0-9._%+-]+@(?:gmail|googlemail|outlook|hotmail|live|icloud|me|yahoo|proton|protonmail|gmx|web)\.(?:com|de|net|me|fr|co\.uk)\b/i,
+  },
+  {
     id: 'generic-secret-assignment',
     description: 'A secret-looking value assigned to a password/secret/token/api key name.',
     re: /\b(?:password|passwd|secret|api[_-]?key|access[_-]?token|auth[_-]?token|private[_-]?key)\b["']?\s*[:=]\s*["'][^"'\s$<{]{12,}["']/i,

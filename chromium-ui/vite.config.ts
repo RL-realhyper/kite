@@ -20,6 +20,8 @@ export default defineConfig({
         extensions: resolve(__dirname, 'extensions.html'),
         'whats-new': resolve(__dirname, 'whats-new.html'),
         welcome: resolve(__dirname, 'welcome.html'),
+        scratchpad: resolve(__dirname, 'scratchpad.html'),
+        files: resolve(__dirname, 'files.html'),
       },
     },
   },

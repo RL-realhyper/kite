@@ -7,6 +7,15 @@ import { focusRing } from '../components/controls';
 import { BrowserModel, hostOf, titleFor, type Tab } from './model';
 import { extensionTile, tileStyles, type SidebarMode } from './panels';
 import './screenshot';
+import './bookmarks-bar';
+import './workspaces';
+import './scratchpad-view';
+import './file-preview';
+import './error-page';
+import { BOOKMARKS_KEY, BookmarkStore } from '../lib/bookmarks';
+import { errorFor, type LoadError } from '../lib/load-errors';
+import { LocalFiles, fileNameOf } from '../lib/local-files';
+import { GROUP_COLORS } from './model';
 import type { Extension } from '../lib/extensions';
 import { CHANNEL_NAMES, currentChannel } from '../lib/channel';
 import { installedVersion, type UpdateInfo } from '../lib/updates';
@@ -16,7 +25,7 @@ import { CONTAINERS_KEY, CONTAINER_COLORS, ContainerStore, type Container } from
 const ZOOM_STEPS = [0.5, 0.67, 0.75, 0.8, 0.9, 1, 1.1, 1.25, 1.5, 1.75, 2, 2.5, 3];
 const SOON: Record<string, string> = {
   find: 'Find in page', print: 'Print preview', save: 'Save page', install: 'Install as app', reader: 'Reader view',
-  split: 'Split view', 'name-window': 'Name window', 'task-manager': 'Task manager', devtools: 'Developer tools', 'bookmark-all': 'Bookmarked all tabs', 'bookmarks-bar': 'Bookmarks bar',
+  split: 'Split view', 'name-window': 'Name window', 'task-manager': 'Task manager', devtools: 'Developer tools',
 };
 
 
@@ -25,7 +34,7 @@ const TOOL_ICONS: Record<string, [string, string]> = {
   home: ['home', 'Home'], vpn: ['vpn', 'VPN'], downloads: ['downloads', 'Downloads'], screenshot: ['camera', 'Screenshot'], reader: ['reader', 'Reader view'],
   split: ['split-view', 'Split view'], sidebar: ['sidebar', 'Sidebar'], extensions: ['extensions', 'Extensions'], menu: ['more', 'Menu'],
 };
-type Panel = 'shield' | 'vpn' | 'menu' | 'downloads' | 'extensions' | `ext:${string}` | null;
+type Panel = 'shield' | 'vpn' | 'menu' | 'downloads' | 'extensions' | 'workspaces' | `ext:${string}` | null;
 
 
 const ARTICLES: Record<string, string[]> = {
@@ -37,10 +46,14 @@ const ARTICLES: Record<string, string[]> = {
 };
 
 export class KiteBrowser extends LitElement {
-  static properties = { prefs: { state: true }, tick: { state: true }, panel: { state: true }, editing: { state: true }, vpn: { state: true }, crashNotice: { state: true }, newVersion: { state: true }, shooting: { state: true }, wipe: { state: true }, toast: { state: true }, zoomTick: { state: true }, exts: { state: true } };
+  static properties = { prefs: { state: true }, tick: { state: true }, panel: { state: true }, editing: { state: true }, vpn: { state: true }, crashNotice: { state: true }, newVersion: { state: true }, shooting: { state: true }, wipe: { state: true }, toast: { state: true }, zoomTick: { state: true }, exts: { state: true }, padOpen: { state: true }, dropping: { state: true } };
   zoomTick = 0;
   exts: Extension[] = [];
-  private bookmarked = new Set<string>();
+  padOpen = false;
+  dropping = false;
+  private bookmarks = new BookmarkStore();
+  private files = new LocalFiles();
+  private allowed = new Set<string>();
   private zooms = new Map<string, number>();
   private isPrivate = new URLSearchParams(location.search).has('private');
   toast = '';
@@ -55,7 +68,7 @@ export class KiteBrowser extends LitElement {
   newVersion: UpdateInfo | null = null;
   shooting = false;
   private containerStore = new ContainerStore();
-  private onStorage = (e: StorageEvent) => { if (e.key === CONTAINERS_KEY) { this.containerStore.reload(); this.requestUpdate(); } };
+  private onStorage = (e: StorageEvent) => { if (e.key === BOOKMARKS_KEY) this.bookmarks.reload(); if (e.key === CONTAINERS_KEY) { this.containerStore.reload(); this.requestUpdate(); } };
   private updateTimer?: number;
   wipe = false;
   private model = new BrowserModel();
@@ -66,12 +79,14 @@ export class KiteBrowser extends LitElement {
   private loads = new Map<string, number>();
 
   static styles = [focusRing, tileStyles, css`
-    :host { position: fixed; inset: 0; display: grid; grid-template-columns: minmax(0, 1fr); grid-template-rows: auto 1fr; color: var(--kite-theme-text-primary); font-family: var(--kite-font-family-ui); background: var(--kite-theme-bg-canvas); }
+    :host { position: fixed; inset: 0; display: grid; grid-template-columns: minmax(0, 1fr); grid-template-rows: auto 1fr; color: var(--kite-theme-text-primary); font-family: var(--kite-font-family-ui);
+      background: radial-gradient(900px 260px at 82% -60px, color-mix(in srgb, var(--kite-theme-accent-halo) 26%, transparent), transparent 70%), linear-gradient(180deg, var(--kite-theme-bg-sky-top), var(--kite-theme-bg-sky-bottom) 220px, var(--kite-theme-bg-sky-bottom)); }
+    :host-context([data-theme='twilight']) { background: linear-gradient(180deg, var(--kite-theme-bg-canvas), color-mix(in srgb, var(--kite-theme-accent-soft) 34%, var(--kite-theme-bg-canvas))); }
+    :host-context([data-theme='oled']), :host-context([data-theme='high-contrast']) { background: var(--kite-theme-bg-canvas); }
     :host([vertical]) { grid-template-columns: 260px minmax(0, 1fr); grid-template-rows: auto 1fr; }
-    .chrome { min-width: 0; position: relative; z-index: 20; border-bottom: 1px solid var(--kite-theme-border-subtle); }
-    .chrome::before { content: ''; position: absolute; inset: 0; z-index: -1; pointer-events: none; background: var(--kite-glass-bg); -webkit-backdrop-filter: var(--kite-glass-filter); backdrop-filter: var(--kite-glass-filter); }
+    .chrome { min-width: 0; position: relative; z-index: 20; }
     :host([vertical]) .chrome { grid-column: 2; }
-    .side { grid-row: 1 / span 2; display: flex; flex-direction: column; background: var(--kite-theme-bg-surface-sunken); border-right: 1px solid var(--kite-theme-border-subtle); min-height: 0; }
+    .side { grid-row: 1 / span 2; display: flex; flex-direction: column; min-height: 0; padding: 8px 0 8px 4px; }
     .tabrow { display: flex; align-items: center; gap: 4px; padding: 8px 12px 4px; min-width: 0; }
     .bar { display: flex; align-items: center; gap: 4px; padding: 4px 12px 8px; }
     .tb { display: grid; place-items: center; width: 36px; height: 36px; flex: none; padding: 0; border: none; border-radius: 12px; background: none; color: var(--kite-theme-text-secondary); cursor: pointer;
@@ -106,8 +121,22 @@ export class KiteBrowser extends LitElement {
       background: color-mix(in srgb, var(--kite-theme-accent-halo) 45%, var(--kite-theme-bg-surface-strong)); animation: drop var(--kite-motion-duration-slow) cubic-bezier(0.34, 1.2, 0.64, 1); }
     @keyframes drop { from { opacity: 0; transform: translateY(-8px) scale(0.96); filter: blur(8px); } }
     .notice span { flex: 1; }
-    .content { position: relative; min-height: 0; overflow: hidden; background: var(--kite-theme-bg-canvas); }
-    :host([vertical]) .content { grid-column: 2; }
+    .content { position: relative; min-height: 0; overflow: hidden; margin: 0 8px 8px; border-radius: 18px; background: var(--kite-theme-bg-canvas); box-shadow: 0 0 0 1px var(--kite-theme-border-subtle), 0 18px 50px -30px var(--kite-theme-shadow-color); }
+    .stage { display: grid; grid-template-columns: minmax(0, 1fr); min-height: 0; }
+    :host([vertical]) .stage { grid-column: 2; }
+    .stage.pad { grid-template-columns: minmax(0, 1fr) minmax(280px, 380px); }
+    .padside { display: flex; flex-direction: column; min-height: 0; margin: 0 8px 8px 0; border-radius: 18px; background: var(--kite-theme-bg-surface); box-shadow: 0 0 0 1px var(--kite-theme-border-subtle); animation: pad-in 280ms var(--kite-motion-easing-emphasized); }
+    @keyframes pad-in { from { opacity: 0; transform: translateX(24px) scale(0.98); filter: blur(10px); } }
+    .padhead { display: flex; align-items: center; gap: 10px; padding: 12px 10px 8px 18px; font: 600 15px/1.3 var(--kite-font-family-ui); }
+    .padhead span { flex: 1; }
+    kite-scratchpad { flex: 1; }
+    .space { all: unset; box-sizing: border-box; display: inline-flex; align-items: center; gap: 8px; flex: none; max-width: 170px; height: 34px; padding: 0 12px 0 5px; border-radius: 11px; cursor: pointer; font: 600 13px/1.2 var(--kite-font-family-ui); white-space: nowrap; }
+    .space:hover, .space[aria-expanded='true'] { background: var(--kite-theme-bg-surface); }
+    .space:focus-visible { outline: 2px solid var(--kite-ui-focus); outline-offset: -2px; }
+    .space .orb { display: grid; place-items: center; width: 24px; height: 24px; flex: none; border-radius: 8px; color: #fff; background: linear-gradient(160deg, color-mix(in srgb, var(--c) 78%, #fff), var(--c)); }
+    .space .name { overflow: hidden; text-overflow: ellipsis; }
+    .spaces-anchor { position: absolute; left: 12px; top: 48px; z-index: 31; }
+    .dropzone { position: absolute; inset: 14px; z-index: 8; display: grid; place-items: center; border-radius: 14px; pointer-events: none; font: 400 32px/1.1 var(--kite-font-family-display); background: color-mix(in srgb, var(--kite-theme-bg-surface-strong) 82%, transparent); box-shadow: inset 0 0 0 2px var(--kite-ui-accent); }
     .page { position: absolute; inset: 0; z-index: 1; transform-origin: 50% 45%; }
     .page.navigated { animation: swap var(--kite-motion-duration-base) var(--kite-motion-easing-standard); }
     .page.switched { animation: arrive 340ms var(--kite-motion-easing-emphasized) 70ms both; }
@@ -138,7 +167,8 @@ export class KiteBrowser extends LitElement {
       background: var(--kite-glass-bg); -webkit-backdrop-filter: var(--kite-glass-filter); backdrop-filter: var(--kite-glass-filter); box-shadow: inset 0 0 0 1px var(--kite-theme-border-luminous), 0 12px 32px -12px var(--kite-theme-shadow-color); animation: drop var(--kite-motion-duration-base) cubic-bezier(0.34, 1.2, 0.64, 1); }
     .page[style*='--zoom'] { zoom: var(--zoom); }
     :host([vertical][autohide]) { grid-template-columns: minmax(0, 1fr); }
-    :host([autohide]) .chrome, :host([autohide]) .content { grid-column: 1; }
+    :host([autohide]) .chrome, :host([autohide]) .stage { grid-column: 1; }
+    :host([autohide]) .side { background: var(--kite-theme-bg-surface-strong); }
     :host([autohide]) .side { position: fixed; z-index: 60; top: 0; bottom: 0; left: 0; width: 260px; transform: translateX(calc(-100% + 6px)); opacity: 0;
       box-shadow: 0 0 48px -12px rgb(7 11 28 / 0.4); transition: transform var(--kite-motion-duration-base) var(--kite-motion-easing-standard), opacity var(--kite-motion-duration-base); }
     :host([autohide]) .hot { position: fixed; z-index: 59; top: 0; bottom: 0; left: 0; width: 8px; }
@@ -146,7 +176,7 @@ export class KiteBrowser extends LitElement {
     .pv { display: inline-flex; align-items: center; gap: 6px; flex: none; margin-left: auto; padding: 6px 12px; border-radius: 999px; font: 500 13px/1 var(--kite-font-family-ui);
       background: color-mix(in srgb, var(--kite-theme-accent-lavender) 60%, transparent); }
     .panel-anchor { position: absolute; right: 12px; top: calc(100% + 8px); z-index: 30; }
-    kite-shield-panel, kite-vpn-panel, kite-main-menu, kite-downloads-bubble, kite-extensions-panel, kite-extension-popup { position: relative; }
+    kite-shield-panel, kite-vpn-panel, kite-main-menu, kite-downloads-bubble, kite-extensions-panel, kite-extension-popup, kite-workspaces-panel { position: relative; }
   `];
 
   async connectedCallback() {
@@ -173,6 +203,10 @@ export class KiteBrowser extends LitElement {
     addEventListener('storage', this.onStorage);
     addEventListener('message', this.onMessage);
     addEventListener('pointerdown', this.onOutside);
+    addEventListener('dragover', this.onFileDrag);
+    addEventListener('dragleave', this.onFileLeave);
+    addEventListener('drop', this.onFileDrop);
+    addEventListener('online', this.onOnline);
   }
 
   disconnectedCallback() {
@@ -181,6 +215,10 @@ export class KiteBrowser extends LitElement {
     removeEventListener('storage', this.onStorage);
     removeEventListener('message', this.onMessage);
     removeEventListener('pointerdown', this.onOutside);
+    removeEventListener('dragover', this.onFileDrag);
+    removeEventListener('dragleave', this.onFileLeave);
+    removeEventListener('drop', this.onFileDrop);
+    removeEventListener('online', this.onOnline);
     window.clearInterval(this.updateTimer);
     this.model.dispose();
   }
@@ -231,15 +269,69 @@ export class KiteBrowser extends LitElement {
     if (this.panel && !e.composedPath().some((n) => n instanceof HTMLElement && (n.classList.contains('panel-anchor') || n.dataset.panel))) this.panel = null;
   };
 
+  private onFileDrag = (e: DragEvent) => {
+    if (!e.dataTransfer?.types.includes('Files')) return;
+    e.preventDefault();
+    this.dropping = true;
+  };
+
+  private onFileLeave = (e: DragEvent) => { if (!e.relatedTarget) this.dropping = false; };
+
+  private onFileDrop = (e: DragEvent) => {
+    if (!e.dataTransfer?.files.length) return;
+    e.preventDefault();
+    this.dropping = false;
+    for (const file of [...e.dataTransfer.files].slice(0, 10)) this.model.open(this.files.add(file), { afterCurrent: true });
+  };
+
+  private onOnline = () => { const tab = this.model.active; if (tab && /^https?:/.test(tab.url)) this.retry(tab); };
+
+  private retry(tab: Tab) { this.model.navigate(tab.id, tab.url, true); this.simulateLoad(tab.id); }
+
+  private openFile(file: File, tab: Tab) { this.model.navigate(tab.id, this.files.add(file)); }
+
+  private chooseFile() {
+    const input = Object.assign(document.createElement('input'), { type: 'file', multiple: true });
+    input.onchange = () => { for (const file of [...(input.files ?? [])].slice(0, 10)) this.model.open(this.files.add(file), { afterCurrent: true }); };
+    input.click();
+  }
+
+  private errorOf(tab: Tab): LoadError | null {
+    if (this.allowed.has(hostOf(tab.url))) return null;
+    return errorFor(tab.url, navigator.onLine);
+  }
+
+  private onError(action: string, tab: Tab) {
+    if (action === 'retry') { if (tab.url.startsWith('kite://error')) this.model.navigate(tab.id, 'kite://newtab'); else this.retry(tab); }
+    else if (action === 'home') this.model.navigate(tab.id, 'kite://newtab');
+    else if (action === 'proceed') { this.allowed.add(hostOf(tab.url)); this.retry(tab); }
+    else if (this.model.canGo(tab.id, -1)) this.model.go(tab.id, -1);
+    else this.model.navigate(tab.id, 'kite://newtab');
+  }
+
+  private toggleBookmarksBar() {
+    bridge().setPref('appearance.showBookmarksBar', this.bookmarksBarShown ? 'never' : 'always');
+  }
+
+  private get bookmarksBarShown(): boolean {
+    const mode = this.prefs['appearance.showBookmarksBar'];
+    return mode === 'always' || (mode === 'ntp' && this.model.active?.url === 'kite://newtab');
+  }
+
   private onKey = (e: KeyboardEvent) => {
     const mod = e.ctrlKey || e.metaKey;
     const m = this.model;
     if (e.key === 'Escape') { this.panel = null; this.editing = false; return; }
     if (!mod) return;
     const k = e.key.toLowerCase();
+    const digit = /^Digit([1-9])$/.exec(e.code ?? '')?.[1];
+    if (e.altKey && digit) { const space = m.workspaces[Number(digit) - 1]; if (space) { e.preventDefault(); m.switchWorkspace(space.id); } return; }
     const tabs = m.tabs.filter((t) => !m.group(t.groupId)?.collapsed || t.id === m.activeId);
     const i = tabs.findIndex((t) => t.id === m.activeId);
     if (k === 'n') { e.preventDefault(); this.openWindow(e.shiftKey); }
+    else if (k === 'b' && e.shiftKey) { e.preventDefault(); this.toggleBookmarksBar(); }
+    else if (k === 'e' && e.shiftKey) { e.preventDefault(); this.menuAction('scratchpad'); }
+    else if (k === 'o' && !e.shiftKey) { e.preventDefault(); this.menuAction('open-file'); }
     else if (k === '=' || k === '+') { e.preventDefault(); this.zoom(1); }
     else if (k === '-') { e.preventDefault(); this.zoom(-1); }
     else if (k === '0') { e.preventDefault(); this.zoom(0); }
@@ -303,6 +395,13 @@ export class KiteBrowser extends LitElement {
     if (action === 'zoom-reset') return this.zoom(0);
     if (action.startsWith('sidebar:')) return this.setSidebar(action.slice(8) as SidebarMode);
     if (action === 'vpn') { this.panel = 'vpn'; return; }
+    if (action === 'workspaces') { this.panel = 'workspaces'; return; }
+    if (action === 'close-panel') { this.panel = null; return; }
+    if (action === 'reload-site') { if (tab) this.retry(tab); return; }
+    if (action === 'scratchpad') { this.panel = null; this.padOpen = !this.padOpen; return; }
+    if (action === 'open-file') { this.panel = null; this.chooseFile(); return; }
+    if (action === 'bookmarks-bar') { this.panel = null; this.toggleBookmarksBar(); return; }
+    if (action === 'bookmark-all' && tab) { this.panel = null; this.tabAction('bookmark-all', tab.id); return; }
     if (action === 'screenshot') { this.panel = null; this.shooting = true; return; }
     if (action.startsWith('container-tab:')) { this.panel = null; m.open(undefined, { containerId: action.slice(14) }); return; }
     this.panel = null;
@@ -371,7 +470,7 @@ export class KiteBrowser extends LitElement {
     else if (action === 'copy-link') navigator.clipboard?.writeText(tab.url).then(() => this.notify('Link copied'), () => this.notify('Couldn’t copy the link'));
     else if (action === 'reading-list') this.notify(`Added ${tab.title} to your reading list`);
     else if (action === 'bookmark') this.toggleBookmark(tab);
-    else if (action === 'bookmark-all') { for (const t of m.tabs) if (!t.url.startsWith('kite://')) this.bookmarked.add(t.url); this.requestUpdate(); this.notify('Bookmarked all tabs'); }
+    else if (action === 'bookmark-all') { const pages = m.tabs.filter((t) => /^https?:/.test(t.url)); const folder = this.bookmarks.addFolder(new Date().toLocaleDateString(undefined, { day: 'numeric', month: 'long' })); for (const t of pages) this.bookmarks.add(t.url, t.title, folder?.id); this.requestUpdate(); this.notify(`Bookmarked ${pages.length} tabs in a new folder`); }
     else if (action === 'tabs-vertical' || action === 'tabs-horizontal') bridge().setPref('tabs.layout', action === 'tabs-vertical' ? 'vertical' : 'horizontal');
   }
 
@@ -390,6 +489,13 @@ export class KiteBrowser extends LitElement {
       <kite-icon name=${icon} size="20"></kite-icon>
       ${id === 'vpn' && this.vpn === 'on' ? html`<span class="dot"></span>` : nothing}
     </button>`;
+  }
+
+  private renderWorkspaceButton() {
+    const space = this.model.workspaces.find((w) => w.id === this.model.workspaceId);
+    if (!space || this.isPrivate) return nothing;
+    return html`<button class="space" data-panel="workspaces" aria-haspopup="dialog" aria-expanded=${String(this.panel === 'workspaces')} title="Workspaces" @click=${() => (this.panel = this.panel === 'workspaces' ? null : 'workspaces')}>
+      <span class="orb" style="--c:${GROUP_COLORS[space.color]}"><kite-icon name=${space.icon} size="14"></kite-icon></span><span class="name">${space.name || 'Unnamed'}</span></button>`;
   }
 
   private renderPinned() {
@@ -411,7 +517,7 @@ export class KiteBrowser extends LitElement {
     const internal = tab.url.startsWith('kite://');
     const host = hostOf(tab.url);
     const path = internal ? '' : tab.url.replace(/^https?:\/\/[^/]+/, '');
-    const saved = this.bookmarked.has(tab.url);
+    const saved = this.bookmarks.has(tab.url);
     const field = this.editing
       ? html`<input aria-label="Address" .value=${tab.url === 'kite://newtab' ? '' : tab.url} placeholder="Search or enter address"
           @focus=${(e: FocusEvent) => (e.target as HTMLInputElement).select()} @blur=${() => (this.editing = false)}
@@ -466,7 +572,7 @@ export class KiteBrowser extends LitElement {
   }
 
   private markClosingPanels() {
-    const tags: Array<[string, string]> = [['shield', 'kite-shield-panel'], ['vpn', 'kite-vpn-panel'], ['menu', 'kite-main-menu'], ['extensions', 'kite-extensions-panel'], ['downloads', 'kite-downloads-bubble']];
+    const tags: Array<[string, string]> = [['shield', 'kite-shield-panel'], ['vpn', 'kite-vpn-panel'], ['menu', 'kite-main-menu'], ['extensions', 'kite-extensions-panel'], ['downloads', 'kite-downloads-bubble'], ['workspaces', 'kite-workspaces-panel']];
     for (const [name, tag] of tags) this.renderRoot.querySelector(tag)?.toggleAttribute('closing', this.closingPanel === name && this.panel !== name);
     const ext = this.closingPanel?.startsWith('ext:') && !this.panel?.startsWith('ext:');
     this.renderRoot.querySelector('kite-extension-popup')?.toggleAttribute('closing', Boolean(ext));
@@ -478,13 +584,16 @@ export class KiteBrowser extends LitElement {
   }
 
   private toggleBookmark(tab: Tab) {
-    if (this.bookmarked.has(tab.url)) { this.bookmarked.delete(tab.url); this.notify('Bookmark removed'); }
-    else { this.bookmarked.add(tab.url); this.notify(`Bookmarked ${tab.title}`); }
+    if (this.bookmarks.has(tab.url)) { this.bookmarks.removeUrl(tab.url); this.notify('Bookmark removed'); }
+    else { this.bookmarks.add(tab.url, tab.title); this.notify(`Bookmarked ${tab.title}`); }
     this.requestUpdate();
   }
 
 
   private renderPage(tab: Tab) {
+    const error = this.errorOf(tab);
+    if (error) return html`<kite-error-page .kind=${error} .host=${hostOf(tab.url)} @error-action=${(e: CustomEvent) => this.onError(String(e.detail), tab)}></kite-error-page>`;
+    if (tab.url.startsWith('kite://file')) return html`<kite-file-preview .file=${this.files.get(tab.url)} .name=${tab.url.startsWith('kite://file/') ? fileNameOf(tab.url) : ''} @file-chosen=${(e: CustomEvent) => this.openFile(e.detail as File, tab)}></kite-file-preview>`;
     const page = Object.entries(PAGES).find(([k]) => tab.url.startsWith(k))?.[1];
     if (page) return html`<iframe src=${page + (tab.url.includes('#') ? tab.url.slice(tab.url.indexOf('#')) : '')} title=${tab.title}></iframe>`;
     if (tab.url.startsWith('kite://')) return html`<div class="article"><div class="col"><h1>${titleFor(tab.url)}</h1><p class="meta">This Kite page is coming soon.</p></div></div>`;
@@ -513,9 +622,9 @@ export class KiteBrowser extends LitElement {
     const strip = html`<kite-tabstrip .model=${m} .containers=${this.containerList} .ruleFor=${(h: string) => this.containerStore.ruleFor(h)} ?vertical=${vertical} @tab-action=${(e: CustomEvent) => this.tabAction(e.detail.action, e.detail.tabId)}></kite-tabstrip>`;
     return html`
       ${vertical && this.hasAttribute('autohide') ? html`<div class="hot" aria-hidden="true"></div>` : nothing}
-      ${vertical ? html`<div class="side">${this.renderTool('sidebar')}${strip}</div>` : nothing}
+      ${vertical ? html`<div class="side"><div class="tabrow">${this.renderTool('sidebar')}${this.renderWorkspaceButton()}</div>${strip}</div>` : nothing}
       <header class="chrome">
-        ${vertical ? nothing : html`<div class="tabrow">${tools.includes('sidebar') ? nothing : this.renderTool('sidebar')}${strip}${this.isPrivate ? html`<span class="pv"><kite-icon name="private" size="16"></kite-icon>Private</span>` : nothing}</div>`}
+        ${vertical ? nothing : html`<div class="tabrow">${tools.includes('sidebar') ? nothing : this.renderTool('sidebar')}${this.renderWorkspaceButton()}${strip}${this.isPrivate ? html`<span class="pv"><kite-icon name="private" size="16"></kite-icon>Private</span>` : nothing}</div>`}
         <div class="bar">
           <button class="tb" aria-label="Back" title="Back" ?disabled=${!m.canGo(tab.id, -1)} @click=${() => { m.go(tab.id, -1); this.simulateLoad(tab.id); }}><kite-icon name="back" size="20"></kite-icon></button>
           <button class="tb" aria-label="Forward" title="Forward" ?disabled=${!m.canGo(tab.id, 1)} @click=${() => { m.go(tab.id, 1); this.simulateLoad(tab.id); }}><kite-icon name="forward" size="20"></kite-icon></button>
@@ -526,8 +635,10 @@ export class KiteBrowser extends LitElement {
         </div>
         ${this.updateShown ? html`<div class="notice" role="status"><kite-icon name="sparkle" size="18"></kite-icon><span>${CHANNEL_NAMES[currentChannel()]} ${this.updateShown.latest} is out. You have ${this.updateShown.current}.</span><kite-button @click=${() => this.menuAction(this.updateShown?.downloadUrl ?? 'kite://settings#about')}>Get the update</kite-button><kite-button tone="ghost" @click=${() => this.dismissUpdate()}>Later</kite-button></div>` : nothing}
         ${this.crashNotice ? html`<div class="notice" role="status"><kite-icon name="history" size="18"></kite-icon><span>Kite closed unexpectedly. Your ${m.tabs.length} tabs${m.groups.length ? ` and ${m.groups.length} group${m.groups.length > 1 ? 's' : ''}` : ''} are back.</span><kite-button tone="ghost" @click=${() => (this.crashNotice = false)}>Dismiss</kite-button></div>` : nothing}
+        ${this.bookmarksBarShown ? html`<kite-bookmarks-bar .store=${this.bookmarks} @bookmark-open=${(e: CustomEvent) => { const { url, background } = e.detail as { url: string; background: boolean }; if (background) { const t = m.open(url, { background: true, afterCurrent: true }); this.simulateLoad(t.id); } else this.go(url); }}></kite-bookmarks-bar>` : nothing}
+        <div class="panel-anchor spaces-anchor">${this.shows('workspaces') ? html`<kite-workspaces-panel .model=${m} @menu-action=${(e: CustomEvent) => this.menuAction(e.detail)}></kite-workspaces-panel>` : nothing}</div>
         <div class="panel-anchor">
-          ${this.shows('shield') ? html`<kite-shield-panel .host=${hostOf(tab.url)} .blocked=${tab.blocked}></kite-shield-panel>` : nothing}
+          ${this.shows('shield') ? html`<kite-shield-panel .host=${hostOf(tab.url)} .blocked=${tab.blocked} @menu-action=${(e: CustomEvent) => this.menuAction(e.detail)}></kite-shield-panel>` : nothing}
           ${this.shows('vpn') ? html`<kite-vpn-panel .status=${this.vpn} @vpn-status=${(e: CustomEvent) => (this.vpn = e.detail)}></kite-vpn-panel>` : nothing}
           ${this.shows('menu') ? html`<kite-main-menu .containers=${this.containerList} .zoom=${this.zoomOf(tab.id)} .sidebar=${this.sidebarMode} .vpn=${this.vpn} .closed=${[...m.closed].reverse().map((c) => ({ title: c.tab.title, icon: c.tab.icon }))} @menu-action=${(e: CustomEvent) => this.menuAction(e.detail)}></kite-main-menu>` : nothing}
           ${this.shows('extensions') ? html`<kite-extensions-panel .items=${this.exts} .host=${hostOf(tab.url)} @menu-action=${(e: CustomEvent) => this.menuAction(e.detail)}></kite-extensions-panel>` : nothing}
@@ -535,11 +646,13 @@ export class KiteBrowser extends LitElement {
           ${this.shows('downloads') ? html`<kite-downloads-bubble @menu-action=${(e: CustomEvent) => this.menuAction(e.detail)}></kite-downloads-bubble>` : nothing}
         </div>
       </header>
-      <main class="content">
+      <div class="stage ${this.padOpen ? 'pad' : ''}"><main class="content">
+        ${this.dropping ? html`<div class="dropzone">Drop to look inside</div>` : nothing}
         ${tab.loading || tab.progress < 1 && tab.progress > 0 ? html`<div class="comet" style="width:${Math.max(4, tab.progress * 100)}%;opacity:${tab.loading ? 1 : 0}"></div>` : nothing}
         ${this.wipe ? html`<div class="wipe"></div>` : nothing}
         ${repeat(pages, (p) => p.key, (p) => html`<div class="page ${p.key === this.outgoing?.key ? 'leaving' : this.entrance.get(p.key) ?? ''}" style=${this.zoomOf(p.tab.id) === 1 ? '' : `--zoom:${this.zoomOf(p.tab.id)}`}>${this.renderPage(p.tab)}</div>`)}
       </main>
+      ${this.padOpen ? html`<aside class="padside" aria-label="Scratchpad"><div class="padhead"><kite-icon name="note" size="18"></kite-icon><span>Scratchpad</span><button class="tb" aria-label="Close scratchpad" @click=${() => (this.padOpen = false)}><kite-icon name="close" size="18"></kite-icon></button></div><kite-scratchpad ?temporary=${this.isPrivate}></kite-scratchpad></aside>` : nothing}</div>
       ${this.shooting ? html`<kite-screenshot .target=${this.renderRoot.querySelector('main.content') as HTMLElement | null} @screenshot-done=${(e: CustomEvent) => { this.shooting = false; if (e.detail) this.notify(e.detail); }}></kite-screenshot>` : nothing}
       ${this.toast ? html`<div class="toast" role="status">${this.toast}</div>` : nothing}`;
   }

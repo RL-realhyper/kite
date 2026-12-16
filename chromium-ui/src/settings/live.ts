@@ -10,6 +10,8 @@ const BROWSER_LINKS: Section = {
   title: 'More from the browser',
   rows: [
     { kind: 'link', label: 'Import bookmarks, passwords and settings', description: 'From another browser on this device or a bookmarks file.', action: 'chrome:settings/importData', icon: 'downloads' },
+    { kind: 'link', label: 'Scratchpad', description: 'Notes that stay encrypted on this device.', action: 'chrome:kite/scratchpad', icon: 'note' },
+    { kind: 'link', label: 'Look inside a file', description: 'Preview text, tables, images and more without uploading anything.', action: 'chrome:kite/files', icon: 'file' },
     { kind: 'link', label: 'All browser settings', description: 'Every Chromium setting, including site permissions, passwords and profiles.', action: 'chrome:settings', icon: 'settings' },
     { kind: 'link', label: 'Version and engine details', action: 'chrome:version', icon: 'info' },
   ],

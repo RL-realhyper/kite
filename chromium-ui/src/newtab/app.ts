@@ -8,7 +8,7 @@ import { SKIES, cssGradient, isDark, paletteFor, startSky, type SkyHandle } from
 
 const ENGINES = [
   { value: 'duckduckgo', label: 'DuckDuckGo' }, { value: 'brave', label: 'Brave Search' }, { value: 'startpage', label: 'Startpage' },
-  { value: 'mojeek', label: 'Mojeek' }, { value: 'searxng', label: 'SearXNG' }, { value: 'google', label: 'Google' },
+  { value: 'mojeek', label: 'Mojeek' }, { value: 'google', label: 'Google' },
 ];
 const KONAMI = ['ArrowUp', 'ArrowUp', 'ArrowDown', 'ArrowDown', 'ArrowLeft', 'ArrowRight', 'ArrowLeft', 'ArrowRight', 'b', 'a'];
 const IMAGE_KEY = 'kite.ntp.image';
@@ -239,7 +239,7 @@ export class NewTabApp extends LitElement {
     e.preventDefault();
     const input = (e.currentTarget as HTMLFormElement).querySelector('input')!;
     if (!input.value.trim()) return;
-    this.notify(`Opening ${await bridge().navigate(input.value)}`);
+    await bridge().navigate(input.value);
   }
 
   private async addShortcut(e: Event) {
@@ -350,7 +350,7 @@ export class NewTabApp extends LitElement {
           </form>`}
         ${p['ntp.shortcuts'] ? html`
           <nav class="tiles" aria-label="Shortcuts">
-            ${this.shortcuts.slice(0, 11).map((s) => html`<a class="tile glass" href=${s.url} @click=${(e: Event) => { e.preventDefault(); this.notify(`Opening ${s.url}`); }}>
+            ${this.shortcuts.slice(0, 11).map((s) => html`<a class="tile glass" href=${s.url} @click=${(e: Event) => { e.preventDefault(); bridge().navigate(s.url); }}>
               <span class="glyph">${s.iconUrl ? html`<img src=${s.iconUrl} alt="" />` : s.title[0]?.toUpperCase()}</span><span class="t">${s.title}</span>
               <button class="remove" aria-label="Remove ${s.title}" @click=${async (e: Event) => { e.preventDefault(); e.stopPropagation(); this.shortcuts = await bridge().removeShortcut(s.id); }}><kite-icon name="close" size="12"></kite-icon></button>
             </a>`)}

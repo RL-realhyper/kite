@@ -33,6 +33,12 @@ export const changelog: ChangelogRelease[] = [
         icon: 'tab',
         days: [
           {
+            date: '2026-12-16',
+            changes: {
+              Added: ['Workspaces: each one keeps its own tabs and groups, with a name, colour and icon. Switch from the button beside the tabs or with Ctrl Alt and a number, and move a tab across from its right-click menu.'],
+            },
+          },
+          {
             date: '2026-12-11',
             changes: {
               Added: ['Switching tabs in Kite’s interface preview animates: the tab you leave sinks inward, blurs and fades, and the new one grows out from the same spot into full view. Inside the browser itself this comes with the native interface work, because Chromium draws the page area in its own code.'],
@@ -74,6 +80,14 @@ export const changelog: ChangelogRelease[] = [
         icon: 'search',
         days: [
           {
+            date: '2026-12-16',
+            changes: {
+              Added: [
+                'Look inside files without uploading them: images, audio, video, PDF, Markdown, JSON, tables and text. Drop a file on the window or press Ctrl O.',
+                'A scratchpad for quick notes beside the page, encrypted with AES-256 on your device. In a private window notes are never saved.','A bookmarks bar with folders inside folders. Drag to reorder or drop into a folder, right-click to rename or delete, and use the arrow keys to move around. What doesn’t fit goes behind a small arrow.'],
+            },
+          },
+          {
             date: '2026-12-10',
             changes: {
               Added: [
@@ -108,6 +122,12 @@ export const changelog: ChangelogRelease[] = [
         summary: 'The live sky, search, shortcuts and the Customize panel.',
         icon: 'cloud',
         days: [
+          {
+            date: '2026-12-16',
+            changes: {
+              Changed: ['No more “Opening…” message when you open a site.'],
+            },
+          },
           {
             date: '2026-12-11',
             changes: {
@@ -151,6 +171,13 @@ export const changelog: ChangelogRelease[] = [
         summary: 'Tracker blocking, encryption on your device, sync without an account and clearing data.',
         icon: 'shield-check',
         days: [
+          {
+            date: '2026-12-16',
+            changes: {
+              Changed: ['The check that runs before code is published also blocks personal email addresses, sign-in tokens and more kinds of API key. The whole project history was scanned and is clean.'],
+              Added: ['Choose what each site is told about your browser, from the Shield panel. Kite warns that an unusual choice makes you easier to recognise.'],
+            },
+          },
           {
             date: '2026-12-10',
             changes: {
@@ -229,6 +256,12 @@ export const changelog: ChangelogRelease[] = [
         icon: 'settings',
         days: [
           {
+            date: '2026-12-16',
+            changes: {
+              Changed: ['SearXNG is no longer offered as a search engine, because it only works with an instance you run or pick yourself.'],
+            },
+          },
+          {
             date: '2026-12-11',
             changes: {
               Changed: [
@@ -292,6 +325,14 @@ export const changelog: ChangelogRelease[] = [
         summary: 'The design system, themes, the kite mark and app icons.',
         icon: 'sparkle',
         days: [
+          {
+            date: '2026-12-16',
+            changes: {
+              Changed: [
+                'Scrollbars are slim, rounded and match your accent colour, in the browser and on the website.','The browser window is now one soft sky, with the page floating on it as a rounded card.'],
+              Added: ['Kite’s own pages for when something goes wrong: no connection, an address that leads nowhere, a slow or refusing site, an unsafe certificate, a blocked page or a crashed tab. Chromium’s built-in error page gets Kite’s sky and kite.'],
+            },
+          },
           {
             date: '2026-12-11',
             changes: {
@@ -388,6 +429,14 @@ export const changelog: ChangelogRelease[] = [
         summary: 'The download page, docs, changelog and the rest of this site.',
         icon: 'globe',
         days: [
+          {
+            date: '2026-12-16',
+            changes: {
+              Changed: ['The website moves to getkite.pages.dev, and the home page says plainly which parts aren’t in the test builds yet.'],
+              Added: [
+                '“Keep up with us!” with Kite’s X account, and “Made by Vane Labs with ♥” at the bottom of every page.','A pixel-art cursor with a trail, a waving hand over links and a little burst when you click. Turn it off in the footer. It stays off if your system asks for less motion.'],
+            },
+          },
           {
             date: '2026-12-11',
             changes: {

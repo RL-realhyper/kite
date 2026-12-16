@@ -1,0 +1,7 @@
+---
+import source from '../../../assets/art/vane-mark.svg?raw';
+interface Props { size?: number }
+const { size = 20 } = Astro.props;
+const shapes = source.replace(/<\/?svg[^>]*>/g, '');
+---
+<svg width={size} height={size} viewBox="0 0 64 64" fill="currentColor" aria-hidden="true" set:html={shapes} />

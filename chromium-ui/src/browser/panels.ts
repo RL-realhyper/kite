@@ -5,8 +5,9 @@ import type { BlockedItem, SiteShield } from '../lib/site-shield';
 import { CONTAINER_COLORS, type Container } from '../lib/containers';
 import type { Extension } from '../lib/extensions';
 import { formatBytes, formatEta, formatSpeed } from '../lib/format';
+import { USER_AGENT_PRESETS, UserAgentStore } from '../lib/user-agent';
 
-const panelBase = [focusRing, css`
+export const panelBase = [focusRing, css`
   :host { position: absolute; z-index: 40; display: block; width: 360px; padding: 20px; border-radius: 28px; color: var(--kite-theme-text-primary); font-family: var(--kite-font-family-ui);
     box-shadow: inset 0 0 0 1px var(--kite-theme-border-luminous), 0 24px 64px -20px rgb(7 11 28 / 0.45);
     animation: open var(--kite-motion-duration-slow) cubic-bezier(0.34, 1.25, 0.64, 1); transform-origin: top right; }
@@ -53,11 +54,15 @@ export class ShieldPanel extends LitElement {
   view: 'main' | 'blocked' = 'main';
   controlsOpen = false;
   items: BlockedItem[] = [];
+  private agents = new UserAgentStore();
+  private customAgent = false;
   private raf = 0;
   static styles = [...panelBase, css`
-    :host { width: 380px; max-height: min(720px, calc(100vh - 120px)); overflow-y: auto; scrollbar-width: thin; }
+    :host { width: 380px; max-height: min(720px, calc(100vh - 120px)); overflow-y: auto; }
     :host { background: var(--kite-glass-sheen), var(--kite-glass-bg); -webkit-backdrop-filter: var(--kite-glass-filter); backdrop-filter: var(--kite-glass-filter); }
     :host::before { display: none; }
+    .agent { grid-column: 2 / 4; display: flex; flex-direction: column; gap: 8px; }
+    .agent input { box-sizing: border-box; width: 100%; height: 38px; padding: 0 14px; border: none; border-radius: 12px; background: var(--kite-theme-bg-surface-strong); color: inherit; font: 400 12.5px/1.2 var(--kite-font-family-mono); box-shadow: inset 0 0 0 1px var(--kite-theme-border-subtle); }
     :host([closing]) { animation: close-fade 200ms var(--kite-motion-easing-standard) forwards; }
     .counter { all: unset; box-sizing: border-box; display: flex; align-items: center; gap: 14px; width: 100%; margin-top: 16px; padding: 16px 18px; border-radius: 22px; cursor: pointer;
       background: var(--kite-theme-bg-surface-sunken); transition: background var(--kite-motion-duration-fast); }
@@ -137,6 +142,24 @@ export class ShieldPanel extends LitElement {
     this.dispatchEvent(new CustomEvent('menu-action', { detail: url, bubbles: true, composed: true }));
   }
 
+  private setAgent(preset: string, value = '') {
+    this.customAgent = preset === 'custom';
+    if (preset === 'custom' && !value) { this.requestUpdate(); return; }
+    this.agents.set(this.host, preset, value);
+    this.requestUpdate();
+    this.dispatchEvent(new CustomEvent('menu-action', { detail: 'reload-site', bubbles: true, composed: true }));
+  }
+
+  private renderAgent() {
+    const choice = this.agents.get(this.host);
+    const preset = this.customAgent ? 'custom' : choice.preset;
+    const options = [...USER_AGENT_PRESETS.map((item) => ({ value: item.id, label: item.label })), { value: 'custom', label: 'Custom…' }];
+    return this.control('browser', 'Browser identity', 'What Kite tells this site it is. Change it only if a site refuses Kite: an unusual mix makes you easier to recognise.',
+      html`<div class="agent"><kite-select label="Browser identity" .value=${preset} .options=${options} @change=${(e: CustomEvent) => this.setAgent(String(e.detail))}></kite-select>
+        ${preset === 'custom' ? html`<input aria-label="Custom user agent" placeholder="Paste a user agent and press Enter" .value=${choice.preset === 'custom' ? choice.value : ''} @change=${(e: Event) => this.setAgent('custom', (e.target as HTMLInputElement).value)} />` : nothing}</div>`,
+      choice.preset !== 'default' ? html`<span class="chip">Changed</span>` : nothing);
+  }
+
   private control(icon: string, label: string, hint: string, field: unknown, extra: unknown = nothing) {
     return html`<div class="control"><kite-icon name=${icon} size="20"></kite-icon><div><div class="label">${label}${extra}</div>${hint ? html`<div class="hint">${hint}</div>` : nothing}</div>${field}</div>`;
   }
@@ -182,6 +205,7 @@ export class ShieldPanel extends LitElement {
             html`<kite-segmented label="Secure connection" .value=${s.https} .options=${HTTPS_MODES} @change=${(e: CustomEvent) => this.change({ https: e.detail })}></kite-segmented>`)}
           ${this.control('broom', 'Forget this site when I close it', 'Deletes its cookies and saved data when its last tab closes.',
             html`<kite-switch label="Forget this site when I close it" ?checked=${s.forget} @change=${(e: CustomEvent) => this.change({ forget: e.detail })}></kite-switch>`)}
+          ${this.renderAgent()}
         </div>` : nothing}
       `}
       <div class="actions">
@@ -301,7 +325,7 @@ const SUBMENUS: Record<string, MenuEntry[]> = {
   bookmarks: [
     { icon: 'bookmark-add', label: 'Bookmark this tab', keys: 'Ctrl D', action: 'bookmark' },
     { icon: 'bookmarks', label: 'Bookmark all tabs', keys: 'Ctrl Shift D', action: 'bookmark-all' },
-    { icon: 'tabs-horizontal', label: 'Show bookmarks bar', keys: 'Ctrl Shift B', action: 'bookmarks-bar' },
+    { icon: 'tabs-horizontal', label: 'Show or hide bookmarks bar', keys: 'Ctrl Shift B', action: 'bookmarks-bar' },
     { icon: 'bookmarks', label: 'Bookmark manager', keys: 'Ctrl Shift O', action: 'kite://bookmarks' },
     { icon: 'downloads', label: 'Import bookmarks and settings', action: 'kite://settings#start' },
   ],
@@ -321,6 +345,8 @@ const SUBMENUS: Record<string, MenuEntry[]> = {
     { icon: 'browser', label: 'Install page as app…', action: 'install' },
   ],
   tools: [
+    { icon: 'note', label: 'Scratchpad', keys: 'Ctrl Shift E', action: 'scratchpad' },
+    { icon: 'file', label: 'Open a file…', keys: 'Ctrl O', action: 'open-file' },
     { icon: 'camera', label: 'Screenshot', keys: 'Ctrl Shift S', action: 'screenshot' },
     { icon: 'reader', label: 'Reader view', action: 'reader' },
     { icon: 'split-view', label: 'Split view', action: 'split' },
@@ -454,6 +480,7 @@ export class MainMenu extends LitElement {
       <button class="item" role="menuitem" @pointerenter=${this.plain} @click=${() => this.emit('new-window')}><kite-icon name="window" size="18"></kite-icon>New window<span class="end">Ctrl N</span></button>
       <button class="item" role="menuitem" @pointerenter=${this.plain} @click=${() => this.emit('private')}><kite-icon name="private" size="18"></kite-icon>New private window<span class="end">Ctrl Shift N</span></button>
       ${this.containers.length ? this.parent('containers', 'tab-new', 'New container tab') : nothing}
+      <button class="item" role="menuitem" @pointerenter=${this.plain} @click=${() => this.emit('workspaces')}><kite-icon name="layers" size="18"></kite-icon>Workspaces</button>
       <hr />
       <button class="item" role="menuitem" @pointerenter=${this.plain} @click=${() => this.emit('vpn')}><kite-icon name="vpn" size="18"></kite-icon>VPN<span class="end"><span class="state ${this.vpn === 'on' ? 'on' : ''}">${vpnLabel}</span></span></button>
       <hr />

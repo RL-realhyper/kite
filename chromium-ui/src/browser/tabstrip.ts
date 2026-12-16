@@ -234,6 +234,7 @@ export class TabStrip extends LitElement {
       </div>`}
       ${tab.groupId ? this.item('minus', 'Remove from group', () => m.removeFromGroup(tab.id)) : nothing}
       ${this.containers.length ? this.renderContainerSub(tab, host) : nothing}
+      ${m.workspaces.filter((w) => w.id !== m.workspaceId).slice(0, 4).map((w) => this.item('layers', `Move to ${w.name || 'unnamed workspace'}`, () => m.moveToWorkspace(tab.id, w.id)))}
       ${this.item('window', 'Move tab to new window', () => this.emitTab('new-window', tab.id))}
       ${this.item('split-view', 'Open in split view', () => this.emitTab('split', tab.id))}
       <hr />

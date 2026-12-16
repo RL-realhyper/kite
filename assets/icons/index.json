@@ -365,6 +365,26 @@
       "id": "zoom",
       "file": "zoom.svg",
       "sha256": "76414605af244135a01fa3800de185acd729fe7c902d11705250110a404af361"
+    },
+    {
+      "id": "folder",
+      "file": "folder.svg",
+      "sha256": "24d8d2a1c6f0417ace79b58ab18ea0ec2a2455728a864e88233e1c59a273a72d"
+    },
+    {
+      "id": "note",
+      "file": "note.svg",
+      "sha256": "24d8d2a1c6f0417ace79b58ab18ea0ec2a2455728a864e88233e1c59a273a72d"
+    },
+    {
+      "id": "layers",
+      "file": "layers.svg",
+      "sha256": "24d8d2a1c6f0417ace79b58ab18ea0ec2a2455728a864e88233e1c59a273a72d"
+    },
+    {
+      "id": "file",
+      "file": "file.svg",
+      "sha256": "24d8d2a1c6f0417ace79b58ab18ea0ec2a2455728a864e88233e1c59a273a72d"
     }
   ]
 }

@@ -18,7 +18,11 @@ KiteUI::KiteUI(content::WebUI* web_ui) : content::WebUIController(web_ui) {
                               IDR_KITE_WEBUI_SETTINGS_HTML);
   source->AddResourcePath("settings", IDR_KITE_WEBUI_SETTINGS_HTML);
   source->AddResourcePath("welcome", IDR_KITE_WEBUI_WELCOME_HTML);
+  source->AddResourcePath("scratchpad", IDR_KITE_WEBUI_SCRATCHPAD_HTML);
+  source->AddResourcePath("files", IDR_KITE_WEBUI_FILES_HTML);
   source->DisableTrustedTypesCSP();
+  source->OverrideContentSecurityPolicy(
+      network::mojom::CSPDirectiveName::MediaSrc, "media-src blob:;");
   source->OverrideContentSecurityPolicy(
       network::mojom::CSPDirectiveName::ScriptSrc, "script-src 'self';");
   source->OverrideContentSecurityPolicy(

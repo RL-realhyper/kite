@@ -1,4 +1,5 @@
-export type VaultKind = 'passwords' | 'passkeys' | 'cards' | 'addresses';
+export type VaultKind = 'passwords' | 'passkeys' | 'cards' | 'addresses' | 'notes';
+const KINDS: VaultKind[] = ['passwords', 'passkeys', 'cards', 'addresses', 'notes'];
 export type VaultPlatform = 'windows' | 'mac' | 'linux' | 'other';
 export type VaultKeyHolder = 'tpm' | 'secure-enclave' | 'keyring' | 'engine';
 
@@ -134,13 +135,13 @@ export class Vault {
       keyHolder: 'engine',
       plannedHolder: PLANNED_HOLDER[platform],
       cipher: 'AES-256-GCM',
-      counts: { passwords: this.count('passwords'), passkeys: this.count('passkeys'), cards: this.count('cards'), addresses: this.count('addresses') },
+      counts: { passwords: this.count('passwords'), passkeys: this.count('passkeys'), cards: this.count('cards'), addresses: this.count('addresses'), notes: this.count('notes') },
       deviceAuthName: DEVICE_AUTH[platform],
     };
   }
 
   async wipe(): Promise<void> {
-    for (const kind of ['passwords', 'passkeys', 'cards', 'addresses'] as VaultKind[]) localStorage.removeItem(RECORDS_PREFIX + kind);
+    for (const kind of KINDS) localStorage.removeItem(RECORDS_PREFIX + kind);
     const db = await openDb();
     await idb(db, 'readwrite', (s) => s.delete(KEY_ID));
     this.keyPromise = undefined;

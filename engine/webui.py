@@ -3,7 +3,7 @@ import shutil
 import sys
 from pathlib import Path
 
-PAGES = ["newtab.html", "settings.html", "welcome.html", "whats-new.html"]
+PAGES = ["files.html", "newtab.html", "scratchpad.html", "settings.html", "welcome.html", "whats-new.html"]
 PREFIX = "kite_webui"
 
 BUILD_GN = """import("//tools/grit/grit_rule.gni")
@@ -160,6 +160,30 @@ def serve_on_new_tab_page(src):
     replace_once(ui, NTP_SOURCE, KITE_SOURCE)
 
 
+ERROR_PAGE_STYLE = """
+body {
+  background: linear-gradient(180deg, #bfddff, #eaf3ff 60%, #fbfdff) fixed;
+  color: #0e1a33;
+  font-family: 'Plus Jakarta Sans', system-ui, sans-serif;
+}
+
+#main-message h1 {
+  font-size: 2em;
+  font-weight: 600;
+}
+
+.icon.icon-generic {
+  content: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='72' height='116' viewBox='14 4 36 58'%3E%3Cpath d='M31.2 5.6 17 19 31.2 42.2z' fill='%236FB1FF'/%3E%3Cpath d='M32.8 5.6 47 19 32.8 42.2z' fill='%232F6BFF'/%3E%3Cpath d='M32 43c1.2 5-5.2 5.6-3.6 10.2 1.2 3.4 5.6 3.4 5.6 7.8' fill='none' stroke='%236FB1FF' stroke-width='1.75' stroke-linecap='round'/%3E%3C/svg%3E");
+}
+
+@media (prefers-color-scheme: dark) {
+  body {
+    background: linear-gradient(180deg, #070b1c, #141b3d) fixed;
+    color: #f5f7ff;
+  }
+}
+"""
+
 KITE_HOST_FILES = ["kite_prefs_handler.cc", "kite_prefs_handler.h", "kite_ui.cc", "kite_ui.h"]
 
 NTP_CONSTRUCTOR = """    : ui::MojoWebUIController(web_ui, /*enable_chrome_send=*/false),"""
@@ -276,12 +300,23 @@ def restyle_chromium_pages(src, kite):
     write(shared, content)
 
 
+def restyle_error_pages(src):
+    path = src / "components/neterror/resources/neterror.css"
+    if not path.is_file():
+        print("::warning title=Kite error pages::neterror.css moved; Chromium's error pages keep their look")
+        return
+    content = read(path)
+    if ERROR_PAGE_STYLE not in content:
+        write(path, content.rstrip("\n") + "\n" + ERROR_PAGE_STYLE)
+
+
 def apply(src, kite):
     count = copy_pages(src, kite)
     register_resources(src)
     serve_on_new_tab_page(src)
     add_kite_host(src, kite)
     restyle_chromium_pages(src, kite)
+    restyle_error_pages(src)
     return count
 
 

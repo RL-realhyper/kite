@@ -29,6 +29,7 @@ const requests = ['example.com/article', 'cdn.example.com/app.js', 'ads.trackern
         <a class="btn primary" href="/download/"><Icon name="downloads" size={18} />Download Kite</a>
         <a class="btn" href="#blocking">See what Kite blocks</a>
       </div>
+      <p class="status reveal">Kite is still being built. Shield, the VPN and sync aren’t in the test builds yet.</p>
     </div>
     <div class="scroll-cue" aria-hidden="true"><span></span></div>
   </section>
@@ -102,6 +103,7 @@ const requests = ['example.com/article', 'cdn.example.com/app.js', 'ads.trackern
   .hero { position: relative; min-height: max(100vh, 720px); display: grid; place-items: center; overflow: hidden; isolation: isolate; }
   .hero-inner { position: relative; z-index: 2; display: flex; flex-direction: column; align-items: center; text-align: center; gap: 24px; padding: 140px 0 120px; }
   .hero h1 { max-width: 920px; }
+  .status { margin: 0; font-size: 14px; color: var(--kite-theme-text-secondary); }
   .actions { display: flex; flex-wrap: wrap; gap: 12px; justify-content: center; }
   .kite-wrap { position: absolute; z-index: 1; right: 12%; top: 16%; will-change: transform; }
   .kite-wrap :global(svg#hero-kite) { color: #0E1A33; filter: drop-shadow(0 20px 30px rgb(47 107 255 / 0.25)); animation: bob 6s ease-in-out infinite; }

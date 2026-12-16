@@ -227,7 +227,7 @@ export const CATEGORIES: Category[] = [
     id: 'search', title: 'Search', icon: 'search',
     sections: [
       { title: 'Search engine', rows: [
-        { kind: 'select', key: 'search.engine', label: 'Search engine', options: [o('duckduckgo', 'DuckDuckGo'), o('brave', 'Brave Search'), o('startpage', 'Startpage'), o('mojeek', 'Mojeek'), o('searxng', 'SearXNG (your instance)'), o('google', 'Google')] },
+        { kind: 'select', key: 'search.engine', label: 'Search engine', options: [o('duckduckgo', 'DuckDuckGo'), o('brave', 'Brave Search'), o('startpage', 'Startpage'), o('mojeek', 'Mojeek'), o('google', 'Google')] },
         { kind: 'select', key: 'search.privateEngine', label: 'In private windows', options: [o('duckduckgo', 'DuckDuckGo'), o('startpage', 'Startpage'), o('mojeek', 'Mojeek'), o('same', 'Same as normal windows')] },
         { kind: 'toggle', key: 'search.suggestions', label: 'Show suggestions as you type' },
         { kind: 'toggle', key: 'search.suggestionsLocalOnly', label: 'Only suggest from my history and bookmarks', description: 'Nothing you type is sent to the search engine until you press Enter.', requires: 'search.suggestions' },

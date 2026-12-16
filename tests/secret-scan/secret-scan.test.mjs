@@ -109,3 +109,11 @@ test('--all mode reports findings in tracked files', () => {
     rmSync(dir, { recursive: true, force: true });
   }
 });
+
+test('detects service keys, sign-in tokens and personal email addresses', () => {
+  assert.ok(rulesFor('AI' + 'za' + 'B'.repeat(35)).includes('service-api-key'));
+  assert.ok(rulesFor('sk' + '_live_' + 'a1'.repeat(12)).includes('service-api-key'));
+  assert.ok(rulesFor(['ey' + 'J' + 'a'.repeat(12), 'ey' + 'J' + 'b'.repeat(12), 'c'.repeat(24)].join('.')).includes('json-web-token'));
+  assert.ok(rulesFor('someone' + '@' + 'gmail.com').includes('personal-email'));
+  assert.equal(rulesFor('RL-realhyper@users.noreply.github.com').length, 0);
+});
