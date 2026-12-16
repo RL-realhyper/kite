@@ -14,6 +14,6 @@ export default defineConfig({
   devToolbar: { enabled: false },
   vite: {
     server: { fs: { allow: [root] } },
-    build: { assetsInlineLimit: 2048 },
+    build: { assetsInlineLimit: 0 },
   },
 });

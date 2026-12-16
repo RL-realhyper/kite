@@ -463,6 +463,7 @@ export const changelog: ChangelogRelease[] = [
             changes: {
               Security: ['The step that publishes the website is locked to one exact version, so nobody can swap it to reach our Cloudflare key.'],
               Fixed: [
+                'One small font file was blocked by the website’s own safety rules.',
                 'On short pages the footer reaches the bottom of the window, with no empty strip below it or down the right side.','The retro cursor now shows on every button and link. The normal hand used to appear on button-style links.'],
               Changed: [
                 'The string of the kite on the home page fades softly into the sky instead of stopping in a point.',
@@ -471,6 +472,7 @@ export const changelog: ChangelogRelease[] = [
                 'The VPN page says what the VPN does today and that it isn’t in a build yet.',
                 'A new Vane logo at the bottom of every page.','The website moves to getkite.pages.dev, and the home page says plainly which parts aren’t in the test builds yet.'],
               Added: [
+                'The website is online at getkite.pages.dev.',
                 'Download buttons link straight to the file for the version you pick, so the download starts right away. They update by themselves when a release is published.',
                 '“Keep up with us!” with Kite’s X account, and “Made by Vane Labs with ♥” at the bottom of every page.','A pixel-art cursor with a trail, a waving hand over links and a little burst when you click. Turn it off in the footer. It stays off if your system asks for less motion.'],
             },
