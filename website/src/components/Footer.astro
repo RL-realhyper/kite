@@ -14,7 +14,7 @@ import { footerLinks, site } from '../data/site';
     <ul>{footerLinks.map((l) => <li><a href={l.href}>{l.label}</a></li>)}</ul>
   </div>
   <div class="wrap row made">
-    <p class="maker"><VaneMark size={18} /><span>Made by {site.company} with <span class="heart" role="img" aria-label="love">♥</span></span></p>
+    <p class="maker"><VaneMark size={18} /><span>Made by {site.company} with&nbsp;<span class="heart" role="img" aria-label="love">♥</span></span></p>
     <button class="cursor" type="button" data-cursor-toggle aria-pressed="true" hidden>Retro cursor</button>
   </div>
   <p class="wrap fine">Free and open source under the Mozilla Public License 2.0. This site sets no cookies and loads nothing from anyone else. {site.vpnDisclaimer}</p>
@@ -31,7 +31,7 @@ import { footerLinks, site } from '../data/site';
   ul a:hover { color: var(--kite-theme-text-primary); }
   .made { margin-top: 28px; padding-top: 20px; border-top: 1px solid var(--kite-theme-border-subtle); }
   .maker { display: inline-flex; align-items: center; gap: 10px; margin: 0; font-size: 14px; font-weight: 500; }
-  .heart { display: inline-block; color: #D6336C; animation: beat 2.4s ease-in-out infinite; }
+  .heart { display: inline-block; margin-left: 0.2em; color: #D6336C; animation: beat 2.4s ease-in-out infinite; }
   :global([data-theme='twilight']) .heart { color: var(--kite-theme-accent-halo); }
   @keyframes beat { 0%, 30%, 100% { transform: scale(1); } 10% { transform: scale(1.25); } 20% { transform: scale(1.05); } }
   .cursor { padding: 8px 14px; border: none; border-radius: 999px; background: var(--kite-theme-bg-surface); box-shadow: inset 0 0 0 1px var(--kite-theme-border-subtle); color: var(--kite-theme-text-secondary); font: 500 13px/1 var(--font-ui); cursor: pointer; }

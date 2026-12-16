@@ -19,6 +19,7 @@
 | Plus Jakarta Sans | UI font (self-hosted) | SIL OFL 1.1 (LICENSES/PlusJakartaSans-OFL.txt) | included in the website and in Kite’s built-in pages |
 | Instrument Serif | Display font (self-hosted) | SIL OFL 1.1 (LICENSES/InstrumentSerif-OFL.txt) | included in the website and in Kite’s built-in pages |
 | Geist Mono | Monospace font (self-hosted) | SIL OFL 1.1 (LICENSES/GeistMono-OFL.txt) | included in the website and in Kite’s built-in pages |
+| Vane “V” mark | Company logo in the website footer (assets/art/vane-mark.svg), redrawn as a vector from a free-to-use picture | Free to use, as stated by Vane Labs; original author and link to be added | included in the website; not covered by Kite’s MPL-2.0 licence |
 | EasyList / EasyPrivacy | Filter lists (data) | GPLv3 / CC BY-SA 3.0 (dual) — **license to verify per list** | planned, not yet included |
 | uBlock filters (incl. Annoyances) | Filter lists (data) | GPLv3 — **license to verify per list** | planned, not yet included |
 | AdGuard Tracking Protection / URL Tracking | Filter lists (data) | GPLv3 — **license to verify per list** | planned, not yet included |
