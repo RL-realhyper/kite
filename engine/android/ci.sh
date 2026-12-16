@@ -158,22 +158,32 @@ check() {
   add_swap
   cd "${src}"
   local log="${RUNNER_TEMP:-/tmp}/check.log"
+  local files=(
+    chrome/browser/browser_process_impl.cc
+    chrome/browser/chrome_content_browser_client.cc
+    chrome/browser/flags/android/chrome_feature_list.cc
+    chrome/browser/kite/farbling_key.cc
+    chrome/browser/kite/link_cleaner.cc
+    chrome/browser/prefs/browser_prefs.cc
+    components/subresource_filter/content/browser/content_subresource_filter_throttle_manager.cc
+    components/subresource_filter/content/browser/kite_page_activation_throttle.cc
+    components/subresource_filter/content/browser/profile_interaction_manager.cc
+    third_party/blink/renderer/core/frame/kite_farbling_seed.cc
+    third_party/blink/renderer/platform/kite/kite_farbling.cc
+  )
   local targets=(chrome/android:chrome_java chrome/android:chrome_app_java_resources)
-  local file
-  for file in \
-    chrome/browser/browser_process_impl.cc \
-    chrome/browser/chrome_content_browser_client.cc \
-    chrome/browser/flags/android/chrome_feature_list.cc \
-    chrome/browser/kite/farbling_key.cc \
-    chrome/browser/kite/link_cleaner.cc \
-    chrome/browser/prefs/browser_prefs.cc \
-    components/subresource_filter/content/browser/content_subresource_filter_throttle_manager.cc \
-    components/subresource_filter/content/browser/kite_page_activation_throttle.cc \
-    components/subresource_filter/content/browser/profile_interaction_manager.cc \
-    third_party/blink/renderer/core/frame/kite_farbling_seed.cc \
-    third_party/blink/renderer/platform/kite/kite_farbling.cc; do
-    targets+=("../../${file}^")
+  local file object
+  for file in "${files[@]}"; do
+    object="$(gn outputs "${out}" "//${file}" | grep -E '(^|/)obj/.*\.o$' | grep -v 'android_clang_arm/' | head -1 || true)"
+    object="${object#"${out#"${src}/"}/"}"
+    if [ -z "${object}" ]; then
+      echo "::error title=Android check::No compile step found for ${file}"
+      gn outputs "${out}" "//${file}" | head -5
+      return 1
+    fi
+    targets+=("${object}")
   done
+  printf 'checking %s\n' "${targets[@]}"
   local rc=0
   timeout -k 2m -s INT "${slice_seconds}s" autoninja -k 0 -C "${out#"${src}/"}" "${targets[@]}" 2>&1 | tee "${log}" || rc=$?
   local steps
