@@ -10,6 +10,7 @@ import strings
 import webui
 import kite_native
 import android_kite
+import kite_features
 
 CHANNELS = {
     "stable": {"product": "Kite", "slug": "kite", "icons": "", "progid": "KiteHTM", "pdfid": "KitePDF", "app_id": "Kite"},
@@ -223,7 +224,11 @@ def brand_android(src, kite, channel):
     themed = base / "drawable/themed_app_icon.xml"
     read(themed)
     write(themed, THEMED_ICON)
-    android_kite.apply(src)
+    try:
+        android_kite.apply(src, kite)
+        print(f"Shield on Android with {kite_features.apply_android(src, kite)} rules, clean links and fingerprinting protection")
+    except (android_kite.AndroidKiteError, kite_features.FeatureError) as error:
+        fail(str(error))
 
 
 def main():

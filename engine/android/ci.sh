@@ -154,6 +154,43 @@ compile() {
   return "${rc}"
 }
 
+check() {
+  add_swap
+  cd "${src}"
+  local log="${RUNNER_TEMP:-/tmp}/check.log"
+  local targets=(chrome/android:chrome_java chrome/android:chrome_app_java_resources)
+  local file
+  for file in \
+    chrome/browser/browser_process_impl.cc \
+    chrome/browser/chrome_content_browser_client.cc \
+    chrome/browser/flags/android/chrome_feature_list.cc \
+    chrome/browser/kite/farbling_key.cc \
+    chrome/browser/kite/link_cleaner.cc \
+    chrome/browser/prefs/browser_prefs.cc \
+    components/subresource_filter/content/browser/content_subresource_filter_throttle_manager.cc \
+    components/subresource_filter/content/browser/kite_page_activation_throttle.cc \
+    components/subresource_filter/content/browser/profile_interaction_manager.cc \
+    third_party/blink/renderer/core/frame/kite_farbling_seed.cc \
+    third_party/blink/renderer/platform/kite/kite_farbling.cc; do
+    targets+=("../../${file}^")
+  done
+  local rc=0
+  timeout -k 2m -s INT "${slice_seconds}s" autoninja -k 0 -C "${out#"${src}/"}" "${targets[@]}" 2>&1 | tee "${log}" || rc=$?
+  local steps
+  steps="$(grep -oE '^\[[0-9,]+/[0-9,]+\]' "${log}" | tail -1 || true)"
+  if [ "${rc}" -eq 0 ]; then
+    echo "::notice title=Kite for Android compiles::${steps}"
+    return 0
+  fi
+  grep -vE '^\[[0-9,]+/' "${log}" | grep -E -A4 "error:|rror: |FAILED:" | awk '!seen[$0]++' | cut -c1-360 | head -70 > "${log}.errors" || true
+  local start part
+  for start in 1 19 37 55; do
+    part="$(sed -n "${start},$((start + 17))p" "${log}.errors" | sed -e 's/%/%25/g' | awk '{printf "%s%%0A", $0}')"
+    [ -z "${part}" ] || echo "::error title=Android errors from line ${start} (${steps})::${part}"
+  done
+  return "${rc}"
+}
+
 pack() {
   mkdir -p "${GITHUB_WORKSPACE}/tree"
   find "${src}" -name .git -prune -exec rm -rf {} + 2>/dev/null || true
@@ -196,6 +233,7 @@ case "${step}" in
     depot_tools
     compile "${2:-false}"
     ;;
+  check) depot_tools; check ;;
   pack) pack ;;
   free) free_disk ;;
   unpack) unpack ;;

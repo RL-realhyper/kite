@@ -1,0 +1,28 @@
+<?xml version="1.0" encoding="utf-8"?>
+<vector xmlns:android="http://schemas.android.com/apk/res/android"
+    xmlns:aapt="http://schemas.android.com/aapt"
+    android:width="76dp"
+    android:height="122dp"
+    android:viewportWidth="36"
+    android:viewportHeight="58">
+    <group android:translateX="-14" android:translateY="-4">
+        <path android:pathData="M31.2,5.6 L17,19 L31.2,42.2 Z">
+            <aapt:attr name="android:fillColor">
+                <gradient android:type="linear" android:startX="17" android:startY="5" android:endX="32" android:endY="43" android:startColor="#6FB1FF" android:endColor="#4A8BFF" />
+            </aapt:attr>
+        </path>
+        <path android:pathData="M32.8,5.6 L47,19 L32.8,42.2 Z">
+            <aapt:attr name="android:fillColor">
+                <gradient android:type="linear" android:startX="47" android:startY="5" android:endX="32" android:endY="43" android:startColor="#4A8BFF" android:endColor="#2F6BFF" />
+            </aapt:attr>
+        </path>
+        <path
+            android:pathData="M32,43 C33.2,48 26.8,48.6 28.4,53.2 C29.6,56.6 34,56.6 34,61"
+            android:strokeColor="@color/kite_home_text"
+            android:strokeWidth="1.75"
+            android:strokeLineCap="round" />
+        <path
+            android:pathData="M26.4,49.2 L29.6,50.8 L26.4,52.4 Z M32.8,49.2 L29.6,50.8 L32.8,52.4 Z M30.6,56.2 L33.8,57.8 L30.6,59.4 Z M37,56.2 L33.8,57.8 L37,59.4 Z"
+            android:fillColor="#FFD98A" />
+    </group>
+</vector>

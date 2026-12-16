@@ -1,4 +1,5 @@
 import re
+import shutil
 import sys
 from pathlib import Path
 
@@ -17,6 +18,115 @@ SEEDS = {
     "neutral_variant": ("#2F6BFF", 0.12),
 }
 ENTRY = re.compile(r'(<color name="baseline_(primary|secondary|tertiary|neutral_variant|neutral)_(\d+)(?:_alpha_(\d+))?"[^>]*>)#([0-9A-Fa-f]{6}|[0-9A-Fa-f]{8})(</color>)')
+
+
+CHROME_JAVA = "chrome/android/java/src/org/chromium/chrome/browser"
+FLAGS_JAVA = "chrome/browser/flags/android/java/src/org/chromium/chrome/browser/flags/ChromeFeatureList.java"
+FEED_JAVA = "chrome/android/feed/core/java/src/org/chromium/chrome/browser/feed/FeedSurfaceCoordinator.java"
+HOME_LAYOUT = "chrome/android/java/res/layout/new_tab_page_layout.xml"
+
+KITE_RESOURCES = [
+    "drawable/kite_flying.xml",
+    "font/kite_display.ttf",
+    "values-night/kite_colors.xml",
+    "values/kite_colors.xml",
+]
+
+LOGO_STUB = """    <ViewStub
+        android:id="@+id/logo_view_stub"
+"""
+
+SEARCH_STUB = """    <ViewStub
+        android:id="@+id/search_box_stub"
+        android:layout_width="match_parent"
+        android:layout_height="wrap_content" />
+"""
+
+KITE_HEADER = """    <org.chromium.chrome.browser.ntp.KiteHomeHeader
+        android:layout_width="match_parent"
+        android:layout_height="wrap_content" />
+
+    <LinearLayout
+        android:layout_width="match_parent"
+        android:layout_height="wrap_content"
+        android:orientation="vertical"
+        android:visibility="gone">
+
+"""
+
+FEED_COLOUR = """    private void setBackgroundColor(@ColorInt int backgroundColor) {
+        mRecyclerView.setBackgroundColor(backgroundColor);
+"""
+
+KITE_FEED_COLOUR = """    private void setBackgroundColor(@ColorInt int backgroundColor) {
+        if (backgroundColor == mDefaultBackgroundColor) {
+            mRecyclerView.setBackgroundColor(Color.TRANSPARENT);
+            if (mNtpBackgroundImageCoordinator != null) {
+                mNtpBackgroundImageCoordinator.clearBackground();
+            }
+            if (mNtpHeader != null) mNtpHeader.setBackgroundColor(Color.TRANSPARENT);
+            mRootView.setBackground(new KiteSky(mActivity));
+            return;
+        }
+        mRootView.setBackground(null);
+        mRecyclerView.setBackgroundColor(backgroundColor);
+"""
+
+JAVA_EDITS = {
+    f"{CHROME_JAVA}/ntp/NewTabPage.java": [
+        (
+            "    public static boolean isInSingleUrlBarMode(boolean isLff) {\n        return !isLff;\n",
+            "    public static boolean isInSingleUrlBarMode(boolean isLff) {\n        return false;\n",
+        ),
+    ],
+    FLAGS_JAVA: [
+        (
+            "                    ANDROID_VERTICAL_TABS,\n                    /* defaultValue= */ false,\n",
+            "                    ANDROID_VERTICAL_TABS,\n                    /* defaultValue= */ true,\n",
+        ),
+        (
+            '                    ANDROID_VERTICAL_TABS, "enable_by_default", /* defaultValue= */ false);\n',
+            '                    ANDROID_VERTICAL_TABS, "enable_by_default", /* defaultValue= */ true);\n',
+        ),
+    ],
+    "chrome/browser/flags/android/chrome_feature_list.cc": [
+        (
+            "BASE_FEATURE(kAndroidVerticalTabs, base::FEATURE_DISABLED_BY_DEFAULT);\n",
+            "BASE_FEATURE(kAndroidVerticalTabs, base::FEATURE_ENABLED_BY_DEFAULT);\n",
+        ),
+    ],
+    FEED_JAVA: [
+        (FEED_COLOUR, KITE_FEED_COLOUR),
+        (
+            "                    mHeaderView.setBackgroundColor(mDefaultBackgroundColor);\n",
+            "                    mHeaderView.setBackgroundColor(Color.TRANSPARENT);\n",
+        ),
+        (
+            "import org.chromium.chrome.browser.ntp_customization.NtpCustomizationUtils.NtpBackgroundType;\n",
+            "import org.chromium.chrome.browser.ntp.KiteSky;\n"
+            "import org.chromium.chrome.browser.ntp_customization.NtpCustomizationUtils.NtpBackgroundType;\n",
+        ),
+    ],
+    HOME_LAYOUT: [
+        (LOGO_STUB, KITE_HEADER + LOGO_STUB),
+        (SEARCH_STUB, SEARCH_STUB + "    </LinearLayout>\n"),
+    ],
+    "chrome/android/chrome_java_sources.gni": [
+        (
+            '  "java/src/org/chromium/chrome/browser/ntp/NativePageRootFrameLayout.java",\n',
+            '  "java/src/org/chromium/chrome/browser/ntp/KiteHomeHeader.java",\n'
+            '  "java/src/org/chromium/chrome/browser/ntp/KiteSky.java",\n'
+            '  "java/src/org/chromium/chrome/browser/ntp/NativePageRootFrameLayout.java",\n',
+        ),
+    ],
+    "chrome/android/chrome_java_resources.gni": [
+        (
+            '  "java/res/font/reader_mode_lexend.xml",\n',
+            '  "java/res/font/reader_mode_lexend.xml",\n'
+            + "".join(f'  "java/res/{name}",\n' for name in KITE_RESOURCES),
+        ),
+    ],
+}
 
 
 class AndroidKiteError(Exception):
@@ -108,7 +218,29 @@ def recolour(text):
     return ENTRY.sub(replace, text), count
 
 
-def apply(src):
+def replace_once(path, old, new):
+    text = read(path)
+    if new in text:
+        return
+    if text.count(old) != 1:
+        raise AndroidKiteError(f"expected text not found exactly once in {path}: {old.strip()[:80]}")
+    write(path, text.replace(old, new, 1))
+
+
+def redesign(src, kite):
+    own = kite / "engine/kite/android"
+    for name in ("KiteHomeHeader.java", "KiteSky.java"):
+        shutil.copyfile(own / "java" / name, src / CHROME_JAVA / "ntp" / name)
+    for name in KITE_RESOURCES:
+        target = src / "chrome/android/java/res" / name
+        target.parent.mkdir(parents=True, exist_ok=True)
+        shutil.copyfile(own / "res" / name, target)
+    for name, edits in JAVA_EDITS.items():
+        for old, new in edits:
+            replace_once(src / name, old, new)
+
+
+def apply(src, kite):
     palette = src / PALETTE_FILE
     text = read(palette)
     if "<!-- kite -->" not in text:
@@ -123,18 +255,19 @@ def apply(src):
         if java.count(TOP_DEFAULT) != 1:
             raise AndroidKiteError("AddressBarPreference.java changed; review the bottom address bar default")
         write(address, java.replace(TOP_DEFAULT, BOTTOM_DEFAULT, 1))
+    redesign(src, kite)
 
 
 def main():
-    if len(sys.argv) != 2:
-        print("usage: android_kite.py <chromium src>", file=sys.stderr)
+    if len(sys.argv) != 3:
+        print("usage: android_kite.py <chromium src> <kite checkout>", file=sys.stderr)
         return 2
     try:
-        apply(Path(sys.argv[1]))
+        apply(Path(sys.argv[1]), Path(sys.argv[2]))
     except AndroidKiteError as error:
         print(f"::error title=Kite Android look::{error}")
         return 1
-    print("Kite colours and bottom address bar set for Android")
+    print("Kite colours, home page, bottom address bar and tablet sidebar set for Android")
     return 0
 
 

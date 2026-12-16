@@ -1,0 +1,51 @@
+name: Android check
+
+on:
+  workflow_dispatch:
+  push:
+    branches: [main]
+    paths:
+      - engine/android/**
+      - engine/android_kite.py
+      - engine/kite/android/**
+      - .github/workflows/android-check.yml
+
+permissions:
+  contents: read
+
+concurrency:
+  group: android-check
+  cancel-in-progress: true
+
+env:
+  KITE_CHANNEL: beta
+  CHROMIUM_VERSION: 159.0.8154.58
+  ARCH: arm64
+
+defaults:
+  run:
+    shell: bash
+
+jobs:
+  check:
+    name: Compile Kite’s own Android code
+    runs-on: ubuntu-latest
+    timeout-minutes: 350
+    steps:
+      - name: Check out Kite
+        uses: actions/checkout@v4
+        with:
+          path: kite
+          persist-credentials: false
+      - name: Fetch Chromium for Android, patch and brand it
+        id: prepare
+        run: |
+          set -o pipefail
+          bash kite/engine/android/ci.sh prepare 2>&1 | tee "${RUNNER_TEMP}/engine.log"
+      - name: Report a failed preparation
+        if: failure() && steps.prepare.outcome == 'failure'
+        run: |
+          body="$(tail -n 60 "${RUNNER_TEMP}/engine.log" | cut -c1-300 | tail -c 3500 | sed -e 's/%/%25/g' -e 's/\r//g' | awk '{printf "%s%%0A", $0}')"
+          echo "::error title=Preparing Android failed::${body}"
+      - name: Compile Kite’s Java, resources and C++
+        run: bash kite/engine/android/ci.sh check

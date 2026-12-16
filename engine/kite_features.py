@@ -292,8 +292,10 @@ def add_include(path, neighbour, header):
     replace_once(path, line, f'{line}#include "{header}"\n')
 
 
-def copy_native_files(src, kite):
+def copy_native_files(src, kite, wanted=None):
     for name, folder in NATIVE_FILES.items():
+        if wanted and name.rsplit(".", 1)[0] not in wanted:
+            continue
         target = src / folder / name
         target.parent.mkdir(parents=True, exist_ok=True)
         shutil.copyfile(kite / "engine/kite/native" / name, target)
@@ -307,26 +309,23 @@ def shield_rules(kite):
     return details, data
 
 
-def add_shield(src, kite):
+def add_shield(src, kite, android=False):
     details, data = shield_rules(kite)
     folder = src / "chrome/browser/resources/kite_shield"
     write(folder / "BUILD.gn", SHIELD_BUILD_GN)
     write(folder / "kite_shield_resources.grd", SHIELD_GRD)
     (folder / "rules.bin").write_bytes(data)
-    replace_once(src / "tools/gritsettings/resource_ids.spec", KITE_RESOURCE_ID, SHIELD_RESOURCE_ID + KITE_RESOURCE_ID)
+    entry = '  # END "everything else" section.' if android else KITE_RESOURCE_ID
+    replace_once(src / "tools/gritsettings/resource_ids.spec", entry, SHIELD_RESOURCE_ID + entry)
     paks = src / "chrome/chrome_paks.gni"
-    replace_once(
-        paks,
-        '        "$root_gen_dir/chrome/kite_webui_resources.pak",\n',
-        '        "$root_gen_dir/chrome/kite_webui_resources.pak",\n'
-        '        "$root_gen_dir/chrome/kite_shield_resources.pak",\n',
+    pak = (
+        '      "$root_gen_dir/chrome/common_resources.pak",\n'
+        if android
+        else '        "$root_gen_dir/chrome/kite_webui_resources.pak",\n'
     )
-    replace_once(
-        paks,
-        '      "//chrome/browser/resources/kite:resources",\n',
-        '      "//chrome/browser/resources/kite:resources",\n'
-        '      "//chrome/browser/resources/kite_shield:resources",\n',
-    )
+    target = '      "//chrome/browser/resources",\n' if android else '      "//chrome/browser/resources/kite:resources",\n'
+    replace_once(paks, pak, pak + '        "$root_gen_dir/chrome/kite_shield_resources.pak",\n')
+    replace_once(paks, target, target + '      "//chrome/browser/resources/kite_shield:resources",\n')
     process = src / "chrome/browser/browser_process_impl.cc"
     add_include(process, "components/subresource_filter/content/browser/ruleset_service.h", "chrome/grit/kite_shield_resources.h")
     add_include(process, "components/subresource_filter/core/browser/subresource_filter_features.h", "components/subresource_filter/core/browser/ruleset_version.h")
@@ -498,7 +497,7 @@ def add_farbling(src, kite):
     )
 
 
-def add_link_cleaning(src):
+def add_link_cleaning(src, android=False):
     browser = src / "chrome/browser"
     replace_once(
         browser / "BUILD.gn",
@@ -516,6 +515,8 @@ def add_link_cleaning(src):
         "\n  if (auto link_cleaner = kite::LinkCleaner::MaybeCreate(profile, request)) {\n"
         "    result.push_back(std::move(link_cleaner));\n  }\n",
     )
+    if android:
+        return
     menu = browser / "renderer_context_menu/render_view_context_menu.cc"
     add_include(menu, "chrome/browser/browser_process.h", "chrome/browser/kite/link_cleaner.h")
     replace_once(
@@ -719,6 +720,49 @@ def register_prefs(src):
         + '  registry->RegisterDictionaryPref("kite.site_identity");\n'
         + '  registry->RegisterDictionaryPref("kite.workspaces");\n',
     )
+
+
+ADS_MESSAGE = """#if BUILDFLAG(IS_ANDROID)
+    if (messages::MessageDispatcherBridge::Get()
+            ->IsMessagesEnabledForEmbedder()) {
+      subresource_filter::AdsBlockedMessageDelegate::CreateForWebContents(
+          GetWebContents());
+      ads_blocked_message_delegate_ =
+          subresource_filter::AdsBlockedMessageDelegate::FromWebContents(
+              GetWebContents());
+      ads_blocked_message_delegate_->ShowMessage();
+    }
+#endif
+
+"""
+
+PROFILE_PREFS = '  TRACE_EVENT0("browser", "chrome::RegisterProfilePrefs");\n'
+
+
+def quiet_shield_on_android(src):
+    path = src / "components/subresource_filter/content/browser/profile_interaction_manager.cc"
+    text = read(path)
+    if "ads_blocked_message_delegate_->ShowMessage();" not in text:
+        return
+    if text.count(ADS_MESSAGE) != 1:
+        raise FeatureError("profile_interaction_manager.cc changed; review the ads blocked message")
+    write(path, text.replace(ADS_MESSAGE, "", 1))
+
+
+def apply_android(src, kite):
+    copy_native_files(src, kite, {"farbling_key", "kite_page_activation_throttle", "link_cleaner"})
+    rules = add_shield(src, kite, android=True)
+    quiet_shield_on_android(src)
+    add_farbling(src, kite)
+    add_link_cleaning(src, android=True)
+    replace_once(
+        src / "chrome/browser/prefs/browser_prefs.cc",
+        PROFILE_PREFS,
+        PROFILE_PREFS
+        + '  registry->RegisterBooleanPref("kite.clean_links", true);\n'
+        + '  registry->RegisterBooleanPref("kite.fingerprinting_protection", true);\n',
+    )
+    return rules
 
 
 def apply(src, kite):

@@ -182,6 +182,7 @@ export const changelog: ChangelogRelease[] = [
               Security: ['Synced data is encrypted with AES-256 before it leaves a device. It goes directly over your network or through a folder you already sync, and there’s no Kite server.'],
               Changed: ['The check that runs before code is published also blocks personal email addresses, sign-in tokens and more kinds of API key. The whole project history was scanned and is clean.'],
               Added: [
+                'Shield, link cleaning and fingerprinting protection are coming to Android.',
                 'Sync without an account: share bookmarks, settings and open tabs between your devices with a 12-word code. It isn’t in a finished build yet.',
                 'Fingerprinting protection: canvas, graphics and sound tests come out a little different for each site and each session, and sites no longer see your exact graphics card or processor count.',
                 'Kite removes tracking codes such as utm_source and fbclid from links you open and copy. It leaves unsubscribe links and sites you’ve switched Shield off for alone.',
@@ -353,6 +354,8 @@ export const changelog: ChangelogRelease[] = [
               Changed: [
                 'Scrollbars are slim, rounded and match your accent colour, in the browser and on the website.','The browser window is now one soft sky, with the page floating on it as a rounded card.'],
               Added: [
+                'Tablets: tabs sit in a sidebar by default.',
+                'Android: a new home page with a live sky, a greeting and the flying kite, and the address bar at the bottom there too. Swipe it sideways to change tabs or pull it up to see them all. Not in a finished build yet.',
                 'Kite’s real website opens inside the browser preview, with working links, back and forward.','Kite’s own pages for when something goes wrong: no connection, an address that leads nowhere, a slow or refusing site, an unsafe certificate, a blocked page or a crashed tab. Chromium’s built-in error page gets Kite’s sky and kite.'],
             },
           },
@@ -396,6 +399,7 @@ export const changelog: ChangelogRelease[] = [
             date: '2026-12-16',
             changes: {
               Added: [
+                'A quick check compiles Kite’s own Android code after every change, so mistakes show up in hours instead of a day.',
                 'Sync is tested with several pretend devices on Windows and Linux after every change.',
                 'The VPN is tested against a pretend Mullvad server on Windows and Linux after every change.','A quick check that compiles only Kite’s own files, so mistakes show up long before a full build.'],
               Changed: [
