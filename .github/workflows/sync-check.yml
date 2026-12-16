@@ -1,0 +1,68 @@
+name: Sync check
+
+on:
+  workflow_dispatch:
+  push:
+    branches: [main]
+    paths:
+      - sync-helper/**
+      - .github/workflows/sync-check.yml
+
+permissions:
+  contents: read
+
+concurrency:
+  group: sync-check
+  cancel-in-progress: true
+
+defaults:
+  run:
+    shell: bash
+    working-directory: sync-helper
+
+jobs:
+  test:
+    name: Test on ${{ matrix.os }}
+    strategy:
+      fail-fast: false
+      matrix:
+        os: [ubuntu-latest, windows-latest]
+    runs-on: ${{ matrix.os }}
+    timeout-minutes: 20
+    env:
+      GOTOOLCHAIN: auto
+      GOFLAGS: -mod=readonly
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          persist-credentials: false
+      - name: Vet and test
+        run: |
+          set -o pipefail
+          {
+            go version &&
+            go vet ./... &&
+            go test ${{ matrix.os == 'ubuntu-latest' && '-race' || '' }} -count=1 ./...
+          } 2>&1 | tee "${RUNNER_TEMP}/sync.log"
+      - name: Check formatting and dependencies
+        if: matrix.os == 'ubuntu-latest'
+        run: |
+          set -o pipefail
+          {
+            test -z "$(gofmt -l . | tee /dev/stderr)" &&
+            go mod tidy -diff &&
+            go run golang.org/x/vuln/cmd/govulncheck@latest ./...
+          } 2>&1 | tee -a "${RUNNER_TEMP}/sync.log"
+      - name: Build for every system
+        if: matrix.os == 'ubuntu-latest'
+        run: |
+          set -o pipefail
+          for target in linux/amd64 linux/arm64 windows/amd64 windows/arm64 darwin/amd64 darwin/arm64; do
+            GOOS="${target%/*}" GOARCH="${target#*/}" CGO_ENABLED=0 go build -trimpath -ldflags='-s -w' -o "${RUNNER_TEMP}/helper" .
+            echo "${target} $(du -h "${RUNNER_TEMP}/helper" | cut -f1)"
+          done 2>&1 | tee -a "${RUNNER_TEMP}/sync.log"
+      - name: Report
+        if: always()
+        run: |
+          body="$(tail -c 3500 "${RUNNER_TEMP}/sync.log" | sed -e 's/%/%25/g' -e 's/\r//g' | awk '{printf "%s%%0A", $0}')"
+          echo "::notice title=Sync helper::${body}"
