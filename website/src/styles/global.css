@@ -92,8 +92,8 @@ a.glass:hover, .glass.card:hover { transform: translateY(-4px); background: colo
 
 ::view-transition-old(root) { animation: recede 300ms var(--kite-motion-easing-standard) both; transform-origin: 50% 40vh; }
 ::view-transition-new(root) { animation: arrive 360ms var(--kite-motion-easing-emphasized) 70ms both; transform-origin: 50% 40vh; }
-@keyframes recede { from { clip-path: inset(0 round 0); } 15% { clip-path: inset(0 round 28px); } to { opacity: 0; transform: scale(0.92); filter: blur(16px); clip-path: inset(0 round 28px); } }
-@keyframes arrive { from { opacity: 0; transform: scale(0.92); filter: blur(16px); clip-path: inset(0 round 28px); } 85% { clip-path: inset(0 round 28px); } to { clip-path: inset(0 round 0); } }
+@keyframes recede { to { opacity: 0; transform: scale(0.92); filter: blur(16px); } }
+@keyframes arrive { from { opacity: 0; transform: scale(0.92); filter: blur(16px); } }
 @keyframes drift { 0%, 100% { transform: translateY(0) rotate(0deg); } 50% { transform: translateY(-3px) rotate(-4deg); } }
 .logo svg { animation: drift 6s ease-in-out infinite; transform-origin: 50% 30%; }
 @media (prefers-reduced-motion: reduce) {
