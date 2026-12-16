@@ -494,7 +494,21 @@ func (e *Engine) heard(call link.Call) {
 	}()
 }
 
+func (e *Engine) waiting() bool {
+	e.mu.Lock()
+	defer e.mu.Unlock()
+	return e.state != nil && !e.state.Joined
+}
+
 func (e *Engine) Visit(address netip.AddrPort) bool {
+	waited := e.waiting()
+	if !e.visitOnce(address) {
+		return false
+	}
+	return !waited || e.waiting() || e.visitOnce(address)
+}
+
+func (e *Engine) visitOnce(address netip.AddrPort) bool {
 	stream, err := net.DialTimeout("tcp", address.String(), 5*time.Second)
 	if err != nil {
 		return false
