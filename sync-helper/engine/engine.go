@@ -27,6 +27,8 @@ const (
 	folderName = "Kite Sync"
 	extension  = ".kitesync"
 	mostTabs   = 200
+
+	longestWait = 300 * time.Millisecond
 )
 
 var (
@@ -86,6 +88,8 @@ type Engine struct {
 	seen    map[string][32]byte
 	synced  int64
 	problem string
+	ready   bool
+	unsent  bool
 	port    uint16
 	busy    map[[8]byte]bool
 	stop    context.CancelFunc
@@ -123,7 +127,7 @@ func (e *Engine) Start(setup Setup) error {
 	}
 	e.keys, e.state, e.setup = keys, saved, setup
 	e.seen, e.busy = map[string][32]byte{}, map[[8]byte]bool{}
-	e.synced, e.problem = 0, ""
+	e.synced, e.problem, e.ready, e.unsent = 0, "", false, false
 	e.state.Forget(time.Now())
 	e.introduce()
 	if err := e.changed(); err != nil {
@@ -179,6 +183,7 @@ func (e *Engine) Snapshot(contents state.Contents) error {
 	if e.state == nil {
 		return ErrOff
 	}
+	e.ready = true
 	if e.state.Observe(contents, time.Now()) {
 		if err := e.changed(); err != nil {
 			return err
@@ -233,7 +238,7 @@ func (e *Engine) changed() error {
 		return err
 	}
 	e.updateVersion()
-	if err := e.publish(); err != nil {
+	if e.unsent = e.publish() != nil; e.unsent {
 		e.setProblem(ErrFolder.Error())
 	}
 	if e.port != 0 {
@@ -267,7 +272,13 @@ func replaceFile(path string, data []byte) error {
 	if err != nil {
 		return err
 	}
-	return os.Rename(temporary.Name(), path)
+	for wait := 20 * time.Millisecond; ; wait *= 2 {
+		err = os.Rename(temporary.Name(), path)
+		if err == nil || wait > longestWait {
+			return err
+		}
+		time.Sleep(wait)
+	}
 }
 
 func (e *Engine) save() error {
@@ -311,7 +322,7 @@ func (e *Engine) watchFolder(ctx context.Context) {
 func (e *Engine) readFolder() {
 	e.mu.Lock()
 	defer e.mu.Unlock()
-	if e.state == nil || e.setup.Folder == "" {
+	if e.state == nil || !e.ready || e.setup.Folder == "" {
 		return
 	}
 	folder := filepath.Join(e.setup.Folder, folderName)
@@ -344,9 +355,11 @@ func (e *Engine) readFolder() {
 		}
 		e.receive(records)
 	}
-	if !found && e.publish() != nil {
-		e.setProblem(ErrFolder.Error())
-		return
+	if !found || e.unsent {
+		if e.unsent = e.publish() != nil; e.unsent {
+			e.setProblem(ErrFolder.Error())
+			return
+		}
 	}
 	e.setProblem("")
 }
@@ -462,7 +475,7 @@ func (e *Engine) startNearby(ctx context.Context) {
 
 func (e *Engine) heard(call link.Call) {
 	e.mu.Lock()
-	if e.state == nil || call.Sender == e.sender || bytes.Equal(call.Version[:], e.version[:]) || e.busy[call.Sender] {
+	if e.state == nil || !e.ready || call.Sender == e.sender || bytes.Equal(call.Version[:], e.version[:]) || e.busy[call.Sender] {
 		e.mu.Unlock()
 		return
 	}
@@ -486,7 +499,7 @@ func (e *Engine) Visit(address netip.AddrPort) bool {
 
 func (e *Engine) swap(stream net.Conn, caller bool) bool {
 	e.mu.Lock()
-	if e.state == nil {
+	if e.state == nil || !e.ready {
 		e.mu.Unlock()
 		stream.Close()
 		return false

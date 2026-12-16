@@ -57,9 +57,6 @@ func (p *phone) look() {
 }
 
 func (p *phone) apply() {
-	if len(p.Shadow) == 0 {
-		p.look()
-	}
 	for collection, items := range p.Changes() {
 		for id, value := range items {
 			if string(value) == "null" {
@@ -82,6 +79,9 @@ func copied(records Records) Records {
 }
 
 func meet(phones ...*phone) {
+	for _, p := range phones {
+		p.look()
+	}
 	for range 3 {
 		for _, a := range phones {
 			a.look()

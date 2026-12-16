@@ -197,6 +197,7 @@ func TestWorkDoneWhileClosedIsNotLost(t *testing.T) {
 	a.bookmark("one", "First page")
 	b := open(t, "b", words, folder, false, false)
 	eventually(t, "the first bookmark on b", b.has(map[string]string{"one": "First page"}))
+	b.tell()
 	b.engine.Stop()
 	a.bookmark("two", "Second page")
 	b.mu.Lock()
@@ -241,6 +242,31 @@ func TestOpenTabsAndLeaving(t *testing.T) {
 	})
 	if _, err := os.Stat(b.setup.Store); !os.IsNotExist(err) {
 		t.Fatal("the saved copy stayed behind after leaving")
+	}
+}
+
+func TestJoiningWaitsForTheBrowsersOwnBookmarks(t *testing.T) {
+	folder, words := t.TempDir(), newCode(t)
+	a := open(t, "a", words, folder, false, true)
+	a.bookmark("a-one", "Same page")
+	b := &browser{t: t, contents: state.Contents{state.Bookmarks: {}, state.Order: {}, state.Settings: {}}, work: make(chan struct{}, 1)}
+	b.engine = New(Options{FolderEvery: 5 * time.Millisecond, Emit: b.receive})
+	setup := Setup{Code: words, Device: "b", Store: filepath.Join(t.TempDir(), "store"), Folder: folder}
+	if err := b.engine.Start(setup); err != nil {
+		t.Fatal(err)
+	}
+	t.Cleanup(b.engine.Stop)
+	time.Sleep(100 * time.Millisecond)
+	value, _ := json.Marshal(state.Bookmark{Title: "Same page", URL: "https://a-one.example/?a=1&b=2", Parent: "bar"})
+	b.mu.Lock()
+	b.contents[state.Bookmarks]["b-one"] = value
+	b.mu.Unlock()
+	b.tell()
+	same := map[string]string{"a-one": "Same page"}
+	eventually(t, "one copy on b", func() bool { b.tell(); return b.has(same)() })
+	time.Sleep(100 * time.Millisecond)
+	if !a.has(same)() || !b.has(same)() {
+		t.Fatalf("the bookmark doubled: %v and %v", a.titles(), b.titles())
 	}
 }
 
