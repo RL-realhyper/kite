@@ -1,4 +1,5 @@
 import base64
+import re
 import shutil
 import sys
 from pathlib import Path
@@ -7,7 +8,7 @@ sys.path.insert(0, str(Path(__file__).resolve().parent))
 
 import kite_features
 
-PAGES = ["files.html", "newtab.html", "scratchpad.html", "settings.html", "shield.html", "welcome.html", "whats-new.html", "workspaces.html"]
+PAGES = ["files.html", "newtab.html", "scratchpad.html", "settings.html", "shield.html", "vpn.html", "welcome.html", "whats-new.html", "workspaces.html"]
 PREFIX = "kite_webui"
 
 BUILD_GN = """import("//tools/grit/grit_rule.gni")
@@ -111,6 +112,10 @@ def copy_pages(src, kite):
     for page in PAGES:
         if not (dist / page).is_file():
             raise WebUIError(f"{dist / page} is missing; build the browser pages first (npm run ui:build)")
+    served = re.findall(r"IDR_KITE_WEBUI_(\w+)_HTML", read(kite / "engine/kite/webui/kite_ui.cc"))
+    unlisted = {name.lower().replace("_", "-") + ".html" for name in served} - set(PAGES)
+    if unlisted:
+        raise WebUIError(f"kite_ui.cc serves pages that are not in PAGES: {', '.join(sorted(unlisted))}")
     target = src / "chrome/browser/resources/kite"
     if target.exists():
         shutil.rmtree(target)
@@ -351,7 +356,7 @@ def apply(src, kite):
         rules = kite_features.apply(src, kite)
     except kite_features.FeatureError as error:
         raise WebUIError(str(error)) from error
-    print(f"Kite features added: Shield with {rules} rules, site identity, workspaces and tab zoom")
+    print(f"Kite features added: Shield with {rules} rules, site identity, workspaces, tab zoom and the VPN")
     return count
 
 
