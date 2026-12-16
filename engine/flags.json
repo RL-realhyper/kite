@@ -6,5 +6,13 @@
     "description": "Show Kite's own new tab page, with the sky, search box and shortcuts. Turn it off to get Chromium's plain new tab page.",
     "enabled": true,
     "platforms": "kOsDesktop"
+  },
+  {
+    "name": "kite-tab-zoom",
+    "feature": "kKiteTabZoom",
+    "title": "Kite tab zoom",
+    "description": "Zoom softly into a tab when you switch to it. It stays off when your system asks for less motion.",
+    "enabled": true,
+    "platforms": "kOsDesktop"
   }
 ]

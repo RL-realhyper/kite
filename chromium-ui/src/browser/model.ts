@@ -48,9 +48,10 @@ export interface Workspace {
   stored?: Pick<Session, 'tabs' | 'groups' | 'activeId'>;
 }
 
-const SESSION_KEY = 'kite.session.v1';
+const SESSION_KEY = 'kite.session.v2';
 const CLEAN_KEY = 'kite.session.clean';
 const NEWTAB = 'kite://newtab';
+export const SITE_URL = 'https://getkite.pages.dev/';
 const uid = (p: string) => `${p}${Date.now().toString(36)}${Math.random().toString(36).slice(2, 6)}`;
 
 export function hostOf(url: string): string {
@@ -76,6 +77,7 @@ export function titleFor(url: string): string {
 
 function iconFor(url: string): string {
   if (url === NEWTAB) return 'home';
+  if (url.startsWith(SITE_URL)) return 'kite';
   if (url.startsWith('kite://settings')) return 'settings';
   if (url.startsWith('kite://downloads')) return 'downloads';
   if (url.startsWith('kite://whats-new')) return 'sparkle';
@@ -143,6 +145,7 @@ export class BrowserModel {
     this.tabs = [
       newTab('https://docs.example/getting-started', { pinned: true, title: 'Docs', icon: 'reader' }),
       newTab(NEWTAB),
+      newTab(SITE_URL, { title: 'Kite' }),
       newTab('https://example.com/clouds-explained', { groupId: g.id, blocked: 12 }),
       newTab('https://example.org/weather-radar', { groupId: g.id, blocked: 7 }),
       newTab('https://news.example/morning-briefing', { blocked: 31, lastActive: Date.now() - 2 * 3600_000, sleeping: true }),
@@ -419,6 +422,18 @@ export class BrowserModel {
     tab.blocked = 0;
     tab.loading = !url.startsWith('kite://');
     tab.progress = 0;
+    this.emit();
+  }
+
+  arrive(id: string, url: string, title: string) {
+    const tab = this.tabs.find((t) => t.id === id);
+    if (!tab) return;
+    if (tab.url !== url) {
+      tab.history = [...(tab.history ?? [tab.url]).slice(0, (tab.historyIndex ?? 0) + 1), url];
+      tab.historyIndex = tab.history.length - 1;
+      tab.url = url;
+    }
+    tab.title = title || titleFor(url);
     this.emit();
   }
 

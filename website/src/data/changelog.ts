@@ -36,7 +36,9 @@ export const changelog: ChangelogRelease[] = [
             date: '2026-12-16',
             changes: {
               Changed: ['Pages keep their round corners while they zoom in and out when you switch tabs.'],
-              Added: ['Workspaces: each one keeps its own tabs and groups, with a name, colour and icon. Switch from the button beside the tabs or with Ctrl Alt and a number, and move a tab across from its right-click menu.'],
+              Added: [
+                'Tabs zoom softly into place when you switch, in the real browser on Windows and Linux.',
+                'Workspaces for the real desktop browser, from the main menu. Switching saves this window’s tabs and opens the other set.','Workspaces: each one keeps its own tabs and groups, with a name, colour and icon. Switch from the button beside the tabs or with Ctrl Alt and a number, and move a tab across from its right-click menu.'],
             },
           },
           {
@@ -85,6 +87,7 @@ export const changelog: ChangelogRelease[] = [
             changes: {
               Fixed: ['Long shortcuts in the main menu no longer run past its edge.'],
               Added: [
+                'Workspaces, Scratchpad and Shield in the real browser’s main menu.',
                 'Look inside files without uploading them: images, audio, video, PDF, Markdown, JSON, tables and text. Drop a file on the window or press Ctrl O.',
                 'A scratchpad for quick notes beside the page, encrypted with AES-256 on your device. In a private window notes are never saved.','A bookmarks bar with folders inside folders. Drag to reorder or drop into a folder, right-click to rename or delete, and use the arrow keys to move around. What doesn’t fit goes behind a small arrow.'],
             },
@@ -177,7 +180,9 @@ export const changelog: ChangelogRelease[] = [
             date: '2026-12-16',
             changes: {
               Changed: ['The check that runs before code is published also blocks personal email addresses, sign-in tokens and more kinds of API key. The whole project history was scanned and is clean.'],
-              Added: ['Choose what each site is told about your browser, from the Shield panel. Kite warns that an unusual choice makes you easier to recognise.'],
+              Added: [
+                'Site identity for the real desktop browser: choose which browser a site thinks you’re using.',
+                'Shield for the real desktop browser: ads and trackers on EasyList and EasyPrivacy are stopped before they load, with a switch for everything and for single sites. The lists ship with Kite, so nothing is downloaded while you browse. It arrives with the next builds once it compiles.','Choose what each site is told about your browser, from the Shield panel. Kite warns that an unusual choice makes you easier to recognise.'],
             },
           },
           {
@@ -330,9 +335,11 @@ export const changelog: ChangelogRelease[] = [
           {
             date: '2026-12-16',
             changes: {
+              Fixed: ['Letters such as g and p are no longer cut off in the preview’s address bar.'],
               Changed: [
                 'Scrollbars are slim, rounded and match your accent colour, in the browser and on the website.','The browser window is now one soft sky, with the page floating on it as a rounded card.'],
-              Added: ['Kite’s own pages for when something goes wrong: no connection, an address that leads nowhere, a slow or refusing site, an unsafe certificate, a blocked page or a crashed tab. Chromium’s built-in error page gets Kite’s sky and kite.'],
+              Added: [
+                'Kite’s real website opens inside the browser preview, with working links, back and forward.','Kite’s own pages for when something goes wrong: no connection, an address that leads nowhere, a slow or refusing site, an unsafe certificate, a blocked page or a crashed tab. Chromium’s built-in error page gets Kite’s sky and kite.'],
             },
           },
           {
@@ -374,6 +381,7 @@ export const changelog: ChangelogRelease[] = [
           {
             date: '2026-12-16',
             changes: {
+              Added: ['A quick check that compiles only Kite’s own files, so mistakes show up long before a full build.'],
               Changed: ['Linux builds compile Kite’s own files first and list every error at once, so a mistake shows early instead of hours in. Builds that lose their GitHub machine restart the lost parts by themselves.'],
               Fixed: [
                 'Android builds carry on into the next part when a part’s time is up. The script mistook the time limit for a crash.','Kite’s colours and settings code now use headers that exist in Chromium 159, which is what stopped the Linux, Windows and macOS builds.'],

@@ -22,6 +22,8 @@ export default defineConfig({
         welcome: resolve(__dirname, 'welcome.html'),
         scratchpad: resolve(__dirname, 'scratchpad.html'),
         files: resolve(__dirname, 'files.html'),
+        shield: resolve(__dirname, 'shield.html'),
+        workspaces: resolve(__dirname, 'workspaces.html'),
       },
     },
   },

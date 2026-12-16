@@ -4,7 +4,7 @@ import { bridge } from '../lib/bridge';
 import type { Prefs } from '../lib/prefs';
 import { applyAppearance } from '../lib/theme';
 import { focusRing } from '../components/controls';
-import { BrowserModel, hostOf, titleFor, type Tab } from './model';
+import { SITE_URL, BrowserModel, hostOf, titleFor, type Tab } from './model';
 import { extensionTile, tileStyles, type SidebarMode } from './panels';
 import './screenshot';
 import './bookmarks-bar';
@@ -100,8 +100,8 @@ export class KiteBrowser extends LitElement {
       background: var(--kite-theme-bg-surface-sunken); box-shadow: inset 0 0 0 1px var(--kite-theme-border-subtle); transition: box-shadow var(--kite-motion-duration-base), background var(--kite-motion-duration-base); }
     .omni.focused { background: var(--kite-theme-bg-surface-strong); box-shadow: inset 0 0 0 1.5px color-mix(in srgb, var(--kite-theme-focus-ring) 65%, transparent); }
     .omni > kite-icon { color: var(--kite-theme-text-secondary); flex: none; }
-    .url { flex: 1; min-width: 0; display: flex; overflow: hidden; white-space: nowrap; font: 400 14px/1 var(--kite-font-family-ui); cursor: text; }
-    .url > span { text-box: trim-both cap alphabetic; }
+    .url { flex: 1; min-width: 0; display: flex; overflow: hidden; white-space: nowrap; font: 400 14px/1.5 var(--kite-font-family-ui); cursor: text; }
+    .url > span { padding-block: 0.4em; text-box: trim-both cap alphabetic; }
     .url .host { color: var(--kite-theme-text-primary); }
     .url .path, .url .ph { color: var(--kite-theme-text-secondary); }
     .omni input { flex: 1; min-width: 0; border: none; outline: none; background: none; color: var(--kite-theme-text-primary); font: 400 14px/1 var(--kite-font-family-ui); }
@@ -262,6 +262,7 @@ export class KiteBrowser extends LitElement {
   private onMessage = (e: MessageEvent) => {
     if (e.origin !== location.origin) return;
     if (e.data?.type === 'kite-navigate') this.go(String(e.data.url));
+    if (e.data?.type === 'kite-site') this.onSitePage(e.source, String(e.data.path), String(e.data.title));
     if (e.data?.type === 'kite-key') this.onKey({ key: String(e.data.key), ctrlKey: true, metaKey: false, shiftKey: Boolean(e.data.shift), preventDefault() {} } as KeyboardEvent);
   };
 
@@ -531,7 +532,27 @@ export class KiteBrowser extends LitElement {
     </div>`;
   }
 
-  private pageKey(tab: Tab) { return tab.id + tab.url; }
+  private siteFrames = new Map<string, { opened: string; shown: string }>();
+
+  private siteFrame(tab: Tab) {
+    let frame = this.siteFrames.get(tab.id);
+    if (!frame || frame.shown !== tab.url) {
+      frame = { opened: tab.url, shown: tab.url };
+      this.siteFrames.set(tab.id, frame);
+    }
+    return frame;
+  }
+
+  private onSitePage(source: MessageEventSource | null, path: string, title: string) {
+    const frames = [...this.renderRoot.querySelectorAll<HTMLIFrameElement>('iframe[data-site]')];
+    const tab = this.model.tabs.find((t) => t.id === frames.find((f) => f.contentWindow === source)?.dataset.site);
+    if (!tab || !path.startsWith('/')) return;
+    const url = new URL(path, SITE_URL).href;
+    this.siteFrame(tab).shown = url;
+    this.model.arrive(tab.id, url, title);
+  }
+
+  private pageKey(tab: Tab) { return tab.id + (tab.url.startsWith(SITE_URL) ? this.siteFrame(tab).opened : tab.url); }
 
   private pagesFor(tab: Tab) {
     const current = { key: this.pageKey(tab), tab };
@@ -597,10 +618,14 @@ export class KiteBrowser extends LitElement {
     const page = Object.entries(PAGES).find(([k]) => tab.url.startsWith(k))?.[1];
     if (page) return html`<iframe src=${page + (tab.url.includes('#') ? tab.url.slice(tab.url.indexOf('#')) : '')} title=${tab.title}></iframe>`;
     if (tab.url.startsWith('kite://')) return html`<div class="article"><div class="col"><h1>${titleFor(tab.url)}</h1><p class="meta">This Kite page is coming soon.</p></div></div>`;
+    if (tab.url.startsWith(SITE_URL)) {
+      const { pathname, hash } = new URL(this.siteFrame(tab).opened);
+      return html`<iframe src=${`site${pathname.endsWith('/') ? `${pathname}index.html` : pathname}${hash}`} data-site=${tab.id} title=${tab.title}></iframe>`;
+    }
     const host = hostOf(tab.url);
     const links = [['Cirrus, the highest clouds', 'cirrus-clouds'], ['Storm season', 'storm-season'], ['Reading a weather map', 'weather-maps']];
     return html`<div class="article"><div class="col">
-      <p class="preview">This preview shows a sample page instead of the real site. <a href=${tab.url} target="_blank" rel="noopener noreferrer">Open ${host} in a new window</a></p>
+      <p class="preview">The preview can’t load other people’s sites, so this is a sample page. <a href=${tab.url} target="_blank" rel="noopener noreferrer">Open ${host} in a new window</a></p>
       <span class="kicker">${host}</span><h1>${tab.title}</h1><span class="meta">6 min read</span><div class="hero"></div>
       ${ARTICLES.default.map((p) => html`<p>${p}</p>`)}
       <div class="related">${links.map(([label, slug]) => html`<a href="https://${host}/${slug}" @click=${(e: MouseEvent) => { e.preventDefault(); if (e.ctrlKey || e.metaKey) this.openChild(`https://${host}/${slug}`, true); else this.go(`https://${host}/${slug}`); }}

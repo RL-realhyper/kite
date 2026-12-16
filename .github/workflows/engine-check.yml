@@ -1,0 +1,111 @@
+name: Engine check
+
+on:
+  workflow_dispatch:
+  push:
+    branches: [main]
+    paths:
+      - engine/kite/**
+      - engine/*.py
+      - engine/flags.json
+      - engine/shield/**
+      - engine/linux/ci-build.sh
+      - .github/workflows/engine-check.yml
+
+permissions:
+  contents: read
+
+concurrency:
+  group: engine-check
+  cancel-in-progress: true
+
+env:
+  KITE_CHANNEL: beta
+  CHROMIUM_VERSION: 159.0.8154.58
+  UPSTREAM_REPO: ungoogled-software/ungoogled-chromium-portablelinux
+  UPSTREAM_REF: 1aef139ec96c03983ce2d5f6e25f6484a0b057fa
+
+defaults:
+  run:
+    shell: bash
+
+jobs:
+  linux_x86_64_prepare:
+    name: Prepare source
+    runs-on: ubuntu-latest
+    env:
+      ARCH: x86_64
+    timeout-minutes: 300
+    steps:
+      - name: Check out the engine build scripts
+        uses: actions/checkout@v4
+        with:
+          repository: ${{ env.UPSTREAM_REPO }}
+          ref: ${{ env.UPSTREAM_REF }}
+          submodules: true
+          persist-credentials: false
+      - name: Check out Kite
+        uses: actions/checkout@v4
+        with:
+          path: kite
+          persist-credentials: false
+      - name: Layer Kite onto the engine
+        run: bash kite/engine/linux/overlay.sh
+      - uses: actions/setup-node@v4
+        with:
+          node-version: '22'
+      - name: Build Kite's pages
+        working-directory: kite
+        run: |
+          npm ci --no-audit --no-fund
+          npm run ui:build
+      - uses: docker/setup-buildx-action@v3
+      - name: Build the builder image
+        uses: docker/build-push-action@v5
+        with:
+          context: ./docker
+          file: ./docker/build.Dockerfile
+          tags: chromium-builder:trixie-slim
+          outputs: type=docker,dest=/tmp/chromium-builder.tar
+          cache-from: type=gha
+          cache-to: type=gha,mode=max
+      - name: Upload the builder image
+        uses: actions/upload-artifact@v4
+        with:
+          name: docker-image-${{ env.ARCH }}
+          path: /tmp/chromium-builder.tar
+          retention-days: 3
+      - name: Fetch, patch, brand and configure
+        uses: ./kite/.github/actions/engine-linux
+        with:
+          prepare-only: "true"
+
+  linux_x86_64_build_01:
+    name: Compile Kite’s own files
+    runs-on: ubuntu-latest
+    env:
+      ARCH: x86_64
+    timeout-minutes: 360
+    needs: linux_x86_64_prepare
+    outputs:
+      status: ${{ steps.build.outputs.status }}
+    steps:
+      - name: Check out the engine build scripts
+        uses: actions/checkout@v4
+        with:
+          repository: ${{ env.UPSTREAM_REPO }}
+          ref: ${{ env.UPSTREAM_REF }}
+          submodules: true
+          persist-credentials: false
+      - name: Check out Kite
+        uses: actions/checkout@v4
+        with:
+          path: kite
+          persist-credentials: false
+      - name: Layer Kite onto the engine
+        run: bash kite/engine/linux/overlay.sh
+      - name: Stop after Kite’s own files
+        run: touch .kite-check-only
+      - name: Compile
+        id: build
+        uses: ./kite/.github/actions/engine-linux

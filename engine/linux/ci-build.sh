@@ -32,12 +32,22 @@ cd "${_src_dir}"
 kite_files=(
   chrome/browser/browser_features.cc
   chrome/browser/about_flags.cc
+  chrome/browser/browser_process_impl.cc
+  chrome/browser/kite/site_identity.cc
   chrome/browser/prefs/browser_prefs.cc
+  chrome/browser/subresource_filter/chrome_content_subresource_filter_web_contents_helper_factory.cc
+  chrome/browser/ui/browser_command_controller.cc
   chrome/browser/ui/color/chrome_color_mixers.cc
+  chrome/browser/ui/toolbar/app_menu_model.cc
+  chrome/browser/ui/views/frame/browser_view.cc
   chrome/browser/ui/webui/chrome_web_ui_configs.cc
   chrome/browser/ui/webui/kite/kite_prefs_handler.cc
+  chrome/browser/ui/webui/kite/kite_sites_handler.cc
   chrome/browser/ui/webui/kite/kite_ui.cc
+  chrome/browser/ui/webui/kite/kite_workspaces_handler.cc
   chrome/browser/ui/webui/new_tab_page_third_party/new_tab_page_third_party_ui.cc
+  components/subresource_filter/content/browser/content_subresource_filter_throttle_manager.cc
+  components/subresource_filter/content/browser/kite_page_activation_throttle.cc
 )
 checked=out/Default/.kite-files-compiled
 if [ ! -f "${checked}" ]; then
@@ -58,6 +68,11 @@ if [ ! -f "${checked}" ]; then
     grep -E "(error|fatal error): " /tmp/kite-files.log | sort -u | head -60
     exit "${rc}"
   fi
+fi
+if [ -f /repo/.kite-check-only ]; then
+  [ -f "${checked}" ] || { echo "Kite's files did not finish compiling in time."; exit 1; }
+  echo "status=completed" >> "${GITHUB_OUTPUT}"
+  exit 0
 fi
 [ "${slice_seconds}" -gt 60 ] || slice_seconds=60
 

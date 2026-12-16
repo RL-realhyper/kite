@@ -4,6 +4,8 @@
 
 #include "chrome/browser/profiles/profile.h"
 #include "chrome/browser/ui/webui/kite/kite_prefs_handler.h"
+#include "chrome/browser/ui/webui/kite/kite_sites_handler.h"
+#include "chrome/browser/ui/webui/kite/kite_workspaces_handler.h"
 #include "chrome/grit/kite_webui_resources.h"
 #include "chrome/grit/kite_webui_resources_map.h"
 #include "content/public/browser/web_ui.h"
@@ -20,6 +22,8 @@ KiteUI::KiteUI(content::WebUI* web_ui) : content::WebUIController(web_ui) {
   source->AddResourcePath("welcome", IDR_KITE_WEBUI_WELCOME_HTML);
   source->AddResourcePath("scratchpad", IDR_KITE_WEBUI_SCRATCHPAD_HTML);
   source->AddResourcePath("files", IDR_KITE_WEBUI_FILES_HTML);
+  source->AddResourcePath("shield", IDR_KITE_WEBUI_SHIELD_HTML);
+  source->AddResourcePath("workspaces", IDR_KITE_WEBUI_WORKSPACES_HTML);
   source->DisableTrustedTypesCSP();
   source->OverrideContentSecurityPolicy(
       network::mojom::CSPDirectiveName::MediaSrc, "media-src blob:;");
@@ -35,6 +39,8 @@ KiteUI::KiteUI(content::WebUI* web_ui) : content::WebUIController(web_ui) {
   source->OverrideContentSecurityPolicy(
       network::mojom::CSPDirectiveName::ConnectSrc, "connect-src 'self';");
   web_ui->AddMessageHandler(std::make_unique<KitePrefsHandler>());
+  web_ui->AddMessageHandler(std::make_unique<KiteSitesHandler>());
+  web_ui->AddMessageHandler(std::make_unique<KiteWorkspacesHandler>());
 }
 
 KiteUI::~KiteUI() = default;

@@ -3,7 +3,11 @@ import shutil
 import sys
 from pathlib import Path
 
-PAGES = ["files.html", "newtab.html", "scratchpad.html", "settings.html", "welcome.html", "whats-new.html"]
+sys.path.insert(0, str(Path(__file__).resolve().parent))
+
+import kite_features
+
+PAGES = ["files.html", "newtab.html", "scratchpad.html", "settings.html", "shield.html", "welcome.html", "whats-new.html", "workspaces.html"]
 PREFIX = "kite_webui"
 
 BUILD_GN = """import("//tools/grit/grit_rule.gni")
@@ -184,7 +188,16 @@ body {
 }
 """
 
-KITE_HOST_FILES = ["kite_prefs_handler.cc", "kite_prefs_handler.h", "kite_ui.cc", "kite_ui.h"]
+KITE_HOST_FILES = [
+    "kite_prefs_handler.cc",
+    "kite_prefs_handler.h",
+    "kite_sites_handler.cc",
+    "kite_sites_handler.h",
+    "kite_ui.cc",
+    "kite_ui.h",
+    "kite_workspaces_handler.cc",
+    "kite_workspaces_handler.h",
+]
 
 NTP_CONSTRUCTOR = """    : ui::MojoWebUIController(web_ui, /*enable_chrome_send=*/false),"""
 
@@ -212,6 +225,8 @@ def add_kite_host(src, kite):
         '    "new_tab_page_third_party_ui.h",\n  ]\n',
         '    "new_tab_page_third_party_ui.h",\n'
         '    "//chrome/browser/ui/webui/kite/kite_prefs_handler.h",\n'
+        '    "//chrome/browser/ui/webui/kite/kite_sites_handler.h",\n'
+        '    "//chrome/browser/ui/webui/kite/kite_workspaces_handler.h",\n'
         '    "//chrome/browser/ui/webui/kite/kite_ui.h",\n  ]\n',
     )
     replace_once(
@@ -219,13 +234,18 @@ def add_kite_host(src, kite):
         '    "new_tab_page_third_party_ui.cc",\n  ]\n',
         '    "new_tab_page_third_party_ui.cc",\n'
         '    "//chrome/browser/ui/webui/kite/kite_prefs_handler.cc",\n'
+        '    "//chrome/browser/ui/webui/kite/kite_sites_handler.cc",\n'
+        '    "//chrome/browser/ui/webui/kite/kite_workspaces_handler.cc",\n'
         '    "//chrome/browser/ui/webui/kite/kite_ui.cc",\n  ]\n',
     )
     replace_once(
         ntp / "BUILD.gn",
         '    "//components/prefs",\n',
         '    "//components/prefs",\n    "//components/search_engines",\n    "//chrome/browser:browser_process",\n'
-        '    "//chrome/browser/search_engines",\n',
+        '    "//chrome/browser/search_engines",\n'
+        '    "//chrome/browser/content_settings:content_settings_factory",\n'
+        '    "//components/content_settings/core/browser",\n'
+        '    "//components/content_settings/core/common",\n',
     )
     ui = ntp / "new_tab_page_third_party_ui.cc"
     replace_once(
@@ -317,6 +337,11 @@ def apply(src, kite):
     add_kite_host(src, kite)
     restyle_chromium_pages(src, kite)
     restyle_error_pages(src)
+    try:
+        rules = kite_features.apply(src, kite)
+    except kite_features.FeatureError as error:
+        raise WebUIError(str(error)) from error
+    print(f"Kite features added: Shield with {rules} rules, site identity, workspaces and tab zoom")
     return count
 
 
