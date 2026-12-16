@@ -68,10 +68,10 @@ class RetroCursor {
   start() {
     this.sheet.replaceSync(`
       html, body { --cursor-arrow: ${cursorValue(ARROW, 0, 0, 'default')}; --cursor-press: ${cursorValue(ARROW_DOWN, 1, 1, 'default')}; --cursor-text: ${cursorValue(CARET, 6, 8, 'text')}; }
-      html, html * { cursor: var(--cursor-arrow); }
-      html a, html a *, html button, html button *, html summary, html summary *, html label, html [role='button'] { cursor: var(--cursor-hand); }
-      html input, html textarea, html [contenteditable='true'] { cursor: var(--cursor-text); }
-      html.cursor-pressed, html.cursor-pressed * { cursor: var(--cursor-press); }
+      html, html * { cursor: var(--cursor-arrow) !important; }
+      html a, html a *, html button, html button *, html summary, html summary *, html label, html [role='button'] { cursor: var(--cursor-hand) !important; }
+      html input, html textarea, html [contenteditable='true'] { cursor: var(--cursor-text) !important; }
+      html.cursor-pressed, html.cursor-pressed * { cursor: var(--cursor-press) !important; }
     `);
     document.adoptedStyleSheets = [...document.adoptedStyleSheets, this.sheet];
     this.showHand(0);

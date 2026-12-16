@@ -4,8 +4,8 @@ import Prose from '../../layouts/Prose.astro';
 <Prose title="Install on Windows" lede="Kite runs on Windows 10 and 11, on both x64 and Arm64 PCs.">
   <h2>Pick a download</h2>
   <ul>
-    <li><strong>KiteSetup.exe</strong>: the easiest option. It picks the right version for your PC and can install just for you, with no admin rights needed.</li>
-    <li><strong>.msi</strong>: for IT teams and silent installs (<code>msiexec /i Kite-x64.msi /qn</code>).</li>
+    <li><strong>Installer (.exe)</strong>: the easiest option. It installs just for you, with no admin rights needed. Most PCs need x64; pick Arm64 for a PC with a Snapdragon chip.</li>
+    <li><strong>.msi</strong>: for IT teams and silent installs (<code>msiexec /i kite-beta-&lt;version&gt;-windows-x64.msi /qn</code>).</li>
     <li><strong>Portable .zip</strong>: unzip anywhere and run <code>chrome.exe</code> inside the folder. Nothing is installed.</li>
   </ul>
 
@@ -16,10 +16,10 @@ import Prose from '../../layouts/Prose.astro';
     <li>In the warning, click <strong>More info</strong>.</li>
     <li>Click <strong>Run anyway</strong>.</li>
   </ol>
-  <p>You only see this once. Updates are downloaded and signature-checked by Kite itself.</p>
+  <p>You’ll see this again when you install a newer version. Kite can’t update itself yet, so download the new installer when one comes out and run it over the old one.</p>
 
   <h2>Make Kite your default browser</h2>
-  <p>Open Kite’s Settings → Get started → <strong>Make default</strong>. Windows opens its Default apps page; pick Kite there.</p>
+  <p>Open Windows Settings → Apps → Default apps, and pick Kite there.</p>
 
   <h2>Uninstall</h2>
   <p>Settings → Apps → Installed apps → Kite → Uninstall. You’ll be asked whether to keep your profile.</p>

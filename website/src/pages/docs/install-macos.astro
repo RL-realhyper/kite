@@ -17,10 +17,10 @@ import Prose from '../../layouts/Prose.astro';
     <li>Open <strong>System Settings → Privacy &amp; Security</strong> and scroll down to Security.</li>
     <li>Next to the message about Kite, click <strong>Open Anyway</strong> and confirm with your password or Touch ID.</li>
   </ol>
-  <p>The button only appears for about an hour after the blocked launch. You only need to do this once; Kite’s own updater keeps it up to date after that.</p>
+  <p>The button only appears for about an hour after the blocked launch. You’ll need to do it again for a newer version. Kite can’t update itself yet, so download the new one when it comes out.</p>
   <p>Please don’t turn off Gatekeeper for your whole Mac to get around this.</p>
 
   <h3>For advanced users</h3>
   <p>After verifying the download, you can remove the quarantine flag in Terminal instead:</p>
-  <code class="code">xattr -d com.apple.quarantine /Applications/Kite.app</code>
+  <code class="code">xattr -d com.apple.quarantine "/Applications/Kite Beta.app"</code>
 </Prose>

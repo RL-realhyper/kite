@@ -5,15 +5,13 @@ import Prose from '../../layouts/Prose.astro';
   <h2>Kite, Kite Beta or Kite Nightly?</h2>
   <p><strong>Kite</strong> is the finished release for everyday browsing. <strong>Kite Beta</strong> gets each release first so bugs can be found before it reaches everyone. <strong>Kite Nightly</strong> is built automatically from the newest code on any night with changes, and nobody tests it by hand first. All three install side by side with their own icon and profile, so trying Beta or Nightly never touches your main browser.</p>
   <h2>A site looks broken</h2>
-  <p>Click the shield in the address bar and choose <strong>Site broken? Repair</strong>. Kite relaxes protection for that site only. If that fixes it, the change sticks for that site.</p>
+  <p>Open the menu, choose <strong>Shield and site identity</strong>, and add the site under <strong>Sites Shield leaves alone</strong>. Then reload the page. Kite relaxes protection for that site only.</p>
   <h2>Can I use Chrome extensions?</h2>
-  <p>Yes. Kite installs extensions straight from the Chrome Web Store. Extensions built on the older Manifest V2 no longer work in any Chromium browser, but Kite’s built-in blocker covers what ad blockers used to do.</p>
-  <h2>How does sync work without an account?</h2>
-  <p>Your devices pair with a private 12-word code. Data is encrypted with AES-256 before it leaves a device, and travels directly between your devices or through a folder you already sync. There’s no Kite server that could see it.</p>
-  <h2>I lost my sync code</h2>
-  <p>On any device that’s still syncing, open Settings → Sync → Show sync code.</p>
+  <p>Kite is built on Chromium, so it runs the same kind of extensions. Adding them straight from the Chrome Web Store is still being built. Extensions built on the older Manifest V2 no longer work in any Chromium browser, but Kite’s built-in blocker covers what ad blockers used to do.</p>
+  <h2>Can I sync my devices?</h2>
+  <p>Not yet. Sync is planned to work without an account: your devices will pair with a private 12-word code, and everything will be encrypted before it leaves a device.</p>
   <h2>The VPN won’t connect</h2>
-  <p>Check that your Mullvad account still has time left, then try another location or choose “Over TCP” on the VPN page.</p>
+  <p>The VPN isn’t in a build you can download yet. Once it is, check that your Mullvad account still has time left, then try another location or choose “Over TCP” on the VPN page.</p>
   <h2>Does Kite send anything about me anywhere?</h2>
   <p>No. See <a href="/privacy/">Privacy</a> for the short list of connections Kite makes on its own.</p>
 </Prose>

@@ -9,10 +9,10 @@ import { platforms } from '../data/platforms';
 const features = [
   { icon: 'shield-check', title: 'Blocks trackers before they load', body: 'A native blocker in the network layer stops ads and trackers before a single byte leaves your machine. Pages get lighter.' },
   { icon: 'fingerprint', title: 'Harder to recognise', body: 'Small per-site randomness makes it much harder to link your visits. No browser can make you invisible, and we won’t pretend otherwise.' },
-  { icon: 'vpn', title: 'Bring your own Mullvad', body: 'Paste your own Mullvad account number and Kite’s traffic flies through WireGuard. You pay Mullvad directly; we never see it.' },
-  { icon: 'lock', title: 'Encrypted with AES-256', body: 'Passwords, cards, addresses and cookies are encrypted on your device, with the key kept in your system’s secure storage.' },
-  { icon: 'cloud', title: 'Sync without an account', body: 'Pair your devices with a 12-word code. Everything is end-to-end encrypted, and there’s no Kite server in the middle.' },
-  { icon: 'sparkle', title: 'Make it yours', body: 'Themes, accent colours, live skies, vertical tabs, a toolbar you arrange yourself, and dozens of accessibility options.' },
+  { icon: 'vpn', title: 'Bring your own Mullvad', body: 'Coming soon: send Kite’s traffic through WireGuard with your own Mullvad account. You pay Mullvad directly; we never see it.' },
+  { icon: 'lock', title: 'Encrypted on your device', body: 'Passwords, cards and cookies are encrypted, with the key kept in your system’s secure storage.' },
+  { icon: 'layers', title: 'Workspaces', body: 'Keep separate sets of tabs for work, study and everything else, each with its own colour, and switch between them.' },
+  { icon: 'sparkle', title: 'Make it yours', body: 'Themes, any accent colour, live new-tab skies, and options that make pages easier to read.' },
 ];
 const honest = ['Kite’s VPN covers Kite only, not your other apps.', 'Fingerprinting protection reduces uniqueness; it can’t erase it.', 'Installers are unsigned (no paid certificates). We publish checksums and build attestations instead.', 'Kite is not Tor. Use Tor Browser if you need anonymity.'];
 const requests = ['example.com/article', 'cdn.example.com/app.js', 'ads.trackernet.example/pixel', 'example.com/style.css', 'analytics.spyglass.example/collect', 'img.example.com/hero.webp', 'tags.adbroker.example/bid', 'fonts.example.com/serif.woff2', 'beacon.metrics.example/ping', 'example.com/api/comments'];
@@ -24,12 +24,12 @@ const requests = ['example.com/article', 'cdn.example.com/app.js', 'ads.trackern
     <div class="hero-inner wrap">
       <span class="eyebrow reveal"><Icon name="sparkle" size={14} /> Private by default · Free · Open source</span>
       <h1 class="display display-xl reveal">The browser that feels like flying.</h1>
-      <p class="lede reveal">Kite blocks trackers and ads at the network layer, scrambles fingerprints, and can route through your own Mullvad VPN account. Calm, fast and honest.</p>
+      <p class="lede reveal">Kite blocks trackers and ads at the network layer, scrambles fingerprints and cleans tracking out of links. Calm, fast and honest.</p>
       <div class="actions reveal">
         <a class="btn primary" href="/download/"><Icon name="downloads" size={18} />Download Kite</a>
         <a class="btn" href="#blocking">See what Kite blocks</a>
       </div>
-      <p class="status reveal">Kite is still being built. Shield, the VPN and sync aren’t in the test builds yet.</p>
+      <p class="status reveal">Kite is still being built, and there’s nothing to download yet. <a href="/features/">See what’s ready and what isn’t.</a></p>
     </div>
     <div class="scroll-cue" aria-hidden="true"><span></span></div>
   </section>

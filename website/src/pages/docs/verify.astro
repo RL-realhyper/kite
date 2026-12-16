@@ -1,21 +1,19 @@
 ---
 import Prose from '../../layouts/Prose.astro';
 ---
-<Prose title="Verify a download" lede="Three checks that prove a file came from Kite and wasn’t changed on the way to you.">
+<Prose title="Verify a download" lede="Two checks that prove a file came from Kite and wasn’t changed on the way to you.">
   <h2>1. Check the SHA-256</h2>
-  <p>Every release includes a <code>SHA256SUMS</code> file listing the hash of every download. Compute your file’s hash and compare:</p>
-  <code class="code"><span class="c"># macOS and Linux</span>
-shasum -a 256 Kite-&lt;version&gt;-arm64.dmg
+  <p>Every release has a checksum list for each system, such as <code>SHA256SUMS-windows</code>. Work out your file’s hash and compare it with the one in the list:</p>
+  <code class="code"><span class="c"># macOS</span>
+shasum -a 256 kite-beta-&lt;version&gt;-macos-arm64.dmg
+<span class="c"># Linux</span>
+sha256sum kite-beta-&lt;version&gt;-x86_64.AppImage
 <span class="c"># Windows (PowerShell)</span>
-Get-FileHash .\KiteSetup.exe -Algorithm SHA256</code>
+Get-FileHash .\kite-beta-&lt;version&gt;-windows-x64-setup.exe -Algorithm SHA256</code>
 
-  <h2>2. Check the signature</h2>
-  <p><code>SHA256SUMS</code> is signed with Kite’s release key using <a href="https://jedisct1.github.io/minisign/" rel="noopener">minisign</a>. The public key is published on this site and in the source.</p>
-  <code class="code">minisign -Vm SHA256SUMS -p kite.pub</code>
+  <h2>2. Check where it was built</h2>
+  <p>Kite’s files are built in public on GitHub, which signs a record of exactly which source and workflow made each one. With GitHub’s command-line tool:</p>
+  <code class="code">gh attestation verify kite-beta-&lt;version&gt;-macos-arm64.dmg --repo RL-realhyper/kite</code>
 
-  <h2>3. Check the build attestation</h2>
-  <p>Every file is built by Kite’s public build pipeline, which records a signed attestation of exactly which source and workflow produced it.</p>
-  <code class="code">gh attestation verify Kite-&lt;version&gt;-arm64.dmg</code>
-
-  <p>If any check fails, don’t run the file, and please <a href="/security/">tell us</a>.</p>
+  <p>If a check fails, don’t run the file, and please <a href="/security/">tell us</a>.</p>
 </Prose>

@@ -5,47 +5,53 @@ import Icon from '../components/Icon.astro';
 const groups = [
   { title: 'Privacy', icon: 'shield-check', items: [
     ['Native ad and tracker blocking', 'Built into the network layer, not an extension, so it keeps working whatever happens to extension rules.'],
-    ['Fingerprinting protection', 'Per-site, per-session randomness for canvas, WebGL, audio and other signals sites use to recognise you.'],
-    ['Link cleaning', 'Tracking parameters like utm_ and fbclid are stripped from links you open and copy.'],
-    ['Cross-site cookie blocking', 'Third-party cookies are blocked and storage is partitioned per site.'],
-    ['HTTPS upgrades and secure DNS', 'Every connection is upgraded when possible, and DNS lookups are encrypted.'],
+    ['Fingerprinting protection', 'Pictures, sound and graphics tests come out a little different for each site and each session, so they’re harder to use to recognise you.'],
+    ['Link cleaning', 'Tracking codes such as utm_source and fbclid are removed from links you open and copy.'],
+    ['Cross-site cookie blocking', 'Third-party cookies are blocked, and storage is kept separate for each site.'],
+    ['HTTPS first', 'Kite uses a secure connection wherever a site has one, and warns you when it doesn’t.'],
     ['No telemetry, ever', 'No usage stats, crash reports or daily pings. There’s nothing to opt out of.'],
   ] },
   { title: 'Your data', icon: 'lock', items: [
-    ['AES-256 encryption', 'Passwords, cards, addresses and cookies are encrypted on your device. You can add a master password, or encrypt history and bookmarks too.'],
-    ['Sync without an account', 'Pair devices with a 12-word code. End-to-end encrypted, device to device, with no Kite server.'],
-    ['Import from anywhere', 'Bring bookmarks and history from Chrome, Edge, Brave, Firefox, a bookmarks file or any profile folder, with undo.'],
-    ['Delete browsing data', 'History, cookies, cache and more, for any time range, or automatically when Kite closes.'],
+    ['Encrypted on your device', 'Passwords, cards and cookies are encrypted, with the key kept in your system’s secure storage.'],
+    ['No account needed', 'There’s nothing to sign in to. Your history, bookmarks and settings stay on your device.'],
+    ['Delete browsing data', 'History, cookies, cache and more, for any time range.'],
+    ['Scratchpad', 'Quick notes that stay encrypted on your device.'],
+    ['Look inside a file', 'Preview text, tables, images and more without uploading anything.'],
   ] },
   { title: 'Make it yours', icon: 'sparkle', items: [
-    ['Themes and accents', 'Day, Twilight, a sky that follows the time of day, or match your system. Pick any accent colour and Kite keeps text readable.'],
+    ['Themes and accents', 'Day, Twilight, or match your system. Pick any accent colour and Kite keeps text readable.'],
     ['Live new-tab skies', 'Dawn, golden hour, starry night, aurora, or your own image. It never leaves your computer.'],
-    ['Tabs your way', 'Horizontal or vertical tabs, tab groups that form on their own, and a toolbar you arrange yourself.'],
-    ['Accessibility', 'High contrast, colour filters, a readability font, spacing controls, caret browsing, paused animations and read-aloud.'],
-    ['Save your setup', 'Export every setting to a file and load it anywhere.'],
+    ['Workspaces', 'Keep separate sets of tabs, each with its own colour and icon, and switch between them.'],
+    ['Site identity', 'Choose which browser a site thinks you’re using.'],
+    ['Easier to read', 'High contrast, a readable font, underlined links, bigger text and caret browsing.'],
   ] },
   { title: 'Speed', icon: 'bolt', items: [
-    ['Smart Memory Saver', 'Tabs you haven’t used in a while sleep and wake instantly. Tabs playing audio, in a call or holding unsaved text never sleep.'],
+    ['Memory Saver', 'Tabs you haven’t used in a while go to sleep and free up memory until you come back.'],
     ['Lighter pages', 'Blocking trackers before they load means less to download and run.'],
     ['Crash restore', 'If Kite or your computer shuts down unexpectedly, your windows, tabs and groups come back.'],
-    ['Downloads with live speed', 'See MB/s, time left and progress for every file.'],
   ] },
-  { title: 'Everything else', icon: 'extensions', items: [
-    ['Chrome extensions', 'Kite runs the same extensions as Chrome, straight from the Chrome Web Store.'],
-    ['Built-in Mullvad VPN', 'Bring your own Mullvad account and route Kite through WireGuard, with a kill switch.'],
-    ['Languages', 'Spell check that stays on your device, and translation that runs locally.'],
-    ['Command palette', 'Press Ctrl+K (⌘K on Mac) to reach any action or setting.'],
+  { title: 'Still being built', icon: 'command', planned: true, items: [
+    ['Built-in Mullvad VPN', 'Bring your own Mullvad account and send Kite’s traffic through WireGuard, with a kill switch. It’s written and goes into an upcoming test build.'],
+    ['Sync without an account', 'Pair your devices with a 12-word code. End-to-end encrypted, with no Kite server.'],
+    ['AES-256 on every system', 'One strong standard everywhere, with an optional master password.'],
+    ['Chrome Web Store installs', 'Add Chrome extensions straight from the store.'],
+    ['Import from other browsers', 'Bring bookmarks and history from Chrome, Edge and Brave, with undo.'],
+    ['Tab groups that form on their own', 'Related tabs gather together as you open them.'],
+    ['Translation and spell check on your device', 'Nothing you read or write is sent away.'],
+    ['Save your setup', 'Export every setting to a file and load it anywhere.'],
+    ['Automatic updates', 'Kite checks, verifies and installs new versions for you.'],
+    ['A new design for phones and tablets', 'Made for touch, with Shield and workspaces on Android too.'],
   ] },
 ];
 ---
-<Base title="Features" description="Everything Kite does: native blocking, fingerprinting protection, AES-256 encryption, account-free sync, import, deep personalization and more.">
-  <section class="head"><div class="wrap stack"><h1 class="display display-l">Everything Kite does</h1><p class="lede">Private by default, and shaped to your liking.</p></div></section>
+<Base title="Features" description="Everything Kite does: native blocking, fingerprinting protection, link cleaning, workspaces, deep personalization and what’s still being built.">
+  <section class="head"><div class="wrap stack"><h1 class="display display-l">Everything Kite does</h1><p class="lede">Private by default, and shaped to your liking. Kite is still in development, so the last section lists what isn’t ready yet.</p></div></section>
   {groups.map((g) => (
     <section class="section group">
       <div class="wrap">
         <h2 class="gtitle reveal"><span class="badge"><Icon name={g.icon} /></span>{g.title}</h2>
         <div class="grid-3">
-          {g.items.map(([t, d]) => <article class="glass card reveal"><h3>{t}</h3><p class="muted">{d}</p></article>)}
+          {g.items.map(([t, d]) => <article class:list={['glass card reveal', { planned: g.planned }]}><h3>{t}</h3><p class="muted">{d}</p></article>)}
         </div>
       </div>
     </section>
@@ -58,4 +64,5 @@ const groups = [
   .gtitle { display: flex; align-items: center; gap: 14px; font: 600 26px/1.2 var(--font-ui); margin-bottom: 24px; }
   .card h3 { font: 600 18px/1.35 var(--font-ui); margin-bottom: 8px; }
   .card p { margin: 0; font-size: 15px; }
+  .planned { background: transparent; box-shadow: inset 0 0 0 1.5px var(--kite-theme-border-subtle); }
 </style>

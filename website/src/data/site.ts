@@ -7,7 +7,7 @@ export const site = {
   social: brand.social,
   vpnDisclaimer: brand.vpnDisclaimer,
   version: '0.1.0',
-  description: 'Kite is a private, calm, Chromium-based browser for Windows, macOS, Linux and Android. It blocks trackers, resists fingerprinting, encrypts your data and lets you make it yours.',
+  description: 'Kite is a private, calm, Chromium-based browser for Windows, macOS, Linux and Android. It blocks trackers, resists fingerprinting and lets you make it yours.',
 };
 
 export const nav = [
