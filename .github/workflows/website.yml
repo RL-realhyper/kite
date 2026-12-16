@@ -39,16 +39,12 @@ jobs:
         env:
           SITE_URL: ${{ vars.SITE_URL }}
         run: npm run site:build
-      - name: Create the Cloudflare Pages project on the first run
+      - name: Check the Cloudflare key and create the site on the first run
         if: env.CLOUDFLARE_READY == 'true'
-        continue-on-error: true
-        uses: cloudflare/wrangler-action@9acf94ace14e7dc412b076f2c5c20b8ce93c79cd
-        with:
-          apiToken: ${{ secrets.CLOUDFLARE_API_TOKEN }}
-          accountId: ${{ secrets.CLOUDFLARE_ACCOUNT_ID }}
-          workingDirectory: website
-          quiet: true
-          command: pages project create getkite --production-branch=main
+        env:
+          CLOUDFLARE_API_TOKEN: ${{ secrets.CLOUDFLARE_API_TOKEN }}
+          CLOUDFLARE_ACCOUNT_ID: ${{ secrets.CLOUDFLARE_ACCOUNT_ID }}
+        run: node tools/pages-ready.mjs
       - name: Deploy to Cloudflare Pages
         if: env.CLOUDFLARE_READY == 'true'
         uses: cloudflare/wrangler-action@9acf94ace14e7dc412b076f2c5c20b8ce93c79cd
