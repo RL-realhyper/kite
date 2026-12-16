@@ -195,6 +195,8 @@ KITE_HOST_FILES = [
     "kite_sites_handler.h",
     "kite_ui.cc",
     "kite_ui.h",
+    "kite_vpn_handler.cc",
+    "kite_vpn_handler.h",
     "kite_workspaces_handler.cc",
     "kite_workspaces_handler.h",
 ]
@@ -226,6 +228,9 @@ def add_kite_host(src, kite):
         '    "new_tab_page_third_party_ui.h",\n'
         '    "//chrome/browser/ui/webui/kite/kite_prefs_handler.h",\n'
         '    "//chrome/browser/ui/webui/kite/kite_sites_handler.h",\n'
+        '    "//chrome/browser/ui/webui/kite/kite_vpn_handler.h",\n'
+        '    "//chrome/browser/kite/vpn_helper_process.h",\n'
+        '    "//chrome/browser/kite/vpn_service.h",\n'
         '    "//chrome/browser/ui/webui/kite/kite_workspaces_handler.h",\n'
         '    "//chrome/browser/ui/webui/kite/kite_ui.h",\n  ]\n',
     )
@@ -235,6 +240,9 @@ def add_kite_host(src, kite):
         '    "new_tab_page_third_party_ui.cc",\n'
         '    "//chrome/browser/ui/webui/kite/kite_prefs_handler.cc",\n'
         '    "//chrome/browser/ui/webui/kite/kite_sites_handler.cc",\n'
+        '    "//chrome/browser/ui/webui/kite/kite_vpn_handler.cc",\n'
+        '    "//chrome/browser/kite/vpn_helper_process.cc",\n'
+        '    "//chrome/browser/kite/vpn_service.cc",\n'
         '    "//chrome/browser/ui/webui/kite/kite_workspaces_handler.cc",\n'
         '    "//chrome/browser/ui/webui/kite/kite_ui.cc",\n  ]\n',
     )
@@ -245,7 +253,9 @@ def add_kite_host(src, kite):
         '    "//chrome/browser/search_engines",\n'
         '    "//chrome/browser/content_settings:content_settings_factory",\n'
         '    "//components/content_settings/core/browser",\n'
-        '    "//components/content_settings/core/common",\n',
+        '    "//components/content_settings/core/common",\n'
+        '    "//components/os_crypt/async/browser",\n'
+        '    "//components/tabs:public",\n',
     )
     ui = ntp / "new_tab_page_third_party_ui.cc"
     replace_once(

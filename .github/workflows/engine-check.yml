@@ -59,6 +59,7 @@ jobs:
         run: |
           npm ci --no-audit --no-fund
           npm run ui:build
+          npm run vpn:build
       - uses: docker/setup-buildx-action@v3
       - name: Build the builder image
         uses: docker/build-push-action@v5

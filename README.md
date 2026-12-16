@@ -18,7 +18,8 @@ Kite is in early development. There are no builds to download yet.
 | `packaging/` | App icons and installers for each platform |
 | `tools/` | Build, asset and security scripts |
 | `tests/` | Tests |
-| `patches/`, `blocker/`, `vpn-helper/`, `motion/`, `website/` | Coming soon |
+| `vpn-helper/` | The VPN helper: Mullvad sign-in, WireGuard tunnel and local proxy (Go) |
+| `patches/`, `blocker/`, `motion/` | Coming soon |
 
 ## Running it
 

@@ -217,6 +217,15 @@ export const changelog: ChangelogRelease[] = [
         icon: 'vpn',
         days: [
           {
+            date: '2026-12-16',
+            changes: {
+              Security: ['Your Mullvad account number is encrypted on your device and only sent to Mullvad, and other people using the same computer can’t use Kite’s tunnel.'],
+              Added: [
+                'Kite tries the VPN over TCP by itself when a network blocks the normal way.',
+                'A kill switch. If the VPN drops, pages, name lookups and calls stop until it’s back.','Kite’s VPN is written: sign in with your own Mullvad account, pick a country or city, and send Kite’s traffic through WireGuard. It isn’t in a finished build yet.'],
+            },
+          },
+          {
             date: '2026-12-10',
             changes: {
               Changed: ['The VPN panel’s kite now has panels, spars and a ribboned tail, flies on a string tied to the power button and sways while you’re connected, with clouds drifting by.'],
@@ -381,7 +390,8 @@ export const changelog: ChangelogRelease[] = [
           {
             date: '2026-12-16',
             changes: {
-              Added: ['A quick check that compiles only Kite’s own files, so mistakes show up long before a full build.'],
+              Added: [
+                'The VPN is tested against a pretend Mullvad server on Windows and Linux after every change.','A quick check that compiles only Kite’s own files, so mistakes show up long before a full build.'],
               Changed: [
                 'The desktop builds restarted with Shield, workspaces, site identity and the tab zoom, after Kite’s own code passed the compile check.','Linux builds compile Kite’s own files first and list every error at once, so a mistake shows early instead of hours in. Builds that lose their GitHub machine restart the lost parts by themselves.'],
               Fixed: [
@@ -444,6 +454,7 @@ export const changelog: ChangelogRelease[] = [
             date: '2026-12-16',
             changes: {
               Changed: [
+                'The VPN page says what the VPN does today and that it isn’t in a build yet.',
                 'A new Vane logo at the bottom of every page.','The website moves to getkite.pages.dev, and the home page says plainly which parts aren’t in the test builds yet.'],
               Added: [
                 '“Keep up with us!” with Kite’s X account, and “Made by Vane Labs with ♥” at the bottom of every page.','A pixel-art cursor with a trail, a waving hand over links and a little burst when you click. Turn it off in the footer. It stays off if your system asks for less motion.'],

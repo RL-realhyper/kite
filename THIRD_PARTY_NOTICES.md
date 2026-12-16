@@ -13,8 +13,10 @@
 | Zypak, from Flathub’s Chromium BaseApp 25.08 | Lets Chromium’s sandbox run inside Flatpak | BSD-3-Clause | included in the Flatpak package |
 | adblock-rust (Brave) | Native content blocker | MPL-2.0 | planned, not yet included |
 | Brave adblock cxx bridge (if ported) | Rust ↔ C++ glue | MPL-2.0 | planned, not yet included |
-| wireguard-go | Userspace WireGuard in the VPN helper | MIT | planned, not yet included |
-| gVisor (netstack) | Userspace network stack in the VPN helper | Apache-2.0 | planned, not yet included |
+| wireguard-go | Userspace WireGuard in the VPN helper (`vpn-helper/`) | MIT (LICENSES/wireguard-go-MIT.txt) | included |
+| golang.org/x/crypto, net, sys and time | Go support libraries in the VPN helper | BSD-3-Clause (LICENSES/Go-BSD-3-Clause.txt) | included |
+| google/btree | Data structure used by gVisor in the VPN helper | Apache-2.0 (LICENSES/btree-Apache-2.0.txt) | included |
+| gVisor (netstack) | Userspace network stack in the VPN helper | Apache-2.0 (LICENSES/gVisor-Apache-2.0.txt) | included |
 | udp-over-tcp (Mullvad) | Protocol reference for udp2tcp obfuscation | MIT OR Apache-2.0 | reference only, not included |
 | Plus Jakarta Sans | UI font (self-hosted) | SIL OFL 1.1 (LICENSES/PlusJakartaSans-OFL.txt) | included in the website and in Kite’s built-in pages |
 | Instrument Serif | Display font (self-hosted) | SIL OFL 1.1 (LICENSES/InstrumentSerif-OFL.txt) | included in the website and in Kite’s built-in pages |
@@ -29,4 +31,4 @@ Filter lists are shipped as separate data files with attribution, not compiled i
 
 Mullvad VPN's own application code (GPL-3.0) is **not** used; see [docs/DECISIONS.md](docs/DECISIONS.md) ADR-002.
 
-"Mullvad" is a trademark of Mullvad VPN AB. Kite is not affiliated with or endorsed by Mullvad VPN AB.
+"WireGuard" is a registered trademark of Jason A. Donenfeld. "Mullvad" is a trademark of Mullvad VPN AB. Kite is not affiliated with or endorsed by Mullvad VPN AB.

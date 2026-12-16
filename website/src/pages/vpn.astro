@@ -3,10 +3,12 @@ import Prose from '../layouts/Prose.astro';
 import { site } from '../data/site';
 ---
 <Prose title="Bring your own Mullvad" eyebrow="VPN" lede="Kite has a VPN built in that works with your own Mullvad VPN account. You pay Mullvad directly. Kite never sees your payment and never sells VPN service.">
+  <p><strong>Where it stands:</strong> the VPN is written and its tunnel passes our tests, but it isn’t in a build you can download yet.</p>
+
   <h2>How it works</h2>
   <ol>
     <li>Get an account at <a href="https://mullvad.net" rel="noopener">mullvad.net</a>. Mullvad gives you an account number; there’s no email or name involved.</li>
-    <li>In Kite, open Settings → VPN and paste your account number. It’s stored in your system’s secure storage and only ever sent to Mullvad.</li>
+    <li>In Kite, open the menu, choose VPN and paste your account number. It’s encrypted with your system’s secure storage and only ever sent to Mullvad.</li>
     <li>Press the power button. Kite connects over WireGuard and shows <strong>Protected by Mullvad</strong> once it has checked that your traffic really leaves through Mullvad.</li>
   </ol>
 
@@ -16,10 +18,10 @@ import { site } from '../data/site';
 
   <h2>Choices</h2>
   <ul>
-    <li>Pick a country and city, or let Kite choose the fastest server.</li>
-    <li>Get past restrictive networks with obfuscation (UDP over TCP or Shadowsocks).</li>
+    <li>Pick a country and city, or let Kite choose the nearest server.</li>
+    <li>Get past networks that block VPNs by sending the tunnel over TCP. Kite tries this by itself when the normal way fails.</li>
     <li>Use Mullvad’s DNS filters to block ads, trackers or malware at the DNS level too.</li>
-    <li>Connect automatically when Kite starts, or choose per window.</li>
+    <li>If the VPN was on when you closed Kite, it’s on again when Kite starts, before any page loads.</li>
   </ul>
 
   <p class="muted"><small>{site.vpnDisclaimer}</small></p>

@@ -47,6 +47,12 @@ NATIVE_FILES = {
     "site_identity.cc": "chrome/browser/kite",
     "site_identity.h": "chrome/browser/kite",
     "tab_zoom.h": "chrome/browser/kite",
+    "vpn_helper_process.cc": "chrome/browser/kite",
+    "vpn_helper_process.h": "chrome/browser/kite",
+    "vpn_route.cc": "chrome/browser/kite",
+    "vpn_route.h": "chrome/browser/kite",
+    "vpn_service.cc": "chrome/browser/kite",
+    "vpn_service.h": "chrome/browser/kite",
     "kite_page_activation_throttle.cc": "components/subresource_filter/content/browser",
     "kite_page_activation_throttle.h": "components/subresource_filter/content/browser",
 }
@@ -81,7 +87,80 @@ PAGES = [
     ("IDC_KITE_WORKSPACES", 40950, "workspaces", "Workspaces", "kNewWindowIcon"),
     ("IDC_KITE_SCRATCHPAD", 40951, "scratchpad", "Scratchpad", "kNotesIcon"),
     ("IDC_KITE_SHIELD", 40952, "shield", "Shield and site identity", "kSecurityIcon"),
+    ("IDC_KITE_VPN", 40953, "vpn", "VPN", "kVpnKeyFilledIcon"),
 ]
+
+VPN_HELPER_GN = """copy("kite_vpn") {
+  _name = "kite-vpn"
+  if (target_os == "win") {
+    _name += ".exe"
+  }
+  sources = [ "helper/${target_os}-${target_cpu}/$_name" ]
+  outputs = [ "$root_out_dir/{{source_file_part}}" ]
+}
+"""
+
+VPN_HELPERS = [
+    "linux-x64/kite-vpn",
+    "linux-arm64/kite-vpn",
+    "win-x64/kite-vpn.exe",
+    "win-arm64/kite-vpn.exe",
+    "mac-x64/kite-vpn",
+    "mac-arm64/kite-vpn",
+]
+
+PROXY_CHANGED = """  for (const auto& proxy_config_client : proxy_config_client_set_) {
+    switch (availability) {
+"""
+
+PROXY_STARTED = """  if (availability != net::ProxyConfigService::CONFIG_PENDING)
+    network_context_params->initial_proxy_config = proxy_config;
+"""
+
+DNS_SENT = """    content::GetNetworkService()->ConfigureStubHostResolver(
+        insecure_dns_mode, GetHappyEyeballsV3Enabled(), secure_dns_mode,
+        doh_config, additional_dns_query_types_enabled,
+        fallback_doh_nameservers);
+"""
+
+KITE_DNS_SENT = """    const bool kite_vpn = kite::VpnIsOn();
+    content::GetNetworkService()->ConfigureStubHostResolver(
+        insecure_dns_mode, GetHappyEyeballsV3Enabled(),
+        kite_vpn ? net::SecureDnsMode::kSecure : secure_dns_mode,
+        kite_vpn
+            ? net::DnsOverHttpsConfig::FromStringLax(kite::kVpnBlackHoleDns)
+            : doh_config,
+        additional_dns_query_types_enabled,
+        kite_vpn ? std::vector<net::IPEndPoint>() : fallback_doh_nameservers);
+"""
+
+CALL_SETTINGS = """  if (pref_service->IsManagedPreference(
+          prefs::kWebRTCPostQuantumKeyAgreement)) {
+"""
+
+KITE_CALL_SETTINGS = """  if (kite::VpnIsOn()) {
+    prefs->webrtc_ip_handling_policy =
+        blink::mojom::WebRtcIpHandlingPolicy::kDisableNonProxiedUdp;
+    prefs->webrtc_ip_handling_urls.clear();
+  }
+"""
+
+LOGIN_START = """    content::LoginDelegate::LoginAuthRequiredCallback auth_required_callback) {
+#if BUILDFLAG(IS_CHROMEOS)
+  // Negotiate challenge is handled via GSSAPI library, which can not receive
+"""
+
+KITE_LOGIN = """  if (std::optional<net::AuthCredentials> kite_login =
+          kite::VpnProxyLogin(auth_info)) {
+    if (!first_auth_attempt) {
+      return nullptr;
+    }
+    base::SequencedTaskRunner::GetCurrentDefault()->PostTask(
+        FROM_HERE,
+        base::BindOnce(std::move(auth_required_callback), kite_login));
+    return std::make_unique<content::LoginDelegate>();
+  }
+"""
 
 DOWNLOADS_ITEM = """  AddItemWithStringIdAndVectorIcon(
       this, IDC_SHOW_DOWNLOADS, IDS_SHOW_DOWNLOADS,
@@ -240,6 +319,139 @@ def add_tab_zoom(src):
     replace_once(view, TAB_SHOWN, KITE_TAB_SHOWN)
 
 
+def add_vpn_helper(src, kite):
+    folder = src / "chrome/browser/kite/vpn"
+    write(folder / "BUILD.gn", VPN_HELPER_GN)
+    for name in VPN_HELPERS:
+        built = kite / "vpn-helper/dist" / name
+        if not built.is_file():
+            raise FeatureError(f"missing {built}; run npm run vpn:build")
+        target = folder / "helper" / name
+        target.parent.mkdir(parents=True, exist_ok=True)
+        shutil.copyfile(built, target)
+        target.chmod(0o755)
+    chrome = src / "chrome/BUILD.gn"
+    text = read(chrome)
+    helper = '"//chrome/browser/kite/vpn:kite_vpn"'
+    if helper not in text:
+        add_after(chrome, '  executable("chrome_initial") {\n', "    data_deps = []\n", f"    data_deps += [ {helper} ]\n")
+    replace_once(
+        chrome,
+        '      "$root_out_dir/chrome_crashpad_handler",\n      "$root_out_dir/web_app_shortcut_copier",\n',
+        '      "$root_out_dir/chrome_crashpad_handler",\n      "$root_out_dir/kite-vpn",\n      "$root_out_dir/web_app_shortcut_copier",\n',
+    )
+    replace_once(
+        chrome,
+        '      "//chrome/app_shim:app_mode_loader",\n      "//chrome/browser/web_applications/os_integration/mac:web_app_shortcut_copier",\n',
+        '      "//chrome/app_shim:app_mode_loader",\n      "//chrome/browser/kite/vpn:kite_vpn",\n      "//chrome/browser/web_applications/os_integration/mac:web_app_shortcut_copier",\n',
+    )
+    installer = src / "chrome/installer/mini_installer/chrome.release"
+    line = "icudtl.dat: %(VersionDir)s\\\n"
+    replace_once(installer, line, line + "kite-vpn.exe: %(VersionDir)s\\\n")
+    marker = "  # Installer files (official build only):\n"
+    replace_once(
+        src / "chrome/tools/build/win/FILES.cfg",
+        marker,
+        "  {\n    'filename': 'kite-vpn.exe',\n    'buildtype': ['official'],\n    'filegroup': ['default'],\n  },\n" + marker,
+    )
+
+
+def add_vpn_route(src):
+    net = src / "chrome/browser/net"
+    replace_once(
+        net / "BUILD.gn",
+        '    "proxy_config_monitor.cc",\n    "proxy_service_factory.cc",\n',
+        '    "proxy_config_monitor.cc",\n    "proxy_service_factory.cc",\n'
+        '    "//chrome/browser/kite/vpn_route.cc",\n    "//chrome/browser/kite/vpn_route.h",\n',
+    )
+    header = net / "proxy_config_monitor.h"
+    add_include(header, "build/buildflag.h", "base/callback_list.h")
+    replace_once(
+        header,
+        " private:\n  // net::ProxyConfigService::Observer implementation:\n",
+        " private:\n  void OnKiteVpnChanged();\n\n  // net::ProxyConfigService::Observer implementation:\n",
+    )
+    replace_once(
+        header,
+        "  std::unique_ptr<net::ProxyConfigService> proxy_config_service_;\n",
+        "  base::CallbackListSubscription kite_vpn_subscription_;\n"
+        "  std::unique_ptr<net::ProxyConfigService> proxy_config_service_;\n",
+    )
+    monitor = net / "proxy_config_monitor.cc"
+    add_include(monitor, "chrome/browser/browser_process.h", "chrome/browser/kite/vpn_route.h")
+    add_include(monitor, "base/strings/utf_string_conversions.h", "base/functional/bind.h")
+    subscribe = (
+        "  kite_vpn_subscription_ = kite::AddVpnRouteCallback(base::BindRepeating(\n"
+        "      &ProxyConfigMonitor::OnKiteVpnChanged, base::Unretained(this)));\n"
+    )
+    observed = "  proxy_config_service_->AddObserver(this);\n}\n\n"
+    system = "ProxyConfigMonitor::ProxyConfigMonitor(PrefService* local_state) {\n"
+    gone = "ProxyConfigMonitor::~ProxyConfigMonitor() {\n"
+    watched = observed.replace("}\n", subscribe + "}\n")
+    replace_once(monitor, observed + system, watched + system + "  kite::LoadVpnRoute(local_state);\n")
+    replace_once(monitor, observed + gone, watched + gone)
+    replace_once(
+        monitor,
+        PROXY_CHANGED,
+        "  if (kite::VpnIsOn()) {\n    OnKiteVpnChanged();\n    return;\n  }\n" + PROXY_CHANGED,
+    )
+    replace_once(
+        monitor,
+        PROXY_STARTED,
+        PROXY_STARTED
+        + "  if (auto kite_vpn = kite::VpnProxyConfig()) {\n"
+        + "    network_context_params->initial_proxy_config = *kite_vpn;\n  }\n",
+    )
+    lazy = "void ProxyConfigMonitor::OnLazyProxyConfigPoll() {\n"
+    replace_once(
+        monitor,
+        lazy,
+        "void ProxyConfigMonitor::OnKiteVpnChanged() {\n"
+        "  if (auto kite_vpn = kite::VpnProxyConfig()) {\n"
+        "    for (const auto& client : proxy_config_client_set_) {\n"
+        "      client->OnProxyConfigUpdated(*kite_vpn);\n"
+        "    }\n"
+        "    return;\n"
+        "  }\n"
+        "  net::ProxyConfigWithAnnotation config;\n"
+        "  const auto availability =\n"
+        "      proxy_config_service_->GetLatestProxyConfig(&config);\n"
+        "  if (availability != net::ProxyConfigService::CONFIG_PENDING) {\n"
+        "    OnProxyConfigChanged(config, availability);\n"
+        "  }\n"
+        "}\n\n" + lazy,
+    )
+    dns = net / "stub_resolver_config_reader.cc"
+    add_include(dns, "chrome/browser/browser_process.h", "chrome/browser/kite/vpn_route.h")
+    replace_once(dns, DNS_SENT, KITE_DNS_SENT)
+    replace_once(
+        net / "system_network_context_manager.cc",
+        "  registry->RegisterIntegerPref(prefs::kMaxConnectionsPerProxy, -1);\n",
+        "  registry->RegisterIntegerPref(prefs::kMaxConnectionsPerProxy, 99);\n",
+    )
+
+
+def add_vpn(src, kite):
+    add_vpn_helper(src, kite)
+    add_vpn_route(src)
+    browser = src / "chrome/browser"
+    calls = browser / "renderer_preferences_util.cc"
+    add_include(calls, "chrome/browser/browser_process.h", "chrome/browser/kite/vpn_route.h")
+    replace_once(calls, CALL_SETTINGS, KITE_CALL_SETTINGS + CALL_SETTINGS)
+    client = browser / "chrome_content_browser_client.cc"
+    add_include(client, "chrome/browser/browser_process.h", "chrome/browser/kite/vpn_route.h")
+    first_line, rest = LOGIN_START.split("\n", 1)
+    replace_once(client, LOGIN_START, first_line + "\n" + KITE_LOGIN + rest)
+    main = browser / "chrome_browser_main.cc"
+    add_include(main, "chrome/browser/browser_process.h", "chrome/browser/kite/vpn_service.h")
+    started = "  browser_process_->browser_policy_connector()->OnBrowserStarted();\n"
+    replace_once(main, started, started + "  kite::VpnService::Get().Start();\n")
+    prefs = browser / "prefs/browser_prefs.cc"
+    add_include(prefs, "chrome/browser/browser_process_impl.h", "chrome/browser/kite/vpn_service.h")
+    registered = "  BrowserProcessImpl::RegisterPrefs(registry);\n"
+    replace_once(prefs, registered, registered + "  kite::VpnService::RegisterPrefs(registry);\n")
+
+
 def add_menu(src):
     ids = src / "chrome/app/chrome_command_ids.h"
     text = read(ids)
@@ -284,6 +496,7 @@ def apply(src, kite):
     rules = add_shield(src, kite)
     add_site_identity(src)
     add_tab_zoom(src)
+    add_vpn(src, kite)
     add_menu(src)
     register_prefs(src)
     return rules

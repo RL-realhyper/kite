@@ -32,7 +32,7 @@ sign() { codesign --sign - --force "$@"; }
 
 xattr -cs "${app}"
 
-for binary in chrome_crashpad_handler app_mode_loader web_app_shortcut_copier; do
+for binary in chrome_crashpad_handler kite-vpn app_mode_loader web_app_shortcut_copier; do
   if [[ -f "${helpers}/${binary}" ]]; then
     sign --identifier "${binary}" --options restrict,library,runtime,kill "${helpers}/${binary}"
   fi

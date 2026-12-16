@@ -53,6 +53,7 @@ jobs:
         run: |
           npm ci --no-audit --no-fund
           npm run ui:build
+          npm run vpn:build
       - name: Note the start time
         run: date +%s > ./epoch_job_start.txt
       - name: Free disk space
@@ -1931,6 +1932,7 @@ jobs:
         run: |
           npm ci --no-audit --no-fund
           npm run ui:build
+          npm run vpn:build
       - name: Note the start time
         run: date +%s > ./epoch_job_start.txt
       - name: Free disk space

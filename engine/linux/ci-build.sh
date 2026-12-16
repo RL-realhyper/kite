@@ -33,8 +33,17 @@ kite_files=(
   chrome/browser/browser_features.cc
   chrome/browser/about_flags.cc
   chrome/browser/browser_process_impl.cc
+  chrome/browser/chrome_browser_main.cc
+  chrome/browser/chrome_content_browser_client.cc
   chrome/browser/kite/site_identity.cc
+  chrome/browser/kite/vpn_helper_process.cc
+  chrome/browser/kite/vpn_route.cc
+  chrome/browser/kite/vpn_service.cc
+  chrome/browser/net/proxy_config_monitor.cc
+  chrome/browser/net/stub_resolver_config_reader.cc
+  chrome/browser/net/system_network_context_manager.cc
   chrome/browser/prefs/browser_prefs.cc
+  chrome/browser/renderer_preferences_util.cc
   chrome/browser/subresource_filter/chrome_content_subresource_filter_web_contents_helper_factory.cc
   chrome/browser/ui/browser_command_controller.cc
   chrome/browser/ui/color/chrome_color_mixers.cc
@@ -44,6 +53,7 @@ kite_files=(
   chrome/browser/ui/webui/kite/kite_prefs_handler.cc
   chrome/browser/ui/webui/kite/kite_sites_handler.cc
   chrome/browser/ui/webui/kite/kite_ui.cc
+  chrome/browser/ui/webui/kite/kite_vpn_handler.cc
   chrome/browser/ui/webui/kite/kite_workspaces_handler.cc
   chrome/browser/ui/webui/new_tab_page_third_party/new_tab_page_third_party_ui.cc
   components/subresource_filter/content/browser/content_subresource_filter_throttle_manager.cc

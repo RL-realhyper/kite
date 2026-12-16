@@ -56,3 +56,4 @@ website/public/robots.txt
 website/public/_headers
 
 __pycache__/
+vpn-helper/dist/

@@ -25,6 +25,7 @@
     "ui:build": "npm run build -w chromium-ui",
     "site:dev": "npm run dev -w website",
     "site:build": "npm run build -w website",
+    "vpn:build": "node tools/build-vpn.mjs",
     "strip-comments": "node tools/strip-comments.mjs",
     "prototype": "npm run ui:build && node tools/prototype.mjs",
     "workflows": "node tools/engine-workflows.mjs",
