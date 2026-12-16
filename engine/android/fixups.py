@@ -28,7 +28,36 @@ def circular_includes_on_android(src):
     return "guarded the Android circular include list, which the safe browsing removal patches leave undefined"
 
 
-FIXUPS = [circular_includes_on_android]
+SEARCH_ENGINE_CALLS = [
+    (
+        "regulatory_api_turl->keyword(), regulatory_api_turl->url());",
+        "regulatory_api_turl->keyword(), regulatory_api_turl->url(),\n          regulatory_api_turl->suggestions_url());",
+    ),
+    (
+        "ResetTemplateURL(template_url, short_name, new_keyword,\n                                          search_url);",
+        "ResetTemplateURL(template_url, short_name, new_keyword,\n                                          search_url,\n"
+        "                                          template_url->suggestions_url());",
+    ),
+]
+
+
+def search_engine_suggestions(src):
+    header = (src / "components/search_engines/template_url_service.h").read_text(encoding="utf-8")
+    if "const std::string& suggestions_url" not in header:
+        return "not needed"
+    path = src / "components/search_engines/android/template_url_service_android.cc"
+    text = path.read_text(encoding="utf-8")
+    for old, new in SEARCH_ENGINE_CALLS:
+        if new in text:
+            continue
+        if text.count(old) != 1:
+            raise FixupError("template_url_service_android.cc changed; review the suggestions address fix-up")
+        text = text.replace(old, new, 1)
+    path.write_text(text, encoding="utf-8")
+    return "kept each engine's suggestions address when Android edits it"
+
+
+FIXUPS = [circular_includes_on_android, search_engine_suggestions]
 
 
 def main():

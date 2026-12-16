@@ -395,6 +395,8 @@ export const changelog: ChangelogRelease[] = [
               Changed: [
                 'The desktop builds restarted with Shield, workspaces, site identity and the tab zoom, after Kite’s own code passed the compile check.','Linux builds compile Kite’s own files first and list every error at once, so a mistake shows early instead of hours in. Builds that lose their GitHub machine restart the lost parts by themselves.'],
               Fixed: [
+                'The Linux build for ARM computers was downloading tools for normal PCs. It now gets the ARM ones.',
+                'The Android build stopped on two lines about search suggestions. Both are fixed and the build started again.',
                 'Android builds carry on into the next part when a part’s time is up. The script mistook the time limit for a crash.','Kite’s colours and settings code now use headers that exist in Chromium 159, which is what stopped the Linux, Windows and macOS builds.'],
             },
           },
