@@ -131,8 +131,9 @@ compile() {
   local final="$1"
   add_swap
   cd "${src}"
+  local started="${SECONDS}"
   set +e
-  timeout -k 5m -s INT "${slice_seconds}s" autoninja -j 3 -C "${out#"${src}/"}" chrome_public_apk 2>&1 | tee -a "${RUNNER_TEMP:-/tmp}/engine.log"
+  timeout -k 5m -s INT "${slice_seconds}s" autoninja -C "${out#"${src}/"}" chrome_public_apk 2>&1 | tee -a "${RUNNER_TEMP:-/tmp}/engine.log"
   local rc=${PIPESTATUS[0]}
   set -e
   local progress
@@ -142,7 +143,7 @@ compile() {
     echo "status=completed" >> "${GITHUB_OUTPUT}"
     return 0
   fi
-  if [ "${final}" != true ] && [ "${rc}" -eq 124 ]; then
+  if [ "${final}" != true ] && { [ "${rc}" -eq 124 ] || { [ "${rc}" -eq 137 ] && [ $((SECONDS - started)) -ge "${slice_seconds}" ]; }; }; then
     echo "status=running" >> "${GITHUB_OUTPUT}"
     return 0
   fi

@@ -1,5 +1,6 @@
 #include "chrome/browser/ui/webui/kite/kite_prefs_handler.h"
 
+#include <algorithm>
 #include <array>
 #include <limits>
 #include <optional>
@@ -7,7 +8,6 @@
 #include <string_view>
 #include <utility>
 
-#include "base/containers/contains.h"
 #include "base/functional/bind.h"
 #include "base/json/json_writer.h"
 #include "chrome/browser/browser_process.h"
@@ -75,7 +75,7 @@ constexpr auto kIntegerRules = std::to_array<IntegerRule>({
 });
 
 bool IsNativePref(std::string_view name) {
-  return base::Contains(kNativePrefs, name);
+  return std::ranges::find(kNativePrefs, name) != kNativePrefs.end();
 }
 
 bool AcceptsInteger(std::string_view name, int value) {
@@ -203,7 +203,8 @@ bool KitePrefsHandler::AcceptsValue(const std::string& name,
   }
   if (value.is_string()) {
     return name == "webrtc.ip_handling_policy" &&
-           base::Contains(kWebRtcPolicies, value.GetString());
+           std::ranges::find(kWebRtcPolicies, value.GetString()) !=
+               kWebRtcPolicies.end();
   }
   return value.is_bool();
 }

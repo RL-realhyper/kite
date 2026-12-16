@@ -329,6 +329,14 @@ export const changelog: ChangelogRelease[] = [
         icon: 'tools',
         days: [
           {
+            date: '2026-12-16',
+            changes: {
+              Changed: ['Linux builds compile Kite’s own files first and list every error at once, so a mistake shows early instead of hours in. Builds that lose their GitHub machine restart the lost parts by themselves.'],
+              Fixed: [
+                'Android builds carry on into the next part when a part’s time is up. The script mistook the time limit for a crash.','Kite’s colours and settings code now use headers that exist in Chromium 159, which is what stopped the Linux, Windows and macOS builds.'],
+            },
+          },
+          {
             date: '2026-12-11',
             changes: {
               Fixed: [

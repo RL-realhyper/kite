@@ -29,6 +29,38 @@ export RUSTFLAGS+=' -Clink-args=-Wl,-z,origin -Clink-args=-Wl,-rpath,$ORIGIN/../
 
 cd "${_src_dir}"
 
+kite_files=(
+  chrome/browser/browser_features.cc
+  chrome/browser/about_flags.cc
+  chrome/browser/prefs/browser_prefs.cc
+  chrome/browser/ui/color/chrome_color_mixers.cc
+  chrome/browser/ui/webui/chrome_web_ui_configs.cc
+  chrome/browser/ui/webui/kite/kite_prefs_handler.cc
+  chrome/browser/ui/webui/kite/kite_ui.cc
+  chrome/browser/ui/webui/new_tab_page_third_party/new_tab_page_third_party_ui.cc
+)
+checked=out/Default/.kite-files-compiled
+if [ ! -f "${checked}" ]; then
+  targets=()
+  for file in "${kite_files[@]}"; do targets+=("../../${file}^"); done
+  SECONDS=0
+  set +e
+  timeout -k 5m -s INT "${slice_seconds}s" ninja -k 0 -C out/Default "${targets[@]}" 2>&1 | tee /tmp/kite-files.log
+  rc=${PIPESTATUS[0]}
+  set -e
+  slice_seconds=$((slice_seconds - SECONDS))
+  if [ "${rc}" -eq 0 ]; then
+    touch "${checked}"
+    echo "::notice title=Kite files compile::Kite's own C++ compiled in $((SECONDS / 60)) minutes."
+  elif [ "${rc}" -ne 124 ]; then
+    { set +x; } 2>/dev/null
+    echo "== Kite: every error in Kite's own files"
+    grep -E "(error|fatal error): " /tmp/kite-files.log | sort -u | head -60
+    exit "${rc}"
+  fi
+fi
+[ "${slice_seconds}" -gt 60 ] || slice_seconds=60
+
 set +e
 timeout -k 5m -s INT "${slice_seconds}s" ninja -C out/Default chrome chromedriver
 rc=$?
