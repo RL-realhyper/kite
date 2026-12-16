@@ -242,6 +242,9 @@ func TestRandomEditsAlwaysEndUpTheSame(t *testing.T) {
 	for seed := range uint64(150) {
 		random := rand.New(rand.NewPCG(seed, 7))
 		phones := []*phone{newPhone("a", true), newPhone("b", false), newPhone("c", false)}
+		for _, p := range phones {
+			p.look()
+		}
 		for step := range 40 {
 			p := phones[random.IntN(len(phones))]
 			ids := make([]string, 0, len(p.contents[Bookmarks]))

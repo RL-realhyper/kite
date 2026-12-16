@@ -73,6 +73,7 @@ type Event struct {
 	Changes state.Contents `json:"changes,omitempty"`
 	Devices []Device       `json:"devices,omitempty"`
 	Synced  int64          `json:"synced,omitempty"`
+	Waiting bool           `json:"waiting,omitempty"`
 	Problem *string        `json:"problem,omitempty"`
 }
 
@@ -292,7 +293,7 @@ func (e *Engine) save() error {
 func (e *Engine) ownFile() string { return e.keys.Name("device:"+e.setup.Device) + extension }
 
 func (e *Engine) publish() error {
-	if e.setup.Folder == "" {
+	if e.setup.Folder == "" || !e.state.Joined {
 		return nil
 	}
 	if details, err := os.Stat(e.setup.Folder); err != nil || !details.IsDir() {
@@ -365,8 +366,12 @@ func (e *Engine) readFolder() {
 }
 
 func (e *Engine) receive(records state.Records) {
+	if len(records) == 0 {
+		return
+	}
 	e.synced = time.Now().Unix()
-	if !e.state.Merge(records, time.Now()) {
+	waiting := !e.state.Joined
+	if !e.state.Merge(records, time.Now()) && !waiting {
 		e.report()
 		return
 	}
@@ -414,7 +419,7 @@ func (e *Engine) report() {
 	}
 	slices.SortFunc(devices, func(a, b Device) int { return strings.Compare(a.ID, b.ID) })
 	problem := e.problem
-	e.emit(Event{Devices: devices, Synced: e.synced, Problem: &problem})
+	e.emit(Event{Devices: devices, Synced: e.synced, Waiting: !e.state.Joined, Problem: &problem})
 }
 
 func (e *Engine) startNearby(ctx context.Context) {
@@ -511,6 +516,9 @@ func (e *Engine) swap(stream net.Conn, caller bool) bool {
 		defer e.mu.Unlock()
 		if e.state == nil {
 			return nil, ErrOff
+		}
+		if !e.state.Joined {
+			return seal.Pack(state.Records{})
 		}
 		return seal.Pack(e.state.Records)
 	})
