@@ -51,13 +51,17 @@ const path = Astro.url.pathname;
   .sheet a:hover { background: var(--kite-theme-bg-surface-sunken); }
   @media (max-width: 900px) {
     .links, .btn.small { display: none; }
-    .nav { justify-content: space-between; }
+    .nav { gap: 4px; }
+    .logo { margin-right: auto; }
     .menu-toggle { display: grid; }
   }
 </style>
 
 <script>
   const setup = () => {
+    const shell = document.querySelector<HTMLElement>('.nav-shell');
+    if (!shell || shell.dataset.ready) return;
+    shell.dataset.ready = 'true';
     const root = document.documentElement;
     const toggle = document.querySelector<HTMLButtonElement>('.theme-toggle');
     toggle?.addEventListener('click', () => {

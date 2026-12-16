@@ -1,17 +1,11 @@
 ---
 import Prose from '../../layouts/Prose.astro';
+import Faq from '../../components/Faq.astro';
+import { mainQuestions, helpQuestions } from '../../data/faq';
 ---
-<Prose title="FAQ and troubleshooting">
-  <h2>Kite, Kite Beta or Kite Nightly?</h2>
-  <p><strong>Kite</strong> is the finished release for everyday browsing. <strong>Kite Beta</strong> gets each release first so bugs can be found before it reaches everyone. <strong>Kite Nightly</strong> is built automatically from the newest code on any night with changes, and nobody tests it by hand first. All three install side by side with their own icon and profile, so trying Beta or Nightly never touches your main browser.</p>
-  <h2>A site looks broken</h2>
-  <p>Open the menu, choose <strong>Shield and site identity</strong>, and add the site under <strong>Sites Shield leaves alone</strong>. Then reload the page. Kite relaxes protection for that site only.</p>
-  <h2>Can I use Chrome extensions?</h2>
-  <p>Kite is built on Chromium, so it runs the same kind of extensions. Adding them straight from the Chrome Web Store is still being built. Extensions built on the older Manifest V2 no longer work in any Chromium browser, but Kite’s built-in blocker covers what ad blockers used to do.</p>
-  <h2>Can I sync my devices?</h2>
-  <p>Sync is written, but it isn’t in a build you can download yet. It needs no account: your devices pair with a private 12-word code and share bookmarks, settings and open tabs. Everything is encrypted with AES-256 before it leaves a device, and it travels directly over your own network or through a folder you already sync. Passwords and history aren’t part of it yet.</p>
-  <h2>The VPN won’t connect</h2>
-  <p>The VPN isn’t in a build you can download yet. Once it is, check that your Mullvad account still has time left, then try another location or choose “Over TCP” on the VPN page.</p>
-  <h2>Does Kite send anything about me anywhere?</h2>
-  <p>No. See <a href="/privacy/">Privacy</a> for the short list of connections Kite makes on its own.</p>
+<Prose title="FAQ and troubleshooting" lede="Short answers about Kite, and what to do when something doesn’t work.">
+  <h2 style="margin-top:0">About Kite</h2>
+  <Faq questions={mainQuestions} name="about" />
+  <h2>Using Kite</h2>
+  <Faq questions={helpQuestions} name="help" />
 </Prose>

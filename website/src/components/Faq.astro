@@ -1,0 +1,29 @@
+---
+import Icon from './Icon.astro';
+import type { Question } from '../data/faq';
+interface Props { questions: Question[]; name: string }
+const { questions, name } = Astro.props;
+---
+<div class="faq glass">
+  {questions.map(({ q, a }) => (
+    <details name={name}>
+      <summary><span>{q}</span><Icon name="chevron-down" size={20} /></summary>
+      <p set:html={a} />
+    </details>
+  ))}
+</div>
+
+<style>
+  .faq { overflow: hidden; width: 100%; interpolate-size: allow-keywords; }
+  details + details { border-top: 1px solid var(--kite-theme-border-subtle); }
+  summary { display: flex; align-items: center; justify-content: space-between; gap: 16px; padding: 20px 24px; list-style: none; cursor: pointer; font: 600 16px/1.4 var(--font-ui); color: var(--kite-theme-text-primary); transition: background 200ms; }
+  summary::-webkit-details-marker { display: none; }
+  summary:hover { background: color-mix(in srgb, var(--kite-theme-accent-lavender) 45%, transparent); }
+  summary:focus-visible { outline-offset: -4px; border-radius: 18px; }
+  summary :global(svg) { flex: none; color: var(--kite-theme-text-secondary); transition: transform 320ms var(--ease-spring); }
+  details[open] summary :global(svg) { transform: rotate(180deg); color: var(--kite-theme-accent-default); }
+  .faq p { margin: 0; padding: 0 24px 22px; max-width: 68ch; font-size: 16px; color: var(--kite-theme-text-secondary); }
+  details::details-content { height: 0; overflow: clip; opacity: 0; transition: height 320ms var(--kite-motion-easing-emphasized), opacity 240ms, content-visibility 320ms allow-discrete; }
+  details[open]::details-content { height: auto; opacity: 1; }
+  @media (max-width: 720px) { summary { padding: 17px 18px; } .faq p { padding: 0 18px 18px; font-size: 15px; } }
+</style>

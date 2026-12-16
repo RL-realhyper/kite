@@ -463,6 +463,14 @@ export const changelog: ChangelogRelease[] = [
         icon: 'globe',
         days: [
           {
+            date: '2026-12-17',
+            changes: {
+              Fixed: ['The light and dark switch works every time after moving between pages, and sits next to the menu on phones.'],
+              Changed: ['Tidier spacing on phones: smaller gaps, even edges and neater cards.'],
+              Added: ['A list of common questions on the home page, with more on the FAQ page.'],
+            },
+          },
+          {
             date: '2026-12-16',
             changes: {
               Security: ['The step that publishes the website is locked to one exact version, so nobody can swap it to reach our Cloudflare key.'],
