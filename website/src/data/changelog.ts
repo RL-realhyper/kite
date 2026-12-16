@@ -35,6 +35,7 @@ export const changelog: ChangelogRelease[] = [
           {
             date: '2026-12-16',
             changes: {
+              Changed: ['Pages keep their round corners while they zoom in and out when you switch tabs.'],
               Added: ['Workspaces: each one keeps its own tabs and groups, with a name, colour and icon. Switch from the button beside the tabs or with Ctrl Alt and a number, and move a tab across from its right-click menu.'],
             },
           },
@@ -82,6 +83,7 @@ export const changelog: ChangelogRelease[] = [
           {
             date: '2026-12-16',
             changes: {
+              Fixed: ['Long shortcuts in the main menu no longer run past its edge.'],
               Added: [
                 'Look inside files without uploading them: images, audio, video, PDF, Markdown, JSON, tables and text. Drop a file on the window or press Ctrl O.',
                 'A scratchpad for quick notes beside the page, encrypted with AES-256 on your device. In a private window notes are never saved.','A bookmarks bar with folders inside folders. Drag to reorder or drop into a folder, right-click to rename or delete, and use the arrow keys to move around. What doesn’t fit goes behind a small arrow.'],

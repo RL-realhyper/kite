@@ -373,12 +373,12 @@ export class MainMenu extends LitElement {
   private hoverTimer = 0;
 
   static styles = [...panelBase, css`
-    :host { width: 300px; padding: 6px; border-radius: 22px; }
+    :host { width: 320px; padding: 6px; border-radius: 22px; }
     .item { all: unset; box-sizing: border-box; display: flex; align-items: center; gap: 12px; width: 100%; height: 34px; padding: 0 12px; border-radius: 11px; cursor: pointer; font: 400 14px/1 var(--kite-font-family-ui); white-space: nowrap; }
     .item:hover, .item:focus-visible, .item[aria-expanded='true'] { background: color-mix(in srgb, var(--kite-theme-accent-lavender) 70%, transparent); }
     .item:focus-visible { box-shadow: inset 0 0 0 2px var(--kite-theme-focus-ring); }
     kite-icon { color: var(--kite-theme-text-secondary); flex: none; }
-    .end { margin-left: auto; display: flex; align-items: center; gap: 6px; font: 400 12px/1 var(--kite-font-family-mono); color: var(--kite-theme-text-secondary); }
+    .end { flex: none; margin-left: auto; display: flex; align-items: center; gap: 6px; font: 400 12px/1 var(--kite-font-family-mono); color: var(--kite-theme-text-secondary); }
     .state { font: 500 12px/1 var(--kite-font-family-ui); padding: 4px 9px; border-radius: 999px; background: var(--kite-theme-bg-surface-sunken); }
     .state.on { background: color-mix(in srgb, #2DA37A 18%, transparent); color: #1E7A5A; }
     hr { margin: 5px 10px; }
@@ -397,7 +397,7 @@ export class MainMenu extends LitElement {
     @keyframes slide { from { opacity: 0; transform: translateX(6px) scale(0.96); filter: blur(8px); } }
     .heading { padding: 10px 12px 6px; font: 600 11px/1 var(--kite-font-family-ui); letter-spacing: 0.06em; text-transform: uppercase; color: var(--kite-theme-text-secondary); }
     .empty { padding: 4px 12px 10px; font-size: 13px; color: var(--kite-theme-text-secondary); }
-    .title { overflow: hidden; text-overflow: ellipsis; }
+    .title { overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
   `];
 
   private emit(action: string) {

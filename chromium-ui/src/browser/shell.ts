@@ -121,7 +121,7 @@ export class KiteBrowser extends LitElement {
       background: color-mix(in srgb, var(--kite-theme-accent-halo) 45%, var(--kite-theme-bg-surface-strong)); animation: drop var(--kite-motion-duration-slow) cubic-bezier(0.34, 1.2, 0.64, 1); }
     @keyframes drop { from { opacity: 0; transform: translateY(-8px) scale(0.96); filter: blur(8px); } }
     .notice span { flex: 1; }
-    .content { position: relative; min-height: 0; overflow: hidden; margin: 0 8px 8px; border-radius: 18px; background: var(--kite-theme-bg-canvas); box-shadow: 0 0 0 1px var(--kite-theme-border-subtle), 0 18px 50px -30px var(--kite-theme-shadow-color); }
+    .content { position: relative; min-height: 0; overflow: hidden; margin: 0 8px 8px; border-radius: 18px; box-shadow: 0 0 0 1px var(--kite-theme-border-subtle), 0 18px 50px -30px var(--kite-theme-shadow-color); }
     .stage { display: grid; grid-template-columns: minmax(0, 1fr); min-height: 0; }
     :host([vertical]) .stage { grid-column: 2; }
     .stage.pad { grid-template-columns: minmax(0, 1fr) minmax(280px, 380px); }
@@ -137,7 +137,7 @@ export class KiteBrowser extends LitElement {
     .space .name { overflow: hidden; text-overflow: ellipsis; }
     .spaces-anchor { position: absolute; left: 12px; top: 48px; z-index: 31; }
     .dropzone { position: absolute; inset: 14px; z-index: 8; display: grid; place-items: center; border-radius: 14px; pointer-events: none; font: 400 32px/1.1 var(--kite-font-family-display); background: color-mix(in srgb, var(--kite-theme-bg-surface-strong) 82%, transparent); box-shadow: inset 0 0 0 2px var(--kite-ui-accent); }
-    .page { position: absolute; inset: 0; z-index: 1; transform-origin: 50% 45%; }
+    .page { position: absolute; inset: 0; z-index: 1; transform-origin: 50% 45%; border-radius: calc(18px / var(--zoom, 1)); overflow: clip; background: var(--kite-theme-bg-canvas); }
     .page.navigated { animation: swap var(--kite-motion-duration-base) var(--kite-motion-easing-standard); }
     .page.switched { animation: arrive 340ms var(--kite-motion-easing-emphasized) 70ms both; }
     .page.leaving { z-index: 0; pointer-events: none; animation: recede 300ms var(--kite-motion-easing-standard) forwards; }
