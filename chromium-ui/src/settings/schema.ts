@@ -132,9 +132,9 @@ export const CATEGORIES: Category[] = [
         { kind: 'widget', widget: 'kite-filter-lists', label: 'Filter lists', keywords: 'easylist easyprivacy ublock adguard lists' },
       ] },
       { title: 'Tracking', rows: [
-        { kind: 'select', key: 'shield.fingerprinting', label: 'Fingerprinting', description: 'Randomizing makes it much harder for sites to recognise you across visits. No browser can make you impossible to fingerprint.', options: [o('randomize', 'Randomize'), o('strict', 'Strict (may break sites)'), o('off', 'Off')] },
+        { kind: 'select', key: 'shield.fingerprinting', label: 'Fingerprinting', description: 'Randomizing makes it harder for sites to recognise you across visits. No browser can make you impossible to fingerprint. Restart Kite after changing this so it applies to every tab.', options: [o('randomize', 'Randomize'), o('strict', 'Strict (may break sites)'), o('off', 'Off')] },
         { kind: 'select', key: 'shield.cookies', label: 'Cookies', options: [o('block-third-party', 'Block cross-site cookies'), o('block-all', 'Block all cookies (breaks most sign-ins)'), o('allow', 'Allow all cookies')] },
-        { kind: 'toggle', key: 'shield.stripTrackingParams', label: 'Remove tracking from links', description: 'Strips things like utm_ and fbclid from links you open and copy.' },
+        { kind: 'toggle', key: 'shield.stripTrackingParams', label: 'Remove tracking from links', description: 'Strips things like utm_source and fbclid from links you open and copy.' },
         { kind: 'toggle', key: 'shield.redirectAmp', label: 'Skip AMP pages', description: 'Go straight to the publisher’s own page.' },
         { kind: 'toggle', key: 'shield.bounceTracking', label: 'Skip tracking redirects' },
       ] },

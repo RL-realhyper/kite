@@ -35,6 +35,8 @@ kite_files=(
   chrome/browser/browser_process_impl.cc
   chrome/browser/chrome_browser_main.cc
   chrome/browser/chrome_content_browser_client.cc
+  chrome/browser/kite/farbling_key.cc
+  chrome/browser/kite/link_cleaner.cc
   chrome/browser/kite/site_identity.cc
   chrome/browser/kite/vpn_helper_process.cc
   chrome/browser/kite/vpn_route.cc
@@ -43,6 +45,7 @@ kite_files=(
   chrome/browser/net/stub_resolver_config_reader.cc
   chrome/browser/net/system_network_context_manager.cc
   chrome/browser/prefs/browser_prefs.cc
+  chrome/browser/renderer_context_menu/render_view_context_menu.cc
   chrome/browser/renderer_preferences_util.cc
   chrome/browser/subresource_filter/chrome_content_subresource_filter_web_contents_helper_factory.cc
   chrome/browser/ui/browser_command_controller.cc
@@ -58,6 +61,15 @@ kite_files=(
   chrome/browser/ui/webui/new_tab_page_third_party/new_tab_page_third_party_ui.cc
   components/subresource_filter/content/browser/content_subresource_filter_throttle_manager.cc
   components/subresource_filter/content/browser/kite_page_activation_throttle.cc
+  third_party/blink/renderer/core/frame/kite_farbling_seed.cc
+  third_party/blink/renderer/core/frame/navigator_concurrent_hardware.cc
+  third_party/blink/renderer/core/html/canvas/canvas_async_blob_creator.cc
+  third_party/blink/renderer/core/html/canvas/html_canvas_element.cc
+  third_party/blink/renderer/modules/canvas/canvas2d/base_rendering_context_2d.cc
+  third_party/blink/renderer/modules/webaudio/analyser_node.cc
+  third_party/blink/renderer/modules/webaudio/offline_audio_context.cc
+  third_party/blink/renderer/modules/webgl/webgl_rendering_context_base.cc
+  third_party/blink/renderer/platform/kite/kite_farbling.cc
 )
 checked=out/Default/.kite-files-compiled
 if [ ! -f "${checked}" ]; then

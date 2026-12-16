@@ -181,6 +181,8 @@ export const changelog: ChangelogRelease[] = [
             changes: {
               Changed: ['The check that runs before code is published also blocks personal email addresses, sign-in tokens and more kinds of API key. The whole project history was scanned and is clean.'],
               Added: [
+                'Fingerprinting protection: canvas, graphics and sound tests come out a little different for each site and each session, and sites no longer see your exact graphics card or processor count.',
+                'Kite removes tracking codes such as utm_source and fbclid from links you open and copy. It leaves unsubscribe links and sites you’ve switched Shield off for alone.',
                 'Site identity for the real desktop browser: choose which browser a site thinks you’re using.',
                 'Shield for the real desktop browser: ads and trackers on EasyList and EasyPrivacy are stopped before they load, with a switch for everything and for single sites. The lists ship with Kite, so nothing is downloaded while you browse. It arrives with the next builds once it compiles.','Choose what each site is told about your browser, from the Shield panel. Kite warns that an unusual choice makes you easier to recognise.'],
             },
@@ -274,6 +276,7 @@ export const changelog: ChangelogRelease[] = [
           {
             date: '2026-12-16',
             changes: {
+              Added: ['Switches for link cleaning and fingerprinting protection now work in the real browser.'],
               Changed: ['SearXNG is no longer offered as a search engine, because it only works with an instance you run or pick yourself.'],
             },
           },

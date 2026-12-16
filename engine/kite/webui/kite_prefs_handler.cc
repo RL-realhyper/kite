@@ -37,6 +37,8 @@ constexpr auto kNativePrefs = std::to_array<std::string_view>({
     "download.prompt_for_download",
     "enable_do_not_track",
     "https_only_mode_enabled",
+    "kite.clean_links",
+    "kite.fingerprinting_protection",
     "net.network_prediction_options",
     "performance_tuning.high_efficiency_mode.state",
     "profile.cookie_controls_mode",

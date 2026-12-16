@@ -44,6 +44,10 @@ SHIELD_RESOURCE_ID = """  "chrome/browser/resources/kite_shield/kite_shield_reso
 """
 
 NATIVE_FILES = {
+    "farbling_key.cc": "chrome/browser/kite",
+    "farbling_key.h": "chrome/browser/kite",
+    "link_cleaner.cc": "chrome/browser/kite",
+    "link_cleaner.h": "chrome/browser/kite",
     "site_identity.cc": "chrome/browser/kite",
     "site_identity.h": "chrome/browser/kite",
     "tab_zoom.h": "chrome/browser/kite",
@@ -89,6 +93,74 @@ PAGES = [
     ("IDC_KITE_SHIELD", 40952, "shield", "Shield and site identity", "kSecurityIcon"),
     ("IDC_KITE_VPN", 40953, "vpn", "VPN", "kVpnKeyFilledIcon"),
 ]
+
+BLINK = "third_party/blink/renderer"
+
+BLINK_FILES = {
+    "kite_farbling.cc": f"{BLINK}/platform/kite",
+    "kite_farbling.h": f"{BLINK}/platform/kite",
+    "kite_farbling_seed.cc": f"{BLINK}/core/frame",
+    "kite_farbling_seed.h": f"{BLINK}/core/frame",
+}
+
+FARBLING_INCLUDES = (
+    '#include "third_party/blink/renderer/core/frame/kite_farbling_seed.h"\n'
+    '#include "third_party/blink/renderer/platform/kite/kite_farbling.h"\n'
+)
+
+CANVAS_READ = """      DCHECK(!bounds.intersect(SkIRect::MakeXYWH(sx, sy, sw, sh)));
+    }
+"""
+
+KITE_CANVAS_READ = """    if (read_pixels_successful) {
+      KiteFarbling::ChangePixels(KiteFarblingSeed(GetTopExecutionContext()),
+                                 image_data_pixmap);
+    }
+"""
+
+CANVAS_SNAPSHOT = """  scoped_refptr<StaticBitmapImage> image_bitmap = Snapshot(source_buffer);
+  if (image_bitmap) {
+    std::unique_ptr<ImageDataBuffer> data_buffer =
+"""
+
+KITE_CANVAS_SNAPSHOT = """  scoped_refptr<StaticBitmapImage> image_bitmap =
+      KiteFarbling::ChangedCopy(KiteFarblingSeed(GetExecutionContext()),
+                                Snapshot(source_buffer));
+  if (image_bitmap) {
+    std::unique_ptr<ImageDataBuffer> data_buffer =
+"""
+
+BLOB_IMAGE = "  image_ = image->MakeUnaccelerated();\n"
+
+KITE_BLOB_IMAGE = """  image_ = KiteFarbling::ChangedCopy(KiteFarblingSeed(context), image)
+               ->MakeUnaccelerated();
+"""
+
+WEBGL_READ = """    ContextGL()->ReadPixels(x, y, width, height, format, type, data);
+  }
+"""
+
+KITE_WEBGL_READ = """  if (format == GL_RGBA && type == GL_UNSIGNED_BYTE && width > 0 &&
+      height > 0) {
+    KiteFarbling::ChangePixels(
+        KiteFarblingSeed(Host()->GetTopExecutionContext()),
+        SkPixmap(SkImageInfo::Make(width, height, kRGBA_8888_SkColorType,
+                                   kUnpremul_SkAlphaType),
+                 data, static_cast<size_t>(width) * 4));
+  }
+"""
+
+AUDIO_RENDERED = """  CHECK(rendered_buffer);
+  // Keep the target queued"""
+
+KITE_AUDIO_RENDERED = """  CHECK(rendered_buffer);
+  if (const uint64_t seed = KiteFarblingSeed(GetExecutionContext())) {
+    for (unsigned i = 0; i < rendered_buffer->numberOfChannels(); ++i) {
+      KiteFarbling::ChangeSamples(
+          seed, rendered_buffer->getChannelData(i).Get()->AsSpan());
+    }
+  }
+  // Keep the target queued"""
 
 VPN_HELPER_GN = """copy("kite_vpn") {
   _name = "kite-vpn"
@@ -204,6 +276,8 @@ def add_after(path, start, anchor, addition):
 
 def add_include(path, neighbour, header):
     line = f'#include "{neighbour}"\n'
+    if f'#include "{header}"\n' in read(path):
+        return
     replace_once(path, line, f'{line}#include "{header}"\n')
 
 
@@ -317,6 +391,131 @@ def add_tab_zoom(src):
             raise FeatureError("browser_view.cc includes changed")
         write(view, text.replace(marker, include + marker, 1))
     replace_once(view, TAB_SHOWN, KITE_TAB_SHOWN)
+
+
+def add_farbling_includes(path, header):
+    text = read(path)
+    if FARBLING_INCLUDES in text:
+        return
+    first = f'#include "{header}"\n'
+    at = text.find('#include "third_party/blink/renderer/', text.index(first) + len(first))
+    write(path, text[:at] + FARBLING_INCLUDES + text[at:])
+
+
+def edit_blink(src, name, edits):
+    path = src / BLINK / name
+    for old, new in edits:
+        replace_once(path, old, new)
+    add_farbling_includes(path, f"{BLINK}/{name[:-3]}.h")
+
+
+def masked_webgl_name(constant, value):
+    start = (
+        f"    case WebGLDebugRendererInfo::{constant}:\n"
+        "      if (ExtensionEnabled(kWebGLDebugRendererInfoName)) {\n"
+    )
+    return start, (
+        start
+        + "        if (KiteFarblingSeed(ExecutionContext::From(script_state))) {\n"
+        + f'          return WebGLAny(script_state, String("{value}"));\n'
+        + "        }\n"
+    )
+
+
+def add_farbling(src, kite):
+    for name, folder in BLINK_FILES.items():
+        target = src / folder / name
+        target.parent.mkdir(parents=True, exist_ok=True)
+        shutil.copyfile(kite / "engine/kite/blink" / name, target)
+    line = '    "graphics/static_bitmap_image.cc",\n'
+    replace_once(src / BLINK / "platform/BUILD.gn", line, line + '    "kite/kite_farbling.cc",\n    "kite/kite_farbling.h",\n')
+    line = '  "navigator_concurrent_hardware.cc",\n'
+    replace_once(src / BLINK / "core/frame/build.gni", line, '  "kite_farbling_seed.cc",\n  "kite_farbling_seed.h",\n' + line)
+    edit_blink(src, "modules/canvas/canvas2d/base_rendering_context_2d.cc", [(CANVAS_READ, CANVAS_READ + KITE_CANVAS_READ)])
+    edit_blink(src, "core/html/canvas/html_canvas_element.cc", [(CANVAS_SNAPSHOT, KITE_CANVAS_SNAPSHOT)])
+    edit_blink(src, "core/html/canvas/canvas_async_blob_creator.cc", [(BLOB_IMAGE, KITE_BLOB_IMAGE)])
+    edit_blink(
+        src,
+        "modules/webgl/webgl_rendering_context_base.cc",
+        [
+            (WEBGL_READ, WEBGL_READ + KITE_WEBGL_READ),
+            masked_webgl_name("kUnmaskedRendererWebgl", "WebKit WebGL"),
+            masked_webgl_name("kUnmaskedVendorWebgl", "WebKit"),
+        ],
+    )
+    edit_blink(src, "modules/webaudio/offline_audio_context.cc", [(AUDIO_RENDERED, KITE_AUDIO_RENDERED)])
+    edit_blink(
+        src,
+        "modules/webaudio/analyser_node.cc",
+        [
+            (
+                "                                             context()->currentTime());\n}\n\nvoid AnalyserNode::getByteFrequencyData",
+                "                                             context()->currentTime());\n"
+                "  KiteFarbling::ChangeSamples(KiteFarblingSeed(GetExecutionContext()),\n"
+                "                              array->AsSpan());\n}\n\nvoid AnalyserNode::getByteFrequencyData",
+            ),
+            (
+                "  GetAnalyserHandler().GetFloatTimeDomainData(array.Get());\n",
+                "  GetAnalyserHandler().GetFloatTimeDomainData(array.Get());\n"
+                "  KiteFarbling::ChangeSamples(KiteFarblingSeed(GetExecutionContext()),\n"
+                "                              array->AsSpan());\n",
+            ),
+        ],
+    )
+    processors = src / BLINK / "core/frame/navigator_concurrent_hardware.cc"
+    add_include(processors, "third_party/blink/renderer/core/frame/navigator_concurrent_hardware.h", "third_party/blink/renderer/platform/kite/kite_farbling.h")
+    replace_once(
+        processors,
+        "  return static_cast<unsigned>(base::SysInfo::NumberOfProcessors());\n",
+        "  return KiteFarbling::Processors(\n"
+        "      static_cast<unsigned>(base::SysInfo::NumberOfProcessors()));\n",
+    )
+    client = src / "chrome/browser/chrome_content_browser_client.cc"
+    add_include(client, "chrome/browser/browser_process.h", "chrome/browser/kite/farbling_key.h")
+    started = (
+        "        content::RenderProcessHost::FromID(child_process_id);\n    if (process) {\n"
+        "      for (auto& part : extra_parts_) {\n"
+    )
+    replace_once(
+        client,
+        started,
+        "        content::RenderProcessHost::FromID(child_process_id);\n    if (process) {\n"
+        "      kite::AddFarblingSwitches(\n"
+        "          Profile::FromBrowserContext(process->GetBrowserContext()),\n"
+        "          command_line);\n"
+        "      for (auto& part : extra_parts_) {\n",
+    )
+
+
+def add_link_cleaning(src):
+    browser = src / "chrome/browser"
+    replace_once(
+        browser / "BUILD.gn",
+        '    "chrome_content_browser_client.cc",\n',
+        '    "chrome_content_browser_client.cc",\n'
+        '    "//chrome/browser/kite/farbling_key.cc",\n    "//chrome/browser/kite/farbling_key.h",\n'
+        '    "//chrome/browser/kite/link_cleaner.cc",\n    "//chrome/browser/kite/link_cleaner.h",\n',
+    )
+    client = browser / "chrome_content_browser_client.cc"
+    add_include(client, "chrome/browser/kite/farbling_key.h", "chrome/browser/kite/link_cleaner.h")
+    add_after(
+        client,
+        "ChromeContentBrowserClient::CreateURLLoaderThrottles(\n",
+        "      static_cast<ChromeNavigationUIData*>(navigation_ui_data);\n",
+        "\n  if (auto link_cleaner = kite::LinkCleaner::MaybeCreate(profile, request)) {\n"
+        "    result.push_back(std::move(link_cleaner));\n  }\n",
+    )
+    menu = browser / "renderer_context_menu/render_view_context_menu.cc"
+    add_include(menu, "chrome/browser/browser_process.h", "chrome/browser/kite/link_cleaner.h")
+    replace_once(
+        menu,
+        "  scw.WriteText(FormatURLForClipboard(url));\n",
+        "  scw.WriteText(FormatURLForClipboard(\n"
+        "      id == IDC_CONTENT_CONTEXT_COPYLINKLOCATION\n"
+        "          ? kite::CleanLinkFor(Profile::FromBrowserContext(browser_context_),\n"
+        "                               url)\n"
+        "          : url));\n",
+    )
 
 
 def add_vpn_helper(src, kite):
@@ -486,6 +685,8 @@ def register_prefs(src):
         src / "chrome/browser/prefs/browser_prefs.cc",
         line,
         line
+        + '  registry->RegisterBooleanPref("kite.clean_links", true);\n'
+        + '  registry->RegisterBooleanPref("kite.fingerprinting_protection", true);\n'
         + '  registry->RegisterDictionaryPref("kite.site_identity");\n'
         + '  registry->RegisterDictionaryPref("kite.workspaces");\n',
     )
@@ -497,6 +698,8 @@ def apply(src, kite):
     add_site_identity(src)
     add_tab_zoom(src)
     add_vpn(src, kite)
+    add_farbling(src, kite)
+    add_link_cleaning(src)
     add_menu(src)
     register_prefs(src)
     return rules

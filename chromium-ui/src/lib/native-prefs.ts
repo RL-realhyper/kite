@@ -79,6 +79,8 @@ export const NATIVE_PREFS: Record<string, NativeMapping> = {
   'appearance.fontSize': number('webkit.webprefs.default_font_size', 9, 72),
   'shield.httpsMode': table('https_only_mode_enabled', { only: true, upgrade: false }),
   'shield.cookies': table('profile.cookie_controls_mode', { 'block-third-party': 1, allow: 0 }),
+  'shield.fingerprinting': table('kite.fingerprinting_protection', { randomize: true, off: false }),
+  'shield.stripTrackingParams': flag('kite.clean_links'),
   'privacy.doNotTrack': flag('enable_do_not_track'),
   'privacy.preload': switchOf('net.network_prediction_options', 0, 2),
   'privacy.webrtcPolicy': table('webrtc.ip_handling_policy', {

@@ -57,7 +57,7 @@ class ShieldPage extends KitePage {
       </section>
       <section class="card">
         <h2>Sites Shield leaves alone</h2>
-        <p>Add a site here if it doesn’t work properly with Shield on.</p>
+        <p>Add a site here if it doesn’t work properly. Kite then stops blocking, cleaning links and changing fingerprints there, once you open the site in a new tab.</p>
         ${sites.allowed.length ? html`<div class="list">${[...sites.allowed].sort().map((host) => html`<div class="row"><span class="grow">${host}</span><kite-button tone="ghost" @click=${() => this.send('kiteSetSiteShield', host, true)}>Turn Shield back on</kite-button></div>`)}</div>` : nothing}
         <form @submit=${(event: Event) => this.submit(event, (host) => this.send('kiteSetSiteShield', host, false))}>
           <input name="site" aria-label="Site to leave alone" placeholder="example.com" autocomplete="off" />
