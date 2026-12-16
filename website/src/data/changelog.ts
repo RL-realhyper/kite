@@ -382,7 +382,8 @@ export const changelog: ChangelogRelease[] = [
             date: '2026-12-16',
             changes: {
               Added: ['A quick check that compiles only Kite’s own files, so mistakes show up long before a full build.'],
-              Changed: ['Linux builds compile Kite’s own files first and list every error at once, so a mistake shows early instead of hours in. Builds that lose their GitHub machine restart the lost parts by themselves.'],
+              Changed: [
+                'The desktop builds restarted with Shield, workspaces, site identity and the tab zoom, after Kite’s own code passed the compile check.','Linux builds compile Kite’s own files first and list every error at once, so a mistake shows early instead of hours in. Builds that lose their GitHub machine restart the lost parts by themselves.'],
               Fixed: [
                 'Android builds carry on into the next part when a part’s time is up. The script mistook the time limit for a crash.','Kite’s colours and settings code now use headers that exist in Chromium 159, which is what stopped the Linux, Windows and macOS builds.'],
             },
