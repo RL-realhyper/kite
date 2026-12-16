@@ -20,7 +20,7 @@ const requests = ['example.com/article', 'cdn.example.com/app.js', 'ads.trackern
 <Base>
   <section class="hero">
     <Sky height="100%" />
-    <div class="kite-wrap" aria-hidden="true"><svg class="string" viewBox="0 0 300 600" preserveAspectRatio="none"><path d="M150 0 C 190 160, 90 320, -120 600" /></svg><KiteMark id="hero-kite" size={190} /></div>
+    <div class="kite-wrap" aria-hidden="true"><svg class="string" viewBox="0 0 300 600" preserveAspectRatio="none"><defs><linearGradient id="string-fade" gradientUnits="userSpaceOnUse" x1="0" y1="0" x2="0" y2="560"><stop offset="0.3" stop-opacity="1" /><stop offset="0.45" stop-opacity="0.82" /><stop offset="0.6" stop-opacity="0.52" /><stop offset="0.75" stop-opacity="0.24" /><stop offset="0.88" stop-opacity="0.07" /><stop offset="1" stop-opacity="0" /></linearGradient></defs><path d="M150 0 C 190 160, 90 320, -120 600" /></svg><KiteMark id="hero-kite" size={190} /></div>
     <div class="hero-inner wrap">
       <span class="eyebrow reveal"><Icon name="sparkle" size={14} /> Private by default · Free · Open source</span>
       <h1 class="display display-xl reveal">The browser that feels like flying.</h1>
@@ -109,7 +109,8 @@ const requests = ['example.com/article', 'cdn.example.com/app.js', 'ads.trackern
   .kite-wrap :global(svg#hero-kite) { color: #0E1A33; filter: drop-shadow(0 20px 30px rgb(47 107 255 / 0.25)); animation: bob 6s ease-in-out infinite; }
   :global([data-theme='twilight']) .kite-wrap :global(svg#hero-kite) { color: #F5F7FF; }
   .string { position: absolute; left: 0; top: 150px; width: 300px; height: 700px; overflow: visible; }
-  .string path { fill: none; stroke: currentColor; stroke-width: 1.2; opacity: 0.3; color: var(--kite-theme-text-primary); }
+  .string path { fill: none; stroke: url(#string-fade); stroke-width: 1.2; stroke-linecap: round; opacity: 0.3; }
+  .string stop { stop-color: var(--kite-theme-text-primary); }
   @keyframes bob { 0%, 100% { transform: rotate(-12deg) translateY(0); } 50% { transform: rotate(-8deg) translateY(-14px); } }
   .scroll-cue { position: absolute; bottom: 28px; left: 50%; width: 24px; height: 38px; margin-left: -12px; border-radius: 12px; box-shadow: inset 0 0 0 2px var(--kite-theme-text-secondary); z-index: 2; opacity: 0.6; }
   .scroll-cue span { position: absolute; left: 50%; top: 8px; width: 4px; height: 8px; margin-left: -2px; border-radius: 2px; background: var(--kite-theme-text-secondary); animation: cue 1.8s ease-in-out infinite; }

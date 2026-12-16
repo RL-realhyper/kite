@@ -461,6 +461,7 @@ export const changelog: ChangelogRelease[] = [
               Fixed: [
                 'On short pages the footer reaches the bottom of the window, with no empty strip below it or down the right side.','The retro cursor now shows on every button and link. The normal hand used to appear on button-style links.'],
               Changed: [
+                'The string of the kite on the home page fades softly into the sky instead of stopping in a point.',
                 'Pages zoom with straight edges when you move around the website, so they line up with the window. Rounded zooms stay in the browser.',
                 'The website only promises what Kite really does, and lists what’s still being built in its own section.',
                 'The VPN page says what the VPN does today and that it isn’t in a build yet.',
