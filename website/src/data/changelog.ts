@@ -455,7 +455,10 @@ export const changelog: ChangelogRelease[] = [
           {
             date: '2026-12-16',
             changes: {
+              Fixed: [
+                'On short pages the footer reaches the bottom of the window, with no empty strip below it or down the right side.','The retro cursor now shows on every button and link. The normal hand used to appear on button-style links.'],
               Changed: [
+                'The website only promises what Kite really does, and lists what’s still being built in its own section.',
                 'The VPN page says what the VPN does today and that it isn’t in a build yet.',
                 'A new Vane logo at the bottom of every page.','The website moves to getkite.pages.dev, and the home page says plainly which parts aren’t in the test builds yet.'],
               Added: [

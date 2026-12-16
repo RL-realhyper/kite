@@ -18,7 +18,7 @@ const docs = [
 </Prose>
 
 <style>
-  .docs { display: grid; gap: 16px; grid-template-columns: repeat(auto-fit, minmax(300px, 1fr)); }
+  .docs { display: grid; gap: 16px; grid-template-columns: repeat(auto-fit, minmax(min(300px, 100%), 1fr)); }
   .doc { display: flex; gap: 16px; align-items: flex-start; padding: 22px; text-decoration: none; color: inherit; transition: transform 260ms var(--ease-spring); }
   .doc:hover { transform: translateY(-3px); }
   .doc strong { display: block; font-size: 17px; margin-bottom: 4px; }
