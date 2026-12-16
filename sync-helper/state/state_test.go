@@ -57,6 +57,9 @@ func (p *phone) look() {
 }
 
 func (p *phone) apply() {
+	if len(p.Shadow) == 0 {
+		p.look()
+	}
 	for collection, items := range p.Changes() {
 		for id, value := range items {
 			if string(value) == "null" {

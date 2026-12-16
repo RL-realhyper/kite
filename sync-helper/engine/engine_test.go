@@ -58,6 +58,7 @@ func open(t *testing.T, name, words, folder string, nearby, joined bool) *browse
 			}
 		}
 	}()
+	b.tell()
 	return b
 }
 
