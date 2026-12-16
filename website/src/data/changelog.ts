@@ -459,6 +459,7 @@ export const changelog: ChangelogRelease[] = [
                 'The VPN page says what the VPN does today and that it isn’t in a build yet.',
                 'A new Vane logo at the bottom of every page.','The website moves to getkite.pages.dev, and the home page says plainly which parts aren’t in the test builds yet.'],
               Added: [
+                'Download buttons link straight to the file for the version you pick, so the download starts right away. They update by themselves when a release is published.',
                 '“Keep up with us!” with Kite’s X account, and “Made by Vane Labs with ♥” at the bottom of every page.','A pixel-art cursor with a trail, a waving hand over links and a little burst when you click. Turn it off in the footer. It stays off if your system asks for less motion.'],
             },
           },

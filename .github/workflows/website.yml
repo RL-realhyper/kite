@@ -3,10 +3,18 @@ name: Website
 on:
   push:
     branches: [main]
+  release:
+    types: [published, edited, unpublished, deleted]
+  schedule:
+    - cron: '30 5 * * *'
   workflow_dispatch:
 
 permissions:
   contents: read
+
+concurrency:
+  group: website
+  cancel-in-progress: true
 
 jobs:
   deploy:
@@ -16,11 +24,17 @@ jobs:
       CLOUDFLARE_READY: ${{ secrets.CLOUDFLARE_API_TOKEN != '' && secrets.CLOUDFLARE_ACCOUNT_ID != '' }}
     steps:
       - uses: actions/checkout@v4
+        with:
+          ref: main
       - uses: actions/setup-node@v4
         with:
           node-version: 22
           cache: npm
       - run: npm ci
+      - name: Link the download buttons to the published files
+        env:
+          GITHUB_TOKEN: ${{ github.token }}
+        run: node tools/release-files.mjs
       - name: Build
         env:
           SITE_URL: ${{ vars.SITE_URL }}
