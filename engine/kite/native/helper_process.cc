@@ -1,4 +1,4 @@
-#include "chrome/browser/kite/vpn_helper_process.h"
+#include "chrome/browser/kite/helper_process.h"
 
 #include <array>
 #include <cstdint>
@@ -41,7 +41,7 @@
 
 namespace kite {
 
-struct VpnHelperProcess::Launched {
+struct HelperProcess::Launched {
   base::Process process;
   base::File input;
   base::File output;
@@ -50,19 +50,18 @@ struct VpnHelperProcess::Launched {
 namespace {
 
 constexpr size_t kReadSize = 16 * 1024;
-constexpr size_t kMaxLine = 1024 * 1024;
+constexpr size_t kMaxLine = 64 * 1024 * 1024;
 
-base::FilePath HelperPath() {
+base::FilePath HelperPath(const std::string& name) {
 #if BUILDFLAG(IS_MAC)
-  return base::apple::FrameworkBundlePath().Append("Helpers").Append(
-      "kite-vpn");
+  return base::apple::FrameworkBundlePath().Append("Helpers").Append(name);
 #else
   base::FilePath folder;
   base::PathService::Get(base::DIR_MODULE, &folder);
 #if BUILDFLAG(IS_WIN)
-  return folder.Append(FILE_PATH_LITERAL("kite-vpn.exe"));
+  return folder.AppendASCII(name + ".exe");
 #else
-  return folder.Append("kite-vpn");
+  return folder.Append(name);
 #endif
 #endif
 }
@@ -83,8 +82,8 @@ bool MakePipe(base::win::ScopedHandle* theirs,
 }
 #endif
 
-std::unique_ptr<VpnHelperProcess::Launched> Launch() {
-  auto launched = std::make_unique<VpnHelperProcess::Launched>();
+std::unique_ptr<HelperProcess::Launched> Launch(const std::string& name) {
+  auto launched = std::make_unique<HelperProcess::Launched>();
   base::LaunchOptions options;
 #if BUILDFLAG(IS_WIN)
   base::win::ScopedHandle their_input, our_input, their_output, our_output;
@@ -116,7 +115,7 @@ std::unique_ptr<VpnHelperProcess::Launched> Launch() {
   launched->output = base::File(std::move(our_output));
 #endif
   launched->process =
-      base::LaunchProcess(base::CommandLine(HelperPath()), options);
+      base::LaunchProcess(base::CommandLine(HelperPath(name)), options);
   return launched;
 }
 
@@ -150,9 +149,10 @@ void ReadLines(base::File output,
 
 }  // namespace
 
-VpnHelperProcess::VpnHelperProcess(MessageCallback on_message,
-                                   base::OnceClosure on_exit)
-    : on_message_(std::move(on_message)),
+HelperProcess::HelperProcess(const std::string& name,
+                             EventCallback on_event,
+                             base::OnceClosure on_exit)
+    : on_event_(std::move(on_event)),
       on_exit_(std::move(on_exit)),
       writer_(base::ThreadPool::CreateSequencedTaskRunner(
           {base::MayBlock(), base::TaskPriority::USER_VISIBLE,
@@ -162,13 +162,13 @@ VpnHelperProcess::VpnHelperProcess(MessageCallback on_message,
       FROM_HERE,
       {base::MayBlock(), base::TaskPriority::USER_VISIBLE,
        base::TaskShutdownBehavior::SKIP_ON_SHUTDOWN},
-      base::BindOnce(&Launch), base::BindOnce(&VpnHelperProcess::OnLaunched,
-                                              weak_factory_.GetWeakPtr()));
+      base::BindOnce(&Launch, name),
+      base::BindOnce(&HelperProcess::OnLaunched, weak_factory_.GetWeakPtr()));
 }
 
-VpnHelperProcess::~VpnHelperProcess() = default;
+HelperProcess::~HelperProcess() = default;
 
-void VpnHelperProcess::OnLaunched(std::unique_ptr<Launched> launched) {
+void HelperProcess::OnLaunched(std::unique_ptr<Launched> launched) {
   if (!launched->process.IsValid()) {
     OnEnd();
     return;
@@ -183,10 +183,10 @@ void VpnHelperProcess::OnLaunched(std::unique_ptr<Launched> launched) {
       base::BindOnce(&ReadLines, std::move(launched->output),
                      std::move(launched->process),
                      base::BindPostTaskToCurrentDefault(
-                         base::BindRepeating(&VpnHelperProcess::OnLine,
+                         base::BindRepeating(&HelperProcess::OnLine,
                                              weak_factory_.GetWeakPtr())),
                      base::BindPostTaskToCurrentDefault(
-                         base::BindOnce(&VpnHelperProcess::OnEnd,
+                         base::BindOnce(&HelperProcess::OnEnd,
                                         weak_factory_.GetWeakPtr()))));
   ready_ = true;
   for (std::string& line : waiting_) {
@@ -195,11 +195,18 @@ void VpnHelperProcess::OnLaunched(std::unique_ptr<Launched> launched) {
   waiting_.clear();
 }
 
-void VpnHelperProcess::Send(const base::DictValue& message) {
-  std::optional<std::string> line = base::WriteJson(message);
+void HelperProcess::Ask(const std::string& command,
+                        base::DictValue details,
+                        Reply reply) {
+  const int id = ++last_id_;
+  details.Set("id", id);
+  details.Set("command", command);
+  std::optional<std::string> line = base::WriteJson(details);
   if (!line) {
+    std::move(reply).Run(kHelperProblem, base::Value());
     return;
   }
+  replies_[id] = std::move(reply);
   line->push_back('\n');
   if (ready_) {
     Write(*std::move(line));
@@ -208,7 +215,7 @@ void VpnHelperProcess::Send(const base::DictValue& message) {
   }
 }
 
-void VpnHelperProcess::Write(std::string line) {
+void HelperProcess::Write(std::string line) {
   writer_->PostTask(FROM_HERE, base::BindOnce(
                                    [](base::File* input, std::string text) {
                                      input->WriteAtCurrentPosAndCheck(
@@ -218,16 +225,32 @@ void VpnHelperProcess::Write(std::string line) {
                                    std::move(line)));
 }
 
-void VpnHelperProcess::OnLine(const std::string& line) {
+void HelperProcess::OnLine(const std::string& line) {
   std::optional<base::DictValue> message =
       base::JSONReader::ReadDict(line, base::JSON_PARSE_RFC);
-  if (message) {
-    on_message_.Run(*std::move(message));
+  if (!message) {
+    return;
   }
+  auto found = replies_.find(message->FindInt("id").value_or(0));
+  if (found == replies_.end()) {
+    on_event_.Run(*std::move(message));
+    return;
+  }
+  Reply reply = std::move(found->second);
+  replies_.erase(found);
+  const std::string* problem = message->FindString("problem");
+  base::Value* result = message->Find("result");
+  std::move(reply).Run(problem ? *problem : std::string(),
+                       result ? std::move(*result) : base::Value());
 }
 
-void VpnHelperProcess::OnEnd() {
-  if (on_exit_) {
+void HelperProcess::OnEnd() {
+  base::WeakPtr<HelperProcess> alive = weak_factory_.GetWeakPtr();
+  std::map<int, Reply> replies = std::exchange(replies_, {});
+  for (auto& [id, reply] : replies) {
+    std::move(reply).Run(kHelperProblem, base::Value());
+  }
+  if (alive && on_exit_) {
     std::move(on_exit_).Run();
   }
 }

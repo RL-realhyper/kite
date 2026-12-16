@@ -51,8 +51,12 @@ NATIVE_FILES = {
     "site_identity.cc": "chrome/browser/kite",
     "site_identity.h": "chrome/browser/kite",
     "tab_zoom.h": "chrome/browser/kite",
-    "vpn_helper_process.cc": "chrome/browser/kite",
-    "vpn_helper_process.h": "chrome/browser/kite",
+    "helper_process.cc": "chrome/browser/kite",
+    "helper_process.h": "chrome/browser/kite",
+    "sync_bookmarks.cc": "chrome/browser/kite",
+    "sync_bookmarks.h": "chrome/browser/kite",
+    "sync_service.cc": "chrome/browser/kite",
+    "sync_service.h": "chrome/browser/kite",
     "vpn_route.cc": "chrome/browser/kite",
     "vpn_route.h": "chrome/browser/kite",
     "vpn_service.cc": "chrome/browser/kite",
@@ -92,6 +96,7 @@ PAGES = [
     ("IDC_KITE_SCRATCHPAD", 40951, "scratchpad", "Scratchpad", "kNotesIcon"),
     ("IDC_KITE_SHIELD", 40952, "shield", "Shield and site identity", "kSecurityIcon"),
     ("IDC_KITE_VPN", 40953, "vpn", "VPN", "kVpnKeyFilledIcon"),
+    ("IDC_KITE_SYNC", 40954, "sync", "Sync", "vector_icons::kDevicesIcon"),
 ]
 
 BLINK = "third_party/blink/renderer"
@@ -162,24 +167,30 @@ KITE_AUDIO_RENDERED = """  CHECK(rendered_buffer);
   }
   // Keep the target queued"""
 
-VPN_HELPER_GN = """copy("kite_vpn") {
-  _name = "kite-vpn"
-  if (target_os == "win") {
-    _name += ".exe"
-  }
-  sources = [ "helper/${target_os}-${target_cpu}/$_name" ]
+HELPERS_GN = """_suffix = ""
+if (target_os == "win") {
+  _suffix = ".exe"
+}
+
+copy("helpers") {
+  sources = [
+    "bin/${target_os}-${target_cpu}/kite-sync$_suffix",
+    "bin/${target_os}-${target_cpu}/kite-vpn$_suffix",
+  ]
   outputs = [ "$root_out_dir/{{source_file_part}}" ]
 }
 """
 
-VPN_HELPERS = [
-    "linux-x64/kite-vpn",
-    "linux-arm64/kite-vpn",
-    "win-x64/kite-vpn.exe",
-    "win-arm64/kite-vpn.exe",
-    "mac-x64/kite-vpn",
-    "mac-arm64/kite-vpn",
-]
+HELPERS = {"sync-helper": "kite-sync", "vpn-helper": "kite-vpn"}
+
+HELPER_SYSTEMS = {
+    "linux-x64": "",
+    "linux-arm64": "",
+    "win-x64": ".exe",
+    "win-arm64": ".exe",
+    "mac-x64": "",
+    "mac-arm64": "",
+}
 
 PROXY_CHANGED = """  for (const auto& proxy_config_client : proxy_config_client_set_) {
     switch (availability) {
@@ -518,41 +529,60 @@ def add_link_cleaning(src):
     )
 
 
-def add_vpn_helper(src, kite):
-    folder = src / "chrome/browser/kite/vpn"
-    write(folder / "BUILD.gn", VPN_HELPER_GN)
-    for name in VPN_HELPERS:
-        built = kite / "vpn-helper/dist" / name
-        if not built.is_file():
-            raise FeatureError(f"missing {built}; run npm run vpn:build")
-        target = folder / "helper" / name
-        target.parent.mkdir(parents=True, exist_ok=True)
-        shutil.copyfile(built, target)
-        target.chmod(0o755)
+def add_helpers(src, kite):
+    folder = src / "chrome/browser/kite/helpers"
+    write(folder / "BUILD.gn", HELPERS_GN)
+    for source, name in HELPERS.items():
+        for system, suffix in HELPER_SYSTEMS.items():
+            built = kite / source / "dist" / system / (name + suffix)
+            if not built.is_file():
+                raise FeatureError(f"missing {built}; run npm run helpers:build")
+            target = folder / "bin" / system / (name + suffix)
+            target.parent.mkdir(parents=True, exist_ok=True)
+            shutil.copyfile(built, target)
+            target.chmod(0o755)
     chrome = src / "chrome/BUILD.gn"
-    text = read(chrome)
-    helper = '"//chrome/browser/kite/vpn:kite_vpn"'
-    if helper not in text:
-        add_after(chrome, '  executable("chrome_initial") {\n', "    data_deps = []\n", f"    data_deps += [ {helper} ]\n")
+    target = '"//chrome/browser/kite/helpers"'
+    if target not in read(chrome):
+        add_after(chrome, '  executable("chrome_initial") {\n', "    data_deps = []\n", f"    data_deps += [ {target} ]\n")
     replace_once(
         chrome,
         '      "$root_out_dir/chrome_crashpad_handler",\n      "$root_out_dir/web_app_shortcut_copier",\n',
-        '      "$root_out_dir/chrome_crashpad_handler",\n      "$root_out_dir/kite-vpn",\n      "$root_out_dir/web_app_shortcut_copier",\n',
+        '      "$root_out_dir/chrome_crashpad_handler",\n      "$root_out_dir/kite-sync",\n'
+        '      "$root_out_dir/kite-vpn",\n      "$root_out_dir/web_app_shortcut_copier",\n',
     )
     replace_once(
         chrome,
         '      "//chrome/app_shim:app_mode_loader",\n      "//chrome/browser/web_applications/os_integration/mac:web_app_shortcut_copier",\n',
-        '      "//chrome/app_shim:app_mode_loader",\n      "//chrome/browser/kite/vpn:kite_vpn",\n      "//chrome/browser/web_applications/os_integration/mac:web_app_shortcut_copier",\n',
+        f'      "//chrome/app_shim:app_mode_loader",\n      {target},\n      "//chrome/browser/web_applications/os_integration/mac:web_app_shortcut_copier",\n',
     )
-    installer = src / "chrome/installer/mini_installer/chrome.release"
+    names = [f"{name}.exe" for name in HELPERS.values()]
     line = "icudtl.dat: %(VersionDir)s\\\n"
-    replace_once(installer, line, line + "kite-vpn.exe: %(VersionDir)s\\\n")
+    replace_once(
+        src / "chrome/installer/mini_installer/chrome.release",
+        line,
+        line + "".join(f"{name}: %(VersionDir)s\\\n" for name in names),
+    )
     marker = "  # Installer files (official build only):\n"
     replace_once(
         src / "chrome/tools/build/win/FILES.cfg",
         marker,
-        "  {\n    'filename': 'kite-vpn.exe',\n    'buildtype': ['official'],\n    'filegroup': ['default'],\n  },\n" + marker,
+        "".join(f"  {{\n    'filename': '{name}',\n    'buildtype': ['official'],\n    'filegroup': ['default'],\n  }},\n" for name in names) + marker,
     )
+
+
+def add_sync(src):
+    main = src / "chrome/browser/chrome_browser_main.cc"
+    add_include(main, "chrome/browser/browser_process.h", "chrome/browser/kite/sync_service.h")
+    opened = (
+        "void ChromeBrowserMainParts::PostProfileInit(Profile* profile,\n"
+        "                                             bool is_initial_profile) {\n"
+    )
+    replace_once(main, opened, opened + "  kite::SyncService::For(profile);\n")
+    prefs = src / "chrome/browser/prefs/browser_prefs.cc"
+    add_include(prefs, "chrome/browser/browser_process_impl.h", "chrome/browser/kite/sync_service.h")
+    line = '  registry->RegisterDictionaryPref("kite.workspaces");\n'
+    replace_once(prefs, line, line + "  kite::SyncService::RegisterPrefs(registry);\n")
 
 
 def add_vpn_route(src):
@@ -630,8 +660,7 @@ def add_vpn_route(src):
     )
 
 
-def add_vpn(src, kite):
-    add_vpn_helper(src, kite)
+def add_vpn(src):
     add_vpn_route(src)
     browser = src / "chrome/browser"
     calls = browser / "renderer_preferences_util.cc"
@@ -697,9 +726,11 @@ def apply(src, kite):
     rules = add_shield(src, kite)
     add_site_identity(src)
     add_tab_zoom(src)
-    add_vpn(src, kite)
+    add_helpers(src, kite)
+    add_vpn(src)
     add_farbling(src, kite)
     add_link_cleaning(src)
     add_menu(src)
     register_prefs(src)
+    add_sync(src)
     return rules

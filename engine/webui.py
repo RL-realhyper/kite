@@ -8,7 +8,7 @@ sys.path.insert(0, str(Path(__file__).resolve().parent))
 
 import kite_features
 
-PAGES = ["files.html", "newtab.html", "scratchpad.html", "settings.html", "shield.html", "vpn.html", "welcome.html", "whats-new.html", "workspaces.html"]
+PAGES = ["files.html", "newtab.html", "scratchpad.html", "settings.html", "shield.html", "sync.html", "vpn.html", "welcome.html", "whats-new.html", "workspaces.html"]
 PREFIX = "kite_webui"
 
 BUILD_GN = """import("//tools/grit/grit_rule.gni")
@@ -198,6 +198,8 @@ KITE_HOST_FILES = [
     "kite_prefs_handler.h",
     "kite_sites_handler.cc",
     "kite_sites_handler.h",
+    "kite_sync_handler.cc",
+    "kite_sync_handler.h",
     "kite_ui.cc",
     "kite_ui.h",
     "kite_vpn_handler.cc",
@@ -234,7 +236,10 @@ def add_kite_host(src, kite):
         '    "//chrome/browser/ui/webui/kite/kite_prefs_handler.h",\n'
         '    "//chrome/browser/ui/webui/kite/kite_sites_handler.h",\n'
         '    "//chrome/browser/ui/webui/kite/kite_vpn_handler.h",\n'
-        '    "//chrome/browser/kite/vpn_helper_process.h",\n'
+        '    "//chrome/browser/kite/helper_process.h",\n'
+        '    "//chrome/browser/kite/sync_bookmarks.h",\n'
+        '    "//chrome/browser/kite/sync_service.h",\n'
+        '    "//chrome/browser/ui/webui/kite/kite_sync_handler.h",\n'
         '    "//chrome/browser/kite/vpn_service.h",\n'
         '    "//chrome/browser/ui/webui/kite/kite_workspaces_handler.h",\n'
         '    "//chrome/browser/ui/webui/kite/kite_ui.h",\n  ]\n',
@@ -246,7 +251,10 @@ def add_kite_host(src, kite):
         '    "//chrome/browser/ui/webui/kite/kite_prefs_handler.cc",\n'
         '    "//chrome/browser/ui/webui/kite/kite_sites_handler.cc",\n'
         '    "//chrome/browser/ui/webui/kite/kite_vpn_handler.cc",\n'
-        '    "//chrome/browser/kite/vpn_helper_process.cc",\n'
+        '    "//chrome/browser/kite/helper_process.cc",\n'
+        '    "//chrome/browser/kite/sync_bookmarks.cc",\n'
+        '    "//chrome/browser/kite/sync_service.cc",\n'
+        '    "//chrome/browser/ui/webui/kite/kite_sync_handler.cc",\n'
         '    "//chrome/browser/kite/vpn_service.cc",\n'
         '    "//chrome/browser/ui/webui/kite/kite_workspaces_handler.cc",\n'
         '    "//chrome/browser/ui/webui/kite/kite_ui.cc",\n  ]\n',
@@ -259,7 +267,10 @@ def add_kite_host(src, kite):
         '    "//chrome/browser/content_settings:content_settings_factory",\n'
         '    "//components/content_settings/core/browser",\n'
         '    "//components/content_settings/core/common",\n'
+        '    "//chrome/browser/bookmarks",\n'
+        '    "//components/bookmarks/browser",\n'
         '    "//components/os_crypt/async/browser",\n'
+        '    "//ui/shell_dialogs",\n'
         '    "//components/tabs:public",\n',
     )
     ui = ntp / "new_tab_page_third_party_ui.cc"
@@ -356,7 +367,7 @@ def apply(src, kite):
         rules = kite_features.apply(src, kite)
     except kite_features.FeatureError as error:
         raise WebUIError(str(error)) from error
-    print(f"Kite features added: Shield with {rules} rules, site identity, workspaces, tab zoom and the VPN")
+    print(f"Kite features added: Shield with {rules} rules, site identity, workspaces, tab zoom, the VPN and sync")
     return count
 
 

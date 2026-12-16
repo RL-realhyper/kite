@@ -111,7 +111,7 @@ const buildPages = `      - uses: actions/setup-node@v4
         run: |
           npm ci --no-audit --no-fund
           npm run ui:build
-          npm run vpn:build
+          npm run helpers:build
 `;
 
 function firstJobGate(gated) {

@@ -179,8 +179,10 @@ export const changelog: ChangelogRelease[] = [
           {
             date: '2026-12-16',
             changes: {
+              Security: ['Synced data is encrypted with AES-256 before it leaves a device. It goes directly over your network or through a folder you already sync, and there’s no Kite server.'],
               Changed: ['The check that runs before code is published also blocks personal email addresses, sign-in tokens and more kinds of API key. The whole project history was scanned and is clean.'],
               Added: [
+                'Sync without an account: share bookmarks, settings and open tabs between your devices with a 12-word code. It isn’t in a finished build yet.',
                 'Fingerprinting protection: canvas, graphics and sound tests come out a little different for each site and each session, and sites no longer see your exact graphics card or processor count.',
                 'Kite removes tracking codes such as utm_source and fbclid from links you open and copy. It leaves unsubscribe links and sites you’ve switched Shield off for alone.',
                 'Site identity for the real desktop browser: choose which browser a site thinks you’re using.',
@@ -394,6 +396,7 @@ export const changelog: ChangelogRelease[] = [
             date: '2026-12-16',
             changes: {
               Added: [
+                'Sync is tested with several pretend devices on Windows and Linux after every change.',
                 'The VPN is tested against a pretend Mullvad server on Windows and Linux after every change.','A quick check that compiles only Kite’s own files, so mistakes show up long before a full build.'],
               Changed: [
                 'The desktop builds restarted with Shield, workspaces, site identity and the tab zoom, after Kite’s own code passed the compile check.','Linux builds compile Kite’s own files first and list every error at once, so a mistake shows early instead of hours in. Builds that lose their GitHub machine restart the lost parts by themselves.'],
@@ -458,6 +461,7 @@ export const changelog: ChangelogRelease[] = [
           {
             date: '2026-12-16',
             changes: {
+              Security: ['The step that publishes the website is locked to one exact version, so nobody can swap it to reach our Cloudflare key.'],
               Fixed: [
                 'On short pages the footer reaches the bottom of the window, with no empty strip below it or down the right side.','The retro cursor now shows on every button and link. The normal hand used to appear on button-style links.'],
               Changed: [

@@ -13,7 +13,6 @@
 #include "base/time/time.h"
 #include "build/build_config.h"
 #include "chrome/browser/browser_process.h"
-#include "chrome/browser/kite/vpn_helper_process.h"
 #include "chrome/browser/kite/vpn_route.h"
 #include "chrome/browser/net/stub_resolver_config_reader.h"
 #include "chrome/browser/net/system_network_context_manager.h"
@@ -41,7 +40,6 @@ namespace {
 
 constexpr char kSecretPrefName[] = "kite.vpn.secret";
 constexpr char kRoutePrefName[] = "kite.vpn.route";
-constexpr char kHelperProblem[] = "helper_problem";
 constexpr size_t kAccountLength = 16;
 constexpr int kEveryFilter = 63;
 constexpr base::TimeDelta kRestartDelay = base::Seconds(2);
@@ -232,49 +230,31 @@ void VpnService::Command(const std::string& name,
                          base::DictValue details,
                          Reply reply) {
   if (!helper_) {
-    helper_ = std::make_unique<VpnHelperProcess>(
-        base::BindRepeating(&VpnService::OnMessage,
-                            weak_factory_.GetWeakPtr()),
+    helper_ = std::make_unique<HelperProcess>(
+        "kite-vpn",
+        base::BindRepeating(&VpnService::OnEvent, weak_factory_.GetWeakPtr()),
         base::BindOnce(&VpnService::OnHelperExit, weak_factory_.GetWeakPtr()));
   }
-  const int id = ++last_id_;
-  replies_[id] = std::move(reply);
-  details.Set("id", id);
-  details.Set("command", name);
-  helper_->Send(details);
+  helper_->Ask(name, std::move(details), std::move(reply));
   idle_timer_.Start(FROM_HERE, kIdleDelay,
                     base::BindOnce(&VpnService::CloseIdleHelper,
                                    base::Unretained(this)));
 }
 
 void VpnService::CloseIdleHelper() {
-  if (!VpnIsOn() && replies_.empty()) {
+  if (!VpnIsOn() && helper_ && !helper_->IsWaiting()) {
     helper_.reset();
   }
 }
 
-void VpnService::OnMessage(base::DictValue message) {
-  if (const base::DictValue* state = message.FindDict("state")) {
+void VpnService::OnEvent(base::DictValue event) {
+  if (const base::DictValue* state = event.FindDict("state")) {
     OnState(*state);
-    return;
   }
-  auto found = replies_.find(message.FindInt("id").value_or(0));
-  if (found == replies_.end()) {
-    return;
-  }
-  Reply reply = std::move(found->second);
-  replies_.erase(found);
-  base::Value* result = message.Find("result");
-  std::move(reply).Run(TextIn(message, "problem"),
-                       result ? std::move(*result) : base::Value());
 }
 
 void VpnService::OnHelperExit() {
   helper_.reset();
-  std::map<int, Reply> replies = std::exchange(replies_, {});
-  for (auto& [id, reply] : replies) {
-    std::move(reply).Run(kHelperProblem, base::Value());
-  }
   if (!VpnIsOn()) {
     return;
   }

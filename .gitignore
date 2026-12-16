@@ -57,3 +57,4 @@ website/public/_headers
 
 __pycache__/
 vpn-helper/dist/
+sync-helper/dist/

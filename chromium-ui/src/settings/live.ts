@@ -12,6 +12,7 @@ const BROWSER_LINKS: Section = {
     { kind: 'link', label: 'Import bookmarks, passwords and settings', description: 'From another browser on this device or a bookmarks file.', action: 'chrome:settings/importData', icon: 'downloads' },
     { kind: 'link', label: 'Workspaces', description: 'Keep separate sets of tabs and switch between them.', action: 'chrome:kite/workspaces', icon: 'layers' },
     { kind: 'link', label: 'Shield and site identity', description: 'Block ads and trackers, and choose which browser a site sees.', action: 'chrome:kite/shield', icon: 'shield' },
+    { kind: 'link', label: 'Sync', description: 'Share bookmarks, settings and open tabs between your devices, without an account.', action: 'chrome:kite/sync', icon: 'cloud' },
     { kind: 'link', label: 'VPN', description: 'Send Kite’s traffic through your own Mullvad account.', action: 'chrome:kite/vpn', icon: 'vpn' },
     { kind: 'link', label: 'Scratchpad', description: 'Notes that stay encrypted on this device.', action: 'chrome:kite/scratchpad', icon: 'note' },
     { kind: 'link', label: 'Look inside a file', description: 'Preview text, tables, images and more without uploading anything.', action: 'chrome:kite/files', icon: 'file' },

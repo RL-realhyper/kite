@@ -17,6 +17,7 @@
 | golang.org/x/crypto, net, sys and time | Go support libraries in the VPN helper | BSD-3-Clause (LICENSES/Go-BSD-3-Clause.txt) | included |
 | google/btree | Data structure used by gVisor in the VPN helper | Apache-2.0 (LICENSES/btree-Apache-2.0.txt) | included |
 | gVisor (netstack) | Userspace network stack in the VPN helper | Apache-2.0 (LICENSES/gVisor-Apache-2.0.txt) | included |
+| BIP-39 English word list (github.com/bitcoin/bips) | The 2,048 words that sync codes are made from (`sync-helper/code/words.txt`) | MIT | included |
 | udp-over-tcp (Mullvad) | Protocol reference for udp2tcp obfuscation | MIT OR Apache-2.0 | reference only, not included |
 | Plus Jakarta Sans | UI font (self-hosted) | SIL OFL 1.1 (LICENSES/PlusJakartaSans-OFL.txt) | included in the website and in Kite’s built-in pages |
 | Instrument Serif | Display font (self-hosted) | SIL OFL 1.1 (LICENSES/InstrumentSerif-OFL.txt) | included in the website and in Kite’s built-in pages |

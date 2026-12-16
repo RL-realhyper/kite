@@ -57,7 +57,7 @@ jobs:
         run: |
           npm ci --no-audit --no-fund
           npm run ui:build
-          npm run vpn:build
+          npm run helpers:build
       - name: Prepare the build machine
         uses: ./.github/actions/prepare
         with:
@@ -1601,7 +1601,7 @@ jobs:
         run: |
           npm ci --no-audit --no-fund
           npm run ui:build
-          npm run vpn:build
+          npm run helpers:build
       - name: Prepare the build machine
         uses: ./.github/actions/prepare
         with:

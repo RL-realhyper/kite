@@ -23,6 +23,7 @@ export default defineConfig({
         scratchpad: resolve(__dirname, 'scratchpad.html'),
         files: resolve(__dirname, 'files.html'),
         shield: resolve(__dirname, 'shield.html'),
+        sync: resolve(__dirname, 'sync.html'),
         vpn: resolve(__dirname, 'vpn.html'),
         workspaces: resolve(__dirname, 'workspaces.html'),
       },

@@ -36,9 +36,11 @@ kite_files=(
   chrome/browser/chrome_browser_main.cc
   chrome/browser/chrome_content_browser_client.cc
   chrome/browser/kite/farbling_key.cc
+  chrome/browser/kite/helper_process.cc
   chrome/browser/kite/link_cleaner.cc
   chrome/browser/kite/site_identity.cc
-  chrome/browser/kite/vpn_helper_process.cc
+  chrome/browser/kite/sync_bookmarks.cc
+  chrome/browser/kite/sync_service.cc
   chrome/browser/kite/vpn_route.cc
   chrome/browser/kite/vpn_service.cc
   chrome/browser/net/proxy_config_monitor.cc
@@ -55,6 +57,7 @@ kite_files=(
   chrome/browser/ui/webui/chrome_web_ui_configs.cc
   chrome/browser/ui/webui/kite/kite_prefs_handler.cc
   chrome/browser/ui/webui/kite/kite_sites_handler.cc
+  chrome/browser/ui/webui/kite/kite_sync_handler.cc
   chrome/browser/ui/webui/kite/kite_ui.cc
   chrome/browser/ui/webui/kite/kite_vpn_handler.cc
   chrome/browser/ui/webui/kite/kite_workspaces_handler.cc
