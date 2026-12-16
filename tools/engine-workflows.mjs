@@ -138,6 +138,11 @@ ${env}    timeout-minutes: 300
 ${firstJobGate(gated)}    steps:
 ${checkout}
 ${buildPages}      - uses: docker/setup-buildx-action@v3
+        with:
+          driver-opts: image=mirror.gcr.io/moby/buildkit:buildx-stable-1
+          buildkitd-config-inline: |
+            [registry."docker.io"]
+              mirrors = ["mirror.gcr.io"]
       - name: Build the builder image
         uses: docker/build-push-action@v5
         with:
@@ -186,6 +191,11 @@ ${env}    timeout-minutes: 120
     steps:
 ${checkout}
       - uses: docker/setup-buildx-action@v3
+        with:
+          driver-opts: image=mirror.gcr.io/moby/buildkit:buildx-stable-1
+          buildkitd-config-inline: |
+            [registry."docker.io"]
+              mirrors = ["mirror.gcr.io"]
       - name: Download build tree
         uses: actions/download-artifact@v4
         with:
