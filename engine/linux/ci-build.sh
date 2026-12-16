@@ -65,7 +65,11 @@ if [ ! -f "${checked}" ]; then
   elif [ "${rc}" -ne 124 ]; then
     { set +x; } 2>/dev/null
     echo "== Kite: every error in Kite's own files"
-    grep -E "(error|fatal error): " /tmp/kite-files.log | sort -u | head -60
+    grep -E "(error|fatal error): |^FAILED: " /tmp/kite-files.log | awk '!seen[$0]++' | cut -c1-420 | head -60 | tee /tmp/kite-errors.log
+    for start in 1 9 17 25; do
+      part="$(sed -n "${start},$((start + 7))p" /tmp/kite-errors.log | sed -e 's/%/%25/g' | awk '{printf "%s%%0A", $0}')"
+      [ -z "${part}" ] || echo "::error title=Kite compile errors from ${start}::${part}"
+    done
     exit "${rc}"
   fi
 fi
