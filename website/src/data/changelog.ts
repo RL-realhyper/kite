@@ -250,6 +250,12 @@ export const changelog: ChangelogRelease[] = [
         icon: 'vpn',
         days: [
           {
+            date: '2026-12-17',
+            changes: {
+              Added: ['The VPN page lists the ways you can pay Mullvad, with the price and the refund rules, as Mullvad states them.'],
+            },
+          },
+          {
             date: '2026-12-16',
             changes: {
               Security: ['Your Mullvad account number is encrypted on your device and only sent to Mullvad, and other people using the same computer can’t use Kite’s tunnel.'],
