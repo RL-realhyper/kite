@@ -104,8 +104,10 @@ jobs:
       - run: node tools/i18n/translate.mjs ui
       - name: Push them to the translations branch
         run: |
-          git add i18n chromium-ui/src/i18n
           git config user.name "github-actions[bot]"
           git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
-          git commit -qm "Update translations" || exit 0
-          git push -qf origin HEAD:refs/heads/translations
+          git checkout -q --orphan review
+          git rm -rq --cached .
+          git add i18n chromium-ui/src/i18n
+          git commit -qm "Update translations"
+          git push -qf origin HEAD:refs/heads/translations 2> problem.txt || { echo "::error title=Translations not saved::$(tail -c 900 problem.txt | tr '\n' ' ')"; exit 1; }
