@@ -47,3 +47,4 @@ writeFileSync(join(pub, '_headers'), `/*
   Cache-Control: public, max-age=31536000, immutable
 `);
 console.log('site assets written');
+writeFileSync(join(pub, '_redirects'), '/demo/app/settings /demo/ 302\n/demo/app/settings.html /demo/ 302\n');

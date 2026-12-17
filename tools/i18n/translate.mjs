@@ -95,7 +95,7 @@ export function mergeMemories(folders) {
 }
 
 export function sourcesOf(strings) {
-  const pages = globSync('website/dist/**/*.html', { cwd: ROOT }).filter((file) => !/dist[\\/](?:404\.html|[a-z]{2}(?:-[a-z]+)?[\\/])/.test(file));
+  const pages = globSync('website/dist/**/*.html', { cwd: ROOT }).filter((file) => !/dist[\\/](?:404\.html|demo[\\/]app[\\/]|[a-z]{2}(?:-[a-z]+)?[\\/])/.test(file));
   if (!pages.length) throw new Error('Build the website first.');
   return [...new Set([...pages.flatMap((file) => [...collect(readFileSync(join(ROOT, file), 'utf8'))]), ...strings.map(escapeText)])];
 }

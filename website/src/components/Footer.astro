@@ -8,7 +8,10 @@ import { footerLinks, site } from '../data/site';
 <footer class="footer">
   <div class="wrap social">
     <h2 class="display display-m">Keep up with us!</h2>
+    <div class="places">
     <a class="x glass" href={site.social.x} rel="me noopener" target="_blank" aria-label="Kite on X (opens in a new tab)"><XIcon size={22} /><span>@{site.social.handle}</span></a>
+    <a class="x glass" href={site.social.github} rel="me noopener" target="_blank" aria-label="Kite on GitHub (opens in a new tab)"><Icon name="code" size={22} /><span translate="no">GitHub</span></a>
+    </div>
   </div>
   <div class="wrap row">
     <a class="logo" href="/"><KiteMark size={28} /><span>Kite</span></a>
@@ -24,12 +27,16 @@ import { footerLinks, site } from '../data/site';
       <summary><Icon name="globe" size={18} /><span data-language-name translate="no">English</span><Icon name="chevron-down" size={16} /></summary>
       <div class="choices glass" data-language-list></div>
     </details>
+    <p class="machine">These texts were translated by a program. <a href={`${site.social.github}/issues`} rel="noopener">Tell us about mistakes on GitHub.</a></p>
   </div>
 </footer>
 
 <style>
   .footer { padding: 64px 0 40px; background: linear-gradient(180deg, transparent, color-mix(in srgb, var(--kite-theme-bg-sky-bottom) 60%, transparent)); border-top: 1px solid var(--kite-theme-border-subtle); }
   .social { display: flex; flex-direction: column; align-items: center; gap: 20px; padding-bottom: 56px; text-align: center; }
+  .places { display: flex; flex-wrap: wrap; justify-content: center; gap: 12px; }
+  .machine { margin: 14px auto 0; max-width: 520px; text-align: center; font-size: 13px; color: var(--kite-theme-text-secondary); }
+  :global(html[lang='en']) .machine { display: none; }
   .x { display: inline-flex; align-items: center; gap: 12px; padding: 14px 24px; border-radius: 999px; color: var(--kite-theme-text-primary); text-decoration: none; font: 600 16px/1 var(--font-ui); }
   .row { display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 24px; }
   .logo { display: inline-flex; align-items: center; gap: 10px; color: var(--kite-theme-text-primary); text-decoration: none; font: 600 19px/1 var(--font-ui); }

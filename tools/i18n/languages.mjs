@@ -23,6 +23,21 @@ export const LANGUAGES = [
   { id: 'fi', code: 'fi', english: 'Finnish', name: 'Suomi' },
   { id: 'el', code: 'el', english: 'Greek', name: 'Ελληνικά', script: 'Greek' },
   { id: 'hu', code: 'hu', english: 'Hungarian', name: 'Magyar' },
+  { id: 'pt', code: 'pt-PT', english: 'European Portuguese', name: 'Português (Portugal)' },
+  { id: 'zh-tw', code: 'zh-Hant', english: 'Chinese (Traditional)', name: '繁體中文', script: 'Han' },
+  { id: 'th', code: 'th', english: 'Thai', name: 'ไทย', script: 'Thai' },
+  { id: 'bg', code: 'bg', english: 'Bulgarian', name: 'Български', script: 'Cyrillic' },
+  { id: 'hr', code: 'hr', english: 'Croatian', name: 'Hrvatski' },
+  { id: 'sk', code: 'sk', english: 'Slovak', name: 'Slovenčina' },
+  { id: 'sl', code: 'sl', english: 'Slovenian', name: 'Slovenščina' },
+  { id: 'sr', code: 'sr', english: 'Serbian', name: 'Српски', script: 'Cyrillic' },
+  { id: 'lt', code: 'lt', english: 'Lithuanian', name: 'Lietuvių' },
+  { id: 'lv', code: 'lv', english: 'Latvian', name: 'Latviešu' },
+  { id: 'et', code: 'et', english: 'Estonian', name: 'Eesti' },
+  { id: 'ca', code: 'ca', english: 'Catalan', name: 'Català' },
+  { id: 'bn', code: 'bn', english: 'Bengali', name: 'বাংলা', script: 'Bengali' },
+  { id: 'ta', code: 'ta', english: 'Tamil', name: 'தமிழ்', script: 'Tamil' },
+  { id: 'fil', code: 'fil', english: 'Filipino', name: 'Filipino' },
 ];
 
 export const PROTECTED = ['Kite Nightly', 'Kite Beta', 'Kite', 'Shield', 'Mullvad', 'WireGuard', 'Vane Labs', 'Mullvad VPN AB', 'Mullvad VPN', 'Copy Clean Link', 'Scratchpad'];

@@ -6,7 +6,7 @@
   "windowsAppUserModelId": "Kite.Browser",
   "company": "Vane Labs",
   "siteUrl": "https://getkite.pages.dev",
-  "social": { "x": "https://x.com/vanekite", "handle": "vanekite" },
+  "social": { "x": "https://x.com/vanekite", "handle": "vanekite", "github": "https://github.com/RL-realhyper/kite" },
   "tagline": "The browser that feels like flying.",
   "channels": {
     "stable": { "name": "Kite", "icon": "assets/art/app-icon.svg", "sky": "Day sky" },

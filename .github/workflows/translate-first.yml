@@ -1,0 +1,22 @@
+name: Translate first
+
+on:
+  workflow_dispatch:
+  push:
+    branches: [main]
+    paths:
+      - i18n/request-first.json
+
+permissions:
+  contents: read
+
+jobs:
+  translate:
+    uses: ./.github/workflows/translate.yml
+    permissions:
+      contents: write
+      actions: read
+    with:
+      request: i18n/request-first.json
+      minutes: '100'
+      at_once: 6

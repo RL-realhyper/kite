@@ -55,6 +55,7 @@ website/public/apple-touch-icon.png
 website/public/.well-known/
 website/public/robots.txt
 website/public/_headers
+website/public/_redirects
 
 __pycache__/
 vpn-helper/dist/

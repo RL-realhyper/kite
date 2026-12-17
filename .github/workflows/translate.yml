@@ -2,6 +2,17 @@ name: Translate
 
 on:
   workflow_dispatch:
+  workflow_call:
+    inputs:
+      request:
+        type: string
+        required: true
+      minutes:
+        type: string
+        default: '300'
+      at_once:
+        type: number
+        default: 6
   push:
     branches: [main]
     paths:
@@ -9,9 +20,10 @@ on:
 
 permissions:
   contents: read
+  actions: read
 
 concurrency:
-  group: translate
+  group: translate${{ inputs.request && '-first' || '' }}
 
 env:
   OLLAMA_VERSION: v0.40.23
@@ -30,7 +42,9 @@ jobs:
         with:
           persist-credentials: false
       - id: read
-        run: echo "list=$(jq -c . i18n/request.json)" >> "$GITHUB_OUTPUT"
+        env:
+          REQUEST: ${{ inputs.request || 'i18n/request.json' }}
+        run: echo "list=$(jq -c . "${REQUEST}")" >> "$GITHUB_OUTPUT"
 
   translate:
     name: Translate into ${{ matrix.language }}
@@ -39,7 +53,7 @@ jobs:
     timeout-minutes: 355
     strategy:
       fail-fast: false
-      max-parallel: 6
+      max-parallel: ${{ inputs.at_once || 6 }}
       matrix:
         language: ${{ fromJson(needs.languages.outputs.list) }}
     steps:
@@ -48,15 +62,20 @@ jobs:
           persist-credentials: false
           fetch-depth: 0
       - name: Continue from earlier translations
+        env:
+          GH_TOKEN: ${{ github.token }}
+          LANGUAGE_ID: ${{ matrix.language }}
         run: |
-          mkdir -p "${RUNNER_TEMP}/earlier"
-          git archive origin/translations i18n 2>/dev/null | tar -x -C "${RUNNER_TEMP}/earlier" || echo "Starting fresh"
+          mkdir -p "${RUNNER_TEMP}/earlier/i18n" "${RUNNER_TEMP}/latest"
+          git archive origin/translations i18n 2>/dev/null | tar -x -C "${RUNNER_TEMP}/earlier" || echo "Nothing collected yet"
+          run="$(gh api "repos/${GITHUB_REPOSITORY}/actions/artifacts?name=i18n-${LANGUAGE_ID}&per_page=1" --jq '.artifacts[0] | select(.expired == false) | .workflow_run.id')"
+          if [ -n "${run}" ]; then gh run download "${run}" --name "i18n-${LANGUAGE_ID}" --dir "${RUNNER_TEMP}/latest"; fi
       - uses: actions/setup-node@v4
         with:
           node-version: 24
           cache: npm
       - run: npm ci
-      - run: node tools/i18n/translate.mjs merge "${RUNNER_TEMP}/earlier/i18n"
+      - run: node tools/i18n/translate.mjs merge "${RUNNER_TEMP}/earlier/i18n" "${RUNNER_TEMP}/latest"
       - name: Build the website
         run: npm run site:build
       - name: Get the translation model
@@ -72,7 +91,7 @@ jobs:
           "${RUNNER_TEMP}/ollama/bin/ollama" pull "${MODEL}" > /dev/null 2>&1
           "${RUNNER_TEMP}/ollama/bin/ollama" list | grep -q "${MODEL_ID}" || { echo "::error::The model is not the expected one."; exit 1; }
       - name: Translate what is new
-        run: node tools/i18n/translate.mjs "${{ matrix.language }}" 300
+        run: node tools/i18n/translate.mjs "${{ matrix.language }}" "${{ inputs.minutes || 300 }}"
       - name: Keep the result
         if: always()
         uses: actions/upload-artifact@v4

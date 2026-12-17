@@ -15,6 +15,7 @@ export function pickLanguage(wanted: readonly string[], available: Iterable<stri
     const base = lower.split('-')[0];
     if (base === 'en') return 'en';
     if (have.has(lower)) return lower;
+    if (/^zh-(hk|mo|hant)/.test(lower) && have.has('zh-tw')) return 'zh-tw';
     if (have.has(base)) return base;
     const near = [...have].find((id) => id.startsWith(`${base}-`));
     if (near) return near;

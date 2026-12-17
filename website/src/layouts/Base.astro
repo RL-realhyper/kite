@@ -37,7 +37,7 @@ const canonical = new URL(Astro.url.pathname, Astro.site);
         const offered = (document.documentElement.dataset.languages ?? '').split(' ');
         if (location.pathname !== '/' || offered.length < 2) return;
         const wanted = [localStorage.getItem('kite-language') ?? navigator.language].map((tag) => tag.toLowerCase());
-        const match = offered.find((id) => wanted.includes(id)) ?? offered.find((id) => id.split('-')[0] === wanted[0].split('-')[0]);
+        const match = offered.find((id) => wanted.includes(id)) ?? offered.find((id) => id === (/^zh-(hk|mo|hant)/.test(wanted[0]) ? 'zh-tw' : /^n[no]\b/.test(wanted[0]) ? 'nb' : wanted[0].split('-')[0])) ?? offered.find((id) => id.split('-')[0] === wanted[0].split('-')[0]);
         if (match && match !== 'en') location.replace(`/${match}/`);
       })();
       (() => {
