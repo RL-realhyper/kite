@@ -1,6 +1,7 @@
 import json
 import os
 import sys
+import traceback
 import zipfile
 import zlib
 from concurrent.futures import ThreadPoolExecutor
@@ -37,10 +38,16 @@ def main():
     present = set(files)
     removed = [name for name in kept if trees.was_kites(name) and name not in present]
     trees.report(changed, removed)
-    with zipfile.ZipFile(target, "w", zipfile.ZIP_DEFLATED) as archive:
+    with zipfile.ZipFile(target, "w", zipfile.ZIP_DEFLATED, allowZip64=True) as archive:
         archive.writestr("removed.json", json.dumps(removed))
         for name in changed:
             archive.write(os.path.join(fresh, name), f"files/{name}")
+    print(f"Packed {len(changed)} files: {os.path.getsize(target)} bytes")
 
 
-main()
+try:
+    main()
+except Exception:
+    problem = traceback.format_exc().replace("%", "%25").replace("\n", "%0A")
+    print(f"::error title=Could not collect the changed source::{problem}")
+    sys.exit(1)

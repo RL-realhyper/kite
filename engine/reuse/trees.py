@@ -4,6 +4,8 @@ import sys
 MOST_CHANGES = 4000
 LEFT_ALONE = (
     "out/",
+    "uc_staging/",
+    "content/test/data/",
     "buildtools/",
     "third_party/rust-toolchain",
     "third_party/llvm-build/",
