@@ -1,0 +1,49 @@
+name: Translator files
+
+on:
+  workflow_dispatch:
+  push:
+    branches: [main]
+    paths:
+      - tools/translator/**
+      - .github/workflows/translator-files.yml
+
+permissions:
+  contents: write
+
+concurrency:
+  group: translator-files
+  cancel-in-progress: true
+
+jobs:
+  pack:
+    name: Pack and try the languages
+    runs-on: ubuntu-latest
+    timeout-minutes: 90
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 24
+      - name: Fetch and pack
+        run: |
+          set -o pipefail
+          node tools/translator/pack.mjs "${RUNNER_TEMP}/packs" engine/translator 2>&1 | tail -n 40 | tee "${RUNNER_TEMP}/log"
+      - name: Translate with the packed files
+        run: |
+          set -o pipefail
+          node tools/translator/try.mjs "${RUNNER_TEMP}/packs" engine/translator 2>&1 | tee -a "${RUNNER_TEMP}/log"
+      - name: Report
+        if: always()
+        run: |
+          body="$(tail -c 3500 "${RUNNER_TEMP}/log" | sed -e 's/%/%25/g' -e 's/\r//g' | awk '{printf "%s%%0A", $0}')"
+          echo "::notice title=Translator files::${body}"
+      - name: Put the list and the engine up for review
+        run: |
+          git config user.name "github-actions[bot]"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          git checkout --orphan translator-files
+          git rm -rqf --cached .
+          git add -f engine/translator
+          git commit -qm "Translator engine and language list"
+          git push -qf origin translator-files
