@@ -487,6 +487,7 @@ export const changelog: ChangelogRelease[] = [
                 'Switching between light and dark now spreads out from the button.',
                 'A new top bar: the highlight glides between links, Product and Help open into panels, and a small kite flies along the bar as you scroll.','Tidier spacing on phones: smaller gaps, even edges and neater cards.'],
               Added: [
+                'An OLED mode with a true black background, next to Light, Dark and Automatic in the new theme menu.',
                 'A comparison page: Kite next to Chrome, Edge, Firefox, Safari and Brave, with a slider you can drag, and the places where the others are ahead.','A list of common questions on the home page, with more on the FAQ page.'],
             },
           },

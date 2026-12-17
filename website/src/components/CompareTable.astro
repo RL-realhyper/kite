@@ -49,7 +49,7 @@ const spoken = { yes: 'Good:', part: 'Partly:', no: 'Not as good:', soon: 'Comin
   .no .mark { background: rgb(180 35 67 / 0.14); color: #B42343; }
   .part .mark { background: color-mix(in srgb, var(--kite-theme-text-secondary) 20%, transparent); color: var(--kite-theme-text-primary); }
   .soon .mark { background: var(--kite-theme-accent-lavender); color: var(--kite-theme-text-primary); }
-  :global([data-theme='twilight']) .no .mark { background: rgb(255 140 160 / 0.18); color: #FFA3B5; }
+  :global([data-dark]) .no .mark { background: rgb(255 140 160 / 0.18); color: #FFA3B5; }
   td.kite { background: color-mix(in srgb, var(--kite-theme-accent-default) 9%, transparent); color: var(--kite-theme-text-primary); font-weight: 600; }
   b { display: inline-block; margin-left: 6px; padding: 1px 8px; border-radius: 999px; background: var(--kite-theme-accent-lavender); font: 600 11px/1.6 var(--font-ui); }
   @media (max-width: 1000px) {

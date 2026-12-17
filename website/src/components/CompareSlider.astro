@@ -64,6 +64,14 @@ import { others } from '../data/compare';
   .knob :global(svg:first-child) { transform: scaleX(-1); }
   input { position: absolute; z-index: 5; inset: 0; width: 100%; height: 100%; margin: 0; opacity: 0; cursor: ew-resize; touch-action: pan-y; }
   .stage:has(input:focus-visible) .knob { outline: 3px solid var(--kite-theme-focus-ring); outline-offset: 6px; }
+  :global([data-theme='oled']) .paper { background: #05060D; color: #C9CEDD; }
+  :global([data-theme='oled']) .mast { border-color: #1C2030; }
+  :global([data-theme='oled']) :is(.mast i, .by, .line) { background: #1C2030; }
+  :global([data-theme='oled']) .side h4 { background: #2A3045; }
+  :global([data-theme='oled']) :is(.photo, .ad) { filter: brightness(0.72); }
+  :global([data-theme='oled']) .tag { background: #161A2B; box-shadow: inset 0 0 0 1px var(--kite-theme-border-luminous); }
+  :global([data-theme='oled']) .stage::after { background: #4A5270; }
+  :global([data-theme='oled']) .knob { box-shadow: 0 0 0 4px #161A2B; }
   @media (max-width: 720px) {
     .stage { height: 420px; }
     .paper { padding: 16px 18px; }

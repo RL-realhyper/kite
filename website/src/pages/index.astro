@@ -117,7 +117,7 @@ const requests = ['example.com/article', 'cdn.example.com/app.js', 'ads.trackern
   .actions { display: flex; flex-wrap: wrap; gap: 12px; justify-content: center; }
   .kite-wrap { position: absolute; z-index: 1; right: 12%; top: 16%; will-change: transform; }
   .kite-wrap :global(svg#hero-kite) { color: #0E1A33; filter: drop-shadow(0 20px 30px rgb(47 107 255 / 0.25)); animation: bob 6s ease-in-out infinite; }
-  :global([data-theme='twilight']) .kite-wrap :global(svg#hero-kite) { color: #F5F7FF; }
+  :global([data-dark]) .kite-wrap :global(svg#hero-kite) { color: #F5F7FF; }
   .string { position: absolute; left: 0; top: 150px; width: 300px; height: 700px; overflow: visible; }
   .string path { fill: none; stroke: url(#string-fade); stroke-width: 1.2; stroke-linecap: round; opacity: 0.3; }
   .string stop { stop-color: var(--kite-theme-text-primary); }
@@ -155,6 +155,7 @@ const requests = ['example.com/article', 'cdn.example.com/app.js', 'ads.trackern
   .fp-row code.scrambling { filter: blur(3px); }
 
   .honest { background: linear-gradient(180deg, transparent, var(--kite-theme-accent-lavender)); }
+  :global([data-theme='oled']) :is(.honest, .demo-band) { background: none; }
   .honest-list { list-style: none; margin: 16px 0 0; padding: 0; display: flex; flex-direction: column; gap: 14px; }
   .honest-list li { display: flex; gap: 14px; align-items: flex-start; font-size: 18px; color: var(--kite-theme-accent-default); }
   .honest-list li span { color: var(--kite-theme-text-primary); }

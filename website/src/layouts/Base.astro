@@ -34,9 +34,18 @@ const canonical = new URL(Astro.url.pathname, Astro.site);
     <meta name="referrer" content="strict-origin-when-cross-origin" />
     <script is:inline>
       (() => {
-        const saved = localStorage.getItem('kite-theme');
-        const theme = saved ?? (matchMedia('(prefers-color-scheme: dark)').matches ? 'twilight' : 'day');
-        document.documentElement.dataset.theme = theme;
+        const canvas = { day: '#BFDDFF', twilight: '#070B1C', oled: '#000000' };
+        const system = matchMedia('(prefers-color-scheme: dark)');
+        window.applyKiteTheme = () => {
+          const saved = localStorage.getItem('kite-theme');
+          const theme = saved in canvas ? saved : system.matches ? 'twilight' : 'day';
+          const page = document.documentElement;
+          page.dataset.theme = theme;
+          page.toggleAttribute('data-dark', theme !== 'day');
+          document.querySelectorAll('meta[name="theme-color"]').forEach((meta) => { meta.content = canvas[theme]; });
+        };
+        window.applyKiteTheme();
+        system.addEventListener('change', () => { window.applyKiteTheme(); window.dispatchEvent(new Event('kite-theme')); });
       })();
     </script>
     <script type="application/ld+json" set:html={JSON.stringify({ '@context': 'https://schema.org', '@type': 'SoftwareApplication', name: 'Kite', applicationCategory: 'BrowserApplication', operatingSystem: 'Windows, macOS, Linux', offers: { '@type': 'Offer', price: '0', priceCurrency: 'USD' }, license: 'https://www.mozilla.org/MPL/2.0/' })} />
@@ -69,7 +78,7 @@ const canonical = new URL(Astro.url.pathname, Astro.site);
       document.addEventListener('astro:after-swap', () => {
         clickedHere = true;
         document.querySelectorAll('.reveal').forEach((el) => { if (el.getBoundingClientRect().top < innerHeight) el.classList.remove('reveal'); });
-        document.documentElement.dataset.theme = localStorage.getItem('kite-theme') ?? (matchMedia('(prefers-color-scheme: dark)').matches ? 'twilight' : 'day');
+        (window as unknown as { applyKiteTheme: () => void }).applyKiteTheme();
       });
     </script>
   </body>

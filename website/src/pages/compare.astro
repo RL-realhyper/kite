@@ -97,9 +97,13 @@ const speed = [
   .firefox { --from: #FFE3EC; --to: #E6E0FF; }
   .safari { --from: #DDF0FF; --to: #E6E0FF; }
   .brave { --from: #FFE6D6; --to: #FFE3EC; }
+  :global([data-theme='oled']) .versus { color: var(--kite-theme-text-primary); background: linear-gradient(155deg, color-mix(in srgb, var(--from) 13%, #000), color-mix(in srgb, var(--to) 9%, #000)); box-shadow: inset 0 0 0 1px var(--kite-theme-border-luminous); }
   .versus h3 { font: 600 20px/1.3 var(--font-ui); }
   .versus p { margin: 0 0 auto; color: #2B3856; font-size: 15px; }
   .versus .btn { align-self: flex-start; margin-top: 8px; padding: 13px 18px; font-size: 14px; background: #0E1A33; color: #F5F7FF; box-shadow: none; }
+
+  :global([data-theme='oled']) .versus p { color: var(--kite-theme-text-secondary); }
+  :global([data-theme='oled']) .versus .btn { background: var(--kite-theme-bg-surface-strong); box-shadow: inset 0 0 0 1px var(--kite-theme-border-luminous); }
 
   .speed .card h3 { font: 600 19px/1.35 var(--font-ui); margin: 18px 0 8px; }
   .speed .card p { margin: 0; font-size: 15px; }
