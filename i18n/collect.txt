@@ -1,0 +1,5 @@
+2026-12-17 French, Italian, Polish and Brazilian Portuguese
+2026-12-17 Again, saving works when a language is already on main
+2026-12-17 Dutch is finished
+2026-12-17 Spanish is finished
+2026-12-17 Chinese, Japanese, Korean, Turkish, Ukrainian and Indonesian
