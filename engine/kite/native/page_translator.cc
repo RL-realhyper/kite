@@ -1,5 +1,6 @@
 #include "chrome/browser/kite/page_translator.h"
 
+#include <string_view>
 #include <utility>
 
 #include "base/functional/bind.h"
@@ -120,7 +121,7 @@ void PageTranslator::LookForFrames(int run) {
     return;
   }
   const std::u16string start = base::StrCat(
-      {base::UTF8ToUTF16(kTranslatorPageScript), u"\nkiteTranslate.start(",
+      {base::UTF8ToUTF16(std::string_view(kTranslatorPageScript)), u"\nkiteTranslate.start(",
        base::UTF8ToUTF16(base::GetQuotedJSONString(to_)), u",",
        base::i18n::GetTextDirectionForLocale(to_.c_str()) == base::i18n::RIGHT_TO_LEFT
            ? u"'rtl'"
