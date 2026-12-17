@@ -35,6 +35,8 @@ kite_files=(
   chrome/browser/browser_process_impl.cc
   chrome/browser/chrome_browser_main.cc
   chrome/browser/chrome_content_browser_client.cc
+  chrome/browser/extensions/chrome_content_browser_client_extensions_part.cc
+  chrome/browser/extensions/updater/extension_updater.cc
   chrome/browser/first_run/first_run.cc
   chrome/browser/kite/farbling_key.cc
   chrome/browser/kite/helper_process.cc
@@ -66,6 +68,9 @@ kite_files=(
   components/subresource_filter/content/browser/content_subresource_filter_throttle_manager.cc
   components/subresource_filter/content/browser/kite_page_activation_throttle.cc
   components/subresource_filter/content/renderer/subresource_filter_agent.cc
+  extensions/browser/updater/extension_downloader.cc
+  extensions/browser/webstore_installer.cc
+  extensions/common/extension_urls.cc
   chrome/renderer/chrome_content_renderer_client.cc
   chrome/renderer/kite/page_rules.cc
   chrome/renderer/kite/page_shield.cc

@@ -6,6 +6,7 @@ from pathlib import Path
 
 sys.path.insert(0, str(Path(__file__).resolve().parent))
 
+import kite_extensions
 import kite_features
 
 PAGES = ["files.html", "newtab.html", "scratchpad.html", "settings.html", "shield.html", "sync.html", "vpn.html", "welcome.html", "whats-new.html", "workspaces.html"]
@@ -364,10 +365,11 @@ def apply(src, kite):
     restyle_chromium_pages(src, kite)
     restyle_error_pages(src)
     try:
+        kite_extensions.apply(src)
         rules = kite_features.apply(src, kite)
-    except kite_features.FeatureError as error:
+    except (kite_extensions.ExtensionError, kite_features.FeatureError) as error:
         raise WebUIError(str(error)) from error
-    print(f"Kite features added: Shield with {rules} rules, site identity, workspaces, tab zoom, the VPN and sync")
+    print(f"Kite features added: Shield with {rules} rules, site identity, workspaces, tab zoom, the VPN, sync and the extension store")
     return count
 
 

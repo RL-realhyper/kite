@@ -259,6 +259,13 @@ export const changelog: ChangelogRelease[] = [
         icon: 'extensions',
         days: [
           {
+            date: '2026-12-17',
+            changes: {
+              Added: [
+                'Older Manifest V2 extensions, which Chrome dropped, still work from a file.','Extensions install straight from the Chrome Web Store and stay up to date. Kite checks for updates without Google’s usage ping or sign-in. Goes into the next builds.'],
+            },
+          },
+          {
             date: '2026-12-10',
             changes: {
               Added: [

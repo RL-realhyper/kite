@@ -35,7 +35,7 @@ export const groups: { title: string; rows: Row[] }[] = [
     { label: 'Updates itself', cells: [['soon', 'Still being built'], ...every(['yes', 'Yes'])] },
     { label: 'Installers your computer trusts', cells: [['no', 'You’ll see a warning first'], ...every(['yes', 'Yes'])] },
     { label: 'Netflix and other protected video', cells: [['no', 'Not supported'], ...every(['yes', 'Yes'])] },
-    { label: 'Extension store', cells: [['soon', 'Chrome Web Store, being built'], ...every(['yes', 'Yes'])] },
+    { label: 'Extension store', cells: [['soon', 'Chrome Web Store'], ...every(['yes', 'Yes'])] },
     { label: 'iPhone and iPad', cells: [['no', 'Not available'], ...every(['yes', 'Yes'])] },
   ] },
 ];
