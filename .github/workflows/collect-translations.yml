@@ -45,7 +45,7 @@ jobs:
           git config user.name "github-actions[bot]"
           git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
           git checkout -q --orphan review
-          git rm -rq --cached .
+          git rm -rqf --cached .
           git add i18n
           git commit -qm "Update translations"
           git push -qf origin HEAD:refs/heads/translations 2> problem.txt || { echo "::error title=Translations not saved::$(tail -c 900 problem.txt | tr '\n' ' ')"; exit 1; }
