@@ -150,7 +150,23 @@ compile() {
   local log="${RUNNER_TEMP:-/tmp}/engine.log"
   echo "status=broken" >> "${GITHUB_OUTPUT}"
   report_errors "${log}" "${progress}"
+  list_missing
   return "${rc}"
+}
+
+list_missing() {
+  grep -q "undefined symbol" "${RUNNER_TEMP:-/tmp}/engine.log" || return 0
+  local link missing="${RUNNER_TEMP:-/tmp}/missing.log"
+  link="$(cd "${out}" && ninja -t commands libchrome.so | tail -n 1)"
+  (cd "${out}" && eval "${link} -Wl,--error-limit=0") > "${missing}" 2>&1 || true
+  grep -oE 'undefined symbol: .*' "${missing}" | sort -u > "${missing}.symbols" || true
+  grep -E 'undefined symbol|>>> referenced by [^ ]+\.cc$' "${missing}" | grep -oE 'undefined symbol: .*|referenced by [^ ]+\.cc$' | awk '/^undefined/ {s=$0; next} {print s " <- " $3}' | sort -u > "${missing}.callers" || true
+  echo "::notice title=Android missing symbols::$(wc -l < "${missing}.symbols") different symbols are missing"
+  local start part
+  for start in 1 41 81 121 161 201 241 281; do
+    part="$(sed -n "${start},$((start + 39))p" "${missing}.callers" | cut -c1-230 | sed -e 's/%/%25/g' | awk '{printf "%s%%0A", $0}')"
+    [ -z "${part}" ] || echo "::error title=Missing from ${start}::${part}"
+  done
 }
 
 report_errors() {
