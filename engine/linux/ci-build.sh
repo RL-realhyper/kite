@@ -35,6 +35,7 @@ kite_files=(
   chrome/browser/browser_process_impl.cc
   chrome/browser/chrome_browser_main.cc
   chrome/browser/chrome_content_browser_client.cc
+  chrome/browser/first_run/first_run.cc
   chrome/browser/kite/farbling_key.cc
   chrome/browser/kite/helper_process.cc
   chrome/browser/kite/link_cleaner.cc

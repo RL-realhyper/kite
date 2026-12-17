@@ -2,4 +2,8 @@
 <resources>
     <color name="kite_home_text">#F5F7FF</color>
     <color name="kite_home_date">#CCF5F7FF</color>
+    <color name="kite_welcome_accent">#FF6FB1FF</color>
+    <color name="kite_welcome_card">#F5101735</color>
+    <color name="kite_welcome_on_accent">#FF070B1C</color>
+    <color name="kite_welcome_row">#FF18214A</color>
 </resources>

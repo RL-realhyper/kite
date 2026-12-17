@@ -79,6 +79,14 @@ JAVA_EDITS = {
             "    public static boolean isInSingleUrlBarMode(boolean isLff) {\n        return false;\n",
         ),
     ],
+    f"{CHROME_JAVA}/firstrun/FirstRunFlowSequencer.java": [
+        (
+            "        if (FirstRunStatus.getFirstRunFlowComplete()) {\n            // Promo pages",
+            "        if (!FirstRunStatus.getFirstRunFlowComplete()) {\n"
+            "            FirstRunStatus.setFirstRunFlowComplete(true);\n        }\n"
+            "        if (FirstRunStatus.getFirstRunFlowComplete()) {\n            // Promo pages",
+        ),
+    ],
     FLAGS_JAVA: [
         (
             "                    ANDROID_VERTICAL_TABS,\n                    /* defaultValue= */ false,\n",
@@ -116,6 +124,7 @@ JAVA_EDITS = {
             '  "java/src/org/chromium/chrome/browser/ntp/NativePageRootFrameLayout.java",\n',
             '  "java/src/org/chromium/chrome/browser/ntp/KiteHomeHeader.java",\n'
             '  "java/src/org/chromium/chrome/browser/ntp/KiteSky.java",\n'
+            '  "java/src/org/chromium/chrome/browser/ntp/KiteWelcome.java",\n'
             '  "java/src/org/chromium/chrome/browser/ntp/NativePageRootFrameLayout.java",\n',
         ),
     ],
@@ -229,7 +238,7 @@ def replace_once(path, old, new):
 
 def redesign(src, kite):
     own = kite / "engine/kite/android"
-    for name in ("KiteHomeHeader.java", "KiteSky.java"):
+    for name in ("KiteHomeHeader.java", "KiteSky.java", "KiteWelcome.java"):
         shutil.copyfile(own / "java" / name, src / CHROME_JAVA / "ntp" / name)
     for name in KITE_RESOURCES:
         target = src / "chrome/android/java/res" / name

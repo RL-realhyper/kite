@@ -15,6 +15,7 @@ import android.widget.ImageView;
 import android.widget.LinearLayout;
 import android.widget.TextView;
 
+import org.chromium.base.ContextUtils;
 import org.chromium.chrome.R;
 
 import java.util.Calendar;
@@ -29,6 +30,7 @@ public class KiteHomeHeader extends FrameLayout {
     private final TextView mDate;
     private final TextView mGreeting;
     private final ObjectAnimator mFlight;
+    private KiteWelcome mWelcome;
 
     public KiteHomeHeader(Context context, AttributeSet attrs) {
         super(context, attrs);
@@ -106,6 +108,9 @@ public class KiteHomeHeader extends FrameLayout {
         if (visibility == VISIBLE) {
             refresh();
             if (ValueAnimator.areAnimatorsEnabled() && !mFlight.isStarted()) mFlight.start();
+            if (mWelcome == null) {
+                mWelcome = KiteWelcome.showIfNew(ContextUtils.activityFromContext(getContext()));
+            }
         } else {
             mFlight.cancel();
         }
@@ -113,6 +118,8 @@ public class KiteHomeHeader extends FrameLayout {
 
     @Override
     protected void onDetachedFromWindow() {
+        if (mWelcome != null) mWelcome.dismiss();
+        mWelcome = null;
         mFlight.cancel();
         super.onDetachedFromWindow();
     }

@@ -285,6 +285,13 @@ export const changelog: ChangelogRelease[] = [
         icon: 'settings',
         days: [
           {
+            date: '2026-12-17',
+            changes: {
+              Fixed: ['The welcome and Kite’s starting settings are built into the browser itself, so they also appear on the Mac and with the normal Windows installer.'],
+              Added: ['Android has its own welcome now: what Kite does, how to get around, and picking a search engine. It replaces Chromium’s start screen.'],
+            },
+          },
+          {
             date: '2026-12-16',
             changes: {
               Added: ['Switches for link cleaning and fingerprinting protection now work in the real browser.'],

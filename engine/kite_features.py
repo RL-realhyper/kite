@@ -59,6 +59,36 @@ AGENT_IS_FILTERING = """bool SubresourceFilterAgent::IsFilteringCurrentDocument(
 """
 AGENT_CREATED = "    subresource_filter_agent->Initialize();\n"
 
+FIRST_START_HEADER = """#ifndef CHROME_BROWSER_FIRST_RUN_KITE_FIRST_START_H_
+#define CHROME_BROWSER_FIRST_RUN_KITE_FIRST_START_H_
+
+namespace first_run {{
+
+inline constexpr char kKiteFirstStart[] = R"kite({preferences})kite";
+
+}}  // namespace first_run
+
+#endif  // CHROME_BROWSER_FIRST_RUN_KITE_FIRST_START_H_
+"""
+LOAD_FIRST_START = """  if (initial_prefs_path.empty())
+    return nullptr;
+  auto initial_prefs =
+      std::make_unique<installer::InitialPreferences>(initial_prefs_path);
+  if (!initial_prefs->read_from_file())
+    return nullptr;
+  return initial_prefs;
+"""
+KITE_LOAD_FIRST_START = """  if (!initial_prefs_path.empty()) {
+    auto initial_prefs =
+        std::make_unique<installer::InitialPreferences>(initial_prefs_path);
+    if (initial_prefs->read_from_file()) {
+      return initial_prefs;
+    }
+  }
+  return std::make_unique<installer::InitialPreferences>(
+      std::string(kKiteFirstStart));
+"""
+
 NATIVE_FILES = {
     "farbling_key.cc": "chrome/browser/kite",
     "farbling_key.h": "chrome/browser/kite",
@@ -404,6 +434,17 @@ def add_page_shield(src):
     )
     dependency = '    "//components/subresource_filter/content/renderer",\n'
     replace_once(build, dependency, '    "//chrome/browser/resources/kite_shield:resources",\n' + dependency)
+
+
+def add_first_start(src, kite):
+    preferences = read(kite / "engine/initial_preferences.json").strip()
+    json.loads(preferences)
+    if ')kite"' in preferences:
+        raise FeatureError("initial_preferences.json cannot be embedded")
+    write(src / "chrome/browser/first_run/kite_first_start.h", FIRST_START_HEADER.format(preferences=preferences))
+    path = src / "chrome/browser/first_run/first_run.cc"
+    add_include(path, "chrome/browser/first_run/first_run_internal.h", "chrome/browser/first_run/kite_first_start.h")
+    replace_once(path, LOAD_FIRST_START, KITE_LOAD_FIRST_START)
 
 
 def add_site_identity(src):
@@ -811,6 +852,7 @@ def apply_android(src, kite):
 def apply(src, kite):
     copy_native_files(src, kite)
     rules = add_shield(src, kite)
+    add_first_start(src, kite)
     add_site_identity(src)
     add_tab_zoom(src)
     add_helpers(src, kite)

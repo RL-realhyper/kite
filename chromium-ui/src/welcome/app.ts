@@ -145,7 +145,7 @@ export class WelcomeApp extends LitElement {
           <p>A calm browser that keeps what you do to yourself.</p>
           <ul>
             <li><kite-icon name="shield" size="20"></kite-icon>No telemetry, no crash reports, no usage stats. Kite sends nothing about you.</li>
-            <li><kite-icon name="lock" size="20"></kite-icon>Cross-site cookies are blocked and connections use HTTPS whenever possible.</li>
+            <li><kite-icon name="lock" size="20"></kite-icon>Ads, trackers and cross-site cookies are blocked, and tracking is cleaned out of links.</li>
             <li><kite-icon name="sparkle" size="20"></kite-icon>Your theme, your new tab page, your rules. Everything stays on this device.</li>
           </ul>`;
       case 'import':
