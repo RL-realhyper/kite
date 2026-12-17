@@ -103,7 +103,7 @@ MAC_FONT = """NSFont* KiteFont(CGFloat size, Weight weight) {
   const int wanted =
       weight == Weight::INVALID ? 400 : std::clamp(static_cast<int>(weight), 200, 800);
   NSFontDescriptor* varied =
-      [base::apple::CFToNSPtrCast(described->get())
+      [(__bridge NSFontDescriptor*)described->get()
           fontDescriptorByAddingAttributes:@{
             NSFontVariationAttribute : @{@(0x77676874) : @(wanted)}
           }];
