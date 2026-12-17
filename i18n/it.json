@@ -1471,5 +1471,6 @@
   "The website is now also in Spanish.": "Il sito ora è anche in spagnolo.",
   "No empty boxes where ads were": "Niente riquadri vuoti al posto della pubblicità",
   "YouTube without ads<a id=\"0\">It worked in our tests in another Chromium browser, not inside Kite yet.</a>": "YouTube senza pubblicità<a id=\"0\">Ha funzionato nei nostri test in un altro browser Chromium, ma non ancora dentro Kite.</a>",
-  "The finished Linux version passed our checks: ad blocking, hidden ad boxes, fingerprinting protection and clean links all work.": "La versione Linux finita ha superato i nostri controlli: funzionano il blocco della pubblicità, i riquadri nascosti, la protezione dal fingerprinting e i link puliti."
+  "The finished Linux version passed our checks: ad blocking, hidden ad boxes, fingerprinting protection and clean links all work.": "La versione Linux finita ha superato i nostri controlli: funzionano il blocco della pubblicità, i riquadri nascosti, la protezione dal fingerprinting e i link puliti.",
+  "The Android version stopped on a leftover part of Google’s download scanner. That’s fixed, and a stopped build can now carry on where it was.": "La versione Android si è fermata su un residuo dello scanner dei download di Google. È risolto, e una compilazione interrotta ora può riprendere da dove era."
 }

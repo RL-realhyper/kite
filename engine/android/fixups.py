@@ -53,11 +53,28 @@ def search_engine_suggestions(src):
         if text.count(old) != 1:
             raise FixupError("template_url_service_android.cc changed; review the suggestions address fix-up")
         text = text.replace(old, new, 1)
+    if text == path.read_text(encoding="utf-8"):
+        return "already kept"
     path.write_text(text, encoding="utf-8")
     return "kept each engine's suggestions address when Android edits it"
 
 
-FIXUPS = [circular_includes_on_android, search_engine_suggestions]
+SCAN_LOG = "#if !BUILDFLAG(IS_IOS)\n  safe_browsing::WebUIContentInfoSingleton::GetInstance()\n"
+SCAN_LOG_WHEN_PRESENT = SCAN_LOG.replace("!BUILDFLAG(IS_IOS)", "BUILDFLAG(SAFE_BROWSING_DOWNLOAD_PROTECTION)")
+
+
+def removed_download_scanner(src):
+    path = src / "components/enterprise/connectors/core/cloud_content_scanning/cloud_binary_upload_service_base.cc"
+    text = path.read_text(encoding="utf-8")
+    if SCAN_LOG_WHEN_PRESENT in text:
+        return "already skipped"
+    if text.count(SCAN_LOG) != 1:
+        raise FixupError("cloud_binary_upload_service_base.cc changed; review the download scanner fix-up")
+    path.write_text(text.replace(SCAN_LOG, SCAN_LOG_WHEN_PRESENT, 1), encoding="utf-8")
+    return "skipped the log of the download scanner, which the safe browsing removal patches take out"
+
+
+FIXUPS = [circular_includes_on_android, search_engine_suggestions, removed_download_scanner]
 
 
 def main():

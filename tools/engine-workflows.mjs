@@ -505,7 +505,7 @@ function publishStep(channel, os) {
           echo "::notice title=${title} files added to the draft::\${tag} has the ${title} files. Publish it from the Releases page after testing."`;
 }
 
-function androidChain(arch, gated) {
+function androidChain(arch, gated, alone) {
   const { parts } = PLATFORMS.android;
   const label = `Android ${arch}`;
   const env = `    env:\n      ARCH: ${arch}\n`;
@@ -532,17 +532,42 @@ function androidChain(arch, gated) {
       - name: Unpack the build tree
         run: bash kite/engine/android/ci.sh unpack
 `;
+  const continuing = alone ? `      - name: See whether an earlier build can go on
+        id: earlier
+        run: echo "run=$(tail -n 1 kite/engine/rebuild/android-${arch}.txt | grep -oE 'continue [0-9]+' | cut -d ' ' -f 2)" >> "$GITHUB_OUTPUT"
+      - name: Free disk space
+        if: \${{ steps.earlier.outputs.run != '' }}
+        run: bash kite/engine/android/ci.sh free
+      - name: Get the earlier build tree
+        if: \${{ steps.earlier.outputs.run != '' }}
+        uses: actions/download-artifact@v4
+        with:
+          name: android-build-${arch}
+          path: tree
+          run-id: \${{ steps.earlier.outputs.run }}
+          github-token: \${{ github.token }}
+      - name: Hand it to this run
+        if: \${{ steps.earlier.outputs.run != '' }}
+        uses: actions/upload-artifact@v4
+        with:
+          name: android-build-${arch}
+          path: tree/
+          overwrite: true
+          compression-level: 0
+          retention-days: 3
+` : '';
+  const fresh = alone ? "steps.earlier.outputs.run == ''" : '';
   let jobs = `
   android_${arch}_source:
     name: ${label}, fetch, patch and brand
     runs-on: ubuntu-latest
     timeout-minutes: 360
-${env}${firstJobGate(gated)}    steps:
+${alone ? '    permissions:\n      contents: read\n      actions: read\n' : ''}${env}${firstJobGate(gated)}    steps:
 ${checkoutKite}
-      - name: Fetch Chromium for Android, apply the ungoogled-chromium patches and brand it
-        run: bash kite/engine/android/ci.sh prepare 2>&1 | tee -a "\${RUNNER_TEMP}/engine.log"
+${continuing}      - name: Fetch Chromium for Android, apply the ungoogled-chromium patches and brand it
+${alone ? `        if: \${{ ${fresh} }}\n` : ''}        run: bash kite/engine/android/ci.sh prepare 2>&1 | tee -a "\${RUNNER_TEMP}/engine.log"
 ${failureReport(`${label} source`)}
-${saveTree('success()')}`;
+${saveTree(alone ? `success() && ${fresh}` : 'success()')}`;
   for (let part = 1; part <= parts; part++) {
     const id = `android_${arch}_${two(part)}`;
     const previous = part === 1 ? `android_${arch}_source` : `android_${arch}_${two(part - 1)}`;
@@ -574,7 +599,7 @@ ${failureReport(`${label} part ${part}`)}
           if-no-files-found: error
           compression-level: 0
           retention-days: 14
-${last ? '' : saveTree("steps.build.outputs.status == 'running'")}`;
+${last ? '' : saveTree("!cancelled() && (steps.build.outputs.status == 'running' || steps.build.outputs.status == 'broken')")}`;
   }
   return { jobs, end: `android_${arch}_${two(parts)}` };
 }
@@ -715,7 +740,7 @@ export function workflow(channel, os, only = '') {
   const ends = [];
   const chain = { linux: linuxJobs, windows: windowsChain, macos: macChain, android: androidChain }[os];
   for (const arch of only ? [only] : platform.arches) {
-    const built = chain(arch, gated);
+    const built = chain(arch, gated, Boolean(only));
     jobs += built.jobs;
     ends.push(built.end);
   }

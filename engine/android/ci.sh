@@ -133,7 +133,7 @@ compile() {
   cd "${src}"
   local started="${SECONDS}"
   set +e
-  timeout -k 5m -s INT "${slice_seconds}s" autoninja -C "${out#"${src}/"}" chrome_public_apk 2>&1 | tee -a "${RUNNER_TEMP:-/tmp}/engine.log"
+  timeout -k 5m -s INT "${slice_seconds}s" autoninja -k 0 -C "${out#"${src}/"}" chrome_public_apk 2>&1 | tee -a "${RUNNER_TEMP:-/tmp}/engine.log"
   local rc=${PIPESTATUS[0]}
   set -e
   local progress
@@ -148,10 +148,18 @@ compile() {
     return 0
   fi
   local log="${RUNNER_TEMP:-/tmp}/engine.log"
-  local errors
-  errors="$(grep -E "error:|Error:|FAILED:|ERROR" "${log}" | grep -v "^\[" | head -n 25 || true)"
-  { echo "== Kite: first errors"; echo "${errors}"; } | tee -a "${log}"
+  echo "status=broken" >> "${GITHUB_OUTPUT}"
+  report_errors "${log}" "${progress}"
   return "${rc}"
+}
+
+report_errors() {
+  local log="$1" steps="$2" start part
+  grep -vE '^\[[0-9,]+/' "${log}" | grep -E -A4 "error:|rror: |FAILED:" | awk '!seen[$0]++' | cut -c1-360 | head -126 > "${log}.errors" || true
+  for start in 1 19 37 55 73 91 109; do
+    part="$(sed -n "${start},$((start + 17))p" "${log}.errors" | sed -e 's/%/%25/g' | awk '{printf "%s%%0A", $0}')"
+    [ -z "${part}" ] || echo "::error title=Android errors from line ${start} (${steps})::${part}"
+  done
 }
 
 check() {
@@ -198,12 +206,7 @@ check() {
     echo "::notice title=Kite for Android compiles::${steps}"
     return 0
   fi
-  grep -vE '^\[[0-9,]+/' "${log}" | grep -E -A4 "error:|rror: |FAILED:" | awk '!seen[$0]++' | cut -c1-360 | head -70 > "${log}.errors" || true
-  local start part
-  for start in 1 19 37 55; do
-    part="$(sed -n "${start},$((start + 17))p" "${log}.errors" | sed -e 's/%/%25/g' | awk '{printf "%s%%0A", $0}')"
-    [ -z "${part}" ] || echo "::error title=Android errors from line ${start} (${steps})::${part}"
-  done
+  report_errors "${log}" "${steps}"
   return "${rc}"
 }
 
@@ -221,6 +224,7 @@ unpack() {
     cat "${chunk}"
     rm -f "${chunk}"
   done | zstd -d | tar -C "${work}" -xf -
+  python3 "${kite}/engine/android/fixups.py" "${src}"
   df -h /
 }
 
