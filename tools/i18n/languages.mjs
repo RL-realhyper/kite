@@ -38,6 +38,19 @@ export const LANGUAGES = [
   { id: 'bn', code: 'bn', english: 'Bengali', name: 'বাংলা', script: 'Bengali' },
   { id: 'ta', code: 'ta', english: 'Tamil', name: 'தமிழ்', script: 'Tamil' },
   { id: 'fil', code: 'fil', english: 'Filipino', name: 'Filipino' },
+  { id: 'ar', code: 'ar', english: 'Arabic', name: 'العربية', script: 'Arabic', rtl: true },
+  { id: 'he', code: 'he', english: 'Hebrew', name: 'עברית', script: 'Hebrew', rtl: true },
+  { id: 'fa', code: 'fa', english: 'Persian', name: 'فارسی', script: 'Arabic', rtl: true },
+  { id: 'ur', code: 'ur', english: 'Urdu', name: 'اردو', script: 'Arabic', rtl: true },
+  { id: 'mr', code: 'mr', english: 'Marathi', name: 'मराठी', script: 'Devanagari' },
+  { id: 'te', code: 'te', english: 'Telugu', name: 'తెలుగు', script: 'Telugu' },
+  { id: 'gu', code: 'gu', english: 'Gujarati', name: 'ગુજરાતી', script: 'Gujarati' },
+  { id: 'kn', code: 'kn', english: 'Kannada', name: 'ಕನ್ನಡ', script: 'Kannada' },
+  { id: 'ml', code: 'ml', english: 'Malayalam', name: 'മലയാളം', script: 'Malayalam' },
+  { id: 'pa', code: 'pa', english: 'Punjabi', name: 'ਪੰਜਾਬੀ', script: 'Gurmukhi' },
+  { id: 'sw', code: 'sw', english: 'Swahili', name: 'Kiswahili' },
+  { id: 'is', code: 'is', english: 'Icelandic', name: 'Íslenska' },
+  { id: 'zu', code: 'zu', english: 'Zulu', name: 'isiZulu' },
 ];
 
 export const PROTECTED = ['Kite Nightly', 'Kite Beta', 'Kite', 'Shield', 'Mullvad', 'WireGuard', 'Vane Labs', 'Mullvad VPN AB', 'Mullvad VPN', 'Copy Clean Link', 'Scratchpad'];

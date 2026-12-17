@@ -5,17 +5,25 @@ const { title, lede, description, eyebrow } = Astro.props;
 ---
 <Base title={title} description={description ?? lede}>
   <section class="head">
-    <div class="wrap stack">
-      {eyebrow && <span class="eyebrow" style="align-self:flex-start">{eyebrow}</span>}
-      <h1 class="display display-l">{title}</h1>
+    <div class="wrap">
+      {eyebrow && <p class="kind">{eyebrow}</p>}
+      <h1 class="display">{title}</h1>
       {lede && <p class="lede">{lede}</p>}
     </div>
   </section>
-  <section class="section" style="padding-top:40px">
+  <section class="text">
     <div class="wrap"><div class="prose"><slot /></div></div>
   </section>
 </Base>
 
 <style>
-  .head { padding: var(--head-top) 0 32px; background: linear-gradient(180deg, var(--kite-theme-bg-sky-top), var(--kite-theme-bg-canvas)); }
+  .head { padding: var(--head-top) 0 56px; background: linear-gradient(180deg, var(--kite-theme-bg-sky-top), var(--kite-theme-bg-canvas)); }
+  .head h1 { max-width: 11em; font-size: clamp(46px, 7vw, 100px); line-height: 0.98; letter-spacing: -0.02em; text-wrap: balance; }
+  .head .lede { max-width: 36em; margin: 24px 0 0; }
+  .kind { margin: 0 0 10px; font: italic 400 26px/1.2 var(--font-display); }
+  .text { padding: 0 0 clamp(72px, 10vw, 128px); }
+  .text .wrap { display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 760px) minmax(0, 0.4fr); }
+  .text .prose { grid-column: 2; }
+  .text .prose > :global(:first-child) { margin-top: 0; }
+  @media (max-width: 1000px) { .text .wrap { display: block; } }
 </style>

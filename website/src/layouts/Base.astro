@@ -71,7 +71,7 @@ const canonical = new URL(Astro.url.pathname, Astro.site);
       import '../scripts/retro-cursor';
       let clickedHere = false;
       const reveal = () => {
-        document.querySelectorAll('main .glass, main h2, main .lede, main .grid-3 > *').forEach((el) => el.classList.add('reveal'));
+        document.querySelectorAll('main .glass, main .grid-3 > *').forEach((el) => el.classList.add('reveal'));
         if (clickedHere) document.querySelectorAll('.reveal').forEach((el) => { if (el.getBoundingClientRect().top < innerHeight) el.classList.remove('reveal'); });
         const items = document.querySelectorAll('.reveal');
         items.forEach((el) => { const siblings = el.parentElement ? [...el.parentElement.children].filter((c) => c.classList.contains('reveal')) : []; el.style.setProperty('--reveal-step', String(Math.min(6, Math.max(0, siblings.indexOf(el))))); });

@@ -62,7 +62,7 @@ export function translatePage(html, path, language, memory, languages, site) {
     eachSegment(root, finder(memory));
     page = serialize(root)
       .replace(/(<a\s[^>]*?\bhref=")([^"]*)"/g, (whole, start, href) => `${start}${localize(href, language.id)}"`)
-      .replace('<html lang="en"', `<html lang="${language.id}"`);
+      .replace('<html lang="en"', `<html lang="${language.id}"${language.rtl ? ' dir="rtl"' : ''}`);
   }
   const address = (id) => new URL(localPath(path, id), site).href;
   const links = languages.length > 1 ? [...languages.map(({ id }) => `<link rel="alternate" hreflang="${id}" href="${address(id)}">`), `<link rel="alternate" hreflang="x-default" href="${address('en')}">`].join('') : '';

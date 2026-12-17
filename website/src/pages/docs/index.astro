@@ -1,27 +1,28 @@
 ---
 import Prose from '../../layouts/Prose.astro';
-import Icon from '../../components/Icon.astro';
 const docs = [
-  { href: '/docs/switch/', icon: 'forward', title: 'Move to Kite', body: 'Bring your bookmarks, history and passwords from another browser.' },
-  { href: '/docs/install-windows/', icon: 'browser', title: 'Install on Windows', body: 'Installer, MSI or portable ZIP, and what to do when SmartScreen warns you.' },
-  { href: '/docs/install-macos/', icon: 'browser', title: 'Install on macOS', body: 'Open the .dmg and let macOS run an app from outside the App Store.' },
-  { href: '/docs/install-linux/', icon: 'browser', title: 'Install on Linux', body: 'AppImage, .deb, .rpm, Flatpak or a plain tarball.' },
-  { href: '/docs/install-android/', icon: 'browser', title: 'Install on Android', body: 'The APK for phones, tablets and Chromebooks, and what Android asks before installing.' },
-  { href: '/docs/verify/', icon: 'shield-check', title: 'Verify a download', body: 'Check a file’s checksum and where it was built.' },
-  { href: '/docs/build/', icon: 'command', title: 'Build from source', body: 'Build Kite’s pages, website and, later, the browser itself.' },
-  { href: '/docs/faq/', icon: 'info', title: 'FAQ and troubleshooting', body: 'Extensions, sync, the VPN, and what to do when a site breaks.' },
+  { href: '/docs/switch/', title: 'Move to Kite', body: 'Bring your bookmarks, history and passwords from another browser.' },
+  { href: '/docs/install-windows/', title: 'Install on Windows', body: 'Installer, MSI or portable ZIP, and what to do when SmartScreen warns you.' },
+  { href: '/docs/install-macos/', title: 'Install on macOS', body: 'Open the .dmg and let macOS run an app from outside the App Store.' },
+  { href: '/docs/install-linux/', title: 'Install on Linux', body: 'AppImage, .deb, .rpm, Flatpak or a plain tarball.' },
+  { href: '/docs/install-android/', title: 'Install on Android', body: 'The APK for phones, tablets and Chromebooks, and what Android asks before installing.' },
+  { href: '/docs/verify/', title: 'Verify a download', body: 'Check a file’s checksum and where it was built.' },
+  { href: '/docs/build/', title: 'Build from source', body: 'Build Kite’s pages, website and, later, the browser itself.' },
+  { href: '/docs/faq/', title: 'FAQ and troubleshooting', body: 'Extensions, sync, the VPN, and what to do when a site breaks.' },
 ];
 ---
 <Prose title="Docs" lede="Install Kite, check it’s genuine, and fix things when they go wrong.">
-  <div class="docs">
-    {docs.map((d) => <a class="glass card doc" href={d.href}><span class="badge"><Icon name={d.icon} /></span><span><strong>{d.title}</strong><span class="muted">{d.body}</span></span></a>)}
-  </div>
+  <ul class="docs">
+    {docs.map((d) => <li><a href={d.href}><strong class="display">{d.title}</strong><span>{d.body}</span></a></li>)}
+  </ul>
 </Prose>
 
 <style>
-  .docs { display: grid; gap: 16px; grid-template-columns: repeat(auto-fit, minmax(min(300px, 100%), 1fr)); }
-  .doc { display: flex; gap: 16px; align-items: flex-start; padding: 22px; text-decoration: none; color: inherit; transition: transform 260ms var(--ease-spring); }
-  .doc:hover { transform: translateY(-3px); }
-  .doc strong { display: block; font-size: 17px; margin-bottom: 4px; }
-  .doc .muted { font-size: 14px; }
+  .docs { margin: 0; padding: 0; list-style: none; border-bottom: 1px solid var(--kite-theme-text-primary); }
+  .docs li { margin: 0; }
+  .docs a { display: block; padding: 22px 0; border-top: 1px solid var(--kite-theme-text-primary); color: inherit; text-decoration: none; transition: padding 320ms var(--kite-motion-easing-emphasized); }
+  .docs a:hover { padding-left: 16px; }
+  .docs a:hover strong { font-style: italic; }
+  .docs strong { display: block; margin-bottom: 4px; font-size: clamp(26px, 2.6vw, 32px); font-weight: 400; line-height: 1.15; }
+  .docs span { font-size: 16px; }
 </style>

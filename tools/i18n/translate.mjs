@@ -101,11 +101,11 @@ export function sourcesOf(strings) {
 }
 
 async function main() {
-  const [id, minutes = '300'] = process.argv.slice(2);
+  const [id, minutes = '300', scope = 'all'] = process.argv.slice(2);
   const strings = uiStrings();
   if (id === 'merge') { mergeMemories(process.argv.slice(3)); return; }
   if (id === 'ui') { writeUi(strings); return; }
-  const sources = sourcesOf(strings);
+  const sources = sourcesOf(scope === 'website' ? [] : strings);
   if (id === 'count') { console.log(`${sources.length} texts, ${sources.reduce((sum, source) => sum + letters(source), 0)} characters`); return; }
   const language = LANGUAGES.find((item) => item.id === id);
   if (!language) throw new Error(`Unknown language ${id}`);

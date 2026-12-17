@@ -1,9 +1,8 @@
 ---
 import Base from '../layouts/Base.astro';
-import Icon from '../components/Icon.astro';
 
 const groups = [
-  { title: 'Privacy', icon: 'shield-check', items: [
+  { title: 'Privacy', items: [
     ['Native ad and tracker blocking', 'Built into the network layer, not an extension, so it keeps working whatever happens to extension rules.'],
     ['Fingerprinting protection', 'Pictures, sound and graphics tests come out a little different for each site and each session, so they’re harder to use to recognise you.'],
     ['Link cleaning', 'Tracking codes such as utm_source and fbclid are removed from links you open and copy.'],
@@ -11,26 +10,26 @@ const groups = [
     ['HTTPS first', 'Kite uses a secure connection wherever a site has one, and warns you when it doesn’t.'],
     ['No telemetry, ever', 'No usage stats, crash reports or daily pings. There’s nothing to opt out of.'],
   ] },
-  { title: 'Your data', icon: 'lock', items: [
+  { title: 'Your data', items: [
     ['Encrypted on your device', 'Passwords, cards and cookies are encrypted, with the key kept in your system’s secure storage.'],
     ['No account needed', 'There’s nothing to sign in to. Your history, bookmarks and settings stay on your device.'],
     ['Delete browsing data', 'History, cookies, cache and more, for any time range.'],
     ['Scratchpad', 'Quick notes that stay encrypted on your device.'],
     ['Look inside a file', 'Preview text, tables, images and more without uploading anything.'],
   ] },
-  { title: 'Make it yours', icon: 'sparkle', items: [
+  { title: 'Make it yours', items: [
     ['Themes and accents', 'Day, Twilight, or match your system. Pick any accent colour and Kite keeps text readable.'],
     ['Live new-tab skies', 'Dawn, golden hour, starry night, aurora, or your own image. It never leaves your computer.'],
     ['Workspaces', 'Keep separate sets of tabs, each with its own colour and icon, and switch between them.'],
     ['Site identity', 'Choose which browser a site thinks you’re using.'],
     ['Easier to read', 'High contrast, a readable font, underlined links, bigger text and caret browsing.'],
   ] },
-  { title: 'Speed', icon: 'bolt', items: [
+  { title: 'Speed', items: [
     ['Memory Saver', 'Tabs you haven’t used in a while go to sleep and free up memory until you come back.'],
     ['Lighter pages', 'Blocking trackers before they load means less to download and run.'],
     ['Crash restore', 'If Kite or your computer shuts down unexpectedly, your windows, tabs and groups come back.'],
   ] },
-  { title: 'Still being built', icon: 'command', planned: true, items: [
+  { title: 'Still being built', planned: true, items: [
     ['Built-in Mullvad VPN', 'Bring your own Mullvad account and send Kite’s traffic through WireGuard, with a kill switch. It’s written and goes into an upcoming test build.'],
     ['Sync without an account', 'Share bookmarks, settings and open tabs with a 12-word code. End-to-end encrypted, with no Kite server. It’s written and goes into an upcoming test build.'],
     ['YouTube ads and empty ad boxes', 'Shield takes ads out of YouTube videos and hides the gaps that blocked ads leave behind. It’s written and goes into an upcoming test build.'],
@@ -46,24 +45,37 @@ const groups = [
 ];
 ---
 <Base title="Features" description="Everything Kite does: native blocking, fingerprinting protection, link cleaning, workspaces, deep personalization and what’s still being built.">
-  <section class="head"><div class="wrap stack"><h1 class="display display-l">Everything Kite does</h1><p class="lede">Private by default, and shaped to your liking. Kite is still in development, so the last section lists what isn’t ready yet.</p></div></section>
+  <section class="head"><div class="wrap">
+    <h1 class="display">Everything Kite does</h1>
+    <p class="lede">Private by default, and shaped to your liking. Kite is still in development, so the last section lists what isn’t ready yet.</p>
+  </div></section>
   {groups.map((g) => (
-    <section class="section group">
+    <section class:list={['group', { planned: g.planned }]}>
       <div class="wrap">
-        <h2 class="gtitle reveal"><span class="badge"><Icon name={g.icon} /></span>{g.title}</h2>
-        <div class="grid-3">
-          {g.items.map(([t, d]) => <article class:list={['glass card reveal', { planned: g.planned }]}><h3>{t}</h3><p class="muted">{d}</p></article>)}
-        </div>
+        <h2 class="display">{g.title}</h2>
+        <dl>{g.items.map(([title, text]) => <div><dt>{title}</dt><dd>{text}</dd></div>)}</dl>
       </div>
     </section>
   ))}
 </Base>
 
 <style>
-  .head { padding: var(--head-top) 0 8px; background: linear-gradient(180deg, var(--kite-theme-bg-sky-top), var(--kite-theme-bg-canvas)); }
-  .group { padding-block: 48px; }
-  .gtitle { display: flex; align-items: center; gap: 14px; font: 600 26px/1.2 var(--font-ui); margin-bottom: 24px; }
-  .card h3 { font: 600 18px/1.35 var(--font-ui); margin-bottom: 8px; }
-  .card p { margin: 0; font-size: 15px; }
-  .planned { background: transparent; box-shadow: inset 0 0 0 1.5px var(--kite-theme-border-subtle); }
+  .head { padding: var(--head-top) 0 72px; background: linear-gradient(180deg, var(--kite-theme-bg-sky-top), var(--kite-theme-bg-canvas)); }
+  .head h1 { max-width: 8em; font-size: clamp(52px, 8.4vw, 124px); line-height: 0.96; letter-spacing: -0.02em; }
+  .head .lede { margin: 28px 0 0; }
+  .group .wrap { display: grid; grid-template-columns: minmax(0, 4fr) minmax(0, 8fr); gap: 24px 56px; align-items: start; padding-block: 64px; border-top: 1px solid var(--kite-theme-text-primary); }
+  .group h2 { position: sticky; top: 120px; font-size: clamp(34px, 4vw, 52px); }
+  dl { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 40px 56px; margin: 6px 0 0; }
+  dt { font: 600 18px/1.35 var(--font-ui); }
+  dd { margin: 6px 0 0; font-size: 16px; line-height: 1.6; color: var(--kite-theme-text-secondary); }
+  .planned { margin-top: 40px; background: var(--kite-theme-bg-sky-top); }
+  .planned .wrap { border: none; padding-block: 96px; }
+  .planned dd { color: var(--kite-theme-text-primary); }
+  :global([data-dark]) .planned { background: var(--kite-theme-bg-surface-strong); }
+  @media (max-width: 860px) {
+    .group .wrap { grid-template-columns: minmax(0, 1fr); padding-block: 44px; }
+    .group h2 { position: static; }
+    .planned .wrap { padding-block: 56px; }
+  }
+  @media (max-width: 560px) { dl { grid-template-columns: minmax(0, 1fr); gap: 26px; } }
 </style>

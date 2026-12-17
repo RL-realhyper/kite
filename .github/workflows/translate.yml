@@ -91,7 +91,7 @@ jobs:
           "${RUNNER_TEMP}/ollama/bin/ollama" pull "${MODEL}" > /dev/null 2>&1
           "${RUNNER_TEMP}/ollama/bin/ollama" list | grep -q "${MODEL_ID}" || { echo "::error::The model is not the expected one."; exit 1; }
       - name: Translate what is new
-        run: node tools/i18n/translate.mjs "${{ matrix.language }}" "${{ inputs.minutes || 300 }}"
+        run: node tools/i18n/translate.mjs "${{ matrix.language }}" "${{ inputs.minutes || 300 }}" website
       - name: Keep the result
         if: always()
         uses: actions/upload-artifact@v4

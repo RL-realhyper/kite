@@ -1,19 +1,18 @@
 ---
 import Prose from '../layouts/Prose.astro';
+import { site } from '../data/site';
 ---
-<Prose title="About Kite" lede="A browser that feels like flying: light, calm and on your side.">
-  <p>Kite started from a simple wish: a browser that respects you without making you work for it, and that feels good to use every day.</p>
-  <p>Most privacy tools ask you to give something up, whether that’s convenience, speed or how things look. Kite tries not to. It blocks the tracking, encrypts what it keeps, and then gets out of your way, with a sky you might actually want to open in the morning.</p>
-  <h2>Principles</h2>
-  <ul>
-    <li><strong>Private by default.</strong> No setup, no telemetry, no account.</li>
-    <li><strong>Yours by default.</strong> Change almost everything about how it looks and behaves.</li>
-    <li><strong>Fast.</strong> Less tracking means less to load.</li>
-    <li><strong>Honest.</strong> We say what Kite protects against, and what it doesn’t.</li>
-  </ul>
-  <h2>Who makes it</h2>
-  <p>Kite is made by Vane Labs, a small independent studio. Follow along on X at <a href="https://x.com/vanekite" rel="me noopener">@vanekite</a>.</p>
-  <h2>Open source</h2>
-  <p>Kite is free and open source under the Mozilla Public License 2.0. You can read every line on the <a href="/source/">source page</a> or on <a href="https://github.com/RL-realhyper/kite" rel="me noopener">GitHub</a>.</p>
-  <p>Kite is built on Chromium and ungoogled-chromium, and is grateful to everyone who works on them.</p>
+<Prose title="Why we’re making this" lede="Browsers got very good at showing pages, and even better at watching the people who read them. We wanted one that only does the first part.">
+  <p>You can already make a browser private. It takes an evening, six extensions and a forum thread from 2019, and afterwards half your bookmarks are gone and it looks like a spreadsheet. Most people give up halfway, and we don’t blame them.</p>
+  <p>Kite is our attempt at skipping that evening. The blocking is on when you open it. Nothing asks you to sign up. And because you’ll look at it all day, we care a lot about how it looks: the sky on the new tab follows the time of day, and there’s a small kite that pulls on its string for no reason other than that we like it.</p>
+
+  <h2>What we hold ourselves to</h2>
+  <p><strong>It’s private without any setup.</strong> If protection needs a tutorial, it doesn’t protect most people.</p>
+  <p><strong>It’s yours.</strong> Colours, skies, tabs, how much moves. If something annoys you, there should be a switch for it.</p>
+  <p><strong>It tells the truth.</strong> If something isn’t finished, we say so. If something can’t protect you, we say that too. <a href="/status/">The list of what works</a> is there to keep us honest.</p>
+
+  <h2>Who “we” is</h2>
+  <p>Vane Labs, a very small independent studio. A vane is the thing on a roof that turns to show where the wind comes from.</p>
+  <p>Kite is free and there’s nothing to buy in it. Anyone can read and change <a href="/source/">its code</a>. It stands on years of work by the people behind Chromium and ungoogled-chromium, and we’re grateful for it.</p>
+  <p>Say hello on X at <a href={site.social.x} rel="me noopener">@{site.social.handle}</a>, or open an issue on <a href={site.social.github} rel="me noopener">GitHub</a>.</p>
 </Prose>

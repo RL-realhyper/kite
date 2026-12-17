@@ -22,6 +22,7 @@
 | Plus Jakarta Sans | UI font (self-hosted) | SIL OFL 1.1 (LICENSES/PlusJakartaSans-OFL.txt) | included in the website and in Kite’s built-in pages |
 | Instrument Serif | Display font (self-hosted) | SIL OFL 1.1 (LICENSES/InstrumentSerif-OFL.txt) | included in the website and in Kite’s built-in pages |
 | Geist Mono | Monospace font (self-hosted) | SIL OFL 1.1 (LICENSES/GeistMono-OFL.txt) | included in the website and in Kite’s built-in pages |
+| GitHub mark, from Octicons (github.com/primer/octicons) | The icon on links to Kite’s GitHub page | MIT; the mark is a trademark of GitHub, Inc. and only used to link to GitHub | included in the website |
 | Vane “V” mark | Company logo in the website footer (assets/art/vane-mark.svg), redrawn as a vector from a free-to-use picture | Free to use, as stated by Vane Labs; original author and link to be added | included in the website; not covered by Kite’s MPL-2.0 licence |
 | EasyList and EasyPrivacy, by the EasyList authors (https://easylist.to/) | Shield’s filter lists, converted to Chromium’s rule format and shipped as separate data files (engine/shield/rules.bin.gz, page-generic.txt and page-sites.txt; versions in engine/shield/rules.json) | CC BY-SA 3.0 (https://creativecommons.org/licenses/by-sa/3.0/), chosen from the lists’ GPLv3 / CC BY-SA 3.0 dual licence; the converted file is under the same licence | included in the desktop builds |
 | uBlock filters (incl. Annoyances) | Filter lists (data) | GPLv3 — **license to verify per list** | planned, not yet included |
@@ -30,6 +31,6 @@
 
 Filter lists are shipped as separate data files with attribution, not compiled into Kite's MPL-2.0 code.
 
-Mullvad VPN's own application code (GPL-3.0) is **not** used; see [docs/DECISIONS.md](docs/DECISIONS.md) ADR-002.
+Mullvad VPN's own application code (GPL-3.0) is **not** used.
 
 "WireGuard" is a registered trademark of Jason A. Donenfeld. "Mullvad" is a trademark of Mullvad VPN AB. Kite is not affiliated with or endorsed by Mullvad VPN AB.

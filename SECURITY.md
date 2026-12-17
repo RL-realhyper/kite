@@ -1,19 +1,21 @@
-# Security policy
+# Security
 
-> Stub. Kite has no releases yet.
+## Reporting a problem
 
-## Reporting a vulnerability
-Once the public GitHub repository exists, please report vulnerabilities through **GitHub private vulnerability reporting** (the repository's **Security → Report a vulnerability** button). Do not open a public issue for security problems.
+Please report security problems privately, not in a public issue: open [a private report on GitHub](https://github.com/RL-realhyper/kite/security/advisories/new).
 
-Please include: affected version, platform, steps to reproduce, and impact. We will acknowledge reports and keep you informed; timelines will be published here before the first release.
+It helps if you include the version of Kite, your system, the steps to make it happen, and what someone could do with it. We’ll confirm that we got it and keep you up to date.
 
-Bugs in Chromium itself should also be reported upstream to the Chromium project.
+If the problem is in Chromium itself and not in Kite, please [report it to the Chromium project](https://www.chromium.org/Home/chromium-security/reporting-security-bugs/) as well.
 
-## Supported versions
-Only the **latest release** is supported. Kite tracks Chromium stable; older Kite versions do not receive fixes.
+## Which versions get fixes
 
-## How Kite tracks Chromium security fixes
-Described in [PLAN.md](PLAN.md) and [docs/FREE-CI.md](docs/FREE-CI.md). In short: automation detects new Chromium stable releases, rebases Kite's patches, builds on free CI, and ships. Because builds run on free runners, the honest target is **days, not hours**.
+Only the latest one. Kite has no finished release yet, so please don’t rely on the test builds for anything important.
 
-## Scope
-Kite reduces tracking and fingerprinting; it does not make anyone anonymous or unfingerprintable. Reports showing a privacy protection does not work as documented are welcome.
+## Keeping up with Chromium
+
+Chromium fixes security problems all the time, and Kite follows its stable releases. Because Kite is built on free machines, a new Chromium version takes us days, not hours.
+
+## What counts
+
+Kite reduces tracking and fingerprinting. It doesn’t make anyone anonymous. If a protection doesn’t work the way we describe it, we want to know, even if nobody could attack anything with it.

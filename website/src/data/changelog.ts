@@ -461,6 +461,7 @@ export const changelog: ChangelogRelease[] = [
             date: '2026-12-17',
             changes: {
               Changed: [
+                'The README explains what Kite does, what it can’t do, how it’s put together and how to help.',
                 'Nightly builds skip a night while a Beta is being built, so the Beta gets the free build machines.',
                 'Each processor type, such as Apple silicon, can be built again on its own without stopping the others.',
                 'Finished builds are kept for two weeks, so one processor type can be built again without losing the other.','The desktop builds restarted with everything written so far: the VPN, sync, the extension store, YouTube blocking and the fixes from the first real build.'],
@@ -554,6 +555,9 @@ export const changelog: ChangelogRelease[] = [
                 'Changing pages no longer flashes dark at the edges. The shrinking and blurring effect is gone, and pages switch at once.',
                 'The website no longer turns light when you open another page while your computer is in dark mode.','The light and dark switch works every time after moving between pages, and sits next to the menu on phones.'],
               Changed: [
+                'Links to GitHub show the GitHub logo.',
+                'The features, help and about pages read like pages now, with big headings and lists instead of rows of identical boxes. The about page says in plain words why we make Kite.',
+                'The home page has a new design: a shop receipt that lists who a news page talks to, name tags that show how Kite changes your fingerprint, a real picture of the new tab page with notes on it, and an honest count of what’s done.',
                 'The preview on the website is smaller now: it shows Kite’s real new tab page with four skies to pick from, and no settings.',
                 'The menus have room for six entries each, with the demo, the guide and the list of what works in them.',
                 'Copying a file on the source code page shows a tick and says it was copied.',

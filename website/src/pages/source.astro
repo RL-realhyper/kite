@@ -1,6 +1,7 @@
 ---
 import Base from '../layouts/Base.astro';
 import { site } from '../data/site';
+import GitHubIcon from '../components/GitHubIcon.astro';
 import Icon from '../components/Icon.astro';
 import { readFileSync } from 'node:fs';
 import { join } from 'node:path';
@@ -18,7 +19,7 @@ const kb = (b: number) => (b > 1048576 ? `${(b / 1048576).toFixed(1)} MB` : `${M
           <div class="actions">
             <a class="btn primary" href={`/source/${manifest.archive}`} download><Icon name="downloads" size={18} />Download source (.tar.gz)</a>
             <a class="btn" href="#browse">Browse files</a>
-            <a class="btn" href={site.social.github} rel="me noopener"><Icon name="external-link" size={18} />Open on GitHub</a>
+            <a class="btn" href={site.social.github} rel="me noopener"><GitHubIcon size={18} />Open on GitHub</a>
           </div>
           <div class="meta glass mono"><Icon name="lock" size={14} /><span>{manifest.archive} · {kb(manifest.archiveSize)} · {manifest.files.length} files</span></div>
           <code class="sha mono" title="SHA-256">SHA-256 {manifest.sha256}</code>

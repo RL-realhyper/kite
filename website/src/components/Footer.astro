@@ -1,6 +1,7 @@
 ---
 import KiteMark from './KiteMark.astro';
 import VaneMark from './VaneMark.astro';
+import GitHubIcon from './GitHubIcon.astro';
 import XIcon from './XIcon.astro';
 import Icon from './Icon.astro';
 import { footerLinks, site } from '../data/site';
@@ -10,7 +11,7 @@ import { footerLinks, site } from '../data/site';
     <h2 class="display display-m">Keep up with us!</h2>
     <div class="places">
     <a class="x glass" href={site.social.x} rel="me noopener" target="_blank" aria-label="Kite on X (opens in a new tab)"><XIcon size={22} /><span>@{site.social.handle}</span></a>
-    <a class="x glass" href={site.social.github} rel="me noopener" target="_blank" aria-label="Kite on GitHub (opens in a new tab)"><Icon name="code" size={22} /><span translate="no">GitHub</span></a>
+    <a class="x glass" href={site.social.github} rel="me noopener" target="_blank" aria-label="Kite on GitHub (opens in a new tab)"><GitHubIcon size={22} /><span translate="no">GitHub</span></a>
     </div>
   </div>
   <div class="wrap row">
