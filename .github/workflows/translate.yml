@@ -2,48 +2,110 @@ name: Translate
 
 on:
   workflow_dispatch:
+  push:
+    branches: [main]
+    paths:
+      - i18n/request.json
 
 permissions:
-  contents: write
-  actions: write
+  contents: read
 
 concurrency:
   group: translate
 
+env:
+  OLLAMA_VERSION: v0.40.23
+  OLLAMA_SHA256: fbf188459b018a528cfac8b6b0c084bf090999a4d68e7508d74cc714b30b5963
+  MODEL: translategemma:12b
+  MODEL_ID: c2f9a9ca1ec7
+
 jobs:
-  translate:
-    name: Translate the website and Kite’s pages
+  languages:
+    name: Read the request
     runs-on: ubuntu-latest
-    timeout-minutes: 60
+    outputs:
+      list: ${{ steps.read.outputs.list }}
     steps:
       - uses: actions/checkout@v4
         with:
-          ref: main
+          persist-credentials: false
+      - id: read
+        run: echo "list=$(jq -c . i18n/request.json)" >> "$GITHUB_OUTPUT"
+
+  translate:
+    name: Translate into ${{ matrix.language }}
+    needs: languages
+    runs-on: ubuntu-latest
+    timeout-minutes: 355
+    strategy:
+      fail-fast: false
+      max-parallel: 4
+      matrix:
+        language: ${{ fromJson(needs.languages.outputs.list) }}
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          persist-credentials: false
+          fetch-depth: 0
+      - name: Continue from earlier translations
+        run: git checkout origin/translations -- i18n chromium-ui/src/i18n 2>/dev/null || echo "Starting fresh"
       - uses: actions/setup-node@v4
         with:
-          node-version: 22
+          node-version: 24
           cache: npm
       - run: npm ci
       - name: Build the website
         run: npm run site:build
+      - name: Get the translation model
+        run: |
+          curl -fsSL --retry 4 -o ollama-linux-amd64.tar.zst "https://github.com/ollama/ollama/releases/download/${OLLAMA_VERSION}/ollama-linux-amd64.tar.zst"
+          echo "${OLLAMA_SHA256}  ollama-linux-amd64.tar.zst" | sha256sum -c -
+          mkdir -p "${RUNNER_TEMP}/ollama"
+          tar --zstd -xf ollama-linux-amd64.tar.zst -C "${RUNNER_TEMP}/ollama"
+          rm ollama-linux-amd64.tar.zst
+          echo "${RUNNER_TEMP}/ollama/bin" >> "$GITHUB_PATH"
+          OLLAMA_NUM_PARALLEL=1 OLLAMA_KEEP_ALIVE=6h nohup "${RUNNER_TEMP}/ollama/bin/ollama" serve > "${RUNNER_TEMP}/ollama.log" 2>&1 &
+          for _ in $(seq 1 30); do curl -fs http://127.0.0.1:11434/api/version && break; sleep 1; done
+          "${RUNNER_TEMP}/ollama/bin/ollama" pull "${MODEL}" > /dev/null 2>&1
+          "${RUNNER_TEMP}/ollama/bin/ollama" list | grep -q "${MODEL_ID}" || { echo "::error::The model is not the expected one."; exit 1; }
       - name: Translate what is new
-        id: translate
-        env:
-          DEEPL_API_KEY: ${{ secrets.DEEPL_API_KEY }}
-        run: npm run translate
-      - name: Save the translations
-        if: always() && steps.translate.outcome != 'skipped'
-        env:
-          GH_TOKEN: ${{ github.token }}
+        run: node tools/i18n/translate.mjs "${{ matrix.language }}" 300
+      - name: Keep the result
+        if: always()
+        uses: actions/upload-artifact@v4
+        with:
+          name: i18n-${{ matrix.language }}
+          path: i18n/${{ matrix.language }}.json
+          if-no-files-found: ignore
+          retention-days: 7
+
+  collect:
+    name: Put the translations up for review
+    needs: translate
+    if: always() && needs.translate.result != 'skipped' && needs.translate.result != 'cancelled'
+    runs-on: ubuntu-latest
+    permissions:
+      contents: write
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          fetch-depth: 0
+      - run: git checkout origin/translations -- i18n chromium-ui/src/i18n 2>/dev/null || true
+      - uses: actions/download-artifact@v4
+        with:
+          pattern: i18n-*
+          path: i18n
+          merge-multiple: true
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 24
+          cache: npm
+      - run: npm ci
+      - run: node tools/i18n/translate.mjs ui
+      - name: Push them to the translations branch
         run: |
           git add i18n chromium-ui/src/i18n
-          if git diff --cached --quiet; then
-            echo "Nothing new to save."
-            exit 0
-          fi
           git config user.name "github-actions[bot]"
           git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
-          git commit -qm "Update translations"
-          git pull -q --rebase origin main
-          git push -q origin HEAD:main
-          gh workflow run website.yml --ref main
+          git commit -qm "Update translations" || exit 0
+          git push -qf origin HEAD:refs/heads/translations

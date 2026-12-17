@@ -2,9 +2,9 @@ import assert from 'node:assert/strict';
 import test from 'node:test';
 import { readTemplate } from '../../chromium-ui/src/lib/i18n-text.ts';
 import { eachSegment, parse, serialize } from '../../tools/i18n/html.mjs';
-import { LANGUAGES, needsTranslation, protect, unprotect } from '../../tools/i18n/languages.mjs';
+import { LANGUAGES, needsTranslation } from '../../tools/i18n/languages.mjs';
 import { collect, localize, ready, translatePage } from '../../tools/i18n/site.mjs';
-import { endpoint, explain, plan, translateBatch } from '../../tools/i18n/translate.mjs';
+import { problem, prompt, tidy, translate } from '../../tools/i18n/translate.mjs';
 import { escapeText, stringsIn, unescapeText } from '../../tools/i18n/ui.mjs';
 
 const page = '<!DOCTYPE html><html lang="en"><head><title>Help</title><link rel="canonical" href="https://kite.example/help/"><meta name="description" content="About help"><meta property="og:url" content="https://kite.example/help/"></head><body><nav><a class="x" href="/vpn/"><svg><path d="M0 0"/></svg>Read more</a></nav><p>Open the <a href="/docs/?a=1#b" data-x="1">guide</a> or run <code>npm test</code>.</p><a href="/kite.svg" aria-label="Get the logo"></a><script>const a = "<p>Not text</p>";</script><details class="l" data-language-menu hidden><summary><span data-language-name translate="no">English</span></summary><div class="c" data-language-list></div></details></body></html>';
@@ -48,29 +48,38 @@ test('a language appears only when it is nearly complete', () => {
   assert.equal(ready([], {}), false);
 });
 
-test('names are protected and never translated alone', () => {
-  assert.equal(unprotect(protect('Kite and <a id="0">Mullvad VPN</a>')), 'Kite and <a id="0">Mullvad VPN</a>');
-  assert.match(protect('Open Kite'), /Open <b translate="no">Kite<\/b>/);
-  assert.equal(protect('Kitesurfing'), 'Kitesurfing');
-  for (const text of ['Kite', 'Chrome', '42', 'npm/test', '—']) assert.equal(needsTranslation(text), false, text);
+const de = LANGUAGES[0];
+const ja = LANGUAGES.find(({ id }) => id === 'ja');
+
+test('names, numbers and addresses are never translated alone', () => {
+  for (const text of ['Kite', 'Chrome', '42', 'npm/test', '—', '@vanekite', 'security.txt']) assert.equal(needsTranslation(text), false, text);
 });
 
-test('the free allowance is never overrun, and started languages come first in line', () => {
-  const sources = ['a'.repeat(50_000)];
-  const jobs = plan(sources, new Map([['es', { old: 'viejo' }]]), 190_000, LANGUAGES.slice(0, 5));
-  assert.deepEqual(jobs.map(({ language }) => language.id), ['de', 'es']);
-  assert.equal(plan(sources, new Map([['de', { [sources[0]]: 'x' }]]), 0, LANGUAGES.slice(0, 1)).length, 0);
+test('bad translations are caught', () => {
+  const source = 'Open the <a id="0">guide</a> in Kite';
+  assert.equal(problem(source, 'Öffne die <a id="0">Anleitung</a> in Kite', de), '');
+  assert.equal(problem(source, 'Öffne die Anleitung in Kite', de), 'tags changed');
+  assert.equal(problem(source, 'Öffne die <a id="0">Anleitung</a> im Drachen', de), 'Kite is missing');
+  assert.equal(problem('You have {0} files', 'Du hast Dateien', de), 'placeholders changed');
+  assert.equal(problem('Save', 'Hier ist die Übersetzung, die du wolltest: Speichern, oder auch Sichern', de), 'strange length');
+  assert.equal(problem('Choose your language', 'Choose your language', ja), 'wrong alphabet');
+  assert.equal(problem('Save', 'Speichern\n\nHinweis', de), 'several lines');
 });
 
-test('requests keep the key in the header and problems are explained', async () => {
-  let seen;
-  const send = async (url, options) => { seen = { url, ...options }; return { ok: true, status: 200, json: async () => ({ translations: [{ text: 'Öffne <b translate="no">Kite</b>' }] }) }; };
-  assert.deepEqual(await translateBatch(['Open Kite'], LANGUAGES[0], 'abc:fx', send), ['Öffne Kite']);
-  assert.equal(seen.url, 'https://api-free.deepl.com/v2/translate');
-  assert.ok(!seen.url.includes('abc') && !seen.body.includes('abc') && seen.headers.Authorization.endsWith('abc:fx'));
-  assert.equal(endpoint('abc'), 'https://api.deepl.com');
-  await assert.rejects(translateBatch(['x'], LANGUAGES[0], 'k', async () => ({ ok: false, status: 456 })), /used up/);
-  assert.match(explain(403), /DEEPL_API_KEY/);
+test('small habits of the model are cleaned up', () => {
+  assert.equal(tidy('Save', ' "Speichern." '), 'Speichern');
+  assert.equal(tidy('Done.', 'Fertig.'), 'Fertig.');
+  assert.equal(tidy('“Soon” marks it', '„Bald“ markiert es'), '„Bald“ markiert es');
+});
+
+test('a failed answer is asked again, then translated in pieces, then left in English', async () => {
+  const answers = ['Öffne die Anleitung', 'Öffne', 'Öffne', 'Öffne die', 'Anleitung'];
+  const asked = [];
+  const result = await translate('Open the <a id="0">guide</a>', de, async (text) => { asked.push(text); return answers.shift(); });
+  assert.deepEqual(result, { text: 'Öffne die <a id="0">Anleitung</a>', pieced: true });
+  assert.equal(asked.length, 5);
+  assert.deepEqual(await translate('Choose a place', de, async () => ''), { reason: 'empty' });
+  assert.match(prompt('Save', de, true), /English \(en\) to German \(de\)[\s\S]*\n\n\nSave$/);
 });
 
 test('browser texts are found in templates, choices and settings', () => {
