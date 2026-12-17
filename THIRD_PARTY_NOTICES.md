@@ -19,7 +19,7 @@
 | gVisor (netstack) | Userspace network stack in the VPN helper | Apache-2.0 (LICENSES/gVisor-Apache-2.0.txt) | included |
 | BIP-39 English word list (github.com/bitcoin/bips) | The 2,048 words that sync codes are made from (`sync-helper/code/words.txt`) | MIT | included |
 | udp-over-tcp (Mullvad) | Protocol reference for udp2tcp obfuscation | MIT OR Apache-2.0 | reference only, not included |
-| Plus Jakarta Sans | UI font (self-hosted) | SIL OFL 1.1 (LICENSES/PlusJakartaSans-OFL.txt) | included in the website and in Kite’s built-in pages |
+| Plus Jakarta Sans | UI font (self-hosted) | SIL OFL 1.1 (LICENSES/PlusJakartaSans-OFL.txt) | included in the website, in Kite’s built-in pages and in the desktop browser’s window |
 | Instrument Serif | Display font (self-hosted) | SIL OFL 1.1 (LICENSES/InstrumentSerif-OFL.txt) | included in the website and in Kite’s built-in pages |
 | Geist Mono | Monospace font (self-hosted) | SIL OFL 1.1 (LICENSES/GeistMono-OFL.txt) | included in the website and in Kite’s built-in pages |
 | GitHub mark, from Octicons (github.com/primer/octicons) | The icon on links to Kite’s GitHub page | MIT; the mark is a trademark of GitHub, Inc. and only used to link to GitHub | included in the website |

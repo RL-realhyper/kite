@@ -41,6 +41,9 @@ cd "${_src_dir}"
 link_native_go
 
 kite_files=(
+  skia/ext/font_utils.cc
+  ui/gfx/platform_font_skia.cc
+  ui/gfx/render_text_harfbuzz.cc
   chrome/browser/browser_features.cc
   chrome/browser/about_flags.cc
   chrome/browser/browser_process_impl.cc

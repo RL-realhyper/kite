@@ -987,6 +987,8 @@ def apply(src, kite):
     kite_panel.apply(src)
     import kite_containers
     kite_containers.apply(src)
+    import kite_font
+    kite_font.apply(src)
     import kite_updates
     kite_updates.apply(src, kite)
     import kite_look
