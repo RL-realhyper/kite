@@ -53,8 +53,10 @@ const canonical = new URL(Astro.url.pathname, Astro.site);
     </style>
     <script>
       import '../scripts/retro-cursor';
+      let clickedHere = false;
       const reveal = () => {
         document.querySelectorAll('main .glass, main h2, main .lede, main .grid-3 > *').forEach((el) => el.classList.add('reveal'));
+        if (clickedHere) document.querySelectorAll('.reveal').forEach((el) => { if (el.getBoundingClientRect().top < innerHeight) el.classList.remove('reveal'); });
         const items = document.querySelectorAll('.reveal');
         items.forEach((el) => { const siblings = el.parentElement ? [...el.parentElement.children].filter((c) => c.classList.contains('reveal')) : []; el.style.setProperty('--reveal-step', String(Math.min(6, Math.max(0, siblings.indexOf(el))))); });
         if (!('IntersectionObserver' in window)) { items.forEach((el) => el.classList.add('in')); return; }
@@ -63,7 +65,10 @@ const canonical = new URL(Astro.url.pathname, Astro.site);
         items.forEach((el) => io.observe(el));
       };
       document.addEventListener('astro:page-load', reveal);
+      document.addEventListener('astro:before-swap', (event) => { const change = (event as Event & { viewTransition?: ViewTransition }).viewTransition; change?.ready.catch(() => 0); change?.skipTransition(); });
       document.addEventListener('astro:after-swap', () => {
+        clickedHere = true;
+        document.querySelectorAll('.reveal').forEach((el) => { if (el.getBoundingClientRect().top < innerHeight) el.classList.remove('reveal'); });
         document.documentElement.dataset.theme = localStorage.getItem('kite-theme') ?? (matchMedia('(prefers-color-scheme: dark)').matches ? 'twilight' : 'day');
       });
     </script>
