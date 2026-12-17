@@ -431,6 +431,7 @@ export const changelog: ChangelogRelease[] = [
           {
             date: '2026-12-17',
             changes: {
+              Changed: ['The desktop builds restarted with everything written so far: the VPN, sync, the extension store, YouTube blocking and the fixes from the first real build.'],
               Fixed: ['Publishing a finished build no longer stops when the code has moved on in the meantime.'],
               Added: [
                 'Finished builds are started on a virtual screen and clicked through automatically, with pictures.',

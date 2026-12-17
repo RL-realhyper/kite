@@ -8,3 +8,4 @@ Windows build restart marker
 2026-12-11 colour mixer uses ColorTransform
 2026-12-16 new design, scratchpad and file pages, retry on lost files
 2026-12-16 Shield, workspaces, site identity, tab zoom
+2026-12-17 Everything so far: VPN, sync, extension store, YouTube blocking, welcome and search fixes
