@@ -130,6 +130,36 @@ try {
       await sleep(1500);
       check('The Kite panel closes again', (await panels()).length === 0);
     });
+    await step('Containers keep cookies apart', async () => {
+      const address = 'http://news.localhost:8099/';
+      await tab.go(address);
+      await tab.run(`document.cookie='who=main;path=/'`);
+      await press('ctrl+shift+e');
+      await sleep(3000);
+      const panel = await connect((await panels())[0]);
+      const before = new Set((await pages()).map(({ id }) => id));
+      await panel.run(`chrome.send('kiteOpenContainer',['banking',''])`);
+      await sleep(3000);
+      const inside = (await pages()).find(({ id, url }) => !before.has(id) && url === address);
+      check('A container tab opens', Boolean(inside), inside?.url);
+      if (!inside) return;
+      const container = await connect(inside);
+      check('Containers keep cookies apart', (await container.run('document.cookie')) === '', await container.run('document.cookie'));
+      await container.run(`document.cookie='who=bank;path=/'`);
+      await screen('17-container');
+      const known = new Set((await pages()).map(({ id }) => id));
+      await container.run(`(()=>{const a=document.createElement('a');a.href='${address}?child';a.target='_blank';a.rel='noopener';document.body.append(a);a.click()})()`);
+      await sleep(3000);
+      const opened = (await pages()).find(({ id, url }) => !known.has(id) && url.includes('?child'));
+      const child = opened && (await connect(opened));
+      check('Links stay in their container', (await child?.run('document.cookie')) === 'who=bank', await child?.run('document.cookie'));
+      check('The normal tab keeps its own cookies', (await tab.run('document.cookie')) === 'who=main', await tab.run('document.cookie'));
+      child?.close();
+      container.close();
+      panel.close();
+      await press('ctrl+shift+e');
+      await sleep(1000);
+    });
     await step('The screenshot tool starts', async () => {
       await press('ctrl+shift+s');
       await sleep(2000);

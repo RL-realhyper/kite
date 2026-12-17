@@ -1627,5 +1627,17 @@
   "The browser window now looks like Kite all the way: our own icons, sky colours, a bigger address bar and no leftover title bar on Linux.": "Das Browserfenster sieht jetzt ganz nach Kite aus: eigene Symbole, Himmelsfarben, eine größere Adressleiste und keine übrig gebliebene Titelleiste unter Linux.",
   "Save your settings to a file and load them again, also on another computer.": "Speichere deine Einstellungen in einer Datei und lade sie wieder, auch auf einem anderen Computer.",
   "Open a few links from one page and they gather in a group. It’s written and goes into an upcoming test build.": "Öffne ein paar Links von einer Seite, und sie sammeln sich in einer Gruppe. Es ist geschrieben und kommt in eine der nächsten Testversionen.",
-  "Tabs you open from the same page gather in a group by themselves, and the Shield button shows how much it stopped.": "Tabs, die du von derselben Seite öffnest, sammeln sich von selbst in einer Gruppe, und der Shield-Knopf zeigt, wie viel er gestoppt hat."
+  "Tabs you open from the same page gather in a group by themselves, and the Shield button shows how much it stopped.": "Tabs, die du von derselben Seite öffnest, sammeln sich von selbst in einer Gruppe, und der Shield-Knopf zeigt, wie viel er gestoppt hat.",
+  "Banking, work, travel…": "Bank, Arbeit, Reisen …",
+  "Containers aren’t available in private windows.": "Container gibt es in privaten Fenstern nicht.",
+  "Delete with all its data?": "Mit allen Daten löschen?",
+  "Each container has its own cookies and sign-ins, so you can use two accounts on one site, or keep your bank apart from everything else.": "Jeder Container hat eigene Cookies und Anmeldungen. So kannst du auf einer Website zwei Konten nutzen oder deine Bank von allem anderen trennen.",
+  "Edit container": "Container bearbeiten",
+  "Open a website first, then choose a container for it.": "Öffne zuerst eine Website und wähle dann einen Container dafür.",
+  "Open here": "Hier öffnen",
+  "This tab is in it": "Dieser Tab ist darin",
+  "“Open here” opens {0} again in that container.": "„Hier öffnen“ öffnet {0} noch einmal in diesem Container.",
+  "Container tabs keep their own cookies and sign-ins, so you can use two accounts on one site or keep your bank apart.": "Container-Tabs behalten eigene Cookies und Anmeldungen. So kannst du zwei Konten auf einer Website nutzen oder deine Bank abtrennen.",
+  "Use two accounts on one site, or keep your bank apart: each container has its own cookies. It’s written and goes into an upcoming test build.": "Nutze zwei Konten auf einer Website oder trenne deine Bank ab: Jeder Container hat eigene Cookies. Es ist geschrieben und kommt in eine der nächsten Testversionen.",
+  "A master password for your saved logins": "Ein Hauptpasswort für deine gespeicherten Anmeldungen"
 }

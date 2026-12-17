@@ -117,6 +117,45 @@ def frame_page(src):
     features.replace_once(layout, CORNERS_SET, PAGE_CORNERS_SET)
 
 
+SKY = """void ToolbarView::OnPaintBackground(gfx::Canvas* canvas) {
+  AccessiblePaneView::OnPaintBackground(canvas);
+  if (display_mode_ != DisplayMode::kNormal || !GetColorProvider() ||
+      GetThemeProvider()->HasCustomImage(IDR_THEME_TOOLBAR)) {
+    return;
+  }
+  const bool active = !GetWidget() || GetWidget()->ShouldPaintAsActive();
+  cc::PaintFlags sky;
+  sky.setShader(gfx::CreateGradientShader(
+      gfx::Point(), gfx::Point(0, height()),
+      GetColorProvider()->GetColor(active ? ui::kColorFrameActive
+                                          : ui::kColorFrameInactive),
+      GetColorProvider()->GetColor(kColorToolbar)));
+  canvas->DrawRect(GetLocalBounds(), sky);
+}
+
+"""
+LAID_OUT = "void ToolbarView::Layout(PassKey) {\n"
+
+
+def paint_sky(src):
+    header = src / TOOLBAR / "toolbar_view.h"
+    declared = "  void Layout(PassKey) override;\n"
+    features.replace_once(header, declared, declared + "  void OnPaintBackground(gfx::Canvas* canvas) override;\n")
+    view = src / TOOLBAR / "toolbar_view.cc"
+    for include in (
+        "ui/gfx/skia_paint_util.h",
+        "ui/gfx/canvas.h",
+        "ui/color/color_provider.h",
+        "ui/color/color_id.h",
+        "ui/base/theme_provider.h",
+        "chrome/grit/theme_resources.h",
+        "chrome/browser/ui/color/chrome_color_id.h",
+        "cc/paint/paint_flags.h",
+    ):
+        features.add_include(view, "chrome/browser/ui/views/toolbar/toolbar_view.h", include)
+    features.replace_once(view, LAID_OUT, SKY + LAID_OUT)
+
+
 def add_buttons(src, kite):
     icons = src / "chrome/app/vector_icons"
     for name in ICONS:
@@ -127,7 +166,7 @@ def add_buttons(src, kite):
         icons / "BUILD.gn", first, "".join(f'    "{name}.icon",\n' for name in ICONS) + first
     )
     build = src / TOOLBAR / "BUILD.gn"
-    features.replace_once(build, '    "toolbar_view.cc",\n', '    "toolbar_view.cc",\n    "//chrome/browser/kite/kite_panel.cc",\n    "//chrome/browser/kite/tab_grouping.cc",\n    "//chrome/browser/kite/toolbar_buttons.cc",\n')
+    features.replace_once(build, '    "toolbar_view.cc",\n', '    "toolbar_view.cc",\n    "//chrome/browser/kite/containers.cc",\n    "//chrome/browser/kite/kite_panel.cc",\n    "//chrome/browser/kite/tab_grouping.cc",\n    "//chrome/browser/kite/toolbar_buttons.cc",\n')
     view = src / TOOLBAR / "toolbar_view.cc"
     features.add_include(view, "chrome/browser/ui/views/toolbar/toolbar_view.h", "chrome/browser/kite/toolbar_buttons.h")
     features.replace_once(view, BATTERY, BUTTONS + BATTERY)
@@ -162,4 +201,5 @@ def apply(src, kite):
     frame_page(src)
     add_buttons(src, kite)
     quiet_window(src)
+    paint_sky(src)
     kite_icons.apply(src, kite)

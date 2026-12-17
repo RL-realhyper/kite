@@ -3,6 +3,7 @@
 #include <memory>
 
 #include "chrome/browser/profiles/profile.h"
+#include "chrome/browser/ui/webui/kite/kite_containers_handler.h"
 #include "chrome/browser/ui/webui/kite/kite_panel_handler.h"
 #include "chrome/browser/ui/webui/kite/kite_prefs_handler.h"
 #include "chrome/browser/ui/webui/kite/kite_sites_handler.h"
@@ -45,6 +46,7 @@ KiteUI::KiteUI(content::WebUI* web_ui) : content::WebUIController(web_ui) {
       network::mojom::CSPDirectiveName::FontSrc, "font-src 'self' data:;");
   source->OverrideContentSecurityPolicy(
       network::mojom::CSPDirectiveName::ConnectSrc, "connect-src 'self';");
+  web_ui->AddMessageHandler(std::make_unique<KiteContainersHandler>());
   web_ui->AddMessageHandler(std::make_unique<KitePanelHandler>());
   web_ui->AddMessageHandler(std::make_unique<KitePrefsHandler>());
   web_ui->AddMessageHandler(std::make_unique<KiteSitesHandler>());

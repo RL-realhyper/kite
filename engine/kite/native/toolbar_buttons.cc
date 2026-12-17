@@ -13,6 +13,8 @@
 #include "base/values.h"
 #include "chrome/app/chrome_command_ids.h"
 #include "chrome/app/vector_icons/vector_icons.h"
+#include "chrome/browser/kite/containers.h"
+#include "chrome/browser/kite/kite_panel.h"
 #include "chrome/browser/kite/tab_grouping.h"
 #include "chrome/browser/kite/vpn_service.h"
 #include "chrome/browser/ui/browser_commands.h"
@@ -146,6 +148,61 @@ class KiteShieldButton : public KitePageButton, public TabStripModelObserver {
 BEGIN_METADATA(KiteShieldButton)
 END_METADATA
 
+class KiteContainerButton : public ToolbarButton, public TabStripModelObserver {
+  METADATA_HEADER(KiteContainerButton, ToolbarButton)
+
+ public:
+  explicit KiteContainerButton(BrowserWindowInterface* browser)
+      : ToolbarButton(base::BindRepeating(
+            [](BrowserWindowInterface* window) {
+              TogglePanel(window, "containers");
+            },
+            browser)),
+        browser_(browser) {
+    strip_ = browser->GetTabStripModel();
+    strip_->AddObserver(this);
+    Show(strip_->GetActiveWebContents());
+  }
+
+  ~KiteContainerButton() override {
+    if (strip_) {
+      strip_->RemoveObserver(this);
+    }
+  }
+
+  void OnTabStripModelChanged(
+      TabStripModel* tab_strip_model,
+      const TabStripModelChange& change,
+      const TabStripSelectionChange& selection) override {
+    Show(tab_strip_model->GetActiveWebContents());
+  }
+
+  void OnTabStripModelDestroyed(TabStripModel* tab_strip_model) override {
+    strip_->RemoveObserver(this);
+    strip_ = nullptr;
+  }
+
+ private:
+  void Show(content::WebContents* page) {
+    const std::string id = ContainerOf(page);
+    SetVisible(!id.empty());
+    if (id.empty()) {
+      return;
+    }
+    const std::u16string name = ContainerName(browser_->GetProfile(), id);
+    SetHighlight(name, ContainerColor(browser_->GetProfile(), id));
+    const std::u16string label = base::StrCat({u"Container: ", name});
+    SetTooltipText(label);
+    GetViewAccessibility().SetName(label, ax::mojom::NameFrom::kAttribute);
+  }
+
+  const raw_ptr<BrowserWindowInterface> browser_;
+  raw_ptr<TabStripModel> strip_ = nullptr;
+};
+
+BEGIN_METADATA(KiteContainerButton)
+END_METADATA
+
 class KiteVpnButton : public KitePageButton {
   METADATA_HEADER(KiteVpnButton, KitePageButton)
 
@@ -186,6 +243,7 @@ END_METADATA
 std::vector<std::unique_ptr<ToolbarButton>> CreateToolbarButtons(
     BrowserWindowInterface* browser) {
   std::vector<std::unique_ptr<ToolbarButton>> buttons;
+  buttons.push_back(std::make_unique<KiteContainerButton>(browser));
   buttons.push_back(std::make_unique<KiteShieldButton>(browser));
   buttons.push_back(std::make_unique<KiteVpnButton>(browser));
   buttons.push_back(std::make_unique<KitePageButton>(

@@ -4,6 +4,7 @@ import { addNativeListener, sendMessage, sendWithPromise } from '../lib/native-p
 import { KitePage, pageStyles } from './page';
 import '../browser/scratchpad-view';
 import '../components/update-note';
+import './containers';
 import './sync';
 import './vpn';
 import './workspaces';
@@ -15,6 +16,7 @@ const VIEWS = [
   { id: 'vpn', icon: 'vpn', label: 'VPN' },
   { id: 'scratchpad', icon: 'note', label: 'Notes' },
   { id: 'workspaces', icon: 'layers', label: 'Workspaces' },
+  { id: 'containers', icon: 'chip', label: 'Containers' },
   { id: 'sync', icon: 'cloud', label: 'Sync' },
 ] as const;
 
@@ -135,6 +137,7 @@ class KitePanel extends KitePage {
   private renderView() {
     if (this.view === 'vpn') return html`<main><kite-vpn-page compact></kite-vpn-page></main>`;
     if (this.view === 'workspaces') return html`<main><kite-workspaces-page compact></kite-workspaces-page></main>`;
+    if (this.view === 'containers') return html`<main><kite-containers-page compact></kite-containers-page></main>`;
     if (this.view === 'sync') return html`<main><kite-sync-page compact></kite-sync-page></main>`;
     if (this.view === 'scratchpad') return html`<main class="notes"><h1>Notes</h1><kite-scratchpad></kite-scratchpad></main>`;
     return html`<main class="shield">${this.renderShield()}</main>`;

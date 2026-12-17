@@ -186,6 +186,8 @@ body {
 """
 
 KITE_HOST_FILES = [
+    "kite_containers_handler.cc",
+    "kite_containers_handler.h",
     "kite_panel_handler.cc",
     "kite_panel_handler.h",
     "kite_prefs_handler.cc",
@@ -230,6 +232,7 @@ def add_kite_host(src, kite):
         ntp / "BUILD.gn",
         '    "new_tab_page_third_party_ui.h",\n  ]\n',
         '    "new_tab_page_third_party_ui.h",\n'
+        '    "//chrome/browser/ui/webui/kite/kite_containers_handler.h",\n'
         '    "//chrome/browser/ui/webui/kite/kite_panel_handler.h",\n'
         '    "//chrome/browser/ui/webui/kite/kite_prefs_handler.h",\n'
         '    "//chrome/browser/ui/webui/kite/kite_sites_handler.h",\n'
@@ -248,6 +251,7 @@ def add_kite_host(src, kite):
         ntp / "BUILD.gn",
         '    "new_tab_page_third_party_ui.cc",\n  ]\n',
         '    "new_tab_page_third_party_ui.cc",\n'
+        '    "//chrome/browser/ui/webui/kite/kite_containers_handler.cc",\n'
         '    "//chrome/browser/ui/webui/kite/kite_panel_handler.cc",\n'
         '    "//chrome/browser/ui/webui/kite/kite_prefs_handler.cc",\n'
         '    "//chrome/browser/ui/webui/kite/kite_sites_handler.cc",\n'

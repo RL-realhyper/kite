@@ -1548,5 +1548,8 @@
   "The browser window now looks like Kite all the way: our own icons, sky colours, a bigger address bar and no leftover title bar on Linux.": "La ventana del navegador ahora se ve como Kite por completo: iconos propios, colores de cielo, una barra de direcciones más grande y sin la barra de título sobrante en Linux.",
   "Save your settings to a file and load them again, also on another computer.": "Guarda tus ajustes en un archivo y vuelve a cargarlos, también en otro ordenador.",
   "Open a few links from one page and they gather in a group. It’s written and goes into an upcoming test build.": "Abre varios enlaces desde una página y se reúnen en un grupo. Está escrito y llegará en una próxima versión de prueba.",
-  "Tabs you open from the same page gather in a group by themselves, and the Shield button shows how much it stopped.": "Las pestañas que abres desde la misma página se reúnen solas en un grupo, y el botón de Shield muestra cuánto ha detenido."
+  "Tabs you open from the same page gather in a group by themselves, and the Shield button shows how much it stopped.": "Las pestañas que abres desde la misma página se reúnen solas en un grupo, y el botón de Shield muestra cuánto ha detenido.",
+  "Container tabs keep their own cookies and sign-ins, so you can use two accounts on one site or keep your bank apart.": "Las pestañas contenedor tienen sus propias cookies y sesiones, así que puedes usar dos cuentas en un mismo sitio o mantener tu banco aparte.",
+  "Use two accounts on one site, or keep your bank apart: each container has its own cookies. It’s written and goes into an upcoming test build.": "Usa dos cuentas en un mismo sitio o mantén tu banco aparte: cada contenedor tiene sus propias cookies. Está escrito y llegará en una próxima versión de prueba.",
+  "A master password for your saved logins": "Una contraseña maestra para tus inicios de sesión guardados"
 }

@@ -36,6 +36,7 @@ export const changelog: ChangelogRelease[] = [
             date: '2026-12-17',
             changes: {
               Added: [
+                'Container tabs keep their own cookies and sign-ins, so you can use two accounts on one site or keep your bank apart.',
                 'Tabs you open from the same page gather in a group by themselves, and the Shield button shows how much it stopped.',
                 'The tab sidebar can hide completely and slide back in when you point at the left edge.',
                 'Settings can put your tabs in a sidebar in the real browser. Fold it in, and it opens when you point at it.','Kite’s own tab bar in the real browser: tabs are rounded and stand apart from each other instead of growing out of the toolbar.'],

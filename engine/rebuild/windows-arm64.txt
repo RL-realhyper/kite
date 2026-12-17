@@ -2,3 +2,4 @@
 2026-12-17 Kite panel, screenshots, own tabs and toolbar, importing, page translator
 2026-12-17 Automatic updates and the hiding tab sidebar
 2026-12-17 Matching window, Shield count, tab groups, settings file
+2026-12-17 Container tabs and the sky gradient

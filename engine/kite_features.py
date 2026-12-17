@@ -120,6 +120,8 @@ NATIVE_FILES = {
     "tab_grouping.h": "chrome/browser/kite",
     "toolbar_buttons.cc": "chrome/browser/kite",
     "toolbar_buttons.h": "chrome/browser/kite",
+    "containers.cc": "chrome/browser/kite",
+    "containers.h": "chrome/browser/kite",
     "kite_panel.cc": "chrome/browser/kite",
     "kite_panel.h": "chrome/browser/kite",
     "kite_blocked_count.cc": "components/subresource_filter/content/browser",
@@ -897,6 +899,11 @@ def add_menu(src):
 
 
 def register_prefs(src):
+    add_include(
+        src / "chrome/browser/prefs/browser_prefs.cc",
+        "chrome/browser/browser_process_impl.h",
+        "chrome/browser/kite/containers.h",
+    )
     line = '  registry->RegisterDictionaryPref("kite.ui");\n'
     replace_once(
         src / "chrome/browser/prefs/browser_prefs.cc",
@@ -908,6 +915,7 @@ def register_prefs(src):
         + '  registry->RegisterBooleanPref("kite.hide_tab_sidebar", false);\n'
         + '  registry->RegisterBooleanPref("kite.updates.install", true);\n'
         + '  registry->RegisterBooleanPref("kite.updates.tell", true);\n'
+        + '  registry->RegisterListPref("kite.containers", kite::DefaultContainers());\n'
         + '  registry->RegisterDictionaryPref("kite.site_identity");\n'
         + '  registry->RegisterDictionaryPref("kite.workspaces");\n',
     )
@@ -977,6 +985,8 @@ def apply(src, kite):
     add_importing(src)
     import kite_panel
     kite_panel.apply(src)
+    import kite_containers
+    kite_containers.apply(src)
     import kite_updates
     kite_updates.apply(src, kite)
     import kite_look

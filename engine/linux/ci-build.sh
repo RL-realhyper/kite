@@ -45,10 +45,12 @@ kite_files=(
   chrome/browser/about_flags.cc
   chrome/browser/browser_process_impl.cc
   chrome/browser/chrome_browser_main.cc
+  chrome/browser/browsing_data/chrome_browsing_data_remover_delegate.cc
   chrome/browser/chrome_content_browser_client.cc
   chrome/browser/extensions/chrome_content_browser_client_extensions_part.cc
   chrome/browser/extensions/updater/extension_updater.cc
   chrome/browser/first_run/first_run.cc
+  chrome/browser/kite/containers.cc
   chrome/browser/kite/farbling_key.cc
   chrome/browser/kite/helper_process.cc
   chrome/browser/kite/kite_panel.cc
@@ -71,13 +73,17 @@ kite_files=(
   chrome/browser/prefs/browser_prefs.cc
   chrome/browser/renderer_context_menu/render_view_context_menu.cc
   chrome/browser/renderer_preferences_util.cc
+  chrome/browser/sessions/session_service_base.cc
   chrome/browser/sharing_hub/sharing_hub_features.cc
   chrome/browser/subresource_filter/chrome_content_subresource_filter_web_contents_helper_factory.cc
   chrome/browser/ui/accelerator_table.cc
   chrome/browser/ui/browser_command_controller.cc
+  chrome/browser/ui/browser_live_tab_context.cc
+  chrome/browser/ui/browser_tabrestore.cc
   chrome/browser/ui/browser_view_prefs.cc
   chrome/browser/ui/color/chrome_color_mixers.cc
   chrome/browser/ui/layout_constants.cc
+  chrome/browser/ui/navigator/browser_navigator.cc
   chrome/browser/ui/side_panel/side_panel_entry_id.cc
   chrome/browser/ui/side_panel/side_panel_metrics.cc
   chrome/browser/ui/tabs/tab_strip_prefs.cc
@@ -91,6 +97,7 @@ kite_files=(
   chrome/browser/ui/views/tabs/common/horizontal_tab_style_views.cc
   chrome/browser/ui/views/toolbar/toolbar_view.cc
   chrome/browser/ui/webui/chrome_web_ui_configs.cc
+  chrome/browser/ui/webui/kite/kite_containers_handler.cc
   chrome/browser/ui/webui/kite/kite_panel_handler.cc
   chrome/browser/ui/webui/kite/kite_prefs_handler.cc
   chrome/browser/ui/webui/kite/kite_sites_handler.cc

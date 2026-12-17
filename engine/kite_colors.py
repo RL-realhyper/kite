@@ -84,6 +84,8 @@ DARK = {
     "kColorSysStateFocusRing": "azure",
 }
 
+TOOLBAR = {"light": ("mist", "sky", 0.12), "dark": ("midnight", "dusk-indigo", 0.55)}
+
 TEXT_PAIRS = [
     ("kColorSysOnSurface", "kColorSysBase"),
     ("kColorSysOnSurface", "kColorSysOmniboxContainer"),
@@ -177,7 +179,12 @@ def cpp_assignments(scheme, indent):
     )
 
 
-def mixer_function(light, dark, accent):
+def toolbar_color(rgb, indent):
+    r, g, b = rgb
+    return f"{indent}mixer[kColorToolbar] = {{SkColorSetRGB(0x{r:02X}, 0x{g:02X}, 0x{b:02X})}};\n"
+
+
+def mixer_function(light, dark, accent, toolbar):
     r, g, b = accent
     return (
         "bool UsesKitePalette(const ui::ColorProviderKey& key) {\n"
@@ -199,11 +206,12 @@ def mixer_function(light, dark, accent):
         "    return;\n"
         "  }\n"
         "  ui::ColorMixer& mixer = provider->AddMixer();\n"
-        "  mixer[kColorToolbar] = {ui::kColorSysHeader};\n"
         "  if (key.color_mode == ui::ColorProviderKey::ColorMode::kDark) {\n"
+        + toolbar_color(toolbar["dark"], "    ")
         + cpp_assignments(dark, "    ")
         + "    return;\n"
         "  }\n"
+        + toolbar_color(toolbar["light"], "  ")
         + cpp_assignments(light, "  ")
         + "}\n"
         "\n"
@@ -212,6 +220,7 @@ def mixer_function(light, dark, accent):
 
 def apply(src, kite):
     palette = load_palette(kite)
+    toolbar = {mode: resolve(spec, palette) for mode, spec in TOOLBAR.items()}
     light = build_scheme(LIGHT, palette)
     dark = build_scheme(DARK, palette)
     path = src / MIXER_FILE
@@ -224,7 +233,7 @@ def apply(src, kite):
     text = text.replace(INCLUDE_ANCHOR, INCLUDE_ANCHOR + "".join(INCLUDES), 1)
     text = text.replace(
         FUNCTION_ANCHOR,
-        mixer_function(light, dark, palette[ACCENT]) + FUNCTION_ANCHOR,
+        mixer_function(light, dark, palette[ACCENT], toolbar) + FUNCTION_ANCHOR,
         1,
     )
     text = text.replace(CALL_ANCHOR, CALL_ANCHOR + "  AddKiteColorMixer(provider, key);\n", 1)
