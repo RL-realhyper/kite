@@ -204,6 +204,7 @@ export const changelog: ChangelogRelease[] = [
           {
             date: '2026-12-17',
             changes: {
+              Security: ['Google’s revenue pings are removed from the Android version.'],
               Changed: [
                 'Pages are translated on your own device now, in 57 languages. Google Translate is gone from Kite.','Shield’s filter lists are up to date as of 17 December.'],
               Added: [

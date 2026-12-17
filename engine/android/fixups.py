@@ -74,7 +74,113 @@ def removed_download_scanner(src):
     return "skipped the log of the download scanner, which the safe browsing removal patches take out"
 
 
-FIXUPS = [circular_includes_on_android, search_engine_suggestions, removed_download_scanner]
+DOWNLOAD = "chrome/browser/download"
+
+DEEP_SCAN = """  // Skip obfuscation if there are no matching connector policies and for
+  // report-only scans.
+  Profile* profile = Profile::FromBrowserContext(
+      content::DownloadItemUtils::GetBrowserContext(item));
+  if (profile) {
+    auto settings = safe_browsing::ShouldUploadBinaryForDeepScanning(item);
+    if (settings.has_value() &&
+        settings.value().block_until_verdict ==
+            enterprise_connectors::BlockUntilVerdict::kBlock) {
+      if (!item->GetUserData(
+              enterprise_obfuscation::DownloadObfuscationData::kUserDataKey)) {
+        item->SetUserData(
+            enterprise_obfuscation::DownloadObfuscationData::kUserDataKey,
+            std::make_unique<enterprise_obfuscation::DownloadObfuscationData>(
+                true));
+      }
+      return true;
+    }
+  }
+"""
+SHOWN_PREFS = """  content::BrowserContext* browser_context = web_contents->GetBrowserContext();
+  PrefService* prefs = Profile::FromBrowserContext(browser_context)->GetPrefs();
+"""
+SHOWN_ORIGINAL = "#if BUILDFLAG(IS_ANDROID)\n  safe_browsing::NotificationContentDetectionUkmUtil::\n"
+
+WITHOUT_SAFE_BROWSING = [
+    (
+        f"{DOWNLOAD}/chrome_download_manager_delegate.cc",
+        DEEP_SCAN,
+        "#if BUILDFLAG(SAFE_BROWSING_DOWNLOAD_PROTECTION)\n" + DEEP_SCAN + "#endif\n",
+    ),
+    (
+        f"{DOWNLOAD}/download_target_determiner.cc",
+        '#include "extensions/browser/extension_util.h"\n',
+        "#if BUILDFLAG(ENABLE_EXTENSIONS_CORE)\n#include \"extensions/browser/extension_util.h\"\n#endif\n",
+    ),
+    (
+        f"{DOWNLOAD}/download_ui_safe_browsing_util.cc",
+        '#include "base/metrics/histogram_functions.h"\n',
+        '#include "base/files/file_path.h"\n#include "base/metrics/histogram_functions.h"\n',
+    ),
+    (
+        "chrome/browser/enterprise/connectors/analysis/content_analysis_delegate.cc",
+        "  return GetBinaryUploadServiceForConnector(profile_, data_.settings);\n",
+        "  return nullptr;\n",
+    ),
+    ("chrome/browser/interstitials/enterprise_util.cc", SHOWN_PREFS, ""),
+    (
+        "chrome/browser/interstitials/enterprise_util.cc",
+        "      prefs->GetBoolean(prefs::kSafeBrowsingProceedAnywayDisabled),\n",
+        "      false,\n",
+    ),
+    (
+        "chrome/browser/notifications/persistent_notification_handler.cc",
+        SHOWN_ORIGINAL,
+        SHOWN_ORIGINAL.replace("(IS_ANDROID)", "(IS_ANDROID) && BUILDFLAG(SAFE_BROWSING_AVAILABLE)"),
+    ),
+]
+
+
+def removed_safe_browsing(src):
+    changed = 0
+    for name, old, new in WITHOUT_SAFE_BROWSING:
+        path = src / name
+        text = path.read_text(encoding="utf-8")
+        if (new and new in text) or (not new and old not in text):
+            continue
+        if text.count(old) != 1:
+            raise FixupError(f"{name} changed; review the fix-up for the removed safe browsing")
+        path.write_text(text.replace(old, new, 1), encoding="utf-8")
+        changed += 1
+    return f"left out what needs safe browsing in {changed} places"
+
+
+PING = "chrome/browser/android/rlz/rlz_ping_handler.cc"
+PING_STARTS = "  callback_ = std::move(callback);\n"
+PING_ENDS = "void RlzPingHandler::OnSimpleLoaderComplete(\n"
+NO_PING = "  std::move(callback).Run(false);\n  delete this;\n}\n\n"
+PING_VALUES = [
+    "constexpr int kMaxRetries = 10;\n\n",
+    'namespace {\nconst char kProtocolCgiVariable[] = "rep";\n}\n\n',
+]
+
+
+def no_revenue_pings(src):
+    path = src / PING
+    text = path.read_text(encoding="utf-8")
+    if PING_STARTS not in text and NO_PING in text:
+        return "already removed"
+    if any(text.count(part) != 1 for part in [PING_STARTS, PING_ENDS, *PING_VALUES]):
+        raise FixupError("rlz_ping_handler.cc changed; review the removal of the revenue pings")
+    text = text[: text.index(PING_STARTS)] + NO_PING + text[text.index(PING_ENDS) :]
+    for part in PING_VALUES:
+        text = text.replace(part, "", 1)
+    path.write_text(text, encoding="utf-8")
+    return "removed the revenue pings to Google"
+
+
+FIXUPS = [
+    circular_includes_on_android,
+    search_engine_suggestions,
+    removed_download_scanner,
+    removed_safe_browsing,
+    no_revenue_pings,
+]
 
 
 def main():
