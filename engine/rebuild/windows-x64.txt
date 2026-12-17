@@ -6,3 +6,4 @@
 2026-12-17 Master password and translation on the device, only what changed, continue 49976651833
 2026-12-17 Translator compile fix, only what changed, continue 49976651833
 2026-12-17 Clearer errors when collecting changes, continue 49976651833
+2026-12-18 Skip broken links when collecting changes, continue 49976651833

@@ -26,7 +26,7 @@ def main():
         kept = {item.filename[len(ROOT) :]: (item.file_size, item.CRC) for item in archive.infolist() if not item.is_dir() and item.filename.startswith(ROOT)}
     if not kept:
         sys.exit("::error title=Nothing to reuse::The earlier build tree has no source.")
-    files = [name for name, _ in trees.source_files(fresh)]
+    files = [name for name, entry in trees.source_files(fresh) if not entry.is_symlink() and os.path.isfile(entry.path)]
 
     def differs(name):
         path = os.path.join(fresh, name)
