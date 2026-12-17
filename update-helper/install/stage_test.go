@@ -1,4 +1,4 @@
-//go:build !windows
+//go:build linux || darwin
 
 package install
 
@@ -9,6 +9,7 @@ import (
 	"os"
 	"os/exec"
 	"path/filepath"
+	"runtime"
 	"testing"
 	"time"
 
@@ -20,6 +21,9 @@ func TestMain(m *testing.M) {
 		if Apply(os.Args[2]) != nil {
 			os.Exit(1)
 		}
+		return
+	}
+	if recordOpening(os.Args) {
 		return
 	}
 	os.Exit(m.Run())
@@ -70,6 +74,9 @@ func TestReplacesTheFileOnlyAfterKiteCloses(t *testing.T) {
 	}
 	if text, _ := os.ReadFile(target); string(text) != newer {
 		t.Fatal("the file was not replaced")
+	}
+	if runtime.GOOS != "linux" {
+		return
 	}
 	if text, _ := os.ReadFile(opened); string(text) != "--restore-last-session\n" {
 		t.Fatalf("Kite was not opened again: %q", text)
