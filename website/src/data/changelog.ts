@@ -141,6 +141,12 @@ export const changelog: ChangelogRelease[] = [
         icon: 'cloud',
         days: [
           {
+            date: '2026-12-17',
+            changes: {
+              Fixed: ['The greeting, the time and the sky on the new tab page change exactly with your computer’s clock, also right after it wakes up or when you come back to the tab.'],
+            },
+          },
+          {
             date: '2026-12-16',
             changes: {
               Changed: ['No more “Opening…” message when you open a site.'],

@@ -138,7 +138,9 @@ export class NewTabApp extends LitElement {
     this.shortcuts = shortcuts;
     this.blocked = blocked;
     b.onPrefsChanged((p) => { this.prefs = p; this.applyLook(); });
-    this.timers.push(window.setInterval(() => { this.now = new Date(); if (this.skyName === 'clock') this.applyLook(); }, 15_000));
+    this.followClock();
+    document.addEventListener('visibilitychange', this.followClock);
+    addEventListener('focus', this.followClock);
     addEventListener('keydown', this.onKey);
     addEventListener('pointerdown', this.onOutside);
     this.applyLook();
@@ -147,11 +149,23 @@ export class NewTabApp extends LitElement {
   disconnectedCallback() {
     super.disconnectedCallback();
     this.sky?.stop();
-    this.timers.forEach(clearInterval);
+    this.timers.forEach(clearTimeout);
+    clearTimeout(this.clockTimer);
+    document.removeEventListener('visibilitychange', this.followClock);
+    removeEventListener('focus', this.followClock);
     cancelAnimationFrame(this.kiteRaf);
     removeEventListener('keydown', this.onKey);
     removeEventListener('pointerdown', this.onOutside);
   }
+
+  private clockTimer = 0;
+
+  private followClock = () => {
+    this.now = new Date();
+    if (this.skyName === 'clock') this.applyLook();
+    clearTimeout(this.clockTimer);
+    this.clockTimer = window.setTimeout(this.followClock, 60_050 - (this.now.getTime() % 60_000));
+  };
 
   private oled = false;
 
