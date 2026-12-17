@@ -1,20 +1,25 @@
 {
-  "version": "202612161439",
-  "rules": 113487,
+  "version": "202612170016",
+  "rules": 113633,
   "skipped": 645,
-  "sha256": "8a3e710f09f8cb1a03f6721568978161d7c679bbfebfb3bd13b7a7d8d9606b6c",
+  "sha256": "bdf1a76daea9863973ec53229a2b78fc779f4fafd5fb18a62e1f25fa0214cae7",
+  "page": {
+    "generic": 13634,
+    "sites": 18184,
+    "skipped": 65
+  },
   "lists": [
     {
       "name": "EasyList",
       "url": "https://easylist.to/easylist/easylist.txt",
-      "version": "202612161439",
-      "sha256": "be8c9bfe30380ce096c64f32d4b8b8d19fc5a7c285f21a3c0857b3b897a69158"
+      "version": "202612170009",
+      "sha256": "4717d2d3a53037a6ef1c708dacb263ec1f75a2781498d9f8096fa6933b8362d7"
     },
     {
       "name": "EasyPrivacy",
       "url": "https://easylist.to/easylist/easyprivacy.txt",
-      "version": "202612161433",
-      "sha256": "fb9f31536b09de3e2e2972174ed068838e33c3797973181c49cb7a42667e19cf"
+      "version": "202612170016",
+      "sha256": "a879c56786e82e6613f889db9e2b81f4d4abefd80582342e2ab4b62a9b2dc763"
     }
   ]
 }

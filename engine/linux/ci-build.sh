@@ -64,6 +64,10 @@ kite_files=(
   chrome/browser/ui/webui/new_tab_page_third_party/new_tab_page_third_party_ui.cc
   components/subresource_filter/content/browser/content_subresource_filter_throttle_manager.cc
   components/subresource_filter/content/browser/kite_page_activation_throttle.cc
+  components/subresource_filter/content/renderer/subresource_filter_agent.cc
+  chrome/renderer/chrome_content_renderer_client.cc
+  chrome/renderer/kite/page_rules.cc
+  chrome/renderer/kite/page_shield.cc
   third_party/blink/renderer/core/frame/kite_farbling_seed.cc
   third_party/blink/renderer/core/frame/navigator_concurrent_hardware.cc
   third_party/blink/renderer/core/html/canvas/canvas_async_blob_creator.cc

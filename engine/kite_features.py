@@ -31,6 +31,9 @@ SHIELD_GRD = """<?xml version="1.0" encoding="UTF-8"?>
   <release seq="1">
     <includes>
       <include name="IDR_KITE_SHIELD_RULES" file="rules.bin" type="BINDATA" compress="gzip" />
+      <include name="IDR_KITE_SHIELD_PAGE_GENERIC" file="page-generic.txt" type="BINDATA" compress="false" />
+      <include name="IDR_KITE_SHIELD_PAGE_SITES" file="page-sites.txt" type="BINDATA" compress="false" />
+      <include name="IDR_KITE_SHIELD_PAGE_SCRIPT" file="page.js" type="BINDATA" compress="false" />
     </includes>
   </release>
 </grit>
@@ -43,11 +46,28 @@ SHIELD_RESOURCE_ID = """  "chrome/browser/resources/kite_shield/kite_shield_reso
 
 """
 
+PAGE_FILES = ("page-generic.txt", "page-sites.txt", "page.js")
+AGENT_INITIALIZE = "  // in the constructor, so we need an Initialize() method.\n  void Initialize();\n"
+AGENT_IS_FILTERING_DECLARED = "\n  bool IsFilteringCurrentDocument() const;\n"
+AGENT_CONSTRUCT_FILTER = "void SubresourceFilterAgent::ConstructFilter(\n"
+AGENT_IS_FILTERING = """bool SubresourceFilterAgent::IsFilteringCurrentDocument() const {
+  return filter_for_last_created_document_ &&
+         !filter_for_last_created_document_->activation_state()
+              .filtering_disabled_for_document;
+}
+
+"""
+AGENT_CREATED = "    subresource_filter_agent->Initialize();\n"
+
 NATIVE_FILES = {
     "farbling_key.cc": "chrome/browser/kite",
     "farbling_key.h": "chrome/browser/kite",
     "link_cleaner.cc": "chrome/browser/kite",
     "link_cleaner.h": "chrome/browser/kite",
+    "page_rules.cc": "chrome/renderer/kite",
+    "page_rules.h": "chrome/renderer/kite",
+    "page_shield.cc": "chrome/renderer/kite",
+    "page_shield.h": "chrome/renderer/kite",
     "site_identity.cc": "chrome/browser/kite",
     "site_identity.h": "chrome/browser/kite",
     "tab_zoom.h": "chrome/browser/kite",
@@ -315,6 +335,8 @@ def add_shield(src, kite, android=False):
     write(folder / "BUILD.gn", SHIELD_BUILD_GN)
     write(folder / "kite_shield_resources.grd", SHIELD_GRD)
     (folder / "rules.bin").write_bytes(data)
+    for name in PAGE_FILES:
+        shutil.copyfile(kite / "engine/shield" / name, folder / name)
     entry = '  # END "everything else" section.' if android else KITE_RESOURCE_ID
     replace_once(src / "tools/gritsettings/resource_ids.spec", entry, SHIELD_RESOURCE_ID + entry)
     paks = src / "chrome/chrome_paks.gni"
@@ -360,7 +382,28 @@ def add_shield(src, kite, android=False):
         "components/subresource_filter/content/browser/kite_page_activation_throttle.h",
     )
     replace_once(manager, SAFE_BROWSING_THROTTLE, KITE_THROTTLE)
+    add_page_shield(src)
     return details["rules"]
+
+
+def add_page_shield(src):
+    agent = src / "components/subresource_filter/content/renderer/subresource_filter_agent"
+    replace_once(agent.with_suffix(".h"), AGENT_INITIALIZE, AGENT_INITIALIZE + AGENT_IS_FILTERING_DECLARED)
+    replace_once(agent.with_suffix(".cc"), AGENT_CONSTRUCT_FILTER, AGENT_IS_FILTERING + AGENT_CONSTRUCT_FILTER)
+    client = src / "chrome/renderer/chrome_content_renderer_client.cc"
+    add_include(client, "chrome/renderer/google_accounts_private_api_extension.h", "chrome/renderer/kite/page_shield.h")
+    replace_once(client, AGENT_CREATED, AGENT_CREATED + "    new kite::PageShield(render_frame);\n")
+    build = src / "chrome/renderer/BUILD.gn"
+    entry = '    "chrome_content_renderer_client.cc",\n'
+    replace_once(
+        build,
+        entry,
+        entry
+        + '    "kite/page_rules.cc",\n    "kite/page_rules.h",\n'
+        + '    "kite/page_shield.cc",\n    "kite/page_shield.h",\n',
+    )
+    dependency = '    "//components/subresource_filter/content/renderer",\n'
+    replace_once(build, dependency, '    "//chrome/browser/resources/kite_shield:resources",\n' + dependency)
 
 
 def add_site_identity(src):
@@ -750,7 +793,7 @@ def quiet_shield_on_android(src):
 
 
 def apply_android(src, kite):
-    copy_native_files(src, kite, {"farbling_key", "kite_page_activation_throttle", "link_cleaner"})
+    copy_native_files(src, kite, {"farbling_key", "kite_page_activation_throttle", "link_cleaner", "page_rules", "page_shield"})
     rules = add_shield(src, kite, android=True)
     quiet_shield_on_android(src)
     add_farbling(src, kite)

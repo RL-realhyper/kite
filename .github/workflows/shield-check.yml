@@ -1,0 +1,39 @@
+name: Shield check
+
+on:
+  workflow_dispatch:
+  push:
+    branches: [main]
+    paths:
+      - engine/shield/**
+      - engine/kite/native/page_rules.*
+      - tests/native/**
+      - tools/shield-*.mjs
+      - .github/workflows/shield-check.yml
+
+permissions:
+  contents: read
+
+concurrency:
+  group: shield-check
+  cancel-in-progress: true
+
+jobs:
+  test:
+    name: Test Shield’s page rules
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          persist-credentials: false
+      - name: Compile and run
+        run: |
+          mkdir -p build/chrome/renderer/kite
+          cp engine/kite/native/page_rules.* build/chrome/renderer/kite/
+          g++ -std=c++20 -O1 -g -Wall -Wextra -Werror -fsanitize=address,undefined -Ibuild tests/native/page_rules_test.cc build/chrome/renderer/kite/page_rules.cc -o page_rules_test
+          ./page_rules_test engine/shield/page-sites.txt engine/shield/page-generic.txt 2>&1 | tee result.txt
+          echo "::notice title=Shield page rules::$(tail -n 2 result.txt | tr '\n' ' ')"
+      - name: Report a failure
+        if: failure()
+        run: echo "::error title=Shield page rules failed::$(tail -n 15 result.txt 2>/dev/null | awk '{printf "%s%%0A", $0}')"

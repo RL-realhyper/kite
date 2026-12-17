@@ -3,6 +3,7 @@ import { mkdirSync, readFileSync, writeFileSync } from 'node:fs';
 import { dirname, join } from 'node:path';
 import { fileURLToPath, pathToFileURL } from 'node:url';
 import { gzipSync } from 'node:zlib';
+import { convertPage } from './shield-page.mjs';
 
 const BLOCK = 1;
 const ALLOW = 2;
@@ -138,13 +139,17 @@ async function update(folder) {
   const data = encodeRules(rules);
   mkdirSync(folder, { recursive: true });
   writeFileSync(join(folder, 'rules.bin.gz'), gzipSync(data, { level: 9 }));
+  const page = convertPage(texts, JSON.parse(readFileSync(join(folder, 'page-rules.json'), 'utf8')));
+  if (page.counts.generic < 8_000 || page.counts.sites < 8_000) throw new Error('too few page rules were understood');
+  writeFileSync(join(folder, 'page-generic.txt'), page.generic);
+  writeFileSync(join(folder, 'page-sites.txt'), page.sites);
   const version = lists.map((list) => list.version).sort().at(-1);
-  writeFileSync(join(folder, 'rules.json'), `${JSON.stringify({ version, rules: rules.length, skipped, sha256: createHash('sha256').update(data).digest('hex'), lists }, null, 2)}\n`);
-  return { version, rules: rules.length, skipped, size: data.length };
+  writeFileSync(join(folder, 'rules.json'), `${JSON.stringify({ version, rules: rules.length, skipped, sha256: createHash('sha256').update(data).digest('hex'), page: page.counts, lists }, null, 2)}\n`);
+  return { version, rules: rules.length, skipped, size: data.length, page: page.counts };
 }
 
 if (process.argv[1] && import.meta.url === pathToFileURL(process.argv[1]).href) {
   const folder = join(dirname(fileURLToPath(import.meta.url)), '..', 'engine', 'shield');
   const result = await update(folder);
-  console.log(`Shield rules ${result.version}: ${result.rules} rules, ${result.skipped} not supported, ${(result.size / 1e6).toFixed(1)} MB (${(readFileSync(join(folder, 'rules.bin.gz')).length / 1e6).toFixed(1)} MB packed)`);
+  console.log(`Shield rules ${result.version}: ${result.rules} rules, ${result.skipped} not supported, ${(result.size / 1e6).toFixed(1)} MB (${(readFileSync(join(folder, 'rules.bin.gz')).length / 1e6).toFixed(1)} MB packed); ${result.page.generic} hiding rules for every site, ${result.page.sites} for single sites, ${result.page.skipped} not supported`);
 }

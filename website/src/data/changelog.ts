@@ -177,6 +177,14 @@ export const changelog: ChangelogRelease[] = [
         icon: 'shield-check',
         days: [
           {
+            date: '2026-12-17',
+            changes: {
+              Changed: ['Shield’s filter lists are up to date as of 17 December.'],
+              Added: [
+                'Shield hides the empty boxes that blocked ads leave behind, with more than 30,000 rules from EasyList.','Shield takes ads out of YouTube videos. It worked on every video we tried on the real site, and goes into the next builds.'],
+            },
+          },
+          {
             date: '2026-12-16',
             changes: {
               Security: ['Synced data is encrypted with AES-256 before it leaves a device. It goes directly over your network or through a folder you already sync, and there’s no Kite server.'],
@@ -395,6 +403,12 @@ export const changelog: ChangelogRelease[] = [
         summary: 'How Kite is built for Windows, macOS, Linux and Android, the Beta and Nightly channels, and the source code.',
         icon: 'tools',
         days: [
+          {
+            date: '2026-12-17',
+            changes: {
+              Added: ['Shield’s page rules have their own tests that run after every change.'],
+            },
+          },
           {
             date: '2026-12-16',
             changes: {

@@ -165,6 +165,10 @@ check() {
     chrome/browser/kite/farbling_key.cc
     chrome/browser/kite/link_cleaner.cc
     chrome/browser/prefs/browser_prefs.cc
+    chrome/renderer/chrome_content_renderer_client.cc
+    chrome/renderer/kite/page_rules.cc
+    chrome/renderer/kite/page_shield.cc
+    components/subresource_filter/content/renderer/subresource_filter_agent.cc
     components/subresource_filter/content/browser/content_subresource_filter_throttle_manager.cc
     components/subresource_filter/content/browser/kite_page_activation_throttle.cc
     components/subresource_filter/content/browser/profile_interaction_manager.cc

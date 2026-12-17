@@ -1,0 +1,6 @@
+{
+  "youtube": {
+    "hosts": ["youtube.com", "youtube-nocookie.com", "youtubekids.com"],
+    "tasks": [["request", { "paths": ["playbackContext.contentPlaybackContext", "playerRequest.playbackContext.contentPlaybackContext"], "key": "isInlinePlaybackNoAd", "value": true }], ["skipWait", { "player": "#movie_player" }], ["prune", { "keys": ["adPlacements", "adSlots", "playerAds", "adBreakHeartbeatParams"], "globals": ["ytInitialPlayerResponse", "playerResponse"], "entries": [{ "lists": ["entries"], "path": "command.reelWatchEndpoint.adClientParams.isAd" }] }]]
+  }
+}
