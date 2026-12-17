@@ -1,5 +1,6 @@
 import { html as litHtml, type TemplateResult } from 'lit';
 import { readTemplate, type Spot } from './i18n-text';
+import { demo } from './runtime';
 import { currentDictionary, useDictionary, type Dictionary } from './words';
 
 export { phrase, t, texts } from './words';
@@ -22,7 +23,7 @@ export function pickLanguage(wanted: readonly string[], available: Iterable<stri
   return 'en';
 }
 
-export const language = typeof navigator === 'undefined' ? 'en' : pickLanguage([navigator.language], ids.keys());
+export const language = typeof navigator === 'undefined' ? 'en' : pickLanguage([(demo && new URLSearchParams(location.search).get('lang')) || navigator.language], ids.keys());
 
 if (language !== 'en') {
   try {

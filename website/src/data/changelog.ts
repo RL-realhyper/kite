@@ -524,12 +524,16 @@ export const changelog: ChangelogRelease[] = [
                 'Changing pages no longer flashes dark at the edges. The shrinking and blurring effect is gone, and pages switch at once.',
                 'The website no longer turns light when you open another page while your computer is in dark mode.','The light and dark switch works every time after moving between pages, and sits next to the menu on phones.'],
               Changed: [
+                'The menus have room for six entries each, with the demo, the guide and the list of what works in them.',
                 'Copying a file on the source code page shows a tick and says it was copied.',
                 'Twenty-three more languages are being translated on GitHub’s free machines with an open translation model.',
                 'The phone menu is grouped and easier to tap.',
                 'Switching between light and dark now spreads out from the button.',
                 'A new top bar: the highlight glides between links, Product and Help open into panels, and a small kite flies along the bar as you scroll.','Tidier spacing on phones: smaller gaps, even edges and neater cards.'],
               Added: [
+                'A guide for moving to Kite from another browser, including how to bring your passwords with a file.',
+                'A page called “What works today” that says for Linux, Windows, macOS and Android what has been checked in a finished build, what hasn’t been tested yet and what is only planned.',
+                'Try Kite on the website: its real new tab page and settings run right on the page, in English and German. Pick a sky or a theme and watch it change. Nothing you do there is sent or kept.',
                 'The website is available in German, checked text by text. The language menu is at the very bottom of every page.',
                 'A language menu at the very bottom of every page, ready for about 20 languages. Visitors get their own language automatically, and nothing is sent to a translation service while you browse.',
                 'An OLED mode with a true black background, next to Light, Dark and Automatic in the new theme menu.',

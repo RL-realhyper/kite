@@ -44,6 +44,7 @@ prototype/
 
 
 website/public/source/
+website/public/demo/
 website/dist/
 website/.astro/
 

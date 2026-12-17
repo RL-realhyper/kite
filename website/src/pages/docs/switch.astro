@@ -1,0 +1,36 @@
+---
+import Prose from '../../layouts/Prose.astro';
+---
+<Prose title="Move to Kite" lede="Bring your things from Chrome, Edge, Brave, Firefox and other browsers. Everything stays on your computer, and your old browser isn’t changed.">
+  <p><strong>Where it stands:</strong> importing is written and comes with the next test builds. It hasn’t been tested in a finished build yet. <a href="/status/">See what works today.</a></p>
+
+  <h2>Bookmarks, history and search engines</h2>
+  <ol>
+    <li>Open Kite’s settings and choose <strong>Import bookmarks, passwords and settings</strong>. Kite also asks about it the first time it starts.</li>
+    <li>Pick the browser. If you have several profiles there, each one is listed by its name.</li>
+    <li>Choose what to bring and press <strong>Import</strong>.</li>
+  </ol>
+  <p>Your bookmarks keep their folders. If Kite’s bookmarks bar is still empty, they go straight onto it. Otherwise they get a folder of their own, so nothing gets mixed up.</p>
+  <p>Kite finds Chrome, Edge, Brave, Vivaldi, Opera, Chromium and Firefox by itself. On a Mac it also lists Safari, if macOS lets Kite read its files.</p>
+
+  <h2>Your browser isn’t in the list</h2>
+  <p>Almost every browser can save its bookmarks as an HTML file. Do that there, then pick <strong>Bookmarks HTML file</strong> in Kite.</p>
+
+  <h2>Passwords</h2>
+  <p>Chrome, Edge and Brave lock their saved passwords so that other programs can’t read them. That’s a good thing, so Kite doesn’t try to get around it. You can move them with a file instead:</p>
+  <ol>
+    <li>In your old browser, open the password settings and export your passwords as a CSV file.</li>
+    <li>In Kite, open the password settings and import that file.</li>
+    <li>Delete the file afterwards and empty the bin. Anyone who opens it can read every password in it.</li>
+  </ol>
+
+  <h2>What you’ll need to do again</h2>
+  <ul>
+    <li><strong>Sign in to websites.</strong> Kite leaves cookies behind on purpose, because trackers live in them too.</li>
+    <li><strong>Add your extensions.</strong> You can get them from the Chrome Web Store. You may not need an ad blocker any more, because Kite has one built in.</li>
+    <li><strong>Enter payment cards.</strong> They aren’t copied.</li>
+  </ul>
+
+  <h2>Not sure yet?</h2>
+  <p>Keep your old browser. Both work side by side, and <a href="/demo/">you can try Kite’s new tab and settings on this website</a> first.</p>
+</Prose>

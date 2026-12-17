@@ -83,7 +83,7 @@ export function ready(sources, memory) {
 }
 
 function build() {
-  const files = globSync('**/*.html', { cwd: DIST }).filter((file) => file !== '404.html');
+  const files = globSync('**/*.html', { cwd: DIST }).filter((file) => file !== '404.html' && !/^demo[\\/]app[\\/]/.test(file));
   const pages = files.map((file) => ({ file, path: pagePath(file), html: readFileSync(join(DIST, file), 'utf8') }));
   const site = /<link rel="canonical" href="(https?:\/\/[^/"]+)/.exec(pages[0].html)[1];
   const sources = new Set(pages.flatMap(({ html }) => [...collect(html)]));

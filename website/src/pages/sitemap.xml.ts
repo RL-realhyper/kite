@@ -1,6 +1,6 @@
 import type { APIRoute } from 'astro';
 
-const pages = ['/', '/download/', '/features/', '/privacy/', '/vpn/', '/compare/', '/source/', '/docs/', '/docs/install-windows/', '/docs/install-macos/', '/docs/install-linux/', '/docs/install-android/', '/docs/verify/', '/docs/build/', '/docs/faq/', '/changelog/', '/security/', '/press/', '/about/'];
+const pages = ['/', '/download/', '/features/', '/demo/', '/status/', '/privacy/', '/vpn/', '/compare/', '/source/', '/docs/', '/docs/switch/', '/docs/install-windows/', '/docs/install-macos/', '/docs/install-linux/', '/docs/install-android/', '/docs/verify/', '/docs/build/', '/docs/faq/', '/changelog/', '/security/', '/press/', '/about/'];
 
 export const GET: APIRoute = ({ site }) => {
   const urls = pages.map((p) => `<url><loc>${new URL(p, site)}</loc></url>`).join('');

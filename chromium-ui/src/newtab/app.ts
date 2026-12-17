@@ -5,6 +5,7 @@ import { bridge, type Shortcut } from '../lib/bridge';
 import type { PrefValue, Prefs } from '../lib/prefs';
 import { applyAppearance } from '../lib/theme';
 import { focusRing } from '../components/controls';
+import { demo } from '../lib/runtime';
 import { SKIES, cssGradient, isDark, paletteFor, startSky, type SkyHandle } from '../../../motion/sky';
 
 const ENGINES = [
@@ -343,7 +344,7 @@ export class NewTabApp extends LitElement {
         ${p['ntp.searchPosition'] === 'hidden' ? nothing : html`
           <form class="search glass" role="search" @submit=${this.submit}>
             <kite-icon name="search" size="20"></kite-icon>
-            <input type="search" placeholder="Search privately or type a URL" aria-label="Search or enter address" autofocus />
+            <input type="search" placeholder="Search privately or type a URL" aria-label="Search or enter address" ?autofocus=${!demo} />
             <div class="engine-wrap">
               <button type="button" class="engine" aria-haspopup="menu" aria-expanded=${String(this.engineMenu)} @click=${() => (this.engineMenu = !this.engineMenu)}>${engine.label}<kite-icon name="chevron-down" size="14"></kite-icon></button>
               ${this.engineMenu ? html`<div class="menu" role="menu">${ENGINES.map((en) => html`<button role="menuitemradio" aria-checked=${String(en.value === engine.value)} @click=${() => { this.set('search.engine', en.value); this.engineMenu = false; }}>${en.label}${en.value === engine.value ? html`<kite-icon name="check" size="16"></kite-icon>` : nothing}</button>`)}</div>` : nothing}

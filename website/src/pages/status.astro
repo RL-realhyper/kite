@@ -1,0 +1,78 @@
+---
+import Base from '../layouts/Base.astro';
+import Icon from '../components/Icon.astro';
+import { groups, states, systems, updated } from '../data/status';
+import { release } from '../data/platforms';
+
+const legend = Object.entries(states);
+const published = release.files.length > 0;
+---
+<Base title="What works today" description="An honest list of what works in Kite on Linux, Windows, macOS and Android, what hasn’t been tested yet and what is only planned.">
+  <section class="head"><div class="wrap stack">
+    <h1 class="display display-l">What works today</h1>
+    <p class="lede">Kite is still being built. This list says what we’ve checked, what we haven’t, and what doesn’t exist yet.</p>
+    <p class="muted updated">Last updated on {updated}. {published ? <a href="/download/">Download the latest build</a> : 'There’s nothing to download yet.'}</p>
+  </div></section>
+
+  <section class="section"><div class="wrap">
+    <ul class="legend">
+      {legend.map(([id, state]) => <li><span class:list={['mark', id]}><Icon name={state.icon} size={14} /></span><span><strong>{state.label}</strong><small>{state.meaning}</small></span></li>)}
+    </ul>
+    {groups.map((group) => (
+      <div class="glass box">
+        <table>
+          <caption>{group.title}</caption>
+          <thead><tr><th scope="col"><span class="sr">What</span></th>{systems.map((name) => <th scope="col" translate="no">{name}</th>)}</tr></thead>
+          <tbody>
+            {group.rows.map((row) => (
+              <tr>
+                <th scope="row">{row.label}{row.note && <small>{row.note}</small>}</th>
+                {row.states.map((id, i) => (
+                  <td><span class="system" aria-hidden="true" translate="no">{systems[i]}</span><span class="state"><span class:list={['mark', id]}><Icon name={states[id].icon} size={14} /></span><span>{states[id].label}</span></span></td>
+                ))}
+              </tr>
+            ))}
+          </tbody>
+        </table>
+      </div>
+    ))}
+    <p class="muted after">Found something that’s wrong here? <a href="/security/">Tell us about security problems</a> privately, and see <a href="/changelog/">the changelog</a> for everything that changed.</p>
+  </div></section>
+</Base>
+
+<style>
+  .head { padding: var(--head-top) 0 8px; background: linear-gradient(180deg, var(--kite-theme-bg-sky-top), var(--kite-theme-bg-canvas)); }
+  .section { padding-top: 40px; }
+  .updated { margin: 0; font-size: 15px; }
+  .legend { display: grid; grid-template-columns: repeat(auto-fit, minmax(min(230px, 100%), 1fr)); gap: 16px 24px; margin: 0 0 32px; padding: 0; list-style: none; }
+  .legend li { display: flex; gap: 12px; }
+  .legend strong { display: block; font: 600 15px/24px var(--font-ui); }
+  .legend small { color: var(--kite-theme-text-secondary); font-size: 14px; line-height: 1.45; }
+  .box { padding: 8px 12px 12px; margin-bottom: 24px; }
+  table { width: 100%; border-collapse: separate; border-spacing: 0; table-layout: fixed; }
+  caption { padding: 18px 12px 8px; text-align: left; font: 400 28px/1.2 var(--font-display); color: var(--kite-theme-text-primary); }
+  th, td { padding: 14px 12px; text-align: left; vertical-align: top; overflow-wrap: anywhere; }
+  thead th { font: 600 14px/1.4 var(--font-ui); color: var(--kite-theme-text-secondary); }
+  thead th:first-child { width: 40%; }
+  tbody th { font: 600 15px/1.45 var(--font-ui); }
+  tbody th small { display: block; margin-top: 4px; font: 400 13px/1.5 var(--font-ui); color: var(--kite-theme-text-secondary); }
+  tbody tr > * { border-top: 1px solid var(--kite-theme-border-subtle); }
+  .state { display: flex; align-items: flex-start; gap: 8px; font-size: 14px; line-height: 22px; }
+  .system { display: none; }
+  .mark { display: grid; place-items: center; flex: none; width: 22px; height: 22px; border-radius: 50%; }
+  .mark.works { background: #1F7A4D; color: #fff; }
+  .mark.written { background: color-mix(in srgb, var(--kite-theme-accent-default) 18%, transparent); color: var(--kite-theme-text-primary); }
+  .mark.planned { background: var(--kite-theme-accent-lavender); color: var(--kite-theme-text-primary); }
+  .mark.none { background: color-mix(in srgb, var(--kite-theme-text-secondary) 20%, transparent); color: var(--kite-theme-text-primary); }
+  .sr { position: absolute; width: 1px; height: 1px; overflow: hidden; clip-path: inset(50%); white-space: nowrap; }
+  .after { margin: 8px 0 0; }
+  @media (max-width: 820px) {
+    table, tbody { display: block; }
+    caption { display: block; }
+    thead { position: absolute; width: 1px; height: 1px; overflow: hidden; clip-path: inset(50%); }
+    tr { display: grid; grid-template-columns: 1fr 1fr; gap: 12px 8px; padding: 16px 8px; border-top: 1px solid var(--kite-theme-border-subtle); }
+    tbody tr > * { border: none; padding: 0; }
+    tbody th { grid-column: 1 / -1; }
+    .system { display: block; margin-bottom: 4px; font: 600 12px/1.4 var(--font-ui); color: var(--kite-theme-text-secondary); }
+  }
+</style>

@@ -1,5 +1,5 @@
 import { parentOrigin } from './embed';
-import { insideKite } from './runtime';
+import { demo, insideKite } from './runtime';
 import { ExtensionStore, type Extension, type UnpackedResult } from './extensions';
 import { Vault, type VaultRecord, type VaultStatus } from './vault';
 import { DEFAULT_PREFS, PREF_STORAGE_KEY, type PrefValue, type Prefs } from './prefs';
@@ -172,7 +172,7 @@ const DEFAULT_SHORTCUTS: Shortcut[] = [
   { id: 's3', title: 'News', url: 'https://news.example' },
   { id: 's4', title: 'Mail', url: 'https://mail.example' },
   { id: 's5', title: 'Code', url: 'https://codeberg.org' },
-].filter((s) => !insideKite || !s.url.endsWith('.example'));
+].filter((s) => !(insideKite || demo) || !s.url.endsWith('.example'));
 
 class LocalBridge implements BrowserBridge {
   private shortcuts: Shortcut[] = (() => { try { return JSON.parse(localStorage.getItem(SHORTCUT_KEY) ?? '') as Shortcut[]; } catch { return DEFAULT_SHORTCUTS; } })();
@@ -184,7 +184,7 @@ class LocalBridge implements BrowserBridge {
     return this.saveShortcuts();
   }
   async removeShortcut(id: string) { this.shortcuts = this.shortcuts.filter((s) => s.id !== id); return this.saveShortcuts(); }
-  async getBlockedThisWeek() { return insideKite ? null : 2481; }
+  async getBlockedThisWeek() { return insideKite || demo ? null : 2481; }
   async navigate(input: string) {
     const url = resolveInput(input, String(this.prefs['search.engine']));
     if (window.parent !== window) window.parent.postMessage({ type: 'kite-navigate', url }, parentOrigin());
@@ -518,7 +518,15 @@ export function bridge(): BrowserBridge {
   return instance;
 }
 
-export function nativeSettings(): NativeBridge | undefined {
+export type NativeSettings = Pick<NativeBridge, 'isAvailable' | 'isEditable' | 'searchEngines'>;
+
+const DEMO_ENGINES: SearchEngine[] = [['DuckDuckGo', 'duckduckgo.com'], ['Brave Search', 'search.brave.com'], ['Startpage', 'startpage.com'], ['Mojeek', 'mojeek.com']]
+  .map(([name, keyword]) => ({ id: keyword, name, keyword, isDefault: keyword === 'duckduckgo.com', canMakeDefault: true }));
+
+const DEMO_SETTINGS: NativeSettings = { isAvailable: (key) => key in NATIVE_PREFS, isEditable: () => true, searchEngines: () => DEMO_ENGINES };
+
+export function nativeSettings(): NativeSettings | undefined {
   const current = bridge();
-  return current instanceof NativeBridge ? current : undefined;
+  if (current instanceof NativeBridge) return current;
+  return demo ? DEMO_SETTINGS : undefined;
 }

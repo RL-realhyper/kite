@@ -6,8 +6,8 @@
   "license": "MPL-2.0",
   "scripts": {
     "dev": "astro dev",
-    "prebuild": "node ../tools/site-assets.mjs && node ../tools/source-archive.mjs",
-    "predev": "node ../tools/site-assets.mjs && node ../tools/source-archive.mjs",
+    "prebuild": "node ../tools/site-assets.mjs && node ../tools/source-archive.mjs && cd ../chromium-ui && npm run build:demo",
+    "predev": "node ../tools/site-assets.mjs && node ../tools/source-archive.mjs && cd ../chromium-ui && npm run build:demo",
     "build": "astro build",
     "preview": "astro preview"
   },
