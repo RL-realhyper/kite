@@ -33,6 +33,12 @@ export const changelog: ChangelogRelease[] = [
         icon: 'tab',
         days: [
           {
+            date: '2026-12-17',
+            changes: {
+              Added: ['Kite’s own tab bar in the real browser: tabs are rounded and stand apart from each other instead of growing out of the toolbar.'],
+            },
+          },
+          {
             date: '2026-12-16',
             changes: {
               Changed: ['Pages keep their round corners while they zoom in and out when you switch tabs.'],
@@ -82,6 +88,12 @@ export const changelog: ChangelogRelease[] = [
         summary: 'The toolbar, the main menu, zoom and keyboard shortcuts.',
         icon: 'search',
         days: [
+          {
+            date: '2026-12-17',
+            changes: {
+              Added: ['Buttons for Shield, the VPN and workspaces next to the address bar. The VPN button turns blue once Mullvad has confirmed the connection.'],
+            },
+          },
           {
             date: '2026-12-16',
             changes: {
@@ -380,7 +392,8 @@ export const changelog: ChangelogRelease[] = [
             date: '2026-12-17',
             changes: {
               Fixed: ['The built-in settings show the Kite logo instead of Chromium’s.'],
-              Added: ['Kite’s pages and the address bar show the kite instead of a plain globe.'],
+              Added: [
+                'In the real browser the page now sits in a rounded frame, and the tab bar and toolbar share one calm colour with a bright address bar.','Kite’s pages and the address bar show the kite instead of a plain globe.'],
             },
           },
           {

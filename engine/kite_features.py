@@ -113,6 +113,9 @@ NATIVE_FILES = {
     "vpn_route.h": "chrome/browser/kite",
     "vpn_service.cc": "chrome/browser/kite",
     "vpn_service.h": "chrome/browser/kite",
+    "page_frame.h": "chrome/browser/kite",
+    "toolbar_buttons.cc": "chrome/browser/kite",
+    "toolbar_buttons.h": "chrome/browser/kite",
     "kite_browser_profiles.cc": "chrome/browser/importer",
     "kite_browser_profiles.h": "chrome/browser/importer",
     "kite_chromium_importer.cc": "chrome/utility/importer",
@@ -941,4 +944,6 @@ def apply(src, kite):
     register_prefs(src)
     add_sync(src)
     add_importing(src)
+    import kite_look
+    kite_look.apply(src, kite)
     return rules

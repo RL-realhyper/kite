@@ -1,0 +1,117 @@
+#include "chrome/browser/kite/toolbar_buttons.h"
+
+#include <string>
+#include <utility>
+
+#include "base/callback_list.h"
+#include "base/functional/bind.h"
+#include "base/values.h"
+#include "chrome/app/chrome_command_ids.h"
+#include "chrome/app/vector_icons/vector_icons.h"
+#include "chrome/browser/kite/vpn_service.h"
+#include "chrome/browser/ui/browser_commands.h"
+#include "chrome/browser/ui/browser_window/public/browser_window_interface.h"
+#include "chrome/browser/ui/views/toolbar/toolbar_button.h"
+#include "ui/accessibility/ax_enums.mojom.h"
+#include "ui/base/metadata/metadata_header_macros.h"
+#include "ui/base/metadata/metadata_impl_macros.h"
+#include "ui/base/window_open_disposition_utils.h"
+#include "ui/color/color_id.h"
+#include "ui/color/color_provider.h"
+#include "ui/events/event.h"
+#include "ui/gfx/vector_icon_types.h"
+#include "ui/views/accessibility/view_accessibility.h"
+#include "ui/views/layout/flex_layout_types.h"
+#include "ui/views/view_class_properties.h"
+
+namespace kite {
+
+namespace {
+
+constexpr int kFirstToHide = 100;
+
+void RunCommand(BrowserWindowInterface* browser,
+                int command,
+                const ui::Event& event) {
+  chrome::ExecuteCommandWithDisposition(
+      browser, command, ui::DispositionFromEventFlags(event.flags()));
+}
+
+class KitePageButton : public ToolbarButton {
+  METADATA_HEADER(KitePageButton, ToolbarButton)
+
+ public:
+  KitePageButton(BrowserWindowInterface* browser,
+                 int command,
+                 const gfx::VectorIcon& icon,
+                 const std::u16string& name)
+      : ToolbarButton(base::BindRepeating(&RunCommand, browser, command)) {
+    SetVectorIcon(icon);
+    SetLabelFor(name);
+    SetProperty(views::kFlexBehaviorKey,
+                views::FlexSpecification(
+                    views::LayoutOrientation::kHorizontal,
+                    views::MinimumFlexSizeRule::kPreferredSnapToZero,
+                    views::MaximumFlexSizeRule::kPreferred)
+                    .WithOrder(kFirstToHide));
+  }
+
+ protected:
+  void SetLabelFor(const std::u16string& name) {
+    SetTooltipText(name);
+    GetViewAccessibility().SetName(name, ax::mojom::NameFrom::kAttribute);
+  }
+};
+
+BEGIN_METADATA(KitePageButton)
+END_METADATA
+
+class KiteVpnButton : public KitePageButton {
+  METADATA_HEADER(KiteVpnButton, KitePageButton)
+
+ public:
+  explicit KiteVpnButton(BrowserWindowInterface* browser)
+      : KitePageButton(browser, IDC_KITE_VPN, kKiteVpnIcon, u"VPN") {
+    subscription_ = VpnService::Get().AddCallback(base::BindRepeating(
+        &KiteVpnButton::OnVpnChanged, base::Unretained(this)));
+    OnVpnChanged();
+  }
+
+ protected:
+  SkColor GetForegroundColor(ButtonState state) const override {
+    if (connected_ && state != STATE_DISABLED && GetColorProvider()) {
+      return GetColorProvider()->GetColor(ui::kColorSysPrimary);
+    }
+    return ToolbarButton::GetForegroundColor(state);
+  }
+
+ private:
+  void OnVpnChanged() {
+    const base::DictValue state = VpnService::Get().Snapshot();
+    const bool on = state.FindBool("on").value_or(false);
+    connected_ = on && state.FindBool("verified").value_or(false);
+    SetLabelFor(connected_ ? u"VPN is on" : on ? u"VPN is connecting" : u"VPN");
+    UpdateIcon();
+  }
+
+  bool connected_ = false;
+  base::CallbackListSubscription subscription_;
+};
+
+BEGIN_METADATA(KiteVpnButton)
+END_METADATA
+
+}  // namespace
+
+std::vector<std::unique_ptr<ToolbarButton>> CreateToolbarButtons(
+    BrowserWindowInterface* browser) {
+  std::vector<std::unique_ptr<ToolbarButton>> buttons;
+  buttons.push_back(std::make_unique<KitePageButton>(
+      browser, IDC_KITE_SHIELD, kKiteShieldIcon, u"Shield"));
+  buttons.push_back(std::make_unique<KiteVpnButton>(browser));
+  buttons.push_back(std::make_unique<KitePageButton>(
+      browser, IDC_KITE_WORKSPACES, kKiteWorkspacesIcon, u"Workspaces"));
+  return buttons;
+}
+
+}  // namespace kite

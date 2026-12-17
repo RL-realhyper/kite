@@ -10,7 +10,7 @@ ACCENT = "deep-sky"
 
 LIGHT = {
     "kColorSysHeader": "mist",
-    "kColorSysHeaderInactive": ("mist", "pearl", 0.5),
+    "kColorSysHeaderInactive": "mist",
     "kColorSysHeaderContainer": ("mist", "sky", 0.45),
     "kColorSysHeaderContainerInactive": ("mist", "sky", 0.25),
     "kColorSysOnHeaderPrimary": "slate-navy",
@@ -23,7 +23,7 @@ LIGHT = {
     "kColorSysBase": "pearl",
     "kColorSysBaseContainer": ("pearl", "mist", 0.7),
     "kColorSysBaseContainerElevated": "pearl",
-    "kColorSysOmniboxContainer": ("pearl", "mist", 0.8),
+    "kColorSysOmniboxContainer": "pearl",
     "kColorSysSurface": "pearl",
     "kColorSysSurfaceContainerLowest": "pearl",
     "kColorSysSurfaceContainerLow": ("pearl", "mist", 0.3),
@@ -48,7 +48,7 @@ LIGHT = {
 
 DARK = {
     "kColorSysHeader": "midnight",
-    "kColorSysHeaderInactive": ("midnight", "dusk-indigo", 0.3),
+    "kColorSysHeaderInactive": "midnight",
     "kColorSysHeaderContainer": ("midnight", "dusk-indigo", 0.7),
     "kColorSysHeaderContainerInactive": ("midnight", "dusk-indigo", 0.45),
     "kColorSysOnHeaderPrimary": "star-white",
@@ -61,7 +61,7 @@ DARK = {
     "kColorSysBase": "dusk-indigo",
     "kColorSysBaseContainer": ("dusk-indigo", "midnight", 0.45),
     "kColorSysBaseContainerElevated": ("dusk-indigo", "violet-haze", 0.25),
-    "kColorSysOmniboxContainer": ("dusk-indigo", "midnight", 0.45),
+    "kColorSysOmniboxContainer": "dusk-indigo",
     "kColorSysSurface": "dusk-indigo",
     "kColorSysSurfaceContainerLowest": "midnight",
     "kColorSysSurfaceContainerLow": ("dusk-indigo", "midnight", 0.4),
@@ -91,6 +91,9 @@ TEXT_PAIRS = [
     ("kColorSysOnSurfaceSubtle", "kColorSysSurfaceContainerHighest"),
     ("kColorSysOnSurfaceSecondary", "kColorSysBase"),
     ("kColorSysOnSurfacePrimary", "kColorSysBase"),
+    ("kColorSysOnSurface", "kColorSysHeader"),
+    ("kColorSysOnSurfaceSubtle", "kColorSysHeader"),
+    ("kColorSysOnSurfacePrimary", "kColorSysHeader"),
     ("kColorSysOnHeaderPrimary", "kColorSysHeader"),
     ("kColorSysOnHeaderPrimary", "kColorSysStateHeaderSelect"),
     ("kColorSysOnHeaderPrimaryInactive", "kColorSysHeaderInactive"),
@@ -100,6 +103,7 @@ TEXT_PAIRS = [
 ]
 
 INCLUDES = [
+    '#include "chrome/browser/ui/color/chrome_color_id.h"\n',
     '#include "third_party/skia/include/core/SkColor.h"\n',
     '#include "ui/color/color_id.h"\n',
     '#include "ui/color/color_mixer.h"\n',
@@ -195,6 +199,7 @@ def mixer_function(light, dark, accent):
         "    return;\n"
         "  }\n"
         "  ui::ColorMixer& mixer = provider->AddMixer();\n"
+        "  mixer[kColorToolbar] = {ui::kColorSysHeader};\n"
         "  if (key.color_mode == ui::ColorProviderKey::ColorMode::kDark) {\n"
         + cpp_assignments(dark, "    ")
         + "    return;\n"
