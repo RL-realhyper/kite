@@ -3236,5 +3236,10 @@ jobs:
           if gh release view "${tag}" -R "${GITHUB_REPOSITORY}" >/dev/null 2>&1; then
             gh release delete "${tag}" --cleanup-tag --yes -R "${GITHUB_REPOSITORY}"
           fi
-          gh release create "${tag}" release/* --prerelease --latest=false --target "${GITHUB_SHA}" --title "Kite Nightly ${VERSION} for Windows" --notes "${notes}" -R "${GITHUB_REPOSITORY}"
+          publish() { gh release create "${tag}" release/* --prerelease --latest=false --title "Kite Nightly ${VERSION} for Windows" --notes "${notes}" -R "${GITHUB_REPOSITORY}" "$@" 2> problem.txt; }
+          if ! publish --target "${GITHUB_SHA}"; then
+            echo "::warning title=Release with the exact commit failed::$(tail -c 600 problem.txt | tr '\n' ' ')"
+            gh release delete "${tag}" --cleanup-tag --yes -R "${GITHUB_REPOSITORY}" 2>/dev/null || true
+            publish || { echo "::error title=Nightly not published::$(tail -c 900 problem.txt | tr '\n' ' ')"; exit 1; }
+          fi
           echo "::notice title=Kite Nightly for Windows published::${VERSION} is live on the ${tag} release."

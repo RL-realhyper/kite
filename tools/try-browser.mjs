@@ -1,0 +1,120 @@
+import { spawn } from 'node:child_process';
+import { mkdirSync, mkdtempSync, writeFileSync } from 'node:fs';
+import { createServer } from 'node:http';
+import { tmpdir } from 'node:os';
+import { join } from 'node:path';
+
+const [program, shots = 'shots'] = process.argv.slice(2);
+const sleep = (ms) => new Promise((done) => setTimeout(done, ms));
+const PORT = 9333;
+const results = [];
+mkdirSync(shots, { recursive: true });
+
+const server = createServer((request, reply) => {
+  reply.setHeader('Content-Type', 'text/html; charset=utf-8');
+  reply.end(request.url.startsWith('/land') ? '<title>Landed</title><h1>Landed</h1>' : `<title>Test page</title><h1>Test page</h1><div class="ad-banner" id="ad">Advert</div><a id="go" href="http://other.example.test:8099/land?utm_source=x&fbclid=abc&id=5">Go</a><canvas id="c" width="220" height="60"></canvas><script>const x=document.getElementById('c').getContext('2d');x.font='18px Arial';x.fillStyle='#f60';x.fillRect(5,5,80,30);x.fillStyle='#069';x.fillText('Kite check 123',8,30);let h=0;for(const v of x.getImageData(0,0,220,60).data)h=(h*31+v)|0;window.fingerprint=h;</script>`);
+}).listen(8099);
+
+const child = spawn(program, ['--no-sandbox', `--remote-debugging-port=${PORT}`, `--user-data-dir=${mkdtempSync(join(tmpdir(), 'kite-try-'))}`, '--window-size=1280,860', '--window-position=0,0', '--host-resolver-rules=MAP *.example.test 127.0.0.1'], { stdio: ['ignore', 'ignore', 'pipe'] });
+let log = '';
+child.stderr.on('data', (data) => { log = (log + data).slice(-6000); });
+
+const pages = async () => (await (await fetch(`http://127.0.0.1:${PORT}/json`)).json()).filter((item) => item.type === 'page');
+
+async function connect(target) {
+  const socket = new WebSocket(target.webSocketDebuggerUrl);
+  await new Promise((done, fail) => { socket.onopen = done; socket.onerror = fail; });
+  let id = 0;
+  const waiting = new Map();
+  socket.onmessage = ({ data }) => { const message = JSON.parse(data); waiting.get(message.id)?.(message.result); waiting.delete(message.id); };
+  const send = (method, params = {}) => new Promise((done) => { waiting.set(++id, done); socket.send(JSON.stringify({ id, method, params })); });
+  const run = async (expression) => { const reply = await send('Runtime.evaluate', { expression, awaitPromise: true, returnByValue: true }); return reply?.exceptionDetails ? `error: ${reply.exceptionDetails.exception?.description?.slice(0, 120)}` : reply?.result?.value; };
+  const go = async (url, wait = 2500) => { await send('Page.navigate', { url }); await sleep(wait); };
+  return { send, run, go, close: () => socket.close() };
+}
+
+function screen(name) {
+  return new Promise((done) => spawn('import', ['-window', 'root', join(shots, `${name}.png`)], { stdio: 'ignore' }).on('close', done).on('error', done));
+}
+
+function check(name, ok, detail = '') {
+  results.push({ name, ok, detail: String(detail).slice(0, 160) });
+}
+
+async function step(name, action) {
+  try { await action(); } catch (error) { check(name, false, error.message); }
+}
+
+try {
+  let open = [];
+  for (let i = 0; i < 120 && !open.length; i++) { await sleep(500); try { open = await pages(); } catch { open = []; } }
+  check('The window opens', open.length > 0, open.map(({ url }) => url).join(' '));
+  if (open.length) {
+    await sleep(4000);
+    await screen('1-first-start');
+    open = await pages();
+    check('The welcome opens on the first start', open.some(({ url }) => url.includes('kite/welcome')), open.map(({ url }) => url).join(' '));
+    const tab = await connect(open[0]);
+    for (const [name, url, words] of [['2-new-tab', 'chrome://newtab/', ''], ['3-settings', 'chrome://kite/settings', 'Appearance'], ['4-shield', 'chrome://kite/shield', 'Shield'], ['5-vpn', 'chrome://kite/vpn', 'Mullvad'], ['6-sync', 'chrome://kite/sync', 'Sync'], ['7-workspaces', 'chrome://kite/workspaces', 'Workspaces']]) {
+      await step(`${url} works`, async () => {
+        await tab.go(url, 3000);
+        const text = await tab.run(`(()=>{const read=(root)=>[...root.childNodes].map(n=>n.nodeType===3?n.textContent:n.nodeType===1&&!['STYLE','SCRIPT'].includes(n.tagName)?read(n.shadowRoot??n):'').join(' ');return read(document.body).replace(/\\s+/g,' ').trim()})()`);
+        await screen(name);
+        check(`${url} works`, typeof text === 'string' && text.length > 20 && text.includes(words), text);
+      });
+    }
+    await step('A normal page loads', async () => { await tab.go('http://news.example.test:8099/'); check('A normal page loads', (await tab.run('document.title')) === 'Test page', await tab.run('document.title')); });
+    await step('Fingerprints differ between sites', async () => {
+      const first = await tab.run('window.fingerprint');
+      await tab.go('http://shop.example2.test:8099/', 10);
+      await tab.go('http://127.0.0.1:8099/');
+      const second = await tab.run('window.fingerprint');
+      check('Fingerprints differ between sites', typeof first === 'number' && typeof second === 'number' && first !== second, `${first} ${second}`);
+    });
+    await step('Tracking codes are removed from links', async () => {
+      await tab.go('http://127.0.0.1:8099/');
+      await tab.run(`document.getElementById('go').click()`);
+      await sleep(2500);
+      const address = await tab.run('location.href');
+      check('Tracking codes are removed from links', /\?id=5$/.test(address), address);
+    });
+    await step('Ad servers are blocked', async () => {
+      await tab.go('https://example.com/', 4000);
+      const reply = await tab.run(`new Promise(d=>{const s=document.createElement('script');s.src='https://securepubads.g.doubleclick.net/tag/js/gpt.js';s.onload=()=>d('loaded');s.onerror=()=>d('blocked');document.head.append(s);setTimeout(()=>d('no answer'),8000)})`);
+      const normal = await tab.run(`fetch('https://example.com/').then(r=>r.status).catch(e=>String(e))`);
+      check('Ad servers are blocked', reply === 'blocked' && normal === 200, `${reply}, normal page ${normal}`);
+    });
+    await step('Empty ad boxes are hidden', async () => { await tab.go('http://news.example.test:8099/'); check('Empty ad boxes are hidden', (await tab.run(`getComputedStyle(document.getElementById('ad')).display`)) === 'none'); });
+    await step('The Chrome Web Store can install', async () => {
+      await tab.go('https://chromewebstore.google.com/detail/ublock-origin-lite/ddkjiahejlhfcafbddmgiahcphecmpfh', 7000);
+      await screen('8-web-store');
+      check('The Chrome Web Store can install', (await tab.run('typeof chrome?.webstorePrivate')) === 'object', await tab.run('location.host+" "+document.title'));
+    });
+    await step('YouTube plays without ads', async () => {
+      await tab.go('https://www.youtube.com/', 6000);
+      await tab.run(`[...document.querySelectorAll('button')].find(b=>/reject all/i.test(b.innerText||b.ariaLabel||''))?.click()`);
+      await sleep(4000);
+      let ads = 0;
+      let played = 0;
+      for (const id of ['dQw4w9WgXcQ', 'QxdXh-aPwOk', 'MW_OU5duS3w']) {
+        await tab.go(`https://www.youtube.com/watch?v=${id}`, 3000);
+        await tab.run(`document.querySelector('video')?.play?.().catch(()=>0)`);
+        await sleep(9000);
+        if (await tab.run(`Boolean(document.querySelector('#movie_player')?.classList.contains('ad-showing')||window.ytInitialPlayerResponse?.adPlacements?.length)`)) ads += 1;
+        if ((await tab.run(`document.querySelector('video')?.currentTime??0`)) > 1) played += 1;
+      }
+      await screen('9-youtube');
+      check('YouTube plays without ads', ads === 0 && played > 0, `${played} of 3 played, ${ads} with ads, ${await tab.run('document.title')}`);
+    });
+    tab.close();
+  }
+} catch (error) {
+  check('The test finished', false, error.message);
+}
+child.kill();
+server.close();
+writeFileSync(join(shots, 'results.json'), JSON.stringify(results, null, 1));
+for (const { name, ok, detail } of results) console.log(`${ok ? 'OK  ' : 'FAIL'} ${name}${detail ? `: ${detail}` : ''}`);
+if (!results[0]?.ok) console.log(log);
+console.log(`::notice title=Trying the finished Kite::${results.map(({ name, ok, detail }) => `${ok ? 'OK' : 'NOT OK'} ${name}${ok ? '' : ` (${detail})`}`).join('%0A').replaceAll('\n', ' ')}`);
+process.exit(0);

@@ -446,7 +446,12 @@ function publishStep(channel, os) {
           if gh release view "\${tag}" -R "\${GITHUB_REPOSITORY}" >/dev/null 2>&1; then
             gh release delete "\${tag}" --cleanup-tag --yes -R "\${GITHUB_REPOSITORY}"
           fi
-          gh release create "\${tag}" release/* --prerelease --latest=false --target "\${GITHUB_SHA}" --title "Kite Nightly \${VERSION} for ${title}" --notes "\${notes}" -R "\${GITHUB_REPOSITORY}"
+          publish() { gh release create "\${tag}" release/* --prerelease --latest=false --title "Kite Nightly \${VERSION} for ${title}" --notes "\${notes}" -R "\${GITHUB_REPOSITORY}" "$@" 2> problem.txt; }
+          if ! publish --target "\${GITHUB_SHA}"; then
+            echo "::warning title=Release with the exact commit failed::$(tail -c 600 problem.txt | tr '\\n' ' ')"
+            gh release delete "\${tag}" --cleanup-tag --yes -R "\${GITHUB_REPOSITORY}" 2>/dev/null || true
+            publish || { echo "::error title=Nightly not published::$(tail -c 900 problem.txt | tr '\\n' ' ')"; exit 1; }
+          fi
           echo "::notice title=Kite Nightly for ${title} published::\${VERSION} is live on the \${tag} release."`;
   }
   return `      - name: Add the files to the draft pre-release
@@ -459,8 +464,10 @@ function publishStep(channel, os) {
           for attempt in 1 2 3 4 5; do
             if gh release view "\${tag}" -R "\${GITHUB_REPOSITORY}" >/dev/null 2>&1; then
               gh release upload "\${tag}" release/* --clobber -R "\${GITHUB_REPOSITORY}" && break
-            elif gh release create "\${tag}" release/* --draft --prerelease --target "\${GITHUB_SHA}" --title "Kite Beta \${VERSION}" --notes "\${notes}" -R "\${GITHUB_REPOSITORY}"; then
+            elif gh release create "\${tag}" release/* --draft --prerelease --title "Kite Beta \${VERSION}" --notes "\${notes} Built from \${GITHUB_SHA::7}." -R "\${GITHUB_REPOSITORY}" 2> problem.txt; then
               break
+            else
+              echo "::warning title=Draft release, attempt \${attempt}::$(tail -c 600 problem.txt | tr '\\n' ' ')"
             fi
             [ "\${attempt}" -lt 5 ] || { echo "::error title=Release upload failed::Could not add the ${title} files to \${tag}."; exit 1; }
             sleep 20

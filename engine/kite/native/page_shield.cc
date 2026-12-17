@@ -61,15 +61,12 @@ PageRules PageShield::RulesForDocument() const {
       origin.opaque()
           ? origin.GetTupleOrPrecursorTupleIfOpaque().host()
           : origin.host();
-  const size_t registry_length =
-      net::registry_controlled_domains::GetCanonicalHostRegistryLength(
+  const std::optional<std::string_view> registry =
+      net::registry_controlled_domains::GetCanonicalHostRegistry(
           host, net::registry_controlled_domains::EXCLUDE_UNKNOWN_REGISTRIES,
           net::registry_controlled_domains::EXCLUDE_PRIVATE_REGISTRIES);
-  return FindPageRules(
-      Resource(IDR_KITE_SHIELD_PAGE_SITES),
-      NamesForHost(host, registry_length == std::string::npos
-                             ? 0
-                             : registry_length));
+  return FindPageRules(Resource(IDR_KITE_SHIELD_PAGE_SITES),
+                       NamesForHost(host, registry ? registry->size() : 0));
 }
 
 void PageShield::DidClearWindowObject() {

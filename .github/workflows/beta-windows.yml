@@ -3215,8 +3215,10 @@ jobs:
           for attempt in 1 2 3 4 5; do
             if gh release view "${tag}" -R "${GITHUB_REPOSITORY}" >/dev/null 2>&1; then
               gh release upload "${tag}" release/* --clobber -R "${GITHUB_REPOSITORY}" && break
-            elif gh release create "${tag}" release/* --draft --prerelease --target "${GITHUB_SHA}" --title "Kite Beta ${VERSION}" --notes "${notes}" -R "${GITHUB_REPOSITORY}"; then
+            elif gh release create "${tag}" release/* --draft --prerelease --title "Kite Beta ${VERSION}" --notes "${notes} Built from ${GITHUB_SHA::7}." -R "${GITHUB_REPOSITORY}" 2> problem.txt; then
               break
+            else
+              echo "::warning title=Draft release, attempt ${attempt}::$(tail -c 600 problem.txt | tr '\n' ' ')"
             fi
             [ "${attempt}" -lt 5 ] || { echo "::error title=Release upload failed::Could not add the Windows files to ${tag}."; exit 1; }
             sleep 20

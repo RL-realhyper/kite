@@ -12,3 +12,4 @@ Android build restart marker
 2026-12-16 fixed headers, early check of Kite files, time limit
 2026-12-16 Keep search suggestions when Android edits an engine
 New design, Shield, link cleaning and fingerprinting protection
+2026-12-17 Kite welcome, YouTube and empty ad boxes in Shield

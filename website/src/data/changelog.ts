@@ -422,7 +422,10 @@ export const changelog: ChangelogRelease[] = [
           {
             date: '2026-12-17',
             changes: {
-              Added: ['Shield’s page rules have their own tests that run after every change.'],
+              Fixed: ['Publishing a finished build no longer stops when the code has moved on in the meantime.'],
+              Added: [
+                'Finished builds are started on a virtual screen and clicked through automatically, with pictures.',
+                'The first complete Kite was built: the Linux version installs on Debian, Ubuntu, Fedora and openSUSE, and as a Flatpak.','Shield’s page rules have their own tests that run after every change.'],
             },
           },
           {
