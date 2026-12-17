@@ -515,9 +515,11 @@ export const changelog: ChangelogRelease[] = [
             date: '2026-12-17',
             changes: {
               Fixed: [
+                'The file list on the source code page lines up, long names end in dots, and searching hides folders without a match.',
                 'Changing pages no longer flashes dark at the edges. The shrinking and blurring effect is gone, and pages switch at once.',
                 'The website no longer turns light when you open another page while your computer is in dark mode.','The light and dark switch works every time after moving between pages, and sits next to the menu on phones.'],
               Changed: [
+                'Copying a file on the source code page shows a tick and says it was copied.',
                 'Twenty-three more languages are being translated on GitHub’s free machines with an open translation model.',
                 'The phone menu is grouped and easier to tap.',
                 'Switching between light and dark now spreads out from the button.',

@@ -28,11 +28,12 @@ const kb = (b: number) => (b > 1048576 ? `${(b / 1048576).toFixed(1)} MB` : `${M
 
   <section class="section" id="browse" style="padding-top:24px">
     <div class="wrap">
-      <div class="viewer glass" data-manifest="/source/manifest.json">
-        <aside class="tree" aria-label="Files"><div class="tree-search"><Icon name="search" size={16} /><input type="search" placeholder="Find a file" aria-label="Find a file" /></div><ul class="root"></ul></aside>
+      <div class="viewer glass" data-manifest="/source/manifest.json" data-text-lines="{0} lines" data-text-binary="binary" data-text-binary-note="This is a binary file. Download the archive to get it." data-text-failed="This file couldn’t be loaded. Try again." data-text-copied="Copied" data-text-copy-failed="Couldn’t copy">
+        <aside class="tree" aria-label="Files"><div class="tree-search"><Icon name="search" size={16} /><input type="search" placeholder="Find a file" aria-label="Find a file" /></div><div class="tree-list"><ul class="root"></ul><p class="none muted" hidden>No files found.</p></div></aside>
         <div class="code-pane">
           <div class="file-bar"><span class="path mono">Choose a file</span><span class="info muted"></span>
-            <button class="icon-btn copy" type="button" aria-label="Copy file" disabled><Icon name="copy" size={18} /></button>
+            <span class="copied" role="status"></span>
+            <button class="icon-btn copy" type="button" aria-label="Copy file" title="Copy file" disabled><span class="before"><Icon name="copy" size={18} /></span><span class="after"><Icon name="check" size={18} /></span></button>
             <a class="icon-btn raw" aria-label="Open raw file" target="_blank" rel="noopener"><Icon name="external-link" size={18} /></a>
           </div>
           <pre class="lines"><code></code></pre>
@@ -52,9 +53,10 @@ const kb = (b: number) => (b > 1048576 ? `${(b / 1048576).toFixed(1)} MB` : `${M
   .actions { display: flex; gap: 12px; flex-wrap: wrap; justify-content: center; }
   .meta { display: inline-flex; align-items: center; gap: 8px; padding: 8px 16px; border-radius: 999px; font-size: 13px; color: var(--kite-theme-text-secondary); }
   .sha { font-size: 12px; color: var(--kite-theme-text-secondary); word-break: break-all; max-width: 620px; }
-  .viewer { display: grid; grid-template-columns: 300px 1fr; height: 640px; overflow: hidden; padding: 0; }
-  .tree { overflow: auto; padding: 14px 10px; background: var(--kite-theme-bg-surface-sunken); border-right: 1px solid var(--kite-theme-border-subtle); }
-  .tree-search { display: flex; align-items: center; gap: 8px; margin: 0 4px 10px; padding: 8px 12px; border-radius: 12px; background: var(--kite-theme-bg-surface); color: var(--kite-theme-text-secondary); }
+  .viewer { display: grid; grid-template: minmax(0, 1fr) / 300px minmax(0, 1fr); height: 640px; overflow: clip; padding: 0; }
+  .tree-list { flex: 1; min-height: 0; overflow: auto; overscroll-behavior: contain; padding: 0 10px 14px; }
+  .tree { display: flex; flex-direction: column; min-height: 0; background: var(--kite-theme-bg-surface-sunken); border-right: 1px solid var(--kite-theme-border-subtle); }
+  .tree-search { display: flex; align-items: center; gap: 8px; margin: 14px 14px 10px; padding: 8px 12px; border-radius: 12px; background: var(--kite-theme-bg-surface-strong); box-shadow: 0 0 0 1px var(--kite-theme-border-subtle); color: var(--kite-theme-text-secondary); }
   .tree-search input { flex: 1; min-width: 0; border: none; outline: none; background: none; color: var(--kite-theme-text-primary); font: 400 14px var(--font-ui); }
   .tree :global(ul) { list-style: none; margin: 0; padding: 0; }
   .tree :global(ul ul) { padding-left: 14px; }
@@ -62,18 +64,31 @@ const kb = (b: number) => (b > 1048576 ? `${(b / 1048576).toFixed(1)} MB` : `${M
   .tree :global(button:hover) { background: color-mix(in srgb, var(--kite-theme-accent-lavender) 60%, transparent); }
   .tree :global(button[aria-current='true']) { background: var(--kite-theme-accent-lavender); color: var(--kite-theme-accent-default); }
   .tree :global(button.dir) { font-weight: 600; }
-  .tree :global(.caret) { display: inline-block; width: 10px; transition: transform 200ms; }
-  .tree :global(li.closed > ul) { display: none; }
-  .tree :global(li:not(.closed) > button .caret) { transform: rotate(90deg); }
-  .code-pane { display: flex; flex-direction: column; min-width: 0; background: #141B3D; color: #F5F7FF; }
+  .tree :global(button span.name) { min-width: 0; overflow: hidden; text-overflow: ellipsis; }
+  .tree :global(button[data-path]) { padding-left: 28px; }
+  .tree :global(.caret) { flex: none; width: 6px; height: 6px; margin: 0 5px 0 3px; border: solid currentColor; border-width: 1.75px 1.75px 0 0; border-radius: 1px; transform: rotate(45deg); transition: transform 200ms; opacity: 0.7; }
+  .tree :global(button:focus-visible) { outline: 2px solid var(--kite-theme-accent-default); outline-offset: -2px; }
+  .tree :global(ul:not(.searching) li.closed > ul) { display: none; }
+  .tree :global(ul.searching li.closed > ul) { display: block; }
+  .tree :global(li[hidden]) { display: none; }
+  .tree :global(li:not(.closed) > button .caret), .tree :global(ul.searching .caret) { transform: rotate(135deg); }
+  .none { margin: 12px; font-size: 14px; }
+  .code-pane { display: flex; flex-direction: column; min-width: 0; min-height: 0; background: #141B3D; color: #F5F7FF; }
   .file-bar { display: flex; align-items: center; gap: 12px; padding: 12px 18px; background: #070B1C; }
   .path { flex: 1; min-width: 0; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; font-size: 13px; }
   .info { font-size: 12px; color: rgb(245 247 255 / 0.6); white-space: nowrap; }
   .icon-btn { display: grid; place-items: center; width: 32px; height: 32px; border: none; border-radius: 10px; background: none; color: rgb(245 247 255 / 0.7); cursor: pointer; }
   :global([data-theme='oled']) :is(.code-pane, .file-bar) { background: #000; }
   .icon-btn:hover { background: rgb(245 247 255 / 0.1); color: #F5F7FF; }
+  .copy > span { grid-area: 1 / 1; display: grid; transition: opacity 160ms, transform 260ms cubic-bezier(0.34, 1.4, 0.64, 1); }
+  .copy .after, .copy[data-state='copied'] .before { opacity: 0; transform: scale(0.4); }
+  .copy[data-state='copied'] .after { opacity: 1; transform: none; }
+  .copy[data-state='copied'] { background: rgb(111 225 170 / 0.16); color: #8FF0C0; }
+  .copied { font: 600 12.5px/1 var(--font-ui); color: #8FF0C0; white-space: nowrap; }
+  .copied[data-failed] { color: #FFB4C6; }
+  .copied:empty { display: none; }
   .icon-btn[disabled] { opacity: 0.3; pointer-events: none; }
-  .lines { flex: 1; margin: 0; overflow: auto; padding: 14px 0; font: 400 13px/1.7 var(--font-mono); counter-reset: line; tab-size: 2; }
+  .lines { flex: 1; min-height: 0; margin: 0; overflow: auto; overscroll-behavior: contain; padding: 14px 0; font: 400 13px/1.7 var(--font-mono); counter-reset: line; tab-size: 2; }
   .lines :global(span.l) { display: block; padding: 0 20px 0 0; white-space: pre; }
   .lines :global(span.l::before) { counter-increment: line; content: counter(line); display: inline-block; width: 52px; padding-right: 18px; text-align: right; color: rgb(245 247 255 / 0.35); user-select: none; }
   .lines :global(.k) { color: #6FB1FF; }
@@ -81,7 +96,8 @@ const kb = (b: number) => (b > 1048576 ? `${(b / 1048576).toFixed(1)} MB` : `${M
   .notes { margin-top: 28px; }
   .notes h3 { font: 600 18px/1.3 var(--font-ui); margin: 14px 0 6px; }
   .notes p { margin: 0; font-size: 15px; }
-  @media (max-width: 860px) { .viewer { grid-template-columns: 1fr; height: auto; } .tree { max-height: 280px; border-right: none; } .code-pane { height: 520px; } }
+  @media (max-width: 860px) { .viewer { grid-template: auto 520px / minmax(0, 1fr); height: auto; } .tree { max-height: 280px; border-right: none; } .file-bar { gap: 8px; padding-inline: 14px; } }
+  @media (max-width: 520px) { .info { display: none; } }
 </style>
 
 <script>
@@ -117,29 +133,47 @@ const kb = (b: number) => (b > 1048576 ? `${(b / 1048576).toFixed(1)} MB` : `${M
     return [...node.children.values()].sort((a, b) => Number(!!a.entry) - Number(!!b.entry) || a.name.localeCompare(b.name));
   }
 
-  function render(node: Node, depth: number, open: (e: Entry, btn: HTMLButtonElement) => void): HTMLUListElement {
+  function label(btn: HTMLButtonElement, text: string) {
+    btn.append(Object.assign(document.createElement('span'), { className: 'name', textContent: text }));
+    btn.title = text;
+  }
+
+  function render(node: Node, depth: number, open: (entry: Entry, btn: HTMLButtonElement) => void): HTMLUListElement {
     const ul = document.createElement('ul');
     for (const child of sorted(node)) {
       const li = document.createElement('li');
       const btn = document.createElement('button');
       btn.type = 'button';
       if (child.entry) {
-        btn.textContent = child.name;
+        label(btn, child.name);
         btn.dataset.path = child.path;
         btn.addEventListener('click', () => open(child.entry!, btn));
         li.append(btn);
       } else {
         btn.className = 'dir';
-        btn.innerHTML = `<span class="caret">›</span>`;
-        btn.append(child.name);
-        btn.setAttribute('aria-expanded', String(depth === 0));
-        if (depth > 0) li.classList.add('closed');
-        btn.addEventListener('click', () => { li.classList.toggle('closed'); btn.setAttribute('aria-expanded', String(!li.classList.contains('closed'))); });
+        btn.append(Object.assign(document.createElement('span'), { className: 'caret' }));
+        label(btn, child.name);
+        const setOpen = (isOpen: boolean) => { li.classList.toggle('closed', !isOpen); btn.setAttribute('aria-expanded', String(isOpen)); };
+        setOpen(depth === 0);
+        li.addEventListener('reveal', () => setOpen(true));
+        btn.addEventListener('click', () => setOpen(li.classList.contains('closed')));
         li.append(btn, render(child, depth + 1, open));
       }
       ul.append(li);
     }
     return ul;
+  }
+
+  async function copyText(text: string) {
+    const copied = await navigator.clipboard?.writeText(text).then(() => true, () => false);
+    if (copied) return true;
+    const area = Object.assign(document.createElement('textarea'), { value: text });
+    area.style.cssText = 'position:fixed;opacity:0';
+    document.body.append(area);
+    area.select();
+    const done = document.execCommand('copy');
+    area.remove();
+    return done;
   }
 
   document.addEventListener('astro:page-load', async () => {
@@ -148,42 +182,82 @@ const kb = (b: number) => (b > 1048576 ? `${(b / 1048576).toFixed(1)} MB` : `${M
     const res = await fetch(viewer.dataset.manifest!);
     if (!res.ok) return;
     const manifest = await res.json() as { files: Entry[] };
+    const say = viewer.dataset;
     const tree = buildTree(manifest.files);
+    const lines = viewer.querySelector<HTMLElement>('.lines')!;
     const code = viewer.querySelector('code')!;
     const pathEl = viewer.querySelector('.path')!;
     const info = viewer.querySelector('.info')!;
     const copy = viewer.querySelector<HTMLButtonElement>('.copy')!;
+    const copied = viewer.querySelector<HTMLElement>('.copied')!;
     const raw = viewer.querySelector<HTMLAnchorElement>('.raw')!;
     let current = '';
-    const open = async (e: Entry, btn?: HTMLButtonElement) => {
-      viewer.querySelectorAll('[aria-current]').forEach((b) => b.removeAttribute('aria-current'));
+    let shown = '';
+    let resetTimer = 0;
+
+    const resetCopy = () => { window.clearTimeout(resetTimer); delete copy.dataset.state; delete copied.dataset.failed; copied.textContent = ''; };
+    const message = (text: string) => { code.replaceChildren(Object.assign(document.createElement('span'), { className: 'l', textContent: text })); };
+
+    const open = async (entry: Entry, btn?: HTMLButtonElement, chosen = true) => {
+      shown = entry.path;
+      current = '';
+      resetCopy();
+      copy.disabled = true;
+      viewer.querySelectorAll('[aria-current]').forEach((item) => item.removeAttribute('aria-current'));
       btn?.setAttribute('aria-current', 'true');
-      pathEl.textContent = e.path;
-      info.textContent = e.text ? `${e.lines} lines · ${(e.size / 1024).toFixed(1)} KB` : `${(e.size / 1024).toFixed(1)} KB · binary`;
-      if (!e.text) { code.innerHTML = '<span class="l">This is a binary file. Download the archive to get it.</span>'; copy.disabled = true; raw.removeAttribute('href'); return; }
-      const url = `/source/files/${e.path}.txt`;
+      pathEl.textContent = entry.path;
+      const size = `${(entry.size / 1024).toFixed(1)} KB`;
+      info.textContent = entry.text ? `${say.textLines!.replace('{0}', String(entry.lines))} · ${size}` : `${size} · ${say.textBinary}`;
+      if (chosen) history.replaceState(history.state, '', `#${encodeURIComponent(entry.path)}`);
+      if (!entry.text) { message(say.textBinaryNote!); raw.removeAttribute('href'); return; }
+      const url = `/source/files/${entry.path}.txt`;
       raw.href = url;
-      current = await (await fetch(url)).text();
-      code.innerHTML = current.split('\n').map((l) => `<span class="l">${highlight(l, e.path) || ' '}</span>`).join('');
+      const text = await fetch(url).then((reply) => (reply.ok ? reply.text() : null)).catch(() => null);
+      if (shown !== entry.path) return;
+      if (text === null) { message(say.textFailed!); return; }
+      current = text;
+      code.innerHTML = text.split('\n').map((line) => `<span class="l">${highlight(line, entry.path) || ' '}</span>`).join('');
+      lines.scrollTo(0, 0);
       copy.disabled = false;
-      history.replaceState(null, '', `#${encodeURIComponent(e.path)}`);
     };
-    copy.addEventListener('click', async () => { await navigator.clipboard.writeText(current); copy.setAttribute('aria-label', 'Copied'); });
-    const list = viewer.querySelector('.root')!;
-    list.replaceWith(Object.assign(render(tree, 0, open), { className: 'root' }));
+
+    copy.addEventListener('click', async () => {
+      const done = await copyText(current);
+      resetCopy();
+      if (done) copy.dataset.state = 'copied';
+      else copied.dataset.failed = '';
+      copied.textContent = done ? say.textCopied! : say.textCopyFailed!;
+      resetTimer = window.setTimeout(resetCopy, 2200);
+    });
+
+    const list = Object.assign(render(tree, 0, open), { className: 'root' });
+    viewer.querySelector('.root')!.replaceWith(list);
+    const none = viewer.querySelector<HTMLElement>('.none')!;
     const search = viewer.querySelector<HTMLInputElement>('.tree-search input')!;
     search.addEventListener('input', () => {
-      const q = search.value.toLowerCase();
-      viewer.querySelectorAll<HTMLButtonElement>('.tree button[data-path]').forEach((b) => { b.parentElement!.hidden = !!q && !b.dataset.path!.toLowerCase().includes(q); });
-      if (q) viewer.querySelectorAll('.tree li.closed').forEach((li) => li.classList.remove('closed'));
+      const wanted = search.value.trim().toLowerCase();
+      list.classList.toggle('searching', !!wanted);
+      const filter = (item: HTMLLIElement): boolean => {
+        const path = item.querySelector<HTMLButtonElement>(':scope > button')!.dataset.path;
+        const visible = path !== undefined
+          ? path.toLowerCase().includes(wanted)
+          : [...item.querySelectorAll<HTMLLIElement>(':scope > ul > li')].map(filter).some(Boolean);
+        item.hidden = !visible;
+        return visible;
+      };
+      none.hidden = [...list.children].map((item) => filter(item as HTMLLIElement)).some(Boolean);
     });
-    const wanted = decodeURIComponent(location.hash.slice(1));
-    const start = manifest.files.find((f) => f.path === wanted) ?? manifest.files.find((f) => f.path === 'README.md');
+
+    let wanted = '';
+    try { wanted = decodeURIComponent(location.hash.slice(1)); } catch { wanted = ''; }
+    const linked = manifest.files.find((file) => file.path === wanted);
+    const start = linked ?? manifest.files.find((file) => file.path === 'README.md');
     if (start) {
       const btn = viewer.querySelector<HTMLButtonElement>(`button[data-path="${CSS.escape(start.path)}"]`) ?? undefined;
-      let li = btn?.parentElement?.parentElement?.parentElement;
-      while (li && li.tagName === 'LI') { li.classList.remove('closed'); li = li.parentElement?.parentElement; }
-      open(start, btn);
+      for (let item = btn?.closest('ul')?.closest('li'); item; item = item.parentElement?.closest('li')) item.dispatchEvent(new Event('reveal'));
+      const pane = list.parentElement!;
+      if (linked && btn) pane.scrollTop += btn.getBoundingClientRect().top - pane.getBoundingClientRect().top - pane.clientHeight / 2;
+      open(start, btn, Boolean(linked));
     }
   });
 </script>
