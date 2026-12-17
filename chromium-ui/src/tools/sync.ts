@@ -1,5 +1,5 @@
 import { css, nothing } from 'lit';
-import { html } from '../lib/i18n';
+import { html, phrase, t } from '../lib/i18n';
 import { addNativeListener, sendWithPromise } from '../lib/native-prefs';
 import { SYNC_KINDS, codeWords, safeTabs, seenText, syncProblem, syncStatus, type SyncDevice, type SyncOptions, type SyncSnapshot } from '../lib/sync';
 import { KitePage, pageStyles } from './page';
@@ -65,7 +65,7 @@ class SyncPage extends KitePage {
     event.preventDefault();
     const field = (event.currentTarget as HTMLFormElement).elements.namedItem('code') as HTMLTextAreaElement;
     const words = codeWords(field.value);
-    if (words.length !== 12) { this.problem = `A sync code has 12 words. You’ve typed ${words.length}.`; return; }
+    if (words.length !== 12) { this.problem = t('A sync code has 12 words. You’ve typed {0}.', words.length); return; }
     await this.send('kiteSyncJoin', words.join(' '));
     if (!this.problem) { field.value = ''; this.joining = false; }
   }
@@ -87,7 +87,7 @@ class SyncPage extends KitePage {
       <section class="card">
         <h2>${this.joining ? 'Enter your code' : 'Start with this device'}</h2>
         ${this.joining ? html`
-          <p>On a device that already syncs, open this page and choose <strong>Add a device</strong>. Type its 12 words here.</p>
+          <p>${phrase('On a device that already syncs, open this page and choose {0}. Type its 12 words here.', html`<strong>Add a device</strong>`)}</p>
           <form @submit=${this.join}>
             <textarea name="code" aria-label="12-word sync code" autocomplete="off" autocapitalize="none" spellcheck="false" placeholder="First word, second word …"></textarea>
             <kite-button tone="primary" ?disabled=${this.busy} @click=${this.submit}>Join</kite-button>
@@ -103,8 +103,8 @@ class SyncPage extends KitePage {
     const tabs = safeTabs(device);
     return html`
       <div class="row"><span class="orb"><kite-icon name="browser" size="22"></kite-icon></span>
-        <span class="grow"><strong>${device.name || 'A device'}</strong>${device.self ? ' (this device)' : ''}<p>${[device.system, device.self ? '' : `seen ${seenText(device.seen)}`].filter(Boolean).join(' · ')}</p></span></div>
-      ${tabs.length ? html`<details><summary>${tabs.length === 1 ? '1 open tab' : `${tabs.length} open tabs`}</summary><ul>${tabs.map((tab) => html`<li><a href=${tab.url} target="_blank" rel="noopener noreferrer" title=${tab.url}>${tab.title || tab.url}</a></li>`)}</ul></details>` : nothing}`;
+        <span class="grow"><strong>${device.name || 'A device'}</strong>${device.self ? ' (this device)' : ''}<p>${[device.system, device.self ? '' : seenText(device.seen)].filter(Boolean).join(' · ')}</p></span></div>
+      ${tabs.length ? html`<details><summary>${t(tabs.length === 1 ? '{0} open tab' : '{0} open tabs', tabs.length)}</summary><ul>${tabs.map((tab) => html`<li><a href=${tab.url} target="_blank" rel="noopener noreferrer" title=${tab.url}>${tab.title || tab.url}</a></li>`)}</ul></details>` : nothing}`;
   }
 
   private renderSync(sync: SyncSnapshot) {

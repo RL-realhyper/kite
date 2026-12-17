@@ -17,6 +17,24 @@ export function readMemory(id, folder = MEMORY) {
   return existsSync(path) ? JSON.parse(readFileSync(path, 'utf8')) : {};
 }
 
+const shapeOf = (text) => text.replace(/\d+/g, '#');
+const numbersIn = (text) => text.match(/\d+/g) ?? [];
+
+export function finder(memory) {
+  const shapes = new Map();
+  for (const source of Object.keys(memory)) if (/\d/.test(source)) shapes.set(shapeOf(source), [...(shapes.get(shapeOf(source)) ?? []), source]);
+  return (source) => {
+    if (source in memory || !/\d/.test(source)) return memory[source];
+    const wanted = numbersIn(source);
+    const last = (text) => numbersIn(text).at(-1).slice(-1);
+    const known = (shapes.get(shapeOf(source)) ?? []).filter((item) => String(numbersIn(memory[item])) === String(numbersIn(item)));
+    const nearest = known.find((item) => last(item) === last(source)) ?? known.at(-1);
+    if (!nearest || (wanted.length === 1 && (wanted[0] === '1') !== (numbersIn(nearest)[0] === '1'))) return undefined;
+    let index = 0;
+    return memory[nearest].replace(/\d+/g, () => wanted[index++]);
+  };
+}
+
 export function collect(html) {
   const found = new Set();
   eachSegment(parse(html), (source) => { found.add(source); return undefined; });
@@ -41,7 +59,7 @@ export function translatePage(html, path, language, memory, languages, site) {
   let page = html;
   if (language.id !== 'en') {
     const root = parse(html);
-    eachSegment(root, (source) => memory[source]);
+    eachSegment(root, finder(memory));
     page = serialize(root)
       .replace(/(<a\s[^>]*?\bhref=")([^"]*)"/g, (whole, start, href) => `${start}${localize(href, language.id)}"`)
       .replace('<html lang="en"', `<html lang="${language.id}"`);
@@ -60,7 +78,8 @@ export function translatePage(html, path, language, memory, languages, site) {
 
 export function ready(sources, memory) {
   const wanted = [...sources];
-  return wanted.length > 0 && wanted.filter((source) => source in memory).length / wanted.length >= ENOUGH;
+  const find = finder(memory);
+  return wanted.length > 0 && wanted.filter((source) => find(source) !== undefined).length / wanted.length >= ENOUGH;
 }
 
 function build() {

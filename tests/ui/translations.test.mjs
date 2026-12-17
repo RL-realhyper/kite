@@ -3,8 +3,9 @@ import test from 'node:test';
 import { readTemplate } from '../../chromium-ui/src/lib/i18n-text.ts';
 import { eachSegment, parse, serialize } from '../../tools/i18n/html.mjs';
 import { LANGUAGES, needsTranslation } from '../../tools/i18n/languages.mjs';
-import { collect, localize, ready, translatePage } from '../../tools/i18n/site.mjs';
+import { collect, finder, localize, ready, translatePage } from '../../tools/i18n/site.mjs';
 import { problem, prompt, tidy, translate } from '../../tools/i18n/translate.mjs';
+import { allSplitSentences, splitSentences } from '../../tools/i18n/split.mjs';
 import { escapeText, stringsIn, unescapeText } from '../../tools/i18n/ui.mjs';
 
 const page = '<!DOCTYPE html><html lang="en"><head><title>Help</title><link rel="canonical" href="https://kite.example/help/"><meta name="description" content="About help"><meta property="og:url" content="https://kite.example/help/"></head><body><nav><a class="x" href="/vpn/"><svg><path d="M0 0"/></svg>Read more</a></nav><p>Open the <a href="/docs/?a=1#b" data-x="1">guide</a> or run <code>npm test</code>.</p><a href="/kite.svg" aria-label="Get the logo"></a><script>const a = "<p>Not text</p>";</script><details class="l" data-language-menu hidden><summary><span data-language-name translate="no">English</span></summary><div class="c" data-language-list></div></details></body></html>';
@@ -93,4 +94,26 @@ test('templates keep their holes and only text places are translated', () => {
   assert.equal(strings[1], '" title="Öffnen &amp; &lt;los>" aria-label=');
   assert.equal(strings[2], '>Öffnen &amp; &lt;los> ');
   assert.equal(unescapeText(escapeText('a & b < c')), 'a & b < c');
+});
+
+test('no sentence in Kite is cut in two by a value', () => {
+  assert.deepEqual(splitSentences('html`<p>You have ${n} files</p>`'), ['You have {n} files']);
+  assert.deepEqual(allSplitSentences(), []);
+});
+
+test('a text that only differs in its numbers reuses the translation', () => {
+  const find = finder({ '17 changes': '17 Änderungen', '1 change': '1 Änderung', '17 December 2026': '17. Dezember 2026', 'Save {0}': 'Speichern' });
+  assert.equal(find('18 changes'), '18 Änderungen');
+  assert.equal(find('18 December 2026'), '18. Dezember 2026');
+  assert.equal(find('18 files'), undefined);
+  assert.equal(find('1 changes'), undefined);
+});
+
+test('the model gets context, and its habits are caught', () => {
+  assert.match(prompt('Mist', de, true), /name of a colour/);
+  assert.match(prompt('With a 12-word code', de, true), /made of 12 words/);
+  assert.equal(problem('Features', 'Funktionen oder Eigenschaften oder Merkmale', de), 'several alternatives');
+  assert.equal(problem('Run npm', 'Führe `npm` aus', de), 'code marks added');
+  assert.equal(tidy('Greet me as', 'Begrüße mich als:'), 'Begrüße mich als');
+  assert.equal(tidy('Loading…', 'Lädt...'), 'Lädt…');
 });

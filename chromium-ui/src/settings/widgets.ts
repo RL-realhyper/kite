@@ -1,5 +1,5 @@
 import { LitElement, css, nothing } from 'lit';
-import { html } from '../lib/i18n';
+import { html, language, t, texts } from '../lib/i18n';
 import { bridge, type ImportSource, type SavedPassword, type SyncState } from '../lib/bridge';
 import type { VaultKeyHolder, VaultStatus } from '../lib/vault';
 import type { PrefValue, Prefs } from '../lib/prefs';
@@ -158,11 +158,11 @@ export class SkyPicker extends PrefWidget {
   }
 }
 
-const TOOLBAR_BUTTONS: Array<[string, string, string]> = [
+const TOOLBAR_BUTTONS: Array<[string, string, string]> = texts([
   ['back', 'Back', 'back'], ['forward', 'Forward', 'forward'], ['reload', 'Reload', 'reload'], ['home', 'Home', 'home'],
   ['shield', 'Shield', 'shield-check'], ['vpn', 'VPN', 'vpn'], ['downloads', 'Downloads', 'downloads'], ['screenshot', 'Screenshot', 'camera'],
   ['reader', 'Reader view', 'reader'], ['split', 'Split view', 'split-view'], ['sidebar', 'Sidebar', 'sidebar'], ['extensions', 'Extensions', 'extensions'], ['menu', 'Menu', 'more'],
-];
+]);
 
 export class ToolbarEditor extends PrefWidget {
   static styles = widgetStyles;
@@ -186,19 +186,19 @@ export class ToolbarEditor extends PrefWidget {
       const index = active.indexOf(id);
       return html`<div class="row">
         <kite-icon name=${icon} size="20"></kite-icon><span class="grow label">${label}</span>
-        <button class="icon-btn" aria-label="Move ${label} left" ?disabled=${!on || index === 0} @click=${() => this.move(id, -1)}><kite-icon name="back" size="16"></kite-icon></button>
-        <button class="icon-btn" aria-label="Move ${label} right" ?disabled=${!on || index === active.length - 1} @click=${() => this.move(id, 1)}><kite-icon name="forward" size="16"></kite-icon></button>
+        <button class="icon-btn" aria-label=${t('Move {0} left', t(label))} ?disabled=${!on || index === 0} @click=${() => this.move(id, -1)}><kite-icon name="back" size="16"></kite-icon></button>
+        <button class="icon-btn" aria-label=${t('Move {0} right', t(label))} ?disabled=${!on || index === active.length - 1} @click=${() => this.move(id, 1)}><kite-icon name="forward" size="16"></kite-icon></button>
         <kite-switch label=${label} ?checked=${on} ?disabled=${id === 'menu'} @change=${(e: CustomEvent) => this.toggle(id, e.detail)}></kite-switch>
       </div>`;
     })}`;
   }
 }
 
-const LISTS: Array<[string, string, string]> = [
+const LISTS: Array<[string, string, string]> = texts([
   ['easylist', 'EasyList', 'Ads'], ['easyprivacy', 'EasyPrivacy', 'Trackers'], ['ublock', 'uBlock filters', 'Ads, trackers and annoyances'],
   ['adguard-tracking', 'AdGuard Tracking Protection', 'Trackers'], ['adguard-url', 'AdGuard URL Tracking', 'Tracking parameters'], ['peter-lowe', 'Peter Lowe’s list', 'Ad and tracking servers'],
   ['annoyances', 'Cookie banners and pop-ups', 'Annoyances'], ['kite-fixes', 'Kite site fixes', 'Keeps popular sites working'],
-];
+]);
 
 export class FilterLists extends PrefWidget {
   static styles = widgetStyles;
@@ -230,12 +230,19 @@ export class NoDataCard extends PrefWidget {
   }
 }
 
-const HOLDER_TEXT: Record<VaultKeyHolder, string> = {
+const HOLDER_TEXT: Record<VaultKeyHolder, string> = texts({
   tpm: 'this computer’s TPM security chip',
   'secure-enclave': 'this Mac’s Secure Enclave',
   keyring: 'your system keyring',
   engine: 'the browser engine',
-};
+});
+
+const COUNTS: Record<'passwords' | 'passkeys' | 'cards' | 'addresses', [string, string]> = texts({
+  passwords: ['{0} password', '{0} passwords'],
+  passkeys: ['{0} passkey', '{0} passkeys'],
+  cards: ['{0} card', '{0} cards'],
+  addresses: ['{0} address', '{0} addresses'],
+});
 
 export class VaultStatusCard extends PrefWidget {
   static properties = { ...PrefWidget.properties, status: { state: true } };
@@ -254,18 +261,18 @@ export class VaultStatusCard extends PrefWidget {
   render() {
     const s = this.status;
     if (!s) return nothing;
-    const plural = (n: number, one: string, many: string) => `${n} ${n === 1 ? one : many}`;
-    const holder = HOLDER_TEXT[s.keyHolder === 'engine' ? s.plannedHolder : s.keyHolder];
+    const count = (n: number, one: string, many: string) => t(n === 1 ? one : many, n);
+    const holder = t(HOLDER_TEXT[s.keyHolder === 'engine' ? s.plannedHolder : s.keyHolder]);
     return html`<div class="vault">
       <span class="chip"><kite-icon name="chip" size="26"></kite-icon></span>
       <div class="grow">
         <div class="title">Locked to this device</div>
-        <p class="body">Your passwords, passkeys, payment cards, addresses and sign-in cookies are encrypted with ${s.cipher}. The key is sealed by ${holder}, so a copy of your files is useless on any other computer.</p>
+        <p class="body">${t('Your passwords, passkeys, payment cards, addresses and sign-in cookies are encrypted with {0}. The key is sealed by {1}, so a copy of your files is useless on any other computer.', s.cipher, holder)}</p>
         <div class="counts" aria-label="Protected items">
-          <span>${plural(s.counts.passwords, 'password', 'passwords')}</span><span>${plural(s.counts.passkeys, 'passkey', 'passkeys')}</span>
-          <span>${plural(s.counts.cards, 'card', 'cards')}</span><span>${plural(s.counts.addresses, 'address', 'addresses')}</span>
+          <span>${count(s.counts.passwords, ...COUNTS.passwords)}</span><span>${count(s.counts.passkeys, ...COUNTS.passkeys)}</span>
+          <span>${count(s.counts.cards, ...COUNTS.cards)}</span><span>${count(s.counts.addresses, ...COUNTS.addresses)}</span>
         </div>
-        ${s.keyHolder === 'engine' ? html`<p class="note">In this preview the key is held by the browser engine and never exposed to pages. Kite itself seals it with ${HOLDER_TEXT[s.plannedHolder]}.</p>` : nothing}
+        ${s.keyHolder === 'engine' ? html`<p class="note">${t('In this preview the key is held by the browser engine and never exposed to pages. Kite itself seals it with {0}.', t(HOLDER_TEXT[s.plannedHolder]))}</p>` : nothing}
       </div>
     </div>`;
   }
@@ -321,8 +328,9 @@ export class PasswordList extends PrefWidget {
     const found = Object.values(this.breaches).filter((r) => r === 'breached').length;
     const unknown = Object.values(this.breaches).filter((r) => r === 'unknown').length;
     if (unknown && unknown === Object.keys(this.breaches).length) return html`<div class="breach-summary bad" role="status"><kite-icon name="warning" size="18"></kite-icon><span class="grow">Kite couldn’t check your passwords this time, so nothing is known about breaches yet.</span><button class="link" @click=${() => this.checkBreaches()}>Try again</button></div>`;
-    const where = this.get('passwords.breachOnline') ? 'Have I Been Pwned and Kite’s built-in list' : 'Kite’s built-in list of leaked passwords';
-    return html`<div class="breach-summary ${found ? 'bad' : 'good'}" role="status"><kite-icon name=${found ? 'warning' : 'shield-check'} size="18"></kite-icon><span class="grow">${found ? `${found} ${found === 1 ? 'password was' : 'passwords were'} found in data breaches. Change ${found === 1 ? 'it' : 'them'} on those sites.` : `None of your passwords are on ${where}.`}${unknown ? ` ${unknown} couldn’t be checked.` : ''}</span><button class="link" @click=${() => this.checkBreaches()}>Check now</button></div>`;
+    const safe = this.get('passwords.breachOnline') ? t('None of your passwords are on Have I Been Pwned or Kite’s built-in list.') : t('None of your passwords are on Kite’s built-in list of leaked passwords.');
+    const leaked = t(found === 1 ? '{0} password was found in data breaches. Change it on that site.' : '{0} passwords were found in data breaches. Change them on those sites.', found);
+    return html`<div class="breach-summary ${found ? 'bad' : 'good'}" role="status"><kite-icon name=${found ? 'warning' : 'shield-check'} size="18"></kite-icon><span class="grow">${found ? leaked : safe}${unknown ? ` ${t('{0} couldn’t be checked.', unknown)}` : ''}</span><button class="link" @click=${() => this.checkBreaches()}>Check now</button></div>`;
   }
   render() {
     const shown = this.items.filter((p) => `${p.site} ${p.username}`.includes(this.query.toLowerCase()));
@@ -386,14 +394,14 @@ export class SyncPanel extends PrefWidget {
       <table><thead><tr><th>Device</th><th>Last seen</th><th></th></tr></thead><tbody>
         ${this.state.devices.map((d) => html`<tr><td><strong>${d.name}</strong>${d.thisDevice ? html` <span class="muted">(this device)</span>` : nothing}</td>
           <td class="muted">${new Date(d.lastSeen).toLocaleDateString(undefined, { weekday: 'short', month: 'short', day: 'numeric' })}</td>
-          <td style="text-align:right">${d.thisDevice ? nothing : html`<button class="icon-btn" aria-label="Remove ${d.name}" @click=${() => this.run(bridge().removeSyncDevice(d.id))}><kite-icon name="close" size="16"></kite-icon></button>`}</td></tr>`)}
+          <td style="text-align:right">${d.thisDevice ? nothing : html`<button class="icon-btn" aria-label=${t('Remove {0}', d.name)} @click=${() => this.run(bridge().removeSyncDevice(d.id))}><kite-icon name="close" size="16"></kite-icon></button>`}</td></tr>`)}
       </tbody></table>
       ${this.showCode ? html`<div class="card" style="margin-top:12px"><div><div class="label">Your sync code</div><div class="mono">${this.state.code}</div><div class="muted">Anyone with this code can join your devices. Keep it private.</div></div></div>` : nothing}
       <div class="actions"><kite-button tone="primary" icon="plus" @click=${() => (this.showCode = true)}>Add a device</kite-button><kite-button @click=${() => (this.showCode = !this.showCode)}>${this.showCode ? 'Hide code' : 'Show sync code'}</kite-button><kite-button tone="ghost" @click=${() => this.run(bridge().leaveSyncChain())}>Stop syncing on this device</kite-button></div>`;
   }
 }
 
-const SYNC_TYPES: Array<[string, string]> = [['bookmarks', 'Bookmarks'], ['history', 'History'], ['readingList', 'Reading list'], ['openTabs', 'Open tabs'], ['tabGroups', 'Tab groups'], ['passwords', 'Passwords'], ['addresses', 'Addresses and contact details'], ['settings', 'Settings'], ['extensions', 'Extensions'], ['themes', 'Themes and new tab'], ['shortcuts', 'Keyboard shortcuts']];
+const SYNC_TYPES: Array<[string, string]> = texts([['bookmarks', 'Bookmarks'], ['history', 'History'], ['readingList', 'Reading list'], ['openTabs', 'Open tabs'], ['tabGroups', 'Tab groups'], ['passwords', 'Passwords'], ['addresses', 'Addresses and contact details'], ['settings', 'Settings'], ['extensions', 'Extensions'], ['themes', 'Themes and new tab'], ['shortcuts', 'Keyboard shortcuts']]);
 
 export class SyncTypes extends PrefWidget {
   static styles = widgetStyles;
@@ -406,7 +414,8 @@ export class SyncTypes extends PrefWidget {
 }
 
 const LANGUAGE_NAMES: Record<string, string> = { 'en-US': 'English (United States)', en: 'English', 'en-GB': 'English (United Kingdom)', de: 'German', es: 'Spanish', fr: 'French', it: 'Italian', nl: 'Dutch', pl: 'Polish', 'pt-BR': 'Portuguese (Brazil)', sv: 'Swedish', tr: 'Turkish', ar: 'Arabic', hi: 'Hindi', ja: 'Japanese', ko: 'Korean', 'zh-CN': 'Chinese (Simplified)' };
-const langName = (code: string) => LANGUAGE_NAMES[code] ?? code;
+const localNames = language === 'en' ? null : new Intl.DisplayNames([language], { type: 'language' });
+const langName = (code: string) => localNames?.of(code) ?? LANGUAGE_NAMES[code] ?? code;
 
 export class LanguageList extends PrefWidget {
   static styles = widgetStyles;
@@ -422,7 +431,7 @@ export class LanguageList extends PrefWidget {
       ${list.map((code, i) => html`<div class="row"><span class="mono">${i + 1}.</span><span class="grow label">${langName(code)}</span>
         <button class="icon-btn" aria-label="Move up" ?disabled=${i === 0} @click=${() => this.move(i, -1)}><kite-icon name="chevron-down" size="16" style="transform:rotate(180deg)"></kite-icon></button>
         <button class="icon-btn" aria-label="Move down" ?disabled=${i === list.length - 1} @click=${() => this.move(i, 1)}><kite-icon name="chevron-down" size="16"></kite-icon></button>
-        <button class="icon-btn" aria-label="Remove ${langName(code)}" ?disabled=${list.length === 1} @click=${() => this.set('languages.preferred', list.filter((c) => c !== code))}><kite-icon name="close" size="16"></kite-icon></button></div>`)}
+        <button class="icon-btn" aria-label=${t('Remove {0}', langName(code))} ?disabled=${list.length === 1} @click=${() => this.set('languages.preferred', list.filter((c) => c !== code))}><kite-icon name="close" size="16"></kite-icon></button></div>`)}
       <div class="actions"><kite-select label="Add a language" .options=${[{ value: '', label: 'Add a language…' }, ...addable.map((c) => ({ value: c, label: langName(c) }))]} value="" @change=${(e: CustomEvent) => e.detail && this.set('languages.preferred', [...list, e.detail])}></kite-select></div>`;
   }
 }
@@ -442,10 +451,10 @@ export class TranslateLists extends PrefWidget {
     const list = this.list(key);
     const addable = Object.keys(LANGUAGE_NAMES).filter((c) => !list.includes(c));
     return html`<div class="row" style="align-items:flex-start"><span class="grow"><div class="label">${title}</div>
-      <div class="chips" style="margin-top:8px">${list.length ? list.map((c) => html`<span class="chip">${langName(c)}<button aria-label="Remove ${langName(c)}" @click=${() => this.set(key, list.filter((x) => x !== c))}><kite-icon name="close" size="14"></kite-icon></button></span>`) : html`<span class="muted">None yet</span>`}</div></span>
+      <div class="chips" style="margin-top:8px">${list.length ? list.map((c) => html`<span class="chip">${langName(c)}<button aria-label=${t('Remove {0}', langName(c))} @click=${() => this.set(key, list.filter((x) => x !== c))}><kite-icon name="close" size="14"></kite-icon></button></span>`) : html`<span class="muted">None yet</span>`}</div></span>
       <kite-select label="Add" .options=${[{ value: '', label: 'Add…' }, ...addable.map((c) => ({ value: c, label: langName(c) }))]} value="" @change=${(e: CustomEvent) => e.detail && this.set(key, [...list, e.detail])}></kite-select></div>`;
   }
-  render() { return html`${this.chips('languages.translateAlways', 'Always translate')}${this.chips('languages.translateNever', 'Never offer to translate')}`; }
+  render() { return html`${this.chips('languages.translateAlways', t('Always translate'))}${this.chips('languages.translateNever', t('Never offer to translate'))}`; }
 }
 
 export class DownloadLocation extends PrefWidget {
@@ -471,10 +480,10 @@ export class AboutCard extends PrefWidget {
     const r = this.result;
     if (!r) return nothing;
     const text = {
-      current: `You have the latest version.`,
-      available: `${CHANNEL_NAMES[currentChannel()]} ${r.latest} is out.`,
-      off: `Update checks are off. Turn on “Tell me when a new version is out” in System.`,
-      offline: `Couldn’t reach Kite’s website to check. Try again later.`,
+      current: t('You have the latest version.'),
+      available: t('{0} is out.', `${CHANNEL_NAMES[currentChannel()]} ${r.latest}`),
+      off: t('Update checks are off. Turn on “Tell me when a new version is out” in System.'),
+      offline: t('Couldn’t reach Kite’s website to check. Try again later.'),
     }[r.status];
     return html`<div class="muted" role="status">${text}${r.status === 'available' && r.downloadUrl ? html` <a href=${r.downloadUrl} target="_blank" rel="noopener">Get the update</a>` : nothing}</div>`;
   }
@@ -483,7 +492,7 @@ export class AboutCard extends PrefWidget {
     const channel = currentChannel();
     return html`<div class="card"><kite-icon name="kite" size="40"></kite-icon><div class="grow">
       <div class="label" style="font-size:18px">${CHANNEL_NAMES[channel]}</div>
-      <div class="muted">Version ${installedVersion(channel)} · Chromium ${chromiumVersion.trim()}</div>
+      <div class="muted">${t('Version {0}', installedVersion(channel))} · Chromium ${chromiumVersion.trim()}</div>
       <div class="muted">Kite is free and open source under the Mozilla Public License 2.0.</div>
       ${this.status()}
       <div class="actions"><kite-button icon="reload" ?disabled=${this.checking} @click=${() => this.check()}>Check for updates</kite-button><kite-button tone="ghost" @click=${() => this.action('open-whats-new')}>What’s new</kite-button><kite-button tone="ghost" @click=${() => this.action('open-source')}>Source code</kite-button><kite-button tone="ghost" @click=${() => this.action('open-licenses')}>Open-source licences</kite-button></div>
@@ -518,15 +527,15 @@ export class ContainersManager extends PrefWidget {
         <span class="swatch-icon" style="background:color-mix(in srgb, ${CONTAINER_COLORS[c.color]} 18%, transparent);color:${CONTAINER_COLORS[c.color]}"><kite-icon name=${c.icon} size="20"></kite-icon></span>
         <div>
           <input type="text" aria-label="Container name" .value=${c.name} @change=${(e: Event) => this.change(() => this.store.update(c.id, { name: (e.target as HTMLInputElement).value }))} />
-          <div class="picks" role="group" aria-label="Colour for ${c.name}">${colors.map((col) => html`<button class="dot" aria-label=${col} aria-pressed=${String(c.color === col)} style="background:${CONTAINER_COLORS[col]}" @click=${() => this.change(() => this.store.update(c.id, { color: col }))}></button>`)}</div>
-          <div class="picks" role="group" aria-label="Icon for ${c.name}">${CONTAINER_ICONS.map((icon) => html`<button class="ico" aria-label=${icon} aria-pressed=${String(c.icon === icon)} @click=${() => this.change(() => this.store.update(c.id, { icon }))}><kite-icon name=${icon} size="16"></kite-icon></button>`)}</div>
+          <div class="picks" role="group" aria-label=${t('Colour for {0}', c.name)}>${colors.map((col) => html`<button class="dot" aria-label=${col} aria-pressed=${String(c.color === col)} style="background:${CONTAINER_COLORS[col]}" @click=${() => this.change(() => this.store.update(c.id, { color: col }))}></button>`)}</div>
+          <div class="picks" role="group" aria-label=${t('Icon for {0}', c.name)}>${CONTAINER_ICONS.map((icon) => html`<button class="ico" aria-label=${icon} aria-pressed=${String(c.icon === icon)} @click=${() => this.change(() => this.store.update(c.id, { icon }))}><kite-icon name=${icon} size="16"></kite-icon></button>`)}</div>
         </div>
-        <button class="icon-btn" aria-label="Delete ${c.name}" @click=${() => { if (confirm(`Delete the ${c.name} container? Its tabs move out of it and its cookies are deleted.`)) this.change(() => this.store.remove(c.id)); }}><kite-icon name="trash" size="18"></kite-icon></button>
+        <button class="icon-btn" aria-label=${t('Delete {0}', c.name)} @click=${() => { if (confirm(t('Delete the {0} container? Its tabs move out of it and its cookies are deleted.', c.name))) this.change(() => this.store.remove(c.id)); }}><kite-icon name="trash" size="18"></kite-icon></button>
       </div>`)}
       <div class="actions"><kite-button icon="plus" @click=${() => this.change(() => this.store.add('New container', colors[this.store.list().length % colors.length]))}>Add container</kite-button></div>
       <h4>Sites that always open in a container</h4>
       ${rules.length
-        ? rules.map((r) => html`<div class="row"><kite-icon name=${r.container.icon} size="18" style="color:${CONTAINER_COLORS[r.container.color]}"></kite-icon><span class="grow"><div class="label">${r.host}</div><div class="muted">${r.container.name}</div></span><button class="icon-btn" aria-label="Stop opening ${r.host} in ${r.container.name}" @click=${() => this.change(() => this.store.setRule(r.host, null))}><kite-icon name="close" size="18"></kite-icon></button></div>`)
+        ? rules.map((r) => html`<div class="row"><kite-icon name=${r.container.icon} size="18" style="color:${CONTAINER_COLORS[r.container.color]}"></kite-icon><span class="grow"><div class="label">${r.host}</div><div class="muted">${r.container.name}</div></span><button class="icon-btn" aria-label=${t('Stop opening {0} in {1}', r.host, r.container.name)} @click=${() => this.change(() => this.store.setRule(r.host, null))}><kite-icon name="close" size="18"></kite-icon></button></div>`)
         : html`<p class="muted">None yet. Right-click a tab in a container and choose “Always open this site here”.</p>`}`;
   }
 }

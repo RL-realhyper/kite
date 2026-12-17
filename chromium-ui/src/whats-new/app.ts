@@ -1,5 +1,5 @@
 import { LitElement, css, nothing } from 'lit';
-import { html } from '../lib/i18n';
+import { html, t, texts } from '../lib/i18n';
 import { bridge } from '../lib/bridge';
 import { applyAppearance, watchSystemAppearance } from '../lib/theme';
 import { focusRing } from '../components/controls';
@@ -8,10 +8,10 @@ import { installedVersion } from '../lib/updates';
 import type { Prefs } from '../lib/prefs';
 import { changelog, type ChangeKind, type ChangelogCategory, type ChangelogDay, type ChangelogRelease } from '../../../website/src/data/changelog';
 
-const ORDER: ChangeKind[] = ['Added', 'Changed', 'Fixed', 'Security'];
+const ORDER: ChangeKind[] = texts(['Added', 'Changed', 'Fixed', 'Security']);
 const HIGHLIGHTS = 6;
 
-const longDate = (iso: string) => new Date(`${iso}T12:00:00Z`).toLocaleDateString(undefined, { day: 'numeric', month: 'long', year: 'numeric', timeZone: 'UTC' });
+const longDate = (iso: string) => new Date(`${iso}T12:00:00Z`).toLocaleDateString(document.documentElement.lang === 'en' ? undefined : document.documentElement.lang, { day: 'numeric', month: 'long', year: 'numeric', timeZone: 'UTC' });
 const entries = (day: ChangelogDay) => ORDER.flatMap((kind) => (day.changes[kind] ?? []).map((text) => ({ kind, text })));
 const newestDay = (category: ChangelogCategory) => [...category.days].sort((a, b) => b.date.localeCompare(a.date))[0];
 const countOf = (category: ChangelogCategory) => category.days.reduce((n, day) => n + entries(day).length, 0);
@@ -76,7 +76,7 @@ export class WhatsNewApp extends LitElement {
     applyAppearance(this.prefs);
     watchSystemAppearance(() => applyAppearance(this.prefs));
     bridge().onPrefsChanged((p) => { this.prefs = p; applyAppearance(p); });
-    document.title = 'What’s new';
+    document.title = t('What’s new');
   }
 
   private category(category: ChangelogCategory, open: boolean) {
@@ -99,10 +99,10 @@ export class WhatsNewApp extends LitElement {
     return html`<div class="wrap">
       <header>
         <kite-icon name="kite" size="64"></kite-icon>
-        <div><h1>What’s new in ${CHANNEL_NAMES[channel]}</h1><p class="sub">You’re on version ${installedVersion(channel)}. These are the changes in ${latest.version}${latest.status === 'In development' ? ', which is still in development' : ''}.</p></div>
+        <div><h1>${t('What’s new in {0}', CHANNEL_NAMES[channel])}</h1><p class="sub">${t(latest.status === 'In development' ? 'You’re on version {0}. These are the changes in {1}, which is still in development.' : 'You’re on version {0}. These are the changes in {1}.', installedVersion(channel), latest.version)}</p></div>
       </header>
       ${top.length ? html`<section class="stack" aria-labelledby="hl"><h2 id="hl">Highlights</h2><div class="grid" style="margin-top:12px">${top.map(({ category, text }) => html`<article class="card"><span class="badge"><kite-icon name=${category.icon} size="20"></kite-icon></span><div class="area">${category.title}</div><p>${text}</p></article>`)}</div></section>` : nothing}
-      <section aria-labelledby="all"><h2 id="all" style="margin-bottom:12px">Every change in ${latest.version}</h2>${latest.categories.map((c) => this.category(c, false))}</section>
+      <section aria-labelledby="all"><h2 id="all" style="margin-bottom:12px">${t('Every change in {0}', latest.version)}</h2>${latest.categories.map((c) => this.category(c, false))}</section>
       ${older.length ? html`<section class="older" aria-labelledby="old"><h2 id="old" style="margin-bottom:12px">Earlier versions</h2>${older.map((r) => html`<details><summary><span class="title">${r.version}</span><span class="n">${longDate(r.date)}</span><span class="chev" aria-hidden="true"></span></summary><div class="body" style="padding-left:18px">${r.categories.map((c) => this.category(c, false))}</div></details>`)}</section>` : nothing}
       <footer>
         ${this.prefs['system.whatsNew'] === false

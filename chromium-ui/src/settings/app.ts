@@ -1,5 +1,5 @@
 import { LitElement, css, nothing, type TemplateResult } from 'lit';
-import { html } from '../lib/i18n';
+import { html, t } from '../lib/i18n';
 import { unsafeStatic, html as staticHtml } from 'lit/static-html.js';
 import { keyed } from 'lit/directives/keyed.js';
 import { bridge, nativeSettings } from '../lib/bridge';
@@ -148,7 +148,7 @@ export class SettingsApp extends LitElement {
         input.click();
         break;
       }
-      case 'reset': if (confirm('Reset all settings to their defaults? Bookmarks, history and passwords are kept.')) { await bridge().resetPrefs(); this.notify('Settings reset'); } break;
+      case 'reset': if (confirm(t('Reset all settings to their defaults? Bookmarks, history and passwords are kept.'))) { await bridge().resetPrefs(); this.notify('Settings reset'); } break;
       case 'default-browser': this.notify('Your system will ask you to confirm'); break;
       case 'open-whats-new': if (!openInBrowser('kite://whats-new')) location.href = 'whats-new.html'; break;
       default:
@@ -216,7 +216,7 @@ export class SettingsApp extends LitElement {
       const rows = section.rows.filter((r) => rowText(r).includes(q) || section.title.toLowerCase().includes(q));
       if (rows.length) hits.push({ category, section: { ...section, rows } });
     }
-    return hits.length ? hits.map((h) => this.renderSection(h.section, h.category.title)) : html`<div class="none">No settings match “${this.query}”.</div>`;
+    return hits.length ? hits.map((h) => this.renderSection(h.section, h.category.title)) : html`<div class="none">${t('No settings match “{0}”.', this.query)}</div>`;
   }
 
   render() {

@@ -1,5 +1,5 @@
 import { LitElement, css, nothing } from 'lit';
-import { html } from '../lib/i18n';
+import { html, t as say, texts } from '../lib/i18n';
 import { bridge, type ClearRange, type ClearType, type ImportItem, type ImportProgress, type ImportResult, type ImportSource } from '../lib/bridge';
 import { formatBytes } from '../lib/format';
 import { widgetStyles } from './widgets';
@@ -29,7 +29,7 @@ abstract class KiteDialog extends LitElement {
   close() { this.dialog.close(); }
 }
 
-const CLEAR_ITEMS: Array<[ClearType, string, string]> = [
+const CLEAR_ITEMS: Array<[ClearType, string, string]> = texts([
   ['history', 'Browsing history', 'Pages you’ve visited, on this device'],
   ['downloads', 'Download history', 'The list of downloads. Files stay on your computer.'],
   ['cookies', 'Cookies and site data', 'Signs you out of most sites'],
@@ -38,7 +38,7 @@ const CLEAR_ITEMS: Array<[ClearType, string, string]> = [
   ['autofill', 'Autofill form data', 'Addresses and other form entries'],
   ['siteSettings', 'Site settings', 'Permissions and per-site Shield choices'],
   ['hostedApps', 'Installed web apps data', ''],
-];
+]);
 
 export class ClearDataDialog extends KiteDialog {
   static properties = { range: { state: true }, types: { state: true }, busy: { state: true }, result: { state: true }, cacheBytes: { state: true } };
@@ -54,8 +54,8 @@ export class ClearDataDialog extends KiteDialog {
     this.busy = true;
     const r = await bridge().clearBrowsingData(this.range, [...this.types]);
     this.busy = false;
-    const parts = [r.cacheBytes ? `${formatBytes(r.cacheBytes)} of cache` : '', r.sites ? `data from ${r.sites} sites` : '', r.historyItems ? `${r.historyItems.toLocaleString()} history entries` : ''].filter(Boolean);
-    this.result = parts.length ? `Deleted ${parts.join(', ')}.` : 'Done.';
+    const parts = [r.cacheBytes ? say('{0} of cache', formatBytes(r.cacheBytes)) : '', r.sites ? say('data from {0} sites', r.sites) : '', r.historyItems ? say('{0} history entries', r.historyItems.toLocaleString()) : ''].filter(Boolean);
+    this.result = parts.length ? say('Deleted {0}.', parts.join(', ')) : say('Done.');
   }
   render() {
     return html`<dialog aria-labelledby="t" @close=${() => (this.result = '')}>
@@ -64,7 +64,7 @@ export class ClearDataDialog extends KiteDialog {
         <div class="row"><span class="grow label">Time range</span>
           <kite-select label="Time range" .value=${this.range} .options=${[{ value: 'hour', label: 'Last hour' }, { value: 'day', label: 'Last 24 hours' }, { value: 'week', label: 'Last 7 days' }, { value: 'month', label: 'Last 4 weeks' }, { value: 'all', label: 'All time' }]} @change=${(e: CustomEvent) => (this.range = e.detail)}></kite-select></div>
         ${CLEAR_ITEMS.map(([t, label, sub]) => html`<label class="check"><input type="checkbox" .checked=${this.types.has(t)} @change=${(e: Event) => this.toggle(t, (e.target as HTMLInputElement).checked)} />
-          <span><div class="label">${label}</div><div class="muted">${t === 'cache' ? `Frees up to ${formatBytes(this.cacheBytes)}. Some sites may load a little slower next time.` : sub}</div></span></label>`)}
+          <span><div class="label">${label}</div><div class="muted">${t === 'cache' ? say('Frees up to {0}. Some sites may load a little slower next time.', formatBytes(this.cacheBytes)) : sub}</div></span></label>`)}
         ${this.result ? html`<div class="card" role="status"><kite-icon name="check" size="20"></kite-icon><span>${this.result}</span></div>` : nothing}
       </div>
       <footer><kite-button tone="ghost" @click=${() => this.close()}>${this.result ? 'Close' : 'Cancel'}</kite-button>
@@ -73,12 +73,19 @@ export class ClearDataDialog extends KiteDialog {
   }
 }
 
-const ITEM_LABELS: Record<ImportItem, [string, string]> = {
+const BRINGING: Record<ImportItem, string> = texts({
+  bookmarks: 'Bringing your bookmarks over…',
+  history: 'Bringing your history over…',
+  searchEngines: 'Bringing your search engines over…',
+  passwords: 'Bringing your passwords over…',
+});
+
+const ITEM_LABELS: Record<ImportItem, [string, string]> = texts({
   bookmarks: ['Bookmarks and folders', 'Including your bookmarks bar order'],
   history: ['Browsing history', ''],
   searchEngines: ['Search engines', 'Your default engine won’t change unless you choose it'],
   passwords: ['Saved passwords', 'You’ll be asked to confirm with your system sign-in'],
-};
+});
 
 export class ImportDialog extends KiteDialog {
   static properties = { source: { state: true }, items: { state: true }, step: { state: true }, progress: { state: true }, result: { state: true } };
@@ -102,21 +109,21 @@ export class ImportDialog extends KiteDialog {
     return html`<dialog aria-labelledby="t">
       <div class="body">
         ${!s ? nothing : this.step === 'choose' ? html`
-          <h2 id="t">Import from ${s.name}</h2>
-          <p class="muted">${s.profile ? `Profile: ${s.profile}. ` : ''}${s.path ? html`<span class="mono">${s.path}</span>. ` : ''}Kite reads a copy and never changes the original. If ${s.name} is open, you may be asked to close it.</p>
+          <h2 id="t">${say('Import from {0}', s.name)}</h2>
+          <p class="muted">${s.profile ? `${say('Profile: {0}.', s.profile)} ` : ''}${s.path ? html`<span class="mono">${s.path}</span> · ` : ''}${say('Kite reads a copy and never changes the original. If {0} is open, you may be asked to close it.', s.name)}</p>
           ${s.available.map((i) => html`<label class="check"><input type="checkbox" .checked=${this.items.has(i)} @change=${(e: Event) => this.toggle(i, (e.target as HTMLInputElement).checked)} />
             <span><div class="label">${ITEM_LABELS[i][0]}</div>${ITEM_LABELS[i][1] ? html`<div class="muted">${ITEM_LABELS[i][1]}</div>` : nothing}</span></label>`)}`
         : this.step === 'working' ? html`
-          <h2 id="t">Bringing your ${this.progress?.item === 'history' ? 'history' : this.progress?.item === 'searchEngines' ? 'search engines' : this.progress?.item ?? 'data'} over…</h2>
+          <h2 id="t">${this.progress ? BRINGING[this.progress.item] : 'Bringing your data over…'}</h2>
           <progress max=${this.progress?.total ?? 1} value=${this.progress?.done ?? 0}></progress>
-          <p class="muted">${this.progress ? `${this.progress.done.toLocaleString()} of ${this.progress.total.toLocaleString()}` : ''}</p>`
+          <p class="muted">${this.progress ? say('{0} of {1}', this.progress.done.toLocaleString(), this.progress.total.toLocaleString()) : ''}</p>`
         : html`
           <h2 id="t">All set</h2>
           <div class="card"><kite-icon name="check" size="22"></kite-icon><div>
-            ${this.result!.bookmarks ? html`<div>${this.result!.bookmarks} bookmarks in ${this.result!.folders} folders, under “Imported from ${s.name}”.</div>` : nothing}
-            ${this.result!.history ? html`<div>${this.result!.history.toLocaleString()} history entries.</div>` : nothing}
-            ${this.result!.searchEngines ? html`<div>${this.result!.searchEngines} search engines.</div>` : nothing}
-            ${this.result!.skippedDuplicates ? html`<div class="muted">${this.result!.skippedDuplicates} duplicates skipped.</div>` : nothing}
+            ${this.result!.bookmarks ? html`<div>${say('{0} bookmarks in {1} folders, under “Imported from {2}”.', this.result!.bookmarks, this.result!.folders, s.name)}</div>` : nothing}
+            ${this.result!.history ? html`<div>${say('{0} history entries.', this.result!.history.toLocaleString())}</div>` : nothing}
+            ${this.result!.searchEngines ? html`<div>${say('{0} search engines.', this.result!.searchEngines)}</div>` : nothing}
+            ${this.result!.skippedDuplicates ? html`<div class="muted">${say('{0} duplicates skipped.', this.result!.skippedDuplicates)}</div>` : nothing}
           </div></div>`}
       </div>
       <footer>

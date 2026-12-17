@@ -1,5 +1,5 @@
 import { css, nothing } from 'lit';
-import { html } from '../lib/i18n';
+import { html, phrase, t } from '../lib/i18n';
 import { VPN_SKY, vpnScene, vpnSkyStyles, type VpnStatus } from '../components/vpn-sky';
 import { addNativeListener, sendWithPromise } from '../lib/native-prefs';
 import { VPN_FILTERS, cleanAccount, fullRoute, pagesArePaused, placeOf, problemText, statusText, timeLeft, type VpnCountry, type VpnRoute, type VpnSnapshot } from '../lib/vpn';
@@ -65,12 +65,12 @@ class VpnPage extends KitePage {
     event.preventDefault();
     const field = (event.currentTarget as HTMLFormElement).elements.namedItem('account') as HTMLInputElement;
     const account = cleanAccount(field.value);
-    if (!account) { this.problem = 'A Mullvad account number has 16 digits.'; return; }
+    if (!account) { this.problem = t('A Mullvad account number has 16 digits.'); return; }
     if (await this.send('kiteVpnSignIn', account)) field.value = '';
   }
 
   private async signOut() {
-    if (!(await this.send('kiteVpnSignOut'))) this.problem = 'You’re signed out here, but Kite couldn’t tell Mullvad. This device may still be listed on mullvad.net.';
+    if (!(await this.send('kiteVpnSignOut'))) this.problem = t('You’re signed out here, but Kite couldn’t tell Mullvad. This device may still be listed on mullvad.net.');
   }
 
   private toggle() {
@@ -89,7 +89,7 @@ class VpnPage extends KitePage {
     return html`
       <section class="card">
         <h2>Sign in with your Mullvad account</h2>
-        <p>Kite has no VPN plan of its own. You bring an account from <a href="https://mullvad.net" target="_blank" rel="noopener noreferrer">mullvad.net</a> and pay Mullvad directly.</p>
+        <p>${phrase('Kite has no VPN plan of its own. You bring an account from {0} and pay Mullvad directly.', html`<a href="https://mullvad.net" target="_blank" rel="noopener noreferrer">mullvad.net</a>`)}</p>
         <form @submit=${this.signIn}>
           <input name="account" type="password" inputmode="numeric" autocomplete="off" spellcheck="false" maxlength="24" aria-label="Mullvad account number" placeholder="16-digit account number" ?disabled=${this.busy} />
           <kite-button tone="primary" ?disabled=${this.busy} @click=${(event: Event) => (event.currentTarget as HTMLElement).closest('form')?.requestSubmit()}>${this.busy ? 'Signing in…' : 'Sign in'}</kite-button>
@@ -118,18 +118,18 @@ class VpnPage extends KitePage {
         <button class="power" aria-label=${vpn.on ? 'Turn the VPN off' : 'Turn the VPN on'} aria-pressed=${String(vpn.on)} ?disabled=${this.busy} @click=${this.toggle}><kite-icon name="power" size="30"></kite-icon></button>
         <span class="status" role="status">${statusText(vpn)}${vpn.state === 'connected' ? ` · ${vpn.city}, ${vpn.country}` : ''}</span>
       </div>
-      ${pagesArePaused(vpn) ? html`<p class="warn" role="status">Pages are paused until the VPN connects, so nothing goes out unprotected. Turn the VPN off to browse without it.${problem ? html`<br />${problem}` : nothing}</p>` : nothing}
+      ${pagesArePaused(vpn) ? html`<p class="warn" role="status">Pages are paused until the VPN connects, so nothing goes out unprotected. Turn the VPN off to browse without it.</p>${problem ? html`<p class="warn" role="status">${problem}</p>` : nothing}` : nothing}
       <section class="card">
         <h2>Connection</h2>
         ${this.renderLocation(route)}
         <div class="choice"><span class="grow">How to connect</span>
           <kite-select label="How to connect" .value=${route.transport} .options=${TRANSPORTS} @change=${(event: CustomEvent) => this.change({ transport: String(event.detail) })}></kite-select></div>
-        ${VPN_FILTERS.map(({ bit, label }) => html`<div class="choice"><span class="grow">Block ${label.toLowerCase()} with Mullvad’s DNS</span>
-          <kite-switch label=${`Block ${label.toLowerCase()} with Mullvad’s DNS`} ?checked=${Boolean(route.blocking & bit)} @change=${(event: CustomEvent) => this.change({ blocking: event.detail ? route.blocking | bit : route.blocking & ~bit })}></kite-switch></div>`)}
+        ${VPN_FILTERS.map(({ bit, text }) => html`<div class="choice"><span class="grow">${text}</span>
+          <kite-switch label=${text} ?checked=${Boolean(route.blocking & bit)} @change=${(event: CustomEvent) => this.change({ blocking: event.detail ? route.blocking | bit : route.blocking & ~bit })}></kite-switch></div>`)}
       </section>
       <section class="card">
         <div class="row"><div class="grow"><h2>Mullvad account</h2>
-          <p>${[vpn.device && `This device is “${vpn.device}”`, timeLeft(vpn.expiry)].filter(Boolean).join(' · ') || 'Signed in'}</p></div>
+          <p>${[vpn.device && t('This device is “{0}”', vpn.device), timeLeft(vpn.expiry)].filter(Boolean).join(' · ') || 'Signed in'}</p></div>
           <kite-button tone="ghost" ?disabled=${this.busy} @click=${this.signOut}>Sign out</kite-button></div>
         ${vpn.sealed ? nothing : html`<p class="warn">This computer has no password keyring, so the saved account isn’t strongly protected. Set up a keyring such as GNOME Keyring or KWallet, then sign in again.</p>`}
       </section>`;
@@ -142,7 +142,7 @@ class VpnPage extends KitePage {
       <p>Sends Kite’s traffic through your own Mullvad account. Other apps on this computer aren’t covered.</p>
       ${this.problem ? html`<p class="warn" role="alert">${this.problem}</p>` : nothing}
       ${!vpn?.ready ? nothing : vpn.signedIn ? this.renderVpn(vpn) : html`
-        ${vpn.on ? html`<p class="warn" role="alert">${problemText('signed_out')} Pages are paused until then. <kite-button tone="ghost" @click=${this.toggle}>Turn the VPN off</kite-button></p>` : nothing}
+        ${vpn.on ? html`<p class="warn" role="alert"><span>${problemText('signed_out')}</span> <span>Pages are paused until then.</span> <kite-button tone="ghost" @click=${this.toggle}>Turn the VPN off</kite-button></p>` : nothing}
         ${this.renderSignIn()}`}
       <p class="fine">Works with Mullvad VPN. Kite is not affiliated with or endorsed by Mullvad VPN AB.</p>`;
   }

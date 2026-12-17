@@ -1,9 +1,10 @@
+import { t } from './words.ts';
 import { Vault } from './vault';
 
 export interface Note { [field: string]: unknown; id: string; text: string; updated: number }
 
 export function noteTitle(note: Note): string {
-  return note.text.split('\n').find((line) => line.trim())?.trim().replace(/^#+\s*/, '').slice(0, 60) || 'Empty note';
+  return note.text.split('\n').find((line) => line.trim())?.trim().replace(/^#+\s*/, '').slice(0, 60) || t('Empty note');
 }
 
 export class Scratchpad {

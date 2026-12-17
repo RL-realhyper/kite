@@ -39,7 +39,7 @@ jobs:
     timeout-minutes: 355
     strategy:
       fail-fast: false
-      max-parallel: 4
+      max-parallel: 6
       matrix:
         language: ${{ fromJson(needs.languages.outputs.list) }}
     steps:
@@ -48,12 +48,15 @@ jobs:
           persist-credentials: false
           fetch-depth: 0
       - name: Continue from earlier translations
-        run: git checkout origin/translations -- i18n chromium-ui/src/i18n 2>/dev/null || echo "Starting fresh"
+        run: |
+          mkdir -p "${RUNNER_TEMP}/earlier"
+          git archive origin/translations i18n 2>/dev/null | tar -x -C "${RUNNER_TEMP}/earlier" || echo "Starting fresh"
       - uses: actions/setup-node@v4
         with:
           node-version: 24
           cache: npm
       - run: npm ci
+      - run: node tools/i18n/translate.mjs merge "${RUNNER_TEMP}/earlier/i18n"
       - name: Build the website
         run: npm run site:build
       - name: Get the translation model
@@ -89,18 +92,23 @@ jobs:
     steps:
       - uses: actions/checkout@v4
         with:
+          ref: main
           fetch-depth: 0
-      - run: git checkout origin/translations -- i18n chromium-ui/src/i18n 2>/dev/null || true
+      - name: Fetch the earlier translations
+        run: |
+          mkdir -p "${RUNNER_TEMP}/earlier"
+          git archive origin/translations i18n 2>/dev/null | tar -x -C "${RUNNER_TEMP}/earlier" || echo "Starting fresh"
       - uses: actions/download-artifact@v4
         with:
           pattern: i18n-*
-          path: i18n
+          path: ${{ runner.temp }}/fresh
           merge-multiple: true
       - uses: actions/setup-node@v4
         with:
           node-version: 24
           cache: npm
       - run: npm ci
+      - run: node tools/i18n/translate.mjs merge "${RUNNER_TEMP}/earlier/i18n" "${RUNNER_TEMP}/fresh"
       - run: node tools/i18n/translate.mjs ui
       - name: Push them to the translations branch
         run: |

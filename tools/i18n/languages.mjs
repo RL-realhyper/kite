@@ -26,9 +26,9 @@ export const LANGUAGES = [
 ];
 
 export const PROTECTED = ['Kite Nightly', 'Kite Beta', 'Kite', 'Shield', 'Mullvad', 'WireGuard', 'Vane Labs', 'Mullvad VPN AB', 'Mullvad VPN', 'Copy Clean Link', 'Scratchpad'];
-const NAMES = new Set([...PROTECTED, 'Chrome', 'Edge', 'Firefox', 'Safari', 'Brave', 'Windows', 'macOS', 'Linux', 'Android', 'VPN', 'DuckDuckGo', 'Brave Search', 'Startpage', 'Mojeek', 'Google', 'OLED', 'English', 'Beta', 'Nightly']);
+const NAMES = new Set([...PROTECTED, 'Chromium', 'Chrome', 'Edge', 'Firefox', 'Safari', 'Brave', 'Windows', 'macOS', 'Linux', 'Android', 'VPN', 'DuckDuckGo', 'Brave Search', 'Startpage', 'Mojeek', 'Google', 'OLED', 'English', 'Beta', 'Nightly', 'Plus Jakarta Sans', 'Atkinson Hyperlegible', 'EasyList', 'EasyPrivacy', 'AdGuard Tracking Protection', 'AdGuard URL Tracking', 'Mullvad DNS', 'Quad9', 'Shadowsocks', 'Peter Lowe’s list', 'AES-GCM', 'Google Chrome', 'Microsoft Edge', 'Mozilla Firefox', 'Sky Walker', 'PDF', 'JSON', 'Markdown', ...LANGUAGES.map(({ name }) => name), 'العربية']);
 
 export function needsTranslation(text) {
   const plain = text.replace(/<[^>]*>/g, '').replace(/&[a-z#0-9]+;/gi, ' ').trim();
-  return /\p{L}{2,}/u.test(plain) && !NAMES.has(plain) && !/^[\w.-]*[/\\][\w./\\-]*$/.test(plain) && !/^[.@#]?[\w-]+\.[\w.-]+$/.test(plain) && !/^@\w+$/.test(plain);
+  return /\p{L}{2,}/u.test(plain) && !NAMES.has(plain) && !NAMES.has(plain.replace(/^[^\p{L}\d@]+|[^\p{L}\d]+$/gu, '')) && !/^[\w.-]*[/\\][\w./\\-]*$/.test(plain) && !/^[.@#]?[\w-]+\.[\w.-]+$/.test(plain) && !/^@\w+$/.test(plain);
 }

@@ -1,3 +1,5 @@
+import { t, texts } from './words.ts';
+
 export interface VpnRoute { location: string; transport: string; blocking: number }
 
 export interface VpnSnapshot {
@@ -20,12 +22,12 @@ export interface VpnCity { code: string; name: string }
 export interface VpnCountry { code: string; name: string; cities: VpnCity[] }
 
 export const VPN_FILTERS = [
-  { bit: 1, label: 'Ads' },
-  { bit: 2, label: 'Trackers' },
-  { bit: 4, label: 'Malware' },
+  { bit: 1, text: 'Block ads with Mullvad’s DNS' },
+  { bit: 2, text: 'Block trackers with Mullvad’s DNS' },
+  { bit: 4, text: 'Block malware with Mullvad’s DNS' },
 ] as const;
 
-const PROBLEMS: Record<string, string> = {
+const PROBLEMS: Record<string, string> = texts({
   invalid_account: 'Mullvad doesn’t know this account number. Check it and try again.',
   too_many_devices: 'This account already has five devices. Sign one out on mullvad.net, then try again.',
   no_time_left: 'This account has no time left. Add time on mullvad.net, then connect again.',
@@ -38,9 +40,9 @@ const PROBLEMS: Record<string, string> = {
   not_protected: 'The connection didn’t leave through Mullvad, so Kite is not using it.',
   server_problem: 'Mullvad had a problem. Try again in a moment.',
   helper_problem: 'The VPN stopped working for a moment. Kite is starting it again.',
-};
+});
 
-export const problemText = (problem: string): string => (problem ? PROBLEMS[problem] ?? 'Something went wrong with the VPN. Try again.' : '');
+export const problemText = (problem: string): string => (problem ? t(PROBLEMS[problem] ?? 'Something went wrong with the VPN. Try again.') : '');
 
 export function cleanAccount(input: string): string {
   const digits = input.replace(/[\s-]/g, '');
@@ -50,14 +52,14 @@ export function cleanAccount(input: string): string {
 export function timeLeft(expiry: number, now = Date.now()): string {
   if (!expiry) return '';
   const days = Math.floor((expiry * 1000 - now) / 86_400_000);
-  if (days < 0) return 'No time left';
-  if (days === 0) return 'Less than a day left';
-  return `${days} ${days === 1 ? 'day' : 'days'} left`;
+  if (days < 0) return t('No time left');
+  if (days === 0) return t('Less than a day left');
+  return t(days === 1 ? '{0} day left' : '{0} days left', days);
 }
 
 export function statusText(vpn: Pick<VpnSnapshot, 'state' | 'verified'>): string {
-  if (vpn.state === 'connected') return vpn.verified ? 'Protected by Mullvad' : 'Connected';
-  return { off: 'Not connected', connecting: 'Connecting…', reconnecting: 'Reconnecting…', failed: 'Not connected' }[vpn.state];
+  if (vpn.state === 'connected') return t(vpn.verified ? 'Protected by Mullvad' : 'Connected');
+  return t(texts({ off: 'Not connected', connecting: 'Connecting…', reconnecting: 'Reconnecting…', failed: 'Not connected' })[vpn.state]);
 }
 
 export const pagesArePaused = (vpn: Pick<VpnSnapshot, 'on' | 'state'>): boolean => vpn.on && vpn.state !== 'connected';

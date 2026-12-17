@@ -1,5 +1,6 @@
-import { LitElement, css, html, nothing } from 'lit';
+import { LitElement, css, html as plain, nothing } from 'lit';
 import { focusRing } from '../components/controls';
+import { html, t } from '../lib/i18n';
 import { Scratchpad, noteTitle, type Note } from '../lib/scratchpad';
 
 const SAVE_AFTER_MS = 350;
@@ -97,9 +98,9 @@ export class ScratchpadView extends LitElement {
   }
 
   private get state() {
-    if (this.temporary) return 'Private window: gone when you close it';
-    if (this.status === 'failed') return 'Couldn’t save. Copy your text somewhere safe.';
-    return this.status === 'saving' ? 'Encrypting…' : 'Encrypted on this device';
+    if (this.temporary) return t('Private window: gone when you close it');
+    if (this.status === 'failed') return t('Couldn’t save. Copy your text somewhere safe.');
+    return t(this.status === 'saving' ? 'Encrypting…' : 'Encrypted on this device');
   }
 
   render() {
@@ -107,11 +108,11 @@ export class ScratchpadView extends LitElement {
     const words = text.trim() ? text.trim().split(/\s+/).length : 0;
     return html`
       <div class="tabs" role="tablist" aria-label="Notes">
-        ${this.notes.map((item) => html`<button class="tab" role="tab" aria-selected=${String(item.id === this.current)} @click=${() => this.select(item.id)}>${noteTitle(item)}</button>`)}
+        ${this.notes.map((item) => plain`<button class="tab" role="tab" aria-selected=${String(item.id === this.current)} @click=${() => this.select(item.id)}>${noteTitle(item)}</button>`)}
         <kite-button tone="ghost" icon="plus" @click=${() => this.add()}>New</kite-button>
       </div>
       <textarea aria-label="Note" placeholder="Write anything. It stays here." .value=${text} @input=${this.onInput} @keydown=${(event: KeyboardEvent) => { if (event.key !== 'Escape') event.stopPropagation(); }}></textarea>
-      <div class="foot"><span class="grow" role="status"><kite-icon name=${this.status === 'failed' ? 'warning' : 'lock'} size="15"></kite-icon><span>${this.state}${words ? html` · ${words} ${words === 1 ? 'word' : 'words'}` : nothing}</span></span>
+      <div class="foot"><span class="grow" role="status"><kite-icon name=${this.status === 'failed' ? 'warning' : 'lock'} size="15"></kite-icon><span>${this.state}${words ? ` · ${t(words === 1 ? '{0} word' : '{0} words', words)}` : nothing}</span></span>
         <kite-button tone="ghost" ?disabled=${!words} @click=${() => this.download()}>Save</kite-button>
         <kite-button tone="ghost" @click=${() => this.removeNote()}>${this.confirming ? 'Delete for good?' : 'Delete'}</kite-button></div>`;
   }

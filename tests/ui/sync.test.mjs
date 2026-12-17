@@ -21,11 +21,11 @@ test('the status says what to do next', () => {
 
 test('times read naturally', () => {
   const ago = (minutes) => seenText(now / 1000 - minutes * 60, now);
-  assert.equal(ago(1), 'just now');
-  assert.equal(ago(20), '20 minutes ago');
-  assert.equal(ago(70), 'an hour ago');
-  assert.equal(ago(60 * 30), 'yesterday');
-  assert.equal(ago(60 * 24 * 5), '5 days ago');
+  assert.equal(ago(1), 'Seen just now');
+  assert.equal(ago(20), 'Seen 20 minutes ago');
+  assert.equal(ago(70), 'Seen an hour ago');
+  assert.equal(ago(60 * 30), 'Seen yesterday');
+  assert.equal(ago(60 * 24 * 5), 'Seen 5 days ago');
 });
 
 test('only web pages from other devices become links', () => {

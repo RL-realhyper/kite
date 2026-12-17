@@ -1,5 +1,5 @@
 import { LitElement, css, nothing } from 'lit';
-import { html } from '../lib/i18n';
+import { html, t } from '../lib/i18n';
 import { CHANNEL_KITES, currentChannel } from '../lib/channel';
 import { bridge, type Shortcut } from '../lib/bridge';
 import type { PrefValue, Prefs } from '../lib/prefs';
@@ -15,10 +15,10 @@ const KONAMI = ['ArrowUp', 'ArrowUp', 'ArrowDown', 'ArrowDown', 'ArrowLeft', 'Ar
 const IMAGE_KEY = 'kite.ntp.image';
 
 function greeting(hour: number) {
-  if (hour < 5) return 'Good night';
-  if (hour < 12) return 'Good morning';
-  if (hour < 18) return 'Good afternoon';
-  return 'Good evening';
+  if (hour < 5) return t('Good night');
+  if (hour < 12) return t('Good morning');
+  if (hour < 18) return t('Good afternoon');
+  return t('Good evening');
 }
 
 export class NewTabApp extends LitElement {
@@ -353,12 +353,12 @@ export class NewTabApp extends LitElement {
           <nav class="tiles" aria-label="Shortcuts">
             ${this.shortcuts.slice(0, 11).map((s) => html`<a class="tile glass" href=${s.url} @click=${(e: Event) => { e.preventDefault(); bridge().navigate(s.url); }}>
               <span class="glyph">${s.iconUrl ? html`<img src=${s.iconUrl} alt="" />` : s.title[0]?.toUpperCase()}</span><span class="t">${s.title}</span>
-              <button class="remove" aria-label="Remove ${s.title}" @click=${async (e: Event) => { e.preventDefault(); e.stopPropagation(); this.shortcuts = await bridge().removeShortcut(s.id); }}><kite-icon name="close" size="12"></kite-icon></button>
+              <button class="remove" aria-label=${t('Remove {0}', s.title)} @click=${async (e: Event) => { e.preventDefault(); e.stopPropagation(); this.shortcuts = await bridge().removeShortcut(s.id); }}><kite-icon name="close" size="12"></kite-icon></button>
             </a>`)}
             <button class="tile glass" @click=${() => (this.adding = true)}><span class="glyph"><kite-icon name="plus" size="16"></kite-icon></span><span class="t">Add</span></button>
           </nav>` : nothing}
       </main>
-      ${p['ntp.stats'] && this.blocked !== null ? html`<div class="chip glass"><kite-icon name="shield-check" size="16"></kite-icon>${this.blocked.toLocaleString()} trackers blocked this week<span class="local"> · stays on this device</span></div>` : nothing}
+      ${p['ntp.stats'] && this.blocked !== null ? html`<div class="chip glass"><kite-icon name="shield-check" size="16"></kite-icon>${t('{0} trackers blocked this week', this.blocked.toLocaleString())}<span class="local"> · stays on this device</span></div>` : nothing}
       <div class="corner"><button class="round glass" aria-label="Customize new tab" title="Customize" @click=${() => (this.customizing = !this.customizing)}><kite-icon name="settings" size="18"></kite-icon></button></div>
       ${this.customizing ? this.renderCustomize() : nothing}
       ${this.adding ? this.renderAddDialog() : nothing}

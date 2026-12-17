@@ -1,5 +1,5 @@
 import { css, nothing } from 'lit';
-import { html } from '../lib/i18n';
+import { html, t } from '../lib/i18n';
 import { GROUP_COLORS, type GroupColor } from '../browser/model';
 import { sendWithPromise } from '../lib/native-prefs';
 import { KitePage, pageStyles } from './page';
@@ -91,7 +91,7 @@ class WorkspacesPage extends KitePage {
             <span class="grow"><strong>${space.name || 'Unnamed'}</strong><p>${current ? 'Open here · ' : space.elsewhere ? 'In another window · ' : ''}${space.count} ${space.count === 1 ? 'tab' : 'tabs'}</p></span>
           </button>
           <div class="tools"><kite-button tone="ghost" @click=${() => (this.editing = space)}>Edit</kite-button>
-            ${current || space.elsewhere || spaces.items.length < 2 ? nothing : html`<kite-button tone="ghost" @click=${() => { if (confirm(`Delete “${space.name || 'Unnamed'}” and its ${space.count} saved tabs?`)) this.send('kiteRemoveWorkspace', space.id); }}>Delete</kite-button>`}</div>
+            ${current || space.elsewhere || spaces.items.length < 2 ? nothing : html`<kite-button tone="ghost" @click=${() => { if (confirm(t('Delete “{0}” and its {1} saved tabs?', space.name || t('Unnamed'), space.count))) this.send('kiteRemoveWorkspace', space.id); }}>Delete</kite-button>`}</div>
         </div>`;
       })}</div>
       ${this.editing ? this.renderEditor(this.editing) : html`<div class="new"><kite-button tone="secondary" icon="plus" @click=${() => this.create()}>New workspace</kite-button></div>`}`;

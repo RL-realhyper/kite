@@ -5,14 +5,16 @@ import ts from 'typescript';
 import { readTemplate } from '../../chromium-ui/src/lib/i18n-text.ts';
 import { needsTranslation } from './languages.mjs';
 
-const ROOT = join(dirname(fileURLToPath(import.meta.url)), '..', '..', 'chromium-ui');
-const PROPERTIES = new Set(['label', 'description', 'title', 'note', 'body', 'text', 'button', 'hint', 'placeholder', 'heading', 'summary', 'message', 'confirm', 'empty']);
-const NOT_SHIPPED = /[\\/](?:browser|downloads|extensions)[\\/]/;
+export const ROOT = join(dirname(fileURLToPath(import.meta.url)), '..', '..', 'chromium-ui');
+const TRANSLATORS = new Set(['t', 'say', 'phrase', 'texts']);
+const PROPERTIES = new Set(['label', 'description', 'title', 'note', 'body', 'text', 'button', 'hint', 'placeholder', 'heading', 'summary', 'message', 'confirm', 'empty', 'name', 'sub']);
+const MESSAGES = new Set(['toast', 'problem']);
+export const NOT_SHIPPED = /[\\/](?:browser[\\/](?!file-preview|scratchpad-view)|downloads[\\/]|extensions[\\/])/;
 
 export const escapeText = (text) => text.replace(/&(?![a-z#0-9]+;)/gi, '&amp;').replaceAll('<', '&lt;').replaceAll('>', '&gt;');
 export const unescapeText = (text) => text.replaceAll('&lt;', '<').replaceAll('&gt;', '>').replaceAll('&quot;', '"').replaceAll('&#39;', '’').replaceAll('&nbsp;', ' ').replaceAll('&amp;', '&');
 
-const looksLikeWords = (text) => needsTranslation(text) && /^(?:\p{Lu}|.*\s)/u.test(text) && !/[{}<>]|^https?:|^--|^[MmLlHhVvCcZz\d\s.,-]+$/.test(text);
+const looksLikeWords = (text) => needsTranslation(text) && /^(?:\p{Lu}|.*\s)/u.test(text) && !/[<>]|^https?:|^--|^[MmLlHhVvCcZz\d\s.,-]+$/.test(text);
 
 export function stringsIn(source, name = 'file.ts') {
   const found = new Set();
@@ -29,7 +31,10 @@ export function stringsIn(source, name = 'file.ts') {
       if (!ts.isNoSubstitutionTemplateLiteral(template)) template.templateSpans.forEach((span, index) => { if (spots[index] !== 'other') literals(span.expression); });
     }
     if (ts.isPropertyAssignment(node) && PROPERTIES.has(node.name.getText().replace(/['"]/g, ''))) literals(node.initializer);
-    if (ts.isCallExpression(node) && ts.isIdentifier(node.expression) && node.expression.text === 't' && node.arguments[0]) literals(node.arguments[0]);
+    if (ts.isCallExpression(node) && ts.isIdentifier(node.expression) && TRANSLATORS.has(node.expression.text) && node.arguments[0]) literals(node.arguments[0]);
+    if (ts.isCallExpression(node) && ts.isIdentifier(node.expression) && node.expression.text === 'o') node.arguments.slice(1).forEach(literals);
+    if (ts.isCallExpression(node) && ((ts.isPropertyAccessExpression(node.expression) && node.expression.name.text === 'notify') || (ts.isIdentifier(node.expression) && node.expression.text === 'confirm'))) node.arguments.forEach(literals);
+    if (ts.isBinaryExpression(node) && node.operatorToken.kind === ts.SyntaxKind.EqualsToken && ts.isPropertyAccessExpression(node.left) && MESSAGES.has(node.left.name.text)) literals(node.right);
     ts.forEachChild(node, visit);
   };
   visit(ts.createSourceFile(name, source, ts.ScriptTarget.Latest, true));

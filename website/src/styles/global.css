@@ -123,3 +123,6 @@ svg { flex-shrink: 0; }
 @media (prefers-reduced-motion: reduce) {
   .logo svg { animation: none; }
 }
+
+html:not([lang='en']) body { hyphens: auto; overflow-wrap: anywhere; }
+html:not([lang='en']) :is(nav, button, .btn) { hyphens: manual; overflow-wrap: normal; }

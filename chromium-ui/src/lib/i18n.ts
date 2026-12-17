@@ -1,7 +1,8 @@
 import { html as litHtml, type TemplateResult } from 'lit';
 import { readTemplate, type Spot } from './i18n-text';
+import { currentDictionary, useDictionary, type Dictionary } from './words';
 
-type Dictionary = Record<string, string>;
+export { phrase, t, texts } from './words';
 
 const files = import.meta.glob<{ default: Dictionary }>('../i18n/*.json');
 const ids = new Map(Object.keys(files).map((path) => [/([\w-]+)\.json$/.exec(path)![1], path]));
@@ -23,32 +24,28 @@ export function pickLanguage(wanted: readonly string[], available: Iterable<stri
 
 export const language = typeof navigator === 'undefined' ? 'en' : pickLanguage([navigator.language], ids.keys());
 
-let dictionary: Dictionary | null = null;
 if (language !== 'en') {
   try {
-    dictionary = (await files[ids.get(language)!]()).default;
+    const dictionary = (await files[ids.get(language)!]()).default;
+    useDictionary(dictionary);
     document.documentElement.lang = language;
     document.title = dictionary[document.title] ?? document.title;
   } catch {
-    dictionary = null;
+    useDictionary(null);
   }
-}
-
-export function t(text: string, ...values: (string | number)[]): string {
-  const found = dictionary?.[text] ?? text;
-  return values.length ? found.replace(/\{(\d+)\}/g, (whole, index: string) => String(values[Number(index)] ?? whole)) : found;
 }
 
 const templates = new WeakMap<TemplateStringsArray, { strings: TemplateStringsArray; spots: Spot[] }>();
 
 export function html(strings: TemplateStringsArray, ...values: unknown[]): TemplateResult<1> {
+  const dictionary = currentDictionary();
   if (!dictionary) return litHtml(strings, ...values);
   let known = templates.get(strings);
   if (!known) {
-    const { strings: translated, spots } = readTemplate(strings, (text) => dictionary![text] ?? text);
+    const { strings: translated, spots } = readTemplate(strings, (text) => dictionary[text] ?? text);
     known = { strings: Object.assign([...translated], { raw: [...translated] }) as unknown as TemplateStringsArray, spots };
     templates.set(strings, known);
   }
   const { spots } = known;
-  return litHtml(known.strings, ...values.map((value, index) => (typeof value === 'string' && spots[index] !== 'other' ? dictionary![value.trim()] ?? value : value)));
+  return litHtml(known.strings, ...values.map((value, index) => (typeof value === 'string' && spots[index] !== 'other' ? dictionary[value.trim()] ?? value : value)));
 }

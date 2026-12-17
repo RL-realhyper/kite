@@ -1,9 +1,10 @@
-import { LitElement, css, html, nothing, type TemplateResult } from 'lit';
+import { LitElement, css, html as plain, nothing, type TemplateResult } from 'lit';
 import { focusRing } from '../components/controls';
 import { formatBytes } from '../lib/format';
+import { html, t, texts } from '../lib/i18n';
 import { fileKind, parseInline, parseMarkdown, parseTable, readText, type FileKind } from '../lib/local-files';
 
-const KIND_NAMES: Record<FileKind, string> = { image: 'Image', audio: 'Audio', video: 'Video', pdf: 'PDF', markdown: 'Markdown', json: 'JSON', table: 'Table', text: 'Text', unknown: 'File' };
+const KIND_NAMES: Record<FileKind, string> = texts({ image: 'Image', audio: 'Audio', video: 'Video', pdf: 'PDF', markdown: 'Markdown', json: 'JSON', table: 'Table', text: 'Text', unknown: 'File' });
 const MEDIA: FileKind[] = ['image', 'audio', 'video', 'pdf'];
 
 export class FilePreview extends LitElement {
@@ -92,20 +93,20 @@ export class FilePreview extends LitElement {
 
   private lines(text: string) {
     const numbers = Array.from({ length: text.split('\n').length }, (_, i) => i + 1).join('\n');
-    return html`<div class="code"><div class="nums" aria-hidden="true">${numbers}</div><pre tabindex="0">${text}</pre></div>`;
+    return plain`<div class="code"><div class="nums" aria-hidden="true">${numbers}</div><pre tabindex="0">${text}</pre></div>`;
   }
 
   private inline(text: string) {
-    return parseInline(text).map((part) => (part.kind === 'bold' ? html`<strong>${part.text}</strong>` : part.kind === 'italic' ? html`<em>${part.text}</em>` : part.kind === 'code' ? html`<code>${part.text}</code>` : part.text));
+    return parseInline(text).map((part) => (part.kind === 'bold' ? plain`<strong>${part.text}</strong>` : part.kind === 'italic' ? plain`<em>${part.text}</em>` : part.kind === 'code' ? plain`<code>${part.text}</code>` : part.text));
   }
 
   private markdown(): TemplateResult {
-    return html`<div class="doc">${parseMarkdown(this.text).map((block) => {
-      if (block.kind === 'heading') return html`<div class="h h${block.level}" role="heading" aria-level=${block.level}>${this.inline(block.text)}</div>`;
-      if (block.kind === 'code') return html`<pre>${block.text}</pre>`;
-      if (block.kind === 'list') { const items = block.items.map((item) => html`<li>${this.inline(item)}</li>`); return block.ordered ? html`<ol>${items}</ol>` : html`<ul>${items}</ul>`; }
-      if (block.kind === 'rule') return html`<hr />`;
-      return block.kind === 'quote' ? html`<blockquote>${this.inline(block.text)}</blockquote>` : html`<p>${this.inline(block.text)}</p>`;
+    return plain`<div class="doc">${parseMarkdown(this.text).map((block) => {
+      if (block.kind === 'heading') return plain`<div class="h h${block.level}" role="heading" aria-level=${block.level}>${this.inline(block.text)}</div>`;
+      if (block.kind === 'code') return plain`<pre>${block.text}</pre>`;
+      if (block.kind === 'list') { const items = block.items.map((item) => plain`<li>${this.inline(item)}</li>`); return block.ordered ? plain`<ol>${items}</ol>` : plain`<ul>${items}</ul>`; }
+      if (block.kind === 'rule') return plain`<hr />`;
+      return block.kind === 'quote' ? plain`<blockquote>${this.inline(block.text)}</blockquote>` : plain`<p>${this.inline(block.text)}</p>`;
     })}</div>`;
   }
 
@@ -115,7 +116,7 @@ export class FilePreview extends LitElement {
 
   private table(name: string) {
     const [head = [], ...rows] = parseTable(this.text, /\.tsv$/i.test(name) ? '\t' : ',');
-    return html`<div class="sheet"><table><thead><tr>${head.map((cell) => html`<th>${cell}</th>`)}</tr></thead><tbody>${rows.map((row) => html`<tr>${row.map((cell) => html`<td>${cell}</td>`)}</tr>`)}</tbody></table></div>`;
+    return plain`<div class="sheet"><table><thead><tr>${head.map((cell) => plain`<th>${cell}</th>`)}</tr></thead><tbody>${rows.map((row) => plain`<tr>${row.map((cell) => plain`<td>${cell}</td>`)}</tr>`)}</tbody></table></div>`;
   }
 
   private message(title: string, body: string) {
@@ -141,7 +142,7 @@ export class FilePreview extends LitElement {
     const drop = (event: DragEvent) => { event.preventDefault(); event.stopPropagation(); this.over = false; const file = event.dataTransfer?.files[0]; if (file) this.pass(file); };
     return html`<div class="stage"><div class="center"><div class="drop ${this.over ? 'over' : ''}" @dragover=${(event: DragEvent) => { event.preventDefault(); this.over = true; }} @dragleave=${() => (this.over = false)} @drop=${drop}>
       <kite-icon name="file" size="40"></kite-icon>
-      <h2>${this.name ? `Choose ${this.name} again` : 'Look inside a file'}</h2>
+      <h2>${this.name ? t('Choose {0} again', this.name) : 'Look inside a file'}</h2>
       <p>${this.name ? 'Kite doesn’t keep a copy of files you preview, so it needs you to pick this one again.' : 'Drop a file here or choose one. It opens on this device and is never uploaded.'}</p>
       <kite-button tone="primary" @click=${() => this.choose()}>Choose a file</kite-button>
     </div></div></div>`;
@@ -152,7 +153,7 @@ export class FilePreview extends LitElement {
     if (!file) return this.renderEmpty();
     const formatted = this.kind === 'markdown' || this.kind === 'json' || this.kind === 'table';
     return html`<header><span class="badge"><kite-icon name="file" size="22"></kite-icon></span>
-      <div class="grow"><h1>${file.name}</h1><div class="meta">${KIND_NAMES[this.kind]} · ${formatBytes(file.size)}${this.size && this.kind === 'image' ? ` · ${this.size}` : ''} · stays on this device${this.cut ? ' · showing the first 2 MB' : ''}</div></div>
+      <div class="grow">${plain`<h1>${file.name}</h1>`}<div class="meta">${KIND_NAMES[this.kind]} · ${formatBytes(file.size)}${this.size && this.kind === 'image' ? ` · ${this.size}` : ''} <span>· stays on this device</span>${this.cut ? ' · showing the first 2 MB' : ''}</div></div>
       ${formatted ? html`<kite-button tone="secondary" @click=${() => (this.raw = !this.raw)}>${this.raw ? 'Show formatted' : 'Show source'}</kite-button>` : nothing}
       <kite-button tone="ghost" @click=${() => this.choose()}>Open another</kite-button></header>
       <div class="stage">${this.body(file)}</div>`;
