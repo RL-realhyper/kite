@@ -17,6 +17,9 @@ export const pageStyles = css`
   form { display: flex; flex-wrap: wrap; gap: 10px; margin-top: 16px; }
   input { flex: 1; min-width: 180px; box-sizing: border-box; height: 42px; padding: 0 16px; border: none; border-radius: 14px; background: var(--kite-theme-bg-surface-sunken); color: inherit; font: 500 14.5px/1.2 var(--kite-font-family-ui); box-shadow: inset 0 0 0 1px var(--kite-theme-border-subtle); }
   input:focus-visible { outline: 2px solid var(--kite-ui-focus); outline-offset: 2px; }
+  :host([compact]) { max-width: none; padding: 4px 16px 24px; }
+  :host([compact]) h1 { font-size: 32px; }
+  :host([compact]) .card { margin-top: 14px; padding: 16px 18px; }
   .warn { margin-top: 14px; color: var(--kite-theme-text-primary); }
 `;
 

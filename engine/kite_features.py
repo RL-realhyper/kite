@@ -116,6 +116,10 @@ NATIVE_FILES = {
     "page_frame.h": "chrome/browser/kite",
     "toolbar_buttons.cc": "chrome/browser/kite",
     "toolbar_buttons.h": "chrome/browser/kite",
+    "kite_panel.cc": "chrome/browser/kite",
+    "kite_panel.h": "chrome/browser/kite",
+    "kite_blocked_count.cc": "components/subresource_filter/content/browser",
+    "kite_blocked_count.h": "components/subresource_filter/content/browser",
     "kite_browser_profiles.cc": "chrome/browser/importer",
     "kite_browser_profiles.h": "chrome/browser/importer",
     "kite_chromium_importer.cc": "chrome/utility/importer",
@@ -136,6 +140,14 @@ KITE_THROTTLE = """    registry.AddThrottle(std::make_unique<SafeBrowsingPageAct
   } else if (IsInSubresourceFilterRoot(&navigation_handle) && dealer_handle_) {
     registry.AddThrottle(std::make_unique<KitePageActivationThrottle>(
         registry, profile_interaction_manager_.get()));
+  }
+"""
+
+LOADS_COUNTED = """    mojom::DocumentLoadStatisticsPtr statistics) {
+"""
+
+BLOCKED_COUNTED = """  if (page_) {
+    KiteBlockedCount::Add(*page_, statistics->num_loads_disallowed);
   }
 """
 
@@ -409,6 +421,8 @@ def add_shield(src, kite, android=False):
         component / "BUILD.gn",
         'static_library("browser") {\n  sources = [\n',
         'static_library("browser") {\n  sources = [\n'
+        '    "kite_blocked_count.cc",\n'
+        '    "kite_blocked_count.h",\n'
         '    "kite_page_activation_throttle.cc",\n'
         '    "kite_page_activation_throttle.h",\n',
     )
@@ -419,6 +433,12 @@ def add_shield(src, kite, android=False):
         "components/subresource_filter/content/browser/kite_page_activation_throttle.h",
     )
     replace_once(manager, SAFE_BROWSING_THROTTLE, KITE_THROTTLE)
+    add_include(
+        manager,
+        "components/subresource_filter/content/browser/content_subresource_filter_web_contents_helper.h",
+        "components/subresource_filter/content/browser/kite_blocked_count.h",
+    )
+    replace_once(manager, LOADS_COUNTED, LOADS_COUNTED + BLOCKED_COUNTED)
     add_page_shield(src)
     return details["rules"]
 
@@ -859,8 +879,9 @@ def add_menu(src):
     )
     replace_once(menu, DOWNLOADS_ITEM, items + DOWNLOADS_ITEM)
     controller = src / "chrome/browser/ui/browser_command_controller.cc"
+    add_include(controller, "chrome/browser/ui/browser_command_controller.h", "chrome/browser/kite/kite_panel.h")
     cases = "".join(
-        f'    case {name}:\n      ShowSingletonTab(browser_, GURL("chrome://kite/{page}"));\n      break;\n'
+        f'    case {name}:\n      kite::TogglePanel(browser_, "{page}");\n      break;\n'
         for name, _, page, _, _ in PAGES
     )
     replace_once(controller, "    case IDC_SHOW_DOWNLOADS:\n", cases + "    case IDC_SHOW_DOWNLOADS:\n")
@@ -910,7 +931,7 @@ def quiet_shield_on_android(src):
 
 
 def apply_android(src, kite):
-    copy_native_files(src, kite, {"farbling_key", "kite_page_activation_throttle", "link_cleaner", "page_rules", "page_shield"})
+    copy_native_files(src, kite, {"farbling_key", "kite_blocked_count", "kite_page_activation_throttle", "link_cleaner", "page_rules", "page_shield"})
     rules = add_shield(src, kite, android=True)
     quiet_shield_on_android(src)
     add_search_engines(src, kite)
@@ -944,6 +965,8 @@ def apply(src, kite):
     register_prefs(src)
     add_sync(src)
     add_importing(src)
+    import kite_panel
+    kite_panel.apply(src)
     import kite_look
     kite_look.apply(src, kite)
     import kite_translate

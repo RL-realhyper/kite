@@ -31,6 +31,7 @@ export class ScratchpadView extends LitElement {
   async connectedCallback() {
     super.connectedCallback();
     addEventListener('pagehide', this.flush);
+    addEventListener('blur', this.flush);
     this.pad = new Scratchpad(!this.temporary);
     await this.pad.load();
     this.notes = [...this.pad.notes];
@@ -42,6 +43,7 @@ export class ScratchpadView extends LitElement {
   disconnectedCallback() {
     super.disconnectedCallback();
     removeEventListener('pagehide', this.flush);
+    removeEventListener('blur', this.flush);
     this.flush();
   }
 

@@ -175,6 +175,10 @@ export function sendWithPromise<T>(message: string, ...args: unknown[]): Promise
   });
 }
 
+export function sendMessage(message: string, ...args: unknown[]): void {
+  chromeSend()?.send(message, args);
+}
+
 export function addNativeListener(name: string, listener: (...args: unknown[]) => void): () => void {
   installReceivers();
   const set = listeners.get(name) ?? new Set();

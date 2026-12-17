@@ -3,6 +3,7 @@
 #include <memory>
 
 #include "chrome/browser/profiles/profile.h"
+#include "chrome/browser/ui/webui/kite/kite_panel_handler.h"
 #include "chrome/browser/ui/webui/kite/kite_prefs_handler.h"
 #include "chrome/browser/ui/webui/kite/kite_sites_handler.h"
 #include "chrome/browser/ui/webui/kite/kite_sync_handler.h"
@@ -24,6 +25,7 @@ KiteUI::KiteUI(content::WebUI* web_ui) : content::WebUIController(web_ui) {
   source->AddResourcePath("welcome", IDR_KITE_WEBUI_WELCOME_HTML);
   source->AddResourcePath("scratchpad", IDR_KITE_WEBUI_SCRATCHPAD_HTML);
   source->AddResourcePath("files", IDR_KITE_WEBUI_FILES_HTML);
+  source->AddResourcePath("panel", IDR_KITE_WEBUI_PANEL_HTML);
   source->AddResourcePath("shield", IDR_KITE_WEBUI_SHIELD_HTML);
   source->AddResourcePath("sync", IDR_KITE_WEBUI_SYNC_HTML);
   source->AddResourcePath("vpn", IDR_KITE_WEBUI_VPN_HTML);
@@ -42,6 +44,7 @@ KiteUI::KiteUI(content::WebUI* web_ui) : content::WebUIController(web_ui) {
       network::mojom::CSPDirectiveName::FontSrc, "font-src 'self' data:;");
   source->OverrideContentSecurityPolicy(
       network::mojom::CSPDirectiveName::ConnectSrc, "connect-src 'self';");
+  web_ui->AddMessageHandler(std::make_unique<KitePanelHandler>());
   web_ui->AddMessageHandler(std::make_unique<KitePrefsHandler>());
   web_ui->AddMessageHandler(std::make_unique<KiteSitesHandler>());
   web_ui->AddMessageHandler(std::make_unique<KiteSyncHandler>());

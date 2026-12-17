@@ -1302,5 +1302,8 @@
   "No empty boxes where ads were": "Geen lege vakken waar advertenties stonden",
   "YouTube without ads<a id=\"0\">It worked in our tests in another Chromium browser, not inside Kite yet.</a>": "YouTube zonder advertenties<a id=\"0\">Het werkte in onze tests in een andere Chromium-browser, maar nog niet in Kite.</a>",
   "The finished Linux version passed our checks: ad blocking, hidden ad boxes, fingerprinting protection and clean links all work.": "De voltooide Linux-versie kwam door onze controles: advertentieblokkering, verborgen advertentievakken, bescherming tegen fingerprinting en schone links werken.",
-  "The Android version stopped on a leftover part of Google’s download scanner. That’s fixed, and a stopped build can now carry on where it was.": "De Android-versie stopte op een restje van de downloadscanner van Google. Dat is opgelost, en een gestopte build kan nu verdergaan waar hij was."
+  "The Android version stopped on a leftover part of Google’s download scanner. That’s fixed, and a stopped build can now carry on where it was.": "De Android-versie stopte op een restje van de downloadscanner van Google. Dat is opgelost, en een gestopte build kan nu verdergaan waar hij was.",
+  "The Shield, VPN and Workspaces buttons open a Kite panel beside the page, with your notes and sync in it too.": "De knoppen voor Shield, VPN en werkruimtes openen een Kite-paneel naast de pagina, met ook je notities en synchronisatie.",
+  "See how many ads and trackers Shield stopped on a page, and turn it off for one site with a switch.": "Zie hoeveel advertenties en trackers Shield op een pagina heeft gestopt, en zet het voor één site uit met een schakelaar.",
+  "Drag over any part of a page to take a screenshot of it, then copy or save it. Press Ctrl+Shift+S.": "Sleep over een deel van een pagina om er een schermafbeelding van te maken en kopieer of bewaar die. Druk op Ctrl+Shift+S."
 }

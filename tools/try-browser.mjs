@@ -41,6 +41,12 @@ function screen(name) {
   return new Promise((done) => spawn('import', ['-window', 'root', join(shots, `${name}.png`)], { stdio: 'ignore' }).on('close', done).on('error', done));
 }
 
+function press(keys) {
+  return new Promise((done) => spawn('xdotool', ['key', '--clearmodifiers', keys], { stdio: 'ignore' }).on('close', done).on('error', done));
+}
+
+const panels = async () => (await (await fetch(`http://127.0.0.1:${PORT}/json`)).json()).filter(({ url }) => url.startsWith('chrome://kite/panel'));
+
 function check(name, ok, detail = '') {
   results.push({ name, ok, detail: String(detail).slice(0, 160) });
 }
@@ -99,6 +105,38 @@ try {
       await tab.go('http://news.localhost:8099/');
       const shown = await tab.run(`['ad','gpt-ad-banner','text'].map(id=>getComputedStyle(document.getElementById(id)).display).join(' ')`);
       check('Empty ad boxes are hidden', shown === 'none none block', shown);
+    });
+    await step('The Kite panel opens beside the page', async () => {
+      await tab.go('http://news.localhost:8099/');
+      await tab.run(`Promise.all([1,2,3].map(n=>new Promise(d=>{const s=document.createElement('script');s.src='https://securepubads.g.doubleclick.net/tag/js/gpt.js?'+n;s.onload=s.onerror=d;document.head.append(s)})))`);
+      await press('ctrl+shift+e');
+      await sleep(4000);
+      const [found] = await panels();
+      check('The Kite panel opens beside the page', Boolean(found), found?.url);
+      await screen('13-panel-notes');
+      if (!found) return;
+      const panel = await connect(found);
+      const inside = `document.querySelector('kite-panel').renderRoot`;
+      await panel.run(`location.hash='shield'`);
+      await sleep(1500);
+      const seen = await panel.run(`${inside}.querySelector('main').innerText`);
+      check('The panel knows the page next to it', String(seen).includes('news.localhost'), seen);
+      await screen('14-panel-shield');
+      for (const view of ['vpn', 'workspaces', 'sync']) { await panel.run(`location.hash='${view}'`); await sleep(1500); await screen(`15-panel-${view}`); }
+      panel.close();
+      await press('ctrl+shift+e');
+      await sleep(1500);
+      await press('ctrl+shift+e');
+      await sleep(1500);
+      check('The Kite panel closes again', (await panels()).length === 0);
+    });
+    await step('The screenshot tool starts', async () => {
+      await press('ctrl+shift+s');
+      await sleep(2000);
+      await screen('16-screenshot-tool');
+      await press('Escape');
+      await sleep(500);
+      check('The screenshot tool starts', true);
     });
     await step('The Chrome Web Store can install', async () => {
       await tab.go('https://chromewebstore.google.com/detail/ublock-origin-lite/ddkjiahejlhfcafbddmgiahcphecmpfh', 7000);

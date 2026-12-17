@@ -51,6 +51,7 @@ kite_files=(
   chrome/browser/first_run/first_run.cc
   chrome/browser/kite/farbling_key.cc
   chrome/browser/kite/helper_process.cc
+  chrome/browser/kite/kite_panel.cc
   chrome/browser/kite/link_cleaner.cc
   chrome/browser/kite/site_identity.cc
   chrome/browser/importer/external_process_importer_client.cc
@@ -68,17 +69,24 @@ kite_files=(
   chrome/browser/prefs/browser_prefs.cc
   chrome/browser/renderer_context_menu/render_view_context_menu.cc
   chrome/browser/renderer_preferences_util.cc
+  chrome/browser/sharing_hub/sharing_hub_features.cc
   chrome/browser/subresource_filter/chrome_content_subresource_filter_web_contents_helper_factory.cc
+  chrome/browser/ui/accelerator_table.cc
   chrome/browser/ui/browser_command_controller.cc
   chrome/browser/ui/color/chrome_color_mixers.cc
   chrome/browser/ui/layout_constants.cc
+  chrome/browser/ui/side_panel/side_panel_entry_id.cc
+  chrome/browser/ui/side_panel/side_panel_metrics.cc
   chrome/browser/ui/tabs/tab_style.cc
   chrome/browser/ui/toolbar/app_menu_model.cc
   chrome/browser/ui/views/frame/browser_view.cc
   chrome/browser/ui/views/frame/layout/browser_view_tabbed_layout_impl.cc
+  chrome/browser/ui/views/sharing_hub/screenshot/screenshot_captured_bubble.cc
+  chrome/browser/ui/views/side_panel/side_panel_toolbar_pinning_controller.cc
   chrome/browser/ui/views/tabs/common/horizontal_tab_style_views.cc
   chrome/browser/ui/views/toolbar/toolbar_view.cc
   chrome/browser/ui/webui/chrome_web_ui_configs.cc
+  chrome/browser/ui/webui/kite/kite_panel_handler.cc
   chrome/browser/ui/webui/kite/kite_prefs_handler.cc
   chrome/browser/ui/webui/kite/kite_sites_handler.cc
   chrome/browser/ui/webui/kite/kite_sync_handler.cc
@@ -91,6 +99,7 @@ kite_files=(
   components/search_engines/search_engines_switches.cc
   components/search_engines/template_url_prepopulate_data.cc
   components/subresource_filter/content/browser/content_subresource_filter_throttle_manager.cc
+  components/subresource_filter/content/browser/kite_blocked_count.cc
   components/subresource_filter/content/browser/kite_page_activation_throttle.cc
   components/subresource_filter/content/renderer/subresource_filter_agent.cc
   components/translate/core/browser/translate_manager.cc

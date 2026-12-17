@@ -29,6 +29,7 @@ export default defineConfig(({ mode }) => {
           welcome: page('welcome'),
           scratchpad: page('scratchpad'),
           files: page('files'),
+          panel: page('panel'),
           shield: page('shield'),
           sync: page('sync'),
           vpn: page('vpn'),

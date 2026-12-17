@@ -10,7 +10,7 @@ import kite_extensions
 import kite_features
 from textfiles import read, write
 
-PAGES = ["files.html", "newtab.html", "scratchpad.html", "settings.html", "shield.html", "sync.html", "vpn.html", "welcome.html", "whats-new.html", "workspaces.html"]
+PAGES = ["files.html", "newtab.html", "panel.html", "scratchpad.html", "settings.html", "shield.html", "sync.html", "vpn.html", "welcome.html", "whats-new.html", "workspaces.html"]
 PREFIX = "kite_webui"
 
 BUILD_GN = """import("//tools/grit/grit_rule.gni")
@@ -186,6 +186,8 @@ body {
 """
 
 KITE_HOST_FILES = [
+    "kite_panel_handler.cc",
+    "kite_panel_handler.h",
     "kite_prefs_handler.cc",
     "kite_prefs_handler.h",
     "kite_sites_handler.cc",
@@ -225,6 +227,7 @@ def add_kite_host(src, kite):
         ntp / "BUILD.gn",
         '    "new_tab_page_third_party_ui.h",\n  ]\n',
         '    "new_tab_page_third_party_ui.h",\n'
+        '    "//chrome/browser/ui/webui/kite/kite_panel_handler.h",\n'
         '    "//chrome/browser/ui/webui/kite/kite_prefs_handler.h",\n'
         '    "//chrome/browser/ui/webui/kite/kite_sites_handler.h",\n'
         '    "//chrome/browser/ui/webui/kite/kite_vpn_handler.h",\n'
@@ -240,6 +243,7 @@ def add_kite_host(src, kite):
         ntp / "BUILD.gn",
         '    "new_tab_page_third_party_ui.cc",\n  ]\n',
         '    "new_tab_page_third_party_ui.cc",\n'
+        '    "//chrome/browser/ui/webui/kite/kite_panel_handler.cc",\n'
         '    "//chrome/browser/ui/webui/kite/kite_prefs_handler.cc",\n'
         '    "//chrome/browser/ui/webui/kite/kite_sites_handler.cc",\n'
         '    "//chrome/browser/ui/webui/kite/kite_vpn_handler.cc",\n'

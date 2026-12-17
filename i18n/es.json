@@ -1531,5 +1531,8 @@
   "No empty boxes where ads were": "Sin huecos vacíos donde había anuncios",
   "YouTube without ads<a id=\"0\">It worked in our tests in another Chromium browser, not inside Kite yet.</a>": "YouTube sin anuncios<a id=\"0\">Funcionó en nuestras pruebas en otro navegador Chromium, pero todavía no dentro de Kite.</a>",
   "The finished Linux version passed our checks: ad blocking, hidden ad boxes, fingerprinting protection and clean links all work.": "La versión terminada para Linux pasó nuestras pruebas: funcionan el bloqueo de anuncios, los huecos ocultos, la protección contra la huella digital y los enlaces limpios.",
-  "The Android version stopped on a leftover part of Google’s download scanner. That’s fixed, and a stopped build can now carry on where it was.": "La versión para Android se detuvo por un resto del escáner de descargas de Google. Está arreglado, y una compilación detenida ahora puede seguir donde estaba."
+  "The Android version stopped on a leftover part of Google’s download scanner. That’s fixed, and a stopped build can now carry on where it was.": "La versión para Android se detuvo por un resto del escáner de descargas de Google. Está arreglado, y una compilación detenida ahora puede seguir donde estaba.",
+  "The Shield, VPN and Workspaces buttons open a Kite panel beside the page, with your notes and sync in it too.": "Los botones de Shield, VPN y espacios de trabajo abren un panel de Kite junto a la página, con tus notas y la sincronización.",
+  "See how many ads and trackers Shield stopped on a page, and turn it off for one site with a switch.": "Mira cuántos anuncios y rastreadores detuvo Shield en una página y desactívalo para un sitio con un interruptor.",
+  "Drag over any part of a page to take a screenshot of it, then copy or save it. Press Ctrl+Shift+S.": "Arrastra sobre cualquier parte de una página para capturarla y luego cópiala o guárdala. Pulsa Ctrl+Mayús+S."
 }

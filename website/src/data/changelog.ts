@@ -92,7 +92,9 @@ export const changelog: ChangelogRelease[] = [
           {
             date: '2026-12-17',
             changes: {
-              Added: ['Buttons for Shield, the VPN and workspaces next to the address bar. The VPN button turns blue once Mullvad has confirmed the connection.'],
+              Added: [
+                'Drag over any part of a page to take a screenshot of it, then copy or save it. Press Ctrl+Shift+S.',
+                'The Shield, VPN and Workspaces buttons open a Kite panel beside the page, with your notes and sync in it too.','Buttons for Shield, the VPN and workspaces next to the address bar. The VPN button turns blue once Mullvad has confirmed the connection.'],
             },
           },
           {
@@ -200,6 +202,7 @@ export const changelog: ChangelogRelease[] = [
             changes: {
               Changed: ['Shield’s filter lists are up to date as of 17 December.'],
               Added: [
+                'See how many ads and trackers Shield stopped on a page, and turn it off for one site with a switch.',
                 'Kite can now bring over bookmarks with their folders, history, your own search engines and bookmark icons from Chrome, Edge, Brave, Vivaldi, Opera and Chromium, and it lists each of their profiles by name. Everything is read on your device, and the other browser isn’t changed. It comes with the next test builds.',
                 'Shield hides the empty boxes that blocked ads leave behind, with more than 30,000 rules from EasyList.','Shield takes ads out of YouTube videos. It worked on every video we tried on the real site, and goes into the next builds.'],
             },

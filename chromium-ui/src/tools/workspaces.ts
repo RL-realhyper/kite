@@ -10,7 +10,7 @@ interface Spaces { available: boolean; current?: string; items: Space[] }
 const ICONS = ['home', 'browser', 'reader', 'sparkle', 'cloud', 'stars', 'camera', 'globe'];
 
 class WorkspacesPage extends KitePage {
-  static properties = { spaces: { state: true }, editing: { state: true }, problem: { state: true }, busy: { state: true } };
+  static properties = { spaces: { state: true }, editing: { state: true }, problem: { state: true }, busy: { state: true }, deleting: { state: true } };
   static styles = [pageStyles, css`
     .spaces { display: grid; grid-template-columns: repeat(auto-fill, minmax(220px, 1fr)); gap: 14px; margin-top: 26px; }
     .space { all: unset; box-sizing: border-box; display: flex; align-items: center; gap: 14px; width: 100%; padding: 18px; border-radius: 22px; cursor: pointer; background: var(--kite-theme-bg-surface); box-shadow: 0 0 0 1px var(--kite-theme-border-subtle), 0 18px 44px -34px var(--kite-theme-shadow-color); transition: transform var(--kite-motion-duration-fast) var(--kite-motion-easing-standard); }
@@ -33,6 +33,7 @@ class WorkspacesPage extends KitePage {
   editing: Space | null = null;
   problem = '';
   busy = false;
+  deleting = '';
 
   connectedCallback() {
     this.send('kiteGetWorkspaces');
@@ -49,6 +50,12 @@ class WorkspacesPage extends KitePage {
     this.busy = true;
     try { await sendWithPromise('kiteSwitchWorkspace', space.id); }
     catch { this.problem = 'Kite couldn’t open that workspace. It may be open in another window.'; this.busy = false; }
+  }
+
+  private erase(space: Space) {
+    if (this.deleting !== space.id) { this.deleting = space.id; return; }
+    this.deleting = '';
+    this.send('kiteRemoveWorkspace', space.id);
   }
 
   private create() {
@@ -91,7 +98,7 @@ class WorkspacesPage extends KitePage {
             <span class="grow"><strong>${space.name || 'Unnamed'}</strong><p>${current ? 'Open here · ' : space.elsewhere ? 'In another window · ' : ''}${space.count} ${space.count === 1 ? 'tab' : 'tabs'}</p></span>
           </button>
           <div class="tools"><kite-button tone="ghost" @click=${() => (this.editing = space)}>Edit</kite-button>
-            ${current || space.elsewhere || spaces.items.length < 2 ? nothing : html`<kite-button tone="ghost" @click=${() => { if (confirm(t('Delete “{0}” and its {1} saved tabs?', space.name || t('Unnamed'), space.count))) this.send('kiteRemoveWorkspace', space.id); }}>Delete</kite-button>`}</div>
+            ${current || space.elsewhere || spaces.items.length < 2 ? nothing : html`<kite-button tone="ghost" @click=${() => this.erase(space)}>${this.deleting === space.id ? t('Delete {0} saved tabs?', space.count) : 'Delete'}</kite-button>`}</div>
         </div>`;
       })}</div>
       ${this.editing ? this.renderEditor(this.editing) : html`<div class="new"><kite-button tone="secondary" icon="plus" @click=${() => this.create()}>New workspace</kite-button></div>`}`;
