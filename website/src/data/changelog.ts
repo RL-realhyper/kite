@@ -376,6 +376,7 @@ export const changelog: ChangelogRelease[] = [
           {
             date: '2026-12-17',
             changes: {
+              Fixed: ['The built-in settings show the Kite logo instead of Chromium’s.'],
               Added: ['Kite’s pages and the address bar show the kite instead of a plain globe.'],
             },
           },

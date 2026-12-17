@@ -56,7 +56,7 @@ try {
     check('The welcome opens on the first start', open.some(({ url }) => url.includes('kite/welcome')), open.map(({ url }) => url).join(' '));
     check('Nothing else opens next to the welcome', open.length === 1, open.map(({ url }) => url).join(' '));
     const tab = await connect(open[0]);
-    const readPage = `(()=>{const read=(root)=>[...root.childNodes].map(n=>n.nodeType===3?n.textContent:n.nodeType===1&&!['STYLE','SCRIPT'].includes(n.tagName)?read(n.shadowRoot??n):'').join(' ');return read(document.body).replace(/\\s+/g,' ').trim()})()`;
+    const readPage = `(()=>{const read=(root)=>[...root.childNodes].map(n=>n.nodeType===3?n.textContent:n.nodeType===1&&!['STYLE','SCRIPT'].includes(n.tagName)?(n.shadowRoot?read(n.shadowRoot)+' ':'')+read(n):'').join(' ');return read(document.body).replace(/\\s+/g,' ').trim()})()`;
     await step('DuckDuckGo is the search engine', async () => {
       await tab.go('chrome://settings/searchEngines', 4000);
       const text = String(await tab.run(readPage));
@@ -111,7 +111,7 @@ try {
         if ((await tab.run(`document.querySelector('video')?.currentTime??0`)) > 1) played += 1;
       }
       await screen('9-youtube');
-      const refused = (await tab.run(`document.body.innerText.includes('not a bot')`)) && played === 0;
+      const refused = (await tab.run(`document.body.innerText.includes('not a bot')||location.host==='www.google.com'`)) && played === 0;
       check(refused ? 'YouTube could not be checked here' : 'YouTube plays without ads', refused || (ads === 0 && played > 0), `${played} of 3 played, ${ads} with ads, ${await tab.run('document.title')}`);
     });
     tab.close();

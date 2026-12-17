@@ -138,6 +138,10 @@ def copy_product_logos(src, kite, channel):
     theme = src / "chrome/app/theme/chromium"
     for size in (16, 24, 48, 64, 128, 256):
         copy(pngs / f"{slug}-{size}.png", theme / f"product_logo_{size}.png")
+    for scale in (1, 2):
+        folder = src / f"chrome/app/theme/default_{scale}00_percent/chromium"
+        for size in (16, 32):
+            copy(pngs / f"{slug}-{size * scale}.png", folder / f"product_logo_{size}.png")
 
 
 def brand_windows(src, kite, channel):
