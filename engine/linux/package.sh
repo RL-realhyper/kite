@@ -25,7 +25,7 @@ base="${slug}-${version}-${arch}"
 bundle="${release}/${base}"
 appdir="${release}/${slug}.AppDir"
 
-required="chrome chrome_100_percent.pak chrome_200_percent.pak chrome_crashpad_handler icudtl.dat kite-sync kite-vpn resources.pak v8_context_snapshot.bin locales"
+required="chrome chrome_100_percent.pak chrome_200_percent.pak chrome_crashpad_handler icudtl.dat kite-sync kite-update kite-vpn resources.pak v8_context_snapshot.bin locales"
 optional="chrome-wrapper libEGL.so libGLESv2.so libqt5_shim.so libqt6_shim.so libvk_swiftshader.so libvulkan.so.1 vk_swiftshader_icd.json xdg-mime xdg-settings product_logo_48.png"
 
 rm -rf "${release}"

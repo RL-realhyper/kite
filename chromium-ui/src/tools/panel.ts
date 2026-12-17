@@ -3,6 +3,7 @@ import { html, phrase, t } from '../lib/i18n';
 import { addNativeListener, sendMessage, sendWithPromise } from '../lib/native-prefs';
 import { KitePage, pageStyles } from './page';
 import '../browser/scratchpad-view';
+import '../components/update-note';
 import './sync';
 import './vpn';
 import './workspaces';
@@ -33,6 +34,7 @@ class KitePanel extends KitePage {
     .tab:hover, .act:hover { background: var(--kite-theme-bg-surface-sunken); color: var(--kite-theme-text-primary); }
     .tab[aria-selected='true'] { background: var(--kite-ui-accent-strong); color: var(--kite-theme-text-on-accent); }
     .tab:focus-visible, .act:focus-visible { outline: 2px solid var(--kite-ui-focus); outline-offset: 2px; }
+    .note { flex: none; padding: 0 12px; --note-gap: 0 0 10px; }
     main { flex: 1; min-height: 0; overflow-y: auto; animation: arrive var(--kite-motion-duration-slow) var(--kite-motion-easing-standard); }
     @keyframes arrive { from { opacity: 0; transform: translateY(10px); } }
     .notes { display: flex; flex-direction: column; overflow: hidden; }
@@ -145,6 +147,7 @@ class KitePanel extends KitePage {
         <button class="act" title="Take a screenshot" aria-label="Take a screenshot" @click=${() => sendMessage('kitePanelScreenshot')}><kite-icon name="camera" size="18"></kite-icon></button>
         <button class="act" title="Close panel" aria-label="Close panel" @click=${this.close}><kite-icon name="close" size="18"></kite-icon></button>
       </header>
+      <div class="note"><kite-update-note></kite-update-note></div>
       ${this.renderView()}`;
   }
 }

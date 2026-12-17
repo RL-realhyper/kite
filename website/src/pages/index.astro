@@ -114,7 +114,7 @@ const count = (state: string) => progress.filter((item) => item === state).lengt
       <ul class="key">
         <li><i class="works"></i>{count('works')} passed our checks in a finished build</li>
         <li><i class="written"></i>{count('written')} are written, but not tested yet</li>
-        <li><i class="planned"></i>{count('planned')} are still only plans</li>
+        <li><i class="planned"></i>{count('planned') === 1 ? 'One is still only a plan' : `${count('planned')} are still only plans`}</li>
       </ul>
     </div></div>
   </section>

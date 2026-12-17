@@ -1,3 +1,4 @@
 2026-12-17 First build on its own, after the setup fixes
 2026-12-17 Again, with the Go link the graphics code needs on ARM
 2026-12-17 Kite panel, screenshots, own tabs and toolbar, importing, page translator
+2026-12-17 Automatic updates and the hiding tab sidebar

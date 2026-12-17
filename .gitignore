@@ -1,6 +1,8 @@
 node_modules/
 .astro/
 website/dist/
+update-helper/dist
+website/public/*.sig
 chromium-ui/dist/
 out/
 build/
@@ -46,6 +48,8 @@ prototype/
 website/public/source/
 website/public/demo/
 website/dist/
+update-helper/dist
+website/public/*.sig
 website/.astro/
 
 website/public/og.png

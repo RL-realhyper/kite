@@ -1,4 +1,5 @@
 import json
+import os
 import shutil
 import subprocess
 import sys
@@ -263,6 +264,7 @@ def main():
         if target in ("windows", "macos"):
             try:
                 print(f"Kite flags added: {kite_native.apply(src, kite)}")
+                os.environ["KITE_CHANNEL"] = channel
                 print(f"Kite pages built in: {webui.apply(src, kite)} files")
             except (kite_native.NativeError, webui.WebUIError) as error:
                 fail(str(error))

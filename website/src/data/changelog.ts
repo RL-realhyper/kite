@@ -36,6 +36,7 @@ export const changelog: ChangelogRelease[] = [
             date: '2026-12-17',
             changes: {
               Added: [
+                'The tab sidebar can hide completely and slide back in when you point at the left edge.',
                 'Settings can put your tabs in a sidebar in the real browser. Fold it in, and it opens when you point at it.','Kite’s own tab bar in the real browser: tabs are rounded and stand apart from each other instead of growing out of the toolbar.'],
             },
           },
@@ -329,6 +330,7 @@ export const changelog: ChangelogRelease[] = [
                 'Only Kite’s own welcome opens on the first start.',
                 'The address bar really uses DuckDuckGo by default. Newer Chromium versions ignored the list Kite came with.','The welcome and Kite’s starting settings are built into the browser itself, so they also appear on the Mac and with the normal Windows installer.'],
               Added: [
+                'Kite can update itself: it downloads new versions, checks that they really come from us and installs them when you close it.',
                 'Kite can translate pages with Google Translate, either when you ask or by itself. It’s off until you turn it on, because the text of those pages is sent to Google. It comes with the next test builds.',
                 'Kite’s own pages speak German on a computer set to German. More languages follow the same way.',
                 'Kite’s own pages, such as the welcome, settings and new tab, can appear in other languages.','Android has its own welcome now: what Kite does, how to get around, and picking a search engine. It replaces Chromium’s start screen.'],

@@ -4,7 +4,7 @@ import { dirname, join } from 'node:path';
 import { fileURLToPath } from 'node:url';
 
 const root = join(dirname(fileURLToPath(import.meta.url)), '..');
-const helpers = { 'vpn-helper': 'kite-vpn', 'sync-helper': 'kite-sync' };
+const helpers = { 'vpn-helper': 'kite-vpn', 'sync-helper': 'kite-sync', 'update-helper': 'kite-update' };
 const systems = { linux: 'linux', win: 'windows', mac: 'darwin' };
 const processors = { x64: 'amd64', arm64: 'arm64' };
 

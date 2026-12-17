@@ -98,6 +98,7 @@ export const CATEGORIES: Category[] = [
       { title: 'Tabs', rows: [
         { kind: 'segmented', key: 'tabs.layout', label: 'Tab layout', options: [o('horizontal', 'Horizontal'), o('vertical', 'Vertical')] },
         { kind: 'toggle', key: 'tabs.openOnHover', label: 'Open the folded tab sidebar when you point at it', description: 'For vertical tabs. Fold the sidebar with the button at its top.' },
+        { kind: 'toggle', key: 'tabs.autohide', label: 'Hide the folded tab sidebar completely', description: 'Point at the left edge of the window to bring it back.' },
         { kind: 'segmented', key: 'tabs.width', label: 'Tab width', options: [o('narrow', 'Narrow'), o('standard', 'Standard'), o('wide', 'Wide')] },
         { kind: 'select', key: 'tabs.closeButton', label: 'Close button', options: [o('always', 'On every tab'), o('hover', 'When you hover'), o('active', 'Only on the active tab')] },
         { kind: 'toggle', key: 'tabs.hoverPreview', label: 'Preview tabs on hover' },
@@ -348,9 +349,9 @@ export const CATEGORIES: Category[] = [
         { kind: 'link', label: 'Keyboard shortcuts', action: 'shortcuts' },
       ] },
       { title: 'Updates', rows: [
-        { kind: 'toggle', key: 'system.updatesCheck', label: 'Tell me when a new version is out', description: 'Once a day Kite reads a small version file from Kite’s own website. Nothing about you is sent: no ID, no cookies, no list of what you browse.' },
+        { kind: 'toggle', key: 'system.updatesCheck', label: 'Check for new versions', description: 'Once a day Kite reads a small version file from Kite’s own website. Nothing about you is sent: no ID, no cookies, no list of what you browse.' },
         { kind: 'toggle', key: 'system.whatsNew', label: 'Show what’s new after an update', description: 'Opens a tab with the changes the first time you start a new version.' },
-        { kind: 'toggle', key: 'system.updatesAuto', label: 'Install updates automatically', description: 'Security fixes arrive within days of each Chromium release. Every update is signature-checked before it installs.' },
+        { kind: 'toggle', key: 'system.updatesAuto', label: 'Install updates automatically', description: 'Kite downloads new versions from GitHub, checks their signature and installs them when you close it.' },
         { kind: 'select', key: 'system.updatesChannel', label: 'Release channel', options: [o('stable', 'Stable'), o('beta', 'Beta'), o('nightly', 'Nightly')] },
       ] },
       { title: 'Reset', rows: [

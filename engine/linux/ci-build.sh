@@ -61,6 +61,7 @@ kite_files=(
   chrome/browser/kite/sync_bookmarks.cc
   chrome/browser/kite/sync_service.cc
   chrome/browser/kite/toolbar_buttons.cc
+  chrome/browser/kite/update_service.cc
   chrome/browser/kite/vpn_route.cc
   chrome/browser/kite/vpn_service.cc
   chrome/browser/net/proxy_config_monitor.cc
@@ -81,6 +82,7 @@ kite_files=(
   chrome/browser/ui/toolbar/app_menu_model.cc
   chrome/browser/ui/views/frame/browser_view.cc
   chrome/browser/ui/views/frame/layout/browser_view_tabbed_layout_impl.cc
+  chrome/browser/ui/views/frame/vertical_tab_strip_region_view.cc
   chrome/browser/ui/views/sharing_hub/screenshot/screenshot_captured_bubble.cc
   chrome/browser/ui/views/side_panel/side_panel_toolbar_pinning_controller.cc
   chrome/browser/ui/views/tabs/common/horizontal_tab_style_views.cc
@@ -91,6 +93,7 @@ kite_files=(
   chrome/browser/ui/webui/kite/kite_sites_handler.cc
   chrome/browser/ui/webui/kite/kite_sync_handler.cc
   chrome/browser/ui/webui/kite/kite_ui.cc
+  chrome/browser/ui/webui/kite/kite_update_handler.cc
   chrome/browser/ui/webui/kite/kite_vpn_handler.cc
   chrome/browser/ui/webui/kite/kite_workspaces_handler.cc
   chrome/browser/ui/webui/new_tab_page_third_party/new_tab_page_third_party_ui.cc

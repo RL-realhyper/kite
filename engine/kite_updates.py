@@ -1,0 +1,101 @@
+import os
+import re
+from datetime import datetime, timezone
+
+import kite_features as features
+
+REGION = "chrome/browser/ui/views/frame/vertical_tab_strip_region_view"
+
+HIDDEN_WIDTH = """constexpr int kHiddenSidebarWidth = 6;
+
+"""
+RESTING_WIDTH = """int VerticalTabStripRegionView::RestingWidth() const {
+  return state_controller_->IsExpandOnHoverEnabled() &&
+                 browser_view()->GetProfile()->GetPrefs()->GetBoolean(
+                     "kite.hide_tab_sidebar")
+             ? kHiddenSidebarWidth
+             : tabs::kVerticalTabStripCollapsedWidth;
+}
+
+void VerticalTabStripRegionView::OnHideSidebarChanged() {
+  if (browser_view()->GetProfile()->GetPrefs()->GetBoolean(
+          "kite.hide_tab_sidebar") &&
+      !state_controller_->IsCollapsed()) {
+    state_controller_->RequestCollapse(true);
+  }
+  PreferredSizeChanged();
+}
+
+"""
+MINIMUM_SIZE = "gfx::Size VerticalTabStripRegionView::GetMinimumSize() const {\n"
+SHADOW_HEIGHT = "constexpr int kExpandOnHoverShadowElevation = 4;\n"
+RESTING = "                         ? tabs::kVerticalTabStripCollapsedWidth\n                         : tabs::kVerticalTabStripUncollapsedMinWidth);\n"
+GROWING = "      std::max(0, target_collapse_state_.uncollapsed_width -\n                      tabs::kVerticalTabStripCollapsedWidth);\n"
+GROWN = "  size.set_width(tabs::kVerticalTabStripCollapsedWidth +\n"
+DELEGATE_SET = "  state_controller_->SetDelegate(this);\n"
+WATCH_SETTING = """  hide_sidebar_setting_.Init(browser_view->GetProfile()->GetPrefs());
+  hide_sidebar_setting_.Add(
+      "kite.hide_tab_sidebar",
+      base::BindRepeating(&VerticalTabStripRegionView::OnHideSidebarChanged,
+                          base::Unretained(this)));
+"""
+CONTROLLER = "  const raw_ptr<tabs::VerticalTabStripStateController> state_controller_;\n"
+
+
+def version_of(kite, channel):
+    core = features.read(kite / "engine/version.txt").strip()
+    if channel == "beta":
+        return core
+    stable = re.sub(r"-.*$", "", core)
+    return stable if channel == "stable" else f"{stable}-nightly.{datetime.now(timezone.utc):%Y%m%d}"
+
+
+def write_version(src, kite):
+    channel = os.environ.get("KITE_CHANNEL", "beta")
+    if channel not in ("stable", "beta", "nightly"):
+        raise features.FeatureError(f"unknown channel: {channel}")
+    releases = "nightly.json" if channel == "nightly" else "releases.json"
+    features.write(
+        src / "chrome/browser/kite/kite_version.h",
+        "#ifndef CHROME_BROWSER_KITE_KITE_VERSION_H_\n#define CHROME_BROWSER_KITE_KITE_VERSION_H_\n\n"
+        "namespace kite {\n\n"
+        f'inline constexpr char kKiteVersion[] = "{version_of(kite, channel)}";\n'
+        f'inline constexpr char kKiteReleaseList[] = "{releases}";\n\n'
+        "}  // namespace kite\n\n#endif  // CHROME_BROWSER_KITE_KITE_VERSION_H_\n",
+    )
+
+
+def start_updates(src):
+    main = src / "chrome/browser/chrome_browser_main.cc"
+    features.add_include(main, "chrome/browser/kite/vpn_service.h", "chrome/browser/kite/update_service.h")
+    started = "  kite::VpnService::Get().Start();\n"
+    features.replace_once(main, started, started + "  kite::UpdateService::Get().Start();\n")
+    prefs = src / "chrome/browser/prefs/browser_prefs.cc"
+    features.add_include(prefs, "chrome/browser/kite/vpn_service.h", "chrome/browser/kite/update_service.h")
+    registered = "  kite::VpnService::RegisterPrefs(registry);\n"
+    features.replace_once(prefs, registered, registered + "  kite::UpdateService::RegisterPrefs(registry);\n")
+
+
+def hide_sidebar(src):
+    header = src / f"{REGION}.h"
+    features.add_include(header, "chrome/browser/ui/views/tabs/vertical/vertical_tab_strip_expand_on_hover_lock.h", "components/prefs/pref_change_registrar.h")
+    features.replace_once(
+        header,
+        CONTROLLER,
+        "  int RestingWidth() const;\n  void OnHideSidebarChanged();\n\n  PrefChangeRegistrar hide_sidebar_setting_;\n" + CONTROLLER,
+    )
+    source = src / f"{REGION}.cc"
+    features.add_include(source, "chrome/browser/ui/views/frame/vertical_tab_strip_region_view.h", "chrome/browser/profiles/profile.h")
+    features.add_include(source, "chrome/browser/profiles/profile.h", "components/prefs/pref_service.h")
+    features.replace_once(source, SHADOW_HEIGHT, HIDDEN_WIDTH + SHADOW_HEIGHT)
+    features.replace_once(source, MINIMUM_SIZE, RESTING_WIDTH + MINIMUM_SIZE)
+    features.replace_once(source, RESTING, RESTING.replace("tabs::kVerticalTabStripCollapsedWidth", "RestingWidth()"))
+    features.replace_once(source, GROWING, "      std::max(0, target_collapse_state_.uncollapsed_width - RestingWidth());\n")
+    features.replace_once(source, GROWN, "  size.set_width(RestingWidth() +\n")
+    features.replace_once(source, DELEGATE_SET, WATCH_SETTING + DELEGATE_SET)
+
+
+def apply(src, kite):
+    write_version(src, kite)
+    start_updates(src)
+    hide_sidebar(src)

@@ -1,1 +1,2 @@
 2026-12-17 Kite panel, screenshots, own tabs and toolbar, importing, page translator
+2026-12-17 Automatic updates and the hiding tab sidebar

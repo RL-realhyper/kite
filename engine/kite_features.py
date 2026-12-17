@@ -109,6 +109,8 @@ NATIVE_FILES = {
     "sync_bookmarks.h": "chrome/browser/kite",
     "sync_service.cc": "chrome/browser/kite",
     "sync_service.h": "chrome/browser/kite",
+    "update_service.cc": "chrome/browser/kite",
+    "update_service.h": "chrome/browser/kite",
     "vpn_route.cc": "chrome/browser/kite",
     "vpn_route.h": "chrome/browser/kite",
     "vpn_service.cc": "chrome/browser/kite",
@@ -246,13 +248,14 @@ if (target_os == "win") {
 copy("helpers") {
   sources = [
     "bin/${target_os}-${target_cpu}/kite-sync$_suffix",
+    "bin/${target_os}-${target_cpu}/kite-update$_suffix",
     "bin/${target_os}-${target_cpu}/kite-vpn$_suffix",
   ]
   outputs = [ "$root_out_dir/{{source_file_part}}" ]
 }
 """
 
-HELPERS = {"sync-helper": "kite-sync", "vpn-helper": "kite-vpn"}
+HELPERS = {"sync-helper": "kite-sync", "update-helper": "kite-update", "vpn-helper": "kite-vpn"}
 
 HELPER_SYSTEMS = {
     "linux-x64": "",
@@ -693,6 +696,7 @@ def add_helpers(src, kite):
         chrome,
         '      "$root_out_dir/chrome_crashpad_handler",\n      "$root_out_dir/web_app_shortcut_copier",\n',
         '      "$root_out_dir/chrome_crashpad_handler",\n      "$root_out_dir/kite-sync",\n'
+        '      "$root_out_dir/kite-update",\n'
         '      "$root_out_dir/kite-vpn",\n      "$root_out_dir/web_app_shortcut_copier",\n',
     )
     replace_once(
@@ -898,6 +902,9 @@ def register_prefs(src):
         line
         + '  registry->RegisterBooleanPref("kite.clean_links", true);\n'
         + '  registry->RegisterBooleanPref("kite.fingerprinting_protection", true);\n'
+        + '  registry->RegisterBooleanPref("kite.hide_tab_sidebar", false);\n'
+        + '  registry->RegisterBooleanPref("kite.updates.install", true);\n'
+        + '  registry->RegisterBooleanPref("kite.updates.tell", true);\n'
         + '  registry->RegisterDictionaryPref("kite.site_identity");\n'
         + '  registry->RegisterDictionaryPref("kite.workspaces");\n',
     )
@@ -967,6 +974,8 @@ def apply(src, kite):
     add_importing(src)
     import kite_panel
     kite_panel.apply(src)
+    import kite_updates
+    kite_updates.apply(src, kite)
     import kite_look
     kite_look.apply(src, kite)
     import kite_translate

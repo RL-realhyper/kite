@@ -9,6 +9,9 @@ import { focusRing } from '../components/controls';
 import chromiumVersion from '../../../CHROMIUM_VERSION?raw';
 import { CHANNEL_NAMES, currentChannel } from '../lib/channel';
 import { installedVersion, type UpdateInfo } from '../lib/updates';
+import { hasNativeSettings } from '../lib/native-prefs';
+import { DOWNLOAD_PAGE, checkNow, installUpdate, onUpdate, readUpdate, restartForUpdate } from '../lib/native-updates';
+import { updateAction, updateText, type UpdateState } from '../lib/update-text';
 import type { BreachResult } from '../lib/breach';
 import { CONTAINERS_KEY, CONTAINER_COLORS, CONTAINER_ICONS, ContainerStore, type ContainerColor } from '../lib/containers';
 
@@ -466,16 +469,39 @@ export class DownloadLocation extends PrefWidget {
 
 export class AboutCard extends PrefWidget {
   static styles = widgetStyles;
-  static properties = { ...PrefWidget.properties, checking: { state: true }, result: { state: true } };
+  static properties = { ...PrefWidget.properties, checking: { state: true }, result: { state: true }, news: { state: true } };
   checking = false;
   result: UpdateInfo | null = null;
+  news: UpdateState | null = null;
+  private stopListening?: () => void;
+
+  async connectedCallback() {
+    super.connectedCallback();
+    if (!hasNativeSettings()) return;
+    this.stopListening = onUpdate((news) => (this.news = news));
+    this.news = await readUpdate().catch(() => null);
+  }
+
+  disconnectedCallback() {
+    super.disconnectedCallback();
+    this.stopListening?.();
+  }
+
+  private get busy() { return this.checking || ['checking', 'downloading', 'installing'].includes(this.news?.state ?? ''); }
+
+  private renderUpdate(update: UpdateState) {
+    const action = updateAction(update);
+    return html`<div class="muted" role="status">${updateText(update)}</div>${action === 'download' ? html`<a href=${DOWNLOAD_PAGE} target="_blank" rel="noopener">Get the update</a>` : action ? html`<div class="actions"><kite-button tone="primary" @click=${action === 'install' ? installUpdate : restartForUpdate}>${action === 'install' ? 'Install' : 'Restart now'}</kite-button></div>` : nothing}`;
+  }
 
   private async check() {
+    if (this.news) { checkNow(); return; }
     this.checking = true;
     try { this.result = await bridge().checkForUpdates(); } finally { this.checking = false; }
   }
 
   private status() {
+    if (this.news) return this.renderUpdate(this.news);
     if (this.checking) return html`<div class="muted" role="status">Checking for updates…</div>`;
     const r = this.result;
     if (!r) return nothing;
@@ -492,10 +518,10 @@ export class AboutCard extends PrefWidget {
     const channel = currentChannel();
     return html`<div class="card"><kite-icon name="kite" size="40"></kite-icon><div class="grow">
       <div class="label" style="font-size:18px">${CHANNEL_NAMES[channel]}</div>
-      <div class="muted">${t('Version {0}', installedVersion(channel))} · Chromium ${chromiumVersion.trim()}</div>
+      <div class="muted">${t('Version {0}', this.news?.current || installedVersion(channel))} · Chromium ${chromiumVersion.trim()}</div>
       <div class="muted">Kite is free and open source under the Mozilla Public License 2.0.</div>
       ${this.status()}
-      <div class="actions"><kite-button icon="reload" ?disabled=${this.checking} @click=${() => this.check()}>Check for updates</kite-button><kite-button tone="ghost" @click=${() => this.action('open-whats-new')}>What’s new</kite-button><kite-button tone="ghost" @click=${() => this.action('open-source')}>Source code</kite-button><kite-button tone="ghost" @click=${() => this.action('open-licenses')}>Open-source licences</kite-button></div>
+      <div class="actions"><kite-button icon="reload" ?disabled=${this.busy} @click=${() => this.check()}>Check for updates</kite-button><kite-button tone="ghost" @click=${() => this.action('open-whats-new')}>What’s new</kite-button><kite-button tone="ghost" @click=${() => this.action('open-source')}>Source code</kite-button><kite-button tone="ghost" @click=${() => this.action('open-licenses')}>Open-source licences</kite-button></div>
     </div></div>`;
   }
 }

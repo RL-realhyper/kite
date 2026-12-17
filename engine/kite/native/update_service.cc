@@ -1,0 +1,353 @@
+#include "chrome/browser/kite/update_service.h"
+
+#include <utility>
+
+#include "base/files/file_util.h"
+#include "base/functional/bind.h"
+#include "base/functional/callback_helpers.h"
+#include "base/location.h"
+#include "base/process/process_handle.h"
+#include "base/strings/strcat.h"
+#include "base/task/sequenced_task_runner.h"
+#include "base/task/thread_pool.h"
+#include "base/time/time.h"
+#include "chrome/browser/browser_process.h"
+#include "chrome/browser/kite/kite_version.h"
+#include "chrome/browser/lifetime/application_lifetime.h"
+#include "chrome/browser/net/system_network_context_manager.h"
+#include "chrome/browser/profiles/profile.h"
+#include "chrome/browser/profiles/profile_manager.h"
+#include "components/prefs/pref_registry_simple.h"
+#include "components/prefs/pref_service.h"
+#include "net/base/load_flags.h"
+#include "net/traffic_annotation/network_traffic_annotation.h"
+#include "services/network/public/cpp/resource_request.h"
+#include "services/network/public/cpp/shared_url_loader_factory.h"
+#include "services/network/public/cpp/simple_url_loader.h"
+#include "services/network/public/mojom/fetch_api.mojom.h"
+#include "url/gurl.h"
+
+namespace kite {
+
+namespace {
+
+constexpr char kCheckedPrefName[] = "kite.updates.checked";
+constexpr char kTellPrefName[] = "kite.updates.tell";
+constexpr char kInstallPrefName[] = "kite.updates.install";
+constexpr char kSite[] = "https://getkite.pages.dev/";
+constexpr size_t kMaxList = 256 * 1024;
+constexpr base::TimeDelta kFirstCheck = base::Minutes(2);
+constexpr base::TimeDelta kBetweenLooks = base::Hours(1);
+constexpr base::TimeDelta kBetweenChecks = base::Hours(24);
+
+constexpr net::NetworkTrafficAnnotationTag kTraffic =
+    net::DefineNetworkTrafficAnnotation("kite_updates", R"(
+      semantics {
+        sender: "Kite updates"
+        description:
+          "Reads the signed list of Kite versions from Kite's website and "
+          "downloads the new version from GitHub."
+        trigger: "Once a day, or when the user checks for updates."
+        data: "None."
+        destination: WEBSITE
+      }
+      policy {
+        cookies_allowed: NO
+        setting: "Settings, System, Updates."
+        policy_exception_justification: "Not implemented."
+      })");
+
+bool Wants(const char* name) {
+  Profile* profile = ProfileManager::GetLastUsedProfileIfLoaded();
+  return profile && profile->GetPrefs()->GetBoolean(name);
+}
+
+std::unique_ptr<network::SimpleURLLoader> LoaderFor(const GURL& address) {
+  auto request = std::make_unique<network::ResourceRequest>();
+  request->url = address;
+  request->credentials_mode = network::mojom::CredentialsMode::kOmit;
+  request->load_flags = net::LOAD_BYPASS_CACHE | net::LOAD_DISABLE_CACHE;
+  return network::SimpleURLLoader::Create(std::move(request), kTraffic);
+}
+
+scoped_refptr<network::SharedURLLoaderFactory> Network() {
+  return g_browser_process->system_network_context_manager()
+      ->GetSharedURLLoaderFactory();
+}
+
+void DeleteLater(const base::FilePath& file) {
+  base::ThreadPool::PostTask(
+      FROM_HERE, {base::MayBlock(), base::TaskPriority::BEST_EFFORT},
+      base::BindOnce(base::IgnoreResult(&base::DeleteFile), file));
+}
+
+}  // namespace
+
+UpdateService::UpdateService() = default;
+
+UpdateService::~UpdateService() = default;
+
+UpdateService& UpdateService::Get() {
+  static base::NoDestructor<UpdateService> service;
+  return *service;
+}
+
+void UpdateService::RegisterPrefs(PrefRegistrySimple* registry) {
+  registry->RegisterTimePref(kCheckedPrefName, base::Time());
+}
+
+void UpdateService::Start() {
+  first_check_.Start(FROM_HERE, kFirstCheck,
+                     base::BindOnce(&UpdateService::CheckIfDue,
+                                    base::Unretained(this)));
+  later_checks_.Start(FROM_HERE, kBetweenLooks,
+                      base::BindRepeating(&UpdateService::CheckIfDue,
+                                          base::Unretained(this)));
+}
+
+base::CallbackListSubscription UpdateService::AddCallback(
+    base::RepeatingClosure callback) {
+  return callbacks_.Add(std::move(callback));
+}
+
+base::DictValue UpdateService::Snapshot() const {
+  base::DictValue result;
+  result.Set("state", state_);
+  result.Set("problem", problem_);
+  result.Set("current", kKiteVersion);
+  result.Set("version", version_);
+  result.Set("percent", percent_);
+  return result;
+}
+
+void UpdateService::SetState(const std::string& state,
+                             const std::string& problem) {
+  state_ = state;
+  problem_ = problem;
+  callbacks_.Notify();
+}
+
+bool UpdateService::IsBusy() const {
+  return state_ == "checking" || state_ == "downloading" ||
+         state_ == "installing" || state_ == "ready" || state_ == "password" ||
+         state_ == "installed";
+}
+
+void UpdateService::CheckIfDue() {
+  const base::Time checked =
+      g_browser_process->local_state()->GetTime(kCheckedPrefName);
+  const base::TimeDelta since = base::Time::Now() - checked;
+  if (IsBusy() || !Wants(kTellPrefName) ||
+      (since >= base::TimeDelta() && since < kBetweenChecks)) {
+    return;
+  }
+  wanted_ = false;
+  ReadList();
+}
+
+void UpdateService::Check() {
+  if (!IsBusy()) {
+    wanted_ = false;
+    ReadList();
+  }
+}
+
+void UpdateService::Fetch(
+    const GURL& address,
+    base::OnceCallback<void(std::optional<std::string>)> done) {
+  loader_ = LoaderFor(address);
+  loader_->DownloadToString(Network().get(), std::move(done), kMaxList);
+}
+
+void UpdateService::ReadList() {
+  SetState("checking");
+  Fetch(GURL(base::StrCat({kSite, kKiteReleaseList})),
+        base::BindOnce(&UpdateService::OnList, base::Unretained(this)));
+}
+
+void UpdateService::OnList(std::optional<std::string> list) {
+  if (!list) {
+    SetState("problem", "offline");
+    return;
+  }
+  list_ = *std::move(list);
+  Fetch(GURL(base::StrCat({kSite, kKiteReleaseList, ".sig"})),
+        base::BindOnce(&UpdateService::OnSignature, base::Unretained(this)));
+}
+
+base::DictValue UpdateService::List() const {
+  base::DictValue details;
+  details.Set("manifest", list_);
+  details.Set("signature", signature_);
+  details.Set("current", kKiteVersion);
+  return details;
+}
+
+void UpdateService::OnSignature(std::optional<std::string> signature) {
+  loader_.reset();
+  if (!signature) {
+    SetState("problem", "offline");
+    return;
+  }
+  signature_ = *std::move(signature);
+  Ask("look", List(),
+      base::BindOnce(&UpdateService::OnLooked, weak_factory_.GetWeakPtr()));
+}
+
+void UpdateService::OnLooked(const std::string& problem, base::Value result) {
+  CloseHelper();
+  const base::DictValue* offer = result.GetIfDict();
+  if (!problem.empty() || !offer) {
+    SetState("problem", problem.empty() ? kHelperProblem : problem);
+    return;
+  }
+  g_browser_process->local_state()->SetTime(kCheckedPrefName,
+                                            base::Time::Now());
+  if (!offer->FindBool("newer").value_or(false)) {
+    SetState("current");
+    return;
+  }
+  const std::string* version = offer->FindString("version");
+  const std::string* address = offer->FindString("url");
+  version_ = version ? *version : std::string();
+  address_ = address ? *address : std::string();
+  size_ = static_cast<int64_t>(offer->FindDouble("size").value_or(0));
+  automatic_ = offer->FindBool("automatic").value_or(false);
+  password_ = offer->FindBool("password").value_or(false);
+  if (automatic_ && Wants(kInstallPrefName)) {
+    Download();
+    return;
+  }
+  SetState("available", automatic_ || password_ ? "" : "by_hand");
+}
+
+void UpdateService::Install() {
+  if (state_ == "available" && (automatic_ || password_)) {
+    wanted_ = true;
+    Download();
+  } else if (state_ == "password") {
+    SetState("installing");
+    base::DictValue details;
+    details.Set("plan", plan_);
+    Ask("password", std::move(details),
+        base::BindOnce(&UpdateService::OnPassword, weak_factory_.GetWeakPtr()));
+  }
+}
+
+void UpdateService::Download() {
+  const GURL address(address_);
+  if (!address.SchemeIs("https") || address.GetHost() != "github.com" ||
+      size_ <= 0) {
+    SetState("problem", "bad_manifest");
+    return;
+  }
+  percent_ = 0;
+  SetState("downloading");
+  loader_ = LoaderFor(address);
+  loader_->SetOnDownloadProgressCallback(base::BindRepeating(
+      &UpdateService::OnProgress, base::Unretained(this)));
+  loader_->DownloadToTempFile(
+      Network().get(),
+      base::BindOnce(&UpdateService::OnDownloaded, base::Unretained(this)),
+      size_);
+}
+
+void UpdateService::OnProgress(uint64_t received) {
+  const int percent = static_cast<int>(
+      received * 100 / static_cast<uint64_t>(size_));
+  if (percent != percent_ && percent <= 100) {
+    percent_ = percent;
+    callbacks_.Notify();
+  }
+}
+
+void UpdateService::OnDownloaded(base::FilePath file) {
+  loader_.reset();
+  if (file.empty()) {
+    SetState("problem", "offline");
+    return;
+  }
+  SetState("installing");
+  base::DictValue details = List();
+  details.Set("file", file.AsUTF8Unsafe());
+  details.Set("browser", static_cast<int>(base::GetCurrentProcId()));
+  Ask("stage", std::move(details),
+      base::BindOnce(&UpdateService::OnStaged, weak_factory_.GetWeakPtr(),
+                     file));
+}
+
+void UpdateService::OnStaged(const base::FilePath& file,
+                             const std::string& problem,
+                             base::Value result) {
+  DeleteLater(file);
+  CloseHelper();
+  if (!problem.empty() || !result.is_string()) {
+    SetState("problem", problem.empty() ? kHelperProblem : problem);
+    return;
+  }
+  plan_ = result.GetString();
+  if (!password_) {
+    SetState("ready");
+    return;
+  }
+  SetState("password");
+  if (wanted_) {
+    Install();
+  }
+}
+
+void UpdateService::OnPassword(const std::string& problem, base::Value result) {
+  CloseHelper();
+  if (problem.empty()) {
+    SetState("installed");
+  } else {
+    SetState("password", problem);
+  }
+}
+
+void UpdateService::Restart() {
+  if (state_ == "installed") {
+    chrome::AttemptRestart();
+  } else if (state_ == "ready") {
+    base::DictValue details;
+    details.Set("plan", plan_);
+    Ask("relaunch", std::move(details),
+        base::BindOnce(&UpdateService::OnRelaunchPlanned,
+                       weak_factory_.GetWeakPtr()));
+  }
+}
+
+void UpdateService::OnRelaunchPlanned(const std::string& problem,
+                                      base::Value result) {
+  CloseHelper();
+  if (problem.empty()) {
+    chrome::AttemptUserExit();
+  } else {
+    SetState("ready", problem);
+  }
+}
+
+void UpdateService::Ask(const std::string& command,
+                        base::DictValue details,
+                        HelperProcess::Reply reply) {
+  if (!helper_) {
+    helper_ = std::make_unique<HelperProcess>(
+        "kite-update", base::DoNothing(),
+        base::BindOnce(&UpdateService::OnHelperExit,
+                       weak_factory_.GetWeakPtr()));
+  }
+  helper_->Ask(command, std::move(details), std::move(reply));
+}
+
+void UpdateService::OnHelperExit() {
+  helper_.reset();
+}
+
+void UpdateService::CloseHelper() {
+  if (helper_) {
+    base::SequencedTaskRunner::GetCurrentDefault()->DeleteSoon(
+        FROM_HERE, std::move(helper_));
+  }
+}
+
+}  // namespace kite

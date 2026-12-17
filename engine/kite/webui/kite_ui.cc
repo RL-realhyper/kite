@@ -7,6 +7,7 @@
 #include "chrome/browser/ui/webui/kite/kite_prefs_handler.h"
 #include "chrome/browser/ui/webui/kite/kite_sites_handler.h"
 #include "chrome/browser/ui/webui/kite/kite_sync_handler.h"
+#include "chrome/browser/ui/webui/kite/kite_update_handler.h"
 #include "chrome/browser/ui/webui/kite/kite_vpn_handler.h"
 #include "chrome/browser/ui/webui/kite/kite_workspaces_handler.h"
 #include "chrome/grit/kite_webui_resources.h"
@@ -48,6 +49,7 @@ KiteUI::KiteUI(content::WebUI* web_ui) : content::WebUIController(web_ui) {
   web_ui->AddMessageHandler(std::make_unique<KitePrefsHandler>());
   web_ui->AddMessageHandler(std::make_unique<KiteSitesHandler>());
   web_ui->AddMessageHandler(std::make_unique<KiteSyncHandler>());
+  web_ui->AddMessageHandler(std::make_unique<KiteUpdateHandler>());
   web_ui->AddMessageHandler(std::make_unique<KiteVpnHandler>());
   web_ui->AddMessageHandler(std::make_unique<KiteWorkspacesHandler>());
 }

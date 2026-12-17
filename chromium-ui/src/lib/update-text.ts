@@ -1,0 +1,37 @@
+import { t, texts } from './words.ts';
+
+export type UpdateStep = 'idle' | 'checking' | 'current' | 'available' | 'downloading' | 'installing' | 'password' | 'ready' | 'installed' | 'problem';
+
+export interface UpdateState { state: UpdateStep; problem: string; current: string; version: string; percent: number }
+
+const PROBLEMS: Record<string, string> = texts({
+  offline: 'Couldn’t reach Kite’s website to check. Try again later.',
+  bad_signature: 'The list of versions wasn’t signed by Kite, so nothing was installed.',
+  bad_manifest: 'The list of versions couldn’t be read. Try again later.',
+  bad_file: 'The download was damaged or changed, so it wasn’t installed.',
+  cannot_install_here: 'Kite can’t replace itself in this folder. Download the new version from the website.',
+  not_allowed: 'Your system didn’t allow the installation. Try again, or download the new version from the website.',
+});
+
+export function updateText({ state, problem, version, percent }: UpdateState): string {
+  if (state === 'problem' || (problem && PROBLEMS[problem])) return t(PROBLEMS[problem] ?? 'The update didn’t work. Try again later.');
+  switch (state) {
+    case 'checking': return t('Checking for updates…');
+    case 'current': return t('You have the latest version.');
+    case 'available': return t('Version {0} is out.', version);
+    case 'downloading': return t('Downloading version {0}: {1}%', version, percent);
+    case 'installing': return t('Checking and preparing version {0}…', version);
+    case 'password': return t('Version {0} is downloaded. Your system asks for your password to install it.', version);
+    case 'ready': return t('Version {0} is ready. It installs when you close Kite.', version);
+    case 'installed': return t('Version {0} is installed. Restart Kite to use it.', version);
+    default: return '';
+  }
+}
+
+export type UpdateAction = 'download' | 'install' | 'restart';
+
+export function updateAction({ state, problem }: UpdateState): UpdateAction | undefined {
+  if (problem === 'by_hand' || problem === 'cannot_install_here') return 'download';
+  if (state === 'available' || state === 'password') return 'install';
+  return state === 'ready' || state === 'installed' ? 'restart' : undefined;
+}

@@ -35,6 +35,10 @@ jobs:
         env:
           GITHUB_TOKEN: ${{ github.token }}
         run: node tools/release-files.mjs
+      - name: Sign the release list that Kite reads
+        env:
+          KITE_UPDATE_KEY: ${{ secrets.KITE_UPDATE_KEY }}
+        run: node tools/sign-releases.mjs
       - name: Build
         env:
           SITE_URL: ${{ vars.SITE_URL }}

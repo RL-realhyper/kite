@@ -196,6 +196,8 @@ KITE_HOST_FILES = [
     "kite_sync_handler.h",
     "kite_ui.cc",
     "kite_ui.h",
+    "kite_update_handler.cc",
+    "kite_update_handler.h",
     "kite_vpn_handler.cc",
     "kite_vpn_handler.h",
     "kite_workspaces_handler.cc",
@@ -213,6 +215,7 @@ NTP_BODY = """  CreateAndAddNewTabPageThirdPartyUiHtmlSource(profile_, web_conte
 
 KITE_NTP_BODY = NTP_BODY + """  if (base::FeatureList::IsEnabled(features::kKiteNewTabPage)) {
     web_ui->AddMessageHandler(std::make_unique<KitePrefsHandler>());
+    web_ui->AddMessageHandler(std::make_unique<KiteUpdateHandler>());
   }
 """
 
@@ -235,6 +238,8 @@ def add_kite_host(src, kite):
         '    "//chrome/browser/kite/sync_bookmarks.h",\n'
         '    "//chrome/browser/kite/sync_service.h",\n'
         '    "//chrome/browser/ui/webui/kite/kite_sync_handler.h",\n'
+        '    "//chrome/browser/kite/update_service.h",\n'
+        '    "//chrome/browser/ui/webui/kite/kite_update_handler.h",\n'
         '    "//chrome/browser/kite/vpn_service.h",\n'
         '    "//chrome/browser/ui/webui/kite/kite_workspaces_handler.h",\n'
         '    "//chrome/browser/ui/webui/kite/kite_ui.h",\n  ]\n',
@@ -251,6 +256,8 @@ def add_kite_host(src, kite):
         '    "//chrome/browser/kite/sync_bookmarks.cc",\n'
         '    "//chrome/browser/kite/sync_service.cc",\n'
         '    "//chrome/browser/ui/webui/kite/kite_sync_handler.cc",\n'
+        '    "//chrome/browser/kite/update_service.cc",\n'
+        '    "//chrome/browser/ui/webui/kite/kite_update_handler.cc",\n'
         '    "//chrome/browser/kite/vpn_service.cc",\n'
         '    "//chrome/browser/ui/webui/kite/kite_workspaces_handler.cc",\n'
         '    "//chrome/browser/ui/webui/kite/kite_ui.cc",\n  ]\n',
@@ -274,7 +281,8 @@ def add_kite_host(src, kite):
         ui,
         '#include "chrome/browser/ui/webui/favicon_source.h"\n',
         '#include "chrome/browser/ui/webui/favicon_source.h"\n'
-        '#include "chrome/browser/ui/webui/kite/kite_prefs_handler.h"\n',
+        '#include "chrome/browser/ui/webui/kite/kite_prefs_handler.h"\n'
+        '#include "chrome/browser/ui/webui/kite/kite_update_handler.h"\n',
     )
     replace_once(ui, NTP_CONSTRUCTOR, KITE_NTP_CONSTRUCTOR)
     replace_once(ui, NTP_BODY, KITE_NTP_BODY)

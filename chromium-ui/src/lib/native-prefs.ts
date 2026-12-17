@@ -79,6 +79,9 @@ export const NATIVE_PREFS: Record<string, NativeMapping> = {
   'appearance.fontSize': number('webkit.webprefs.default_font_size', 9, 72),
   'tabs.layout': table('vertical_tabs.enabled', { horizontal: false, vertical: true }),
   'tabs.openOnHover': flag('vertical_tabs.expand_on_hover'),
+  'tabs.autohide': flag('kite.hide_tab_sidebar'),
+  'system.updatesCheck': flag('kite.updates.tell'),
+  'system.updatesAuto': flag('kite.updates.install'),
   'shield.httpsMode': table('https_only_mode_enabled', { only: true, upgrade: false }),
   'shield.cookies': table('profile.cookie_controls_mode', { 'block-third-party': 1, allow: 0 }),
   'shield.fingerprinting': table('kite.fingerprinting_protection', { randomize: true, off: false }),
@@ -108,7 +111,7 @@ export const NATIVE_PREFS: Record<string, NativeMapping> = {
 export const KITE_PAGE_PREFS = new Set([
   'ntp.greeting', 'ntp.name', 'ntp.clock', 'ntp.shortcuts', 'ntp.kite', 'ntp.searchPosition',
   'a11y.reduceTransparency', 'a11y.forceHighContrast', 'a11y.readableFont', 'a11y.underlineLinks',
-  'system.whatsNew', 'system.updatesCheck',
+  'system.whatsNew',
 ]);
 
 export const KITE_WIDGETS = new Set(['kite-theme-picker', 'kite-accent-picker', 'kite-sky-picker', 'kite-about-card']);

@@ -5,6 +5,7 @@ import { bridge, type Shortcut } from '../lib/bridge';
 import type { PrefValue, Prefs } from '../lib/prefs';
 import { applyAppearance } from '../lib/theme';
 import { focusRing } from '../components/controls';
+import '../components/update-note';
 import { demo } from '../lib/runtime';
 import { SKIES, cssGradient, isDark, paletteFor, startSky, type SkyHandle } from '../../../motion/sky';
 
@@ -93,6 +94,7 @@ export class NewTabApp extends LitElement {
       .chip .local { display: none; }
     }
     .corner { position: absolute; right: 24px; bottom: 24px; }
+    .update { position: absolute; z-index: 3; left: 50%; top: 20px; width: min(560px, calc(100% - 32px)); transform: translateX(-50%); }
     .round { display: grid; place-items: center; width: 40px; height: 40px; border-radius: 50%; border: none; padding: 0; cursor: pointer; color: var(--kite-theme-text-secondary);
       transition: color var(--kite-motion-duration-fast), background var(--kite-motion-duration-fast); }
     .round:hover { color: var(--kite-theme-text-primary); background: var(--kite-theme-bg-surface-strong); }
@@ -373,6 +375,7 @@ export class NewTabApp extends LitElement {
             ${demo ? nothing : html`<button class="tile glass" @click=${() => (this.adding = true)}><span class="glyph"><kite-icon name="plus" size="16"></kite-icon></span><span class="t">Add</span></button>`}
           </nav>` : nothing}
       </main>
+      ${demo ? nothing : html`<div class="update"><kite-update-note></kite-update-note></div>`}
       ${p['ntp.stats'] && this.blocked !== null ? html`<div class="chip glass"><kite-icon name="shield-check" size="16"></kite-icon>${t('{0} trackers blocked this week', this.blocked.toLocaleString())}<span class="local"> · stays on this device</span></div>` : nothing}
       ${demo ? nothing : html`<div class="corner"><button class="round glass" aria-label="Customize new tab" title="Customize" @click=${() => (this.customizing = !this.customizing)}><kite-icon name="settings" size="18"></kite-icon></button></div>`}
       ${this.customizing ? this.renderCustomize() : nothing}
