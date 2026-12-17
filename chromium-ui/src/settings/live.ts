@@ -1,6 +1,8 @@
-import type { NativeSettings } from '../lib/bridge';
+import type { nativeSettings } from '../lib/bridge';
 import { KITE_PAGE_PREFS, KITE_WIDGETS, NATIVE_PREFS, engineName } from '../lib/native-prefs';
 import type { Category, Row, Section } from './schema';
+
+type Native = NonNullable<ReturnType<typeof nativeSettings>>;
 
 const WORKING_ACTIONS = new Set(['open-whats-new']);
 
@@ -19,7 +21,7 @@ const BROWSER_LINKS: Section = {
   ],
 };
 
-function liveRow(row: Row, native: NativeSettings): Row | null {
+function liveRow(row: Row, native: Native): Row | null {
   if (row.kind === 'widget') return KITE_WIDGETS.has(row.widget) ? row : null;
   if (row.kind === 'link' || row.kind === 'button') return WORKING_ACTIONS.has(row.action) ? row : null;
   if (!('key' in row)) return null;
@@ -37,7 +39,7 @@ function liveRow(row: Row, native: NativeSettings): Row | null {
   return row;
 }
 
-export function liveCategories(categories: Category[], native: NativeSettings): Category[] {
+export function liveCategories(categories: Category[], native: Native): Category[] {
   const result: Category[] = [];
   for (const category of categories) {
     const sections = category.sections
@@ -49,6 +51,6 @@ export function liveCategories(categories: Category[], native: NativeSettings): 
   return result;
 }
 
-export function isLocked(row: Row, native: NativeSettings): boolean {
+export function isLocked(row: Row, native: Native): boolean {
   return 'key' in row && !native.isEditable(row.key);
 }

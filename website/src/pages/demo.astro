@@ -1,46 +1,31 @@
 ---
 import Base from '../layouts/Base.astro';
 import Icon from '../components/Icon.astro';
-import KiteMark from '../components/KiteMark.astro';
 
-const sections = [
-  { id: 'newtab', icon: 'stars', label: 'Skies and new tab' },
-  { id: 'appearance', icon: 'sun', label: 'Themes and colours' },
-  { id: 'shield', icon: 'shield-check', label: 'Shield' },
-  { id: 'a11y', icon: 'eye', label: 'Easier to read' },
+const skies = [
+  { id: 'golden', label: 'Golden hour', look: 'linear-gradient(180deg, #9FCBFF, #FFE3EC 65%, #FFD98A)' },
+  { id: 'twilight', label: 'Twilight', look: 'linear-gradient(180deg, #141B3D, #3A3470 70%, #F3A6C8)' },
+  { id: 'stars', label: 'Starry night', look: 'linear-gradient(180deg, #070B1C, #141B3D)' },
+  { id: 'aurora', label: 'Aurora', look: 'linear-gradient(160deg, #070B1C 25%, #1F6E63 55%, #7B5CFF)' },
 ];
 ---
-<Base title="Try Kite" description="Try Kite’s real new tab page and settings in your browser. Change the theme, the sky and the colours, and see what happens.">
+<Base title="A first look" description="See Kite’s real new tab page on this website. Pick a sky and watch it change.">
   <section class="head"><div class="wrap stack">
-    <h1 class="display display-l">Try Kite right here</h1>
-    <p class="lede">These are Kite’s real new tab page and settings. Pick a sky or turn something off, and watch the new tab follow.</p>
+    <h1 class="display display-l">A first look at Kite</h1>
+    <p class="lede">This is Kite’s real new tab page. Pick a sky and watch it change.</p>
   </div></section>
 
-  <section class="section"><div class="wide">
-    <div class="jump" role="group" aria-label="Go to a part of the settings">
-      {sections.map((item) => <button type="button" class="chip" data-section={item.id} aria-pressed={item.id === 'newtab' ? 'true' : 'false'}><Icon name={item.icon} size={16} />{item.label}</button>)}
-      <button type="button" class="chip again" data-again><Icon name="reload" size={16} />Start over</button>
+  <section class="section"><div class="wrap">
+    <div class="skies" role="group" aria-label="Sky">
+      {skies.map((sky, i) => <button type="button" data-sky={sky.id} aria-pressed={String(i === 0)}><span class="look" style={`background:${sky.look}`}></span>{sky.label}</button>)}
     </div>
-
-    <div class="window" data-demo data-view="newtab">
-      <div class="bar">
-        <span class="mark" aria-hidden="true"><KiteMark size={22} /></span>
-        <div class="tabs">
-          <button type="button" data-show="newtab" aria-pressed="true"><Icon name="home" size={16} />New tab</button>
-          <button type="button" data-show="settings" aria-pressed="false"><Icon name="settings" size={16} />Settings</button>
-        </div>
-      </div>
-      <div class="panes">
-        <iframe data-pane="newtab" data-page="/demo/app/newtab.html" title="Kite’s new tab page"></iframe>
-        <iframe data-pane="settings" data-page="/demo/app/settings.html" data-hash="#newtab" title="Kite’s settings"></iframe>
-      </div>
-      <p class="note" role="status" hidden data-note data-text-note="This is only a demo, so websites don’t open here."></p>
+    <div class="window" data-demo>
+      <iframe data-page="/demo/app/newtab.html" title="Kite’s new tab page"></iframe>
+      <p class="note" role="status" hidden data-note data-text-note="This is only a preview, so websites don’t open here."></p>
     </div>
-
     <ul class="facts">
       <li><Icon name="lock" size={18} />Nothing you type or change here is sent anywhere, and it’s gone when you leave this page.</li>
-      <li><Icon name="info" size={18} />Switches for blocking, cookies and the like move, but they can only do something inside Kite.</li>
-      <li><Icon name="check" size={18} /><span><a href="/status/">See what already works in Kite</a> and what doesn’t yet.</span></li>
+      <li><Icon name="info" size={18} /><span>Everything else comes with the browser. <a href="/status/">See what works today.</a></span></li>
     </ul>
   </div></section>
 </Base>
@@ -48,69 +33,39 @@ const sections = [
 <style>
   .head { padding: var(--head-top) 0 8px; background: linear-gradient(180deg, var(--kite-theme-bg-sky-top), var(--kite-theme-bg-canvas)); }
   .section { padding-top: 28px; }
-  .wide { width: min(1440px, calc(100% - 40px)); margin-inline: auto; }
-  .jump { display: flex; flex-wrap: wrap; gap: 8px; margin-bottom: 16px; }
-  .chip { display: inline-flex; align-items: center; gap: 8px; min-height: 44px; padding: 0 18px; border: none; border-radius: 999px; cursor: pointer; font: 600 14px/1.2 var(--font-ui); color: var(--kite-theme-text-primary); background: var(--kite-theme-bg-surface-strong); box-shadow: inset 0 0 0 1px var(--kite-theme-border-subtle); transition: transform 220ms var(--ease-spring); }
-  .chip:hover { transform: translateY(-2px); }
-  .chip[aria-pressed='true'] { background: var(--kite-theme-accent-lavender); }
-  .again { margin-left: auto; }
-  .window { position: relative; overflow: hidden; border-radius: 28px; background: var(--kite-theme-bg-surface-strong); box-shadow: 0 0 0 1px var(--kite-theme-border-subtle), 0 40px 90px -50px var(--kite-theme-shadow-color); }
-  .bar { display: flex; align-items: center; gap: 12px; padding: 10px 14px; }
-  .mark { display: grid; place-items: center; }
-  .tabs { display: flex; gap: 6px; }
-  .tabs button { display: inline-flex; align-items: center; gap: 8px; min-height: 40px; padding: 0 16px; border: none; border-radius: 14px; background: none; color: var(--kite-theme-text-secondary); cursor: pointer; font: 600 14px/1.2 var(--font-ui); }
-  .tabs button[aria-pressed='true'] { background: var(--kite-theme-accent-lavender); color: var(--kite-theme-text-primary); }
-  .panes { display: grid; grid-template-columns: 1.25fr 1fr; gap: 8px; height: min(760px, 78vh); padding: 0 8px 8px; }
-  iframe { width: 100%; height: 100%; border: none; border-radius: 20px; background: var(--kite-theme-bg-canvas); }
+  .skies { display: flex; flex-wrap: wrap; gap: 8px; margin-bottom: 16px; }
+  .skies button { display: inline-flex; align-items: center; gap: 10px; min-height: 44px; padding: 0 18px 0 10px; border: none; border-radius: 999px; cursor: pointer; font: 600 14px/1.2 var(--font-ui); color: var(--kite-theme-text-primary); background: var(--kite-theme-bg-surface-strong); box-shadow: inset 0 0 0 1px var(--kite-theme-border-subtle); transition: transform 220ms var(--ease-spring); }
+  .skies button:hover { transform: translateY(-2px); }
+  .skies button[aria-pressed='true'] { background: var(--kite-theme-accent-lavender); box-shadow: inset 0 0 0 2px var(--kite-theme-accent-strong); }
+  .look { width: 26px; height: 26px; border-radius: 50%; }
+  .window { position: relative; overflow: hidden; height: min(680px, 74vh); border-radius: 28px; background: var(--kite-theme-bg-canvas); box-shadow: 0 0 0 1px var(--kite-theme-border-subtle), 0 40px 90px -50px var(--kite-theme-shadow-color); }
+  iframe { display: block; width: 100%; height: 100%; border: none; }
   .note { position: absolute; left: 50%; bottom: 28px; margin: 0; padding: 12px 20px; transform: translateX(-50%); width: max-content; max-width: calc(100% - 40px); border-radius: 20px; background: #0E1A33; color: #F5F7FF; font-size: 14px; }
   .note[hidden] { display: none; }
-  .facts { display: grid; grid-template-columns: repeat(auto-fit, minmax(min(280px, 100%), 1fr)); gap: 16px 32px; margin: 28px 0 0; padding: 0; list-style: none; }
+  .facts { display: grid; grid-template-columns: repeat(auto-fit, minmax(min(300px, 100%), 1fr)); gap: 16px 32px; margin: 28px 0 0; padding: 0; list-style: none; }
   .facts li { display: flex; gap: 12px; font-size: 15px; line-height: 1.5; color: var(--kite-theme-text-secondary); }
   .facts :global(svg) { flex: none; margin-top: 2px; }
-  @media (min-width: 1081px) { .tabs button { pointer-events: none; } .tabs button[aria-pressed] { background: none; color: var(--kite-theme-text-primary); } .tabs { display: grid; grid-template-columns: 1.25fr 1fr; flex: 1; } }
-  @media (max-width: 1080px) {
-    .panes { grid-template-columns: 1fr; height: min(720px, 76vh); }
-    .window[data-view='newtab'] [data-pane='settings'], .window[data-view='settings'] [data-pane='newtab'] { display: none; }
-  }
-  @media (max-width: 640px) {
-    .wide { width: calc(100% - 24px); }
-    .again { margin-left: 0; }
-    .window { border-radius: 22px; }
-  }
+  @media (max-width: 640px) { .window { border-radius: 22px; } }
 </style>
 
 <script>
   const PREFS = 'kite.prefs.v1';
   const forget = () => Object.keys(localStorage).filter((key) => key.startsWith('kite.')).forEach((key) => localStorage.removeItem(key));
+  const choose = (sky: string) => localStorage.setItem(PREFS, JSON.stringify({ 'ntp.sky': sky }));
 
   function start() {
     const frame = document.querySelector<HTMLElement>('[data-demo]');
     if (!frame || frame.dataset.ready) return;
     frame.dataset.ready = 'true';
-    const panes = [...frame.querySelectorAll<HTMLIFrameElement>('iframe')];
-    const pane = (name: string) => panes.find((item) => item.dataset.pane === name)!;
+    const page = frame.querySelector('iframe')!;
     const note = frame.querySelector<HTMLElement>('[data-note]')!;
-    const chips = [...document.querySelectorAll<HTMLButtonElement>('[data-section]')];
+    const skies = [...document.querySelectorAll<HTMLButtonElement>('[data-sky]')];
     let timer = 0;
 
-    const show = (view: string) => {
-      frame.dataset.view = view;
-      frame.querySelectorAll<HTMLButtonElement>('[data-show]').forEach((button) => button.setAttribute('aria-pressed', String(button.dataset.show === view)));
-    };
-    const load = () => {
-      forget();
-      localStorage.setItem(PREFS, JSON.stringify({ 'appearance.theme': document.documentElement.dataset.theme ?? 'day' }));
-      panes.forEach((item) => item.contentWindow!.location.replace(`${item.dataset.page}?lang=${document.documentElement.lang}${item.dataset.hash ?? ''}`));
-      chips.forEach((chip, index) => chip.setAttribute('aria-pressed', String(index === 0)));
-    };
-
-    chips.forEach((chip) => chip.addEventListener('click', () => {
-      pane('settings').contentWindow!.location.hash = chip.dataset.section!;
-      chips.forEach((item) => item.setAttribute('aria-pressed', String(item === chip)));
-      show('settings');
+    skies.forEach((button) => button.addEventListener('click', () => {
+      choose(button.dataset.sky!);
+      skies.forEach((item) => item.setAttribute('aria-pressed', String(item === button)));
     }));
-    frame.querySelectorAll<HTMLButtonElement>('[data-show]').forEach((button) => button.addEventListener('click', () => show(button.dataset.show!)));
-    document.querySelector('[data-again]')!.addEventListener('click', () => { load(); show('newtab'); });
     const told = (event: MessageEvent) => {
       if (event.origin !== location.origin || event.data?.type !== 'kite-navigate') return;
       note.textContent = note.dataset.textNote!;
@@ -118,11 +73,12 @@ const sections = [
       clearTimeout(timer);
       timer = window.setTimeout(() => { note.hidden = true; }, 3200);
     };
-    const leave = () => { forget(); removeEventListener('message', told); removeEventListener('pagehide', forget); };
     addEventListener('message', told);
     addEventListener('pagehide', forget);
-    document.addEventListener('astro:before-swap', leave, { once: true });
-    load();
+    document.addEventListener('astro:before-swap', () => { forget(); removeEventListener('message', told); removeEventListener('pagehide', forget); }, { once: true });
+    forget();
+    choose(skies[0].dataset.sky!);
+    page.contentWindow!.location.replace(`${page.dataset.page}?lang=${document.documentElement.lang}`);
   }
   document.addEventListener('astro:page-load', start);
 </script>

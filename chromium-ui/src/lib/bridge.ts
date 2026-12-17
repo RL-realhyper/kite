@@ -518,15 +518,7 @@ export function bridge(): BrowserBridge {
   return instance;
 }
 
-export type NativeSettings = Pick<NativeBridge, 'isAvailable' | 'isEditable' | 'searchEngines'>;
-
-const DEMO_ENGINES: SearchEngine[] = [['DuckDuckGo', 'duckduckgo.com'], ['Brave Search', 'search.brave.com'], ['Startpage', 'startpage.com'], ['Mojeek', 'mojeek.com']]
-  .map(([name, keyword]) => ({ id: keyword, name, keyword, isDefault: keyword === 'duckduckgo.com', canMakeDefault: true }));
-
-const DEMO_SETTINGS: NativeSettings = { isAvailable: (key) => key in NATIVE_PREFS, isEditable: () => true, searchEngines: () => DEMO_ENGINES };
-
-export function nativeSettings(): NativeSettings | undefined {
+export function nativeSettings(): NativeBridge | undefined {
   const current = bridge();
-  if (current instanceof NativeBridge) return current;
-  return demo ? DEMO_SETTINGS : undefined;
+  return current instanceof NativeBridge ? current : undefined;
 }

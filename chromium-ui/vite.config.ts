@@ -18,7 +18,7 @@ export default defineConfig(({ mode }) => {
       cssMinify: true,
       assetsInlineLimit: demo ? 0 : undefined,
       rollupOptions: {
-        input: demo ? { newtab: page('newtab'), settings: page('settings') } : {
+        input: demo ? { newtab: page('newtab') } : {
           index: page('index'),
           settings: page('settings'),
           downloads: page('downloads'),

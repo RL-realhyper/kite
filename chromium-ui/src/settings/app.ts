@@ -4,7 +4,6 @@ import { unsafeStatic, html as staticHtml } from 'lit/static-html.js';
 import { keyed } from 'lit/directives/keyed.js';
 import { bridge, nativeSettings } from '../lib/bridge';
 import { openInBrowser } from '../lib/embed';
-import { demo } from '../lib/runtime';
 import type { PrefValue, Prefs } from '../lib/prefs';
 import { applyAppearance, watchSystemAppearance } from '../lib/theme';
 import { focusRing } from '../components/controls';
@@ -151,9 +150,9 @@ export class SettingsApp extends LitElement {
       }
       case 'reset': if (confirm(t('Reset all settings to their defaults? Bookmarks, history and passwords are kept.'))) { await bridge().resetPrefs(); this.notify('Settings reset'); } break;
       case 'default-browser': this.notify('Your system will ask you to confirm'); break;
-      case 'open-whats-new': if (demo) this.notify('This opens in Kite'); else if (!openInBrowser('kite://whats-new')) location.href = 'whats-new.html'; break;
+      case 'open-whats-new': if (!openInBrowser('kite://whats-new')) location.href = 'whats-new.html'; break;
       default:
-        if (name.startsWith('chrome:') && !demo) location.assign(`chrome://${name.slice(7)}`);
+        if (name.startsWith('chrome:')) location.assign(`chrome://${name.slice(7)}`);
         else this.notify('This opens in Kite');
     }
   }

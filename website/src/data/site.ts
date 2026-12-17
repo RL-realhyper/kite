@@ -12,7 +12,7 @@ export const site = {
 
 export const nav = [
   { label: 'Product', items: [
-    { href: '/demo/', icon: 'browser', label: 'Try Kite', body: 'Its new tab and settings, right on this website' },
+    { href: '/demo/', icon: 'browser', label: 'First look', body: 'Kite’s new tab page, right on this website' },
     { href: '/features/', icon: 'sparkle', label: 'Features', body: 'Everything Kite does, and what’s still coming' },
     { href: '/privacy/', icon: 'shield-check', label: 'Privacy', body: 'What Kite protects you from, in plain words' },
     { href: '/vpn/', icon: 'vpn', label: 'VPN', body: 'Bring your own Mullvad account' },
@@ -34,7 +34,7 @@ export const nav = [
 
 export const footerLinks = [
   { href: '/download/', label: 'Download' },
-  { href: '/demo/', label: 'Try Kite' },
+  { href: '/demo/', label: 'First look' },
   { href: '/status/', label: 'What works today' },
   { href: '/compare/', label: 'Compare' },
   { href: '/privacy/', label: 'Privacy' },

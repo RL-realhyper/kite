@@ -346,7 +346,7 @@ export class NewTabApp extends LitElement {
             <kite-icon name="search" size="20"></kite-icon>
             <input type="search" placeholder="Search privately or type a URL" aria-label="Search or enter address" ?autofocus=${!demo} />
             <div class="engine-wrap">
-              <button type="button" class="engine" aria-haspopup="menu" aria-expanded=${String(this.engineMenu)} @click=${() => (this.engineMenu = !this.engineMenu)}>${engine.label}<kite-icon name="chevron-down" size="14"></kite-icon></button>
+              <button type="button" class="engine" ?disabled=${demo} aria-haspopup="menu" aria-expanded=${String(this.engineMenu)} @click=${() => (this.engineMenu = !this.engineMenu)}>${engine.label}<kite-icon name="chevron-down" size="14"></kite-icon></button>
               ${this.engineMenu ? html`<div class="menu" role="menu">${ENGINES.map((en) => html`<button role="menuitemradio" aria-checked=${String(en.value === engine.value)} @click=${() => { this.set('search.engine', en.value); this.engineMenu = false; }}>${en.label}${en.value === engine.value ? html`<kite-icon name="check" size="16"></kite-icon>` : nothing}</button>`)}</div>` : nothing}
             </div>
           </form>`}
@@ -354,13 +354,13 @@ export class NewTabApp extends LitElement {
           <nav class="tiles" aria-label="Shortcuts">
             ${this.shortcuts.slice(0, 11).map((s) => html`<a class="tile glass" href=${s.url} @click=${(e: Event) => { e.preventDefault(); bridge().navigate(s.url); }}>
               <span class="glyph">${s.iconUrl ? html`<img src=${s.iconUrl} alt="" />` : s.title[0]?.toUpperCase()}</span><span class="t">${s.title}</span>
-              <button class="remove" aria-label=${t('Remove {0}', s.title)} @click=${async (e: Event) => { e.preventDefault(); e.stopPropagation(); this.shortcuts = await bridge().removeShortcut(s.id); }}><kite-icon name="close" size="12"></kite-icon></button>
+              ${demo ? nothing : html`<button class="remove" aria-label=${t('Remove {0}', s.title)} @click=${async (e: Event) => { e.preventDefault(); e.stopPropagation(); this.shortcuts = await bridge().removeShortcut(s.id); }}><kite-icon name="close" size="12"></kite-icon></button>`}
             </a>`)}
-            <button class="tile glass" @click=${() => (this.adding = true)}><span class="glyph"><kite-icon name="plus" size="16"></kite-icon></span><span class="t">Add</span></button>
+            ${demo ? nothing : html`<button class="tile glass" @click=${() => (this.adding = true)}><span class="glyph"><kite-icon name="plus" size="16"></kite-icon></span><span class="t">Add</span></button>`}
           </nav>` : nothing}
       </main>
       ${p['ntp.stats'] && this.blocked !== null ? html`<div class="chip glass"><kite-icon name="shield-check" size="16"></kite-icon>${t('{0} trackers blocked this week', this.blocked.toLocaleString())}<span class="local"> · stays on this device</span></div>` : nothing}
-      <div class="corner"><button class="round glass" aria-label="Customize new tab" title="Customize" @click=${() => (this.customizing = !this.customizing)}><kite-icon name="settings" size="18"></kite-icon></button></div>
+      ${demo ? nothing : html`<div class="corner"><button class="round glass" aria-label="Customize new tab" title="Customize" @click=${() => (this.customizing = !this.customizing)}><kite-icon name="settings" size="18"></kite-icon></button></div>`}
       ${this.customizing ? this.renderCustomize() : nothing}
       ${this.adding ? this.renderAddDialog() : nothing}
       ${this.renderFlock()}
