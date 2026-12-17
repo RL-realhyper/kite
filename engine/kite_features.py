@@ -110,6 +110,8 @@ NATIVE_FILES = {
     "sync_service.cc": "chrome/browser/kite",
     "sync_service.h": "chrome/browser/kite",
     "update_service.cc": "chrome/browser/kite",
+    "translator_service.cc": "chrome/browser/kite",
+    "translator_service.h": "chrome/browser/kite",
     "update_service.h": "chrome/browser/kite",
     "vpn_route.cc": "chrome/browser/kite",
     "vpn_route.h": "chrome/browser/kite",
@@ -125,6 +127,8 @@ NATIVE_FILES = {
     "kite_password_keys.h": "components/password_manager/core/browser/password_store",
     "kite_password_lock.cc": "components/password_manager/core/browser/password_store",
     "kite_password_lock.h": "components/password_manager/core/browser/password_store",
+    "page_translator.cc": "chrome/browser/kite",
+    "page_translator.h": "chrome/browser/kite",
     "password_lock.cc": "chrome/browser/kite",
     "password_lock.h": "chrome/browser/kite",
     "containers.cc": "chrome/browser/kite",
@@ -1003,5 +1007,5 @@ def apply(src, kite):
     import kite_look
     kite_look.apply(src, kite)
     import kite_translate
-    kite_translate.apply(src)
+    kite_translate.apply(src, kite)
     return rules

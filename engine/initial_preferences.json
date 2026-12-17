@@ -69,7 +69,7 @@
     "enabled": false
   },
   "translate": {
-    "enabled": false
+    "enabled": true
   },
   "first_run_tabs": [
     "chrome://kite/welcome"

@@ -1,10 +1,10 @@
+import base64
+import json
+
 import kite_features as features
 
 CORE = "components/translate/core/browser"
-
-SCRAMBLED = "translate.9oo91eapis.qjz9zk"
-GOOGLE = "translate.googleapis.com"
-ADDRESSES = (f"{CORE}/translate_script.cc", "components/translate/core/common/translate_util.cc")
+DRIVER = "components/translate/content/browser/content_translate_driver"
 
 SWITCH_NEEDED = """  const base::CommandLine& command_line = *base::CommandLine::ForCurrentProcess();
   if (!command_line.HasSwitch(translate::switches::kTranslateScriptURL) ||
@@ -13,18 +13,6 @@ SWITCH_NEEDED = """  const base::CommandLine& command_line = *base::CommandLine:
 KEY_NEEDED = """  if (!ignore_missing_key_for_testing_ &&
       !::google_apis::HasAPIKeyConfigured()) {
     // Without an API key, translate won't work, so don't offer to translate in
-"""
-
-SCRIPT_ORIGIN = """    const base::CommandLine& command_line = *base::CommandLine::ForCurrentProcess();
-    if (command_line.HasSwitch(translate::switches::kTranslateScriptURL)) {
-      base::StringAppendF(&data_, "var securityOrigin = '%s';\\n",
-                          security_origin.spec().c_str());
-    } else {
-      base::StringAppendF(&data_, "var securityOrigin = '';\\n");
-    }
-"""
-KITE_SCRIPT_ORIGIN = """    base::StringAppendF(&data_, "var securityOrigin = '%s';\\n",
-                        security_origin.spec().c_str());
 """
 
 MENU_SWITCH = "   if (base::CommandLine::ForCurrentProcess()->HasSwitch(translate::switches::kTranslateScriptURL))\n    AppendTranslateItem();\n"
@@ -56,12 +44,159 @@ AUTOMATIC_DEFINED = """bool TranslatePrefs::TranslatesAutomatically() const {
 PREFS_REGISTERED = "  registry->RegisterListPref(kPrefNeverPromptSitesDeprecated);\n"
 
 
-def apply(src):
-    for name in ADDRESSES:
-        text = features.read(src / name).replace(SCRAMBLED, GOOGLE)
-        if GOOGLE not in text:
-            raise features.FeatureError(f"{name} changed; the translation address is gone")
-        features.write(src / name, text)
+FETCH_SCRIPT = """  TranslateScript* script = TranslateDownloadManager::GetInstance()->script();
+  DCHECK(script != nullptr);
+
+  script->ClearIfDataRegionChanged(translate_client_->GetPrefs());
+
+  const std::string& script_data = script->data();
+  if (!script_data.empty()) {
+    DoTranslatePage(script_data, source_lang, target_lang);
+    return;
+  }
+
+  // The script is not available yet.  Queue that request and query for the
+  // script.  Once it is downloaded we'll do the translate.
+  TranslateScript::RequestCallback callback = base::BindOnce(
+      &TranslateManager::OnTranslateScriptFetchComplete, GetWeakPtr(),
+      std::string(source_lang), std::string(target_lang));
+
+  script->Request(std::move(callback), translate_driver_->IsIncognito(),
+                  translate_client_->GetPrefs());
+}
+"""
+TRANSLATE_HERE = "  DoTranslatePage(std::string_view(), source_lang, target_lang);\n}\n"
+
+DRIVER_PUBLIC = "  // TranslateDriver methods.\n  void OnIsPageTranslatedChanged() override;\n"
+DRIVER_KITE = """  using KiteTranslate = base::RepeatingCallback<void(
+      content::WebContents*,
+      const std::string&,
+      const std::string&,
+      base::OnceCallback<void(TranslateErrors)>)>;
+  using KiteRevert = base::RepeatingCallback<void(content::WebContents*)>;
+  static void SetKiteTranslator(KiteTranslate translate, KiteRevert revert);
+
+"""
+DRIVER_PRIVATE = "  void OnPageAway(int page_seq_no);\n"
+DRIVER_DONE = """  void OnKiteTranslated(int page_seq_no,
+                        const std::string& source_lang,
+                        const std::string& target_lang,
+                        TranslateErrors error);
+"""
+TRANSLATE_PAGE = """void ContentTranslateDriver::TranslatePage(int page_seq_no,
+                                           std::string_view translate_script,
+                                           std::string_view source_lang,
+                                           std::string_view target_lang) {
+"""
+KITE_DRIVER = """namespace {
+
+ContentTranslateDriver::KiteTranslate& KiteTranslator() {
+  static base::NoDestructor<ContentTranslateDriver::KiteTranslate> translate;
+  return *translate;
+}
+
+ContentTranslateDriver::KiteRevert& KiteReverter() {
+  static base::NoDestructor<ContentTranslateDriver::KiteRevert> revert;
+  return *revert;
+}
+
+}  // namespace
+
+void ContentTranslateDriver::SetKiteTranslator(KiteTranslate translate,
+                                               KiteRevert revert) {
+  KiteTranslator() = std::move(translate);
+  KiteReverter() = std::move(revert);
+}
+
+void ContentTranslateDriver::OnKiteTranslated(int page_seq_no,
+                                              const std::string& source_lang,
+                                              const std::string& target_lang,
+                                              TranslateErrors error) {
+  if (page_seq_no == active_page_seq_no_) {
+    OnPageTranslated(false, source_lang, target_lang, error);
+  }
+}
+
+"""
+TRANSLATE_WITH_KITE = """  if (KiteTranslator()) {
+    KiteTranslator().Run(
+        web_contents(), std::string(source_lang), std::string(target_lang),
+        base::BindOnce(&ContentTranslateDriver::OnKiteTranslated,
+                       weak_pointer_factory_.GetWeakPtr(), page_seq_no,
+                       std::string(source_lang), std::string(target_lang)));
+    return;
+  }
+"""
+REVERT_PAGE = "void ContentTranslateDriver::RevertTranslation(int page_seq_no) {\n"
+REVERT_WITH_KITE = """  if (KiteReverter()) {
+    KiteReverter().Run(web_contents());
+    return;
+  }
+"""
+
+LIST_MADE = "      language_list_fetcher_(std::move(fetcher)) {}\n"
+LIST_CUT = """      language_list_fetcher_(nullptr) {
+  base::EraseIf(supported_languages_, [](const LanguageTag& tag) {
+    return !std::ranges::contains(kKiteLanguages, tag.tag_string());
+  });
+}
+"""
+LIST_START = "// Constant URL string to fetch server supporting language list.\n"
+
+CHROMIUM_NAMES = {"zh-Hans": "zh-CN", "zh-Hant": "zh-TW", "nb": "no", "tl": "fil"}
+
+
+def write_models(src, kite):
+    models = json.loads(features.read(kite / "engine/translator/models.json"))
+    rows = "".join(
+        f'    {{"{model["from"]}", "{model["to"]}", "{model["name"]}", {model["size"]},\n     "{base64.b64decode(model["sha256"]).hex()}"}},\n'
+        for model in models
+    )
+    features.write(
+        src / "chrome/browser/kite/translator_models.h",
+        "#ifndef CHROME_BROWSER_KITE_TRANSLATOR_MODELS_H_\n#define CHROME_BROWSER_KITE_TRANSLATOR_MODELS_H_\n\n"
+        '#include "chrome/browser/kite/translator_service.h"\n\nnamespace kite {\n\n'
+        "inline constexpr TranslatorModel kTranslatorModels[] = {\n" + rows + "};\n\n}  // namespace kite\n\n"
+        "#endif  // CHROME_BROWSER_KITE_TRANSLATOR_MODELS_H_\n",
+    )
+    script = features.read(kite / "engine/translator/page.js")
+    features.write(
+        src / "chrome/browser/kite/translator_page_script.h",
+        "#ifndef CHROME_BROWSER_KITE_TRANSLATOR_PAGE_SCRIPT_H_\n#define CHROME_BROWSER_KITE_TRANSLATOR_PAGE_SCRIPT_H_\n\n"
+        f'namespace kite {{\n\ninline constexpr char kTranslatorPageScript[] = R"KITE({script})KITE";\n\n}}  // namespace kite\n\n'
+        "#endif  // CHROME_BROWSER_KITE_TRANSLATOR_PAGE_SCRIPT_H_\n",
+    )
+    languages = {"en"} | {model["to"] for model in models if any(other["from"] == model["to"] for other in models)}
+    return sorted(languages | {CHROMIUM_NAMES[language] for language in languages & CHROMIUM_NAMES.keys()})
+
+
+def keep_languages(src, languages):
+    path = src / CORE / "translate_language_list.cc"
+    names = "".join(f'    "{language}",\n' for language in languages)
+    features.replace_once(
+        path, LIST_START, f"constexpr std::string_view kKiteLanguages[] = {{\n{names}}};\n\n" + LIST_START
+    )
+    features.replace_once(path, LIST_MADE, LIST_CUT)
+
+
+def translate_here(src):
+    features.replace_once(src / CORE / "translate_manager.cc", FETCH_SCRIPT, TRANSLATE_HERE)
+    header = src / f"{DRIVER}.h"
+    features.replace_once(header, DRIVER_PUBLIC, DRIVER_KITE + DRIVER_PUBLIC)
+    features.replace_once(header, DRIVER_PRIVATE, DRIVER_DONE + DRIVER_PRIVATE)
+    code = src / f"{DRIVER}.cc"
+    features.add_include(code, "base/logging.h", "base/no_destructor.h")
+    features.replace_once(code, TRANSLATE_PAGE, KITE_DRIVER + TRANSLATE_PAGE + TRANSLATE_WITH_KITE)
+    features.replace_once(code, REVERT_PAGE, REVERT_PAGE + REVERT_WITH_KITE)
+    main = src / "chrome/browser/chrome_browser_main.cc"
+    features.add_include(main, "chrome/browser/kite/update_service.h", "chrome/browser/kite/page_translator.h")
+    started = "  kite::UpdateService::Get().Start();\n"
+    features.replace_once(main, started, started + "  kite::PageTranslator::Install();\n")
+
+
+def apply(src, kite):
+    keep_languages(src, write_models(src, kite))
+    translate_here(src)
     manager = src / CORE / "translate_manager.cc"
     text = features.read(manager).replace(SWITCH_NEEDED, KEY_NEEDED.split("    //")[0])
     if KEY_NEEDED not in text:
@@ -73,11 +208,6 @@ def apply(src):
         "bool TranslateManager::ignore_missing_key_for_testing_ = true;\n",
     )
     features.replace_once(manager, ALWAYS_TARGET, ALWAYS_TARGET + AUTOMATIC_TARGET)
-    script = src / CORE / "translate_script.cc"
-    text = features.read(script).replace(SCRIPT_ORIGIN, KITE_SCRIPT_ORIGIN)
-    if KITE_SCRIPT_ORIGIN not in text:
-        raise features.FeatureError("the translation script's origin check changed")
-    features.write(script, text)
     prefs = src / CORE / "translate_prefs.cc"
     features.replace_once(src / CORE / "translate_prefs.h", OFFER_DECLARED, OFFER_DECLARED + "  bool TranslatesAutomatically() const;\n")
     features.replace_once(prefs, OFFER_DEFINED, AUTOMATIC_DEFINED + OFFER_DEFINED)

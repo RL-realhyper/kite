@@ -204,7 +204,8 @@ export const changelog: ChangelogRelease[] = [
           {
             date: '2026-12-17',
             changes: {
-              Changed: ['Shield’s filter lists are up to date as of 17 December.'],
+              Changed: [
+                'Pages are translated on your own device now, in 57 languages. Google Translate is gone from Kite.','Shield’s filter lists are up to date as of 17 December.'],
               Added: [
                 'Lock your saved passwords with a master password. Kite asks once, and new passwords can still be saved while they’re locked.',
                 'See how many ads and trackers Shield stopped on a page, and turn it off for one site with a switch.',

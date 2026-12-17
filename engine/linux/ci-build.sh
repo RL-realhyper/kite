@@ -47,6 +47,9 @@ kite_files=(
   components/password_manager/core/browser/password_store/kite_password_lock.cc
   components/password_manager/core/browser/password_store/login_database.cc
   components/password_manager/core/browser/password_store/login_database_posix.cc
+  chrome/browser/kite/translator_service.cc
+  components/translate/content/browser/content_translate_driver.cc
+  components/translate/core/browser/translate_language_list.cc
   skia/ext/font_utils.cc
   ui/gfx/platform_font_skia.cc
   ui/gfx/render_text_harfbuzz.cc
@@ -64,6 +67,7 @@ kite_files=(
   chrome/browser/kite/helper_process.cc
   chrome/browser/kite/kite_panel.cc
   chrome/browser/kite/link_cleaner.cc
+  chrome/browser/kite/page_translator.cc
   chrome/browser/kite/password_lock.cc
   chrome/browser/kite/site_identity.cc
   chrome/browser/importer/external_process_importer_client.cc
@@ -111,6 +115,7 @@ kite_files=(
   chrome/browser/ui/webui/kite/kite_containers_handler.cc
   chrome/browser/ui/webui/kite/kite_panel_handler.cc
   chrome/browser/ui/webui/kite/kite_password_handler.cc
+  chrome/browser/ui/webui/kite/kite_translator_handler.cc
   chrome/browser/ui/webui/kite/kite_prefs_handler.cc
   chrome/browser/ui/webui/kite/kite_sites_handler.cc
   chrome/browser/ui/webui/kite/kite_sync_handler.cc

@@ -10,7 +10,7 @@ import kite_extensions
 import kite_features
 from textfiles import read, write
 
-PAGES = ["files.html", "newtab.html", "panel.html", "passwords.html", "scratchpad.html", "settings.html", "shield.html", "sync.html", "vpn.html", "welcome.html", "whats-new.html", "workspaces.html"]
+PAGES = ["files.html", "newtab.html", "panel.html", "passwords.html", "scratchpad.html", "settings.html", "shield.html", "sync.html", "translator.html", "vpn.html", "welcome.html", "whats-new.html", "workspaces.html"]
 PREFIX = "kite_webui"
 
 BUILD_GN = """import("//tools/grit/grit_rule.gni")
@@ -115,6 +115,9 @@ def copy_pages(src, kite):
     for page in PAGES:
         shutil.copyfile(dist / page, target / "dist" / page)
     shutil.copytree(dist / "assets", target / "dist/assets")
+    shutil.copytree(dist / "translator", target / "dist/translator")
+    for name in ("engine.js", "engine.wasm.gz"):
+        shutil.copyfile(kite / "engine/translator" / name, target / "dist/translator" / name)
     files = sorted(p.relative_to(target / "dist").as_posix() for p in (target / "dist").rglob("*") if p.is_file())
     listing = "\n".join(f'    "{name}",' for name in files)
     write(target / "BUILD.gn", BUILD_GN.format(prefix=PREFIX, files=listing))
@@ -186,6 +189,8 @@ body {
 """
 
 KITE_HOST_FILES = [
+    "kite_translator_handler.cc",
+    "kite_translator_handler.h",
     "kite_password_handler.cc",
     "kite_password_handler.h",
     "kite_containers_handler.cc",
@@ -244,7 +249,10 @@ def add_kite_host(src, kite):
         '    "//chrome/browser/kite/sync_bookmarks.h",\n'
         '    "//chrome/browser/kite/sync_service.h",\n'
         '    "//chrome/browser/ui/webui/kite/kite_sync_handler.h",\n'
+        '    "//chrome/browser/kite/page_translator.h",\n'
+        '    "//chrome/browser/kite/translator_service.h",\n'
         '    "//chrome/browser/kite/update_service.h",\n'
+        '    "//chrome/browser/ui/webui/kite/kite_translator_handler.h",\n'
         '    "//chrome/browser/ui/webui/kite/kite_update_handler.h",\n'
         '    "//chrome/browser/kite/vpn_service.h",\n'
         '    "//chrome/browser/ui/webui/kite/kite_workspaces_handler.h",\n'
@@ -264,7 +272,10 @@ def add_kite_host(src, kite):
         '    "//chrome/browser/kite/sync_bookmarks.cc",\n'
         '    "//chrome/browser/kite/sync_service.cc",\n'
         '    "//chrome/browser/ui/webui/kite/kite_sync_handler.cc",\n'
+        '    "//chrome/browser/kite/page_translator.cc",\n'
+        '    "//chrome/browser/kite/translator_service.cc",\n'
         '    "//chrome/browser/kite/update_service.cc",\n'
+        '    "//chrome/browser/ui/webui/kite/kite_translator_handler.cc",\n'
         '    "//chrome/browser/ui/webui/kite/kite_update_handler.cc",\n'
         '    "//chrome/browser/kite/vpn_service.cc",\n'
         '    "//chrome/browser/ui/webui/kite/kite_workspaces_handler.cc",\n'

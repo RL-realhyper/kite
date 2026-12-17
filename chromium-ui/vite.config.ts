@@ -33,6 +33,7 @@ export default defineConfig(({ mode }) => {
           passwords: page('passwords'),
           shield: page('shield'),
           sync: page('sync'),
+          translator: page('translator'),
           vpn: page('vpn'),
           workspaces: page('workspaces'),
         },

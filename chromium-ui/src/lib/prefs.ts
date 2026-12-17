@@ -120,7 +120,7 @@ export const DEFAULT_PREFS: Prefs = {
   'languages.ui': 'en-US',
   'languages.spellcheck': true,
   'languages.spellcheckLanguages': ['en-US'],
-  'languages.translate': false,
+  'languages.translate': true,
   'languages.translateAuto': false,
   'languages.translateTarget': 'en',
   'languages.translateAlways': [],

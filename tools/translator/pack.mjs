@@ -12,7 +12,7 @@ const NEEDED = { model: ['model'], lex: ['lex'], vocab: ['vocab', 'srcvocab', 't
 const TRIES = 5;
 const AT_ONCE = 6;
 
-const [out, places] = process.argv.slice(2);
+const [out, places, only] = process.argv.slice(2);
 const sha256 = (data) => createHash('sha256').update(data).digest('hex');
 
 async function read(url) {
@@ -68,7 +68,7 @@ async function packPair([pair, [choice, files]]) {
   const name = `${pair}.bin`;
   writeFileSync(join(out, name), pack);
   const [from, to] = [files.get('model').sourceLanguage, files.get('model').targetLanguage];
-  return { from, to, name, size: pack.length, sha256: sha256(pack), model: choice };
+  return { from, to, name, size: pack.length, sha256: Buffer.from(sha256(pack), 'hex').toString('base64'), model: choice };
 }
 
 mkdirSync(out, { recursive: true });
@@ -77,7 +77,7 @@ const engine = (await records('translations-wasm-v2')).find(({ release }) => rel
 writeFileSync(join(places, 'engine.wasm.gz'), gzipSync(await unpacked(engine), { level: 9 }));
 writeFileSync(join(places, 'engine.js'), await read(GLUE));
 
-const waiting = [...bestPerPair(await records('translations-models-v2'))].sort(([a], [b]) => a.localeCompare(b));
+const waiting = [...bestPerPair(await records('translations-models-v2'))].filter(([pair]) => !only || only.split(',').includes(pair)).sort(([a], [b]) => a.localeCompare(b));
 const packs = [];
 await Promise.all(Array.from({ length: AT_ONCE }, async () => {
   for (let next = waiting.shift(); next; next = waiting.shift()) {

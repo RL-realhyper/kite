@@ -1,5 +1,5 @@
 import { spawn } from 'node:child_process';
-import { mkdirSync, mkdtempSync, writeFileSync } from 'node:fs';
+import { cpSync, existsSync, mkdirSync, mkdtempSync, writeFileSync } from 'node:fs';
 import { createServer } from 'node:http';
 import { tmpdir } from 'node:os';
 import { join } from 'node:path';
@@ -11,15 +11,18 @@ const PORT = 9333;
 const results = [];
 mkdirSync(shots, { recursive: true });
 
+const GERMAN = '<!doctype html><html lang="de"><title>Wetterbericht</title><body><h1 id="h">Das Wetter ist heute <em>schön</em>.</h1><p id="p">Wir gehen mit unseren Freunden an den Strand und essen ein Eis. <a id="a" href="/land">Hier ist der Weg zum Meer.</a></p><p>Morgen soll es regnen, deshalb bleiben wir zu Hause und lesen ein gutes Buch.</p><code id="c">nicht übersetzen</code></body></html>';
 const server = createServer((request, reply) => {
   reply.setHeader('Content-Type', 'text/html; charset=utf-8');
-  reply.end(request.url.startsWith('/land') ? '<title>Landed</title><h1>Landed</h1>' : `<title>Test page</title><h1>Test page</h1><div class="desktop-ad-banner" id="ad">Advert</div><div id="gpt-ad-banner">Advert</div><div class="article" id="text">Text</div><a id="go" href="http://other.localhost:8099/land?utm_source=x&fbclid=abc&id=5">Go</a><canvas id="c" width="220" height="60"></canvas><script>const x=document.getElementById('c').getContext('2d');x.font='18px Arial';x.fillStyle='#f60';x.fillRect(5,5,80,30);x.fillStyle='#069';x.fillText('Kite check 123',8,30);let h=0;for(const v of x.getImageData(0,0,220,60).data)h=(h*31+v)|0;window.fingerprint=h;</script>`);
+  reply.end(request.url.startsWith('/german') ? GERMAN : request.url.startsWith('/land') ? '<title>Landed</title><h1>Landed</h1>' : `<title>Test page</title><h1>Test page</h1><div class="desktop-ad-banner" id="ad">Advert</div><div id="gpt-ad-banner">Advert</div><div class="article" id="text">Text</div><a id="go" href="http://other.localhost:8099/land?utm_source=x&fbclid=abc&id=5">Go</a><canvas id="c" width="220" height="60"></canvas><script>const x=document.getElementById('c').getContext('2d');x.font='18px Arial';x.fillStyle='#f60';x.fillRect(5,5,80,30);x.fillStyle='#069';x.fillText('Kite check 123',8,30);let h=0;for(const v of x.getImageData(0,0,220,60).data)h=(h*31+v)|0;window.fingerprint=h;</script>`);
 }).listen(8099);
 
 const settings = mkdtempSync(join(tmpdir(), 'kite-others-'));
 writeSampleProfiles(settings);
 
 const profile = mkdtempSync(join(tmpdir(), 'kite-try-'));
+const languageFiles = process.env.KITE_LANGUAGE_FILES;
+if (languageFiles && existsSync(languageFiles)) cpSync(languageFiles, join(profile, 'Kite Translator'), { recursive: true });
 let log = '';
 
 function start() {
@@ -263,6 +266,21 @@ try {
       await tab.go('chrome://history/', 4000);
       const visited = String(await tab.run(readPage));
       check('History is imported', visited.includes('Chrome visited page') && visited.includes('Brave visited page') && !visited.includes('hidden frame'), visited.slice(0, 160));
+    });
+    await step('Pages are translated on the device', async () => {
+      await tab.go('chrome://kite/settings', 3000);
+      await tab.run(useLock);
+      await tab.run(`ask('kiteSetPref','translate.enabled',true)`);
+      await tab.run(`ask('kiteSetPref','kite.translate_automatically',true)`);
+      await tab.go('http://news.localhost:8099/german', 4000);
+      const read = () => tab.run(`JSON.stringify([document.getElementById('h').innerText,document.getElementById('p').innerText,document.getElementById('c').innerText,document.querySelector('#h em')?.innerText,document.documentElement.lang])`);
+      for (let i = 0; i < 40 && !/weather/i.test(await read()); i++) await sleep(500);
+      const english = await read();
+      await screen('18-translated');
+      check('Pages are translated on the device', /weather/i.test(english) && /beach/i.test(english) && english.includes('nicht übersetzen'), english);
+      await tab.go('chrome://kite/settings', 2000);
+      await tab.run(useLock);
+      await tab.run(`ask('kiteSetPref','kite.translate_automatically',false)`);
     });
     tab.close();
     await step('The master password locks saved passwords', tryMasterPassword);

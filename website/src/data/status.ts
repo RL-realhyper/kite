@@ -33,7 +33,7 @@ export const groups: { title: string; rows: { label: string; note?: string; stat
     { label: 'Import from Chrome, Edge, Brave and Firefox', states: desktop('written', 'written', 'none') },
     { label: 'Sync without an account', states: desktop('written', 'written', 'planned') },
     { label: 'Chrome Web Store extensions', states: desktop('written', 'written', 'none') },
-    { label: 'Translating pages', note: 'Off until you turn it on, because it sends the page’s text to Google.', states: desktop('written', 'written', 'none') },
+    { label: 'Translating pages', note: 'On your device; the files for a language are downloaded once.', states: desktop('written', 'written', 'none') },
     { label: 'Container tabs', states: desktop('written', 'written', 'planned') },
     { label: 'A master password for your saved logins', states: desktop('written', 'written', 'planned') },
     { label: 'Saving your settings to a file', states: desktop('written', 'written', 'planned') },
