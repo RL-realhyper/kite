@@ -45,6 +45,15 @@ function withEngine(engine) {
       const settings = Object.entries(KITE_SETTINGS).map(([name, value]) => `            ${name}: ${value}\n`).join('');
       models.set(`${from}-${to}`, new engine.TranslationModel(from, to, `\n${settings}            `, place('model', files.model), place('lex', files.lex), vocabularies, null));
     },
+    keep(steps, most) {
+      const wanted = new Set(steps.map(({ from, to }) => `${from}-${to}`));
+      for (const [name, model] of models) {
+        if (models.size <= most) break;
+        if (wanted.has(name)) continue;
+        model.delete();
+        models.delete(name);
+      }
+    },
     translate(steps, texts) {
       const messages = new engine.VectorString();
       const options = new engine.VectorResponseOptions();
