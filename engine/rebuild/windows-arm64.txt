@@ -4,3 +4,4 @@
 2026-12-17 Matching window, Shield count, tab groups, settings file
 2026-12-17 Container tabs and the sky gradient
 2026-12-17 Kite's font in the window and Workspaces beside the tabs
+2026-12-18 Master password, translation and the font fix, only what changed, continue 50123751768
