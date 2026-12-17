@@ -114,6 +114,8 @@ svg { flex-shrink: 0; }
 
 ::view-transition-old(root) { animation: recede 300ms var(--kite-motion-easing-standard) both; transform-origin: 50% 40vh; }
 ::view-transition-new(root) { animation: arrive 360ms var(--kite-motion-easing-emphasized) 70ms both; transform-origin: 50% 40vh; }
+.theme-change::view-transition-old(root) { animation: none; z-index: 0; }
+.theme-change::view-transition-new(root) { animation: none; z-index: 1; }
 @keyframes recede { to { opacity: 0; transform: scale(0.92); filter: blur(16px); } }
 @keyframes arrive { from { opacity: 0; transform: scale(0.92); filter: blur(16px); } }
 @keyframes drift { 0%, 100% { transform: translateY(0) rotate(0deg); } 50% { transform: translateY(-3px) rotate(-4deg); } }

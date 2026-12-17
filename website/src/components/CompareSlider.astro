@@ -1,0 +1,80 @@
+---
+import Icon from './Icon.astro';
+import KiteMark from './KiteMark.astro';
+import { others } from '../data/compare';
+---
+<div class="stage glass">
+  {['plain', 'busy'].map((side) => (
+    <div class={`paper ${side}`} aria-hidden="true">
+      {side === 'busy' && <div class="ad wide"><em>Ad</em><span>MEGA SALE! Up to 80% off everything</span></div>}
+      <div class="mast"><b>The Daily Breeze</b><i></i><i></i><i></i></div>
+      <div class="cols">
+        <div class="story">
+          <h3>Bakers are bringing back the slow loaf</h3>
+          <p class="by"></p>
+          {side === 'busy' && <div class="ad strip"><em>Ad</em><span>Your phone may be slow. Click here!</span></div>}
+          <div class="photo"><svg viewBox="0 0 400 200" preserveAspectRatio="xMidYMid slice"><rect width="400" height="200" fill="#F6E3C5" /><circle cx="320" cy="50" r="26" fill="#FFD98A" /><path d="M0 150Q100 120 200 145T400 135V200H0z" fill="#E9C79A" /><path d="M110 140c0-40 40-62 90-62s90 22 90 62c0 14-10 20-24 20H134c-14 0-24-6-24-20z" fill="#B9783F" /><path d="M160 92l-10 34M200 86v36M240 92l10 34" stroke="#F6E3C5" stroke-width="7" stroke-linecap="round" /></svg></div>
+          <p class="line"></p><p class="line"></p><p class="line short"></p>
+        </div>
+        <div class="side">
+          {side === 'busy' && <><div class="ad tall"><em>Ad</em><span>Win a holiday today</span></div><div class="ad box"><em>Ad</em><span>One weird trick</span></div></>}
+          <h4></h4><p class="line"></p><p class="line short"></p><h4></h4><p class="line"></p><p class="line short"></p><h4></h4><p class="line"></p><p class="line short"></p>
+        </div>
+      </div>
+      {side === 'busy' && <div class="ad sticky"><em>Ad</em><span>Download our app for a better experience</span></div>}
+    </div>
+  ))}
+  <span class="tag left"><KiteMark size={22} />Kite</span>
+  <span class="tag right" data-other>{others[0].name}</span>
+  <span class="knob" aria-hidden="true"><Icon name="chevron-right" size={16} /><Icon name="chevron-right" size={16} /></span>
+  <input type="range" min="4" max="96" value="50" step="0.5" aria-label="Move between the Kite view and the other browser’s view" />
+</div>
+
+<style>
+  .stage { --cut: 50%; position: relative; height: 500px; overflow: hidden; isolation: isolate; }
+  .paper { position: absolute; inset: 0; padding: 22px 30px; background: #fff; color: #1b2338; overflow: hidden; }
+  .plain { clip-path: inset(0 calc(100% - var(--cut)) 0 0); z-index: 1; }
+  .busy { clip-path: inset(0 0 0 var(--cut)); }
+  .stage.clean .ad { display: none; }
+  .mast { display: flex; align-items: center; gap: 22px; padding-bottom: 14px; border-bottom: 1px solid #e3e7f0; }
+  .mast b { margin-right: auto; font: 400 28px/1 var(--font-display); }
+  .mast i { width: 54px; height: 8px; border-radius: 4px; background: #dfe4ee; }
+  .cols { display: grid; grid-template-columns: 1fr 250px; gap: 30px; padding-top: 20px; }
+  .story h3 { font: 400 34px/1.12 var(--font-display); }
+  .by { width: 160px; height: 8px; margin: 14px 0; border-radius: 4px; background: #dfe4ee; }
+  .photo { height: 210px; border-radius: 14px; overflow: hidden; }
+  .photo svg { width: 100%; height: 100%; }
+  .line { height: 10px; margin: 14px 0 0; border-radius: 5px; background: #e6eaf2; }
+  .line.short { width: 62%; }
+  .side h4 { height: 14px; margin: 22px 0 0; border-radius: 6px; background: #cfd6e4; }
+  .side h4:first-child { margin-top: 0; }
+  .ad { position: relative; display: grid; place-items: center; padding: 10px; border-radius: 8px; text-align: center; font: 700 18px/1.25 var(--font-ui); color: #3d1a00; background: repeating-linear-gradient(45deg, #ffd24d 0 18px, #ffc61f 18px 36px); }
+  .ad em { position: absolute; top: 4px; right: 4px; padding: 1px 6px; border-radius: 4px; background: rgb(255 255 255 / 0.88); color: #444; font: 600 10px/1.5 var(--font-ui); }
+  .ad.wide { height: 70px; margin-bottom: 16px; font-size: 22px; }
+  .ad.strip { height: 54px; margin: 0 0 12px; color: #fff; background: linear-gradient(90deg, #b3123f, #7a0f5a); }
+  .ad.tall { height: 230px; color: #fff; background: linear-gradient(160deg, #0b6b50, #03372c); }
+  .ad.box { height: 120px; margin-top: 14px; }
+  .ad.sticky { position: absolute; left: 0; right: 0; bottom: 0; height: 58px; border-radius: 0; color: #fff; background: #20204a; }
+  .tag { position: absolute; z-index: 3; bottom: 74px; display: inline-flex; align-items: center; gap: 8px; padding: 10px 16px; border-radius: 999px; background: #0E1A33; color: #F5F7FF; font: 600 15px/1 var(--font-ui); box-shadow: 0 10px 26px -10px rgb(14 26 51 / 0.6); pointer-events: none; }
+  .tag.left { left: 18px; }
+  .tag.right { right: 18px; }
+  .stage::after { content: ''; position: absolute; z-index: 3; top: 0; bottom: 0; left: var(--cut); width: 2px; margin-left: -1px; background: #0E1A33; pointer-events: none; }
+  .knob { position: absolute; z-index: 4; left: var(--cut); top: 50%; display: flex; align-items: center; justify-content: center; width: 46px; height: 46px; margin: -23px 0 0 -23px; border-radius: 50%; background: var(--kite-theme-accent-strong); color: var(--kite-theme-text-on-accent); box-shadow: 0 8px 22px -6px rgb(14 26 51 / 0.6), 0 0 0 4px rgb(255 255 255 / 0.85); pointer-events: none; }
+  .knob :global(svg) { margin: 0 -2px; }
+  .knob :global(svg:first-child) { transform: scaleX(-1); }
+  input { position: absolute; z-index: 5; inset: 0; width: 100%; height: 100%; margin: 0; opacity: 0; cursor: ew-resize; touch-action: pan-y; }
+  .stage:has(input:focus-visible) .knob { outline: 3px solid var(--kite-theme-focus-ring); outline-offset: 6px; }
+  @media (max-width: 720px) {
+    .stage { height: 420px; }
+    .paper { padding: 16px 18px; }
+    .cols { grid-template-columns: 1fr 108px; gap: 14px; }
+    .story h3 { font-size: 23px; }
+    .mast i { display: none; }
+    .photo { height: 120px; }
+    .ad { font-size: 13px; }
+    .ad.wide { height: 54px; font-size: 15px; }
+    .ad.tall { height: 150px; }
+    .ad.box { height: 92px; }
+    .tag { bottom: 70px; padding: 9px 13px; font-size: 14px; }
+  }
+</style>

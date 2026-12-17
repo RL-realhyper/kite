@@ -64,8 +64,7 @@ const canonical = new URL(Astro.url.pathname, Astro.site);
       };
       document.addEventListener('astro:page-load', reveal);
       document.addEventListener('astro:after-swap', () => {
-        const saved = localStorage.getItem('kite-theme');
-        if (saved) document.documentElement.dataset.theme = saved;
+        document.documentElement.dataset.theme = localStorage.getItem('kite-theme') ?? (matchMedia('(prefers-color-scheme: dark)').matches ? 'twilight' : 'day');
       });
     </script>
   </body>

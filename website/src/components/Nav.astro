@@ -2,55 +2,124 @@
 import KiteMark from './KiteMark.astro';
 import Icon from './Icon.astro';
 import { nav } from '../data/site';
-const path = Astro.url.pathname;
 ---
 <header class="nav-shell" transition:persist>
   <nav class="nav glass" aria-label="Main">
+    <span class="sheen" aria-hidden="true"></span>
     <a class="logo" href="/" aria-label="Kite home"><KiteMark size={30} /><span>Kite</span></a>
     <ul class="links">
-      {nav.map((l) => <li><a href={l.href} aria-current={path.startsWith(l.href) ? 'page' : undefined}>{l.label}</a></li>)}
+      <li class="glide" aria-hidden="true"></li>
+      {nav.map((entry, i) => (
+        <li>
+          {entry.items
+            ? <button class="link" type="button" aria-expanded="false" aria-controls={`panel-${i}`} data-panel={i}>{entry.label}<Icon name="chevron-down" size={16} /></button>
+            : <a class="link" href={entry.href}>{entry.label}</a>}
+        </li>
+      ))}
     </ul>
     <button class="icon-btn theme-toggle" type="button" aria-label="Switch between day and twilight">
       <span class="sun"><Icon name="sun" size={20} /></span><span class="moon"><Icon name="moon" size={20} /></span>
     </button>
     <a class="btn primary small" href="/download/">Download</a>
-    <button class="icon-btn menu-toggle" type="button" aria-label="Menu" aria-expanded="false"><Icon name="menu" size={22} /></button>
+    <button class="icon-btn menu-toggle" type="button" aria-label="Menu" aria-expanded="false" aria-controls="nav-sheet"><span></span><span></span></button>
+    <span class="flight" aria-hidden="true"><span class="trail" style="animation-timeline:scroll(root)"></span><span class="flyer" style="animation-timeline:scroll(root)"><svg width="15" height="20" viewBox="0 0 15 20"><path class="left" d="M7.2 0 .6 6.6l6.6 12z" /><path class="right" d="m7.8 0 6.6 6.6-6.6 12z" /></svg></span></span>
   </nav>
-  <div class="sheet glass" hidden>
-    {nav.map((l) => <a href={l.href}>{l.label}</a>)}
-    <a href="/download/">Download</a>
+  <div class="panel glass" hidden>
+    {nav.map((entry, i) => entry.items && (
+      <div class="pane" id={`panel-${i}`} data-pane={i}>
+        {entry.items.map((item) => (
+          <a href={item.href}><span class="badge"><Icon name={item.icon} size={20} /></span><span><strong>{item.label}</strong><small>{item.body}</small></span></a>
+        ))}
+      </div>
+    ))}
+  </div>
+  <div class="sheet glass" id="nav-sheet" hidden>
+    {nav.filter((entry) => entry.items).map((entry) => (
+      <section>
+        <h2>{entry.label}</h2>
+        {entry.items.map((item) => <a href={item.href}><Icon name={item.icon} size={20} />{item.label}</a>)}
+      </section>
+    ))}
+    <div class="sheet-row">{nav.filter((entry) => entry.href).map((entry) => <a href={entry.href}>{entry.label}</a>)}</div>
+    <a class="btn primary" href="/download/"><Icon name="downloads" size={18} />Download Kite</a>
   </div>
 </header>
 
 <style>
   .nav-shell { position: fixed; inset: 16px 0 auto; z-index: 50; display: grid; justify-items: center; pointer-events: none; }
-  .nav { pointer-events: auto; width: min(1200px, calc(100vw - 32px)); display: flex; align-items: center; gap: 24px; padding: 10px 10px 10px 22px; border-radius: 999px;
-    transition: box-shadow 300ms, background 300ms; }
-  .logo { display: inline-flex; align-items: center; gap: 10px; color: var(--kite-theme-text-primary); text-decoration: none; font: 600 20px/1 var(--font-ui); }
-  .links { display: flex; gap: 28px; margin: 0 auto; padding: 0; list-style: none; }
-  .links a { color: var(--kite-theme-text-primary); text-decoration: none; font: 500 15px/1 var(--font-ui); position: relative; }
-  .links a::after { content: ''; position: absolute; left: 0; right: 0; bottom: -6px; height: 2px; border-radius: 2px; background: var(--kite-theme-accent-default); transform: scaleX(0); transition: transform 240ms var(--ease-spring); }
-  .links a:hover::after, .links a[aria-current='page']::after { transform: scaleX(1); }
-  .icon-btn { display: grid; place-items: center; width: 40px; height: 40px; border: none; border-radius: 14px; background: none; color: var(--kite-theme-text-secondary); cursor: pointer; }
-  .icon-btn:hover { background: var(--kite-theme-bg-surface-sunken); color: var(--kite-theme-text-primary); }
+  .nav { --x: 50%; pointer-events: auto; position: relative; width: min(1200px, calc(100vw - 32px)); display: flex; align-items: center; gap: 20px; padding: 10px 10px 10px 22px; border-radius: 999px; }
+  .nav::before { content: ''; position: absolute; inset: 0; z-index: -1; border-radius: inherit; background: var(--kite-theme-bg-surface); opacity: 0; transition: opacity 300ms; }
+  .nav-shell.scrolled .nav::before { opacity: 0.6; }
+  .sheen { position: absolute; inset: 0; border-radius: inherit; overflow: hidden; pointer-events: none; opacity: 0; transition: opacity 400ms; }
+  .sheen::after { content: ''; position: absolute; left: -180px; top: -150px; width: 360px; height: 360px; border-radius: 50%; background: radial-gradient(closest-side, color-mix(in srgb, var(--kite-theme-accent-default) 22%, transparent), transparent); transform: translateX(var(--sheen, 0px)); }
+  .nav:hover .sheen { opacity: 1; }
+  .logo { position: relative; display: inline-flex; align-items: center; gap: 10px; color: var(--kite-theme-text-primary); text-decoration: none; font: 600 20px/1 var(--font-ui); }
+  .links { position: relative; display: flex; gap: 2px; margin: 0 auto; padding: 0; list-style: none; }
+  .link { position: relative; display: inline-flex; align-items: center; gap: 6px; padding: 11px 15px; border: none; border-radius: 999px; background: none; color: var(--kite-theme-text-primary); text-decoration: none; font: 500 15px/1.1 var(--font-ui); cursor: pointer; }
+  .link :global(svg) { opacity: 0.6; transition: transform 320ms var(--ease-spring); }
+  .link[aria-expanded='true'] :global(svg) { transform: rotate(180deg); }
+  .link.here { color: var(--kite-theme-text-link); font-weight: 600; }
+  .glide { position: absolute; left: 0; top: 0; width: 100px; height: 100%; border-radius: 999px; transform-origin: 0 50%; opacity: 0; pointer-events: none; }
+  .glide::before { content: ''; position: absolute; inset: 0; border-radius: 999px; background: color-mix(in srgb, var(--kite-theme-accent-default) 15%, transparent); box-shadow: inset 0 0 0 1px color-mix(in srgb, var(--kite-theme-accent-default) 26%, transparent); }
+  .icon-btn { position: relative; display: grid; place-items: center; width: 42px; height: 42px; padding: 0; border: none; border-radius: 50%; background: none; color: var(--kite-theme-text-secondary); cursor: pointer; }
+  .icon-btn:hover { background: color-mix(in srgb, var(--kite-theme-accent-default) 14%, transparent); color: var(--kite-theme-text-primary); }
   .theme-toggle span { display: grid; transition: transform 500ms var(--ease-spring), opacity 300ms; grid-area: 1 / 1; }
-  :global([data-theme='twilight']) .theme-toggle .sun, :global(:root:not([data-theme='twilight'])) .theme-toggle .moon { opacity: 1; }
   :global(:root:not([data-theme='twilight'])) .theme-toggle .sun { opacity: 0; transform: rotate(-90deg) scale(0.5); }
   :global([data-theme='twilight']) .theme-toggle .moon { opacity: 0; transform: rotate(90deg) scale(0.5); }
-  .btn.small { padding: 11px 20px; font-size: 14px; }
+  .btn.small { position: relative; padding: 13px 22px; font-size: 14px; overflow: hidden; }
+  .btn.small::after { content: ''; position: absolute; inset: 0; background: linear-gradient(105deg, transparent 35%, rgb(255 255 255 / 0.4) 50%, transparent 65%); transform: translateX(-110%); }
+  .btn.small:hover::after { transform: translateX(110%); transition: transform 700ms var(--kite-motion-easing-emphasized); }
+
+  .flight { display: none; }
+  @supports (animation-timeline: scroll()) {
+    @media (prefers-reduced-motion: no-preference) {
+      .flight { display: block; position: absolute; left: 34px; right: 34px; bottom: 0; height: 0; pointer-events: none; container-type: inline-size; }
+      .trail { position: absolute; left: 0; right: 0; top: -1px; height: 1.5px; border-radius: 2px; background: linear-gradient(90deg, transparent, var(--kite-theme-accent-default)); transform-origin: 0 50%; animation: trail 1s linear both; }
+      .flyer { position: absolute; left: -8px; top: -13px; animation: fly 1s linear both; }
+      .flyer .left { fill: #6FB1FF; }
+      .flyer .right { fill: #2F6BFF; }
+      .flyer svg { overflow: visible; filter: drop-shadow(0 3px 5px rgb(47 107 255 / 0.45)); transform: rotate(48deg); animation: sway 2.6s ease-in-out infinite; }
+    }
+  }
+  @keyframes trail { from { transform: scaleX(0); } to { transform: scaleX(1); } }
+  @keyframes fly { 0% { transform: translateX(0); opacity: 0; } 3%, 100% { opacity: 1; } 100% { transform: translateX(100cqw); } }
+  @keyframes sway { 50% { transform: rotate(62deg) translateY(-2px); } }
+
+  .panel { pointer-events: auto; position: absolute; top: 74px; left: 0; width: 600px; height: 208px; padding: 12px; overflow: hidden; border-radius: 26px; background: color-mix(in srgb, var(--kite-theme-bg-surface) 94%, transparent); }
+  :global(:root) .nav-shell .panel, :global(:root) .nav-shell .sheet { box-shadow: inset 0 0 0 1px var(--kite-theme-border-subtle), 0 30px 70px -24px rgb(14 26 51 / 0.38), 0 8px 24px -14px rgb(14 26 51 / 0.25); }
+  :global(:root:not([data-theme='twilight'])) .nav-shell.scrolled .nav { box-shadow: inset 0 0 0 1px var(--kite-theme-border-subtle), 0 18px 44px -26px rgb(14 26 51 / 0.4); }
+  .panel[hidden], .sheet[hidden] { display: none; }
+  .pane { position: absolute; inset: 12px; display: grid; grid-template-columns: 1fr 1fr; grid-template-rows: 1fr 1fr; gap: 6px; visibility: hidden; opacity: 0; transform: translateX(calc(var(--side, 1) * 40px)); transition: opacity 220ms, transform 360ms var(--kite-motion-easing-emphasized), visibility 220ms; }
+  .pane.on { visibility: visible; opacity: 1; transform: none; }
+  .pane a { display: flex; align-items: center; gap: 14px; padding: 12px; border-radius: 18px; color: var(--kite-theme-text-primary); text-decoration: none; }
+  .pane a:hover, .pane a:focus-visible { background: color-mix(in srgb, var(--kite-theme-accent-default) 11%, transparent); }
+  .pane .badge { width: 42px; height: 42px; border-radius: 14px; }
+  .pane .badge :global(svg) { transition: transform 320ms var(--ease-spring); }
+  .pane a:hover .badge :global(svg) { transform: translateY(-2px) rotate(-6deg); }
+  .pane strong { display: block; font: 600 15px/1.35 var(--font-ui); }
+  .pane small { display: block; font: 400 13px/1.35 var(--font-ui); color: var(--kite-theme-text-secondary); }
+
   .menu-toggle { display: none; }
-  .sheet { pointer-events: auto; position: absolute; top: 72px; width: min(420px, calc(100vw - 32px)); padding: 12px; display: flex; flex-direction: column; }
-  .sheet[hidden] { display: none; }
-  .sheet { transform-origin: top right; }
-  .sheet.opening { animation: sheet-in 300ms var(--kite-motion-easing-emphasized) both; }
-  .sheet.closing { pointer-events: none; animation: sheet-out 200ms var(--kite-motion-easing-standard) forwards; }
-  @keyframes sheet-in { from { opacity: 0; transform: scale(0.94) translateY(-6px); filter: blur(12px); } }
-  @keyframes sheet-out { to { opacity: 0; transform: scale(0.94) translateY(-6px); filter: blur(12px); } }
-  @media (prefers-reduced-motion: reduce) { .sheet.opening, .sheet.closing { animation: none; } }
-  .sheet a { padding: 14px 16px; border-radius: 14px; color: var(--kite-theme-text-primary); text-decoration: none; font-weight: 500; }
-  .sheet a:hover { background: var(--kite-theme-bg-surface-sunken); }
+  .menu-toggle span { grid-area: 1 / 1; width: 20px; height: 2px; border-radius: 2px; background: currentColor; transition: transform 320ms var(--ease-spring); }
+  .menu-toggle span:first-child { transform: translateY(-4px); }
+  .menu-toggle span:last-child { transform: translateY(4px); }
+  .menu-toggle[aria-expanded='true'] span:first-child { transform: rotate(45deg); }
+  .menu-toggle[aria-expanded='true'] span:last-child { transform: rotate(-45deg); }
+  .sheet { pointer-events: auto; position: absolute; top: 74px; width: min(440px, calc(100vw - 32px)); max-height: calc(100dvh - 110px); overflow-y: auto; overscroll-behavior: contain; padding: 18px; display: flex; flex-direction: column; gap: 14px; transform-origin: top right; background: color-mix(in srgb, var(--kite-theme-bg-surface) 92%, transparent); }
+  .sheet h2 { margin: 0 0 4px 12px; font: 600 13px/1.4 var(--font-ui); color: var(--kite-theme-text-secondary); }
+  .sheet section a { display: flex; align-items: center; gap: 12px; min-height: 46px; padding: 0 12px; border-radius: 14px; color: var(--kite-theme-text-primary); text-decoration: none; font-weight: 500; }
+  .sheet section a :global(svg) { color: var(--kite-theme-accent-default); }
+  .sheet a.here { background: color-mix(in srgb, var(--kite-theme-accent-default) 13%, transparent); }
+  .sheet-row { display: grid; grid-template-columns: repeat(3, 1fr); gap: 8px; }
+  .sheet-row a { display: grid; place-items: center; min-height: 46px; border-radius: 14px; box-shadow: inset 0 0 0 1px var(--kite-theme-border-subtle); color: var(--kite-theme-text-primary); text-decoration: none; font: 500 14px/1 var(--font-ui); }
+  .sheet .btn { justify-content: center; }
+  .opening { animation: drop-in 300ms var(--kite-motion-easing-emphasized) both; }
+  .closing { pointer-events: none; animation: drop-out 180ms var(--kite-motion-easing-standard) forwards; }
+  @keyframes drop-in { from { opacity: 0; scale: 0.95; filter: blur(10px); } }
+  @keyframes drop-out { to { opacity: 0; scale: 0.96; filter: blur(8px); } }
+
   @media (max-width: 900px) {
-    .links, .btn.small { display: none; }
+    .links, .btn.small, .panel { display: none; }
     .nav { gap: 4px; }
     .logo { margin-right: auto; }
     .menu-toggle { display: grid; }
@@ -58,39 +127,133 @@ const path = Astro.url.pathname;
 </style>
 
 <script>
-  const setup = () => {
-    const shell = document.querySelector<HTMLElement>('.nav-shell');
-    if (!shell || shell.dataset.ready) return;
-    shell.dataset.ready = 'true';
-    const root = document.documentElement;
-    const toggle = document.querySelector<HTMLButtonElement>('.theme-toggle');
-    toggle?.addEventListener('click', () => {
-      const next = root.dataset.theme === 'twilight' ? 'day' : 'twilight';
-      const apply = () => { root.dataset.theme = next; localStorage.setItem('kite-theme', next); window.dispatchEvent(new CustomEvent('kite-theme', { detail: next })); };
-      const doc = document as Document & { startViewTransition?: (cb: () => void) => unknown };
-      if (doc.startViewTransition && !matchMedia('(prefers-reduced-motion: reduce)').matches) doc.startViewTransition(apply); else apply();
+  const shell = document.querySelector<HTMLElement>('.nav-shell');
+  const still = () => matchMedia('(prefers-reduced-motion: reduce)').matches;
+
+  function toggler(box: HTMLElement) {
+    return (open: boolean) => {
+      const isOpen = !box.hidden && !box.classList.contains('closing');
+      if (open === isOpen) return;
+      box.classList.remove('opening', 'closing');
+      if (open) { box.hidden = false; if (!still()) box.classList.add('opening'); return; }
+      if (still()) { box.hidden = true; return; }
+      box.classList.add('closing');
+      box.addEventListener('animationend', () => { if (box.classList.contains('closing')) { box.classList.remove('closing'); box.hidden = true; } }, { once: true });
+    };
+  }
+
+  function setup(root: HTMLElement) {
+    const bar = root.querySelector<HTMLElement>('.nav')!;
+    const list = root.querySelector<HTMLElement>('.links')!;
+    const glide = root.querySelector<HTMLElement>('.glide')!;
+    const panel = root.querySelector<HTMLElement>('.panel')!;
+    const sheet = root.querySelector<HTMLElement>('.sheet')!;
+    const menu = root.querySelector<HTMLButtonElement>('.menu-toggle')!;
+    const links = [...root.querySelectorAll<HTMLElement>('.link')];
+    const triggers = links.filter((link) => link.dataset.panel);
+    const showPanel = toggler(panel);
+    const showSheet = toggler(sheet);
+    let current = -1;
+    let panelX = 0;
+    let leaving = 0;
+
+    const motion = (el: Element, frames: Keyframe[], duration: number, easing: string) => {
+      const run = el.animate(frames, { duration: still() ? 0 : duration, easing, fill: 'forwards' });
+      run.finished.then(() => { run.commitStyles(); run.cancel(); }).catch(() => 0);
+    };
+    const glideTo = (link: HTMLElement | undefined) => {
+      if (!link || !link.offsetWidth) { motion(glide, [{ opacity: 0 }], 200, 'ease'); return; }
+      const visible = getComputedStyle(glide).opacity !== '0';
+      const to = { transform: `translateX(${link.offsetLeft + (link.offsetParent === list ? 0 : (link.offsetParent as HTMLElement).offsetLeft)}px)`, width: `${link.offsetWidth}px`, opacity: 1 };
+      glide.style.width = to.width;
+      motion(glide, visible ? [{ transform: to.transform, opacity: 1 }] : [{ transform: to.transform, opacity: 0 }, { transform: to.transform, opacity: 1 }], visible ? 420 : 200, 'cubic-bezier(0.34, 1.3, 0.64, 1)');
+    };
+    const here = () => links.find((link) => link.classList.contains('here'));
+
+    const open = (index: number) => {
+      const trigger = triggers.find((item) => Number(item.dataset.panel) === index);
+      triggers.forEach((item) => item.setAttribute('aria-expanded', String(item === trigger)));
+      if (!trigger) { showPanel(false); current = -1; return; }
+      const wasOpen = current >= 0;
+      const box = trigger.getBoundingClientRect();
+      const x = Math.max(16, Math.min(innerWidth - 616, box.left + box.width / 2 - 300));
+      root.querySelectorAll<HTMLElement>('.pane').forEach((pane) => {
+        const id = Number(pane.dataset.pane);
+        pane.style.setProperty('--side', id < index ? '-1' : '1');
+        pane.classList.toggle('on', id === index);
+      });
+      motion(panel, [{ transform: `translateX(${wasOpen ? panelX : x}px)` }, { transform: `translateX(${x}px)` }], wasOpen ? 380 : 0, 'cubic-bezier(0.2, 0.9, 0.25, 1)');
+      panelX = x;
+      current = index;
+      showPanel(true);
+    };
+    const stay = () => clearTimeout(leaving);
+    const leave = () => { stay(); leaving = window.setTimeout(() => { if (!panel.contains(document.activeElement)) open(-1); glideTo(here()); }, 180); };
+
+    for (const link of links) {
+      link.addEventListener('pointerenter', (event) => { if (event.pointerType !== 'mouse') return; stay(); glideTo(link); open(Number(link.dataset.panel ?? -1)); });
+      link.addEventListener('focus', () => { if (link.matches(':focus-visible')) glideTo(link); });
+    }
+    for (const trigger of triggers) {
+      trigger.addEventListener('click', (event) => {
+        const index = Number(trigger.dataset.panel);
+        const byKeyboard = event.detail === 0;
+        if (current === index && !trigger.matches(':hover')) { open(-1); return; }
+        glideTo(trigger);
+        open(current === index && byKeyboard ? -1 : index);
+        if (byKeyboard && current === index) setTimeout(() => panel.querySelector<HTMLElement>('.pane.on a')?.focus(), 60);
+      });
+    }
+    bar.addEventListener('pointerleave', leave);
+    panel.addEventListener('pointerenter', stay);
+    panel.addEventListener('pointerleave', leave);
+    bar.addEventListener('pointermove', (event) => { bar.style.setProperty('--sheen', `${event.clientX - bar.getBoundingClientRect().left}px`); }, { passive: true });
+
+    const setSheet = (value: boolean) => { menu.setAttribute('aria-expanded', String(value)); menu.setAttribute('aria-label', value ? 'Close menu' : 'Menu'); showSheet(value); };
+    menu.addEventListener('click', () => setSheet(menu.getAttribute('aria-expanded') !== 'true'));
+    const closeAll = () => { open(-1); setSheet(false); };
+    document.addEventListener('keydown', (event) => {
+      if (event.key !== 'Escape') return;
+      const back = triggers.find((item) => Number(item.dataset.panel) === current) ?? (menu.getAttribute('aria-expanded') === 'true' ? menu : undefined);
+      closeAll();
+      back?.focus();
     });
-    const menu = document.querySelector<HTMLButtonElement>('.menu-toggle');
-    const sheet = document.querySelector<HTMLElement>('.sheet');
-    const still = () => matchMedia('(prefers-reduced-motion: reduce)').matches;
-    menu?.addEventListener('click', () => {
-      if (!sheet) return;
-      const open = sheet.hidden || sheet.classList.contains('closing');
-      menu.setAttribute('aria-expanded', String(open));
-      sheet.classList.remove('opening', 'closing');
-      if (open) {
-        sheet.hidden = false;
-        if (!still()) sheet.classList.add('opening');
-        return;
-      }
-      if (still()) { sheet.hidden = true; return; }
-      sheet.classList.add('closing');
-      sheet.addEventListener('animationend', () => {
-        if (!sheet.classList.contains('closing')) return;
-        sheet.classList.remove('closing');
-        sheet.hidden = true;
-      }, { once: true });
+    document.addEventListener('pointerdown', (event) => { if (!root.contains(event.target as Node)) closeAll(); });
+    root.addEventListener('focusout', (event) => { if (event.relatedTarget && !root.contains(event.relatedTarget as Node)) { closeAll(); glideTo(here()); } });
+    addEventListener('resize', () => { open(-1); if (innerWidth > 900) setSheet(false); glideTo(here()); }, { passive: true });
+    addEventListener('scroll', () => root.classList.toggle('scrolled', scrollY > 24), { passive: true });
+
+    const toggle = root.querySelector<HTMLButtonElement>('.theme-toggle')!;
+    toggle.addEventListener('click', () => {
+      const page = document.documentElement;
+      const next = page.dataset.theme === 'twilight' ? 'day' : 'twilight';
+      const apply = () => { page.dataset.theme = next; localStorage.setItem('kite-theme', next); window.dispatchEvent(new CustomEvent('kite-theme', { detail: next })); };
+      const doc = document as Document & { startViewTransition?: (cb: () => void) => { ready: Promise<void>; finished: Promise<void> } };
+      if (!doc.startViewTransition || still()) { apply(); return; }
+      const box = toggle.getBoundingClientRect();
+      const x = box.left + box.width / 2;
+      const y = box.top + box.height / 2;
+      const radius = Math.hypot(Math.max(x, innerWidth - x), Math.max(y, innerHeight - y));
+      page.classList.add('theme-change');
+      const change = doc.startViewTransition(apply);
+      change.ready.then(() => page.animate({ clipPath: [`circle(0px at ${x}px ${y}px)`, `circle(${radius}px at ${x}px ${y}px)`] }, { duration: 620, easing: 'cubic-bezier(0.3, 0, 0.2, 1)', pseudoElement: '::view-transition-new(root)' })).catch(() => 0);
+      change.finished.finally(() => page.classList.remove('theme-change'));
     });
-  };
-  document.addEventListener('astro:page-load', setup);
+
+    document.addEventListener('astro:page-load', () => {
+      closeAll();
+      const path = location.pathname;
+      const inside = (link: HTMLAnchorElement) => (link.pathname === '/docs/' ? /^\/docs\/(install.*)?$/.test(path) : link.pathname !== '/' && path.startsWith(link.pathname));
+      root.querySelectorAll<HTMLAnchorElement>('.link[href], .pane a, .sheet a:not(.btn)').forEach((link) => {
+        const on = inside(link);
+        link.classList.toggle('here', on);
+        if (on) link.setAttribute('aria-current', 'page'); else link.removeAttribute('aria-current');
+      });
+      triggers.forEach((trigger) => trigger.classList.toggle('here', Boolean(root.querySelector(`[data-pane="${trigger.dataset.panel}"] a.here`))));
+      root.classList.toggle('scrolled', scrollY > 24);
+      document.fonts.ready.then(() => glideTo(here()));
+    });
+  }
+
+  if (shell) setup(shell);
 </script>

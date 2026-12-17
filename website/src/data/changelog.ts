@@ -479,9 +479,14 @@ export const changelog: ChangelogRelease[] = [
           {
             date: '2026-12-17',
             changes: {
-              Fixed: ['The light and dark switch works every time after moving between pages, and sits next to the menu on phones.'],
-              Changed: ['Tidier spacing on phones: smaller gaps, even edges and neater cards.'],
-              Added: ['A list of common questions on the home page, with more on the FAQ page.'],
+              Fixed: [
+                'The website no longer turns light when you open another page while your computer is in dark mode.','The light and dark switch works every time after moving between pages, and sits next to the menu on phones.'],
+              Changed: [
+                'The phone menu is grouped and easier to tap.',
+                'Switching between light and dark now spreads out from the button.',
+                'A new top bar: the highlight glides between links, Product and Help open into panels, and a small kite flies along the bar as you scroll.','Tidier spacing on phones: smaller gaps, even edges and neater cards.'],
+              Added: [
+                'A comparison page: Kite next to Chrome, Edge, Firefox, Safari and Brave, with a slider you can drag, and the places where the others are ahead.','A list of common questions on the home page, with more on the FAQ page.'],
             },
           },
           {

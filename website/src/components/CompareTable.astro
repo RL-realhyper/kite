@@ -1,0 +1,75 @@
+---
+import Icon from './Icon.astro';
+import KiteMark from './KiteMark.astro';
+import { groups, others } from '../data/compare';
+
+const icons = { yes: 'check', part: 'minus', no: 'close', soon: 'sparkle' } as const;
+const spoken = { yes: 'Good:', part: 'Partly:', no: 'Not as good:', soon: 'Coming soon:' } as const;
+---
+<div class="box glass">
+  <table>
+    <thead>
+      <tr><th scope="col"><span class="sr">What</span></th><th scope="col" class="kite"><KiteMark size={22} />Kite</th>{others.map((o) => <th scope="col" data-col={o.id}>{o.name}</th>)}</tr>
+    </thead>
+    {groups.map((group) => (
+      <tbody>
+        <tr class="group"><th scope="colgroup" colspan={others.length + 2}>{group.title}</th></tr>
+        {group.rows.map((row) => (
+          <tr>
+            <th scope="row">{row.label}</th>
+            {row.cells.map(([verdict, text], i) => (
+              <td class:list={[verdict, { kite: i === 0 }]} data-col={i ? others[i - 1].id : undefined}>
+                <span class="mark"><Icon name={icons[verdict]} size={14} /></span>
+                <span class="text"><span class="sr">{spoken[verdict]} </span>{text}{verdict === 'soon' && <b>Soon</b>}</span>
+              </td>
+            ))}
+          </tr>
+        ))}
+      </tbody>
+    ))}
+  </table>
+</div>
+
+<style>
+  .box { padding: 8px; overflow: clip; }
+  .sr { position: absolute; width: 1px; height: 1px; overflow: hidden; clip-path: inset(50%); white-space: nowrap; }
+  table { width: 100%; border-collapse: separate; border-spacing: 0; table-layout: fixed; font-size: 14px; }
+  th, td { padding: 14px 12px; text-align: left; vertical-align: top; }
+  thead th { padding-block: 18px; font: 600 16px/24px var(--font-ui); }
+  thead th:first-child { width: 17%; }
+  thead .kite { color: var(--kite-theme-text-link); }
+  thead .kite :global(svg) { display: inline-block; margin-right: 8px; vertical-align: -5px; }
+  tbody th[scope='row'] { font: 600 14px/1.45 var(--font-ui); }
+  tbody tr:not(.group) > * { border-top: 1px solid var(--kite-theme-border-subtle); }
+  .group th { padding: 30px 12px 12px; font: 400 25px/1.2 var(--font-display); }
+  td { line-height: 1.45; color: var(--kite-theme-text-secondary); }
+  .mark { float: left; display: grid; place-items: center; width: 22px; height: 22px; margin-right: 8px; border-radius: 50%; }
+  .text { display: block; overflow: hidden; }
+  .yes .mark { background: #1F7A4D; color: #fff; }
+  .no .mark { background: rgb(180 35 67 / 0.14); color: #B42343; }
+  .part .mark { background: color-mix(in srgb, var(--kite-theme-text-secondary) 20%, transparent); color: var(--kite-theme-text-primary); }
+  .soon .mark { background: var(--kite-theme-accent-lavender); color: var(--kite-theme-text-primary); }
+  :global([data-theme='twilight']) .no .mark { background: rgb(255 140 160 / 0.18); color: #FFA3B5; }
+  td.kite { background: color-mix(in srgb, var(--kite-theme-accent-default) 9%, transparent); color: var(--kite-theme-text-primary); font-weight: 600; }
+  b { display: inline-block; margin-left: 6px; padding: 1px 8px; border-radius: 999px; background: var(--kite-theme-accent-lavender); font: 600 11px/1.6 var(--font-ui); }
+  @media (max-width: 1000px) {
+    table, thead, tbody { display: block; }
+    tr { display: grid; grid-template-columns: 1.05fr 1fr 1fr; }
+    tr.group { display: block; }
+    .group th { display: block; }
+    thead th:first-child { width: auto; }
+    :global([data-chosen='chrome']) [data-col]:not([data-col='chrome']),
+    :global([data-chosen='edge']) [data-col]:not([data-col='edge']),
+    :global([data-chosen='firefox']) [data-col]:not([data-col='firefox']),
+    :global([data-chosen='safari']) [data-col]:not([data-col='safari']),
+    :global([data-chosen='brave']) [data-col]:not([data-col='brave']) { display: none; }
+  }
+  @media (max-width: 720px) {
+    .box { padding: 4px; }
+    th, td { padding: 12px 8px; }
+    tbody th[scope='row'], td { font-size: 13px; }
+    .mark { float: none; margin: 0 0 6px; }
+    .group th { padding: 24px 8px 10px; font-size: 22px; }
+    b { margin-left: 4px; }
+  }
+</style>
