@@ -21,28 +21,21 @@ const sites = ['news.example', 'shop.example', 'video.example'];
 const order = ['works', 'written', 'planned'] as const;
 const progress = groups.flatMap((group) => group.rows.map((row) => row.states[0])).filter((state) => state !== 'none').sort((a, b) => order.indexOf(a as never) - order.indexOf(b as never));
 const count = (state: string) => progress.filter((item) => item === state).length;
-
-const cloud = (widths: number[], base: number) => `M-40 320V${base}${widths.map((width, i) => `a${width / 2} ${width / (i % 2 ? 2.5 : 2.1)} 0 0 1 ${width} ${i % 2 ? 14 : -14}`).join('')}V320Z`;
-const clouds = [
-  cloud([190, 300, 130, 250, 340, 150, 230, 290], 186),
-  cloud([330, 160, 240, 130, 290, 210, 350, 140], 222),
-  cloud([140, 280, 360, 170, 230, 310, 120, 270], 262),
-];
 ---
 <Base>
   <section class="hero">
     <Sky height="100%" />
     <div class="kite-wrap" aria-hidden="true"><svg class="string" viewBox="0 0 300 600" preserveAspectRatio="none"><defs><linearGradient id="string-fade" gradientUnits="userSpaceOnUse" x1="0" y1="0" x2="0" y2="560"><stop offset="0.3" stop-opacity="1" /><stop offset="0.45" stop-opacity="0.82" /><stop offset="0.6" stop-opacity="0.52" /><stop offset="0.75" stop-opacity="0.24" /><stop offset="0.88" stop-opacity="0.07" /><stop offset="1" stop-opacity="0" /></linearGradient></defs><path d="M150 0 C 190 160, 90 320, -120 600" /></svg><KiteMark id="hero-kite" size={190} /></div>
     <div class="wrap words">
+      <p class="kind">Private by default · Free · Open source</p>
       <h1 class="display">The browser that feels like flying.</h1>
       <p>Kite is for people who are tired of being followed around the web. It turns ads and trackers away at the door, keeps your things on your own computer, and gives you a nice sky to look at.</p>
       <div class="actions">
-        <a class="btn primary" href="/download/">Download Kite</a>
-        <a class="plain" href="/demo/">Take a first look</a>
+        <a class="btn primary" href="/download/"><Icon name="downloads" size={18} />Download Kite</a>
+        <a class="btn" href="/demo/">Take a first look</a>
       </div>
       <p class="status">Kite is still being built, and there’s nothing to download yet. <a href="/status/">See what works today.</a></p>
     </div>
-    <svg class="paper" viewBox="0 0 1440 300" preserveAspectRatio="xMidYMax slice" aria-hidden="true">{clouds.map((d) => <path d={d} />)}</svg>
   </section>
 
   <section class="look wrap">
@@ -154,20 +147,15 @@ const clouds = [
   .say .small { margin-top: 18px; font-size: 14px; }
   .pair { display: grid; grid-template-columns: minmax(0, 5fr) minmax(0, 6fr); gap: clamp(40px, 8vw, 120px); align-items: center; }
 
-  .hero { min-height: max(100vh, 760px); display: flex; align-items: center; overflow: hidden; isolation: isolate; }
-  .words { position: relative; z-index: 3; padding: 120px 0 230px; }
-  .words h1 { max-width: 8.3em; font-size: clamp(56px, 9.2vw, 138px); line-height: 0.94; letter-spacing: -0.025em; text-wrap: balance; }
-  .words > p { max-width: 33em; margin: 30px 0 26px; font-size: 19px; line-height: 1.55; }
-  .words .status { margin: 22px 0 0; font-size: 14px; color: var(--kite-theme-text-secondary); }
-  .actions { display: flex; flex-wrap: wrap; align-items: center; gap: 24px; }
-  .plain { font: 600 16px/1.4 var(--font-ui); color: var(--kite-theme-text-primary); text-decoration-thickness: 1.5px; text-underline-offset: 6px; }
-  .plain:hover { text-decoration-style: wavy; text-decoration-thickness: 1px; }
-  .paper { position: absolute; z-index: 2; left: 0; bottom: -1px; width: 100%; height: clamp(170px, 21vw, 340px); }
-  .paper path { filter: drop-shadow(0 -5px 10px color-mix(in srgb, var(--kite-theme-shadow-color) 34%, transparent)); }
-  .paper path:nth-child(1) { fill: color-mix(in srgb, var(--kite-theme-bg-canvas) 45%, var(--kite-theme-accent-soft)); opacity: 0.55; }
-  .paper path:nth-child(2) { fill: color-mix(in srgb, var(--kite-theme-bg-canvas) 76%, var(--kite-theme-accent-soft)); opacity: 0.85; }
-  .paper path:nth-child(3) { fill: var(--kite-theme-bg-canvas); }
-  .kite-wrap { position: absolute; z-index: 1; right: 9%; top: 14%; scale: 1.45; will-change: transform; }
+  .hero { min-height: max(100vh, 760px); display: grid; place-items: center; overflow: hidden; isolation: isolate; }
+  .hero :global(.sky) { -webkit-mask-image: linear-gradient(#000 86%, transparent); mask-image: linear-gradient(#000 86%, transparent); }
+  .words { position: relative; z-index: 3; display: flex; flex-direction: column; align-items: center; padding: 130px 0 170px; text-align: center; }
+  .kind { margin: 0 0 22px; font: italic 400 25px/1.2 var(--font-display); }
+  .words h1 { max-width: 9em; font-size: clamp(52px, 8vw, 124px); line-height: 0.98; letter-spacing: -0.02em; text-wrap: balance; }
+  .words > p:not([class]) { max-width: 34em; margin: 30px 0 30px; font-size: 19px; line-height: 1.6; text-wrap: pretty; }
+  .words .status { margin: 24px 0 0; font-size: 14px; color: var(--kite-theme-text-secondary); }
+  .actions { display: flex; flex-wrap: wrap; justify-content: center; gap: 12px; }
+  .kite-wrap { position: absolute; z-index: 1; right: 11%; top: 15%; scale: 1.1; will-change: transform; }
   .kite-wrap :global(svg#hero-kite) { color: #0E1A33; filter: drop-shadow(0 20px 30px rgb(47 107 255 / 0.25)); animation: bob 6s ease-in-out infinite; }
   :global([data-dark]) .kite-wrap :global(svg#hero-kite) { color: #F5F7FF; }
   .string { position: absolute; left: 0; top: 150px; width: 300px; height: 700px; overflow: visible; }
@@ -188,7 +176,7 @@ const clouds = [
   .line path, .note path { fill: none; stroke: var(--kite-theme-text-primary); stroke-width: 1.8; stroke-linecap: round; stroke-linejoin: round; }
   .note { position: absolute; width: 9.4em; font: italic 400 23px/1.15 var(--font-display); color: var(--kite-theme-text-primary); }
   .note svg { position: absolute; width: 84px; height: 56px; overflow: visible; }
-  .n1 { left: calc(100% + 58px); top: 7%; width: 8.2em; } .n1 svg { right: calc(100% - 26px); top: 18px; transform: rotate(8deg); }
+  .n1 { left: calc(100% + 58px); top: 7%; width: 8.2em; } .n1 svg { right: calc(100% + 4px); width: 60px; top: 18px; transform: rotate(8deg); }
   .n2 { right: calc(100% + 20px); top: 58%; width: 8em; text-align: right; } .n2 svg { right: -34px; top: 100%; }
   .n3 { left: calc(100% + 30px); bottom: 14%; width: 8em; } .n3 svg { right: calc(100% - 20px); bottom: 14px; }
 
@@ -281,8 +269,9 @@ const clouds = [
   @media (max-width: 860px) {
     .pair, .look .say, .rest a { grid-template-columns: minmax(0, 1fr); }
     .hero { min-height: 0; }
-    .words { padding: 250px 0 150px; }
-    .kite-wrap { right: auto; left: 58%; top: 84px; scale: 0.82; }
+    .words { padding: 252px 0 120px; }
+    .kite-wrap { right: auto; left: calc(50% - 45px); top: 84px; scale: 0.72; }
+    .kind { font-size: 21px; }
     .string { display: none; }
     .look .say { margin-bottom: 116px; }
     .photo { padding: 7px; border-radius: 18px; }

@@ -555,6 +555,7 @@ export const changelog: ChangelogRelease[] = [
                 'Changing pages no longer flashes dark at the edges. The shrinking and blurring effect is gone, and pages switch at once.',
                 'The website no longer turns light when you open another page while your computer is in dark mode.','The light and dark switch works every time after moving between pages, and sits next to the menu on phones.'],
               Changed: [
+                'The home page opens with the soft moving sky and everything in the middle again, over a longer stretch of clouds.',
                 'Links to GitHub show the GitHub logo.',
                 'The features, help and about pages read like pages now, with big headings and lists instead of rows of identical boxes. The about page says in plain words why we make Kite.',
                 'The home page has a new design: a shop receipt that lists who a news page talks to, name tags that show how Kite changes your fingerprint, a real picture of the new tab page with notes on it, and an honest count of what’s done.',
@@ -566,6 +567,7 @@ export const changelog: ChangelogRelease[] = [
                 'Switching between light and dark now spreads out from the button.',
                 'A new top bar: the highlight glides between links, Product and Help open into panels, and a small kite flies along the bar as you scroll.','Tidier spacing on phones: smaller gaps, even edges and neater cards.'],
               Added: [
+                'Thirteen more languages are on the list, including Arabic, Hebrew, Persian and Urdu, which are read from right to left. That makes 53 with English. The website comes first, Kite’s own pages later.',
                 'Translated pages say that a program translated them, with a link for reporting mistakes.',
                 'Fifteen more languages are being translated: European Portuguese, Traditional Chinese, Thai, Bulgarian, Croatian, Slovak, Slovenian, Serbian, Lithuanian, Latvian, Estonian, Catalan, Bengali, Tamil and Filipino. Together with the ones already in progress that makes 40 with English.',
                 'Links to Kite’s code on GitHub at the bottom of every page, on the source page and on the about page.',
