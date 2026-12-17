@@ -13,7 +13,7 @@ mkdirSync(shots, { recursive: true });
 
 const server = createServer((request, reply) => {
   reply.setHeader('Content-Type', 'text/html; charset=utf-8');
-  reply.end(request.url.startsWith('/land') ? '<title>Landed</title><h1>Landed</h1>' : `<title>Test page</title><h1>Test page</h1><div class="ad-banner" id="ad">Advert</div><a id="go" href="http://other.localhost:8099/land?utm_source=x&fbclid=abc&id=5">Go</a><canvas id="c" width="220" height="60"></canvas><script>const x=document.getElementById('c').getContext('2d');x.font='18px Arial';x.fillStyle='#f60';x.fillRect(5,5,80,30);x.fillStyle='#069';x.fillText('Kite check 123',8,30);let h=0;for(const v of x.getImageData(0,0,220,60).data)h=(h*31+v)|0;window.fingerprint=h;</script>`);
+  reply.end(request.url.startsWith('/land') ? '<title>Landed</title><h1>Landed</h1>' : `<title>Test page</title><h1>Test page</h1><div class="desktop-ad-banner" id="ad">Advert</div><div id="gpt-ad-banner">Advert</div><div class="article" id="text">Text</div><a id="go" href="http://other.localhost:8099/land?utm_source=x&fbclid=abc&id=5">Go</a><canvas id="c" width="220" height="60"></canvas><script>const x=document.getElementById('c').getContext('2d');x.font='18px Arial';x.fillStyle='#f60';x.fillRect(5,5,80,30);x.fillStyle='#069';x.fillText('Kite check 123',8,30);let h=0;for(const v of x.getImageData(0,0,220,60).data)h=(h*31+v)|0;window.fingerprint=h;</script>`);
 }).listen(8099);
 
 const settings = mkdtempSync(join(tmpdir(), 'kite-others-'));
@@ -95,7 +95,11 @@ try {
       const normal = await tab.run(`fetch('https://example.com/').then(r=>r.status).catch(e=>String(e))`);
       check('Ad servers are blocked', reply === 'blocked' && normal === 200, `${reply}, normal page ${normal}`);
     });
-    await step('Empty ad boxes are hidden', async () => { await tab.go('http://news.localhost:8099/'); check('Empty ad boxes are hidden', (await tab.run(`getComputedStyle(document.getElementById('ad')).display`)) === 'none'); });
+    await step('Empty ad boxes are hidden', async () => {
+      await tab.go('http://news.localhost:8099/');
+      const shown = await tab.run(`['ad','gpt-ad-banner','text'].map(id=>getComputedStyle(document.getElementById(id)).display).join(' ')`);
+      check('Empty ad boxes are hidden', shown === 'none none block', shown);
+    });
     await step('The Chrome Web Store can install', async () => {
       await tab.go('https://chromewebstore.google.com/detail/ublock-origin-lite/ddkjiahejlhfcafbddmgiahcphecmpfh', 7000);
       await screen('8-web-store');
