@@ -152,7 +152,7 @@ export class WelcomeApp extends LitElement {
       case 'import':
         return html`<kite-icon name="downloads" size="40"></kite-icon>
           <h1>Bring your stuff</h1>
-          <p>Copy bookmarks, history and passwords from Firefox, or bookmarks from a file. Any browser can save its bookmarks as a file, and direct import from more browsers is on its way. Nothing leaves your device, and your other browser isn’t changed.</p>
+          <p>Copy bookmarks, history and search engines from Chrome, Edge, Brave, Firefox and other browsers on this device, or bookmarks from a file. Nothing leaves your device, and your other browser isn’t changed.</p>
           <div><kite-button tone="secondary" icon="downloads" @click=${() => this.openImport()} ?disabled=${!insideKite}>Choose what to import</kite-button></div>`;
       case 'search': {
         const current = String(this.prefs['search.engine'] ?? 'duckduckgo');

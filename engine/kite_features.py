@@ -113,6 +113,10 @@ NATIVE_FILES = {
     "vpn_route.h": "chrome/browser/kite",
     "vpn_service.cc": "chrome/browser/kite",
     "vpn_service.h": "chrome/browser/kite",
+    "kite_browser_profiles.cc": "chrome/browser/importer",
+    "kite_browser_profiles.h": "chrome/browser/importer",
+    "kite_chromium_importer.cc": "chrome/utility/importer",
+    "kite_chromium_importer.h": "chrome/utility/importer",
     "kite_page_activation_throttle.cc": "components/subresource_filter/content/browser",
     "kite_page_activation_throttle.h": "components/subresource_filter/content/browser",
 }
@@ -702,6 +706,43 @@ def add_sync(src):
     replace_once(prefs, line, line + "  kite::SyncService::RegisterPrefs(registry);\n")
 
 
+def add_importing(src):
+    folder = src / "chrome/browser/importer"
+    line = '    "importer_list.h",\n'
+    replace_once(folder / "BUILD.gn", line, line + '    "kite_browser_profiles.h",\n')
+    line = '    "importer_uma.cc",\n'
+    replace_once(folder / "BUILD.gn", line, line + '    "kite_browser_profiles.cc",\n')
+    line = '      "importer/importer_creator.h",\n'
+    replace_once(
+        src / "chrome/utility/BUILD.gn",
+        line,
+        line + '      "importer/kite_chromium_importer.cc",\n      "importer/kite_chromium_importer.h",\n',
+    )
+    line = "  TYPE_BOOKMARKS_FILE = 5,  // Identifies a 'bookmarks.html' file.\n"
+    types = src / "components/user_data_importer/common/importer_type.h"
+    replace_once(types, line, line + "  TYPE_CHROMIUM = 7,\n")
+    limits = src / "chrome/common/importer/profile_import_process_param_traits_macros.h"
+    for last in ("TYPE_EDGE", "TYPE_BOOKMARKS_FILE"):
+        start = (
+            "IPC_ENUM_TRAITS_MIN_MAX_VALUE(user_data_importer::ImporterType,\n"
+            "                              user_data_importer::TYPE_UNKNOWN,\n"
+            "                              user_data_importer::"
+        )
+        text = read(limits)
+        write(limits, text.replace(f"{start}{last})", f"{start}TYPE_CHROMIUM)"))
+    if read(limits).count("user_data_importer::TYPE_CHROMIUM)") != 2:
+        raise FeatureError("the importer types could not be extended")
+    line = "    case user_data_importer::TYPE_BOOKMARKS_FILE:\n"
+    replace_once(folder / "importer_uma.cc", line, "    case user_data_importer::TYPE_CHROMIUM:\n      break;\n" + line)
+    creator = src / "chrome/utility/importer/importer_creator.cc"
+    add_include(creator, "chrome/utility/importer/firefox_importer.h", "chrome/utility/importer/kite_chromium_importer.h")
+    replace_once(creator, line, "    case user_data_importer::TYPE_CHROMIUM:\n      return new KiteChromiumImporter();\n" + line)
+    found = folder / "importer_list.cc"
+    add_include(found, "chrome/browser/importer/importer_list.h", "chrome/browser/importer/kite_browser_profiles.h")
+    line = "  std::vector<user_data_importer::SourceProfile> profiles;\n"
+    replace_once(found, line, line + "  kite::DetectChromiumBrowsers(&profiles);\n")
+
+
 def add_vpn_route(src):
     net = src / "chrome/browser/net"
     replace_once(
@@ -899,4 +940,5 @@ def apply(src, kite):
     add_menu(src)
     register_prefs(src)
     add_sync(src)
+    add_importing(src)
     return rules

@@ -42,6 +42,10 @@ kite_files=(
   chrome/browser/kite/helper_process.cc
   chrome/browser/kite/link_cleaner.cc
   chrome/browser/kite/site_identity.cc
+  chrome/browser/importer/external_process_importer_client.cc
+  chrome/browser/importer/importer_list.cc
+  chrome/browser/importer/importer_uma.cc
+  chrome/browser/importer/kite_browser_profiles.cc
   chrome/browser/kite/sync_bookmarks.cc
   chrome/browser/kite/sync_service.cc
   chrome/browser/kite/vpn_route.cc
@@ -65,6 +69,8 @@ kite_files=(
   chrome/browser/ui/webui/kite/kite_vpn_handler.cc
   chrome/browser/ui/webui/kite/kite_workspaces_handler.cc
   chrome/browser/ui/webui/new_tab_page_third_party/new_tab_page_third_party_ui.cc
+  chrome/utility/importer/importer_creator.cc
+  chrome/utility/importer/kite_chromium_importer.cc
   components/search_engines/search_engines_switches.cc
   components/search_engines/template_url_prepopulate_data.cc
   components/subresource_filter/content/browser/content_subresource_filter_throttle_manager.cc

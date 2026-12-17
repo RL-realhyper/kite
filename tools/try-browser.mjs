@@ -3,6 +3,7 @@ import { mkdirSync, mkdtempSync, writeFileSync } from 'node:fs';
 import { createServer } from 'node:http';
 import { tmpdir } from 'node:os';
 import { join } from 'node:path';
+import { writeSampleProfiles } from './sample-profiles.mjs';
 
 const [program, shots = 'shots'] = process.argv.slice(2);
 const sleep = (ms) => new Promise((done) => setTimeout(done, ms));
@@ -15,7 +16,10 @@ const server = createServer((request, reply) => {
   reply.end(request.url.startsWith('/land') ? '<title>Landed</title><h1>Landed</h1>' : `<title>Test page</title><h1>Test page</h1><div class="ad-banner" id="ad">Advert</div><a id="go" href="http://other.localhost:8099/land?utm_source=x&fbclid=abc&id=5">Go</a><canvas id="c" width="220" height="60"></canvas><script>const x=document.getElementById('c').getContext('2d');x.font='18px Arial';x.fillStyle='#f60';x.fillRect(5,5,80,30);x.fillStyle='#069';x.fillText('Kite check 123',8,30);let h=0;for(const v of x.getImageData(0,0,220,60).data)h=(h*31+v)|0;window.fingerprint=h;</script>`);
 }).listen(8099);
 
-const child = spawn(program, ['--no-sandbox', `--remote-debugging-port=${PORT}`, `--user-data-dir=${mkdtempSync(join(tmpdir(), 'kite-try-'))}`, '--window-size=1280,860', '--window-position=0,0'], { stdio: ['ignore', 'ignore', 'pipe'] });
+const settings = mkdtempSync(join(tmpdir(), 'kite-others-'));
+writeSampleProfiles(settings);
+
+const child = spawn(program, ['--no-sandbox', `--remote-debugging-port=${PORT}`, `--user-data-dir=${mkdtempSync(join(tmpdir(), 'kite-try-'))}`, '--window-size=1280,860', '--window-position=0,0'], { stdio: ['ignore', 'ignore', 'pipe'], env: { ...process.env, XDG_CONFIG_HOME: settings } });
 let log = '';
 child.stderr.on('data', (data) => { log = (log + data).slice(-6000); });
 
@@ -113,6 +117,29 @@ try {
       await screen('9-youtube');
       const refused = (await tab.run(`document.body.innerText.includes('not a bot')||location.host==='www.google.com'`)) && played === 0;
       check(refused ? 'YouTube could not be checked here' : 'YouTube plays without ads', refused || (ads === 0 && played > 0), `${played} of 3 played, ${ads} with ads, ${await tab.run('document.title')}`);
+    });
+    await step('Bookmarks and history come over from other browsers', async () => {
+      await tab.go('chrome://settings/importData', 5000);
+      await tab.run(`window.findDeep=(name,root=document)=>{for(const item of root.querySelectorAll('*')){if(item.localName===name)return item;const inside=item.shadowRoot&&findDeep(name,item.shadowRoot);if(inside)return inside}return null}`);
+      const offered = await tab.run(`[...findDeep('settings-import-data-dialog').shadowRoot.querySelectorAll('option')].map(o=>o.innerText.trim())`);
+      check('Chrome, Edge and Brave are found', ['Google Chrome - Home', 'Google Chrome - Work', 'Microsoft Edge', 'Brave'].every((name) => offered?.includes(name)), JSON.stringify(offered));
+      await screen('11-import');
+      for (const name of ['Google Chrome - Home', 'Brave']) {
+        await tab.go('chrome://settings/importData', 4000);
+        await tab.run(`window.findDeep=(name,root=document)=>{for(const item of root.querySelectorAll('*')){if(item.localName===name)return item;const inside=item.shadowRoot&&findDeep(name,item.shadowRoot);if(inside)return inside}return null}`);
+        await tab.run(`(()=>{const root=findDeep('settings-import-data-dialog').shadowRoot;const select=root.querySelector('select');select.selectedIndex=[...select.options].findIndex(o=>o.innerText.trim()===${JSON.stringify(name)});select.dispatchEvent(new Event('change'))})()`);
+        await sleep(800);
+        await tab.run(`findDeep('settings-import-data-dialog').shadowRoot.querySelector('#import').click()`);
+        await sleep(5000);
+      }
+      await screen('12-import-done');
+      await tab.go('chrome://bookmarks/', 3000);
+      const titles = await tab.run(`new Promise(d=>chrome.bookmarks.getTree(tree=>{const out=[];const walk=(n,p)=>{const at=p+'/'+n.title;if(n.url)out.push(at+'='+n.url);else if(!n.children?.length)out.push(at+'/');(n.children||[]).forEach(c=>walk(c,at))};tree.forEach(n=>walk(n,''));d(out.join(' | '))}))`);
+      check('Bookmarks are imported', ['chrome.example/start', 'chrome.example/deep', 'chrome.example/other', 'brave.example/start', 'Wölkchen'].every((part) => titles?.includes(part)), titles);
+      check('Pages only the old browser has are left out', typeof titles === 'string' && !titles.includes('chrome://settings'), titles);
+      await tab.go('chrome://history/', 4000);
+      const visited = String(await tab.run(readPage));
+      check('History is imported', visited.includes('Chrome visited page') && visited.includes('Brave visited page') && !visited.includes('hidden frame'), visited.slice(0, 160));
     });
     tab.close();
   }

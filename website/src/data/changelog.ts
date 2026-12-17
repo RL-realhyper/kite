@@ -181,6 +181,7 @@ export const changelog: ChangelogRelease[] = [
             changes: {
               Changed: ['Shield’s filter lists are up to date as of 17 December.'],
               Added: [
+                'Kite can now bring over bookmarks with their folders, history, your own search engines and bookmark icons from Chrome, Edge, Brave, Vivaldi, Opera and Chromium, and it lists each of their profiles by name. Everything is read on your device, and the other browser isn’t changed. It comes with the next test builds.',
                 'Shield hides the empty boxes that blocked ads leave behind, with more than 30,000 rules from EasyList.','Shield takes ads out of YouTube videos. It worked on every video we tried on the real site, and goes into the next builds.'],
             },
           },
@@ -443,6 +444,7 @@ export const changelog: ChangelogRelease[] = [
                 'The Mac builds have the tools they need to build the VPN and sync programs.',
                 'The Windows build no longer stops when it adds Kite’s VPN and sync programs to the installer.','Publishing a finished build no longer stops when the code has moved on in the meantime.'],
               Added: [
+                'Every finished Linux build is now also checked by importing from made-up Chrome, Edge and Brave profiles.',
                 'Finished builds are started on a virtual screen and clicked through automatically, with pictures.',
                 'The first complete Kite was built: the Linux version installs on Debian, Ubuntu, Fedora and openSUSE, and as a Flatpak.','Shield’s page rules have their own tests that run after every change.'],
             },
