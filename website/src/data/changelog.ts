@@ -295,7 +295,9 @@ export const changelog: ChangelogRelease[] = [
             date: '2026-12-17',
             changes: {
               Changed: ['The welcome says exactly what can be imported today: Firefox, or a bookmarks file from any browser.'],
-              Fixed: ['The welcome and Kite’s starting settings are built into the browser itself, so they also appear on the Mac and with the normal Windows installer.'],
+              Fixed: [
+                'Only Kite’s own welcome opens on the first start.',
+                'The address bar really uses DuckDuckGo by default. Newer Chromium versions ignored the list Kite came with.','The welcome and Kite’s starting settings are built into the browser itself, so they also appear on the Mac and with the normal Windows installer.'],
               Added: [
                 'Kite’s own pages, such as the welcome, settings and new tab, can appear in other languages.','Android has its own welcome now: what Kite does, how to get around, and picking a search engine. It replaces Chromium’s start screen.'],
             },
@@ -371,6 +373,12 @@ export const changelog: ChangelogRelease[] = [
         summary: 'The design system, themes, the kite mark and app icons.',
         icon: 'sparkle',
         days: [
+          {
+            date: '2026-12-17',
+            changes: {
+              Added: ['Kite’s pages and the address bar show the kite instead of a plain globe.'],
+            },
+          },
           {
             date: '2026-12-16',
             changes: {

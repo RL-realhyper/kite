@@ -169,6 +169,8 @@ check() {
     chrome/renderer/kite/page_rules.cc
     chrome/renderer/kite/page_shield.cc
     components/subresource_filter/content/renderer/subresource_filter_agent.cc
+    components/search_engines/search_engines_switches.cc
+    components/search_engines/template_url_prepopulate_data.cc
     components/subresource_filter/content/browser/content_subresource_filter_throttle_manager.cc
     components/subresource_filter/content/browser/kite_page_activation_throttle.cc
     components/subresource_filter/content/browser/profile_interaction_manager.cc

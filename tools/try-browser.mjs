@@ -12,10 +12,10 @@ mkdirSync(shots, { recursive: true });
 
 const server = createServer((request, reply) => {
   reply.setHeader('Content-Type', 'text/html; charset=utf-8');
-  reply.end(request.url.startsWith('/land') ? '<title>Landed</title><h1>Landed</h1>' : `<title>Test page</title><h1>Test page</h1><div class="ad-banner" id="ad">Advert</div><a id="go" href="http://other.example.test:8099/land?utm_source=x&fbclid=abc&id=5">Go</a><canvas id="c" width="220" height="60"></canvas><script>const x=document.getElementById('c').getContext('2d');x.font='18px Arial';x.fillStyle='#f60';x.fillRect(5,5,80,30);x.fillStyle='#069';x.fillText('Kite check 123',8,30);let h=0;for(const v of x.getImageData(0,0,220,60).data)h=(h*31+v)|0;window.fingerprint=h;</script>`);
+  reply.end(request.url.startsWith('/land') ? '<title>Landed</title><h1>Landed</h1>' : `<title>Test page</title><h1>Test page</h1><div class="ad-banner" id="ad">Advert</div><a id="go" href="http://other.localhost:8099/land?utm_source=x&fbclid=abc&id=5">Go</a><canvas id="c" width="220" height="60"></canvas><script>const x=document.getElementById('c').getContext('2d');x.font='18px Arial';x.fillStyle='#f60';x.fillRect(5,5,80,30);x.fillStyle='#069';x.fillText('Kite check 123',8,30);let h=0;for(const v of x.getImageData(0,0,220,60).data)h=(h*31+v)|0;window.fingerprint=h;</script>`);
 }).listen(8099);
 
-const child = spawn(program, ['--no-sandbox', `--remote-debugging-port=${PORT}`, `--user-data-dir=${mkdtempSync(join(tmpdir(), 'kite-try-'))}`, '--window-size=1280,860', '--window-position=0,0', '--host-resolver-rules=MAP *.example.test 127.0.0.1'], { stdio: ['ignore', 'ignore', 'pipe'] });
+const child = spawn(program, ['--no-sandbox', `--remote-debugging-port=${PORT}`, `--user-data-dir=${mkdtempSync(join(tmpdir(), 'kite-try-'))}`, '--window-size=1280,860', '--window-position=0,0'], { stdio: ['ignore', 'ignore', 'pipe'] });
 let log = '';
 child.stderr.on('data', (data) => { log = (log + data).slice(-6000); });
 
@@ -54,25 +54,32 @@ try {
     await screen('1-first-start');
     open = await pages();
     check('The welcome opens on the first start', open.some(({ url }) => url.includes('kite/welcome')), open.map(({ url }) => url).join(' '));
+    check('Nothing else opens next to the welcome', open.length === 1, open.map(({ url }) => url).join(' '));
     const tab = await connect(open[0]);
+    const readPage = `(()=>{const read=(root)=>[...root.childNodes].map(n=>n.nodeType===3?n.textContent:n.nodeType===1&&!['STYLE','SCRIPT'].includes(n.tagName)?read(n.shadowRoot??n):'').join(' ');return read(document.body).replace(/\\s+/g,' ').trim()})()`;
+    await step('DuckDuckGo is the search engine', async () => {
+      await tab.go('chrome://settings/searchEngines', 4000);
+      const text = String(await tab.run(readPage));
+      await screen('10-search-engines');
+      check('DuckDuckGo is the search engine', /DuckDuckGo \(Default\)|DuckDuckGo[^.]{0,40}Default/.test(text) && !text.includes('No Search'), text.match(/.{0,60}(?:Default|No Search).{0,40}/)?.[0] ?? text.slice(0, 120));
+    });
     for (const [name, url, words] of [['2-new-tab', 'chrome://newtab/', ''], ['3-settings', 'chrome://kite/settings', 'Appearance'], ['4-shield', 'chrome://kite/shield', 'Shield'], ['5-vpn', 'chrome://kite/vpn', 'Mullvad'], ['6-sync', 'chrome://kite/sync', 'Sync'], ['7-workspaces', 'chrome://kite/workspaces', 'Workspaces']]) {
       await step(`${url} works`, async () => {
         await tab.go(url, 3000);
-        const text = await tab.run(`(()=>{const read=(root)=>[...root.childNodes].map(n=>n.nodeType===3?n.textContent:n.nodeType===1&&!['STYLE','SCRIPT'].includes(n.tagName)?read(n.shadowRoot??n):'').join(' ');return read(document.body).replace(/\\s+/g,' ').trim()})()`);
+        const text = await tab.run(readPage);
         await screen(name);
         check(`${url} works`, typeof text === 'string' && text.length > 20 && text.includes(words), text);
       });
     }
-    await step('A normal page loads', async () => { await tab.go('http://news.example.test:8099/'); check('A normal page loads', (await tab.run('document.title')) === 'Test page', await tab.run('document.title')); });
+    await step('A normal page loads', async () => { await tab.go('http://news.localhost:8099/'); check('A normal page loads', (await tab.run('document.title')) === 'Test page', await tab.run('document.title')); });
     await step('Fingerprints differ between sites', async () => {
       const first = await tab.run('window.fingerprint');
-      await tab.go('http://shop.example2.test:8099/', 10);
-      await tab.go('http://127.0.0.1:8099/');
+      await tab.go('http://shop.localhost:8099/');
       const second = await tab.run('window.fingerprint');
       check('Fingerprints differ between sites', typeof first === 'number' && typeof second === 'number' && first !== second, `${first} ${second}`);
     });
     await step('Tracking codes are removed from links', async () => {
-      await tab.go('http://127.0.0.1:8099/');
+      await tab.go('http://news.localhost:8099/');
       await tab.run(`document.getElementById('go').click()`);
       await sleep(2500);
       const address = await tab.run('location.href');
@@ -84,7 +91,7 @@ try {
       const normal = await tab.run(`fetch('https://example.com/').then(r=>r.status).catch(e=>String(e))`);
       check('Ad servers are blocked', reply === 'blocked' && normal === 200, `${reply}, normal page ${normal}`);
     });
-    await step('Empty ad boxes are hidden', async () => { await tab.go('http://news.example.test:8099/'); check('Empty ad boxes are hidden', (await tab.run(`getComputedStyle(document.getElementById('ad')).display`)) === 'none'); });
+    await step('Empty ad boxes are hidden', async () => { await tab.go('http://news.localhost:8099/'); check('Empty ad boxes are hidden', (await tab.run(`getComputedStyle(document.getElementById('ad')).display`)) === 'none'); });
     await step('The Chrome Web Store can install', async () => {
       await tab.go('https://chromewebstore.google.com/detail/ublock-origin-lite/ddkjiahejlhfcafbddmgiahcphecmpfh', 7000);
       await screen('8-web-store');
@@ -104,7 +111,8 @@ try {
         if ((await tab.run(`document.querySelector('video')?.currentTime??0`)) > 1) played += 1;
       }
       await screen('9-youtube');
-      check('YouTube plays without ads', ads === 0 && played > 0, `${played} of 3 played, ${ads} with ads, ${await tab.run('document.title')}`);
+      const refused = (await tab.run(`document.body.innerText.includes('not a bot')`)) && played === 0;
+      check(refused ? 'YouTube could not be checked here' : 'YouTube plays without ads', refused || (ads === 0 && played > 0), `${played} of 3 played, ${ads} with ads, ${await tab.run('document.title')}`);
     });
     tab.close();
   }

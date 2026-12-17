@@ -436,6 +436,38 @@ def add_page_shield(src):
     replace_once(build, dependency, '    "//chrome/browser/resources/kite_shield:resources",\n' + dependency)
 
 
+def add_search_engines(src, kite):
+    engines = json.loads(read(kite / "engine/initial_preferences.json"))["search_provider_overrides"]
+    lines = ["base::ListValue KiteSearchEngines() {", "  base::ListValue engines;"]
+    for engine in engines:
+        lines.append("  engines.Append(base::DictValue()")
+        lines += [f"                     .Set({json.dumps(key)}, {json.dumps(value)})" for key, value in engine.items()]
+        lines[-1] += ");"
+    lines += ["  return engines;", "}", "", ""]
+    folder = src / "components/search_engines"
+    data = folder / "template_url_prepopulate_data.cc"
+    replace_once(data, "}  // namespace\n\n// Global functions", "\n".join(lines) + "}  // namespace\n\n// Global functions")
+    replace_once(data, "RegisterListPref(prefs::kSearchProviderOverrides);", "RegisterListPref(prefs::kSearchProviderOverrides,\n                             KiteSearchEngines());")
+    replace_once(
+        folder / "search_engines_switches.cc",
+        "BASE_FEATURE(kIgnoreSearchProviderOverrides, base::FEATURE_ENABLED_BY_DEFAULT);",
+        "BASE_FEATURE(kIgnoreSearchProviderOverrides, base::FEATURE_DISABLED_BY_DEFAULT);",
+    )
+
+
+def remove_other_first_page(src):
+    path = src / "chrome/browser/chrome_browser_main.cc"
+    text = read(path)
+    line = '      browser_creator_->AddFirstRunTabs({GURL("chrome://ungoogled-first-run")});\n'
+    if line in text:
+        write(path, text.replace(line, ""))
+
+
+def use_kite_icon(src, kite):
+    for name in ("product.icon", "product_refresh.icon"):
+        shutil.copyfile(kite / "engine/kite" / name, src / "components/vector_icons/chromium" / name)
+
+
 def add_first_start(src, kite):
     preferences = read(kite / "engine/initial_preferences.json").strip()
     json.loads(preferences)
@@ -837,6 +869,8 @@ def apply_android(src, kite):
     copy_native_files(src, kite, {"farbling_key", "kite_page_activation_throttle", "link_cleaner", "page_rules", "page_shield"})
     rules = add_shield(src, kite, android=True)
     quiet_shield_on_android(src)
+    add_search_engines(src, kite)
+    use_kite_icon(src, kite)
     add_farbling(src, kite)
     add_link_cleaning(src, android=True)
     replace_once(
@@ -853,6 +887,9 @@ def apply(src, kite):
     copy_native_files(src, kite)
     rules = add_shield(src, kite)
     add_first_start(src, kite)
+    remove_other_first_page(src)
+    add_search_engines(src, kite)
+    use_kite_icon(src, kite)
     add_site_identity(src)
     add_tab_zoom(src)
     add_helpers(src, kite)
