@@ -100,7 +100,6 @@ enable_reporting = false
 enable_remoting = false
 enable_mdns = false
 enable_service_discovery = false
-safe_browsing_mode = 0
 google_api_key = ""
 google_default_client_id = ""
 google_default_client_secret = ""

@@ -206,6 +206,7 @@ export const changelog: ChangelogRelease[] = [
             changes: {
               Security: ['Google’s revenue pings are removed from the Android version.'],
               Changed: [
+                'On Android, Safe Browsing stays in the app but starts switched off and can’t reach Google.',
                 'Pages are translated on your own device now, in 57 languages. Google Translate is gone from Kite.','Shield’s filter lists are up to date as of 17 December.'],
               Added: [
                 'Lock your saved passwords with a master password. Kite asks once, and new passwords can still be saved while they’re locked.',
