@@ -37,6 +37,7 @@ export const DEFAULT_PREFS: Prefs = {
   'tabs.layout': 'horizontal',
   'containers.enabled': true,
   'tabs.autohide': false,
+  'tabs.openOnHover': true,
   'tabs.width': 'standard',
   'tabs.closeButton': 'hover',
   'tabs.hoverPreview': true,

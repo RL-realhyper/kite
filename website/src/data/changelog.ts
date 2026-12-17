@@ -35,7 +35,8 @@ export const changelog: ChangelogRelease[] = [
           {
             date: '2026-12-17',
             changes: {
-              Added: ['Kite’s own tab bar in the real browser: tabs are rounded and stand apart from each other instead of growing out of the toolbar.'],
+              Added: [
+                'Settings can put your tabs in a sidebar in the real browser. Fold it in, and it opens when you point at it.','Kite’s own tab bar in the real browser: tabs are rounded and stand apart from each other instead of growing out of the toolbar.'],
             },
           },
           {

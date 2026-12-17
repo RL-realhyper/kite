@@ -77,6 +77,8 @@ export const NATIVE_PREFS: Record<string, NativeMapping> = {
   'appearance.showHomeButton': flag('browser.show_home_button'),
   'appearance.showBookmarksBar': table('bookmark_bar.show_on_all_tabs', { always: true, ntp: false }),
   'appearance.fontSize': number('webkit.webprefs.default_font_size', 9, 72),
+  'tabs.layout': table('vertical_tabs.enabled', { horizontal: false, vertical: true }),
+  'tabs.openOnHover': flag('vertical_tabs.expand_on_hover'),
   'shield.httpsMode': table('https_only_mode_enabled', { only: true, upgrade: false }),
   'shield.cookies': table('profile.cookie_controls_mode', { 'block-third-party': 1, allow: 0 }),
   'shield.fingerprinting': table('kite.fingerprinting_protection', { randomize: true, off: false }),

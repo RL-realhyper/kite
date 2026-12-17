@@ -47,6 +47,8 @@ constexpr auto kNativePrefs = std::to_array<std::string_view>({
     "settings.a11y.caretbrowsing.enabled",
     "settings.a11y.focus_highlight",
     "translate.enabled",
+    "vertical_tabs.enabled",
+    "vertical_tabs.expand_on_hover",
     "webkit.webprefs.default_font_size",
     "webrtc.ip_handling_policy",
 });

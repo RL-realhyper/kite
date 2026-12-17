@@ -97,6 +97,7 @@ export const CATEGORIES: Category[] = [
     sections: [
       { title: 'Tabs', rows: [
         { kind: 'segmented', key: 'tabs.layout', label: 'Tab layout', options: [o('horizontal', 'Horizontal'), o('vertical', 'Vertical')] },
+        { kind: 'toggle', key: 'tabs.openOnHover', label: 'Open the folded tab sidebar when you point at it', description: 'For vertical tabs. Fold the sidebar with the button at its top.' },
         { kind: 'segmented', key: 'tabs.width', label: 'Tab width', options: [o('narrow', 'Narrow'), o('standard', 'Standard'), o('wide', 'Wide')] },
         { kind: 'select', key: 'tabs.closeButton', label: 'Close button', options: [o('always', 'On every tab'), o('hover', 'When you hover'), o('active', 'Only on the active tab')] },
         { kind: 'toggle', key: 'tabs.hoverPreview', label: 'Preview tabs on hover' },
