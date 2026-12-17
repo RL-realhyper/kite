@@ -93,6 +93,9 @@ kite_files=(
   components/subresource_filter/content/browser/content_subresource_filter_throttle_manager.cc
   components/subresource_filter/content/browser/kite_page_activation_throttle.cc
   components/subresource_filter/content/renderer/subresource_filter_agent.cc
+  components/translate/core/browser/translate_manager.cc
+  components/translate/core/browser/translate_prefs.cc
+  components/translate/core/browser/translate_script.cc
   extensions/browser/updater/extension_downloader.cc
   extensions/browser/webstore_installer.cc
   extensions/common/extension_urls.cc

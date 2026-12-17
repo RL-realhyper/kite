@@ -262,7 +262,8 @@ export const CATEGORIES: Category[] = [
         { kind: 'link', label: 'Custom words', action: 'custom-dictionary' },
       ] },
       { title: 'Translation', rows: [
-        { kind: 'toggle', key: 'languages.translate', label: 'Offer to translate pages', description: 'Translation runs on your device. Language models download once, when you first need them.' },
+        { kind: 'toggle', key: 'languages.translate', label: 'Translate pages with Google Translate', description: 'When a page isn’t in your language, Kite offers to translate it. The text of the pages you translate is sent to Google.' },
+        { kind: 'toggle', key: 'languages.translateAuto', label: 'Translate without asking', description: 'Every page in another language is translated as it opens, except in private windows.', requires: 'languages.translate' },
         { kind: 'select', key: 'languages.translateTarget', label: 'Translate into', options: LANGS, requires: 'languages.translate' },
         { kind: 'widget', widget: 'kite-translate-lists', requires: 'languages.translate' },
       ] },

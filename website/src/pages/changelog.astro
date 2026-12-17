@@ -79,7 +79,7 @@ const items = (day: ChangelogDay) => ORDER.flatMap((kind) => (day.changes[kind] 
 </Base>
 
 <style>
-  .head { padding: var(--head-top) 0 8px; background: linear-gradient(180deg, var(--kite-theme-bg-sky-top), var(--kite-theme-bg-canvas)); }
+  .head { padding: var(--head-top) 0 8px; background: var(--head-sky); }
   .release { padding-top: 32px; }
   .release-head { display: flex; flex-wrap: wrap; align-items: center; gap: 12px; margin-bottom: 28px; cursor: pointer; list-style: none; border-radius: 16px; }
   .release-box:not([open]) > .release-head { margin-bottom: 0; }

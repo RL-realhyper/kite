@@ -97,6 +97,7 @@ export const NATIVE_PREFS: Record<string, NativeMapping> = {
   'autofill.cards': flag('autofill.credit_card_enabled'),
   'search.suggestions': flag('search.suggest_enabled'),
   'languages.translate': flag('translate.enabled'),
+  'languages.translateAuto': flag('kite.translate_automatically'),
   'languages.spellcheck': flag('browser.enable_spellchecking'),
   'downloads.askWhere': flag('download.prompt_for_download'),
   'a11y.focusHighlight': flag('settings.a11y.focus_highlight'),

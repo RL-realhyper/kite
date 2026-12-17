@@ -32,6 +32,7 @@ export const groups: { title: string; rows: { label: string; note?: string; stat
     { label: 'Import from Chrome, Edge, Brave and Firefox', states: desktop('written', 'written', 'none') },
     { label: 'Sync without an account', states: desktop('written', 'written', 'planned') },
     { label: 'Chrome Web Store extensions', states: desktop('written', 'written', 'none') },
+    { label: 'Translating pages', note: 'Off until you turn it on, because it sends the page’s text to Google.', states: desktop('written', 'written', 'none') },
     { label: 'Saving your whole setup to a file', states: desktop('planned', 'planned', 'planned') },
     { label: 'Automatic updates', states: desktop('planned', 'planned', 'planned') },
   ] },

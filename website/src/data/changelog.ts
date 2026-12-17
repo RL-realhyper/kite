@@ -326,6 +326,7 @@ export const changelog: ChangelogRelease[] = [
                 'Only Kite’s own welcome opens on the first start.',
                 'The address bar really uses DuckDuckGo by default. Newer Chromium versions ignored the list Kite came with.','The welcome and Kite’s starting settings are built into the browser itself, so they also appear on the Mac and with the normal Windows installer.'],
               Added: [
+                'Kite can translate pages with Google Translate, either when you ask or by itself. It’s off until you turn it on, because the text of those pages is sent to Google. It comes with the next test builds.',
                 'Kite’s own pages speak German on a computer set to German. More languages follow the same way.',
                 'Kite’s own pages, such as the welcome, settings and new tab, can appear in other languages.','Android has its own welcome now: what Kite does, how to get around, and picking a search engine. It replaces Chromium’s start screen.'],
             },
@@ -555,6 +556,8 @@ export const changelog: ChangelogRelease[] = [
                 'Changing pages no longer flashes dark at the edges. The shrinking and blurring effect is gone, and pages switch at once.',
                 'The website no longer turns light when you open another page while your computer is in dark mode.','The light and dark switch works every time after moving between pages, and sits next to the menu on phones.'],
               Changed: [
+                'The dark and OLED themes have colours of their own: a dusk from blue to violet, gold fading into rose, and glows that rise out of the black.',
+                'The kite flies a real loop: it peels off, dives, speeds up and climbs back, with its tail swinging behind and the string following.',
                 'The home page opens with a big headline on the left and the kite on the right, over the same soft moving clouds as before.',
                 'Links to GitHub show the GitHub logo.',
                 'The features, help and about pages read like pages now, with big headings and lists instead of rows of identical boxes. The about page says in plain words why we make Kite.',
@@ -567,6 +570,8 @@ export const changelog: ChangelogRelease[] = [
                 'Switching between light and dark now spreads out from the button.',
                 'A new top bar: the highlight glides between links, Product and Help open into panels, and a small kite flies along the bar as you scroll.','Tidier spacing on phones: smaller gaps, even edges and neater cards.'],
               Added: [
+                'Headings blow in letter by letter or word by word, the big ones bend away from your mouse, name tags can be thrown around, the notes on the picture draw themselves, and the sections open up as you scroll. If your system asks for less motion, all of it stays still.',
+                'Pages zoom out and blur into the next one when you move through the website, the way tabs do in Kite.',
                 'Thirteen more languages are on the list, including Arabic, Hebrew, Persian and Urdu, which are read from right to left. That makes 53 with English. The website comes first, Kite’s own pages later.',
                 'Translated pages say that a program translated them, with a link for reporting mistakes.',
                 'Fifteen more languages are being translated: European Portuguese, Traditional Chinese, Thai, Bulgarian, Croatian, Slovak, Slovenian, Serbian, Lithuanian, Latvian, Estonian, Catalan, Bengali, Tamil and Filipino. Together with the ones already in progress that makes 40 with English.',

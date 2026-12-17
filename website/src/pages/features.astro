@@ -36,6 +36,7 @@ const groups = [
     ['AES-256 on every system', 'One strong standard everywhere, with an optional master password.'],
     ['Chrome Web Store installs', 'Add Chrome extensions straight from the store, and keep them up to date. Older Manifest V2 extensions work from a file. It’s written and goes into an upcoming test build.'],
     ['Import from other browsers', 'Bring bookmarks with their folders, history and your own search engines from Chrome, Edge, Brave and others. It’s written and goes into an upcoming test build.'],
+    ['Page translation', 'Turn it on, and Kite translates pages with Google Translate, by itself if you like. The text of those pages goes to Google, so it’s off until you want it. It’s written and goes into an upcoming test build.'],
     ['Tab groups that form on their own', 'Related tabs gather together as you open them.'],
     ['Translation and spell check on your device', 'Nothing you read or write is sent away.'],
     ['Save your setup', 'Export every setting to a file and load it anywhere.'],
@@ -60,7 +61,7 @@ const groups = [
 </Base>
 
 <style>
-  .head { padding: var(--head-top) 0 72px; background: linear-gradient(180deg, var(--kite-theme-bg-sky-top), var(--kite-theme-bg-canvas)); }
+  .head { padding: var(--head-top) 0 72px; background: var(--head-sky); }
   .head h1 { max-width: 8em; font-size: clamp(52px, 8.4vw, 124px); line-height: 0.96; letter-spacing: -0.02em; }
   .head .lede { margin: 28px 0 0; }
   .group .wrap { display: grid; grid-template-columns: minmax(0, 4fr) minmax(0, 8fr); gap: 24px 56px; align-items: start; padding-block: 64px; border-top: 1px solid var(--kite-theme-text-primary); }
@@ -71,7 +72,8 @@ const groups = [
   .planned { margin-top: 40px; background: var(--kite-theme-bg-sky-top); }
   .planned .wrap { border: none; padding-block: 96px; }
   .planned dd { color: var(--kite-theme-text-primary); }
-  :global([data-dark]) .planned { background: var(--kite-theme-bg-surface-strong); }
+  :global([data-dark]) .planned { background: radial-gradient(90% 120% at 100% 100%, color-mix(in srgb, var(--kite-color-twilight-rose-glow) 55%, transparent), transparent 60%), linear-gradient(180deg, var(--kite-color-day-deep-sky-ink), var(--kite-color-twilight-violet-haze)); }
+  :global([data-theme='oled']) .planned { background: radial-gradient(70% 90% at 100% 100%, var(--kite-color-twilight-violet-haze), #000 75%); }
   @media (max-width: 860px) {
     .group .wrap { grid-template-columns: minmax(0, 1fr); padding-block: 44px; }
     .group h2 { position: static; }

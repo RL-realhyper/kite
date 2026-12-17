@@ -70,8 +70,27 @@ const canonical = new URL(Astro.url.pathname, Astro.site);
     <script>
       import '../scripts/retro-cursor';
       let clickedHere = false;
+      const still = () => matchMedia('(prefers-reduced-motion: reduce)').matches;
+      const sayHeadings = () => {
+        if (still()) return;
+        const said = new IntersectionObserver((entries) => entries.forEach((entry) => { if (entry.isIntersecting) { entry.target.classList.add('said'); said.unobserve(entry.target); } }), { rootMargin: '0px 0px -8% 0px' });
+        document.querySelectorAll<HTMLElement>('main h1, main h2').forEach((heading) => {
+          if (heading.hasAttribute('data-fly') || heading.children.length || heading.closest('details, .sheet, .viewer')) return;
+          if (clickedHere && heading.getBoundingClientRect().top < innerHeight) return;
+          const text = heading.textContent ?? '';
+          let index = 0;
+          heading.replaceChildren(...text.split(/(\s+)/).filter(Boolean).map((part) => {
+            if (/^\s+$/.test(part)) return document.createTextNode(' ');
+            const word = Object.assign(document.createElement('span'), { className: 'w', textContent: part });
+            word.style.setProperty('--i', String(index++));
+            return word;
+          }));
+          heading.classList.add('by-word');
+          said.observe(heading);
+        });
+      };
       const reveal = () => {
-        document.querySelectorAll('main .glass, main .grid-3 > *').forEach((el) => el.classList.add('reveal'));
+        document.querySelectorAll('main .glass, main .lede, main .grid-3 > *, main dl > div, main .docs li, main .reveals > *').forEach((el) => el.classList.add('reveal'));
         if (clickedHere) document.querySelectorAll('.reveal').forEach((el) => { if (el.getBoundingClientRect().top < innerHeight) el.classList.remove('reveal'); });
         const items = document.querySelectorAll('.reveal');
         items.forEach((el) => { const siblings = el.parentElement ? [...el.parentElement.children].filter((c) => c.classList.contains('reveal')) : []; el.style.setProperty('--reveal-step', String(Math.min(6, Math.max(0, siblings.indexOf(el))))); });
@@ -80,10 +99,12 @@ const canonical = new URL(Astro.url.pathname, Astro.site);
         const io = new IntersectionObserver((entries) => entries.forEach((e) => { if (e.isIntersecting) { settle(e.target); e.target.classList.add('in'); io.unobserve(e.target); } }), { rootMargin: '0px 0px -10% 0px' });
         items.forEach((el) => io.observe(el));
       };
-      document.addEventListener('astro:page-load', reveal);
-      document.addEventListener('astro:before-swap', (event) => { const change = (event as Event & { viewTransition?: ViewTransition }).viewTransition; change?.ready.catch(() => 0); change?.skipTransition(); });
+      document.addEventListener('astro:page-load', () => { reveal(); sayHeadings(); });
+      document.addEventListener('astro:before-preparation', () => { if (!still()) document.documentElement.classList.add('turning'); });
+      document.addEventListener('astro:before-swap', (event) => { const change = (event as Event & { viewTransition?: ViewTransition }).viewTransition; change?.ready.catch(() => 0); if (still()) { change?.skipTransition(); return; } change?.finished.finally(() => document.documentElement.classList.remove('turning')); });
       document.addEventListener('astro:after-swap', () => {
         clickedHere = true;
+        if (!still()) document.documentElement.classList.add('turning');
         document.querySelectorAll('.reveal').forEach((el) => { if (el.getBoundingClientRect().top < innerHeight) el.classList.remove('reveal'); });
         (window as unknown as { applyKiteTheme: () => void }).applyKiteTheme();
       });

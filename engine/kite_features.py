@@ -946,4 +946,6 @@ def apply(src, kite):
     add_importing(src)
     import kite_look
     kite_look.apply(src, kite)
+    import kite_translate
+    kite_translate.apply(src)
     return rules
