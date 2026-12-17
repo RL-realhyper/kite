@@ -8,3 +8,4 @@
 2026-12-16 new design, scratchpad and file pages, retry on lost files
 2026-12-16 Shield, workspaces, site identity, tab zoom
 2026-12-17 Everything so far: VPN, sync, extension store, YouTube blocking, welcome and search fixes
+2026-12-17 Windows line endings, Go on the Mac machines, retry on lost files

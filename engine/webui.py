@@ -8,6 +8,7 @@ sys.path.insert(0, str(Path(__file__).resolve().parent))
 
 import kite_extensions
 import kite_features
+from textfiles import read, write
 
 PAGES = ["files.html", "newtab.html", "scratchpad.html", "settings.html", "shield.html", "sync.html", "vpn.html", "welcome.html", "whats-new.html", "workspaces.html"]
 PREFIX = "kite_webui"
@@ -71,16 +72,6 @@ KITE_SOURCE = """  if (base::FeatureList::IsEnabled(features::kKiteNewTabPage)) 
         source, kNewTabPageThirdPartyResources,
         IDR_NEW_TAB_PAGE_THIRD_PARTY_NEW_TAB_PAGE_THIRD_PARTY_HTML);
   }"""
-
-
-def read(path):
-    with open(path, encoding="utf-8", newline="") as handle:
-        return handle.read()
-
-
-def write(path, text):
-    with open(path, "w", encoding="utf-8", newline="") as handle:
-        handle.write(text)
 
 
 FONT_FILES = [

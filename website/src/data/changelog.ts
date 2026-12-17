@@ -432,7 +432,10 @@ export const changelog: ChangelogRelease[] = [
             date: '2026-12-17',
             changes: {
               Changed: ['The desktop builds restarted with everything written so far: the VPN, sync, the extension store, YouTube blocking and the fixes from the first real build.'],
-              Fixed: ['Publishing a finished build no longer stops when the code has moved on in the meantime.'],
+              Fixed: [
+                'Linux builds try again when GitHub loses a file between two steps.',
+                'The Mac builds have the tools they need to build the VPN and sync programs.',
+                'The Windows build no longer stops when it adds Kite’s VPN and sync programs to the installer.','Publishing a finished build no longer stops when the code has moved on in the meantime.'],
               Added: [
                 'Finished builds are started on a virtual screen and clicked through automatically, with pictures.',
                 'The first complete Kite was built: the Linux version installs on Debian, Ubuntu, Fedora and openSUSE, and as a Flatpak.','Shield’s page rules have their own tests that run after every change.'],

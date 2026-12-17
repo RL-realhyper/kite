@@ -2,6 +2,10 @@ import re
 import sys
 from pathlib import Path
 
+sys.path.insert(0, str(Path(__file__).resolve().parent))
+
+from textfiles import read, write
+
 NAME = re.compile(r"\bChromium\b(?!\s+(?:Authors|OS\b|open[\s-]+source|[Pp]roject|Embedded))")
 STRING_TABLES = [
     "chrome/app/chromium_strings.grd",
@@ -11,16 +15,6 @@ STRING_TABLES = [
 TRANSLATION = re.compile(r'(<translation id=")(\d+)(">)(.*?)(</translation>)', re.S)
 TRANSLATION_FILE = re.compile(r'<file path="([^"]+\.xtb)"')
 PART_FILE = re.compile(r'<part file="([^"]+)"')
-
-
-def read(path):
-    with open(path, encoding="utf-8", newline="") as handle:
-        return handle.read()
-
-
-def write(path, text):
-    with open(path, "w", encoding="utf-8", newline="") as handle:
-        handle.write(text)
 
 
 class StringsError(Exception):

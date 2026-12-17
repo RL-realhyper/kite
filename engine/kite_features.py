@@ -3,6 +3,8 @@ import hashlib
 import json
 import shutil
 
+import textfiles
+
 
 class FeatureError(Exception):
     pass
@@ -303,14 +305,12 @@ DOWNLOADS_ITEM = """  AddItemWithStringIdAndVectorIcon(
 def read(path):
     if not path.is_file():
         raise FeatureError(f"missing {path}")
-    with open(path, encoding="utf-8", newline="") as handle:
-        return handle.read()
+    return textfiles.read(path)
 
 
 def write(path, text):
     path.parent.mkdir(parents=True, exist_ok=True)
-    with open(path, "w", encoding="utf-8", newline="") as handle:
-        handle.write(text)
+    textfiles.write(path, text)
 
 
 def replace_once(path, old, new):

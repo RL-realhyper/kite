@@ -2,6 +2,10 @@ import json
 import sys
 from pathlib import Path
 
+sys.path.insert(0, str(Path(__file__).resolve().parent))
+
+from textfiles import read, write
+
 ACCENT = "deep-sky"
 
 LIGHT = {
@@ -114,16 +118,6 @@ CALL_ANCHOR = "  AddNativeChromeColorMixer(provider, key);\n"
 
 class ColorError(Exception):
     pass
-
-
-def read(path):
-    with open(path, encoding="utf-8", newline="") as handle:
-        return handle.read()
-
-
-def write(path, text):
-    with open(path, "w", encoding="utf-8", newline="") as handle:
-        handle.write(text)
 
 
 def load_palette(kite):

@@ -11,6 +11,7 @@ import webui
 import kite_native
 import android_kite
 import kite_features
+import textfiles
 
 CHANNELS = {
     "stable": {"product": "Kite", "slug": "kite", "icons": "", "progid": "KiteHTM", "pdfid": "KitePDF", "app_id": "Kite"},
@@ -74,19 +75,15 @@ def fail(message):
 def read(path):
     if not path.is_file():
         fail(f"missing {path}")
-    with open(path, encoding="utf-8", newline="") as handle:
-        return handle.read()
+    return textfiles.read(path)
 
 
 def write(path, text):
-    with open(path, "w", encoding="utf-8", newline="") as handle:
-        handle.write(text)
+    textfiles.write(path, text)
 
 
 def replace_once(path, old, new):
     text = read(path)
-    if "\r\n" in text:
-        old, new = old.replace("\n", "\r\n"), new.replace("\n", "\r\n")
     if text.count(old) != 1:
         fail(f"expected text not found exactly once in {path.name}: {old[:80]}")
     write(path, text.replace(old, new))

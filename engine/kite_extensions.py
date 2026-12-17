@@ -1,3 +1,6 @@
+from textfiles import read, write
+
+
 class ExtensionError(Exception):
     pass
 
@@ -104,16 +107,6 @@ EDITS = {
         ),
     ],
 }
-
-
-def read(path):
-    with open(path, encoding="utf-8", newline="") as handle:
-        return handle.read()
-
-
-def write(path, text):
-    with open(path, "w", encoding="utf-8", newline="") as handle:
-        handle.write(text)
 
 
 def apply(src):

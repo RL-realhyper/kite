@@ -103,6 +103,12 @@ function changesJob(os) {
 `;
 }
 
+const setupGo = `      - uses: actions/setup-go@v5
+        with:
+          go-version: '1.27'
+          cache: false
+`;
+
 const buildPages = `      - uses: actions/setup-node@v4
         with:
           node-version: '22'
@@ -344,7 +350,7 @@ function macChain(arch, gated) {
     timeout-minutes: 360
 ${firstJobGate(gated)}    steps:
 ${checkout}
-${buildPages}${macSetup()}
+${setupGo}${buildPages}${macSetup()}
       - uses: actions/setup-python@v5
         with:
           python-version: "3.13"

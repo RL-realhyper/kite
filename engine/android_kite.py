@@ -3,6 +3,10 @@ import shutil
 import sys
 from pathlib import Path
 
+sys.path.insert(0, str(Path(__file__).resolve().parent))
+
+from textfiles import read, write
+
 PALETTE_FILE = "ui/android/java/res/values/color_palette.xml"
 ADDRESS_BAR_FILE = "chrome/browser/ui/android/toolbar/java/src/org/chromium/chrome/browser/toolbar/settings/AddressBarPreference.java"
 TOP_DEFAULT = """    private static final @ToolbarPositionAndSource int DEFAULT_POSITION_AND_SOURCE =
@@ -140,16 +144,6 @@ JAVA_EDITS = {
 
 class AndroidKiteError(Exception):
     pass
-
-
-def read(path):
-    with open(path, encoding="utf-8", newline="") as handle:
-        return handle.read()
-
-
-def write(path, text):
-    with open(path, "w", encoding="utf-8", newline="") as handle:
-        handle.write(text)
 
 
 def to_linear(c):

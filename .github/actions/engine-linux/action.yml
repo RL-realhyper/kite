@@ -20,6 +20,20 @@ runs:
   using: composite
   steps:
     - name: Download builder image
+      id: image
+      continue-on-error: true
+      uses: actions/download-artifact@v4
+      with:
+        name: docker-image-${{ env.ARCH }}
+        path: /tmp
+
+    - name: Wait before trying the download again
+      if: ${{ steps.image.outcome == 'failure' }}
+      shell: bash
+      run: sleep 60
+
+    - name: Download builder image again
+      if: ${{ steps.image.outcome == 'failure' }}
       uses: actions/download-artifact@v4
       with:
         name: docker-image-${{ env.ARCH }}
