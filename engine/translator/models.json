@@ -1,0 +1,914 @@
+[
+ {
+  "from": "af",
+  "to": "en",
+  "name": "af-en.bin",
+  "size": 25524844,
+  "sha256": "C13Duo83xAcS7B8NYi7q6inWDqXHALN+5MtoYDeEoDo=",
+  "model": "base-memory 3.0"
+ },
+ {
+  "from": "ar",
+  "to": "en",
+  "name": "ar-en.bin",
+  "size": 25359612,
+  "sha256": "ZBeF9l4FNrgcnxfxrnZH72gaqeSHdsH0iJuMS07JyiA=",
+  "model": "base-memory 3.0"
+ },
+ {
+  "from": "az",
+  "to": "en",
+  "name": "az-en.bin",
+  "size": 25180708,
+  "sha256": "aQeBaR2eMYxwPcZyANLKGF1+55TY7WyUChYwaY5KkCQ=",
+  "model": "base-memory 3.1"
+ },
+ {
+  "from": "be",
+  "to": "en",
+  "name": "be-en.bin",
+  "size": 24646328,
+  "sha256": "1xBrt1AkaDWd4iqzetXRIVEtLyXzZHlA9Wnp+mJV5Ok=",
+  "model": "base-memory 3.1"
+ },
+ {
+  "from": "bg",
+  "to": "en",
+  "name": "bg-en.bin",
+  "size": 24299218,
+  "sha256": "orHXZ0S3mwP42uMSsL7EDuXCVupXtONqAtEyRxEYOmg=",
+  "model": "base-memory 3.0"
+ },
+ {
+  "from": "bn",
+  "to": "en",
+  "name": "bn-en.bin",
+  "size": 15027809,
+  "sha256": "aR7Bp8U4yI50WHgX0/fnqwzKl/3VMXWECOGdwGwOpNY=",
+  "model": "tiny 3.0"
+ },
+ {
+  "from": "bs",
+  "to": "en",
+  "name": "bs-en.bin",
+  "size": 25330702,
+  "sha256": "d6Ci17QEzq4IGTynwixrpO7Spwg2kMGARBva0Hs8ixs=",
+  "model": "base-memory 3.0"
+ },
+ {
+  "from": "ca",
+  "to": "en",
+  "name": "ca-en.bin",
+  "size": 24808287,
+  "sha256": "cF05p9u3Xi7x28EY3+u0q47YFLsVvrlkqX4CdGrTEdw=",
+  "model": "base-memory 3.0"
+ },
+ {
+  "from": "cs",
+  "to": "en",
+  "name": "cs-en.bin",
+  "size": 25114679,
+  "sha256": "vj/k8kcEDp/B7BuiQbqdR48KBoYwjXCDYx0xV0BXEEs=",
+  "model": "base-memory 3.0"
+ },
+ {
+  "from": "da",
+  "to": "en",
+  "name": "da-en.bin",
+  "size": 14765200,
+  "sha256": "q5NUzzF1UUb+B8lfRq/tYNP9sjvltA4DBynx3vZdP0E=",
+  "model": "tiny 3.0"
+ },
+ {
+  "from": "de",
+  "to": "en",
+  "name": "de-en.bin",
+  "size": 24706144,
+  "sha256": "vG69xKVaUZUmdvLkb6MCe1vWFKNhI2V7fjHS0PGVQQI=",
+  "model": "base-memory 3.0"
+ },
+ {
+  "from": "el",
+  "to": "en",
+  "name": "el-en.bin",
+  "size": 14690690,
+  "sha256": "otUVEUhMa7Pq9PBaauMTyt3jq0AfL6f9NngcQ4BPaK0=",
+  "model": "tiny 3.0"
+ },
+ {
+  "from": "en",
+  "to": "af",
+  "name": "en-af.bin",
+  "size": 25193487,
+  "sha256": "GsXfDH6Iz15AdVcFEx1wv7CnVEuMzdP5py37TaKiGc8=",
+  "model": "base-memory 3.0"
+ },
+ {
+  "from": "en",
+  "to": "ar",
+  "name": "en-ar.bin",
+  "size": 24325403,
+  "sha256": "dGxwnC7o5iSuyu43Awmfts1iaEwtQzQveTzRcs15Opg=",
+  "model": "base-memory 3.0"
+ },
+ {
+  "from": "en",
+  "to": "az",
+  "name": "en-az.bin",
+  "size": 24567898,
+  "sha256": "YOFvDFOyY3UtbWsR39pP0NaFqN4p9sKH3mRUgW/YQdc=",
+  "model": "base-memory 3.1"
+ },
+ {
+  "from": "en",
+  "to": "be",
+  "name": "en-be.bin",
+  "size": 24042280,
+  "sha256": "KzRthtHjhRWkY4irgb4kfckAb8nLskfg6jPRtwwt7bk=",
+  "model": "base-memory 3.0"
+ },
+ {
+  "from": "en",
+  "to": "bg",
+  "name": "en-bg.bin",
+  "size": 24937249,
+  "sha256": "mzYC9OrHLF944T+Ro6qDwxl0N2NlRfQ9etY/loPhdrM=",
+  "model": "base-memory 3.0"
+ },
+ {
+  "from": "en",
+  "to": "bn",
+  "name": "en-bn.bin",
+  "size": 14602357,
+  "sha256": "hzIBn82dp/u9KrJdEvfT+8j9B6dwnDu9V05ZgdjhXpY=",
+  "model": "tiny 3.0"
+ },
+ {
+  "from": "en",
+  "to": "bs",
+  "name": "en-bs.bin",
+  "size": 24461734,
+  "sha256": "QkyFJeWwJS3GYFrvoMTYJZey6JzFccXJ1eH8j6xRHLw=",
+  "model": "base-memory 3.0"
+ },
+ {
+  "from": "en",
+  "to": "ca",
+  "name": "en-ca.bin",
+  "size": 25114160,
+  "sha256": "K/sSXUC8q2O/9DS58zH/tiZ51dAQ/7atabhBBS48kkg=",
+  "model": "base-memory 3.0"
+ },
+ {
+  "from": "en",
+  "to": "cs",
+  "name": "en-cs.bin",
+  "size": 24978826,
+  "sha256": "vIL2oy2jPIpF3IPmxDQYCEMEFn0esK0GRpq5MfX9mbc=",
+  "model": "base-memory 3.0"
+ },
+ {
+  "from": "en",
+  "to": "da",
+  "name": "en-da.bin",
+  "size": 14434592,
+  "sha256": "+ezJ6JJPlzzohrEpEMS4VOCOF6KDdv31cWXlA6SSAK4=",
+  "model": "tiny 3.0"
+ },
+ {
+  "from": "en",
+  "to": "de",
+  "name": "en-de.bin",
+  "size": 25146606,
+  "sha256": "J3Tq360rJe425/LVeOatisnbZ3cXf/40GqbFy03PZ/Y=",
+  "model": "base-memory 3.0"
+ },
+ {
+  "from": "en",
+  "to": "el",
+  "name": "en-el.bin",
+  "size": 14324821,
+  "sha256": "isptqCMPbB1jiZeXNvnR6cxSAPeS4wtLhmajbv7DyEA=",
+  "model": "tiny 3.0"
+ },
+ {
+  "from": "en",
+  "to": "es",
+  "name": "en-es.bin",
+  "size": 24746034,
+  "sha256": "noMJ/H35nttQ6m54rsYXZd0m+qlDD1KOpqrYfTaNvl4=",
+  "model": "base-memory 3.0"
+ },
+ {
+  "from": "en",
+  "to": "et",
+  "name": "en-et.bin",
+  "size": 24657415,
+  "sha256": "RdsY48Lip7dgFrOxyhjtPSA07sMOcA4z07UxAf1xzIE=",
+  "model": "base-memory 3.0"
+ },
+ {
+  "from": "en",
+  "to": "eu",
+  "name": "en-eu.bin",
+  "size": 24578327,
+  "sha256": "7SHH0zhe/vygYZ71SVs1ea4Q86SSe6aNndu83PlNOSU=",
+  "model": "base-memory 3.0"
+ },
+ {
+  "from": "en",
+  "to": "fa",
+  "name": "en-fa.bin",
+  "size": 14980566,
+  "sha256": "4ikwKWuEu1Pgp2+aIHwZie7U/A2URag/CV+Fuu9XjX4=",
+  "model": "tiny 3.0"
+ },
+ {
+  "from": "en",
+  "to": "fi",
+  "name": "en-fi.bin",
+  "size": 24213354,
+  "sha256": "jPCi8QIuF2xHpLtziKUCv0GfdCuUaVuCUjZs/tmZMSM=",
+  "model": "base-memory 3.0"
+ },
+ {
+  "from": "en",
+  "to": "fr",
+  "name": "en-fr.bin",
+  "size": 25182682,
+  "sha256": "Th6ZqouTUXm2COxqLyth0EVjVuqQVXuf7qjb8KtCcJw=",
+  "model": "base-memory 3.0"
+ },
+ {
+  "from": "en",
+  "to": "gl",
+  "name": "en-gl.bin",
+  "size": 24979023,
+  "sha256": "nveKJu6uL/ErvqSVGOu+UOGCb7/rEZfNgjEPBqPvD6o=",
+  "model": "base-memory 3.1"
+ },
+ {
+  "from": "en",
+  "to": "gu",
+  "name": "en-gu.bin",
+  "size": 14329584,
+  "sha256": "M/UvD5SRifnLDe/5cZrFEvn4ckyF2G5IESbOGc+XQ94=",
+  "model": "tiny 3.0"
+ },
+ {
+  "from": "en",
+  "to": "he",
+  "name": "en-he.bin",
+  "size": 14737813,
+  "sha256": "V/pJs3Pw1lR1w4gK8fWjrQ9xrlYJf+zQulWY+8v1bdI=",
+  "model": "tiny 3.0"
+ },
+ {
+  "from": "en",
+  "to": "hi",
+  "name": "en-hi.bin",
+  "size": 14571771,
+  "sha256": "5v5ZoE7uoApolOHpjSh3JgA2yQGQASlCgJOlDQeV2KQ=",
+  "model": "tiny 3.0"
+ },
+ {
+  "from": "en",
+  "to": "hr",
+  "name": "en-hr.bin",
+  "size": 24307280,
+  "sha256": "B3bxFrqpd4neYoTrkkDXg7mlLG8nrYPHNY+yRosS4+w=",
+  "model": "base-memory 3.1"
+ },
+ {
+  "from": "en",
+  "to": "hu",
+  "name": "en-hu.bin",
+  "size": 24521417,
+  "sha256": "ftuCKmo0aMTaAfG+sK3/SYNplRy9K/PsSySlMXb3pbk=",
+  "model": "base-memory 3.1"
+ },
+ {
+  "from": "en",
+  "to": "id",
+  "name": "en-id.bin",
+  "size": 14301550,
+  "sha256": "zyjhA7zVp3/tRe/ZLA+Vy63GxV1n5j5KtkW+v4EMaf8=",
+  "model": "tiny 3.0"
+ },
+ {
+  "from": "en",
+  "to": "is",
+  "name": "en-is.bin",
+  "size": 24319294,
+  "sha256": "8Uv49kwyURuWJ9v2oMDHY3J+oqudXMKEyH0PEgD47G8=",
+  "model": "base-memory 3.0"
+ },
+ {
+  "from": "en",
+  "to": "it",
+  "name": "en-it.bin",
+  "size": 26106700,
+  "sha256": "8YemUaf58D4OxhQqCLLtfTgJrSLLixM/sEDV5RtxI2Y=",
+  "model": "base-memory 3.0"
+ },
+ {
+  "from": "en",
+  "to": "ja",
+  "name": "en-ja.bin",
+  "size": 35619395,
+  "sha256": "XJNyWAeAiPA9NizVKKLIsJ/XPZAwf9R7IIBbhcS2Xms=",
+  "model": "base-memory 3.0"
+ },
+ {
+  "from": "en",
+  "to": "kn",
+  "name": "en-kn.bin",
+  "size": 14656974,
+  "sha256": "VK7HuMq1EuA6BSt2m0zbUxHgOJjJLLMANYMp1u+yNAI=",
+  "model": "tiny 3.0"
+ },
+ {
+  "from": "en",
+  "to": "ko",
+  "name": "en-ko.bin",
+  "size": 37483560,
+  "sha256": "mJ/c32n69ibQi9gMIZJTXcTqkJiqke1wuxIi4iek7jc=",
+  "model": "base-memory 3.1"
+ },
+ {
+  "from": "en",
+  "to": "lt",
+  "name": "en-lt.bin",
+  "size": 24444572,
+  "sha256": "+g7pO8NXN54m1KgwSNBh6tWjzP82HF1KK2oF5g45Zv0=",
+  "model": "base-memory 3.0"
+ },
+ {
+  "from": "en",
+  "to": "lv",
+  "name": "en-lv.bin",
+  "size": 25422332,
+  "sha256": "8unfVBVH5hMy37XfPW1pvzZpeIArCftXIgZB/giR1rw=",
+  "model": "base-memory 3.0"
+ },
+ {
+  "from": "en",
+  "to": "ml",
+  "name": "en-ml.bin",
+  "size": 13989846,
+  "sha256": "0lXRn00fZMXIUuqhUdWeh5TJOedHukieXjEg4ASeuYI=",
+  "model": "tiny 3.0"
+ },
+ {
+  "from": "en",
+  "to": "mr",
+  "name": "en-mr.bin",
+  "size": 24168815,
+  "sha256": "U5s0PBw0YzyoaweHkMySps2LfEj1lTd1at5b0j3m2cM=",
+  "model": "base-memory 3.0"
+ },
+ {
+  "from": "en",
+  "to": "ms",
+  "name": "en-ms.bin",
+  "size": 15249287,
+  "sha256": "+TxmWmoHX9ojYNu8LlMuisWohDyOChi5b8e4KlDK+80=",
+  "model": "tiny 3.0"
+ },
+ {
+  "from": "en",
+  "to": "nb",
+  "name": "en-nb.bin",
+  "size": 15012790,
+  "sha256": "AKgH9kL0B3kNzcxKyo67EgwB0fwYYGJov3ZEWZfhKQY=",
+  "model": "tiny 3.0"
+ },
+ {
+  "from": "en",
+  "to": "nl",
+  "name": "en-nl.bin",
+  "size": 25452002,
+  "sha256": "BsUCW0g6ZnkAR5goaAcWSat0D4+2SelC4OY3W0Z1hAo=",
+  "model": "base-memory 3.0"
+ },
+ {
+  "from": "en",
+  "to": "pl",
+  "name": "en-pl.bin",
+  "size": 24210989,
+  "sha256": "a6cbAXRFzan/eMMrL7vHu6EFwOnIrYtaSsSXk0CgH9A=",
+  "model": "base-memory 3.0"
+ },
+ {
+  "from": "en",
+  "to": "pt",
+  "name": "en-pt.bin",
+  "size": 25349680,
+  "sha256": "1+1u9Z2kUGKcRLTJ4cEttstjp4O8SNay8eSvcyN+SYI=",
+  "model": "base-memory 3.0"
+ },
+ {
+  "from": "en",
+  "to": "ro",
+  "name": "en-ro.bin",
+  "size": 14047507,
+  "sha256": "qGll8IDGgMhDKMtFNpn2+JPZ4BQtsmsHR6c7JofsYWo=",
+  "model": "tiny 3.0"
+ },
+ {
+  "from": "en",
+  "to": "ru",
+  "name": "en-ru.bin",
+  "size": 23047320,
+  "sha256": "xmycpp6yl6kgsI+/No7OLHSuBztw7fq5R3jiHea1kZo=",
+  "model": "base-memory 3.1"
+ },
+ {
+  "from": "en",
+  "to": "sk",
+  "name": "en-sk.bin",
+  "size": 24452209,
+  "sha256": "o/beBXIgA5sutAykYgcUqvBd6pY4Lpa49hUGbTZrH0Q=",
+  "model": "base-memory 3.0"
+ },
+ {
+  "from": "en",
+  "to": "sl",
+  "name": "en-sl.bin",
+  "size": 24171322,
+  "sha256": "c4xahMGjSbWpx/QRfgsUv6P9xtqdCxPXtbo24QZ0QvM=",
+  "model": "base-memory 3.0"
+ },
+ {
+  "from": "en",
+  "to": "sq",
+  "name": "en-sq.bin",
+  "size": 15207444,
+  "sha256": "HPUx3FXyvzOJ+NHLWKy2AgZSEAhhMioV7wr0DNvO1sE=",
+  "model": "tiny 3.0"
+ },
+ {
+  "from": "en",
+  "to": "sr",
+  "name": "en-sr.bin",
+  "size": 24188265,
+  "sha256": "Find7E2pILU6MEIitp4u0Lpt8AZSWabcvFY6UlDs5Fs=",
+  "model": "base-memory 3.0"
+ },
+ {
+  "from": "en",
+  "to": "sv",
+  "name": "en-sv.bin",
+  "size": 14809348,
+  "sha256": "lFp+ytQa2pL8jfjNQakjd6Jyw/TG99aOMGjW5O9MBnQ=",
+  "model": "tiny 3.0"
+ },
+ {
+  "from": "en",
+  "to": "ta",
+  "name": "en-ta.bin",
+  "size": 24589983,
+  "sha256": "5Y7chuubohMdtorgPim75qjaiweEa7T3uLi5aW7PG7s=",
+  "model": "base-memory 3.1"
+ },
+ {
+  "from": "en",
+  "to": "te",
+  "name": "en-te.bin",
+  "size": 14165675,
+  "sha256": "poVTsjrC5RrN5EW3dF8Ybl0FsmcLbHaIpa7ITvnLnzM=",
+  "model": "tiny 3.0"
+ },
+ {
+  "from": "en",
+  "to": "th",
+  "name": "en-th.bin",
+  "size": 24472651,
+  "sha256": "5a95HUswqhU3NvzcK8HTvYJJOhZ9564cld57eQyCLlM=",
+  "model": "base-memory 3.0"
+ },
+ {
+  "from": "en",
+  "to": "tl",
+  "name": "en-tl.bin",
+  "size": 24885465,
+  "sha256": "uTi734/iyPXDdBDUbAiPYmY0jY5TnUP2gys9mqdeYfY=",
+  "model": "base-memory 3.0"
+ },
+ {
+  "from": "en",
+  "to": "tr",
+  "name": "en-tr.bin",
+  "size": 14917578,
+  "sha256": "12VJMPEZ6DsUrmUl5W7PGnYoNk4SY8m9cgQOzu0in6U=",
+  "model": "tiny 3.0"
+ },
+ {
+  "from": "en",
+  "to": "ug",
+  "name": "en-ug.bin",
+  "size": 25296132,
+  "sha256": "xutc21vS0kcO9T/p/sXOsPbCg5AG1jcokZbztnndkjM=",
+  "model": "base-memory 3.1"
+ },
+ {
+  "from": "en",
+  "to": "uk",
+  "name": "en-uk.bin",
+  "size": 24271675,
+  "sha256": "Dq7Meiz/tcb+W+PAAZiPL2BGWmEOrQ5SzP5D0uyDgKg=",
+  "model": "base-memory 3.0"
+ },
+ {
+  "from": "en",
+  "to": "ur",
+  "name": "en-ur.bin",
+  "size": 23990107,
+  "sha256": "XDFPYyBHofHnZPkXY0cy2X8NkGqktx4zal7j5kSJMws=",
+  "model": "base-memory 3.0"
+ },
+ {
+  "from": "en",
+  "to": "vi",
+  "name": "en-vi.bin",
+  "size": 26509000,
+  "sha256": "Le6Tye/q0tsedFc9iSUTeR4s5qfHNZQh6ZlXKu3N4IU=",
+  "model": "base-memory 3.0"
+ },
+ {
+  "from": "en",
+  "to": "zh-Hans",
+  "name": "en-zh-Hans.bin",
+  "size": 37159002,
+  "sha256": "o+2B/cSDyHTwboxX4omyo95mnyFmzQArXHJXI6j446Y=",
+  "model": "base-memory 3.0"
+ },
+ {
+  "from": "en",
+  "to": "zh-Hant",
+  "name": "en-zh-Hant.bin",
+  "size": 35820085,
+  "sha256": "/G8JMksf5hZJvS7GGYFEHpk6ffHZFdFQs39RQ5vwXYE=",
+  "model": "base-memory 3.0"
+ },
+ {
+  "from": "es",
+  "to": "en",
+  "name": "es-en.bin",
+  "size": 25704320,
+  "sha256": "r63G2xu4i93k45jgkGypJ7JPcRx081bfqQldEwtmstU=",
+  "model": "base-memory 3.0"
+ },
+ {
+  "from": "et",
+  "to": "en",
+  "name": "et-en.bin",
+  "size": 24878986,
+  "sha256": "fWtqOApzRn65a5kdtCMi/7qS/QyB02XTtPfCLQW2xBE=",
+  "model": "base-memory 3.0"
+ },
+ {
+  "from": "eu",
+  "to": "en",
+  "name": "eu-en.bin",
+  "size": 25037350,
+  "sha256": "mQZf6b8PlDmRkzkSvoBfMcqQqC7Mr5NVHkdzQ1BeXJs=",
+  "model": "base-memory 3.1"
+ },
+ {
+  "from": "fa",
+  "to": "en",
+  "name": "fa-en.bin",
+  "size": 15196081,
+  "sha256": "peOl6ri2NtCn6wOwMi2btiWaSoF9e7qlHopckB1fgxo=",
+  "model": "tiny 3.0"
+ },
+ {
+  "from": "fi",
+  "to": "en",
+  "name": "fi-en.bin",
+  "size": 25315500,
+  "sha256": "qN+c9VJzki8pmjI9niSMa6I8+6U/sK3c6MbO2BZJQ0w=",
+  "model": "base-memory 3.0"
+ },
+ {
+  "from": "fr",
+  "to": "en",
+  "name": "fr-en.bin",
+  "size": 25679125,
+  "sha256": "ZxXukFYGDxq12Lt10t7f7zfR7L2OVuhTdY9y/PFlwFc=",
+  "model": "base-memory 3.0"
+ },
+ {
+  "from": "gl",
+  "to": "en",
+  "name": "gl-en.bin",
+  "size": 25104718,
+  "sha256": "TeQUwztaMvWf6siHZP8D8CMqOvrcKFogzIfual48ESg=",
+  "model": "base-memory 3.1"
+ },
+ {
+  "from": "gu",
+  "to": "en",
+  "name": "gu-en.bin",
+  "size": 15117299,
+  "sha256": "H/Oe07aouZLFBwPiWIIrCx1rW79hZ0gHX3q/DkOvCmw=",
+  "model": "tiny 3.0"
+ },
+ {
+  "from": "he",
+  "to": "en",
+  "name": "he-en.bin",
+  "size": 15387010,
+  "sha256": "oNb4PmhVSUKPu/ZTvOmYqYL1V7C7oljpz6FXhPIAnvk=",
+  "model": "tiny 3.0"
+ },
+ {
+  "from": "hi",
+  "to": "en",
+  "name": "hi-en.bin",
+  "size": 15186083,
+  "sha256": "adkFhF9I5KZY3VELeKCt/PG3Hq+9PTDZo9Z5Y3XFcHg=",
+  "model": "tiny 3.0"
+ },
+ {
+  "from": "hr",
+  "to": "en",
+  "name": "hr-en.bin",
+  "size": 25330702,
+  "sha256": "d6Ci17QEzq4IGTynwixrpO7Spwg2kMGARBva0Hs8ixs=",
+  "model": "base-memory 3.1"
+ },
+ {
+  "from": "hu",
+  "to": "en",
+  "name": "hu-en.bin",
+  "size": 24756154,
+  "sha256": "+e7hKgLxlqyDnfdNbJBJ0J3MexQsmdmHD5FEDtL+P7w=",
+  "model": "base-memory 3.1"
+ },
+ {
+  "from": "id",
+  "to": "en",
+  "name": "id-en.bin",
+  "size": 14985417,
+  "sha256": "VjVxMGC1CBd92Yu4HD6Mdxt99dB3OlnUDnoaZqpMhHE=",
+  "model": "tiny 3.0"
+ },
+ {
+  "from": "is",
+  "to": "en",
+  "name": "is-en.bin",
+  "size": 25115872,
+  "sha256": "x7H0/MKNx24ASsplkDSUK6TNifmh+QeMLTIWTJWwZ1U=",
+  "model": "base-memory 3.0"
+ },
+ {
+  "from": "it",
+  "to": "en",
+  "name": "it-en.bin",
+  "size": 25695971,
+  "sha256": "V2deiYVEDkLuBhtjF497cviDXPSVuf4eTd6Re5/wV+0=",
+  "model": "base-memory 3.0"
+ },
+ {
+  "from": "ja",
+  "to": "en",
+  "name": "ja-en.bin",
+  "size": 37309747,
+  "sha256": "I1+F7G/0uVkHt2WBTTZURx2PXoesnbYFqqtb/oOtwQk=",
+  "model": "base-memory 3.1"
+ },
+ {
+  "from": "kn",
+  "to": "en",
+  "name": "kn-en.bin",
+  "size": 15406187,
+  "sha256": "+d5E6SMgqF31srVc85vhwhFCHeKS5v7TaOQScdI3H4o=",
+  "model": "tiny 3.0"
+ },
+ {
+  "from": "ko",
+  "to": "en",
+  "name": "ko-en.bin",
+  "size": 36366731,
+  "sha256": "emjgAlVZGyWZKvkk0n+F1hdAf3uDwHJ4Os5BC9XjNVo=",
+  "model": "base-memory 3.1"
+ },
+ {
+  "from": "lt",
+  "to": "en",
+  "name": "lt-en.bin",
+  "size": 14955093,
+  "sha256": "iz7Ki8/TBPGGfA4tWxSP6PwST59V1cRBVsSUF5/uWj0=",
+  "model": "tiny 3.0"
+ },
+ {
+  "from": "lv",
+  "to": "en",
+  "name": "lv-en.bin",
+  "size": 14935334,
+  "sha256": "QPYSlfn/xhytGh2k4jE1K6flmrXwY3Ae02gRkVQyo9g=",
+  "model": "tiny 3.0"
+ },
+ {
+  "from": "ml",
+  "to": "en",
+  "name": "ml-en.bin",
+  "size": 15240877,
+  "sha256": "ZqLhGWABllusn/Kc5pJlwdi2+MTR0Uyza2SMCfUqyhM=",
+  "model": "tiny 3.0"
+ },
+ {
+  "from": "mr",
+  "to": "en",
+  "name": "mr-en.bin",
+  "size": 24314614,
+  "sha256": "YlFohx9kK9hGUI7gBo1lWEWCXyDQfUPNs7Vjqcnl434=",
+  "model": "base-memory 3.0"
+ },
+ {
+  "from": "ms",
+  "to": "en",
+  "name": "ms-en.bin",
+  "size": 14731217,
+  "sha256": "T5eo4TJbEnvEVJb3nOfBozRhckOlHwJswpm2oXSu5D4=",
+  "model": "tiny 3.0"
+ },
+ {
+  "from": "nb",
+  "to": "en",
+  "name": "nb-en.bin",
+  "size": 15673001,
+  "sha256": "e6HkHyQbwe9QHSurI13hrkYYEZwp5pnskHYcxxFtM2c=",
+  "model": "tiny 3.0"
+ },
+ {
+  "from": "nl",
+  "to": "en",
+  "name": "nl-en.bin",
+  "size": 25013573,
+  "sha256": "7NNlFYNHZuLRNT8UJcDebGd6tp2S5tqR5QOmMV+gJCU=",
+  "model": "base-memory 3.0"
+ },
+ {
+  "from": "pl",
+  "to": "en",
+  "name": "pl-en.bin",
+  "size": 24883548,
+  "sha256": "+Jt9l7cxfZHUeZ4kZq4UF6s89dP/INHrDXbsH1ICx/o=",
+  "model": "base-memory 3.0"
+ },
+ {
+  "from": "pt",
+  "to": "en",
+  "name": "pt-en.bin",
+  "size": 24918920,
+  "sha256": "rGwNBhedWPQ+5LYIyKiYOKS2Kj8zvEwGNy6Rv9Oew0I=",
+  "model": "base-memory 3.0"
+ },
+ {
+  "from": "ro",
+  "to": "en",
+  "name": "ro-en.bin",
+  "size": 14979045,
+  "sha256": "L4Z5QnYXeEFubT5Ukv1tWA4XF/vrYHfYiUjvuOerOmM=",
+  "model": "tiny 3.0"
+ },
+ {
+  "from": "ru",
+  "to": "en",
+  "name": "ru-en.bin",
+  "size": 24759299,
+  "sha256": "Q8qRNaM4s1v0aSzr7Gdm+eFmxgTaFulhvFddcTys2qI=",
+  "model": "base-memory 3.1"
+ },
+ {
+  "from": "sk",
+  "to": "en",
+  "name": "sk-en.bin",
+  "size": 15283908,
+  "sha256": "DKcLUnnNDOzbpYU1ruieA7WMNvl+xlTt1FtaNpA51bU=",
+  "model": "tiny 3.0"
+ },
+ {
+  "from": "sl",
+  "to": "en",
+  "name": "sl-en.bin",
+  "size": 25820401,
+  "sha256": "3obJilD4lvRpboM2LqZA43qm+Pb7cKnzSkJK3QX4tIY=",
+  "model": "base-memory 3.0"
+ },
+ {
+  "from": "sq",
+  "to": "en",
+  "name": "sq-en.bin",
+  "size": 14856415,
+  "sha256": "qHWnOsjmvMd7NLmws+LZ0pVmbpGF5o9WZjWXk3h2g84=",
+  "model": "tiny 3.0"
+ },
+ {
+  "from": "sr",
+  "to": "en",
+  "name": "sr-en.bin",
+  "size": 25330702,
+  "sha256": "d6Ci17QEzq4IGTynwixrpO7Spwg2kMGARBva0Hs8ixs=",
+  "model": "base-memory 3.1"
+ },
+ {
+  "from": "sv",
+  "to": "en",
+  "name": "sv-en.bin",
+  "size": 15143781,
+  "sha256": "Qbptq4MSGGAAsPImbty9RStR2NMKE1lpwbmFxZrYSVY=",
+  "model": "tiny 3.0"
+ },
+ {
+  "from": "ta",
+  "to": "en",
+  "name": "ta-en.bin",
+  "size": 25896906,
+  "sha256": "16KOi/e9w8InCwLOrNQ8BQteGGlIYjeRysIHLYIdqfo=",
+  "model": "base-memory 3.0"
+ },
+ {
+  "from": "te",
+  "to": "en",
+  "name": "te-en.bin",
+  "size": 15632344,
+  "sha256": "jhiKrTSUN20Ukj/sf0LgBv/t7qCOD8LtuAT4Tz/xkwA=",
+  "model": "tiny 3.0"
+ },
+ {
+  "from": "th",
+  "to": "en",
+  "name": "th-en.bin",
+  "size": 25047050,
+  "sha256": "O5l2rPmRef6HWo8aC6031QzY8gF8Xc0+f5s5aLKvWjE=",
+  "model": "base-memory 3.0"
+ },
+ {
+  "from": "tl",
+  "to": "en",
+  "name": "tl-en.bin",
+  "size": 25467216,
+  "sha256": "qQyOBLMwdT58Zkc+Oa6palkFIJmO4s+n/igco8jsH1A=",
+  "model": "base-memory 3.0"
+ },
+ {
+  "from": "tr",
+  "to": "en",
+  "name": "tr-en.bin",
+  "size": 14810349,
+  "sha256": "wCLeZwA33+njyrsI3Sh2N+SXqxGOcFuIVOCXVSlbtPE=",
+  "model": "tiny 3.0"
+ },
+ {
+  "from": "ug",
+  "to": "en",
+  "name": "ug-en.bin",
+  "size": 25234666,
+  "sha256": "p4FW7FTMEWCO2EFro317xmlnv4/CGvOPNEihiBLOvYI=",
+  "model": "base-memory 3.1"
+ },
+ {
+  "from": "uk",
+  "to": "en",
+  "name": "uk-en.bin",
+  "size": 14604745,
+  "sha256": "/+IH3c/7xqikzrK0MqW5wQ7TPM4kur30EfCATxTFad8=",
+  "model": "tiny 3.0"
+ },
+ {
+  "from": "ur",
+  "to": "en",
+  "name": "ur-en.bin",
+  "size": 24527152,
+  "sha256": "+OICZYHMEKYg9/mk/wUexBCZVcl6HD3GnjQm9zepyus=",
+  "model": "base-memory 3.1"
+ },
+ {
+  "from": "vi",
+  "to": "en",
+  "name": "vi-en.bin",
+  "size": 14927454,
+  "sha256": "2w2TYs99QfJmuIWHL56XRQxGoldNpAHhD3V7387z4U8=",
+  "model": "tiny 3.0"
+ },
+ {
+  "from": "zh-Hans",
+  "to": "en",
+  "name": "zh-Hans-en.bin",
+  "size": 37507141,
+  "sha256": "Ra5rD2ptfVa2wDXiQcQzfujrz+CkOmn3LJp4Q7u5PDw=",
+  "model": "base-memory 3.1"
+ },
+ {
+  "from": "zh-Hant",
+  "to": "en",
+  "name": "zh-Hant-en.bin",
+  "size": 37262051,
+  "sha256": "lprcENuLfqnDXk1RwhlTFpGJnk55vluN/8uTzlgJuEc=",
+  "model": "base-memory 3.0"
+ }
+]
