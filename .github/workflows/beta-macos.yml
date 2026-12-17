@@ -167,7 +167,7 @@ jobs:
           path: release_asset/*.dmg
           if-no-files-found: error
           compression-level: 0
-          retention-days: 3
+          retention-days: 14
 
   macos_arm64_02:
     name: macOS arm64, part 2 of 24
@@ -243,7 +243,7 @@ jobs:
           path: release_asset/*.dmg
           if-no-files-found: error
           compression-level: 0
-          retention-days: 3
+          retention-days: 14
 
   macos_arm64_03:
     name: macOS arm64, part 3 of 24
@@ -319,7 +319,7 @@ jobs:
           path: release_asset/*.dmg
           if-no-files-found: error
           compression-level: 0
-          retention-days: 3
+          retention-days: 14
 
   macos_arm64_04:
     name: macOS arm64, part 4 of 24
@@ -395,7 +395,7 @@ jobs:
           path: release_asset/*.dmg
           if-no-files-found: error
           compression-level: 0
-          retention-days: 3
+          retention-days: 14
 
   macos_arm64_05:
     name: macOS arm64, part 5 of 24
@@ -471,7 +471,7 @@ jobs:
           path: release_asset/*.dmg
           if-no-files-found: error
           compression-level: 0
-          retention-days: 3
+          retention-days: 14
 
   macos_arm64_06:
     name: macOS arm64, part 6 of 24
@@ -547,7 +547,7 @@ jobs:
           path: release_asset/*.dmg
           if-no-files-found: error
           compression-level: 0
-          retention-days: 3
+          retention-days: 14
 
   macos_arm64_07:
     name: macOS arm64, part 7 of 24
@@ -623,7 +623,7 @@ jobs:
           path: release_asset/*.dmg
           if-no-files-found: error
           compression-level: 0
-          retention-days: 3
+          retention-days: 14
 
   macos_arm64_08:
     name: macOS arm64, part 8 of 24
@@ -699,7 +699,7 @@ jobs:
           path: release_asset/*.dmg
           if-no-files-found: error
           compression-level: 0
-          retention-days: 3
+          retention-days: 14
 
   macos_arm64_09:
     name: macOS arm64, part 9 of 24
@@ -775,7 +775,7 @@ jobs:
           path: release_asset/*.dmg
           if-no-files-found: error
           compression-level: 0
-          retention-days: 3
+          retention-days: 14
 
   macos_arm64_10:
     name: macOS arm64, part 10 of 24
@@ -851,7 +851,7 @@ jobs:
           path: release_asset/*.dmg
           if-no-files-found: error
           compression-level: 0
-          retention-days: 3
+          retention-days: 14
 
   macos_arm64_11:
     name: macOS arm64, part 11 of 24
@@ -927,7 +927,7 @@ jobs:
           path: release_asset/*.dmg
           if-no-files-found: error
           compression-level: 0
-          retention-days: 3
+          retention-days: 14
 
   macos_arm64_12:
     name: macOS arm64, part 12 of 24
@@ -1003,7 +1003,7 @@ jobs:
           path: release_asset/*.dmg
           if-no-files-found: error
           compression-level: 0
-          retention-days: 3
+          retention-days: 14
 
   macos_arm64_13:
     name: macOS arm64, part 13 of 24
@@ -1079,7 +1079,7 @@ jobs:
           path: release_asset/*.dmg
           if-no-files-found: error
           compression-level: 0
-          retention-days: 3
+          retention-days: 14
 
   macos_arm64_14:
     name: macOS arm64, part 14 of 24
@@ -1155,7 +1155,7 @@ jobs:
           path: release_asset/*.dmg
           if-no-files-found: error
           compression-level: 0
-          retention-days: 3
+          retention-days: 14
 
   macos_arm64_15:
     name: macOS arm64, part 15 of 24
@@ -1231,7 +1231,7 @@ jobs:
           path: release_asset/*.dmg
           if-no-files-found: error
           compression-level: 0
-          retention-days: 3
+          retention-days: 14
 
   macos_arm64_16:
     name: macOS arm64, part 16 of 24
@@ -1307,7 +1307,7 @@ jobs:
           path: release_asset/*.dmg
           if-no-files-found: error
           compression-level: 0
-          retention-days: 3
+          retention-days: 14
 
   macos_arm64_17:
     name: macOS arm64, part 17 of 24
@@ -1383,7 +1383,7 @@ jobs:
           path: release_asset/*.dmg
           if-no-files-found: error
           compression-level: 0
-          retention-days: 3
+          retention-days: 14
 
   macos_arm64_18:
     name: macOS arm64, part 18 of 24
@@ -1459,7 +1459,7 @@ jobs:
           path: release_asset/*.dmg
           if-no-files-found: error
           compression-level: 0
-          retention-days: 3
+          retention-days: 14
 
   macos_arm64_19:
     name: macOS arm64, part 19 of 24
@@ -1535,7 +1535,7 @@ jobs:
           path: release_asset/*.dmg
           if-no-files-found: error
           compression-level: 0
-          retention-days: 3
+          retention-days: 14
 
   macos_arm64_20:
     name: macOS arm64, part 20 of 24
@@ -1611,7 +1611,7 @@ jobs:
           path: release_asset/*.dmg
           if-no-files-found: error
           compression-level: 0
-          retention-days: 3
+          retention-days: 14
 
   macos_arm64_21:
     name: macOS arm64, part 21 of 24
@@ -1687,7 +1687,7 @@ jobs:
           path: release_asset/*.dmg
           if-no-files-found: error
           compression-level: 0
-          retention-days: 3
+          retention-days: 14
 
   macos_arm64_22:
     name: macOS arm64, part 22 of 24
@@ -1763,7 +1763,7 @@ jobs:
           path: release_asset/*.dmg
           if-no-files-found: error
           compression-level: 0
-          retention-days: 3
+          retention-days: 14
 
   macos_arm64_23:
     name: macOS arm64, part 23 of 24
@@ -1839,7 +1839,7 @@ jobs:
           path: release_asset/*.dmg
           if-no-files-found: error
           compression-level: 0
-          retention-days: 3
+          retention-days: 14
 
   macos_arm64_24:
     name: macOS arm64, part 24 of 24
@@ -1907,7 +1907,7 @@ jobs:
           path: release_asset/*.dmg
           if-no-files-found: error
           compression-level: 0
-          retention-days: 3
+          retention-days: 14
 
   macos_x86_64_source:
     name: macOS x86_64, fetch, patch and brand
@@ -2050,7 +2050,7 @@ jobs:
           path: release_asset/*.dmg
           if-no-files-found: error
           compression-level: 0
-          retention-days: 3
+          retention-days: 14
 
   macos_x86_64_02:
     name: macOS x86_64, part 2 of 24
@@ -2126,7 +2126,7 @@ jobs:
           path: release_asset/*.dmg
           if-no-files-found: error
           compression-level: 0
-          retention-days: 3
+          retention-days: 14
 
   macos_x86_64_03:
     name: macOS x86_64, part 3 of 24
@@ -2202,7 +2202,7 @@ jobs:
           path: release_asset/*.dmg
           if-no-files-found: error
           compression-level: 0
-          retention-days: 3
+          retention-days: 14
 
   macos_x86_64_04:
     name: macOS x86_64, part 4 of 24
@@ -2278,7 +2278,7 @@ jobs:
           path: release_asset/*.dmg
           if-no-files-found: error
           compression-level: 0
-          retention-days: 3
+          retention-days: 14
 
   macos_x86_64_05:
     name: macOS x86_64, part 5 of 24
@@ -2354,7 +2354,7 @@ jobs:
           path: release_asset/*.dmg
           if-no-files-found: error
           compression-level: 0
-          retention-days: 3
+          retention-days: 14
 
   macos_x86_64_06:
     name: macOS x86_64, part 6 of 24
@@ -2430,7 +2430,7 @@ jobs:
           path: release_asset/*.dmg
           if-no-files-found: error
           compression-level: 0
-          retention-days: 3
+          retention-days: 14
 
   macos_x86_64_07:
     name: macOS x86_64, part 7 of 24
@@ -2506,7 +2506,7 @@ jobs:
           path: release_asset/*.dmg
           if-no-files-found: error
           compression-level: 0
-          retention-days: 3
+          retention-days: 14
 
   macos_x86_64_08:
     name: macOS x86_64, part 8 of 24
@@ -2582,7 +2582,7 @@ jobs:
           path: release_asset/*.dmg
           if-no-files-found: error
           compression-level: 0
-          retention-days: 3
+          retention-days: 14
 
   macos_x86_64_09:
     name: macOS x86_64, part 9 of 24
@@ -2658,7 +2658,7 @@ jobs:
           path: release_asset/*.dmg
           if-no-files-found: error
           compression-level: 0
-          retention-days: 3
+          retention-days: 14
 
   macos_x86_64_10:
     name: macOS x86_64, part 10 of 24
@@ -2734,7 +2734,7 @@ jobs:
           path: release_asset/*.dmg
           if-no-files-found: error
           compression-level: 0
-          retention-days: 3
+          retention-days: 14
 
   macos_x86_64_11:
     name: macOS x86_64, part 11 of 24
@@ -2810,7 +2810,7 @@ jobs:
           path: release_asset/*.dmg
           if-no-files-found: error
           compression-level: 0
-          retention-days: 3
+          retention-days: 14
 
   macos_x86_64_12:
     name: macOS x86_64, part 12 of 24
@@ -2886,7 +2886,7 @@ jobs:
           path: release_asset/*.dmg
           if-no-files-found: error
           compression-level: 0
-          retention-days: 3
+          retention-days: 14
 
   macos_x86_64_13:
     name: macOS x86_64, part 13 of 24
@@ -2962,7 +2962,7 @@ jobs:
           path: release_asset/*.dmg
           if-no-files-found: error
           compression-level: 0
-          retention-days: 3
+          retention-days: 14
 
   macos_x86_64_14:
     name: macOS x86_64, part 14 of 24
@@ -3038,7 +3038,7 @@ jobs:
           path: release_asset/*.dmg
           if-no-files-found: error
           compression-level: 0
-          retention-days: 3
+          retention-days: 14
 
   macos_x86_64_15:
     name: macOS x86_64, part 15 of 24
@@ -3114,7 +3114,7 @@ jobs:
           path: release_asset/*.dmg
           if-no-files-found: error
           compression-level: 0
-          retention-days: 3
+          retention-days: 14
 
   macos_x86_64_16:
     name: macOS x86_64, part 16 of 24
@@ -3190,7 +3190,7 @@ jobs:
           path: release_asset/*.dmg
           if-no-files-found: error
           compression-level: 0
-          retention-days: 3
+          retention-days: 14
 
   macos_x86_64_17:
     name: macOS x86_64, part 17 of 24
@@ -3266,7 +3266,7 @@ jobs:
           path: release_asset/*.dmg
           if-no-files-found: error
           compression-level: 0
-          retention-days: 3
+          retention-days: 14
 
   macos_x86_64_18:
     name: macOS x86_64, part 18 of 24
@@ -3342,7 +3342,7 @@ jobs:
           path: release_asset/*.dmg
           if-no-files-found: error
           compression-level: 0
-          retention-days: 3
+          retention-days: 14
 
   macos_x86_64_19:
     name: macOS x86_64, part 19 of 24
@@ -3418,7 +3418,7 @@ jobs:
           path: release_asset/*.dmg
           if-no-files-found: error
           compression-level: 0
-          retention-days: 3
+          retention-days: 14
 
   macos_x86_64_20:
     name: macOS x86_64, part 20 of 24
@@ -3494,7 +3494,7 @@ jobs:
           path: release_asset/*.dmg
           if-no-files-found: error
           compression-level: 0
-          retention-days: 3
+          retention-days: 14
 
   macos_x86_64_21:
     name: macOS x86_64, part 21 of 24
@@ -3570,7 +3570,7 @@ jobs:
           path: release_asset/*.dmg
           if-no-files-found: error
           compression-level: 0
-          retention-days: 3
+          retention-days: 14
 
   macos_x86_64_22:
     name: macOS x86_64, part 22 of 24
@@ -3646,7 +3646,7 @@ jobs:
           path: release_asset/*.dmg
           if-no-files-found: error
           compression-level: 0
-          retention-days: 3
+          retention-days: 14
 
   macos_x86_64_23:
     name: macOS x86_64, part 23 of 24
@@ -3722,7 +3722,7 @@ jobs:
           path: release_asset/*.dmg
           if-no-files-found: error
           compression-level: 0
-          retention-days: 3
+          retention-days: 14
 
   macos_x86_64_24:
     name: macOS x86_64, part 24 of 24
@@ -3790,7 +3790,7 @@ jobs:
           path: release_asset/*.dmg
           if-no-files-found: error
           compression-level: 0
-          retention-days: 3
+          retention-days: 14
 
   release:
     name: Add to the draft pre-release

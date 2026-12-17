@@ -431,7 +431,8 @@ export const changelog: ChangelogRelease[] = [
           {
             date: '2026-12-17',
             changes: {
-              Changed: ['The desktop builds restarted with everything written so far: the VPN, sync, the extension store, YouTube blocking and the fixes from the first real build.'],
+              Changed: [
+                'Finished builds are kept for two weeks, so one processor type can be built again without losing the other.','The desktop builds restarted with everything written so far: the VPN, sync, the extension store, YouTube blocking and the fixes from the first real build.'],
               Fixed: [
                 'Linux builds try again when GitHub loses a file between two steps.',
                 'The Mac builds have the tools they need to build the VPN and sync programs.',

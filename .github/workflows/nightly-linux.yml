@@ -447,7 +447,7 @@ jobs:
             build/release/*.tar.xz
           if-no-files-found: error
           compression-level: 0
-          retention-days: 3
+          retention-days: 14
   linux_aarch64_prepare:
     name: Linux Arm64, prepare source
     runs-on: ubuntu-24.04-arm
@@ -852,7 +852,7 @@ jobs:
             build/release/*.tar.xz
           if-no-files-found: error
           compression-level: 0
-          retention-days: 3
+          retention-days: 14
 
   release:
     name: Publish Nightly

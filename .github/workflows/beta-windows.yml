@@ -119,7 +119,7 @@ jobs:
             C:/ungoogled-chromium-windows/build/ungoogled-chromium_*.zip
           if-no-files-found: error
           compression-level: 0
-          retention-days: 3
+          retention-days: 14
 
   windows_x64_02:
     name: Windows x64, part 2 of 16
@@ -217,7 +217,7 @@ jobs:
             C:/ungoogled-chromium-windows/build/ungoogled-chromium_*.zip
           if-no-files-found: error
           compression-level: 0
-          retention-days: 3
+          retention-days: 14
 
   windows_x64_03:
     name: Windows x64, part 3 of 16
@@ -315,7 +315,7 @@ jobs:
             C:/ungoogled-chromium-windows/build/ungoogled-chromium_*.zip
           if-no-files-found: error
           compression-level: 0
-          retention-days: 3
+          retention-days: 14
 
   windows_x64_04:
     name: Windows x64, part 4 of 16
@@ -413,7 +413,7 @@ jobs:
             C:/ungoogled-chromium-windows/build/ungoogled-chromium_*.zip
           if-no-files-found: error
           compression-level: 0
-          retention-days: 3
+          retention-days: 14
 
   windows_x64_05:
     name: Windows x64, part 5 of 16
@@ -511,7 +511,7 @@ jobs:
             C:/ungoogled-chromium-windows/build/ungoogled-chromium_*.zip
           if-no-files-found: error
           compression-level: 0
-          retention-days: 3
+          retention-days: 14
 
   windows_x64_06:
     name: Windows x64, part 6 of 16
@@ -609,7 +609,7 @@ jobs:
             C:/ungoogled-chromium-windows/build/ungoogled-chromium_*.zip
           if-no-files-found: error
           compression-level: 0
-          retention-days: 3
+          retention-days: 14
 
   windows_x64_07:
     name: Windows x64, part 7 of 16
@@ -707,7 +707,7 @@ jobs:
             C:/ungoogled-chromium-windows/build/ungoogled-chromium_*.zip
           if-no-files-found: error
           compression-level: 0
-          retention-days: 3
+          retention-days: 14
 
   windows_x64_08:
     name: Windows x64, part 8 of 16
@@ -805,7 +805,7 @@ jobs:
             C:/ungoogled-chromium-windows/build/ungoogled-chromium_*.zip
           if-no-files-found: error
           compression-level: 0
-          retention-days: 3
+          retention-days: 14
 
   windows_x64_09:
     name: Windows x64, part 9 of 16
@@ -903,7 +903,7 @@ jobs:
             C:/ungoogled-chromium-windows/build/ungoogled-chromium_*.zip
           if-no-files-found: error
           compression-level: 0
-          retention-days: 3
+          retention-days: 14
 
   windows_x64_10:
     name: Windows x64, part 10 of 16
@@ -1001,7 +1001,7 @@ jobs:
             C:/ungoogled-chromium-windows/build/ungoogled-chromium_*.zip
           if-no-files-found: error
           compression-level: 0
-          retention-days: 3
+          retention-days: 14
 
   windows_x64_11:
     name: Windows x64, part 11 of 16
@@ -1099,7 +1099,7 @@ jobs:
             C:/ungoogled-chromium-windows/build/ungoogled-chromium_*.zip
           if-no-files-found: error
           compression-level: 0
-          retention-days: 3
+          retention-days: 14
 
   windows_x64_12:
     name: Windows x64, part 12 of 16
@@ -1197,7 +1197,7 @@ jobs:
             C:/ungoogled-chromium-windows/build/ungoogled-chromium_*.zip
           if-no-files-found: error
           compression-level: 0
-          retention-days: 3
+          retention-days: 14
 
   windows_x64_13:
     name: Windows x64, part 13 of 16
@@ -1295,7 +1295,7 @@ jobs:
             C:/ungoogled-chromium-windows/build/ungoogled-chromium_*.zip
           if-no-files-found: error
           compression-level: 0
-          retention-days: 3
+          retention-days: 14
 
   windows_x64_14:
     name: Windows x64, part 14 of 16
@@ -1393,7 +1393,7 @@ jobs:
             C:/ungoogled-chromium-windows/build/ungoogled-chromium_*.zip
           if-no-files-found: error
           compression-level: 0
-          retention-days: 3
+          retention-days: 14
 
   windows_x64_15:
     name: Windows x64, part 15 of 16
@@ -1491,7 +1491,7 @@ jobs:
             C:/ungoogled-chromium-windows/build/ungoogled-chromium_*.zip
           if-no-files-found: error
           compression-level: 0
-          retention-days: 3
+          retention-days: 14
 
   windows_x64_16:
     name: Windows x64, part 16 of 16
@@ -1568,7 +1568,7 @@ jobs:
             C:/ungoogled-chromium-windows/build/ungoogled-chromium_*.zip
           if-no-files-found: error
           compression-level: 0
-          retention-days: 3
+          retention-days: 14
 
   windows_arm64_01:
     name: Windows arm64, part 1 of 16
@@ -1663,7 +1663,7 @@ jobs:
             C:/ungoogled-chromium-windows/build/ungoogled-chromium_*.zip
           if-no-files-found: error
           compression-level: 0
-          retention-days: 3
+          retention-days: 14
 
   windows_arm64_02:
     name: Windows arm64, part 2 of 16
@@ -1761,7 +1761,7 @@ jobs:
             C:/ungoogled-chromium-windows/build/ungoogled-chromium_*.zip
           if-no-files-found: error
           compression-level: 0
-          retention-days: 3
+          retention-days: 14
 
   windows_arm64_03:
     name: Windows arm64, part 3 of 16
@@ -1859,7 +1859,7 @@ jobs:
             C:/ungoogled-chromium-windows/build/ungoogled-chromium_*.zip
           if-no-files-found: error
           compression-level: 0
-          retention-days: 3
+          retention-days: 14
 
   windows_arm64_04:
     name: Windows arm64, part 4 of 16
@@ -1957,7 +1957,7 @@ jobs:
             C:/ungoogled-chromium-windows/build/ungoogled-chromium_*.zip
           if-no-files-found: error
           compression-level: 0
-          retention-days: 3
+          retention-days: 14
 
   windows_arm64_05:
     name: Windows arm64, part 5 of 16
@@ -2055,7 +2055,7 @@ jobs:
             C:/ungoogled-chromium-windows/build/ungoogled-chromium_*.zip
           if-no-files-found: error
           compression-level: 0
-          retention-days: 3
+          retention-days: 14
 
   windows_arm64_06:
     name: Windows arm64, part 6 of 16
@@ -2153,7 +2153,7 @@ jobs:
             C:/ungoogled-chromium-windows/build/ungoogled-chromium_*.zip
           if-no-files-found: error
           compression-level: 0
-          retention-days: 3
+          retention-days: 14
 
   windows_arm64_07:
     name: Windows arm64, part 7 of 16
@@ -2251,7 +2251,7 @@ jobs:
             C:/ungoogled-chromium-windows/build/ungoogled-chromium_*.zip
           if-no-files-found: error
           compression-level: 0
-          retention-days: 3
+          retention-days: 14
 
   windows_arm64_08:
     name: Windows arm64, part 8 of 16
@@ -2349,7 +2349,7 @@ jobs:
             C:/ungoogled-chromium-windows/build/ungoogled-chromium_*.zip
           if-no-files-found: error
           compression-level: 0
-          retention-days: 3
+          retention-days: 14
 
   windows_arm64_09:
     name: Windows arm64, part 9 of 16
@@ -2447,7 +2447,7 @@ jobs:
             C:/ungoogled-chromium-windows/build/ungoogled-chromium_*.zip
           if-no-files-found: error
           compression-level: 0
-          retention-days: 3
+          retention-days: 14
 
   windows_arm64_10:
     name: Windows arm64, part 10 of 16
@@ -2545,7 +2545,7 @@ jobs:
             C:/ungoogled-chromium-windows/build/ungoogled-chromium_*.zip
           if-no-files-found: error
           compression-level: 0
-          retention-days: 3
+          retention-days: 14
 
   windows_arm64_11:
     name: Windows arm64, part 11 of 16
@@ -2643,7 +2643,7 @@ jobs:
             C:/ungoogled-chromium-windows/build/ungoogled-chromium_*.zip
           if-no-files-found: error
           compression-level: 0
-          retention-days: 3
+          retention-days: 14
 
   windows_arm64_12:
     name: Windows arm64, part 12 of 16
@@ -2741,7 +2741,7 @@ jobs:
             C:/ungoogled-chromium-windows/build/ungoogled-chromium_*.zip
           if-no-files-found: error
           compression-level: 0
-          retention-days: 3
+          retention-days: 14
 
   windows_arm64_13:
     name: Windows arm64, part 13 of 16
@@ -2839,7 +2839,7 @@ jobs:
             C:/ungoogled-chromium-windows/build/ungoogled-chromium_*.zip
           if-no-files-found: error
           compression-level: 0
-          retention-days: 3
+          retention-days: 14
 
   windows_arm64_14:
     name: Windows arm64, part 14 of 16
@@ -2937,7 +2937,7 @@ jobs:
             C:/ungoogled-chromium-windows/build/ungoogled-chromium_*.zip
           if-no-files-found: error
           compression-level: 0
-          retention-days: 3
+          retention-days: 14
 
   windows_arm64_15:
     name: Windows arm64, part 15 of 16
@@ -3035,7 +3035,7 @@ jobs:
             C:/ungoogled-chromium-windows/build/ungoogled-chromium_*.zip
           if-no-files-found: error
           compression-level: 0
-          retention-days: 3
+          retention-days: 14
 
   windows_arm64_16:
     name: Windows arm64, part 16 of 16
@@ -3112,7 +3112,7 @@ jobs:
             C:/ungoogled-chromium-windows/build/ungoogled-chromium_*.zip
           if-no-files-found: error
           compression-level: 0
-          retention-days: 3
+          retention-days: 14
 
   windows_msi:
     name: Windows MSI packages
@@ -3154,7 +3154,7 @@ jobs:
           path: msi/*.msi
           if-no-files-found: ignore
           compression-level: 0
-          retention-days: 3
+          retention-days: 14
 
   release:
     name: Add to the draft pre-release

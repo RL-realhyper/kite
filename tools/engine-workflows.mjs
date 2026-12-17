@@ -224,7 +224,7 @@ ${failureReport('Packaging')}
             build/release/*.tar.xz
           if-no-files-found: error
           compression-level: 0
-          retention-days: 3
+          retention-days: 14
 `;
   return { jobs, end: id('package') };
 }
@@ -317,7 +317,7 @@ ${last ? '' : `      - name: Save the build tree
             C:/ungoogled-chromium-windows/build/ungoogled-chromium_*.zip
           if-no-files-found: error
           compression-level: 0
-          retention-days: 3
+          retention-days: 14
 `;
   }
   return { jobs, end: `windows_${arch}_${two(parts)}` };
@@ -433,7 +433,7 @@ ${last ? '' : `      - name: Upload the build tree
           path: release_asset/*.dmg
           if-no-files-found: error
           compression-level: 0
-          retention-days: 3
+          retention-days: 14
 `;
   }
   return { jobs, end: `macos_${arch}_${two(parts)}` };
@@ -613,7 +613,7 @@ ${failureReport('MSI packaging')}
           path: msi/*.msi
           if-no-files-found: ignore
           compression-level: 0
-          retention-days: 3
+          retention-days: 14
 `;
 }
 
