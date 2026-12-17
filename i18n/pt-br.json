@@ -1325,5 +1325,11 @@
   "The AppImage updates itself when you close Kite. For .deb and .rpm, Kite downloads the new version and your system asks for your password. Flatpak and the tarball need a new download.": "O AppImage se atualiza sozinho quando você fecha o Kite. Com .deb e .rpm, o Kite baixa a nova versão e o sistema pede sua senha. O Flatpak e o tarball precisam de um novo download.",
   "One is still only a plan": "Uma ainda é só um plano",
   "Kite can update itself: it downloads new versions, checks that they really come from us and installs them when you close it.": "O Kite pode se atualizar sozinho: baixa as novas versões, verifica se vêm mesmo de nós e as instala quando você o fecha.",
-  "The tab sidebar can hide completely and slide back in when you point at the left edge.": "A barra lateral de abas pode se esconder por completo e volta quando você aponta para a borda esquerda."
+  "The tab sidebar can hide completely and slide back in when you point at the left edge.": "A barra lateral de abas pode se esconder por completo e volta quando você aponta para a borda esquerda.",
+  "Container tabs": "Abas em contêineres",
+  "Saving your settings to a file": "Salvar suas configurações em um arquivo",
+  "The browser window now looks like Kite all the way: our own icons, sky colours, a bigger address bar and no leftover title bar on Linux.": "A janela do navegador agora tem toda a cara do Kite: ícones próprios, cores do céu, uma barra de endereço maior e sem a barra de título sobrando no Linux.",
+  "Save your settings to a file and load them again, also on another computer.": "Salve suas configurações em um arquivo e carregue-as de novo, também em outro computador.",
+  "Open a few links from one page and they gather in a group. It’s written and goes into an upcoming test build.": "Abra alguns links de uma página e eles se juntam em um grupo. Está escrito e chega em uma próxima versão de teste.",
+  "Tabs you open from the same page gather in a group by themselves, and the Shield button shows how much it stopped.": "As abas que você abre da mesma página se juntam sozinhas em um grupo, e o botão do Shield mostra quanto ele parou."
 }

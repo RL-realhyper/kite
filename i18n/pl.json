@@ -1579,5 +1579,11 @@
   "The AppImage updates itself when you close Kite. For .deb and .rpm, Kite downloads the new version and your system asks for your password. Flatpak and the tarball need a new download.": "AppImage aktualizuje się sam, gdy zamykasz Kite. Przy .deb i .rpm Kite pobiera nową wersję, a system pyta o hasło. Flatpak i archiwum tar wymagają nowego pobrania.",
   "One is still only a plan": "Jedna jest wciąż tylko planem",
   "Kite can update itself: it downloads new versions, checks that they really come from us and installs them when you close it.": "Kite potrafi się sam aktualizować: pobiera nowe wersje, sprawdza, czy naprawdę pochodzą od nas, i instaluje je, gdy zamykasz Kite.",
-  "The tab sidebar can hide completely and slide back in when you point at the left edge.": "Boczny pasek kart może się całkiem schować i wraca, gdy wskażesz lewą krawędź."
+  "The tab sidebar can hide completely and slide back in when you point at the left edge.": "Boczny pasek kart może się całkiem schować i wraca, gdy wskażesz lewą krawędź.",
+  "Container tabs": "Karty w kontenerach",
+  "Saving your settings to a file": "Zapisywanie ustawień do pliku",
+  "The browser window now looks like Kite all the way: our own icons, sky colours, a bigger address bar and no leftover title bar on Linux.": "Okno przeglądarki wygląda teraz w pełni jak Kite: własne ikony, kolory nieba, większy pasek adresu i bez zbędnego paska tytułu na Linuksie.",
+  "Save your settings to a file and load them again, also on another computer.": "Zapisz ustawienia do pliku i wczytaj je ponownie, także na innym komputerze.",
+  "Open a few links from one page and they gather in a group. It’s written and goes into an upcoming test build.": "Otwórz kilka linków z jednej strony, a zbiorą się w grupę. To już napisane i trafi do jednej z najbliższych wersji testowych.",
+  "Tabs you open from the same page gather in a group by themselves, and the Shield button shows how much it stopped.": "Karty otwarte z tej samej strony same zbierają się w grupę, a przycisk Shield pokazuje, ile zatrzymał."
 }

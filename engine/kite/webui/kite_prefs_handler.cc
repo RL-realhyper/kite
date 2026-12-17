@@ -39,6 +39,7 @@ constexpr auto kNativePrefs = std::to_array<std::string_view>({
     "https_only_mode_enabled",
     "kite.clean_links",
     "kite.fingerprinting_protection",
+    "kite.group_tabs",
     "kite.hide_tab_sidebar",
     "kite.translate_automatically",
     "kite.updates.install",

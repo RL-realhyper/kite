@@ -1483,5 +1483,11 @@
   "The AppImage updates itself when you close Kite. For .deb and .rpm, Kite downloads the new version and your system asks for your password. Flatpak and the tarball need a new download.": "L’AppImage si aggiorna da sola quando chiudi Kite. Con .deb e .rpm, Kite scarica la nuova versione e il sistema ti chiede la password. Flatpak e il tarball richiedono un nuovo download.",
   "One is still only a plan": "Una è ancora solo un progetto",
   "Kite can update itself: it downloads new versions, checks that they really come from us and installs them when you close it.": "Kite può aggiornarsi da solo: scarica le nuove versioni, controlla che vengano davvero da noi e le installa quando lo chiudi.",
-  "The tab sidebar can hide completely and slide back in when you point at the left edge.": "La barra laterale delle schede può nascondersi del tutto e torna quando punti al bordo sinistro."
+  "The tab sidebar can hide completely and slide back in when you point at the left edge.": "La barra laterale delle schede può nascondersi del tutto e torna quando punti al bordo sinistro.",
+  "Container tabs": "Schede contenitore",
+  "Saving your settings to a file": "Salvare le impostazioni in un file",
+  "The browser window now looks like Kite all the way: our own icons, sky colours, a bigger address bar and no leftover title bar on Linux.": "La finestra del browser ora ha del tutto l’aspetto di Kite: icone nostre, colori del cielo, una barra degli indirizzi più grande e niente barra del titolo di troppo su Linux.",
+  "Save your settings to a file and load them again, also on another computer.": "Salva le impostazioni in un file e ricaricale, anche su un altro computer.",
+  "Open a few links from one page and they gather in a group. It’s written and goes into an upcoming test build.": "Apri alcuni link da una pagina e si raccolgono in un gruppo. È scritto e arriverà in una prossima versione di prova.",
+  "Tabs you open from the same page gather in a group by themselves, and the Shield button shows how much it stopped.": "Le schede che apri dalla stessa pagina si raccolgono da sole in un gruppo, e il pulsante Shield mostra quanto ha fermato."
 }

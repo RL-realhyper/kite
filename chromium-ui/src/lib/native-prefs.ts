@@ -80,6 +80,7 @@ export const NATIVE_PREFS: Record<string, NativeMapping> = {
   'tabs.layout': table('vertical_tabs.enabled', { horizontal: false, vertical: true }),
   'tabs.openOnHover': flag('vertical_tabs.expand_on_hover'),
   'tabs.autohide': flag('kite.hide_tab_sidebar'),
+  'tabs.groups.autoGroup': flag('kite.group_tabs'),
   'system.updatesCheck': flag('kite.updates.tell'),
   'system.updatesAuto': flag('kite.updates.install'),
   'shield.httpsMode': table('https_only_mode_enabled', { only: true, upgrade: false }),

@@ -5,6 +5,7 @@ import { keyed } from 'lit/directives/keyed.js';
 import { bridge, nativeSettings } from '../lib/bridge';
 import { openInBrowser } from '../lib/embed';
 import type { PrefValue, Prefs } from '../lib/prefs';
+import { readSetup } from '../lib/setup';
 import { applyAppearance, watchSystemAppearance } from '../lib/theme';
 import { focusRing } from '../components/controls';
 import { CATEGORIES, type Category, type Platform, type Row, type Section } from './schema';
@@ -139,9 +140,7 @@ export class SettingsApp extends LitElement {
           const file = input.files?.[0];
           if (!file) return;
           try {
-            const data = JSON.parse(await file.text());
-            if (data.format !== 'kite-settings') throw new Error();
-            for (const [k, v] of Object.entries(data.prefs as Prefs)) await bridge().setPref(k, v);
+            for (const [key, value] of readSetup(await file.text())) await bridge().setPref(key, value);
             this.notify('Setup loaded');
           } catch { this.notify('That file isn’t a Kite setup file'); }
         };

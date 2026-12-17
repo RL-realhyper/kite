@@ -957,5 +957,11 @@
   "The AppImage updates itself when you close Kite. For .deb and .rpm, Kite downloads the new version and your system asks for your password. Flatpak and the tarball need a new download.": "L’AppImage se met à jour toute seule quand vous fermez Kite. Pour .deb et .rpm, Kite télécharge la nouvelle version et votre système demande votre mot de passe. Flatpak et l’archive tar demandent un nouveau téléchargement.",
   "One is still only a plan": "Une n’est encore qu’un projet",
   "Kite can update itself: it downloads new versions, checks that they really come from us and installs them when you close it.": "Kite peut se mettre à jour tout seul : il télécharge les nouvelles versions, vérifie qu’elles viennent vraiment de nous et les installe quand vous le fermez.",
-  "The tab sidebar can hide completely and slide back in when you point at the left edge.": "La barre latérale des onglets peut se cacher complètement et revient quand vous pointez le bord gauche."
+  "The tab sidebar can hide completely and slide back in when you point at the left edge.": "La barre latérale des onglets peut se cacher complètement et revient quand vous pointez le bord gauche.",
+  "Container tabs": "Onglets conteneurs",
+  "Saving your settings to a file": "Enregistrer vos réglages dans un fichier",
+  "The browser window now looks like Kite all the way: our own icons, sky colours, a bigger address bar and no leftover title bar on Linux.": "La fenêtre du navigateur ressemble maintenant vraiment à Kite : nos propres icônes, des couleurs de ciel, une barre d’adresse plus grande et plus de barre de titre en trop sous Linux.",
+  "Save your settings to a file and load them again, also on another computer.": "Enregistrez vos réglages dans un fichier et rechargez-les, même sur un autre ordinateur.",
+  "Open a few links from one page and they gather in a group. It’s written and goes into an upcoming test build.": "Ouvrez quelques liens depuis une page et ils se rassemblent dans un groupe. C’est développé et cela arrivera dans une prochaine version de test.",
+  "Tabs you open from the same page gather in a group by themselves, and the Shield button shows how much it stopped.": "Les onglets ouverts depuis la même page se rassemblent tout seuls dans un groupe, et le bouton Shield montre combien il a arrêté."
 }

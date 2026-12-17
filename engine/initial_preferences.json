@@ -49,7 +49,8 @@
   ],
   "homepage_is_newtabpage": true,
   "browser": {
-    "show_home_button": true,
+    "show_home_button": false,
+    "custom_chrome_frame": true,
     "theme": {
       "user_color2": -13669377
     }

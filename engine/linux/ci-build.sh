@@ -60,6 +60,7 @@ kite_files=(
   chrome/browser/importer/kite_browser_profiles.cc
   chrome/browser/kite/sync_bookmarks.cc
   chrome/browser/kite/sync_service.cc
+  chrome/browser/kite/tab_grouping.cc
   chrome/browser/kite/toolbar_buttons.cc
   chrome/browser/kite/update_service.cc
   chrome/browser/kite/vpn_route.cc
@@ -74,10 +75,12 @@ kite_files=(
   chrome/browser/subresource_filter/chrome_content_subresource_filter_web_contents_helper_factory.cc
   chrome/browser/ui/accelerator_table.cc
   chrome/browser/ui/browser_command_controller.cc
+  chrome/browser/ui/browser_view_prefs.cc
   chrome/browser/ui/color/chrome_color_mixers.cc
   chrome/browser/ui/layout_constants.cc
   chrome/browser/ui/side_panel/side_panel_entry_id.cc
   chrome/browser/ui/side_panel/side_panel_metrics.cc
+  chrome/browser/ui/tabs/tab_strip_prefs.cc
   chrome/browser/ui/tabs/tab_style.cc
   chrome/browser/ui/toolbar/app_menu_model.cc
   chrome/browser/ui/views/frame/browser_view.cc

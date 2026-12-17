@@ -4,7 +4,7 @@ import type { Category, Row, Section } from './schema';
 
 type Native = NonNullable<ReturnType<typeof nativeSettings>>;
 
-const WORKING_ACTIONS = new Set(['open-whats-new']);
+const WORKING_ACTIONS = new Set(['open-whats-new', 'export-settings', 'import-settings']);
 
 const BROWSER_LINKS: Section = {
   title: 'More from the browser',

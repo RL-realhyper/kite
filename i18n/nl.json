@@ -1313,5 +1313,11 @@
   "The AppImage updates itself when you close Kite. For .deb and .rpm, Kite downloads the new version and your system asks for your password. Flatpak and the tarball need a new download.": "De AppImage werkt zichzelf bij als je Kite sluit. Bij .deb en .rpm downloadt Kite de nieuwe versie en vraagt je systeem om je wachtwoord. Flatpak en de tarball moet je opnieuw downloaden.",
   "One is still only a plan": "Eén is nog maar een plan",
   "Kite can update itself: it downloads new versions, checks that they really come from us and installs them when you close it.": "Kite kan zichzelf bijwerken: het downloadt nieuwe versies, controleert of ze echt van ons komen en installeert ze als je Kite sluit.",
-  "The tab sidebar can hide completely and slide back in when you point at the left edge.": "De zijbalk met tabbladen kan zich helemaal verbergen en komt terug als je naar de linkerrand wijst."
+  "The tab sidebar can hide completely and slide back in when you point at the left edge.": "De zijbalk met tabbladen kan zich helemaal verbergen en komt terug als je naar de linkerrand wijst.",
+  "Container tabs": "Containertabbladen",
+  "Saving your settings to a file": "Je instellingen in een bestand opslaan",
+  "The browser window now looks like Kite all the way: our own icons, sky colours, a bigger address bar and no leftover title bar on Linux.": "Het browservenster ziet er nu helemaal uit als Kite: eigen iconen, luchtkleuren, een grotere adresbalk en geen overbodige titelbalk meer op Linux.",
+  "Save your settings to a file and load them again, also on another computer.": "Sla je instellingen op in een bestand en laad ze weer, ook op een andere computer.",
+  "Open a few links from one page and they gather in a group. It’s written and goes into an upcoming test build.": "Open een paar links vanaf één pagina en ze komen samen in een groep. Het is geschreven en komt in een volgende testversie.",
+  "Tabs you open from the same page gather in a group by themselves, and the Shield button shows how much it stopped.": "Tabbladen die je vanaf dezelfde pagina opent, komen vanzelf samen in een groep, en de Shield-knop laat zien hoeveel hij heeft gestopt."
 }

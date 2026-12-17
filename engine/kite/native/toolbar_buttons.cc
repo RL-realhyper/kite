@@ -1,17 +1,27 @@
 #include "chrome/browser/kite/toolbar_buttons.h"
 
+#include <optional>
 #include <string>
 #include <utility>
 
 #include "base/callback_list.h"
 #include "base/functional/bind.h"
+#include "base/memory/raw_ptr.h"
+#include "base/memory/weak_ptr.h"
+#include "base/strings/strcat.h"
+#include "base/strings/string_number_conversions.h"
 #include "base/values.h"
 #include "chrome/app/chrome_command_ids.h"
 #include "chrome/app/vector_icons/vector_icons.h"
+#include "chrome/browser/kite/tab_grouping.h"
 #include "chrome/browser/kite/vpn_service.h"
 #include "chrome/browser/ui/browser_commands.h"
 #include "chrome/browser/ui/browser_window/public/browser_window_interface.h"
+#include "chrome/browser/ui/tabs/tab_strip_model.h"
+#include "chrome/browser/ui/tabs/tab_strip_model_observer.h"
 #include "chrome/browser/ui/views/toolbar/toolbar_button.h"
+#include "components/subresource_filter/content/browser/kite_blocked_count.h"
+#include "content/public/browser/web_contents.h"
 #include "ui/accessibility/ax_enums.mojom.h"
 #include "ui/base/metadata/metadata_header_macros.h"
 #include "ui/base/metadata/metadata_impl_macros.h"
@@ -66,6 +76,76 @@ class KitePageButton : public ToolbarButton {
 BEGIN_METADATA(KitePageButton)
 END_METADATA
 
+class KiteShieldButton : public KitePageButton, public TabStripModelObserver {
+  METADATA_HEADER(KiteShieldButton, KitePageButton)
+
+ public:
+  explicit KiteShieldButton(BrowserWindowInterface* browser)
+      : KitePageButton(browser, IDC_KITE_SHIELD, kKiteShieldIcon, u"Shield"),
+        browser_(browser) {
+    strip_ = browser->GetTabStripModel();
+    strip_->AddObserver(this);
+    Follow(strip_->GetActiveWebContents());
+  }
+
+  ~KiteShieldButton() override {
+    if (strip_) {
+      strip_->RemoveObserver(this);
+    }
+  }
+
+  void OnTabStripModelChanged(
+      TabStripModel* tab_strip_model,
+      const TabStripModelChange& change,
+      const TabStripSelectionChange& selection) override {
+    if (selection.active_tab_changed()) {
+      Follow(tab_strip_model->GetActiveWebContents());
+    }
+    if (change.type() == TabStripModelChange::kInserted &&
+        change.GetInsert()->contents.size() == 1) {
+      GroupWithRelatedTabs(browser_, change.GetInsert()->contents[0].contents);
+    }
+  }
+
+  void OnTabStripModelDestroyed(TabStripModel* tab_strip_model) override {
+    subscription_ = {};
+    strip_->RemoveObserver(this);
+    strip_ = nullptr;
+  }
+
+ private:
+  void Follow(content::WebContents* page) {
+    subscription_ = {};
+    page_ = page ? page->GetWeakPtr() : nullptr;
+    if (page) {
+      subscription_ =
+          subresource_filter::KiteBlockedCount::For(page)->AddCallback(
+              base::BindRepeating(&KiteShieldButton::ShowCount,
+                                  base::Unretained(this)));
+    }
+    ShowCount();
+  }
+
+  void ShowCount() {
+    const int count =
+        page_ ? subresource_filter::KiteBlockedCount::For(page_.get())->count()
+              : 0;
+    const std::u16string text =
+        count > 99 ? u"99+" : count ? base::NumberToString16(count) : u"";
+    SetHighlight(text, std::nullopt);
+    SetLabelFor(count ? base::StrCat({u"Shield: ", text, u" stopped"})
+                      : u"Shield");
+  }
+
+  const raw_ptr<BrowserWindowInterface> browser_;
+  raw_ptr<TabStripModel> strip_ = nullptr;
+  base::WeakPtr<content::WebContents> page_;
+  base::CallbackListSubscription subscription_;
+};
+
+BEGIN_METADATA(KiteShieldButton)
+END_METADATA
+
 class KiteVpnButton : public KitePageButton {
   METADATA_HEADER(KiteVpnButton, KitePageButton)
 
@@ -106,8 +186,7 @@ END_METADATA
 std::vector<std::unique_ptr<ToolbarButton>> CreateToolbarButtons(
     BrowserWindowInterface* browser) {
   std::vector<std::unique_ptr<ToolbarButton>> buttons;
-  buttons.push_back(std::make_unique<KitePageButton>(
-      browser, IDC_KITE_SHIELD, kKiteShieldIcon, u"Shield"));
+  buttons.push_back(std::make_unique<KiteShieldButton>(browser));
   buttons.push_back(std::make_unique<KiteVpnButton>(browser));
   buttons.push_back(std::make_unique<KitePageButton>(
       browser, IDC_KITE_WORKSPACES, kKiteWorkspacesIcon, u"Workspaces"));

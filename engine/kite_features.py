@@ -116,6 +116,8 @@ NATIVE_FILES = {
     "vpn_service.cc": "chrome/browser/kite",
     "vpn_service.h": "chrome/browser/kite",
     "page_frame.h": "chrome/browser/kite",
+    "tab_grouping.cc": "chrome/browser/kite",
+    "tab_grouping.h": "chrome/browser/kite",
     "toolbar_buttons.cc": "chrome/browser/kite",
     "toolbar_buttons.h": "chrome/browser/kite",
     "kite_panel.cc": "chrome/browser/kite",
@@ -902,6 +904,7 @@ def register_prefs(src):
         line
         + '  registry->RegisterBooleanPref("kite.clean_links", true);\n'
         + '  registry->RegisterBooleanPref("kite.fingerprinting_protection", true);\n'
+        + '  registry->RegisterBooleanPref("kite.group_tabs", true);\n'
         + '  registry->RegisterBooleanPref("kite.hide_tab_sidebar", false);\n'
         + '  registry->RegisterBooleanPref("kite.updates.install", true);\n'
         + '  registry->RegisterBooleanPref("kite.updates.tell", true);\n'

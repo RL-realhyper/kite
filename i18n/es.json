@@ -1542,5 +1542,11 @@
   "The AppImage updates itself when you close Kite. For .deb and .rpm, Kite downloads the new version and your system asks for your password. Flatpak and the tarball need a new download.": "El AppImage se actualiza solo cuando cierras Kite. Con .deb y .rpm, Kite descarga la versión nueva y tu sistema te pide la contraseña. Flatpak y el tarball necesitan una descarga nueva.",
   "One is still only a plan": "Una sigue siendo solo un plan",
   "Kite can update itself: it downloads new versions, checks that they really come from us and installs them when you close it.": "Kite puede actualizarse solo: descarga las versiones nuevas, comprueba que vienen realmente de nosotros y las instala cuando lo cierras.",
-  "The tab sidebar can hide completely and slide back in when you point at the left edge.": "La barra lateral de pestañas puede ocultarse por completo y vuelve cuando apuntas al borde izquierdo."
+  "The tab sidebar can hide completely and slide back in when you point at the left edge.": "La barra lateral de pestañas puede ocultarse por completo y vuelve cuando apuntas al borde izquierdo.",
+  "Container tabs": "Pestañas contenedor",
+  "Saving your settings to a file": "Guardar tus ajustes en un archivo",
+  "The browser window now looks like Kite all the way: our own icons, sky colours, a bigger address bar and no leftover title bar on Linux.": "La ventana del navegador ahora se ve como Kite por completo: iconos propios, colores de cielo, una barra de direcciones más grande y sin la barra de título sobrante en Linux.",
+  "Save your settings to a file and load them again, also on another computer.": "Guarda tus ajustes en un archivo y vuelve a cargarlos, también en otro ordenador.",
+  "Open a few links from one page and they gather in a group. It’s written and goes into an upcoming test build.": "Abre varios enlaces desde una página y se reúnen en un grupo. Está escrito y llegará en una próxima versión de prueba.",
+  "Tabs you open from the same page gather in a group by themselves, and the Shield button shows how much it stopped.": "Las pestañas que abres desde la misma página se reúnen solas en un grupo, y el botón de Shield muestra cuánto ha detenido."
 }

@@ -1,3 +1,4 @@
+import { writeSetup } from './setup';
 import { parentOrigin } from './embed';
 import { demo, insideKite } from './runtime';
 import { ExtensionStore, type Extension, type UnpackedResult } from './extensions';
@@ -363,7 +364,7 @@ class LocalBridge implements BrowserBridge {
 
 
   async exportSettings(): Promise<Blob> {
-    return new Blob([JSON.stringify({ format: 'kite-settings', version: 1, prefs: this.prefs }, null, 2)], { type: 'application/json' });
+    return new Blob([writeSetup(this.prefs)], { type: 'application/json' });
   }
 
   async getDownloads() { this.startTicker(); return this.snapshot(); }

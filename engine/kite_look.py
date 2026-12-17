@@ -1,6 +1,7 @@
 import shutil
 
 import kite_features as features
+import kite_icons
 
 TAB_STYLE = "chrome/browser/ui/views/tabs/common/horizontal_tab_style_views.cc"
 WINDOW_LAYOUT = "chrome/browser/ui/views/frame/layout/browser_view_tabbed_layout_impl.cc"
@@ -38,7 +39,7 @@ SIZES = [
     ),
     (
         "    case LayoutConstant::kLocationBarHeight:\n      return touch_ui ? 36 : 34;\n",
-        "    case LayoutConstant::kLocationBarHeight:\n      return 36;\n",
+        "    case LayoutConstant::kLocationBarHeight:\n      return 40;\n",
     ),
 ]
 
@@ -126,13 +127,39 @@ def add_buttons(src, kite):
         icons / "BUILD.gn", first, "".join(f'    "{name}.icon",\n' for name in ICONS) + first
     )
     build = src / TOOLBAR / "BUILD.gn"
-    features.replace_once(build, '    "toolbar_view.cc",\n', '    "toolbar_view.cc",\n    "//chrome/browser/kite/kite_panel.cc",\n    "//chrome/browser/kite/toolbar_buttons.cc",\n')
+    features.replace_once(build, '    "toolbar_view.cc",\n', '    "toolbar_view.cc",\n    "//chrome/browser/kite/kite_panel.cc",\n    "//chrome/browser/kite/tab_grouping.cc",\n    "//chrome/browser/kite/toolbar_buttons.cc",\n')
     view = src / TOOLBAR / "toolbar_view.cc"
     features.add_include(view, "chrome/browser/ui/views/toolbar/toolbar_view.h", "chrome/browser/kite/toolbar_buttons.h")
     features.replace_once(view, BATTERY, BUTTONS + BATTERY)
+
+
+def quiet_window(src):
+    features.replace_once(
+        src / "chrome/browser/ui/browser_view_prefs.cc",
+        "  registry->RegisterBooleanPref(prefs::kUseCustomChromeFrame,\n                                GetCustomFramePrefDefault());\n",
+        "  registry->RegisterBooleanPref(prefs::kUseCustomChromeFrame, true);\n",
+    )
+    features.replace_once(
+        src / "chrome/browser/ui/browser_view_prefs.cc",
+        "bool GetCustomFramePrefDefault() {\n",
+        "[[maybe_unused]] bool GetCustomFramePrefDefault() {\n",
+    )
+    features.replace_once(
+        src / "chrome/browser/ui/tabs/tab_strip_prefs.cc",
+        "  registry->RegisterBooleanPref(prefs::kTabSearchPinnedToTabstrip, true);\n",
+        "  registry->RegisterBooleanPref(prefs::kTabSearchPinnedToTabstrip, false);\n",
+    )
+    features.replace_once(
+        src / TOOLBAR / "toolbar_view.cc",
+        "        AvatarToolbarButtonInterface::CanShowForProfile(browser_->GetProfile());\n",
+        "        browser_->GetProfile()->IsOffTheRecord() &&\n"
+        "        AvatarToolbarButtonInterface::CanShowForProfile(browser_->GetProfile());\n",
+    )
 
 
 def apply(src, kite):
     shape_tabs(src)
     frame_page(src)
     add_buttons(src, kite)
+    quiet_window(src)
+    kite_icons.apply(src, kite)
