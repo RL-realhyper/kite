@@ -34,6 +34,9 @@ MENU_CHOICE = """    if (GetPrefs(browser_context_)
     }
 """
 
+PREFS_INCLUDED = '#include "components/translate/core/browser/translate_prefs.h"\n'
+PREF_NAMES_INCLUDED = '#include "components/translate/core/browser/translate_pref_names.h"\n'
+
 ALWAYS_TARGET = """  std::string always_translate_target =
       GetAutoTargetLanguage(page_language_code, translate_prefs);
 """
@@ -83,6 +86,6 @@ def apply(src):
         PREFS_REGISTERED,
         PREFS_REGISTERED + '  registry->RegisterBooleanPref("kite.translate_automatically", false);\n',
     )
-    features.replace_once(
-        src / "chrome/browser/renderer_context_menu/render_view_context_menu.cc", MENU_SWITCH, MENU_CHOICE
-    )
+    menu = src / "chrome/browser/renderer_context_menu/render_view_context_menu.cc"
+    features.replace_once(menu, MENU_SWITCH, MENU_CHOICE)
+    features.replace_once(menu, PREFS_INCLUDED, PREF_NAMES_INCLUDED + PREFS_INCLUDED)
