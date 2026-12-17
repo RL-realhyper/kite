@@ -11,6 +11,11 @@ inputs:
     required: false
     default: "false"
 
+  earlier:
+    description: "The run whose build tree the prepared source goes into, or empty"
+    required: false
+    default: ""
+
 outputs:
   status:
     description: "'running' when the build needs another slice, 'completed' when chrome is built"
@@ -98,6 +103,31 @@ runs:
           echo "::error title=Engine step failed::No build log was written, so the failure happened before the build container started."
         fi
 
+    - name: Set the new source aside
+      if: ${{ inputs.earlier != '' }}
+      shell: bash
+      run: |
+        mv build/src fresh
+        rm -rf build
+
+    - name: Get the earlier build tree
+      if: ${{ inputs.earlier != '' }}
+      uses: actions/download-artifact@v4
+      with:
+        name: build-cache-${{ env.ARCH }}
+        path: .github/cache/
+        run-id: ${{ inputs.earlier }}
+        github-token: ${{ github.token }}
+
+    - name: Swap in the changed source
+      if: ${{ inputs.earlier != '' }}
+      shell: bash
+      run: |
+        bash ./.github/scripts/import-cache.sh
+        python3 kite/engine/reuse/swap.py fresh build/src
+        rm -rf fresh
+        df -h /
+
     - name: Pack build tree
       shell: bash
       run: bash ./.github/scripts/export-cache.sh
@@ -108,5 +138,5 @@ runs:
         name: build-cache-${{ env.ARCH }}
         path: .github/cache/build-cache-${{ env.ARCH }}.tar.zst
         if-no-files-found: error
-        retention-days: 3
+        retention-days: 10
         overwrite: true

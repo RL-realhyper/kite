@@ -142,9 +142,24 @@ function firstJobGate(gated) {
   return gated ? `    needs: changes\n    if: needs.changes.outputs.build == 'true'\n` : '';
 }
 
+const readEarlier = (os, arch) => `      - name: See whether an earlier build can be reused
+        id: earlier
+        run: echo "run=$(tail -n 1 kite/engine/rebuild/${os}-${archName(arch)}.txt | grep -oE 'continue [0-9]+' | cut -d ' ' -f 2)" >> "$GITHUB_OUTPUT"
+`;
+
+const ifEarlier = "        if: ${{ steps.earlier.outputs.run != '' }}\n";
+
+const fromEarlier = (name, path, run = 'steps.earlier.outputs.run') => `        uses: actions/download-artifact@v4
+        with:
+          name: ${name}
+          path: ${path}
+          run-id: \${{ ${run} }}
+          github-token: \${{ github.token }}
+`;
+
 const LINUX_RUNNERS = { x86_64: 'ubuntu-latest', aarch64: 'ubuntu-24.04-arm' };
 
-function linuxJobs(arch, gated) {
+function linuxJobs(arch, gated, alone) {
   const { parts } = PLATFORMS.linux;
   const runner = LINUX_RUNNERS[arch];
   const id = (name) => `linux_${arch}_${name}`;
@@ -161,7 +176,7 @@ function linuxJobs(arch, gated) {
 ${env}    timeout-minutes: 300
 ${firstJobGate(gated)}    steps:
 ${checkout}
-${buildPages}      - uses: docker/setup-buildx-action@v3
+${alone ? readEarlier('linux', arch) : ''}${buildPages}      - uses: docker/setup-buildx-action@v3
         with:
           driver-opts: image=mirror.gcr.io/moby/buildkit:buildx-stable-1
           buildkitd-config-inline: |
@@ -186,7 +201,8 @@ ${buildPages}      - uses: docker/setup-buildx-action@v3
         uses: ./kite/.github/actions/engine-linux
         with:
           prepare-only: "true"
-`;
+${alone ? `          earlier: \${{ steps.earlier.outputs.run }}
+` : ''}`;
   for (let part = 1; part <= parts; part++) {
     const previous = part === 1 ? id('prepare') : id(`build_${two(part - 1)}`);
     const last = part === parts;
@@ -247,17 +263,64 @@ ${failureReport('Packaging')}
   return { jobs, end: id('package') };
 }
 
-function windowsChain(arch, gated) {
+function windowsChain(arch, gated, alone) {
   const { parts } = PLATFORMS.windows;
   const label = `Windows ${arch}`;
   const flag = arch === 'arm64' ? ' --arm' : '';
-  let jobs = '';
+  const swap = `windows_${arch}_swap`;
+  let jobs = alone ? `
+  ${swap}:
+    name: ${label}, find what changed
+    runs-on: windows-2022
+    timeout-minutes: 240
+    outputs:
+      run: \${{ steps.earlier.outputs.run }}
+    steps:
+${checkoutEngine('recursive')}
+${readEarlier('windows', arch)}      - name: Layer Kite onto the engine
+${ifEarlier}        run: node kite/engine/overlay.mjs windows
+${buildPages.replace(/^( {6}- .*\n)/gm, `$1${ifEarlier}`)}      - name: Prepare the build machine
+${ifEarlier}        uses: ./.github/actions/prepare
+        with:
+          python-version: "3.12"
+      - name: Fetch, patch and brand the new source
+${ifEarlier}        working-directory: C:/ungoogled-chromium-windows
+        run: |
+          python -m pip install --quiet httplib2==0.22.0 clang==21.1.7
+          KITE_ONLY_SOURCE=1 python -u build.py --ci${flag} 2>&1 | tee "\${RUNNER_TEMP}/engine.log"
+          exit "\${PIPESTATUS[0]}"
+      - name: Get the earlier build tree
+${ifEarlier}${fromEarlier(`windows-build-${arch}`, 'C:/ungoogled-chromium-windows/earlier')}      - name: Collect the source files that differ
+${ifEarlier}        run: python C:/ungoogled-chromium-windows/kite/engine/reuse/collect.py C:/ungoogled-chromium-windows/build/src C:/ungoogled-chromium-windows/earlier/artifacts.zip C:/ungoogled-chromium-windows/changes.zip
+${failureReport(`${label} changes`)}
+      - name: Upload the changed source
+${ifEarlier}        uses: actions/upload-artifact@v4
+        with:
+          name: windows-changes-${arch}
+          path: C:/ungoogled-chromium-windows/changes.zip
+          compression-level: 0
+          retention-days: 3
+` : '';
   for (let part = 1; part <= parts; part++) {
     const id = `windows_${arch}_${two(part)}`;
     const previous = `windows_${arch}_${two(part - 1)}`;
     const last = part === parts;
-    const head = part === 1 ? firstJobGate(gated) : `    needs: ${previous}\n    if: needs.${previous}.outputs.status == 'running'\n`;
-    const resume = part === 1 ? '' : `      - name: Download build tree
+    const head = part === 1 ? (alone ? `    needs: ${swap}\n` : firstJobGate(gated)) : `    needs: ${previous}\n    if: needs.${previous}.outputs.status == 'running'\n`;
+    const ifSwapped = `        if: \${{ needs.${swap}.outputs.run != '' }}\n`;
+    const takeOver = alone ? `      - name: Get the earlier build tree
+${ifSwapped}${fromEarlier(`windows-build-${arch}`, 'C:/ungoogled-chromium-windows/build', `needs.${swap}.outputs.run`)}      - name: Get the changed source
+${ifSwapped}        uses: actions/download-artifact@v4
+        with:
+          name: windows-changes-${arch}
+          path: C:/ungoogled-chromium-windows
+      - name: Swap in the changed source
+${ifSwapped}        working-directory: C:/ungoogled-chromium-windows/build
+        run: |
+          7z x artifacts.zip -y > /dev/null
+          rm artifacts.zip
+          python ../kite/engine/reuse/apply.py src ../changes.zip
+` : '';
+    const resume = part === 1 ? takeOver : `      - name: Download build tree
         uses: actions/download-artifact@v4
         with:
           name: windows-build-${arch}
@@ -291,7 +354,7 @@ ${resume}      - name: ${part === 1 ? 'Fetch, patch, brand and compile' : 'Compi
           export KITE_DEADLINE=$(( $(cat "\${RUNNER_TEMP}/job_start") + 360 * 60 - 85 * 60 ))
           echo "Compiling until $(date -u -d "@\${KITE_DEADLINE}" +%H:%M) UTC in this part"
           set +e
-          python -u build.py --ci -j 2${flag} 2>&1 | tee "\${RUNNER_TEMP}/engine.log"
+          python -u build.py --ci -j 4${flag} 2>&1 | tee "\${RUNNER_TEMP}/engine.log"
           code=\${PIPESTATUS[0]}
           set -e
           progress="$(grep -o '\\[[0-9]*/[0-9]*\\]' "\${RUNNER_TEMP}/engine.log" | tail -1 || true)"
@@ -324,7 +387,7 @@ ${last ? '' : `      - name: Save the build tree
           path: C:/ungoogled-chromium-windows/artifacts.zip
           overwrite: true
           compression-level: 0
-          retention-days: 3
+          retention-days: 10
 `}      - name: Upload the installer and zip
         if: \${{ ${last ? "success()" : "steps.build.outputs.status == 'completed'"} }}
         uses: actions/upload-artifact@v4
@@ -354,7 +417,7 @@ function macSetup() {
         run: sudo mdutil -a -i off`;
 }
 
-function macChain(arch, gated) {
+function macChain(arch, gated, alone) {
   const { parts, runner } = PLATFORMS.macos;
   const label = `macOS ${arch}`;
   const source = `macos_${arch}_source`;
@@ -401,8 +464,20 @@ ${failureReport(`${label} source`)}
           name: macos-source-${arch}
       - name: Unpack the source
         run: ./github_unpack_resources.sh 2>&1 | tee -a "\${RUNNER_TEMP}/engine.log"
-      - name: Configure
-        run: ./github_before_build.sh ${arch} 2>&1 | tee -a "\${RUNNER_TEMP}/engine.log"`
+${alone ? `${readEarlier('macos', arch)}      - name: Set the new source aside
+${ifEarlier}        run: |
+          mv build/src fresh
+          rm -rf build
+      - name: Get the earlier build tree
+${ifEarlier}${fromEarlier(`macos-build-${arch}`, '.')}      - name: Swap in the changed source
+${ifEarlier}        run: |
+          {
+            ./github_unpack_archive.sh &&
+            python3 kite/engine/reuse/swap.py fresh build/src
+          } 2>&1 | tee -a "\${RUNNER_TEMP}/engine.log"
+          rm -rf fresh
+` : ''}      - name: Configure
+${alone ? "        if: ${{ steps.earlier.outputs.run == '' }}\n" : ''}        run: ./github_before_build.sh ${arch} 2>&1 | tee -a "\${RUNNER_TEMP}/engine.log"`
       : `      - name: Download build tree
         uses: actions/download-artifact@v4
         with:
@@ -443,7 +518,7 @@ ${last ? '' : `      - name: Upload the build tree
           path: upload_part_build/
           overwrite: true
           compression-level: 0
-          retention-days: 3
+          retention-days: 10
 `}      - name: Upload the disk image
         if: \${{ steps.build.outputs.status == 'finished' }}
         uses: actions/upload-artifact@v4

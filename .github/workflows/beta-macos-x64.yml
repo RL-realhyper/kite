@@ -131,7 +131,32 @@ jobs:
           name: macos-source-x86_64
       - name: Unpack the source
         run: ./github_unpack_resources.sh 2>&1 | tee -a "${RUNNER_TEMP}/engine.log"
+      - name: See whether an earlier build can be reused
+        id: earlier
+        run: echo "run=$(tail -n 1 kite/engine/rebuild/macos-x64.txt | grep -oE 'continue [0-9]+' | cut -d ' ' -f 2)" >> "$GITHUB_OUTPUT"
+      - name: Set the new source aside
+        if: ${{ steps.earlier.outputs.run != '' }}
+        run: |
+          mv build/src fresh
+          rm -rf build
+      - name: Get the earlier build tree
+        if: ${{ steps.earlier.outputs.run != '' }}
+        uses: actions/download-artifact@v4
+        with:
+          name: macos-build-x86_64
+          path: .
+          run-id: ${{ steps.earlier.outputs.run }}
+          github-token: ${{ github.token }}
+      - name: Swap in the changed source
+        if: ${{ steps.earlier.outputs.run != '' }}
+        run: |
+          {
+            ./github_unpack_archive.sh &&
+            python3 kite/engine/reuse/swap.py fresh build/src
+          } 2>&1 | tee -a "${RUNNER_TEMP}/engine.log"
+          rm -rf fresh
       - name: Configure
+        if: ${{ steps.earlier.outputs.run == '' }}
         run: ./github_before_build.sh x86_64 2>&1 | tee -a "${RUNNER_TEMP}/engine.log"
       - name: Point the build at this machine's Go
         run: |
@@ -168,7 +193,7 @@ jobs:
           path: upload_part_build/
           overwrite: true
           compression-level: 0
-          retention-days: 3
+          retention-days: 10
       - name: Upload the disk image
         if: ${{ steps.build.outputs.status == 'finished' }}
         uses: actions/upload-artifact@v4
@@ -255,7 +280,7 @@ jobs:
           path: upload_part_build/
           overwrite: true
           compression-level: 0
-          retention-days: 3
+          retention-days: 10
       - name: Upload the disk image
         if: ${{ steps.build.outputs.status == 'finished' }}
         uses: actions/upload-artifact@v4
@@ -342,7 +367,7 @@ jobs:
           path: upload_part_build/
           overwrite: true
           compression-level: 0
-          retention-days: 3
+          retention-days: 10
       - name: Upload the disk image
         if: ${{ steps.build.outputs.status == 'finished' }}
         uses: actions/upload-artifact@v4
@@ -429,7 +454,7 @@ jobs:
           path: upload_part_build/
           overwrite: true
           compression-level: 0
-          retention-days: 3
+          retention-days: 10
       - name: Upload the disk image
         if: ${{ steps.build.outputs.status == 'finished' }}
         uses: actions/upload-artifact@v4
@@ -516,7 +541,7 @@ jobs:
           path: upload_part_build/
           overwrite: true
           compression-level: 0
-          retention-days: 3
+          retention-days: 10
       - name: Upload the disk image
         if: ${{ steps.build.outputs.status == 'finished' }}
         uses: actions/upload-artifact@v4
@@ -603,7 +628,7 @@ jobs:
           path: upload_part_build/
           overwrite: true
           compression-level: 0
-          retention-days: 3
+          retention-days: 10
       - name: Upload the disk image
         if: ${{ steps.build.outputs.status == 'finished' }}
         uses: actions/upload-artifact@v4
@@ -690,7 +715,7 @@ jobs:
           path: upload_part_build/
           overwrite: true
           compression-level: 0
-          retention-days: 3
+          retention-days: 10
       - name: Upload the disk image
         if: ${{ steps.build.outputs.status == 'finished' }}
         uses: actions/upload-artifact@v4
@@ -777,7 +802,7 @@ jobs:
           path: upload_part_build/
           overwrite: true
           compression-level: 0
-          retention-days: 3
+          retention-days: 10
       - name: Upload the disk image
         if: ${{ steps.build.outputs.status == 'finished' }}
         uses: actions/upload-artifact@v4
@@ -864,7 +889,7 @@ jobs:
           path: upload_part_build/
           overwrite: true
           compression-level: 0
-          retention-days: 3
+          retention-days: 10
       - name: Upload the disk image
         if: ${{ steps.build.outputs.status == 'finished' }}
         uses: actions/upload-artifact@v4
@@ -951,7 +976,7 @@ jobs:
           path: upload_part_build/
           overwrite: true
           compression-level: 0
-          retention-days: 3
+          retention-days: 10
       - name: Upload the disk image
         if: ${{ steps.build.outputs.status == 'finished' }}
         uses: actions/upload-artifact@v4
@@ -1038,7 +1063,7 @@ jobs:
           path: upload_part_build/
           overwrite: true
           compression-level: 0
-          retention-days: 3
+          retention-days: 10
       - name: Upload the disk image
         if: ${{ steps.build.outputs.status == 'finished' }}
         uses: actions/upload-artifact@v4
@@ -1125,7 +1150,7 @@ jobs:
           path: upload_part_build/
           overwrite: true
           compression-level: 0
-          retention-days: 3
+          retention-days: 10
       - name: Upload the disk image
         if: ${{ steps.build.outputs.status == 'finished' }}
         uses: actions/upload-artifact@v4
@@ -1212,7 +1237,7 @@ jobs:
           path: upload_part_build/
           overwrite: true
           compression-level: 0
-          retention-days: 3
+          retention-days: 10
       - name: Upload the disk image
         if: ${{ steps.build.outputs.status == 'finished' }}
         uses: actions/upload-artifact@v4
@@ -1299,7 +1324,7 @@ jobs:
           path: upload_part_build/
           overwrite: true
           compression-level: 0
-          retention-days: 3
+          retention-days: 10
       - name: Upload the disk image
         if: ${{ steps.build.outputs.status == 'finished' }}
         uses: actions/upload-artifact@v4
@@ -1386,7 +1411,7 @@ jobs:
           path: upload_part_build/
           overwrite: true
           compression-level: 0
-          retention-days: 3
+          retention-days: 10
       - name: Upload the disk image
         if: ${{ steps.build.outputs.status == 'finished' }}
         uses: actions/upload-artifact@v4
@@ -1473,7 +1498,7 @@ jobs:
           path: upload_part_build/
           overwrite: true
           compression-level: 0
-          retention-days: 3
+          retention-days: 10
       - name: Upload the disk image
         if: ${{ steps.build.outputs.status == 'finished' }}
         uses: actions/upload-artifact@v4
@@ -1560,7 +1585,7 @@ jobs:
           path: upload_part_build/
           overwrite: true
           compression-level: 0
-          retention-days: 3
+          retention-days: 10
       - name: Upload the disk image
         if: ${{ steps.build.outputs.status == 'finished' }}
         uses: actions/upload-artifact@v4
@@ -1647,7 +1672,7 @@ jobs:
           path: upload_part_build/
           overwrite: true
           compression-level: 0
-          retention-days: 3
+          retention-days: 10
       - name: Upload the disk image
         if: ${{ steps.build.outputs.status == 'finished' }}
         uses: actions/upload-artifact@v4
@@ -1734,7 +1759,7 @@ jobs:
           path: upload_part_build/
           overwrite: true
           compression-level: 0
-          retention-days: 3
+          retention-days: 10
       - name: Upload the disk image
         if: ${{ steps.build.outputs.status == 'finished' }}
         uses: actions/upload-artifact@v4
@@ -1821,7 +1846,7 @@ jobs:
           path: upload_part_build/
           overwrite: true
           compression-level: 0
-          retention-days: 3
+          retention-days: 10
       - name: Upload the disk image
         if: ${{ steps.build.outputs.status == 'finished' }}
         uses: actions/upload-artifact@v4
@@ -1908,7 +1933,7 @@ jobs:
           path: upload_part_build/
           overwrite: true
           compression-level: 0
-          retention-days: 3
+          retention-days: 10
       - name: Upload the disk image
         if: ${{ steps.build.outputs.status == 'finished' }}
         uses: actions/upload-artifact@v4
@@ -1995,7 +2020,7 @@ jobs:
           path: upload_part_build/
           overwrite: true
           compression-level: 0
-          retention-days: 3
+          retention-days: 10
       - name: Upload the disk image
         if: ${{ steps.build.outputs.status == 'finished' }}
         uses: actions/upload-artifact@v4
@@ -2082,7 +2107,7 @@ jobs:
           path: upload_part_build/
           overwrite: true
           compression-level: 0
-          retention-days: 3
+          retention-days: 10
       - name: Upload the disk image
         if: ${{ steps.build.outputs.status == 'finished' }}
         uses: actions/upload-artifact@v4

@@ -62,6 +62,11 @@ function overlayWindows() {
     'timeout=4.5*60*60)',
     "timeout=max(1800, float(os.environ['KITE_DEADLINE']) - time.time()) if os.environ.get('KITE_DEADLINE') else 4.5*60*60)",
   );
+  replaceOnce(
+    join(root, 'build.py'),
+    '    # Check if rust-toolchain folder has been populated',
+    "    if os.environ.get('KITE_ONLY_SOURCE'): return\n    # Check if rust-toolchain folder has been populated",
+  );
   insertAfter(
     join(root, 'build.py'),
     `        domain_substitution.apply_substitution(

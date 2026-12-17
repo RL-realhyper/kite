@@ -25,10 +25,88 @@ defaults:
     shell: bash
 
 jobs:
+  windows_x64_swap:
+    name: Windows x64, find what changed
+    runs-on: windows-2022
+    timeout-minutes: 240
+    outputs:
+      run: ${{ steps.earlier.outputs.run }}
+    steps:
+      - name: Check out the engine build scripts
+        uses: actions/checkout@v4
+        with:
+          repository: ${{ env.UPSTREAM_REPO }}
+          ref: ${{ env.UPSTREAM_REF }}
+          submodules: recursive
+          persist-credentials: false
+      - name: Check out Kite
+        uses: actions/checkout@v4
+        with:
+          path: kite
+          persist-credentials: false
+      - name: See whether an earlier build can be reused
+        id: earlier
+        run: echo "run=$(tail -n 1 kite/engine/rebuild/windows-x64.txt | grep -oE 'continue [0-9]+' | cut -d ' ' -f 2)" >> "$GITHUB_OUTPUT"
+      - name: Layer Kite onto the engine
+        if: ${{ steps.earlier.outputs.run != '' }}
+        run: node kite/engine/overlay.mjs windows
+      - uses: actions/setup-node@v4
+        if: ${{ steps.earlier.outputs.run != '' }}
+        with:
+          node-version: '22'
+      - name: Build Kite's pages
+        if: ${{ steps.earlier.outputs.run != '' }}
+        working-directory: kite
+        run: |
+          npm ci --no-audit --no-fund
+          npm run ui:build
+          npm run helpers:build
+      - name: Prepare the build machine
+        if: ${{ steps.earlier.outputs.run != '' }}
+        uses: ./.github/actions/prepare
+        with:
+          python-version: "3.12"
+      - name: Fetch, patch and brand the new source
+        if: ${{ steps.earlier.outputs.run != '' }}
+        working-directory: C:/ungoogled-chromium-windows
+        run: |
+          python -m pip install --quiet httplib2==0.22.0 clang==21.1.7
+          KITE_ONLY_SOURCE=1 python -u build.py --ci 2>&1 | tee "${RUNNER_TEMP}/engine.log"
+          exit "${PIPESTATUS[0]}"
+      - name: Get the earlier build tree
+        if: ${{ steps.earlier.outputs.run != '' }}
+        uses: actions/download-artifact@v4
+        with:
+          name: windows-build-x64
+          path: C:/ungoogled-chromium-windows/earlier
+          run-id: ${{ steps.earlier.outputs.run }}
+          github-token: ${{ github.token }}
+      - name: Collect the source files that differ
+        if: ${{ steps.earlier.outputs.run != '' }}
+        run: python C:/ungoogled-chromium-windows/kite/engine/reuse/collect.py C:/ungoogled-chromium-windows/build/src C:/ungoogled-chromium-windows/earlier/artifacts.zip C:/ungoogled-chromium-windows/changes.zip
+      - name: Report failure
+        if: ${{ failure() }}
+        run: |
+          if [ -f "${RUNNER_TEMP}/engine.log" ]; then
+            causes="$(tr '\r' '\n' < "${RUNNER_TEMP}/engine.log" | grep -vE '^\[[0-9,]+/' | grep -E -A5 'FAILED: |error: |Error: |rror:$|Killed|No space left|out of memory' | awk '!seen[$0]++' | cut -c1-300 | head -n 45 | sed -e 's/%/%25/g' | awk '{printf "%s%%0A", $0}' | cut -c1-3600 || true)"
+            [ -z "${causes}" ] || echo "::error title=Windows x64 changes, first errors::${causes}"
+            body="$( { tr '\r' '\n' < "${RUNNER_TEMP}/engine.log" | grep -v -e '^[[:space:]]*$' -e 'Skipping non-existent path' | tail -n 25; echo "Last stage: $(grep '^== Kite: ' "${RUNNER_TEMP}/engine.log" | tail -1)"; echo "Free disk: $(df -h . | tail -1)"; } | cut -c1-300 | sed -e 's/%/%25/g' | awk '{printf "%s%%0A", $0}')"
+            echo "::error title=Windows x64 changes failed (last lines)::${body}"
+          fi
+      - name: Upload the changed source
+        if: ${{ steps.earlier.outputs.run != '' }}
+        uses: actions/upload-artifact@v4
+        with:
+          name: windows-changes-x64
+          path: C:/ungoogled-chromium-windows/changes.zip
+          compression-level: 0
+          retention-days: 3
+
   windows_x64_01:
     name: Windows x64, part 1 of 16
     runs-on: windows-2022
     timeout-minutes: 360
+    needs: windows_x64_swap
     outputs:
       status: ${{ steps.build.outputs.status }}
     steps:
@@ -61,6 +139,27 @@ jobs:
         uses: ./.github/actions/prepare
         with:
           python-version: "3.12"
+      - name: Get the earlier build tree
+        if: ${{ needs.windows_x64_swap.outputs.run != '' }}
+        uses: actions/download-artifact@v4
+        with:
+          name: windows-build-x64
+          path: C:/ungoogled-chromium-windows/build
+          run-id: ${{ needs.windows_x64_swap.outputs.run }}
+          github-token: ${{ github.token }}
+      - name: Get the changed source
+        if: ${{ needs.windows_x64_swap.outputs.run != '' }}
+        uses: actions/download-artifact@v4
+        with:
+          name: windows-changes-x64
+          path: C:/ungoogled-chromium-windows
+      - name: Swap in the changed source
+        if: ${{ needs.windows_x64_swap.outputs.run != '' }}
+        working-directory: C:/ungoogled-chromium-windows/build
+        run: |
+          7z x artifacts.zip -y > /dev/null
+          rm artifacts.zip
+          python ../kite/engine/reuse/apply.py src ../changes.zip
       - name: Fetch, patch, brand and compile
         id: build
         working-directory: C:/ungoogled-chromium-windows
@@ -69,7 +168,7 @@ jobs:
           export KITE_DEADLINE=$(( $(cat "${RUNNER_TEMP}/job_start") + 360 * 60 - 85 * 60 ))
           echo "Compiling until $(date -u -d "@${KITE_DEADLINE}" +%H:%M) UTC in this part"
           set +e
-          python -u build.py --ci -j 2 2>&1 | tee "${RUNNER_TEMP}/engine.log"
+          python -u build.py --ci -j 4 2>&1 | tee "${RUNNER_TEMP}/engine.log"
           code=${PIPESTATUS[0]}
           set -e
           progress="$(grep -o '\[[0-9]*/[0-9]*\]' "${RUNNER_TEMP}/engine.log" | tail -1 || true)"
@@ -109,7 +208,7 @@ jobs:
           path: C:/ungoogled-chromium-windows/artifacts.zip
           overwrite: true
           compression-level: 0
-          retention-days: 3
+          retention-days: 10
       - name: Upload the installer and zip
         if: ${{ steps.build.outputs.status == 'completed' }}
         uses: actions/upload-artifact@v4
@@ -169,7 +268,7 @@ jobs:
           export KITE_DEADLINE=$(( $(cat "${RUNNER_TEMP}/job_start") + 360 * 60 - 85 * 60 ))
           echo "Compiling until $(date -u -d "@${KITE_DEADLINE}" +%H:%M) UTC in this part"
           set +e
-          python -u build.py --ci -j 2 2>&1 | tee "${RUNNER_TEMP}/engine.log"
+          python -u build.py --ci -j 4 2>&1 | tee "${RUNNER_TEMP}/engine.log"
           code=${PIPESTATUS[0]}
           set -e
           progress="$(grep -o '\[[0-9]*/[0-9]*\]' "${RUNNER_TEMP}/engine.log" | tail -1 || true)"
@@ -209,7 +308,7 @@ jobs:
           path: C:/ungoogled-chromium-windows/artifacts.zip
           overwrite: true
           compression-level: 0
-          retention-days: 3
+          retention-days: 10
       - name: Upload the installer and zip
         if: ${{ steps.build.outputs.status == 'completed' }}
         uses: actions/upload-artifact@v4
@@ -269,7 +368,7 @@ jobs:
           export KITE_DEADLINE=$(( $(cat "${RUNNER_TEMP}/job_start") + 360 * 60 - 85 * 60 ))
           echo "Compiling until $(date -u -d "@${KITE_DEADLINE}" +%H:%M) UTC in this part"
           set +e
-          python -u build.py --ci -j 2 2>&1 | tee "${RUNNER_TEMP}/engine.log"
+          python -u build.py --ci -j 4 2>&1 | tee "${RUNNER_TEMP}/engine.log"
           code=${PIPESTATUS[0]}
           set -e
           progress="$(grep -o '\[[0-9]*/[0-9]*\]' "${RUNNER_TEMP}/engine.log" | tail -1 || true)"
@@ -309,7 +408,7 @@ jobs:
           path: C:/ungoogled-chromium-windows/artifacts.zip
           overwrite: true
           compression-level: 0
-          retention-days: 3
+          retention-days: 10
       - name: Upload the installer and zip
         if: ${{ steps.build.outputs.status == 'completed' }}
         uses: actions/upload-artifact@v4
@@ -369,7 +468,7 @@ jobs:
           export KITE_DEADLINE=$(( $(cat "${RUNNER_TEMP}/job_start") + 360 * 60 - 85 * 60 ))
           echo "Compiling until $(date -u -d "@${KITE_DEADLINE}" +%H:%M) UTC in this part"
           set +e
-          python -u build.py --ci -j 2 2>&1 | tee "${RUNNER_TEMP}/engine.log"
+          python -u build.py --ci -j 4 2>&1 | tee "${RUNNER_TEMP}/engine.log"
           code=${PIPESTATUS[0]}
           set -e
           progress="$(grep -o '\[[0-9]*/[0-9]*\]' "${RUNNER_TEMP}/engine.log" | tail -1 || true)"
@@ -409,7 +508,7 @@ jobs:
           path: C:/ungoogled-chromium-windows/artifacts.zip
           overwrite: true
           compression-level: 0
-          retention-days: 3
+          retention-days: 10
       - name: Upload the installer and zip
         if: ${{ steps.build.outputs.status == 'completed' }}
         uses: actions/upload-artifact@v4
@@ -469,7 +568,7 @@ jobs:
           export KITE_DEADLINE=$(( $(cat "${RUNNER_TEMP}/job_start") + 360 * 60 - 85 * 60 ))
           echo "Compiling until $(date -u -d "@${KITE_DEADLINE}" +%H:%M) UTC in this part"
           set +e
-          python -u build.py --ci -j 2 2>&1 | tee "${RUNNER_TEMP}/engine.log"
+          python -u build.py --ci -j 4 2>&1 | tee "${RUNNER_TEMP}/engine.log"
           code=${PIPESTATUS[0]}
           set -e
           progress="$(grep -o '\[[0-9]*/[0-9]*\]' "${RUNNER_TEMP}/engine.log" | tail -1 || true)"
@@ -509,7 +608,7 @@ jobs:
           path: C:/ungoogled-chromium-windows/artifacts.zip
           overwrite: true
           compression-level: 0
-          retention-days: 3
+          retention-days: 10
       - name: Upload the installer and zip
         if: ${{ steps.build.outputs.status == 'completed' }}
         uses: actions/upload-artifact@v4
@@ -569,7 +668,7 @@ jobs:
           export KITE_DEADLINE=$(( $(cat "${RUNNER_TEMP}/job_start") + 360 * 60 - 85 * 60 ))
           echo "Compiling until $(date -u -d "@${KITE_DEADLINE}" +%H:%M) UTC in this part"
           set +e
-          python -u build.py --ci -j 2 2>&1 | tee "${RUNNER_TEMP}/engine.log"
+          python -u build.py --ci -j 4 2>&1 | tee "${RUNNER_TEMP}/engine.log"
           code=${PIPESTATUS[0]}
           set -e
           progress="$(grep -o '\[[0-9]*/[0-9]*\]' "${RUNNER_TEMP}/engine.log" | tail -1 || true)"
@@ -609,7 +708,7 @@ jobs:
           path: C:/ungoogled-chromium-windows/artifacts.zip
           overwrite: true
           compression-level: 0
-          retention-days: 3
+          retention-days: 10
       - name: Upload the installer and zip
         if: ${{ steps.build.outputs.status == 'completed' }}
         uses: actions/upload-artifact@v4
@@ -669,7 +768,7 @@ jobs:
           export KITE_DEADLINE=$(( $(cat "${RUNNER_TEMP}/job_start") + 360 * 60 - 85 * 60 ))
           echo "Compiling until $(date -u -d "@${KITE_DEADLINE}" +%H:%M) UTC in this part"
           set +e
-          python -u build.py --ci -j 2 2>&1 | tee "${RUNNER_TEMP}/engine.log"
+          python -u build.py --ci -j 4 2>&1 | tee "${RUNNER_TEMP}/engine.log"
           code=${PIPESTATUS[0]}
           set -e
           progress="$(grep -o '\[[0-9]*/[0-9]*\]' "${RUNNER_TEMP}/engine.log" | tail -1 || true)"
@@ -709,7 +808,7 @@ jobs:
           path: C:/ungoogled-chromium-windows/artifacts.zip
           overwrite: true
           compression-level: 0
-          retention-days: 3
+          retention-days: 10
       - name: Upload the installer and zip
         if: ${{ steps.build.outputs.status == 'completed' }}
         uses: actions/upload-artifact@v4
@@ -769,7 +868,7 @@ jobs:
           export KITE_DEADLINE=$(( $(cat "${RUNNER_TEMP}/job_start") + 360 * 60 - 85 * 60 ))
           echo "Compiling until $(date -u -d "@${KITE_DEADLINE}" +%H:%M) UTC in this part"
           set +e
-          python -u build.py --ci -j 2 2>&1 | tee "${RUNNER_TEMP}/engine.log"
+          python -u build.py --ci -j 4 2>&1 | tee "${RUNNER_TEMP}/engine.log"
           code=${PIPESTATUS[0]}
           set -e
           progress="$(grep -o '\[[0-9]*/[0-9]*\]' "${RUNNER_TEMP}/engine.log" | tail -1 || true)"
@@ -809,7 +908,7 @@ jobs:
           path: C:/ungoogled-chromium-windows/artifacts.zip
           overwrite: true
           compression-level: 0
-          retention-days: 3
+          retention-days: 10
       - name: Upload the installer and zip
         if: ${{ steps.build.outputs.status == 'completed' }}
         uses: actions/upload-artifact@v4
@@ -869,7 +968,7 @@ jobs:
           export KITE_DEADLINE=$(( $(cat "${RUNNER_TEMP}/job_start") + 360 * 60 - 85 * 60 ))
           echo "Compiling until $(date -u -d "@${KITE_DEADLINE}" +%H:%M) UTC in this part"
           set +e
-          python -u build.py --ci -j 2 2>&1 | tee "${RUNNER_TEMP}/engine.log"
+          python -u build.py --ci -j 4 2>&1 | tee "${RUNNER_TEMP}/engine.log"
           code=${PIPESTATUS[0]}
           set -e
           progress="$(grep -o '\[[0-9]*/[0-9]*\]' "${RUNNER_TEMP}/engine.log" | tail -1 || true)"
@@ -909,7 +1008,7 @@ jobs:
           path: C:/ungoogled-chromium-windows/artifacts.zip
           overwrite: true
           compression-level: 0
-          retention-days: 3
+          retention-days: 10
       - name: Upload the installer and zip
         if: ${{ steps.build.outputs.status == 'completed' }}
         uses: actions/upload-artifact@v4
@@ -969,7 +1068,7 @@ jobs:
           export KITE_DEADLINE=$(( $(cat "${RUNNER_TEMP}/job_start") + 360 * 60 - 85 * 60 ))
           echo "Compiling until $(date -u -d "@${KITE_DEADLINE}" +%H:%M) UTC in this part"
           set +e
-          python -u build.py --ci -j 2 2>&1 | tee "${RUNNER_TEMP}/engine.log"
+          python -u build.py --ci -j 4 2>&1 | tee "${RUNNER_TEMP}/engine.log"
           code=${PIPESTATUS[0]}
           set -e
           progress="$(grep -o '\[[0-9]*/[0-9]*\]' "${RUNNER_TEMP}/engine.log" | tail -1 || true)"
@@ -1009,7 +1108,7 @@ jobs:
           path: C:/ungoogled-chromium-windows/artifacts.zip
           overwrite: true
           compression-level: 0
-          retention-days: 3
+          retention-days: 10
       - name: Upload the installer and zip
         if: ${{ steps.build.outputs.status == 'completed' }}
         uses: actions/upload-artifact@v4
@@ -1069,7 +1168,7 @@ jobs:
           export KITE_DEADLINE=$(( $(cat "${RUNNER_TEMP}/job_start") + 360 * 60 - 85 * 60 ))
           echo "Compiling until $(date -u -d "@${KITE_DEADLINE}" +%H:%M) UTC in this part"
           set +e
-          python -u build.py --ci -j 2 2>&1 | tee "${RUNNER_TEMP}/engine.log"
+          python -u build.py --ci -j 4 2>&1 | tee "${RUNNER_TEMP}/engine.log"
           code=${PIPESTATUS[0]}
           set -e
           progress="$(grep -o '\[[0-9]*/[0-9]*\]' "${RUNNER_TEMP}/engine.log" | tail -1 || true)"
@@ -1109,7 +1208,7 @@ jobs:
           path: C:/ungoogled-chromium-windows/artifacts.zip
           overwrite: true
           compression-level: 0
-          retention-days: 3
+          retention-days: 10
       - name: Upload the installer and zip
         if: ${{ steps.build.outputs.status == 'completed' }}
         uses: actions/upload-artifact@v4
@@ -1169,7 +1268,7 @@ jobs:
           export KITE_DEADLINE=$(( $(cat "${RUNNER_TEMP}/job_start") + 360 * 60 - 85 * 60 ))
           echo "Compiling until $(date -u -d "@${KITE_DEADLINE}" +%H:%M) UTC in this part"
           set +e
-          python -u build.py --ci -j 2 2>&1 | tee "${RUNNER_TEMP}/engine.log"
+          python -u build.py --ci -j 4 2>&1 | tee "${RUNNER_TEMP}/engine.log"
           code=${PIPESTATUS[0]}
           set -e
           progress="$(grep -o '\[[0-9]*/[0-9]*\]' "${RUNNER_TEMP}/engine.log" | tail -1 || true)"
@@ -1209,7 +1308,7 @@ jobs:
           path: C:/ungoogled-chromium-windows/artifacts.zip
           overwrite: true
           compression-level: 0
-          retention-days: 3
+          retention-days: 10
       - name: Upload the installer and zip
         if: ${{ steps.build.outputs.status == 'completed' }}
         uses: actions/upload-artifact@v4
@@ -1269,7 +1368,7 @@ jobs:
           export KITE_DEADLINE=$(( $(cat "${RUNNER_TEMP}/job_start") + 360 * 60 - 85 * 60 ))
           echo "Compiling until $(date -u -d "@${KITE_DEADLINE}" +%H:%M) UTC in this part"
           set +e
-          python -u build.py --ci -j 2 2>&1 | tee "${RUNNER_TEMP}/engine.log"
+          python -u build.py --ci -j 4 2>&1 | tee "${RUNNER_TEMP}/engine.log"
           code=${PIPESTATUS[0]}
           set -e
           progress="$(grep -o '\[[0-9]*/[0-9]*\]' "${RUNNER_TEMP}/engine.log" | tail -1 || true)"
@@ -1309,7 +1408,7 @@ jobs:
           path: C:/ungoogled-chromium-windows/artifacts.zip
           overwrite: true
           compression-level: 0
-          retention-days: 3
+          retention-days: 10
       - name: Upload the installer and zip
         if: ${{ steps.build.outputs.status == 'completed' }}
         uses: actions/upload-artifact@v4
@@ -1369,7 +1468,7 @@ jobs:
           export KITE_DEADLINE=$(( $(cat "${RUNNER_TEMP}/job_start") + 360 * 60 - 85 * 60 ))
           echo "Compiling until $(date -u -d "@${KITE_DEADLINE}" +%H:%M) UTC in this part"
           set +e
-          python -u build.py --ci -j 2 2>&1 | tee "${RUNNER_TEMP}/engine.log"
+          python -u build.py --ci -j 4 2>&1 | tee "${RUNNER_TEMP}/engine.log"
           code=${PIPESTATUS[0]}
           set -e
           progress="$(grep -o '\[[0-9]*/[0-9]*\]' "${RUNNER_TEMP}/engine.log" | tail -1 || true)"
@@ -1409,7 +1508,7 @@ jobs:
           path: C:/ungoogled-chromium-windows/artifacts.zip
           overwrite: true
           compression-level: 0
-          retention-days: 3
+          retention-days: 10
       - name: Upload the installer and zip
         if: ${{ steps.build.outputs.status == 'completed' }}
         uses: actions/upload-artifact@v4
@@ -1469,7 +1568,7 @@ jobs:
           export KITE_DEADLINE=$(( $(cat "${RUNNER_TEMP}/job_start") + 360 * 60 - 85 * 60 ))
           echo "Compiling until $(date -u -d "@${KITE_DEADLINE}" +%H:%M) UTC in this part"
           set +e
-          python -u build.py --ci -j 2 2>&1 | tee "${RUNNER_TEMP}/engine.log"
+          python -u build.py --ci -j 4 2>&1 | tee "${RUNNER_TEMP}/engine.log"
           code=${PIPESTATUS[0]}
           set -e
           progress="$(grep -o '\[[0-9]*/[0-9]*\]' "${RUNNER_TEMP}/engine.log" | tail -1 || true)"
@@ -1509,7 +1608,7 @@ jobs:
           path: C:/ungoogled-chromium-windows/artifacts.zip
           overwrite: true
           compression-level: 0
-          retention-days: 3
+          retention-days: 10
       - name: Upload the installer and zip
         if: ${{ steps.build.outputs.status == 'completed' }}
         uses: actions/upload-artifact@v4
@@ -1567,7 +1666,7 @@ jobs:
           export KITE_DEADLINE=$(( $(cat "${RUNNER_TEMP}/job_start") + 360 * 60 - 85 * 60 ))
           echo "Compiling until $(date -u -d "@${KITE_DEADLINE}" +%H:%M) UTC in this part"
           set +e
-          python -u build.py --ci -j 2 2>&1 | tee "${RUNNER_TEMP}/engine.log"
+          python -u build.py --ci -j 4 2>&1 | tee "${RUNNER_TEMP}/engine.log"
           code=${PIPESTATUS[0]}
           set -e
           progress="$(grep -o '\[[0-9]*/[0-9]*\]' "${RUNNER_TEMP}/engine.log" | tail -1 || true)"

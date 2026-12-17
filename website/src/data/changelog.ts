@@ -476,6 +476,7 @@ export const changelog: ChangelogRelease[] = [
             date: '2026-12-17',
             changes: {
               Changed: [
+                'New builds reuse what earlier builds already compiled and only redo what changed. Windows builds also use the whole machine now.',
                 'The README explains what Kite does, what it can’t do, how it’s put together and how to help.',
                 'Nightly builds skip a night while a Beta is being built, so the Beta gets the free build machines.',
                 'Each processor type, such as Apple silicon, can be built again on its own without stopping the others.',

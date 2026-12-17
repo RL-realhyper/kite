@@ -46,6 +46,9 @@ jobs:
           persist-credentials: false
       - name: Layer Kite onto the engine
         run: bash kite/engine/linux/overlay.sh
+      - name: See whether an earlier build can be reused
+        id: earlier
+        run: echo "run=$(tail -n 1 kite/engine/rebuild/linux-arm64.txt | grep -oE 'continue [0-9]+' | cut -d ' ' -f 2)" >> "$GITHUB_OUTPUT"
       - uses: actions/setup-node@v4
         with:
           node-version: '22'
@@ -80,6 +83,7 @@ jobs:
         uses: ./kite/.github/actions/engine-linux
         with:
           prepare-only: "true"
+          earlier: ${{ steps.earlier.outputs.run }}
 
   linux_aarch64_build_01:
     name: Linux Arm64, part 1 of 10
