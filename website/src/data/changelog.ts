@@ -571,6 +571,7 @@ export const changelog: ChangelogRelease[] = [
                 'Switching between light and dark now spreads out from the button.',
                 'A new top bar: the highlight glides between links, Product and Help open into panels, and a small kite flies along the bar as you scroll.','Tidier spacing on phones: smaller gaps, even edges and neater cards.'],
               Added: [
+                'The website is now also in Spanish.',
                 'The website is now also in Dutch.',
                 'The website is now also in French, Italian, Polish and Brazilian Portuguese.',
                 'Headings blow in letter by letter or word by word, the big ones bend away from your mouse, name tags can be thrown around, the notes on the picture draw themselves, and the sections open up as you scroll. If your system asks for less motion, all of it stays still.',
