@@ -1,4 +1,5 @@
-import { LitElement, css, html, nothing } from 'lit';
+import { LitElement, css, nothing } from 'lit';
+import { html } from '../lib/i18n';
 import { bridge } from '../lib/bridge';
 import { applyAppearance, watchSystemAppearance } from '../lib/theme';
 import { focusRing } from '../components/controls';

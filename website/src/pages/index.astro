@@ -61,7 +61,7 @@ const requests = ['example.com/article', 'cdn.example.com/app.js', 'ads.trackern
       </div>
       <div class="glass browser reveal" aria-label="Simulated page load">
         <div class="bar"><span></span><span></span><span></span><div class="url mono">example.com/article</div><div class="count" aria-live="polite"><Icon name="shield-check" size={16} /><b id="blocked">0</b></div></div>
-        <ul class="requests mono" id="requests" data-requests={JSON.stringify(requests)}></ul>
+        <ul class="requests mono" id="requests" data-text-blocked="blocked" data-text-allowed="allowed" data-requests={JSON.stringify(requests)}></ul>
       </div>
     </div>
   </section>
@@ -190,7 +190,8 @@ const requests = ['example.com/article', 'cdn.example.com/app.js', 'ads.trackern
       const li = document.createElement('li');
       const isBlocked = BLOCK.test(r);
       li.className = isBlocked ? 'blocked' : '';
-      li.innerHTML = `<span></span><em>${isBlocked ? 'blocked' : 'allowed'}</em>`;
+      li.innerHTML = `<span></span><em></em>`;
+      li.lastElementChild!.textContent = (isBlocked ? list.dataset.textBlocked : list.dataset.textAllowed) ?? '';
       li.firstElementChild!.textContent = r;
       list.appendChild(li);
       if (isBlocked) counter.textContent = String(++blocked);

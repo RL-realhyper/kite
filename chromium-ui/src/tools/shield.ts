@@ -1,4 +1,5 @@
-import { html, nothing } from 'lit';
+import { nothing } from 'lit';
+import { html } from '../lib/i18n';
 import { sendWithPromise } from '../lib/native-prefs';
 import { siteName } from '../lib/sites';
 import { USER_AGENT_PRESETS, cleanUserAgent } from '../lib/user-agent';

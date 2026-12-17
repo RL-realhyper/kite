@@ -1,4 +1,5 @@
-import { css, html, nothing } from 'lit';
+import { css, nothing } from 'lit';
+import { html } from '../lib/i18n';
 import { addNativeListener, sendWithPromise } from '../lib/native-prefs';
 import { SYNC_KINDS, codeWords, safeTabs, seenText, syncProblem, syncStatus, type SyncDevice, type SyncOptions, type SyncSnapshot } from '../lib/sync';
 import { KitePage, pageStyles } from './page';

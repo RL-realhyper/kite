@@ -1,4 +1,5 @@
-import { css, html } from 'lit';
+import { css } from 'lit';
+import { html } from '../lib/i18n';
 
 export type VpnStatus = 'off' | 'connecting' | 'on';
 export const VPN_SKY: Record<VpnStatus, string> = {

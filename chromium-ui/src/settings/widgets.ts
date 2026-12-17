@@ -1,4 +1,5 @@
-import { LitElement, css, html, nothing } from 'lit';
+import { LitElement, css, nothing } from 'lit';
+import { html } from '../lib/i18n';
 import { bridge, type ImportSource, type SavedPassword, type SyncState } from '../lib/bridge';
 import type { VaultKeyHolder, VaultStatus } from '../lib/vault';
 import type { PrefValue, Prefs } from '../lib/prefs';

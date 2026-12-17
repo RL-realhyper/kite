@@ -1,4 +1,5 @@
-import { LitElement, css, html } from 'lit';
+import { LitElement, css } from 'lit';
+import { html } from '../lib/i18n';
 import '../styles/base.css';
 import '../components/controls';
 import '../browser/file-preview';

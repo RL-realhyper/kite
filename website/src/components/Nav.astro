@@ -28,7 +28,7 @@ const themes = [
       <span class="sun"><Icon name="sun" size={20} /></span><span class="moon"><Icon name="moon" size={20} /></span><span class="stars"><Icon name="stars" size={20} /></span>
     </button>
     <a class="btn primary small" href="/download/">Download</a>
-    <button class="icon-btn menu-toggle" type="button" aria-label="Menu" aria-expanded="false" aria-controls="nav-sheet"><span></span><span></span></button>
+    <button class="icon-btn menu-toggle" type="button" data-text-open="Menu" data-text-close="Close menu" aria-label="Menu" aria-expanded="false" aria-controls="nav-sheet"><span></span><span></span></button>
     <span class="flight" aria-hidden="true"><span class="trail" style="animation-timeline:scroll(root)"></span><span class="flyer" style="animation-timeline:scroll(root)"><svg width="15" height="20" viewBox="0 0 15 20"><path class="left" d="M7.2 0 .6 6.6l6.6 12z" /><path class="right" d="m7.8 0 6.6 6.6-6.6 12z" /></svg></span></span>
   </nav>
   <div class="panel glass" hidden>
@@ -234,7 +234,7 @@ const themes = [
     panel.addEventListener('pointerleave', leave);
     bar.addEventListener('pointermove', (event) => { bar.style.setProperty('--sheen', `${event.clientX - bar.getBoundingClientRect().left}px`); }, { passive: true });
 
-    const setSheet = (value: boolean) => { menu.setAttribute('aria-expanded', String(value)); menu.setAttribute('aria-label', value ? 'Close menu' : 'Menu'); showSheet(value); };
+    const setSheet = (value: boolean) => { menu.setAttribute('aria-expanded', String(value)); menu.setAttribute('aria-label', (value ? menu.dataset.textClose : menu.dataset.textOpen) ?? ''); showSheet(value); };
     menu.addEventListener('click', () => { setThemes(false); setSheet(menu.getAttribute('aria-expanded') !== 'true'); });
     const setThemes = (value: boolean) => { toggle.setAttribute('aria-expanded', String(value)); showThemes(value); };
     const closeAll = () => { open(-1); setSheet(false); setThemes(false); };
@@ -277,8 +277,9 @@ const themes = [
 
     document.addEventListener('astro:page-load', () => {
       closeAll();
-      const path = location.pathname;
-      const inside = (link: HTMLAnchorElement) => (link.pathname === '/docs/' ? /^\/docs\/(install.*)?$/.test(path) : link.pathname !== '/' && path.startsWith(link.pathname));
+      const plain = (path: string) => path.replace(/^\/[a-z]{2}(?:-[a-z]{2})?(?=\/)/, '');
+      const path = plain(location.pathname);
+      const inside = (link: HTMLAnchorElement) => (plain(link.pathname) === '/docs/' ? /^\/docs\/(install.*)?$/.test(path) : plain(link.pathname) !== '/' && path.startsWith(plain(link.pathname)));
       root.querySelectorAll<HTMLAnchorElement>('.link[href], .pane a, .sheet a:not(.btn)').forEach((link) => {
         const on = inside(link);
         link.classList.toggle('here', on);

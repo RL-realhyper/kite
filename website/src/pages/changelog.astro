@@ -49,7 +49,7 @@ const items = (day: ChangelogDay) => ORDER.flatMap((kind) => (day.changes[kind] 
                   </summary>
                   {c.days.map((day, index) => {
                     const list = (
-                      <ul>{items(day).map((item) => <li><span class:list={['kind', item.kind.toLowerCase()]}>{item.kind}</span><span>{item.text}</span></li>)}</ul>
+                      <ul>{items(day).map((item) => <li><span class:list={['kind', item.kind.toLowerCase()]}>{item.kind}</span><span lang="en" translate="no">{item.text}</span></li>)}</ul>
                     );
                     return index === 0
                       ? <div class="day"><h4><time datetime={day.date}>{long(day.date)}</time></h4>{list}</div>

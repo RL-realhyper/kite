@@ -9,7 +9,7 @@ const mb = (b: number) => `${(b / 1048576).toFixed(0)} MB`;
   <section class="head">
     <div class="wrap stack" style="align-items:center;text-align:center">
       <h1 class="display display-l">Download {productName}</h1>
-      <p class="lede" id="detected">Free for Windows, macOS, Linux and Android.</p>
+      <p class="lede" id="detected" data-text-found="Looks like you’re on {system}.">Free for Windows, macOS, Linux and Android.</p>
       {!release.version && (
         <div class="soon glass"><Icon name="sparkle" size={18} /><span>Kite is still in development. The first release will be Kite Beta. There are no builds yet, and this page will never link to a download until a real, verified release exists.</span></div>
       )}
@@ -113,7 +113,8 @@ gh attestation verify kite-beta-&lt;version&gt;-macos-arm64.dmg --repo RL-realhy
     const { os, arch } = await detect();
     if (os === 'other') return;
     const label = arch === 'unknown' ? NAMES[os] : `${NAMES[os]} (${ARCH[os][arch]})`;
-    document.getElementById('detected')!.textContent = `Looks like you’re on ${label}.`;
+    const detected = document.getElementById('detected')!;
+    detected.textContent = (detected.dataset.textFound ?? '').replace('{system}', label);
     const section = list.querySelector<HTMLElement>(`[data-platform="${os}"]`);
     if (!section) return;
     section.classList.add('detected');

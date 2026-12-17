@@ -1,4 +1,5 @@
-import { LitElement, css, html, nothing } from 'lit';
+import { LitElement, css, nothing } from 'lit';
+import { html } from '../lib/i18n';
 import { unsafeSVG } from 'lit/directives/unsafe-svg.js';
 import { iconSvg } from '../lib/icons';
 

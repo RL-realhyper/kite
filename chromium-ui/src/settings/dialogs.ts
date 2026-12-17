@@ -1,4 +1,5 @@
-import { LitElement, css, html, nothing } from 'lit';
+import { LitElement, css, nothing } from 'lit';
+import { html } from '../lib/i18n';
 import { bridge, type ClearRange, type ClearType, type ImportItem, type ImportProgress, type ImportResult, type ImportSource } from '../lib/bridge';
 import { formatBytes } from '../lib/format';
 import { widgetStyles } from './widgets';

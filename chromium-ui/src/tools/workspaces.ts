@@ -1,4 +1,5 @@
-import { css, html, nothing } from 'lit';
+import { css, nothing } from 'lit';
+import { html } from '../lib/i18n';
 import { GROUP_COLORS, type GroupColor } from '../browser/model';
 import { sendWithPromise } from '../lib/native-prefs';
 import { KitePage, pageStyles } from './page';

@@ -1,4 +1,5 @@
-import { LitElement, css, html, nothing } from 'lit';
+import { LitElement, css, nothing } from 'lit';
+import { html } from '../lib/i18n';
 import { CHANNEL_KITES, currentChannel } from '../lib/channel';
 import { bridge, type Shortcut } from '../lib/bridge';
 import type { PrefValue, Prefs } from '../lib/prefs';

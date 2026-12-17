@@ -296,7 +296,8 @@ export const changelog: ChangelogRelease[] = [
             changes: {
               Changed: ['The welcome says exactly what can be imported today: Firefox, or a bookmarks file from any browser.'],
               Fixed: ['The welcome and Kite’s starting settings are built into the browser itself, so they also appear on the Mac and with the normal Windows installer.'],
-              Added: ['Android has its own welcome now: what Kite does, how to get around, and picking a search engine. It replaces Chromium’s start screen.'],
+              Added: [
+                'Kite’s own pages, such as the welcome, settings and new tab, can appear in other languages.','Android has its own welcome now: what Kite does, how to get around, and picking a search engine. It replaces Chromium’s start screen.'],
             },
           },
           {
@@ -502,6 +503,7 @@ export const changelog: ChangelogRelease[] = [
                 'Switching between light and dark now spreads out from the button.',
                 'A new top bar: the highlight glides between links, Product and Help open into panels, and a small kite flies along the bar as you scroll.','Tidier spacing on phones: smaller gaps, even edges and neater cards.'],
               Added: [
+                'A language menu at the very bottom of every page, ready for about 20 languages. Visitors get their own language automatically, and nothing is sent to a translation service while you browse.',
                 'An OLED mode with a true black background, next to Light, Dark and Automatic in the new theme menu.',
                 'A comparison page: Kite next to Chrome, Edge, Firefox, Safari and Brave, with a slider you can drag, and the places where the others are ahead.','A list of common questions on the home page, with more on the FAQ page.'],
             },

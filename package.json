@@ -24,12 +24,13 @@
     "ui:dev": "npm run dev -w chromium-ui",
     "ui:build": "npm run build -w chromium-ui",
     "site:dev": "npm run dev -w website",
-    "site:build": "npm run build -w website",
+    "site:build": "npm run build -w website && node tools/i18n/site.mjs",
     "helpers:build": "node tools/build-helpers.mjs",
     "strip-comments": "node tools/strip-comments.mjs",
     "prototype": "npm run ui:build && node tools/prototype.mjs",
     "workflows": "node tools/engine-workflows.mjs",
-    "workflows:check": "node tools/engine-workflows.mjs --check"
+    "workflows:check": "node tools/engine-workflows.mjs --check",
+    "translate": "node tools/i18n/translate.mjs"
   },
   "devDependencies": {
     "@resvg/resvg-js": "2.6.2",

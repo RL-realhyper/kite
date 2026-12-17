@@ -1,4 +1,5 @@
-import { css, html, nothing } from 'lit';
+import { css, nothing } from 'lit';
+import { html } from '../lib/i18n';
 import { VPN_SKY, vpnScene, vpnSkyStyles, type VpnStatus } from '../components/vpn-sky';
 import { addNativeListener, sendWithPromise } from '../lib/native-prefs';
 import { VPN_FILTERS, cleanAccount, fullRoute, pagesArePaused, placeOf, problemText, statusText, timeLeft, type VpnCountry, type VpnRoute, type VpnSnapshot } from '../lib/vpn';

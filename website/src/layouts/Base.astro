@@ -34,6 +34,13 @@ const canonical = new URL(Astro.url.pathname, Astro.site);
     <meta name="referrer" content="strict-origin-when-cross-origin" />
     <script is:inline>
       (() => {
+        const offered = (document.documentElement.dataset.languages ?? '').split(' ');
+        if (location.pathname !== '/' || offered.length < 2) return;
+        const wanted = [localStorage.getItem('kite-language') ?? navigator.language].map((tag) => tag.toLowerCase());
+        const match = offered.find((id) => wanted.includes(id)) ?? offered.find((id) => id.split('-')[0] === wanted[0].split('-')[0]);
+        if (match && match !== 'en') location.replace(`/${match}/`);
+      })();
+      (() => {
         const canvas = { day: '#BFDDFF', twilight: '#070B1C', oled: '#000000' };
         const system = matchMedia('(prefers-color-scheme: dark)');
         window.applyKiteTheme = () => {
