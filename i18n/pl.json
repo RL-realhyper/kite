@@ -1588,5 +1588,7 @@
   "Tabs you open from the same page gather in a group by themselves, and the Shield button shows how much it stopped.": "Karty otwarte z tej samej strony same zbierają się w grupę, a przycisk Shield pokazuje, ile zatrzymał.",
   "Container tabs keep their own cookies and sign-ins, so you can use two accounts on one site or keep your bank apart.": "Karty w kontenerach mają własne pliki cookie i logowania, więc możesz używać dwóch kont na jednej stronie albo oddzielić swój bank.",
   "Use two accounts on one site, or keep your bank apart: each container has its own cookies. It’s written and goes into an upcoming test build.": "Używaj dwóch kont na jednej stronie albo oddziel swój bank: każdy kontener ma własne pliki cookie. To już napisane i trafi do jednej z najbliższych wersji testowych.",
-  "A master password for your saved logins": "Jedno hasło główne do zapisanych logowań"
+  "A master password for your saved logins": "Jedno hasło główne do zapisanych logowań",
+  "Kite’s own font is used for tabs, the address bar and menus in the window, not just on Kite’s pages.": "Krój pisma Kite jest używany na kartach, pasku adresu i w menu okna, a nie tylko na stronach Kite.",
+  "The Workspaces button sits right before your tabs. With tabs in the sidebar it stays in the toolbar.": "Przycisk obszarów roboczych jest tuż przed kartami. Gdy karty są na pasku bocznym, zostaje na pasku narzędzi."
 }

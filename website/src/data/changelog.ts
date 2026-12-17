@@ -35,6 +35,7 @@ export const changelog: ChangelogRelease[] = [
           {
             date: '2026-12-17',
             changes: {
+              Changed: ['The Workspaces button sits right before your tabs. With tabs in the sidebar it stays in the toolbar.'],
               Added: [
                 'Container tabs keep their own cookies and sign-ins, so you can use two accounts on one site or keep your bank apart.',
                 'Tabs you open from the same page gather in a group by themselves, and the Shield button shows how much it stopped.',
@@ -416,6 +417,7 @@ export const changelog: ChangelogRelease[] = [
               Changed: ['The browser window now looks like Kite all the way: our own icons, sky colours, a bigger address bar and no leftover title bar on Linux.'],
               Fixed: ['The built-in settings show the Kite logo instead of Chromium’s.'],
               Added: [
+                'Kite’s own font is used for tabs, the address bar and menus in the window, not just on Kite’s pages.',
                 'In the real browser the page now sits in a rounded frame, and the tab bar and toolbar share one calm colour with a bright address bar.','Kite’s pages and the address bar show the kite instead of a plain globe.'],
             },
           },

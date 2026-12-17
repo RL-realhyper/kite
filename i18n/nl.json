@@ -1322,5 +1322,7 @@
   "Tabs you open from the same page gather in a group by themselves, and the Shield button shows how much it stopped.": "Tabbladen die je vanaf dezelfde pagina opent, komen vanzelf samen in een groep, en de Shield-knop laat zien hoeveel hij heeft gestopt.",
   "Container tabs keep their own cookies and sign-ins, so you can use two accounts on one site or keep your bank apart.": "Containertabbladen houden hun eigen cookies en aanmeldingen, zodat je twee accounts op één site kunt gebruiken of je bank apart kunt houden.",
   "Use two accounts on one site, or keep your bank apart: each container has its own cookies. It’s written and goes into an upcoming test build.": "Gebruik twee accounts op één site of houd je bank apart: elke container heeft eigen cookies. Het is geschreven en komt in een volgende testversie.",
-  "A master password for your saved logins": "Een hoofdwachtwoord voor je opgeslagen aanmeldingen"
+  "A master password for your saved logins": "Een hoofdwachtwoord voor je opgeslagen aanmeldingen",
+  "Kite’s own font is used for tabs, the address bar and menus in the window, not just on Kite’s pages.": "Kite’s eigen lettertype wordt gebruikt voor tabbladen, de adresbalk en menu’s in het venster, niet alleen op Kite’s pagina’s.",
+  "The Workspaces button sits right before your tabs. With tabs in the sidebar it stays in the toolbar.": "De knop voor werkruimten staat direct vóór je tabbladen. Met tabbladen in de zijbalk blijft hij in de werkbalk."
 }

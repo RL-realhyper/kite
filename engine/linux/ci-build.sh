@@ -93,6 +93,7 @@ kite_files=(
   chrome/browser/ui/tabs/tab_style.cc
   chrome/browser/ui/toolbar/app_menu_model.cc
   chrome/browser/ui/views/frame/browser_view.cc
+  chrome/browser/ui/views/frame/horizontal_tab_strip_region_view.cc
   chrome/browser/ui/views/frame/layout/browser_view_tabbed_layout_impl.cc
   chrome/browser/ui/views/frame/vertical_tab_strip_region_view.cc
   chrome/browser/ui/views/sharing_hub/screenshot/screenshot_captured_bubble.cc

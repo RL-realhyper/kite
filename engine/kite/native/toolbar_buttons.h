@@ -7,9 +7,16 @@
 class BrowserWindowInterface;
 class ToolbarButton;
 
+namespace views {
+class View;
+}
+
 namespace kite {
 
 std::vector<std::unique_ptr<ToolbarButton>> CreateToolbarButtons(
+    BrowserWindowInterface* browser);
+
+std::unique_ptr<views::View> CreateTabStripButton(
     BrowserWindowInterface* browser);
 
 }  // namespace kite

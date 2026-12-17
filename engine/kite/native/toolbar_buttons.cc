@@ -17,11 +17,15 @@
 #include "chrome/browser/kite/kite_panel.h"
 #include "chrome/browser/kite/tab_grouping.h"
 #include "chrome/browser/kite/vpn_service.h"
+#include "chrome/browser/profiles/profile.h"
 #include "chrome/browser/ui/browser_commands.h"
 #include "chrome/browser/ui/browser_window/public/browser_window_interface.h"
 #include "chrome/browser/ui/tabs/tab_strip_model.h"
 #include "chrome/browser/ui/tabs/tab_strip_model_observer.h"
 #include "chrome/browser/ui/views/toolbar/toolbar_button.h"
+#include "chrome/common/pref_names.h"
+#include "components/prefs/pref_change_registrar.h"
+#include "components/prefs/pref_service.h"
 #include "components/subresource_filter/content/browser/kite_blocked_count.h"
 #include "content/public/browser/web_contents.h"
 #include "ui/accessibility/ax_enums.mojom.h"
@@ -31,9 +35,11 @@
 #include "ui/color/color_id.h"
 #include "ui/color/color_provider.h"
 #include "ui/events/event.h"
+#include "ui/gfx/geometry/insets.h"
 #include "ui/gfx/vector_icon_types.h"
 #include "ui/views/accessibility/view_accessibility.h"
 #include "ui/views/layout/flex_layout_types.h"
+#include "ui/views/view.h"
 #include "ui/views/view_class_properties.h"
 
 namespace kite {
@@ -41,6 +47,7 @@ namespace kite {
 namespace {
 
 constexpr int kFirstToHide = 100;
+constexpr int kBesideTabs = 6;
 
 void RunCommand(BrowserWindowInterface* browser,
                 int command,
@@ -238,7 +245,45 @@ class KiteVpnButton : public KitePageButton {
 BEGIN_METADATA(KiteVpnButton)
 END_METADATA
 
+class KiteSidebarWorkspacesButton : public KitePageButton {
+  METADATA_HEADER(KiteSidebarWorkspacesButton, KitePageButton)
+
+ public:
+  explicit KiteSidebarWorkspacesButton(BrowserWindowInterface* browser)
+      : KitePageButton(browser,
+                       IDC_KITE_WORKSPACES,
+                       kKiteWorkspacesIcon,
+                       u"Workspaces") {
+    prefs_.Init(browser->GetProfile()->GetPrefs());
+    prefs_.Add(prefs::kVerticalTabsEnabled,
+               base::BindRepeating(&KiteSidebarWorkspacesButton::Update,
+                                   base::Unretained(this)));
+    Update();
+  }
+
+ private:
+  void Update() {
+    SetVisible(prefs_.prefs()->GetBoolean(prefs::kVerticalTabsEnabled));
+  }
+
+  PrefChangeRegistrar prefs_;
+};
+
+BEGIN_METADATA(KiteSidebarWorkspacesButton)
+END_METADATA
+
 }  // namespace
+
+std::unique_ptr<views::View> CreateTabStripButton(
+    BrowserWindowInterface* browser) {
+  auto button = std::make_unique<KitePageButton>(
+      browser, IDC_KITE_WORKSPACES, kKiteWorkspacesIcon, u"Workspaces");
+  button->SetProperty(views::kCrossAxisAlignmentKey,
+                      views::LayoutAlignment::kCenter);
+  button->SetProperty(views::kMarginsKey,
+                      gfx::Insets::TLBR(0, kBesideTabs, 0, 0));
+  return button;
+}
 
 std::vector<std::unique_ptr<ToolbarButton>> CreateToolbarButtons(
     BrowserWindowInterface* browser) {
@@ -246,8 +291,7 @@ std::vector<std::unique_ptr<ToolbarButton>> CreateToolbarButtons(
   buttons.push_back(std::make_unique<KiteContainerButton>(browser));
   buttons.push_back(std::make_unique<KiteShieldButton>(browser));
   buttons.push_back(std::make_unique<KiteVpnButton>(browser));
-  buttons.push_back(std::make_unique<KitePageButton>(
-      browser, IDC_KITE_WORKSPACES, kKiteWorkspacesIcon, u"Workspaces"));
+  buttons.push_back(std::make_unique<KiteSidebarWorkspacesButton>(browser));
   return buttons;
 }
 

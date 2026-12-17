@@ -1639,5 +1639,7 @@
   "“Open here” opens {0} again in that container.": "„Hier öffnen“ öffnet {0} noch einmal in diesem Container.",
   "Container tabs keep their own cookies and sign-ins, so you can use two accounts on one site or keep your bank apart.": "Container-Tabs behalten eigene Cookies und Anmeldungen. So kannst du zwei Konten auf einer Website nutzen oder deine Bank abtrennen.",
   "Use two accounts on one site, or keep your bank apart: each container has its own cookies. It’s written and goes into an upcoming test build.": "Nutze zwei Konten auf einer Website oder trenne deine Bank ab: Jeder Container hat eigene Cookies. Es ist geschrieben und kommt in eine der nächsten Testversionen.",
-  "A master password for your saved logins": "Ein Hauptpasswort für deine gespeicherten Anmeldungen"
+  "A master password for your saved logins": "Ein Hauptpasswort für deine gespeicherten Anmeldungen",
+  "Kite’s own font is used for tabs, the address bar and menus in the window, not just on Kite’s pages.": "Kites eigene Schrift gilt jetzt auch für Tabs, Adressleiste und Menüs im Fenster, nicht nur auf Kites Seiten.",
+  "The Workspaces button sits right before your tabs. With tabs in the sidebar it stays in the toolbar.": "Die Schaltfläche für Arbeitsbereiche sitzt direkt vor deinen Tabs. Mit Tabs in der Seitenleiste bleibt sie in der Symbolleiste."
 }

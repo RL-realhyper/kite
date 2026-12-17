@@ -156,6 +156,38 @@ def paint_sky(src):
     features.replace_once(view, LAID_OUT, SKY + LAID_OUT)
 
 
+STRIP = "chrome/browser/ui/views/frame/horizontal_tab_strip_region_view"
+STRIP_MEMBER = "  bool tab_strip_set_ = false;\n"
+STRIP_ADDED = "  tab_strip_ = AddChildView(CreateTabStrip(this, browser_view));\n"
+STRIP_BUTTON = """  if (browser &&
+      browser->GetType() == BrowserWindowInterface::Type::TYPE_NORMAL &&
+      !browser->GetProfile()->IsOffTheRecord()) {
+    kite_button_ = AddChildView(kite::CreateTabStripButton(browser));
+  }
+
+"""
+STRIP_ORDER = """views::View::Views HorizontalTabStripRegionViewOld::GetChildrenInZOrder() {
+  views::View::Views children;
+
+"""
+STRIP_BUTTON_ORDER = """  if (kite_button_) {
+    children.emplace_back(kite_button_.get());
+  }
+
+"""
+
+
+def add_strip_button(src):
+    features.replace_once(
+        src / f"{STRIP}.h", STRIP_MEMBER, STRIP_MEMBER + "  raw_ptr<views::View> kite_button_ = nullptr;\n"
+    )
+    code = src / f"{STRIP}.cc"
+    features.add_include(code, "chrome/browser/ui/views/frame/horizontal_tab_strip_region_view.h", "chrome/browser/kite/toolbar_buttons.h")
+    features.add_include(code, "chrome/browser/kite/toolbar_buttons.h", "chrome/browser/profiles/profile.h")
+    features.replace_once(code, STRIP_ADDED, STRIP_BUTTON + STRIP_ADDED)
+    features.replace_once(code, STRIP_ORDER, STRIP_ORDER + STRIP_BUTTON_ORDER)
+
+
 def add_buttons(src, kite):
     icons = src / "chrome/app/vector_icons"
     for name in ICONS:
@@ -200,6 +232,7 @@ def apply(src, kite):
     shape_tabs(src)
     frame_page(src)
     add_buttons(src, kite)
+    add_strip_button(src)
     quiet_window(src)
     paint_sky(src)
     kite_icons.apply(src, kite)
