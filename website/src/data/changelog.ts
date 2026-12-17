@@ -475,6 +475,7 @@ export const changelog: ChangelogRelease[] = [
                 'The Mac builds have the tools they need to build the VPN and sync programs.',
                 'The Windows build no longer stops when it adds Kite’s VPN and sync programs to the installer.','Publishing a finished build no longer stops when the code has moved on in the meantime.'],
               Added: [
+                'The finished Linux version passed our checks: ad blocking, hidden ad boxes, fingerprinting protection and clean links all work.',
                 'Every finished Linux build is now also checked by importing from made-up Chrome, Edge and Brave profiles.',
                 'Finished builds are started on a virtual screen and clicked through automatically, with pictures.',
                 'The first complete Kite was built: the Linux version installs on Debian, Ubuntu, Fedora and openSUSE, and as a Flatpak.','Shield’s page rules have their own tests that run after every change.'],

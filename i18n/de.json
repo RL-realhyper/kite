@@ -1570,5 +1570,8 @@
   "The website is now also in French, Italian, Polish and Brazilian Portuguese.": "Die Website gibt es jetzt auch auf Französisch, Italienisch, Polnisch und brasilianischem Portugiesisch.",
   "On phones, the menu bar sits in the middle again.": "Auf Handys sitzt die Menüleiste wieder in der Mitte.",
   "The website is now also in Dutch.": "Die Website gibt es jetzt auch auf Niederländisch.",
-  "The website is now also in Spanish.": "Die Website gibt es jetzt auch auf Spanisch."
+  "The website is now also in Spanish.": "Die Website gibt es jetzt auch auf Spanisch.",
+  "No empty boxes where ads were": "Keine leeren Kästen, wo Werbung war",
+  "YouTube without ads<a id=\"0\">It worked in our tests in another Chromium browser, not inside Kite yet.</a>": "YouTube ohne Werbung<a id=\"0\">Es hat in unseren Tests in einem anderen Chromium-Browser funktioniert, aber noch nicht in Kite.</a>",
+  "The finished Linux version passed our checks: ad blocking, hidden ad boxes, fingerprinting protection and clean links all work.": "Die fertige Linux-Version hat unsere Prüfungen bestanden: Werbeblocker, ausgeblendete Werbekästen, Fingerprinting-Schutz und saubere Links funktionieren."
 }

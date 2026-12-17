@@ -23,9 +23,10 @@ export const groups: { title: string; rows: { label: string; note?: string; stat
   ] },
   { title: 'Privacy', rows: [
     { label: 'Ad and tracker blocking', note: 'Checked with a well-known ad server.', states: desktop('works', 'written', 'written') },
-    { label: 'YouTube without ads, and no empty ad boxes', note: 'It worked in our tests in another Chromium browser, not inside Kite yet.', states: desktop('written', 'written', 'written') },
-    { label: 'Fingerprinting protection', states: desktop('written', 'written', 'written') },
-    { label: 'Tracking codes removed from links', states: desktop('written', 'written', 'written') },
+    { label: 'No empty boxes where ads were', states: desktop('works', 'written', 'written') },
+    { label: 'YouTube without ads', note: 'It worked in our tests in another Chromium browser, not inside Kite yet.', states: desktop('written', 'written', 'written') },
+    { label: 'Fingerprinting protection', states: desktop('works', 'written', 'written') },
+    { label: 'Tracking codes removed from links', states: desktop('works', 'written', 'written') },
     { label: 'Mullvad VPN', note: 'The tunnel passes our tests outside the browser. It hasn’t been tried with a real account.', states: desktop('written', 'written', 'planned') },
   ] },
   { title: 'Your things', rows: [
