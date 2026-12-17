@@ -1,1 +1,2 @@
 2026-12-17 First build on its own, after the setup fixes
+2026-12-17 Again, with the Go link the graphics code needs on ARM

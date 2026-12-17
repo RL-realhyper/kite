@@ -10,6 +10,15 @@ prepare_only="${_prepare_only:-false}"
 final_part="${_gha_final:-false}"
 slice_seconds="${KITE_SLICE_SECONDS:-18000}"
 
+link_native_go() {
+  local folder
+  [ "$(uname -m)" = aarch64 ] || return 0
+  folder="${_src_dir}/third_party/dawn/tools/golang/linux-arm64/bin"
+  mkdir -p "${folder}"
+  ln -sf "$(command -v go)" "${folder}/go"
+  "${folder}/go" version
+}
+
 if [ "${prepare_only}" = true ]; then
   fetch_sources false false ""
   apply_patches
@@ -20,6 +29,7 @@ if [ "${prepare_only}" = true ]; then
   write_gn_args
   fix_tool_downloading
   setup_toolchain
+  link_native_go
   gn_gen
   exit 0
 fi
@@ -28,6 +38,7 @@ export RUSTC_BOOTSTRAP=1
 export RUSTFLAGS+=' -Clink-args=-Wl,-z,origin -Clink-args=-Wl,-rpath,$ORIGIN/../lib'
 
 cd "${_src_dir}"
+link_native_go
 
 kite_files=(
   chrome/browser/browser_features.cc
