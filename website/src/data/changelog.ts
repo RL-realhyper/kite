@@ -287,6 +287,7 @@ export const changelog: ChangelogRelease[] = [
           {
             date: '2026-12-17',
             changes: {
+              Changed: ['The welcome says exactly what can be imported today: Firefox, or a bookmarks file from any browser.'],
               Fixed: ['The welcome and Kite’s starting settings are built into the browser itself, so they also appear on the Mac and with the normal Windows installer.'],
               Added: ['Android has its own welcome now: what Kite does, how to get around, and picking a search engine. It replaces Chromium’s start screen.'],
             },
