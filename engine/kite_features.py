@@ -120,6 +120,13 @@ NATIVE_FILES = {
     "tab_grouping.h": "chrome/browser/kite",
     "toolbar_buttons.cc": "chrome/browser/kite",
     "toolbar_buttons.h": "chrome/browser/kite",
+    "kite_password_database.cc": "components/password_manager/core/browser/password_store",
+    "kite_password_keys.cc": "components/password_manager/core/browser/password_store",
+    "kite_password_keys.h": "components/password_manager/core/browser/password_store",
+    "kite_password_lock.cc": "components/password_manager/core/browser/password_store",
+    "kite_password_lock.h": "components/password_manager/core/browser/password_store",
+    "password_lock.cc": "chrome/browser/kite",
+    "password_lock.h": "chrome/browser/kite",
     "containers.cc": "chrome/browser/kite",
     "containers.h": "chrome/browser/kite",
     "kite_panel.cc": "chrome/browser/kite",
@@ -987,6 +994,8 @@ def apply(src, kite):
     kite_panel.apply(src)
     import kite_containers
     kite_containers.apply(src)
+    import kite_passwords
+    kite_passwords.apply(src)
     import kite_font
     kite_font.apply(src)
     import kite_updates

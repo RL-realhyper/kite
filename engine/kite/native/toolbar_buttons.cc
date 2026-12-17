@@ -7,6 +7,7 @@
 #include "base/callback_list.h"
 #include "base/functional/bind.h"
 #include "base/memory/raw_ptr.h"
+#include "base/memory/raw_ref.h"
 #include "base/memory/weak_ptr.h"
 #include "base/strings/strcat.h"
 #include "base/strings/string_number_conversions.h"
@@ -15,6 +16,7 @@
 #include "chrome/app/vector_icons/vector_icons.h"
 #include "chrome/browser/kite/containers.h"
 #include "chrome/browser/kite/kite_panel.h"
+#include "chrome/browser/kite/password_lock.h"
 #include "chrome/browser/kite/tab_grouping.h"
 #include "chrome/browser/kite/vpn_service.h"
 #include "chrome/browser/profiles/profile.h"
@@ -24,6 +26,7 @@
 #include "chrome/browser/ui/tabs/tab_strip_model_observer.h"
 #include "chrome/browser/ui/views/toolbar/toolbar_button.h"
 #include "chrome/common/pref_names.h"
+#include "components/password_manager/core/browser/password_store/kite_password_lock.h"
 #include "components/prefs/pref_change_registrar.h"
 #include "components/prefs/pref_service.h"
 #include "components/subresource_filter/content/browser/kite_blocked_count.h"
@@ -210,6 +213,36 @@ class KiteContainerButton : public ToolbarButton, public TabStripModelObserver {
 BEGIN_METADATA(KiteContainerButton)
 END_METADATA
 
+class KiteUnlockButton : public ToolbarButton {
+  METADATA_HEADER(KiteUnlockButton, ToolbarButton)
+
+ public:
+  explicit KiteUnlockButton(BrowserWindowInterface* browser)
+      : ToolbarButton(base::BindRepeating(
+            [](BrowserWindowInterface* window) {
+              TogglePanel(window, "passwords");
+            },
+            browser)),
+        lock_(PasswordLockFor(browser->GetProfile())) {
+    const std::u16string label = u"Unlock your saved passwords";
+    SetVectorIcon(kKiteKeyIcon);
+    SetTooltipText(label);
+    GetViewAccessibility().SetName(label, ax::mojom::NameFrom::kAttribute);
+    subscription_ = lock_->AddCallback(base::BindRepeating(
+        &KiteUnlockButton::Update, base::Unretained(this)));
+    Update();
+  }
+
+ private:
+  void Update() { SetVisible(lock_->wanted()); }
+
+  const raw_ref<password_manager::KitePasswordLock> lock_;
+  base::CallbackListSubscription subscription_;
+};
+
+BEGIN_METADATA(KiteUnlockButton)
+END_METADATA
+
 class KiteVpnButton : public KitePageButton {
   METADATA_HEADER(KiteVpnButton, KitePageButton)
 
@@ -289,6 +322,7 @@ std::vector<std::unique_ptr<ToolbarButton>> CreateToolbarButtons(
     BrowserWindowInterface* browser) {
   std::vector<std::unique_ptr<ToolbarButton>> buttons;
   buttons.push_back(std::make_unique<KiteContainerButton>(browser));
+  buttons.push_back(std::make_unique<KiteUnlockButton>(browser));
   buttons.push_back(std::make_unique<KiteShieldButton>(browser));
   buttons.push_back(std::make_unique<KiteVpnButton>(browser));
   buttons.push_back(std::make_unique<KiteSidebarWorkspacesButton>(browser));

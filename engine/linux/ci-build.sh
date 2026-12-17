@@ -41,6 +41,12 @@ cd "${_src_dir}"
 link_native_go
 
 kite_files=(
+  chrome/browser/password_manager/chrome_password_manager_client.cc
+  components/password_manager/core/browser/password_store/kite_password_database.cc
+  components/password_manager/core/browser/password_store/kite_password_keys.cc
+  components/password_manager/core/browser/password_store/kite_password_lock.cc
+  components/password_manager/core/browser/password_store/login_database.cc
+  components/password_manager/core/browser/password_store/login_database_posix.cc
   skia/ext/font_utils.cc
   ui/gfx/platform_font_skia.cc
   ui/gfx/render_text_harfbuzz.cc
@@ -58,6 +64,7 @@ kite_files=(
   chrome/browser/kite/helper_process.cc
   chrome/browser/kite/kite_panel.cc
   chrome/browser/kite/link_cleaner.cc
+  chrome/browser/kite/password_lock.cc
   chrome/browser/kite/site_identity.cc
   chrome/browser/importer/external_process_importer_client.cc
   chrome/browser/importer/importer_list.cc
@@ -103,6 +110,7 @@ kite_files=(
   chrome/browser/ui/webui/chrome_web_ui_configs.cc
   chrome/browser/ui/webui/kite/kite_containers_handler.cc
   chrome/browser/ui/webui/kite/kite_panel_handler.cc
+  chrome/browser/ui/webui/kite/kite_password_handler.cc
   chrome/browser/ui/webui/kite/kite_prefs_handler.cc
   chrome/browser/ui/webui/kite/kite_sites_handler.cc
   chrome/browser/ui/webui/kite/kite_sync_handler.cc

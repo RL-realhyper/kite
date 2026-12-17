@@ -19,9 +19,16 @@ const server = createServer((request, reply) => {
 const settings = mkdtempSync(join(tmpdir(), 'kite-others-'));
 writeSampleProfiles(settings);
 
-const child = spawn(program, ['--no-sandbox', `--remote-debugging-port=${PORT}`, `--user-data-dir=${mkdtempSync(join(tmpdir(), 'kite-try-'))}`, '--window-size=1280,860', '--window-position=0,0'], { stdio: ['ignore', 'ignore', 'pipe'], env: { ...process.env, XDG_CONFIG_HOME: settings } });
+const profile = mkdtempSync(join(tmpdir(), 'kite-try-'));
 let log = '';
-child.stderr.on('data', (data) => { log = (log + data).slice(-6000); });
+
+function start() {
+  const started = spawn(program, ['--no-sandbox', `--remote-debugging-port=${PORT}`, `--user-data-dir=${profile}`, '--window-size=1280,860', '--window-position=0,0'], { stdio: ['ignore', 'ignore', 'pipe'], env: { ...process.env, XDG_CONFIG_HOME: settings } });
+  started.stderr.on('data', (data) => { log = (log + data).slice(-6000); });
+  return started;
+}
+
+let child = start();
 
 const pages = async () => (await (await fetch(`http://127.0.0.1:${PORT}/json`)).json()).filter((item) => item.type === 'page');
 
@@ -53,6 +60,50 @@ function check(name, ok, detail = '') {
 
 async function step(name, action) {
   try { await action(); } catch (error) { check(name, false, error.message); }
+}
+
+async function openPage(url, wait = 3500) {
+  for (let i = 0; i < 60; i++) {
+    const found = await pages().catch(() => []);
+    if (found.length) {
+      const page = await connect(found[0]);
+      await page.go(url, wait);
+      return page;
+    }
+    await sleep(500);
+  }
+  throw new Error('no window');
+}
+
+const useLock = `window.ask=(name,...args)=>new Promise((done)=>{const id='kite-test-'+Math.random();const old=window.cr.webUIResponse;window.cr.webUIResponse=(key,ok,value)=>key===id?done(value):old(key,ok,value);chrome.send(name,[id,...args])})`;
+const readPasswords = `(async()=>{const list=await chrome.passwordsPrivate.getSavedPasswordList();const entries=list.filter(e=>e.username?.startsWith('cloud'));const plain=[];for(const e of entries)plain.push(await chrome.passwordsPrivate.requestPlaintextPassword(e.id,'VIEW').catch(x=>'no: '+x.message));return JSON.stringify(entries.map((e,i)=>e.username+'='+plain[i]).sort())})()`;
+const savePassword = (name, password) => `chrome.passwordsPrivate.addPassword({url:'https://${name}.example/',username:'${name}',password:'${password}',note:'a note',useAccountStore:false}).then(()=>'saved',e=>'error '+e.message)`;
+
+async function tryMasterPassword() {
+  const look = async () => { const page = await openPage('chrome://password-manager/passwords'); const found = await page.run(readPasswords); page.close(); return found; };
+  const lock = async (...args) => { const page = await openPage('chrome://kite/passwords', 2500); await page.run(useLock); const done = await page.run(`ask('kiteRunPasswordLock',${args.map((arg) => JSON.stringify(arg)).join()})`); const now = await page.run(`ask('kiteGetPasswordLock').then(x=>x.state)`); page.close(); return `${done} ${now}`; };
+  const keep = async (name, password) => { const page = await openPage('chrome://password-manager/passwords'); const saved = await page.run(savePassword(name, password)); page.close(); return saved; };
+  const one = '["cloud1=first secret"]';
+  const both = '["cloud1=first secret","cloud2=second secret"]';
+  const expect = (name, found, wanted) => check(name, found === wanted, found);
+  expect('A password can be saved', await keep('cloud1', 'first secret'), 'saved');
+  expect('A saved password can be read', await look(), one);
+  expect('A master password can be set', await lock('set', 'calm sky 12', ''), 'true open');
+  expect('Passwords survive setting a master password', await look(), one);
+  expect('Locking works', await lock('lock', '', ''), 'true locked');
+  expect('Locked passwords cannot be read', await look(), '[]');
+  expect('A password can be saved while locked', await keep('cloud2', 'second secret'), 'saved');
+  child.kill();
+  await sleep(5000);
+  child = start();
+  await sleep(6000);
+  expect('Passwords are locked after a restart', await lock('unlock', 'wrong password', ''), 'false locked');
+  expect('Nothing is deleted while locked', `${await look()} ${await lock('unlock', 'calm sky 12', '')}`, '[] true open');
+  expect('Unlocking brings every password back', await look(), both);
+  expect('The master password can be changed', await lock('change', 'calm sky 12', 'new calm sky'), 'true open');
+  expect('The old master password stops working', `${await lock('lock', '', '')} ${await lock('unlock', 'calm sky 12', '')}`, 'true locked false locked');
+  expect('The master password can be turned off', await lock('remove', 'new calm sky', ''), 'true off');
+  expect('Passwords survive turning it off', await look(), both);
 }
 
 try {
@@ -214,6 +265,7 @@ try {
       check('History is imported', visited.includes('Chrome visited page') && visited.includes('Brave visited page') && !visited.includes('hidden frame'), visited.slice(0, 160));
     });
     tab.close();
+    await step('The master password locks saved passwords', tryMasterPassword);
   }
 } catch (error) {
   check('The test finished', false, error.message);

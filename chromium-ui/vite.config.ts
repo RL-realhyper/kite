@@ -30,6 +30,7 @@ export default defineConfig(({ mode }) => {
           scratchpad: page('scratchpad'),
           files: page('files'),
           panel: page('panel'),
+          passwords: page('passwords'),
           shield: page('shield'),
           sync: page('sync'),
           vpn: page('vpn'),

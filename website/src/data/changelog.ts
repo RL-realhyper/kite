@@ -206,6 +206,7 @@ export const changelog: ChangelogRelease[] = [
             changes: {
               Changed: ['Shield’s filter lists are up to date as of 17 December.'],
               Added: [
+                'Lock your saved passwords with a master password. Kite asks once, and new passwords can still be saved while they’re locked.',
                 'See how many ads and trackers Shield stopped on a page, and turn it off for one site with a switch.',
                 'Kite can now bring over bookmarks with their folders, history, your own search engines and bookmark icons from Chrome, Edge, Brave, Vivaldi, Opera and Chromium, and it lists each of their profiles by name. Everything is read on your device, and the other browser isn’t changed. It comes with the next test builds.',
                 'Shield hides the empty boxes that blocked ads leave behind, with more than 30,000 rules from EasyList.','Shield takes ads out of YouTube videos. It worked on every video we tried on the real site, and goes into the next builds.'],

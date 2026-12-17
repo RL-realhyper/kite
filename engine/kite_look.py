@@ -6,7 +6,7 @@ import kite_icons
 TAB_STYLE = "chrome/browser/ui/views/tabs/common/horizontal_tab_style_views.cc"
 WINDOW_LAYOUT = "chrome/browser/ui/views/frame/layout/browser_view_tabbed_layout_impl.cc"
 TOOLBAR = "chrome/browser/ui/views/toolbar"
-ICONS = ("kite_shield", "kite_vpn", "kite_workspaces")
+ICONS = ("kite_key", "kite_shield", "kite_vpn", "kite_workspaces")
 
 SEPARATE_TABS = """  if (path_type == TabStyle::PathType::kHighlight ||
       path_type == TabStyle::PathType::kHitTest) {
@@ -198,7 +198,7 @@ def add_buttons(src, kite):
         icons / "BUILD.gn", first, "".join(f'    "{name}.icon",\n' for name in ICONS) + first
     )
     build = src / TOOLBAR / "BUILD.gn"
-    features.replace_once(build, '    "toolbar_view.cc",\n', '    "toolbar_view.cc",\n    "//chrome/browser/kite/containers.cc",\n    "//chrome/browser/kite/kite_panel.cc",\n    "//chrome/browser/kite/tab_grouping.cc",\n    "//chrome/browser/kite/toolbar_buttons.cc",\n')
+    features.replace_once(build, '    "toolbar_view.cc",\n', '    "toolbar_view.cc",\n    "//chrome/browser/kite/containers.cc",\n    "//chrome/browser/kite/kite_panel.cc",\n    "//chrome/browser/kite/password_lock.cc",\n    "//chrome/browser/kite/tab_grouping.cc",\n    "//chrome/browser/kite/toolbar_buttons.cc",\n')
     view = src / TOOLBAR / "toolbar_view.cc"
     features.add_include(view, "chrome/browser/ui/views/toolbar/toolbar_view.h", "chrome/browser/kite/toolbar_buttons.h")
     features.replace_once(view, BATTERY, BUTTONS + BATTERY)

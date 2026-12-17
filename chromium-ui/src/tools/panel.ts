@@ -5,6 +5,7 @@ import { KitePage, pageStyles } from './page';
 import '../browser/scratchpad-view';
 import '../components/update-note';
 import './containers';
+import './passwords';
 import './sync';
 import './vpn';
 import './workspaces';
@@ -20,9 +21,12 @@ const VIEWS = [
   { id: 'sync', icon: 'cloud', label: 'Sync' },
 ] as const;
 
-type View = (typeof VIEWS)[number]['id'];
+type View = (typeof VIEWS)[number]['id'] | 'passwords';
 
-export const viewFrom = (hash: string): View => VIEWS.find((view) => view.id === hash.replace('#', ''))?.id ?? 'shield';
+export const viewFrom = (hash: string): View => {
+  const name = hash.replace('#', '');
+  return name === 'passwords' ? name : VIEWS.find((view) => view.id === name)?.id ?? 'shield';
+};
 
 class KitePanel extends KitePage {
   static properties = { view: { state: true }, page: { state: true }, problem: { state: true } };
@@ -137,6 +141,7 @@ class KitePanel extends KitePage {
   private renderView() {
     if (this.view === 'vpn') return html`<main><kite-vpn-page compact></kite-vpn-page></main>`;
     if (this.view === 'workspaces') return html`<main><kite-workspaces-page compact></kite-workspaces-page></main>`;
+    if (this.view === 'passwords') return html`<main><kite-passwords-page compact></kite-passwords-page></main>`;
     if (this.view === 'containers') return html`<main><kite-containers-page compact></kite-containers-page></main>`;
     if (this.view === 'sync') return html`<main><kite-sync-page compact></kite-sync-page></main>`;
     if (this.view === 'scratchpad') return html`<main class="notes"><h1>Notes</h1><kite-scratchpad></kite-scratchpad></main>`;
@@ -146,7 +151,7 @@ class KitePanel extends KitePage {
   render() {
     return html`
       <header>
-        <nav role="tablist" aria-label="Kite panel" @keydown=${this.steer}>${VIEWS.map((view) => html`<button class="tab" role="tab" data-view=${view.id} title=${view.label} aria-label=${view.label} aria-selected=${String(view.id === this.view)} tabindex=${view.id === this.view ? 0 : -1} @click=${() => (location.hash = view.id)}><kite-icon name=${view.icon} size="18"></kite-icon></button>`)}</nav>
+        <nav role="tablist" aria-label="Kite panel" @keydown=${this.steer}>${VIEWS.map((view) => html`<button class="tab" role="tab" data-view=${view.id} title=${view.label} aria-label=${view.label} aria-selected=${String(view.id === this.view)} tabindex=${view.id === this.view || (this.view === 'passwords' && view.id === 'shield') ? 0 : -1} @click=${() => (location.hash = view.id)}><kite-icon name=${view.icon} size="18"></kite-icon></button>`)}</nav>
         <button class="act" title="Take a screenshot" aria-label="Take a screenshot" @click=${() => sendMessage('kitePanelScreenshot')}><kite-icon name="camera" size="18"></kite-icon></button>
         <button class="act" title="Close panel" aria-label="Close panel" @click=${this.close}><kite-icon name="close" size="18"></kite-icon></button>
       </header>

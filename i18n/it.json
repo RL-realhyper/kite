@@ -1494,5 +1494,6 @@
   "Use two accounts on one site, or keep your bank apart: each container has its own cookies. It’s written and goes into an upcoming test build.": "Usa due account sullo stesso sito o tieni separata la banca: ogni contenitore ha i propri cookie. È scritto e arriverà in una prossima versione di prova.",
   "A master password for your saved logins": "Una password principale per i tuoi accessi salvati",
   "Kite’s own font is used for tabs, the address bar and menus in the window, not just on Kite’s pages.": "Il carattere di Kite si usa per schede, barra degli indirizzi e menu della finestra, non solo nelle pagine di Kite.",
-  "The Workspaces button sits right before your tabs. With tabs in the sidebar it stays in the toolbar.": "Il pulsante degli spazi di lavoro è subito prima delle schede. Con le schede nella barra laterale resta nella barra degli strumenti."
+  "The Workspaces button sits right before your tabs. With tabs in the sidebar it stays in the toolbar.": "Il pulsante degli spazi di lavoro è subito prima delle schede. Con le schede nella barra laterale resta nella barra degli strumenti.",
+  "Lock your saved passwords with a master password. Kite asks once, and new passwords can still be saved while they’re locked.": "Blocca le password salvate con una password principale. Kite la chiede una volta, e puoi salvare nuove password anche quando sono bloccate."
 }
