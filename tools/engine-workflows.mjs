@@ -47,10 +47,12 @@ const CHANNELS = {
 };
 
 const two = (n) => String(n).padStart(2, '0');
+const ARCH_NAMES = { x86_64: 'x64', aarch64: 'arm64' };
+export const archName = (arch) => ARCH_NAMES[arch] ?? arch;
 
-function triggers(channel, os) {
+function triggers(channel, os, arch) {
   if (channel === 'nightly') return '  workflow_dispatch:\n  schedule:\n    - cron: "0 3 * * *"';
-  const paths = ['engine/version.txt', `engine/rebuild/${os}.txt`];
+  const paths = arch ? [`engine/rebuild/${os}-${archName(arch)}.txt`] : ['engine/version.txt', `engine/rebuild/${os}.txt`];
   return `  workflow_dispatch:\n  push:\n    branches: [main]\n    paths:\n${paths.map((p) => `      - ${p}`).join('\n')}`;
 }
 
@@ -103,11 +105,19 @@ function changesJob(os) {
 `;
 }
 
-const setupGo = `      - uses: actions/setup-go@v5
-        with:
-          go-version: '1.27'
-          cache: false
+const setupMacGo = `      - name: Get Go
+        run: brew install go
 `;
+
+const checkMacGo = `      - name: Point the build at this machine's Go
+        run: |
+          shopt -s nullglob
+          links=(build/src/third_party/dawn/tools/golang/*/bin)
+          [ "\${#links[@]}" -gt 0 ] || { echo "::error title=No place for Go::The engine source has no folder for its Go tool."; exit 1; }
+          for folder in "\${links[@]}"; do
+            ln -sfn "$(command -v go)" "\${folder}/go"
+            "\${folder}/go" version
+          done`;
 
 const buildPages = `      - uses: actions/setup-node@v4
         with:
@@ -350,7 +360,7 @@ function macChain(arch, gated) {
     timeout-minutes: 360
 ${firstJobGate(gated)}    steps:
 ${checkout}
-${setupGo}${buildPages}${macSetup()}
+${setupMacGo}${buildPages}${macSetup()}
       - uses: actions/setup-python@v5
         with:
           python-version: "3.13"
@@ -403,6 +413,7 @@ ${condition}${last ? '' : `    outputs:\n      status: \${{ steps.build.outputs.
 ${checkout}
 ${macSetup()}
 ${start}
+${checkMacGo}
       - name: Compile
         id: build
         run: ./github_build.sh ${arch} 2>&1 | tee -a "\${RUNNER_TEMP}/engine.log"
@@ -466,6 +477,11 @@ function publishStep(channel, os) {
           VERSION: \${{ steps.meta.outputs.version }}
         run: |
           tag="v\${VERSION}"
+          sums="SHA256SUMS-${os}"
+          if gh release download "\${tag}" --pattern "\${sums}" --dir earlier -R "\${GITHUB_REPOSITORY}" 2>/dev/null; then
+            awk 'FNR == NR { seen[$2] = 1; print; next } !($2 in seen)' "release/\${sums}" "earlier/\${sums}" > all-sums.txt
+            mv all-sums.txt "release/\${sums}"
+          fi
           notes="Kite Beta \${VERSION}. Files are added here as each platform's build finishes. Beta builds may have bugs. The files are not signed with paid certificates; verify them with the SHA256SUMS files and gh attestation verify."
           for attempt in 1 2 3 4 5; do
             if gh release view "\${tag}" -R "\${GITHUB_REPOSITORY}" >/dev/null 2>&1; then
@@ -684,13 +700,13 @@ ${gate(publishStep(channel, os))}
 `;
 }
 
-export function workflow(channel, os) {
+export function workflow(channel, os, only = '') {
   const platform = PLATFORMS[os];
   const gated = channel === 'nightly';
   let jobs = gated ? changesJob(os) : '';
   const ends = [];
   const chain = { linux: linuxJobs, windows: windowsChain, macos: macChain, android: androidChain }[os];
-  for (const arch of platform.arches) {
+  for (const arch of only ? [only] : platform.arches) {
     const built = chain(arch, gated);
     jobs += built.jobs;
     ends.push(built.end);
@@ -700,16 +716,16 @@ export function workflow(channel, os) {
     ends.push('windows_msi');
   }
   jobs += releaseJob(channel, os, ends, gated);
-  return `name: ${CHANNELS[channel].title} · ${platform.title}
+  return `name: ${CHANNELS[channel].title} · ${platform.title}${only ? ` ${archName(only)}` : ''}
 
 on:
-${triggers(channel, os)}
+${triggers(channel, os, only)}
 
 permissions:
   contents: read
 
 concurrency:
-  group: ${channel}-${os}
+  group: ${channel}-${os}${only ? `-${archName(only)}` : ''}
   cancel-in-progress: ${channel === 'beta'}
 
 env:
@@ -726,14 +742,17 @@ jobs:
 ${jobs.replace(/^\n+/, '').replace(/\n{3,}/g, '\n\n')}`;
 }
 
-export const files = Object.keys(CHANNELS).flatMap((channel) => Object.keys(PLATFORMS).map((os) => ({ channel, os, file: `${channel}-${os}.yml` })));
+export const files = [
+  ...Object.keys(CHANNELS).flatMap((channel) => Object.keys(PLATFORMS).map((os) => ({ channel, os, only: '', file: `${channel}-${os}.yml` }))),
+  ...Object.entries(PLATFORMS).flatMap(([os, { arches }]) => arches.map((only) => ({ channel: 'beta', os, only, file: `beta-${os}-${archName(only)}.yml` }))),
+];
 
 function main() {
   const check = process.argv.includes('--check');
   const stale = [];
-  for (const { channel, os, file } of files) {
+  for (const { channel, os, only, file } of files) {
     const path = join(root, '.github', 'workflows', file);
-    const text = workflow(channel, os);
+    const text = workflow(channel, os, only);
     if (check) {
       let current = '';
       try { current = readFileSync(path, 'utf8'); } catch { current = ''; }

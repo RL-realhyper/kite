@@ -7,6 +7,14 @@ on:
       - Beta · Windows
       - Beta · macOS
       - Beta · Android
+      - Beta · Linux x64
+      - Beta · Linux arm64
+      - Beta · Windows x64
+      - Beta · Windows arm64
+      - Beta · macOS arm64
+      - Beta · macOS x64
+      - Beta · Android arm64
+      - Beta · Android x64
     types: [completed]
 
 permissions:
@@ -24,17 +32,28 @@ jobs:
           GH_TOKEN: ${{ github.token }}
           REPO: ${{ github.repository }}
           RUN: ${{ github.event.workflow_run.id }}
+          NAME: ${{ github.event.workflow_run.name }}
+          CREATED: ${{ github.event.workflow_run.created_at }}
         run: |
           lost=0
           real=0
-          while read -r job; do
+          newer() {
+            local file="beta-$(tr '[:upper:]' '[:lower:]' <<< "$1")-$2.yml"
+            local started
+            started="$(gh api "repos/${REPO}/actions/workflows/${file}/runs?per_page=1" --jq '.workflow_runs[0].created_at // ""' 2>/dev/null || true)"
+            [[ "${NAME}" != *"$2" && -n "${started}" && "${started}" > "${CREATED}" ]]
+          }
+          while IFS=$'\t' read -r job title; do
+            read -r system processor _ <<< "${title//,/ }"
+            case "${processor,,}" in x86_64) processor=x64 ;; *) processor="${processor,,}" ;; esac
+            if newer "${system}" "${processor}"; then echo "${title} is already being built again"; continue; fi
             notes="$(gh api "repos/${REPO}/check-runs/${job}/annotations" --jq '.[] | select(.annotation_level == "failure") | .message')"
             if grep -qE "lost communication with the server|not acquired by Runner|RPC failed|remote end hung up|Unable to download artifact|Failed to CreateArtifact|Failed to FinalizeArtifact" <<< "${notes}"; then
               lost=$((lost + 1))
             else
               real=$((real + 1))
             fi
-          done < <(gh api --paginate "repos/${REPO}/actions/runs/${RUN}/jobs?per_page=100" --jq '.jobs[] | select((.conclusion == "failure" or .conclusion == "cancelled") and (.name | test("pre-release") | not)) | .id')
+          done < <(gh api --paginate "repos/${REPO}/actions/runs/${RUN}/jobs?per_page=100" --jq '.jobs[] | select((.conclusion == "failure" or .conclusion == "cancelled") and (.name | test("pre-release") | not)) | "\(.id)\t\(.name)"')
           echo "lost machines: ${lost}, other failures: ${real}"
           if [ "${lost}" -gt 0 ]; then
             gh api --method POST "repos/${REPO}/actions/runs/${RUN}/rerun-failed-jobs"

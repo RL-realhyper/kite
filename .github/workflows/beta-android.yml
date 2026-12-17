@@ -1138,6 +1138,11 @@ jobs:
           VERSION: ${{ steps.meta.outputs.version }}
         run: |
           tag="v${VERSION}"
+          sums="SHA256SUMS-android"
+          if gh release download "${tag}" --pattern "${sums}" --dir earlier -R "${GITHUB_REPOSITORY}" 2>/dev/null; then
+            awk 'FNR == NR { seen[$2] = 1; print; next } !($2 in seen)' "release/${sums}" "earlier/${sums}" > all-sums.txt
+            mv all-sums.txt "release/${sums}"
+          fi
           notes="Kite Beta ${VERSION}. Files are added here as each platform's build finishes. Beta builds may have bugs. The files are not signed with paid certificates; verify them with the SHA256SUMS files and gh attestation verify."
           for attempt in 1 2 3 4 5; do
             if gh release view "${tag}" -R "${GITHUB_REPOSITORY}" >/dev/null 2>&1; then

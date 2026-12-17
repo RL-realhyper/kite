@@ -45,10 +45,8 @@ jobs:
           persist-credentials: false
       - name: Layer Kite onto the engine
         run: node kite/engine/overlay.mjs macos
-      - uses: actions/setup-go@v5
-        with:
-          go-version: '1.27'
-          cache: false
+      - name: Get Go
+        run: brew install go
       - uses: actions/setup-node@v4
         with:
           node-version: '22'
@@ -134,6 +132,15 @@ jobs:
         run: ./github_unpack_resources.sh 2>&1 | tee -a "${RUNNER_TEMP}/engine.log"
       - name: Configure
         run: ./github_before_build.sh arm64 2>&1 | tee -a "${RUNNER_TEMP}/engine.log"
+      - name: Point the build at this machine's Go
+        run: |
+          shopt -s nullglob
+          links=(build/src/third_party/dawn/tools/golang/*/bin)
+          [ "${#links[@]}" -gt 0 ] || { echo "::error title=No place for Go::The engine source has no folder for its Go tool."; exit 1; }
+          for folder in "${links[@]}"; do
+            ln -sfn "$(command -v go)" "${folder}/go"
+            "${folder}/go" version
+          done
       - name: Compile
         id: build
         run: ./github_build.sh arm64 2>&1 | tee -a "${RUNNER_TEMP}/engine.log"
@@ -210,6 +217,15 @@ jobs:
         run: ./github_setup_env_toolchain.sh arm64 2>&1 | tee -a "${RUNNER_TEMP}/engine.log"
       - name: Unpack build tree
         run: ./github_unpack_archive.sh 2>&1 | tee -a "${RUNNER_TEMP}/engine.log"
+      - name: Point the build at this machine's Go
+        run: |
+          shopt -s nullglob
+          links=(build/src/third_party/dawn/tools/golang/*/bin)
+          [ "${#links[@]}" -gt 0 ] || { echo "::error title=No place for Go::The engine source has no folder for its Go tool."; exit 1; }
+          for folder in "${links[@]}"; do
+            ln -sfn "$(command -v go)" "${folder}/go"
+            "${folder}/go" version
+          done
       - name: Compile
         id: build
         run: ./github_build.sh arm64 2>&1 | tee -a "${RUNNER_TEMP}/engine.log"
@@ -286,6 +302,15 @@ jobs:
         run: ./github_setup_env_toolchain.sh arm64 2>&1 | tee -a "${RUNNER_TEMP}/engine.log"
       - name: Unpack build tree
         run: ./github_unpack_archive.sh 2>&1 | tee -a "${RUNNER_TEMP}/engine.log"
+      - name: Point the build at this machine's Go
+        run: |
+          shopt -s nullglob
+          links=(build/src/third_party/dawn/tools/golang/*/bin)
+          [ "${#links[@]}" -gt 0 ] || { echo "::error title=No place for Go::The engine source has no folder for its Go tool."; exit 1; }
+          for folder in "${links[@]}"; do
+            ln -sfn "$(command -v go)" "${folder}/go"
+            "${folder}/go" version
+          done
       - name: Compile
         id: build
         run: ./github_build.sh arm64 2>&1 | tee -a "${RUNNER_TEMP}/engine.log"
@@ -362,6 +387,15 @@ jobs:
         run: ./github_setup_env_toolchain.sh arm64 2>&1 | tee -a "${RUNNER_TEMP}/engine.log"
       - name: Unpack build tree
         run: ./github_unpack_archive.sh 2>&1 | tee -a "${RUNNER_TEMP}/engine.log"
+      - name: Point the build at this machine's Go
+        run: |
+          shopt -s nullglob
+          links=(build/src/third_party/dawn/tools/golang/*/bin)
+          [ "${#links[@]}" -gt 0 ] || { echo "::error title=No place for Go::The engine source has no folder for its Go tool."; exit 1; }
+          for folder in "${links[@]}"; do
+            ln -sfn "$(command -v go)" "${folder}/go"
+            "${folder}/go" version
+          done
       - name: Compile
         id: build
         run: ./github_build.sh arm64 2>&1 | tee -a "${RUNNER_TEMP}/engine.log"
@@ -438,6 +472,15 @@ jobs:
         run: ./github_setup_env_toolchain.sh arm64 2>&1 | tee -a "${RUNNER_TEMP}/engine.log"
       - name: Unpack build tree
         run: ./github_unpack_archive.sh 2>&1 | tee -a "${RUNNER_TEMP}/engine.log"
+      - name: Point the build at this machine's Go
+        run: |
+          shopt -s nullglob
+          links=(build/src/third_party/dawn/tools/golang/*/bin)
+          [ "${#links[@]}" -gt 0 ] || { echo "::error title=No place for Go::The engine source has no folder for its Go tool."; exit 1; }
+          for folder in "${links[@]}"; do
+            ln -sfn "$(command -v go)" "${folder}/go"
+            "${folder}/go" version
+          done
       - name: Compile
         id: build
         run: ./github_build.sh arm64 2>&1 | tee -a "${RUNNER_TEMP}/engine.log"
@@ -514,6 +557,15 @@ jobs:
         run: ./github_setup_env_toolchain.sh arm64 2>&1 | tee -a "${RUNNER_TEMP}/engine.log"
       - name: Unpack build tree
         run: ./github_unpack_archive.sh 2>&1 | tee -a "${RUNNER_TEMP}/engine.log"
+      - name: Point the build at this machine's Go
+        run: |
+          shopt -s nullglob
+          links=(build/src/third_party/dawn/tools/golang/*/bin)
+          [ "${#links[@]}" -gt 0 ] || { echo "::error title=No place for Go::The engine source has no folder for its Go tool."; exit 1; }
+          for folder in "${links[@]}"; do
+            ln -sfn "$(command -v go)" "${folder}/go"
+            "${folder}/go" version
+          done
       - name: Compile
         id: build
         run: ./github_build.sh arm64 2>&1 | tee -a "${RUNNER_TEMP}/engine.log"
@@ -590,6 +642,15 @@ jobs:
         run: ./github_setup_env_toolchain.sh arm64 2>&1 | tee -a "${RUNNER_TEMP}/engine.log"
       - name: Unpack build tree
         run: ./github_unpack_archive.sh 2>&1 | tee -a "${RUNNER_TEMP}/engine.log"
+      - name: Point the build at this machine's Go
+        run: |
+          shopt -s nullglob
+          links=(build/src/third_party/dawn/tools/golang/*/bin)
+          [ "${#links[@]}" -gt 0 ] || { echo "::error title=No place for Go::The engine source has no folder for its Go tool."; exit 1; }
+          for folder in "${links[@]}"; do
+            ln -sfn "$(command -v go)" "${folder}/go"
+            "${folder}/go" version
+          done
       - name: Compile
         id: build
         run: ./github_build.sh arm64 2>&1 | tee -a "${RUNNER_TEMP}/engine.log"
@@ -666,6 +727,15 @@ jobs:
         run: ./github_setup_env_toolchain.sh arm64 2>&1 | tee -a "${RUNNER_TEMP}/engine.log"
       - name: Unpack build tree
         run: ./github_unpack_archive.sh 2>&1 | tee -a "${RUNNER_TEMP}/engine.log"
+      - name: Point the build at this machine's Go
+        run: |
+          shopt -s nullglob
+          links=(build/src/third_party/dawn/tools/golang/*/bin)
+          [ "${#links[@]}" -gt 0 ] || { echo "::error title=No place for Go::The engine source has no folder for its Go tool."; exit 1; }
+          for folder in "${links[@]}"; do
+            ln -sfn "$(command -v go)" "${folder}/go"
+            "${folder}/go" version
+          done
       - name: Compile
         id: build
         run: ./github_build.sh arm64 2>&1 | tee -a "${RUNNER_TEMP}/engine.log"
@@ -742,6 +812,15 @@ jobs:
         run: ./github_setup_env_toolchain.sh arm64 2>&1 | tee -a "${RUNNER_TEMP}/engine.log"
       - name: Unpack build tree
         run: ./github_unpack_archive.sh 2>&1 | tee -a "${RUNNER_TEMP}/engine.log"
+      - name: Point the build at this machine's Go
+        run: |
+          shopt -s nullglob
+          links=(build/src/third_party/dawn/tools/golang/*/bin)
+          [ "${#links[@]}" -gt 0 ] || { echo "::error title=No place for Go::The engine source has no folder for its Go tool."; exit 1; }
+          for folder in "${links[@]}"; do
+            ln -sfn "$(command -v go)" "${folder}/go"
+            "${folder}/go" version
+          done
       - name: Compile
         id: build
         run: ./github_build.sh arm64 2>&1 | tee -a "${RUNNER_TEMP}/engine.log"
@@ -818,6 +897,15 @@ jobs:
         run: ./github_setup_env_toolchain.sh arm64 2>&1 | tee -a "${RUNNER_TEMP}/engine.log"
       - name: Unpack build tree
         run: ./github_unpack_archive.sh 2>&1 | tee -a "${RUNNER_TEMP}/engine.log"
+      - name: Point the build at this machine's Go
+        run: |
+          shopt -s nullglob
+          links=(build/src/third_party/dawn/tools/golang/*/bin)
+          [ "${#links[@]}" -gt 0 ] || { echo "::error title=No place for Go::The engine source has no folder for its Go tool."; exit 1; }
+          for folder in "${links[@]}"; do
+            ln -sfn "$(command -v go)" "${folder}/go"
+            "${folder}/go" version
+          done
       - name: Compile
         id: build
         run: ./github_build.sh arm64 2>&1 | tee -a "${RUNNER_TEMP}/engine.log"
@@ -894,6 +982,15 @@ jobs:
         run: ./github_setup_env_toolchain.sh arm64 2>&1 | tee -a "${RUNNER_TEMP}/engine.log"
       - name: Unpack build tree
         run: ./github_unpack_archive.sh 2>&1 | tee -a "${RUNNER_TEMP}/engine.log"
+      - name: Point the build at this machine's Go
+        run: |
+          shopt -s nullglob
+          links=(build/src/third_party/dawn/tools/golang/*/bin)
+          [ "${#links[@]}" -gt 0 ] || { echo "::error title=No place for Go::The engine source has no folder for its Go tool."; exit 1; }
+          for folder in "${links[@]}"; do
+            ln -sfn "$(command -v go)" "${folder}/go"
+            "${folder}/go" version
+          done
       - name: Compile
         id: build
         run: ./github_build.sh arm64 2>&1 | tee -a "${RUNNER_TEMP}/engine.log"
@@ -970,6 +1067,15 @@ jobs:
         run: ./github_setup_env_toolchain.sh arm64 2>&1 | tee -a "${RUNNER_TEMP}/engine.log"
       - name: Unpack build tree
         run: ./github_unpack_archive.sh 2>&1 | tee -a "${RUNNER_TEMP}/engine.log"
+      - name: Point the build at this machine's Go
+        run: |
+          shopt -s nullglob
+          links=(build/src/third_party/dawn/tools/golang/*/bin)
+          [ "${#links[@]}" -gt 0 ] || { echo "::error title=No place for Go::The engine source has no folder for its Go tool."; exit 1; }
+          for folder in "${links[@]}"; do
+            ln -sfn "$(command -v go)" "${folder}/go"
+            "${folder}/go" version
+          done
       - name: Compile
         id: build
         run: ./github_build.sh arm64 2>&1 | tee -a "${RUNNER_TEMP}/engine.log"
@@ -1046,6 +1152,15 @@ jobs:
         run: ./github_setup_env_toolchain.sh arm64 2>&1 | tee -a "${RUNNER_TEMP}/engine.log"
       - name: Unpack build tree
         run: ./github_unpack_archive.sh 2>&1 | tee -a "${RUNNER_TEMP}/engine.log"
+      - name: Point the build at this machine's Go
+        run: |
+          shopt -s nullglob
+          links=(build/src/third_party/dawn/tools/golang/*/bin)
+          [ "${#links[@]}" -gt 0 ] || { echo "::error title=No place for Go::The engine source has no folder for its Go tool."; exit 1; }
+          for folder in "${links[@]}"; do
+            ln -sfn "$(command -v go)" "${folder}/go"
+            "${folder}/go" version
+          done
       - name: Compile
         id: build
         run: ./github_build.sh arm64 2>&1 | tee -a "${RUNNER_TEMP}/engine.log"
@@ -1122,6 +1237,15 @@ jobs:
         run: ./github_setup_env_toolchain.sh arm64 2>&1 | tee -a "${RUNNER_TEMP}/engine.log"
       - name: Unpack build tree
         run: ./github_unpack_archive.sh 2>&1 | tee -a "${RUNNER_TEMP}/engine.log"
+      - name: Point the build at this machine's Go
+        run: |
+          shopt -s nullglob
+          links=(build/src/third_party/dawn/tools/golang/*/bin)
+          [ "${#links[@]}" -gt 0 ] || { echo "::error title=No place for Go::The engine source has no folder for its Go tool."; exit 1; }
+          for folder in "${links[@]}"; do
+            ln -sfn "$(command -v go)" "${folder}/go"
+            "${folder}/go" version
+          done
       - name: Compile
         id: build
         run: ./github_build.sh arm64 2>&1 | tee -a "${RUNNER_TEMP}/engine.log"
@@ -1198,6 +1322,15 @@ jobs:
         run: ./github_setup_env_toolchain.sh arm64 2>&1 | tee -a "${RUNNER_TEMP}/engine.log"
       - name: Unpack build tree
         run: ./github_unpack_archive.sh 2>&1 | tee -a "${RUNNER_TEMP}/engine.log"
+      - name: Point the build at this machine's Go
+        run: |
+          shopt -s nullglob
+          links=(build/src/third_party/dawn/tools/golang/*/bin)
+          [ "${#links[@]}" -gt 0 ] || { echo "::error title=No place for Go::The engine source has no folder for its Go tool."; exit 1; }
+          for folder in "${links[@]}"; do
+            ln -sfn "$(command -v go)" "${folder}/go"
+            "${folder}/go" version
+          done
       - name: Compile
         id: build
         run: ./github_build.sh arm64 2>&1 | tee -a "${RUNNER_TEMP}/engine.log"
@@ -1274,6 +1407,15 @@ jobs:
         run: ./github_setup_env_toolchain.sh arm64 2>&1 | tee -a "${RUNNER_TEMP}/engine.log"
       - name: Unpack build tree
         run: ./github_unpack_archive.sh 2>&1 | tee -a "${RUNNER_TEMP}/engine.log"
+      - name: Point the build at this machine's Go
+        run: |
+          shopt -s nullglob
+          links=(build/src/third_party/dawn/tools/golang/*/bin)
+          [ "${#links[@]}" -gt 0 ] || { echo "::error title=No place for Go::The engine source has no folder for its Go tool."; exit 1; }
+          for folder in "${links[@]}"; do
+            ln -sfn "$(command -v go)" "${folder}/go"
+            "${folder}/go" version
+          done
       - name: Compile
         id: build
         run: ./github_build.sh arm64 2>&1 | tee -a "${RUNNER_TEMP}/engine.log"
@@ -1350,6 +1492,15 @@ jobs:
         run: ./github_setup_env_toolchain.sh arm64 2>&1 | tee -a "${RUNNER_TEMP}/engine.log"
       - name: Unpack build tree
         run: ./github_unpack_archive.sh 2>&1 | tee -a "${RUNNER_TEMP}/engine.log"
+      - name: Point the build at this machine's Go
+        run: |
+          shopt -s nullglob
+          links=(build/src/third_party/dawn/tools/golang/*/bin)
+          [ "${#links[@]}" -gt 0 ] || { echo "::error title=No place for Go::The engine source has no folder for its Go tool."; exit 1; }
+          for folder in "${links[@]}"; do
+            ln -sfn "$(command -v go)" "${folder}/go"
+            "${folder}/go" version
+          done
       - name: Compile
         id: build
         run: ./github_build.sh arm64 2>&1 | tee -a "${RUNNER_TEMP}/engine.log"
@@ -1426,6 +1577,15 @@ jobs:
         run: ./github_setup_env_toolchain.sh arm64 2>&1 | tee -a "${RUNNER_TEMP}/engine.log"
       - name: Unpack build tree
         run: ./github_unpack_archive.sh 2>&1 | tee -a "${RUNNER_TEMP}/engine.log"
+      - name: Point the build at this machine's Go
+        run: |
+          shopt -s nullglob
+          links=(build/src/third_party/dawn/tools/golang/*/bin)
+          [ "${#links[@]}" -gt 0 ] || { echo "::error title=No place for Go::The engine source has no folder for its Go tool."; exit 1; }
+          for folder in "${links[@]}"; do
+            ln -sfn "$(command -v go)" "${folder}/go"
+            "${folder}/go" version
+          done
       - name: Compile
         id: build
         run: ./github_build.sh arm64 2>&1 | tee -a "${RUNNER_TEMP}/engine.log"
@@ -1502,6 +1662,15 @@ jobs:
         run: ./github_setup_env_toolchain.sh arm64 2>&1 | tee -a "${RUNNER_TEMP}/engine.log"
       - name: Unpack build tree
         run: ./github_unpack_archive.sh 2>&1 | tee -a "${RUNNER_TEMP}/engine.log"
+      - name: Point the build at this machine's Go
+        run: |
+          shopt -s nullglob
+          links=(build/src/third_party/dawn/tools/golang/*/bin)
+          [ "${#links[@]}" -gt 0 ] || { echo "::error title=No place for Go::The engine source has no folder for its Go tool."; exit 1; }
+          for folder in "${links[@]}"; do
+            ln -sfn "$(command -v go)" "${folder}/go"
+            "${folder}/go" version
+          done
       - name: Compile
         id: build
         run: ./github_build.sh arm64 2>&1 | tee -a "${RUNNER_TEMP}/engine.log"
@@ -1578,6 +1747,15 @@ jobs:
         run: ./github_setup_env_toolchain.sh arm64 2>&1 | tee -a "${RUNNER_TEMP}/engine.log"
       - name: Unpack build tree
         run: ./github_unpack_archive.sh 2>&1 | tee -a "${RUNNER_TEMP}/engine.log"
+      - name: Point the build at this machine's Go
+        run: |
+          shopt -s nullglob
+          links=(build/src/third_party/dawn/tools/golang/*/bin)
+          [ "${#links[@]}" -gt 0 ] || { echo "::error title=No place for Go::The engine source has no folder for its Go tool."; exit 1; }
+          for folder in "${links[@]}"; do
+            ln -sfn "$(command -v go)" "${folder}/go"
+            "${folder}/go" version
+          done
       - name: Compile
         id: build
         run: ./github_build.sh arm64 2>&1 | tee -a "${RUNNER_TEMP}/engine.log"
@@ -1654,6 +1832,15 @@ jobs:
         run: ./github_setup_env_toolchain.sh arm64 2>&1 | tee -a "${RUNNER_TEMP}/engine.log"
       - name: Unpack build tree
         run: ./github_unpack_archive.sh 2>&1 | tee -a "${RUNNER_TEMP}/engine.log"
+      - name: Point the build at this machine's Go
+        run: |
+          shopt -s nullglob
+          links=(build/src/third_party/dawn/tools/golang/*/bin)
+          [ "${#links[@]}" -gt 0 ] || { echo "::error title=No place for Go::The engine source has no folder for its Go tool."; exit 1; }
+          for folder in "${links[@]}"; do
+            ln -sfn "$(command -v go)" "${folder}/go"
+            "${folder}/go" version
+          done
       - name: Compile
         id: build
         run: ./github_build.sh arm64 2>&1 | tee -a "${RUNNER_TEMP}/engine.log"
@@ -1730,6 +1917,15 @@ jobs:
         run: ./github_setup_env_toolchain.sh arm64 2>&1 | tee -a "${RUNNER_TEMP}/engine.log"
       - name: Unpack build tree
         run: ./github_unpack_archive.sh 2>&1 | tee -a "${RUNNER_TEMP}/engine.log"
+      - name: Point the build at this machine's Go
+        run: |
+          shopt -s nullglob
+          links=(build/src/third_party/dawn/tools/golang/*/bin)
+          [ "${#links[@]}" -gt 0 ] || { echo "::error title=No place for Go::The engine source has no folder for its Go tool."; exit 1; }
+          for folder in "${links[@]}"; do
+            ln -sfn "$(command -v go)" "${folder}/go"
+            "${folder}/go" version
+          done
       - name: Compile
         id: build
         run: ./github_build.sh arm64 2>&1 | tee -a "${RUNNER_TEMP}/engine.log"
@@ -1806,6 +2002,15 @@ jobs:
         run: ./github_setup_env_toolchain.sh arm64 2>&1 | tee -a "${RUNNER_TEMP}/engine.log"
       - name: Unpack build tree
         run: ./github_unpack_archive.sh 2>&1 | tee -a "${RUNNER_TEMP}/engine.log"
+      - name: Point the build at this machine's Go
+        run: |
+          shopt -s nullglob
+          links=(build/src/third_party/dawn/tools/golang/*/bin)
+          [ "${#links[@]}" -gt 0 ] || { echo "::error title=No place for Go::The engine source has no folder for its Go tool."; exit 1; }
+          for folder in "${links[@]}"; do
+            ln -sfn "$(command -v go)" "${folder}/go"
+            "${folder}/go" version
+          done
       - name: Compile
         id: build
         run: ./github_build.sh arm64 2>&1 | tee -a "${RUNNER_TEMP}/engine.log"
@@ -1880,6 +2085,15 @@ jobs:
         run: ./github_setup_env_toolchain.sh arm64 2>&1 | tee -a "${RUNNER_TEMP}/engine.log"
       - name: Unpack build tree
         run: ./github_unpack_archive.sh 2>&1 | tee -a "${RUNNER_TEMP}/engine.log"
+      - name: Point the build at this machine's Go
+        run: |
+          shopt -s nullglob
+          links=(build/src/third_party/dawn/tools/golang/*/bin)
+          [ "${#links[@]}" -gt 0 ] || { echo "::error title=No place for Go::The engine source has no folder for its Go tool."; exit 1; }
+          for folder in "${links[@]}"; do
+            ln -sfn "$(command -v go)" "${folder}/go"
+            "${folder}/go" version
+          done
       - name: Compile
         id: build
         run: ./github_build.sh arm64 2>&1 | tee -a "${RUNNER_TEMP}/engine.log"
@@ -1928,10 +2142,8 @@ jobs:
           persist-credentials: false
       - name: Layer Kite onto the engine
         run: node kite/engine/overlay.mjs macos
-      - uses: actions/setup-go@v5
-        with:
-          go-version: '1.27'
-          cache: false
+      - name: Get Go
+        run: brew install go
       - uses: actions/setup-node@v4
         with:
           node-version: '22'
@@ -2017,6 +2229,15 @@ jobs:
         run: ./github_unpack_resources.sh 2>&1 | tee -a "${RUNNER_TEMP}/engine.log"
       - name: Configure
         run: ./github_before_build.sh x86_64 2>&1 | tee -a "${RUNNER_TEMP}/engine.log"
+      - name: Point the build at this machine's Go
+        run: |
+          shopt -s nullglob
+          links=(build/src/third_party/dawn/tools/golang/*/bin)
+          [ "${#links[@]}" -gt 0 ] || { echo "::error title=No place for Go::The engine source has no folder for its Go tool."; exit 1; }
+          for folder in "${links[@]}"; do
+            ln -sfn "$(command -v go)" "${folder}/go"
+            "${folder}/go" version
+          done
       - name: Compile
         id: build
         run: ./github_build.sh x86_64 2>&1 | tee -a "${RUNNER_TEMP}/engine.log"
@@ -2093,6 +2314,15 @@ jobs:
         run: ./github_setup_env_toolchain.sh x86_64 2>&1 | tee -a "${RUNNER_TEMP}/engine.log"
       - name: Unpack build tree
         run: ./github_unpack_archive.sh 2>&1 | tee -a "${RUNNER_TEMP}/engine.log"
+      - name: Point the build at this machine's Go
+        run: |
+          shopt -s nullglob
+          links=(build/src/third_party/dawn/tools/golang/*/bin)
+          [ "${#links[@]}" -gt 0 ] || { echo "::error title=No place for Go::The engine source has no folder for its Go tool."; exit 1; }
+          for folder in "${links[@]}"; do
+            ln -sfn "$(command -v go)" "${folder}/go"
+            "${folder}/go" version
+          done
       - name: Compile
         id: build
         run: ./github_build.sh x86_64 2>&1 | tee -a "${RUNNER_TEMP}/engine.log"
@@ -2169,6 +2399,15 @@ jobs:
         run: ./github_setup_env_toolchain.sh x86_64 2>&1 | tee -a "${RUNNER_TEMP}/engine.log"
       - name: Unpack build tree
         run: ./github_unpack_archive.sh 2>&1 | tee -a "${RUNNER_TEMP}/engine.log"
+      - name: Point the build at this machine's Go
+        run: |
+          shopt -s nullglob
+          links=(build/src/third_party/dawn/tools/golang/*/bin)
+          [ "${#links[@]}" -gt 0 ] || { echo "::error title=No place for Go::The engine source has no folder for its Go tool."; exit 1; }
+          for folder in "${links[@]}"; do
+            ln -sfn "$(command -v go)" "${folder}/go"
+            "${folder}/go" version
+          done
       - name: Compile
         id: build
         run: ./github_build.sh x86_64 2>&1 | tee -a "${RUNNER_TEMP}/engine.log"
@@ -2245,6 +2484,15 @@ jobs:
         run: ./github_setup_env_toolchain.sh x86_64 2>&1 | tee -a "${RUNNER_TEMP}/engine.log"
       - name: Unpack build tree
         run: ./github_unpack_archive.sh 2>&1 | tee -a "${RUNNER_TEMP}/engine.log"
+      - name: Point the build at this machine's Go
+        run: |
+          shopt -s nullglob
+          links=(build/src/third_party/dawn/tools/golang/*/bin)
+          [ "${#links[@]}" -gt 0 ] || { echo "::error title=No place for Go::The engine source has no folder for its Go tool."; exit 1; }
+          for folder in "${links[@]}"; do
+            ln -sfn "$(command -v go)" "${folder}/go"
+            "${folder}/go" version
+          done
       - name: Compile
         id: build
         run: ./github_build.sh x86_64 2>&1 | tee -a "${RUNNER_TEMP}/engine.log"
@@ -2321,6 +2569,15 @@ jobs:
         run: ./github_setup_env_toolchain.sh x86_64 2>&1 | tee -a "${RUNNER_TEMP}/engine.log"
       - name: Unpack build tree
         run: ./github_unpack_archive.sh 2>&1 | tee -a "${RUNNER_TEMP}/engine.log"
+      - name: Point the build at this machine's Go
+        run: |
+          shopt -s nullglob
+          links=(build/src/third_party/dawn/tools/golang/*/bin)
+          [ "${#links[@]}" -gt 0 ] || { echo "::error title=No place for Go::The engine source has no folder for its Go tool."; exit 1; }
+          for folder in "${links[@]}"; do
+            ln -sfn "$(command -v go)" "${folder}/go"
+            "${folder}/go" version
+          done
       - name: Compile
         id: build
         run: ./github_build.sh x86_64 2>&1 | tee -a "${RUNNER_TEMP}/engine.log"
@@ -2397,6 +2654,15 @@ jobs:
         run: ./github_setup_env_toolchain.sh x86_64 2>&1 | tee -a "${RUNNER_TEMP}/engine.log"
       - name: Unpack build tree
         run: ./github_unpack_archive.sh 2>&1 | tee -a "${RUNNER_TEMP}/engine.log"
+      - name: Point the build at this machine's Go
+        run: |
+          shopt -s nullglob
+          links=(build/src/third_party/dawn/tools/golang/*/bin)
+          [ "${#links[@]}" -gt 0 ] || { echo "::error title=No place for Go::The engine source has no folder for its Go tool."; exit 1; }
+          for folder in "${links[@]}"; do
+            ln -sfn "$(command -v go)" "${folder}/go"
+            "${folder}/go" version
+          done
       - name: Compile
         id: build
         run: ./github_build.sh x86_64 2>&1 | tee -a "${RUNNER_TEMP}/engine.log"
@@ -2473,6 +2739,15 @@ jobs:
         run: ./github_setup_env_toolchain.sh x86_64 2>&1 | tee -a "${RUNNER_TEMP}/engine.log"
       - name: Unpack build tree
         run: ./github_unpack_archive.sh 2>&1 | tee -a "${RUNNER_TEMP}/engine.log"
+      - name: Point the build at this machine's Go
+        run: |
+          shopt -s nullglob
+          links=(build/src/third_party/dawn/tools/golang/*/bin)
+          [ "${#links[@]}" -gt 0 ] || { echo "::error title=No place for Go::The engine source has no folder for its Go tool."; exit 1; }
+          for folder in "${links[@]}"; do
+            ln -sfn "$(command -v go)" "${folder}/go"
+            "${folder}/go" version
+          done
       - name: Compile
         id: build
         run: ./github_build.sh x86_64 2>&1 | tee -a "${RUNNER_TEMP}/engine.log"
@@ -2549,6 +2824,15 @@ jobs:
         run: ./github_setup_env_toolchain.sh x86_64 2>&1 | tee -a "${RUNNER_TEMP}/engine.log"
       - name: Unpack build tree
         run: ./github_unpack_archive.sh 2>&1 | tee -a "${RUNNER_TEMP}/engine.log"
+      - name: Point the build at this machine's Go
+        run: |
+          shopt -s nullglob
+          links=(build/src/third_party/dawn/tools/golang/*/bin)
+          [ "${#links[@]}" -gt 0 ] || { echo "::error title=No place for Go::The engine source has no folder for its Go tool."; exit 1; }
+          for folder in "${links[@]}"; do
+            ln -sfn "$(command -v go)" "${folder}/go"
+            "${folder}/go" version
+          done
       - name: Compile
         id: build
         run: ./github_build.sh x86_64 2>&1 | tee -a "${RUNNER_TEMP}/engine.log"
@@ -2625,6 +2909,15 @@ jobs:
         run: ./github_setup_env_toolchain.sh x86_64 2>&1 | tee -a "${RUNNER_TEMP}/engine.log"
       - name: Unpack build tree
         run: ./github_unpack_archive.sh 2>&1 | tee -a "${RUNNER_TEMP}/engine.log"
+      - name: Point the build at this machine's Go
+        run: |
+          shopt -s nullglob
+          links=(build/src/third_party/dawn/tools/golang/*/bin)
+          [ "${#links[@]}" -gt 0 ] || { echo "::error title=No place for Go::The engine source has no folder for its Go tool."; exit 1; }
+          for folder in "${links[@]}"; do
+            ln -sfn "$(command -v go)" "${folder}/go"
+            "${folder}/go" version
+          done
       - name: Compile
         id: build
         run: ./github_build.sh x86_64 2>&1 | tee -a "${RUNNER_TEMP}/engine.log"
@@ -2701,6 +2994,15 @@ jobs:
         run: ./github_setup_env_toolchain.sh x86_64 2>&1 | tee -a "${RUNNER_TEMP}/engine.log"
       - name: Unpack build tree
         run: ./github_unpack_archive.sh 2>&1 | tee -a "${RUNNER_TEMP}/engine.log"
+      - name: Point the build at this machine's Go
+        run: |
+          shopt -s nullglob
+          links=(build/src/third_party/dawn/tools/golang/*/bin)
+          [ "${#links[@]}" -gt 0 ] || { echo "::error title=No place for Go::The engine source has no folder for its Go tool."; exit 1; }
+          for folder in "${links[@]}"; do
+            ln -sfn "$(command -v go)" "${folder}/go"
+            "${folder}/go" version
+          done
       - name: Compile
         id: build
         run: ./github_build.sh x86_64 2>&1 | tee -a "${RUNNER_TEMP}/engine.log"
@@ -2777,6 +3079,15 @@ jobs:
         run: ./github_setup_env_toolchain.sh x86_64 2>&1 | tee -a "${RUNNER_TEMP}/engine.log"
       - name: Unpack build tree
         run: ./github_unpack_archive.sh 2>&1 | tee -a "${RUNNER_TEMP}/engine.log"
+      - name: Point the build at this machine's Go
+        run: |
+          shopt -s nullglob
+          links=(build/src/third_party/dawn/tools/golang/*/bin)
+          [ "${#links[@]}" -gt 0 ] || { echo "::error title=No place for Go::The engine source has no folder for its Go tool."; exit 1; }
+          for folder in "${links[@]}"; do
+            ln -sfn "$(command -v go)" "${folder}/go"
+            "${folder}/go" version
+          done
       - name: Compile
         id: build
         run: ./github_build.sh x86_64 2>&1 | tee -a "${RUNNER_TEMP}/engine.log"
@@ -2853,6 +3164,15 @@ jobs:
         run: ./github_setup_env_toolchain.sh x86_64 2>&1 | tee -a "${RUNNER_TEMP}/engine.log"
       - name: Unpack build tree
         run: ./github_unpack_archive.sh 2>&1 | tee -a "${RUNNER_TEMP}/engine.log"
+      - name: Point the build at this machine's Go
+        run: |
+          shopt -s nullglob
+          links=(build/src/third_party/dawn/tools/golang/*/bin)
+          [ "${#links[@]}" -gt 0 ] || { echo "::error title=No place for Go::The engine source has no folder for its Go tool."; exit 1; }
+          for folder in "${links[@]}"; do
+            ln -sfn "$(command -v go)" "${folder}/go"
+            "${folder}/go" version
+          done
       - name: Compile
         id: build
         run: ./github_build.sh x86_64 2>&1 | tee -a "${RUNNER_TEMP}/engine.log"
@@ -2929,6 +3249,15 @@ jobs:
         run: ./github_setup_env_toolchain.sh x86_64 2>&1 | tee -a "${RUNNER_TEMP}/engine.log"
       - name: Unpack build tree
         run: ./github_unpack_archive.sh 2>&1 | tee -a "${RUNNER_TEMP}/engine.log"
+      - name: Point the build at this machine's Go
+        run: |
+          shopt -s nullglob
+          links=(build/src/third_party/dawn/tools/golang/*/bin)
+          [ "${#links[@]}" -gt 0 ] || { echo "::error title=No place for Go::The engine source has no folder for its Go tool."; exit 1; }
+          for folder in "${links[@]}"; do
+            ln -sfn "$(command -v go)" "${folder}/go"
+            "${folder}/go" version
+          done
       - name: Compile
         id: build
         run: ./github_build.sh x86_64 2>&1 | tee -a "${RUNNER_TEMP}/engine.log"
@@ -3005,6 +3334,15 @@ jobs:
         run: ./github_setup_env_toolchain.sh x86_64 2>&1 | tee -a "${RUNNER_TEMP}/engine.log"
       - name: Unpack build tree
         run: ./github_unpack_archive.sh 2>&1 | tee -a "${RUNNER_TEMP}/engine.log"
+      - name: Point the build at this machine's Go
+        run: |
+          shopt -s nullglob
+          links=(build/src/third_party/dawn/tools/golang/*/bin)
+          [ "${#links[@]}" -gt 0 ] || { echo "::error title=No place for Go::The engine source has no folder for its Go tool."; exit 1; }
+          for folder in "${links[@]}"; do
+            ln -sfn "$(command -v go)" "${folder}/go"
+            "${folder}/go" version
+          done
       - name: Compile
         id: build
         run: ./github_build.sh x86_64 2>&1 | tee -a "${RUNNER_TEMP}/engine.log"
@@ -3081,6 +3419,15 @@ jobs:
         run: ./github_setup_env_toolchain.sh x86_64 2>&1 | tee -a "${RUNNER_TEMP}/engine.log"
       - name: Unpack build tree
         run: ./github_unpack_archive.sh 2>&1 | tee -a "${RUNNER_TEMP}/engine.log"
+      - name: Point the build at this machine's Go
+        run: |
+          shopt -s nullglob
+          links=(build/src/third_party/dawn/tools/golang/*/bin)
+          [ "${#links[@]}" -gt 0 ] || { echo "::error title=No place for Go::The engine source has no folder for its Go tool."; exit 1; }
+          for folder in "${links[@]}"; do
+            ln -sfn "$(command -v go)" "${folder}/go"
+            "${folder}/go" version
+          done
       - name: Compile
         id: build
         run: ./github_build.sh x86_64 2>&1 | tee -a "${RUNNER_TEMP}/engine.log"
@@ -3157,6 +3504,15 @@ jobs:
         run: ./github_setup_env_toolchain.sh x86_64 2>&1 | tee -a "${RUNNER_TEMP}/engine.log"
       - name: Unpack build tree
         run: ./github_unpack_archive.sh 2>&1 | tee -a "${RUNNER_TEMP}/engine.log"
+      - name: Point the build at this machine's Go
+        run: |
+          shopt -s nullglob
+          links=(build/src/third_party/dawn/tools/golang/*/bin)
+          [ "${#links[@]}" -gt 0 ] || { echo "::error title=No place for Go::The engine source has no folder for its Go tool."; exit 1; }
+          for folder in "${links[@]}"; do
+            ln -sfn "$(command -v go)" "${folder}/go"
+            "${folder}/go" version
+          done
       - name: Compile
         id: build
         run: ./github_build.sh x86_64 2>&1 | tee -a "${RUNNER_TEMP}/engine.log"
@@ -3233,6 +3589,15 @@ jobs:
         run: ./github_setup_env_toolchain.sh x86_64 2>&1 | tee -a "${RUNNER_TEMP}/engine.log"
       - name: Unpack build tree
         run: ./github_unpack_archive.sh 2>&1 | tee -a "${RUNNER_TEMP}/engine.log"
+      - name: Point the build at this machine's Go
+        run: |
+          shopt -s nullglob
+          links=(build/src/third_party/dawn/tools/golang/*/bin)
+          [ "${#links[@]}" -gt 0 ] || { echo "::error title=No place for Go::The engine source has no folder for its Go tool."; exit 1; }
+          for folder in "${links[@]}"; do
+            ln -sfn "$(command -v go)" "${folder}/go"
+            "${folder}/go" version
+          done
       - name: Compile
         id: build
         run: ./github_build.sh x86_64 2>&1 | tee -a "${RUNNER_TEMP}/engine.log"
@@ -3309,6 +3674,15 @@ jobs:
         run: ./github_setup_env_toolchain.sh x86_64 2>&1 | tee -a "${RUNNER_TEMP}/engine.log"
       - name: Unpack build tree
         run: ./github_unpack_archive.sh 2>&1 | tee -a "${RUNNER_TEMP}/engine.log"
+      - name: Point the build at this machine's Go
+        run: |
+          shopt -s nullglob
+          links=(build/src/third_party/dawn/tools/golang/*/bin)
+          [ "${#links[@]}" -gt 0 ] || { echo "::error title=No place for Go::The engine source has no folder for its Go tool."; exit 1; }
+          for folder in "${links[@]}"; do
+            ln -sfn "$(command -v go)" "${folder}/go"
+            "${folder}/go" version
+          done
       - name: Compile
         id: build
         run: ./github_build.sh x86_64 2>&1 | tee -a "${RUNNER_TEMP}/engine.log"
@@ -3385,6 +3759,15 @@ jobs:
         run: ./github_setup_env_toolchain.sh x86_64 2>&1 | tee -a "${RUNNER_TEMP}/engine.log"
       - name: Unpack build tree
         run: ./github_unpack_archive.sh 2>&1 | tee -a "${RUNNER_TEMP}/engine.log"
+      - name: Point the build at this machine's Go
+        run: |
+          shopt -s nullglob
+          links=(build/src/third_party/dawn/tools/golang/*/bin)
+          [ "${#links[@]}" -gt 0 ] || { echo "::error title=No place for Go::The engine source has no folder for its Go tool."; exit 1; }
+          for folder in "${links[@]}"; do
+            ln -sfn "$(command -v go)" "${folder}/go"
+            "${folder}/go" version
+          done
       - name: Compile
         id: build
         run: ./github_build.sh x86_64 2>&1 | tee -a "${RUNNER_TEMP}/engine.log"
@@ -3461,6 +3844,15 @@ jobs:
         run: ./github_setup_env_toolchain.sh x86_64 2>&1 | tee -a "${RUNNER_TEMP}/engine.log"
       - name: Unpack build tree
         run: ./github_unpack_archive.sh 2>&1 | tee -a "${RUNNER_TEMP}/engine.log"
+      - name: Point the build at this machine's Go
+        run: |
+          shopt -s nullglob
+          links=(build/src/third_party/dawn/tools/golang/*/bin)
+          [ "${#links[@]}" -gt 0 ] || { echo "::error title=No place for Go::The engine source has no folder for its Go tool."; exit 1; }
+          for folder in "${links[@]}"; do
+            ln -sfn "$(command -v go)" "${folder}/go"
+            "${folder}/go" version
+          done
       - name: Compile
         id: build
         run: ./github_build.sh x86_64 2>&1 | tee -a "${RUNNER_TEMP}/engine.log"
@@ -3537,6 +3929,15 @@ jobs:
         run: ./github_setup_env_toolchain.sh x86_64 2>&1 | tee -a "${RUNNER_TEMP}/engine.log"
       - name: Unpack build tree
         run: ./github_unpack_archive.sh 2>&1 | tee -a "${RUNNER_TEMP}/engine.log"
+      - name: Point the build at this machine's Go
+        run: |
+          shopt -s nullglob
+          links=(build/src/third_party/dawn/tools/golang/*/bin)
+          [ "${#links[@]}" -gt 0 ] || { echo "::error title=No place for Go::The engine source has no folder for its Go tool."; exit 1; }
+          for folder in "${links[@]}"; do
+            ln -sfn "$(command -v go)" "${folder}/go"
+            "${folder}/go" version
+          done
       - name: Compile
         id: build
         run: ./github_build.sh x86_64 2>&1 | tee -a "${RUNNER_TEMP}/engine.log"
@@ -3613,6 +4014,15 @@ jobs:
         run: ./github_setup_env_toolchain.sh x86_64 2>&1 | tee -a "${RUNNER_TEMP}/engine.log"
       - name: Unpack build tree
         run: ./github_unpack_archive.sh 2>&1 | tee -a "${RUNNER_TEMP}/engine.log"
+      - name: Point the build at this machine's Go
+        run: |
+          shopt -s nullglob
+          links=(build/src/third_party/dawn/tools/golang/*/bin)
+          [ "${#links[@]}" -gt 0 ] || { echo "::error title=No place for Go::The engine source has no folder for its Go tool."; exit 1; }
+          for folder in "${links[@]}"; do
+            ln -sfn "$(command -v go)" "${folder}/go"
+            "${folder}/go" version
+          done
       - name: Compile
         id: build
         run: ./github_build.sh x86_64 2>&1 | tee -a "${RUNNER_TEMP}/engine.log"
@@ -3689,6 +4099,15 @@ jobs:
         run: ./github_setup_env_toolchain.sh x86_64 2>&1 | tee -a "${RUNNER_TEMP}/engine.log"
       - name: Unpack build tree
         run: ./github_unpack_archive.sh 2>&1 | tee -a "${RUNNER_TEMP}/engine.log"
+      - name: Point the build at this machine's Go
+        run: |
+          shopt -s nullglob
+          links=(build/src/third_party/dawn/tools/golang/*/bin)
+          [ "${#links[@]}" -gt 0 ] || { echo "::error title=No place for Go::The engine source has no folder for its Go tool."; exit 1; }
+          for folder in "${links[@]}"; do
+            ln -sfn "$(command -v go)" "${folder}/go"
+            "${folder}/go" version
+          done
       - name: Compile
         id: build
         run: ./github_build.sh x86_64 2>&1 | tee -a "${RUNNER_TEMP}/engine.log"
@@ -3763,6 +4182,15 @@ jobs:
         run: ./github_setup_env_toolchain.sh x86_64 2>&1 | tee -a "${RUNNER_TEMP}/engine.log"
       - name: Unpack build tree
         run: ./github_unpack_archive.sh 2>&1 | tee -a "${RUNNER_TEMP}/engine.log"
+      - name: Point the build at this machine's Go
+        run: |
+          shopt -s nullglob
+          links=(build/src/third_party/dawn/tools/golang/*/bin)
+          [ "${#links[@]}" -gt 0 ] || { echo "::error title=No place for Go::The engine source has no folder for its Go tool."; exit 1; }
+          for folder in "${links[@]}"; do
+            ln -sfn "$(command -v go)" "${folder}/go"
+            "${folder}/go" version
+          done
       - name: Compile
         id: build
         run: ./github_build.sh x86_64 2>&1 | tee -a "${RUNNER_TEMP}/engine.log"
@@ -3848,6 +4276,11 @@ jobs:
           VERSION: ${{ steps.meta.outputs.version }}
         run: |
           tag="v${VERSION}"
+          sums="SHA256SUMS-macos"
+          if gh release download "${tag}" --pattern "${sums}" --dir earlier -R "${GITHUB_REPOSITORY}" 2>/dev/null; then
+            awk 'FNR == NR { seen[$2] = 1; print; next } !($2 in seen)' "release/${sums}" "earlier/${sums}" > all-sums.txt
+            mv all-sums.txt "release/${sums}"
+          fi
           notes="Kite Beta ${VERSION}. Files are added here as each platform's build finishes. Beta builds may have bugs. The files are not signed with paid certificates; verify them with the SHA256SUMS files and gh attestation verify."
           for attempt in 1 2 3 4 5; do
             if gh release view "${tag}" -R "${GITHUB_REPOSITORY}" >/dev/null 2>&1; then
