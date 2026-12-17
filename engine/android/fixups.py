@@ -76,9 +76,23 @@ def no_revenue_pings(src):
     return "removed the revenue pings to Google"
 
 
+ALLOWLIST_CHECK = "components/safe_browsing/content/resources/real_time_url_checks_allowlist/validation_utils.py"
+RENAMED_SITE = "y0u1ub3.qjz9zk"
+
+
+def allowlist_check_site(src):
+    path = src / ALLOWLIST_CHECK
+    text = path.read_text(encoding="utf-8")
+    if RENAMED_SITE not in text:
+        return "already restored" if "youtube.com/" in text else "not needed"
+    path.write_text(text.replace(RENAMED_SITE, "youtube.com"), encoding="utf-8")
+    return "restored the site name the build-time allow list check hashes, which domain substitution renamed"
+
+
 FIXUPS = [
     search_engine_suggestions,
     safe_browsing_off,
+    allowlist_check_site,
     no_revenue_pings,
 ]
 
