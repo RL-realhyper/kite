@@ -77,7 +77,9 @@ const failureReport = (title) => `      - name: Report failure
         if: \${{ failure() }}
         run: |
           if [ -f "\${RUNNER_TEMP}/engine.log" ]; then
-            body="$( { tr '\\r' '\\n' < "\${RUNNER_TEMP}/engine.log" | grep -v -e '^[[:space:]]*$' -e 'Skipping non-existent path' | tail -n 60; echo "Last stage: $(grep '^== Kite: ' "\${RUNNER_TEMP}/engine.log" | tail -1)"; echo "Free disk: $(df -h . | tail -1)"; } | cut -c1-300 | sed -e 's/%/%25/g' | awk '{printf "%s%%0A", $0}')"
+            causes="$(tr '\\r' '\\n' < "\${RUNNER_TEMP}/engine.log" | grep -vE '^\\[[0-9,]+/' | grep -E -A5 'FAILED: |error: |Error: |rror:$|Killed|No space left|out of memory' | awk '!seen[$0]++' | cut -c1-300 | head -n 45 | sed -e 's/%/%25/g' | awk '{printf "%s%%0A", $0}' | cut -c1-3600 || true)"
+            [ -z "\${causes}" ] || echo "::error title=${title}, first errors::\${causes}"
+            body="$( { tr '\\r' '\\n' < "\${RUNNER_TEMP}/engine.log" | grep -v -e '^[[:space:]]*$' -e 'Skipping non-existent path' | tail -n 25; echo "Last stage: $(grep '^== Kite: ' "\${RUNNER_TEMP}/engine.log" | tail -1)"; echo "Free disk: $(df -h . | tail -1)"; } | cut -c1-300 | sed -e 's/%/%25/g' | awk '{printf "%s%%0A", $0}')"
             echo "::error title=${title} failed (last lines)::\${body}"
           fi`;
 
@@ -86,6 +88,9 @@ function changesJob(os) {
     name: Check for new code
     runs-on: ubuntu-latest
     timeout-minutes: 5
+    permissions:
+      actions: read
+      contents: read
     outputs:
       build: \${{ steps.check.outputs.build }}
     steps:
@@ -97,6 +102,9 @@ function changesJob(os) {
           last="$(gh api "repos/\${GITHUB_REPOSITORY}/git/ref/tags/nightly-${os}" --jq .object.sha 2>/dev/null || true)"
           if [ "\${GITHUB_EVENT_NAME}" != workflow_dispatch ] && [ "\${last}" = "\${GITHUB_SHA}" ]; then
             echo "::notice title=No new code::Kite Nightly for ${PLATFORMS[os].title} is already built from \${GITHUB_SHA::7}."
+            echo "build=false" >> "$GITHUB_OUTPUT"
+          elif [ "\${GITHUB_EVENT_NAME}" = schedule ] && [ "$(gh api "repos/\${GITHUB_REPOSITORY}/actions/runs?status=in_progress&per_page=100" --jq '[.workflow_runs[] | select(.name | startswith("Beta"))] | length')" -gt 0 ]; then
+            echo "::notice title=A Beta comes first::Kite Beta is being built, so this Nightly waits for another night."
             echo "build=false" >> "$GITHUB_OUTPUT"
           else
             echo "build=true" >> "$GITHUB_OUTPUT"

@@ -79,7 +79,9 @@ jobs:
         if: ${{ failure() }}
         run: |
           if [ -f "${RUNNER_TEMP}/engine.log" ]; then
-            body="$( { tr '\r' '\n' < "${RUNNER_TEMP}/engine.log" | grep -v -e '^[[:space:]]*$' -e 'Skipping non-existent path' | tail -n 60; echo "Last stage: $(grep '^== Kite: ' "${RUNNER_TEMP}/engine.log" | tail -1)"; echo "Free disk: $(df -h . | tail -1)"; } | cut -c1-300 | sed -e 's/%/%25/g' | awk '{printf "%s%%0A", $0}')"
+            causes="$(tr '\r' '\n' < "${RUNNER_TEMP}/engine.log" | grep -vE '^\[[0-9,]+/' | grep -E -A5 'FAILED: |error: |Error: |rror:$|Killed|No space left|out of memory' | awk '!seen[$0]++' | cut -c1-300 | head -n 45 | sed -e 's/%/%25/g' | awk '{printf "%s%%0A", $0}' | cut -c1-3600 || true)"
+            [ -z "${causes}" ] || echo "::error title=macOS arm64 source, first errors::${causes}"
+            body="$( { tr '\r' '\n' < "${RUNNER_TEMP}/engine.log" | grep -v -e '^[[:space:]]*$' -e 'Skipping non-existent path' | tail -n 25; echo "Last stage: $(grep '^== Kite: ' "${RUNNER_TEMP}/engine.log" | tail -1)"; echo "Free disk: $(df -h . | tail -1)"; } | cut -c1-300 | sed -e 's/%/%25/g' | awk '{printf "%s%%0A", $0}')"
             echo "::error title=macOS arm64 source failed (last lines)::${body}"
           fi
       - name: Upload the source
@@ -154,7 +156,9 @@ jobs:
         if: ${{ failure() }}
         run: |
           if [ -f "${RUNNER_TEMP}/engine.log" ]; then
-            body="$( { tr '\r' '\n' < "${RUNNER_TEMP}/engine.log" | grep -v -e '^[[:space:]]*$' -e 'Skipping non-existent path' | tail -n 60; echo "Last stage: $(grep '^== Kite: ' "${RUNNER_TEMP}/engine.log" | tail -1)"; echo "Free disk: $(df -h . | tail -1)"; } | cut -c1-300 | sed -e 's/%/%25/g' | awk '{printf "%s%%0A", $0}')"
+            causes="$(tr '\r' '\n' < "${RUNNER_TEMP}/engine.log" | grep -vE '^\[[0-9,]+/' | grep -E -A5 'FAILED: |error: |Error: |rror:$|Killed|No space left|out of memory' | awk '!seen[$0]++' | cut -c1-300 | head -n 45 | sed -e 's/%/%25/g' | awk '{printf "%s%%0A", $0}' | cut -c1-3600 || true)"
+            [ -z "${causes}" ] || echo "::error title=macOS arm64 part 1, first errors::${causes}"
+            body="$( { tr '\r' '\n' < "${RUNNER_TEMP}/engine.log" | grep -v -e '^[[:space:]]*$' -e 'Skipping non-existent path' | tail -n 25; echo "Last stage: $(grep '^== Kite: ' "${RUNNER_TEMP}/engine.log" | tail -1)"; echo "Free disk: $(df -h . | tail -1)"; } | cut -c1-300 | sed -e 's/%/%25/g' | awk '{printf "%s%%0A", $0}')"
             echo "::error title=macOS arm64 part 1 failed (last lines)::${body}"
           fi
       - name: Upload the build tree
@@ -239,7 +243,9 @@ jobs:
         if: ${{ failure() }}
         run: |
           if [ -f "${RUNNER_TEMP}/engine.log" ]; then
-            body="$( { tr '\r' '\n' < "${RUNNER_TEMP}/engine.log" | grep -v -e '^[[:space:]]*$' -e 'Skipping non-existent path' | tail -n 60; echo "Last stage: $(grep '^== Kite: ' "${RUNNER_TEMP}/engine.log" | tail -1)"; echo "Free disk: $(df -h . | tail -1)"; } | cut -c1-300 | sed -e 's/%/%25/g' | awk '{printf "%s%%0A", $0}')"
+            causes="$(tr '\r' '\n' < "${RUNNER_TEMP}/engine.log" | grep -vE '^\[[0-9,]+/' | grep -E -A5 'FAILED: |error: |Error: |rror:$|Killed|No space left|out of memory' | awk '!seen[$0]++' | cut -c1-300 | head -n 45 | sed -e 's/%/%25/g' | awk '{printf "%s%%0A", $0}' | cut -c1-3600 || true)"
+            [ -z "${causes}" ] || echo "::error title=macOS arm64 part 2, first errors::${causes}"
+            body="$( { tr '\r' '\n' < "${RUNNER_TEMP}/engine.log" | grep -v -e '^[[:space:]]*$' -e 'Skipping non-existent path' | tail -n 25; echo "Last stage: $(grep '^== Kite: ' "${RUNNER_TEMP}/engine.log" | tail -1)"; echo "Free disk: $(df -h . | tail -1)"; } | cut -c1-300 | sed -e 's/%/%25/g' | awk '{printf "%s%%0A", $0}')"
             echo "::error title=macOS arm64 part 2 failed (last lines)::${body}"
           fi
       - name: Upload the build tree
@@ -324,7 +330,9 @@ jobs:
         if: ${{ failure() }}
         run: |
           if [ -f "${RUNNER_TEMP}/engine.log" ]; then
-            body="$( { tr '\r' '\n' < "${RUNNER_TEMP}/engine.log" | grep -v -e '^[[:space:]]*$' -e 'Skipping non-existent path' | tail -n 60; echo "Last stage: $(grep '^== Kite: ' "${RUNNER_TEMP}/engine.log" | tail -1)"; echo "Free disk: $(df -h . | tail -1)"; } | cut -c1-300 | sed -e 's/%/%25/g' | awk '{printf "%s%%0A", $0}')"
+            causes="$(tr '\r' '\n' < "${RUNNER_TEMP}/engine.log" | grep -vE '^\[[0-9,]+/' | grep -E -A5 'FAILED: |error: |Error: |rror:$|Killed|No space left|out of memory' | awk '!seen[$0]++' | cut -c1-300 | head -n 45 | sed -e 's/%/%25/g' | awk '{printf "%s%%0A", $0}' | cut -c1-3600 || true)"
+            [ -z "${causes}" ] || echo "::error title=macOS arm64 part 3, first errors::${causes}"
+            body="$( { tr '\r' '\n' < "${RUNNER_TEMP}/engine.log" | grep -v -e '^[[:space:]]*$' -e 'Skipping non-existent path' | tail -n 25; echo "Last stage: $(grep '^== Kite: ' "${RUNNER_TEMP}/engine.log" | tail -1)"; echo "Free disk: $(df -h . | tail -1)"; } | cut -c1-300 | sed -e 's/%/%25/g' | awk '{printf "%s%%0A", $0}')"
             echo "::error title=macOS arm64 part 3 failed (last lines)::${body}"
           fi
       - name: Upload the build tree
@@ -409,7 +417,9 @@ jobs:
         if: ${{ failure() }}
         run: |
           if [ -f "${RUNNER_TEMP}/engine.log" ]; then
-            body="$( { tr '\r' '\n' < "${RUNNER_TEMP}/engine.log" | grep -v -e '^[[:space:]]*$' -e 'Skipping non-existent path' | tail -n 60; echo "Last stage: $(grep '^== Kite: ' "${RUNNER_TEMP}/engine.log" | tail -1)"; echo "Free disk: $(df -h . | tail -1)"; } | cut -c1-300 | sed -e 's/%/%25/g' | awk '{printf "%s%%0A", $0}')"
+            causes="$(tr '\r' '\n' < "${RUNNER_TEMP}/engine.log" | grep -vE '^\[[0-9,]+/' | grep -E -A5 'FAILED: |error: |Error: |rror:$|Killed|No space left|out of memory' | awk '!seen[$0]++' | cut -c1-300 | head -n 45 | sed -e 's/%/%25/g' | awk '{printf "%s%%0A", $0}' | cut -c1-3600 || true)"
+            [ -z "${causes}" ] || echo "::error title=macOS arm64 part 4, first errors::${causes}"
+            body="$( { tr '\r' '\n' < "${RUNNER_TEMP}/engine.log" | grep -v -e '^[[:space:]]*$' -e 'Skipping non-existent path' | tail -n 25; echo "Last stage: $(grep '^== Kite: ' "${RUNNER_TEMP}/engine.log" | tail -1)"; echo "Free disk: $(df -h . | tail -1)"; } | cut -c1-300 | sed -e 's/%/%25/g' | awk '{printf "%s%%0A", $0}')"
             echo "::error title=macOS arm64 part 4 failed (last lines)::${body}"
           fi
       - name: Upload the build tree
@@ -494,7 +504,9 @@ jobs:
         if: ${{ failure() }}
         run: |
           if [ -f "${RUNNER_TEMP}/engine.log" ]; then
-            body="$( { tr '\r' '\n' < "${RUNNER_TEMP}/engine.log" | grep -v -e '^[[:space:]]*$' -e 'Skipping non-existent path' | tail -n 60; echo "Last stage: $(grep '^== Kite: ' "${RUNNER_TEMP}/engine.log" | tail -1)"; echo "Free disk: $(df -h . | tail -1)"; } | cut -c1-300 | sed -e 's/%/%25/g' | awk '{printf "%s%%0A", $0}')"
+            causes="$(tr '\r' '\n' < "${RUNNER_TEMP}/engine.log" | grep -vE '^\[[0-9,]+/' | grep -E -A5 'FAILED: |error: |Error: |rror:$|Killed|No space left|out of memory' | awk '!seen[$0]++' | cut -c1-300 | head -n 45 | sed -e 's/%/%25/g' | awk '{printf "%s%%0A", $0}' | cut -c1-3600 || true)"
+            [ -z "${causes}" ] || echo "::error title=macOS arm64 part 5, first errors::${causes}"
+            body="$( { tr '\r' '\n' < "${RUNNER_TEMP}/engine.log" | grep -v -e '^[[:space:]]*$' -e 'Skipping non-existent path' | tail -n 25; echo "Last stage: $(grep '^== Kite: ' "${RUNNER_TEMP}/engine.log" | tail -1)"; echo "Free disk: $(df -h . | tail -1)"; } | cut -c1-300 | sed -e 's/%/%25/g' | awk '{printf "%s%%0A", $0}')"
             echo "::error title=macOS arm64 part 5 failed (last lines)::${body}"
           fi
       - name: Upload the build tree
@@ -579,7 +591,9 @@ jobs:
         if: ${{ failure() }}
         run: |
           if [ -f "${RUNNER_TEMP}/engine.log" ]; then
-            body="$( { tr '\r' '\n' < "${RUNNER_TEMP}/engine.log" | grep -v -e '^[[:space:]]*$' -e 'Skipping non-existent path' | tail -n 60; echo "Last stage: $(grep '^== Kite: ' "${RUNNER_TEMP}/engine.log" | tail -1)"; echo "Free disk: $(df -h . | tail -1)"; } | cut -c1-300 | sed -e 's/%/%25/g' | awk '{printf "%s%%0A", $0}')"
+            causes="$(tr '\r' '\n' < "${RUNNER_TEMP}/engine.log" | grep -vE '^\[[0-9,]+/' | grep -E -A5 'FAILED: |error: |Error: |rror:$|Killed|No space left|out of memory' | awk '!seen[$0]++' | cut -c1-300 | head -n 45 | sed -e 's/%/%25/g' | awk '{printf "%s%%0A", $0}' | cut -c1-3600 || true)"
+            [ -z "${causes}" ] || echo "::error title=macOS arm64 part 6, first errors::${causes}"
+            body="$( { tr '\r' '\n' < "${RUNNER_TEMP}/engine.log" | grep -v -e '^[[:space:]]*$' -e 'Skipping non-existent path' | tail -n 25; echo "Last stage: $(grep '^== Kite: ' "${RUNNER_TEMP}/engine.log" | tail -1)"; echo "Free disk: $(df -h . | tail -1)"; } | cut -c1-300 | sed -e 's/%/%25/g' | awk '{printf "%s%%0A", $0}')"
             echo "::error title=macOS arm64 part 6 failed (last lines)::${body}"
           fi
       - name: Upload the build tree
@@ -664,7 +678,9 @@ jobs:
         if: ${{ failure() }}
         run: |
           if [ -f "${RUNNER_TEMP}/engine.log" ]; then
-            body="$( { tr '\r' '\n' < "${RUNNER_TEMP}/engine.log" | grep -v -e '^[[:space:]]*$' -e 'Skipping non-existent path' | tail -n 60; echo "Last stage: $(grep '^== Kite: ' "${RUNNER_TEMP}/engine.log" | tail -1)"; echo "Free disk: $(df -h . | tail -1)"; } | cut -c1-300 | sed -e 's/%/%25/g' | awk '{printf "%s%%0A", $0}')"
+            causes="$(tr '\r' '\n' < "${RUNNER_TEMP}/engine.log" | grep -vE '^\[[0-9,]+/' | grep -E -A5 'FAILED: |error: |Error: |rror:$|Killed|No space left|out of memory' | awk '!seen[$0]++' | cut -c1-300 | head -n 45 | sed -e 's/%/%25/g' | awk '{printf "%s%%0A", $0}' | cut -c1-3600 || true)"
+            [ -z "${causes}" ] || echo "::error title=macOS arm64 part 7, first errors::${causes}"
+            body="$( { tr '\r' '\n' < "${RUNNER_TEMP}/engine.log" | grep -v -e '^[[:space:]]*$' -e 'Skipping non-existent path' | tail -n 25; echo "Last stage: $(grep '^== Kite: ' "${RUNNER_TEMP}/engine.log" | tail -1)"; echo "Free disk: $(df -h . | tail -1)"; } | cut -c1-300 | sed -e 's/%/%25/g' | awk '{printf "%s%%0A", $0}')"
             echo "::error title=macOS arm64 part 7 failed (last lines)::${body}"
           fi
       - name: Upload the build tree
@@ -749,7 +765,9 @@ jobs:
         if: ${{ failure() }}
         run: |
           if [ -f "${RUNNER_TEMP}/engine.log" ]; then
-            body="$( { tr '\r' '\n' < "${RUNNER_TEMP}/engine.log" | grep -v -e '^[[:space:]]*$' -e 'Skipping non-existent path' | tail -n 60; echo "Last stage: $(grep '^== Kite: ' "${RUNNER_TEMP}/engine.log" | tail -1)"; echo "Free disk: $(df -h . | tail -1)"; } | cut -c1-300 | sed -e 's/%/%25/g' | awk '{printf "%s%%0A", $0}')"
+            causes="$(tr '\r' '\n' < "${RUNNER_TEMP}/engine.log" | grep -vE '^\[[0-9,]+/' | grep -E -A5 'FAILED: |error: |Error: |rror:$|Killed|No space left|out of memory' | awk '!seen[$0]++' | cut -c1-300 | head -n 45 | sed -e 's/%/%25/g' | awk '{printf "%s%%0A", $0}' | cut -c1-3600 || true)"
+            [ -z "${causes}" ] || echo "::error title=macOS arm64 part 8, first errors::${causes}"
+            body="$( { tr '\r' '\n' < "${RUNNER_TEMP}/engine.log" | grep -v -e '^[[:space:]]*$' -e 'Skipping non-existent path' | tail -n 25; echo "Last stage: $(grep '^== Kite: ' "${RUNNER_TEMP}/engine.log" | tail -1)"; echo "Free disk: $(df -h . | tail -1)"; } | cut -c1-300 | sed -e 's/%/%25/g' | awk '{printf "%s%%0A", $0}')"
             echo "::error title=macOS arm64 part 8 failed (last lines)::${body}"
           fi
       - name: Upload the build tree
@@ -834,7 +852,9 @@ jobs:
         if: ${{ failure() }}
         run: |
           if [ -f "${RUNNER_TEMP}/engine.log" ]; then
-            body="$( { tr '\r' '\n' < "${RUNNER_TEMP}/engine.log" | grep -v -e '^[[:space:]]*$' -e 'Skipping non-existent path' | tail -n 60; echo "Last stage: $(grep '^== Kite: ' "${RUNNER_TEMP}/engine.log" | tail -1)"; echo "Free disk: $(df -h . | tail -1)"; } | cut -c1-300 | sed -e 's/%/%25/g' | awk '{printf "%s%%0A", $0}')"
+            causes="$(tr '\r' '\n' < "${RUNNER_TEMP}/engine.log" | grep -vE '^\[[0-9,]+/' | grep -E -A5 'FAILED: |error: |Error: |rror:$|Killed|No space left|out of memory' | awk '!seen[$0]++' | cut -c1-300 | head -n 45 | sed -e 's/%/%25/g' | awk '{printf "%s%%0A", $0}' | cut -c1-3600 || true)"
+            [ -z "${causes}" ] || echo "::error title=macOS arm64 part 9, first errors::${causes}"
+            body="$( { tr '\r' '\n' < "${RUNNER_TEMP}/engine.log" | grep -v -e '^[[:space:]]*$' -e 'Skipping non-existent path' | tail -n 25; echo "Last stage: $(grep '^== Kite: ' "${RUNNER_TEMP}/engine.log" | tail -1)"; echo "Free disk: $(df -h . | tail -1)"; } | cut -c1-300 | sed -e 's/%/%25/g' | awk '{printf "%s%%0A", $0}')"
             echo "::error title=macOS arm64 part 9 failed (last lines)::${body}"
           fi
       - name: Upload the build tree
@@ -919,7 +939,9 @@ jobs:
         if: ${{ failure() }}
         run: |
           if [ -f "${RUNNER_TEMP}/engine.log" ]; then
-            body="$( { tr '\r' '\n' < "${RUNNER_TEMP}/engine.log" | grep -v -e '^[[:space:]]*$' -e 'Skipping non-existent path' | tail -n 60; echo "Last stage: $(grep '^== Kite: ' "${RUNNER_TEMP}/engine.log" | tail -1)"; echo "Free disk: $(df -h . | tail -1)"; } | cut -c1-300 | sed -e 's/%/%25/g' | awk '{printf "%s%%0A", $0}')"
+            causes="$(tr '\r' '\n' < "${RUNNER_TEMP}/engine.log" | grep -vE '^\[[0-9,]+/' | grep -E -A5 'FAILED: |error: |Error: |rror:$|Killed|No space left|out of memory' | awk '!seen[$0]++' | cut -c1-300 | head -n 45 | sed -e 's/%/%25/g' | awk '{printf "%s%%0A", $0}' | cut -c1-3600 || true)"
+            [ -z "${causes}" ] || echo "::error title=macOS arm64 part 10, first errors::${causes}"
+            body="$( { tr '\r' '\n' < "${RUNNER_TEMP}/engine.log" | grep -v -e '^[[:space:]]*$' -e 'Skipping non-existent path' | tail -n 25; echo "Last stage: $(grep '^== Kite: ' "${RUNNER_TEMP}/engine.log" | tail -1)"; echo "Free disk: $(df -h . | tail -1)"; } | cut -c1-300 | sed -e 's/%/%25/g' | awk '{printf "%s%%0A", $0}')"
             echo "::error title=macOS arm64 part 10 failed (last lines)::${body}"
           fi
       - name: Upload the build tree
@@ -1004,7 +1026,9 @@ jobs:
         if: ${{ failure() }}
         run: |
           if [ -f "${RUNNER_TEMP}/engine.log" ]; then
-            body="$( { tr '\r' '\n' < "${RUNNER_TEMP}/engine.log" | grep -v -e '^[[:space:]]*$' -e 'Skipping non-existent path' | tail -n 60; echo "Last stage: $(grep '^== Kite: ' "${RUNNER_TEMP}/engine.log" | tail -1)"; echo "Free disk: $(df -h . | tail -1)"; } | cut -c1-300 | sed -e 's/%/%25/g' | awk '{printf "%s%%0A", $0}')"
+            causes="$(tr '\r' '\n' < "${RUNNER_TEMP}/engine.log" | grep -vE '^\[[0-9,]+/' | grep -E -A5 'FAILED: |error: |Error: |rror:$|Killed|No space left|out of memory' | awk '!seen[$0]++' | cut -c1-300 | head -n 45 | sed -e 's/%/%25/g' | awk '{printf "%s%%0A", $0}' | cut -c1-3600 || true)"
+            [ -z "${causes}" ] || echo "::error title=macOS arm64 part 11, first errors::${causes}"
+            body="$( { tr '\r' '\n' < "${RUNNER_TEMP}/engine.log" | grep -v -e '^[[:space:]]*$' -e 'Skipping non-existent path' | tail -n 25; echo "Last stage: $(grep '^== Kite: ' "${RUNNER_TEMP}/engine.log" | tail -1)"; echo "Free disk: $(df -h . | tail -1)"; } | cut -c1-300 | sed -e 's/%/%25/g' | awk '{printf "%s%%0A", $0}')"
             echo "::error title=macOS arm64 part 11 failed (last lines)::${body}"
           fi
       - name: Upload the build tree
@@ -1089,7 +1113,9 @@ jobs:
         if: ${{ failure() }}
         run: |
           if [ -f "${RUNNER_TEMP}/engine.log" ]; then
-            body="$( { tr '\r' '\n' < "${RUNNER_TEMP}/engine.log" | grep -v -e '^[[:space:]]*$' -e 'Skipping non-existent path' | tail -n 60; echo "Last stage: $(grep '^== Kite: ' "${RUNNER_TEMP}/engine.log" | tail -1)"; echo "Free disk: $(df -h . | tail -1)"; } | cut -c1-300 | sed -e 's/%/%25/g' | awk '{printf "%s%%0A", $0}')"
+            causes="$(tr '\r' '\n' < "${RUNNER_TEMP}/engine.log" | grep -vE '^\[[0-9,]+/' | grep -E -A5 'FAILED: |error: |Error: |rror:$|Killed|No space left|out of memory' | awk '!seen[$0]++' | cut -c1-300 | head -n 45 | sed -e 's/%/%25/g' | awk '{printf "%s%%0A", $0}' | cut -c1-3600 || true)"
+            [ -z "${causes}" ] || echo "::error title=macOS arm64 part 12, first errors::${causes}"
+            body="$( { tr '\r' '\n' < "${RUNNER_TEMP}/engine.log" | grep -v -e '^[[:space:]]*$' -e 'Skipping non-existent path' | tail -n 25; echo "Last stage: $(grep '^== Kite: ' "${RUNNER_TEMP}/engine.log" | tail -1)"; echo "Free disk: $(df -h . | tail -1)"; } | cut -c1-300 | sed -e 's/%/%25/g' | awk '{printf "%s%%0A", $0}')"
             echo "::error title=macOS arm64 part 12 failed (last lines)::${body}"
           fi
       - name: Upload the build tree
@@ -1174,7 +1200,9 @@ jobs:
         if: ${{ failure() }}
         run: |
           if [ -f "${RUNNER_TEMP}/engine.log" ]; then
-            body="$( { tr '\r' '\n' < "${RUNNER_TEMP}/engine.log" | grep -v -e '^[[:space:]]*$' -e 'Skipping non-existent path' | tail -n 60; echo "Last stage: $(grep '^== Kite: ' "${RUNNER_TEMP}/engine.log" | tail -1)"; echo "Free disk: $(df -h . | tail -1)"; } | cut -c1-300 | sed -e 's/%/%25/g' | awk '{printf "%s%%0A", $0}')"
+            causes="$(tr '\r' '\n' < "${RUNNER_TEMP}/engine.log" | grep -vE '^\[[0-9,]+/' | grep -E -A5 'FAILED: |error: |Error: |rror:$|Killed|No space left|out of memory' | awk '!seen[$0]++' | cut -c1-300 | head -n 45 | sed -e 's/%/%25/g' | awk '{printf "%s%%0A", $0}' | cut -c1-3600 || true)"
+            [ -z "${causes}" ] || echo "::error title=macOS arm64 part 13, first errors::${causes}"
+            body="$( { tr '\r' '\n' < "${RUNNER_TEMP}/engine.log" | grep -v -e '^[[:space:]]*$' -e 'Skipping non-existent path' | tail -n 25; echo "Last stage: $(grep '^== Kite: ' "${RUNNER_TEMP}/engine.log" | tail -1)"; echo "Free disk: $(df -h . | tail -1)"; } | cut -c1-300 | sed -e 's/%/%25/g' | awk '{printf "%s%%0A", $0}')"
             echo "::error title=macOS arm64 part 13 failed (last lines)::${body}"
           fi
       - name: Upload the build tree
@@ -1259,7 +1287,9 @@ jobs:
         if: ${{ failure() }}
         run: |
           if [ -f "${RUNNER_TEMP}/engine.log" ]; then
-            body="$( { tr '\r' '\n' < "${RUNNER_TEMP}/engine.log" | grep -v -e '^[[:space:]]*$' -e 'Skipping non-existent path' | tail -n 60; echo "Last stage: $(grep '^== Kite: ' "${RUNNER_TEMP}/engine.log" | tail -1)"; echo "Free disk: $(df -h . | tail -1)"; } | cut -c1-300 | sed -e 's/%/%25/g' | awk '{printf "%s%%0A", $0}')"
+            causes="$(tr '\r' '\n' < "${RUNNER_TEMP}/engine.log" | grep -vE '^\[[0-9,]+/' | grep -E -A5 'FAILED: |error: |Error: |rror:$|Killed|No space left|out of memory' | awk '!seen[$0]++' | cut -c1-300 | head -n 45 | sed -e 's/%/%25/g' | awk '{printf "%s%%0A", $0}' | cut -c1-3600 || true)"
+            [ -z "${causes}" ] || echo "::error title=macOS arm64 part 14, first errors::${causes}"
+            body="$( { tr '\r' '\n' < "${RUNNER_TEMP}/engine.log" | grep -v -e '^[[:space:]]*$' -e 'Skipping non-existent path' | tail -n 25; echo "Last stage: $(grep '^== Kite: ' "${RUNNER_TEMP}/engine.log" | tail -1)"; echo "Free disk: $(df -h . | tail -1)"; } | cut -c1-300 | sed -e 's/%/%25/g' | awk '{printf "%s%%0A", $0}')"
             echo "::error title=macOS arm64 part 14 failed (last lines)::${body}"
           fi
       - name: Upload the build tree
@@ -1344,7 +1374,9 @@ jobs:
         if: ${{ failure() }}
         run: |
           if [ -f "${RUNNER_TEMP}/engine.log" ]; then
-            body="$( { tr '\r' '\n' < "${RUNNER_TEMP}/engine.log" | grep -v -e '^[[:space:]]*$' -e 'Skipping non-existent path' | tail -n 60; echo "Last stage: $(grep '^== Kite: ' "${RUNNER_TEMP}/engine.log" | tail -1)"; echo "Free disk: $(df -h . | tail -1)"; } | cut -c1-300 | sed -e 's/%/%25/g' | awk '{printf "%s%%0A", $0}')"
+            causes="$(tr '\r' '\n' < "${RUNNER_TEMP}/engine.log" | grep -vE '^\[[0-9,]+/' | grep -E -A5 'FAILED: |error: |Error: |rror:$|Killed|No space left|out of memory' | awk '!seen[$0]++' | cut -c1-300 | head -n 45 | sed -e 's/%/%25/g' | awk '{printf "%s%%0A", $0}' | cut -c1-3600 || true)"
+            [ -z "${causes}" ] || echo "::error title=macOS arm64 part 15, first errors::${causes}"
+            body="$( { tr '\r' '\n' < "${RUNNER_TEMP}/engine.log" | grep -v -e '^[[:space:]]*$' -e 'Skipping non-existent path' | tail -n 25; echo "Last stage: $(grep '^== Kite: ' "${RUNNER_TEMP}/engine.log" | tail -1)"; echo "Free disk: $(df -h . | tail -1)"; } | cut -c1-300 | sed -e 's/%/%25/g' | awk '{printf "%s%%0A", $0}')"
             echo "::error title=macOS arm64 part 15 failed (last lines)::${body}"
           fi
       - name: Upload the build tree
@@ -1429,7 +1461,9 @@ jobs:
         if: ${{ failure() }}
         run: |
           if [ -f "${RUNNER_TEMP}/engine.log" ]; then
-            body="$( { tr '\r' '\n' < "${RUNNER_TEMP}/engine.log" | grep -v -e '^[[:space:]]*$' -e 'Skipping non-existent path' | tail -n 60; echo "Last stage: $(grep '^== Kite: ' "${RUNNER_TEMP}/engine.log" | tail -1)"; echo "Free disk: $(df -h . | tail -1)"; } | cut -c1-300 | sed -e 's/%/%25/g' | awk '{printf "%s%%0A", $0}')"
+            causes="$(tr '\r' '\n' < "${RUNNER_TEMP}/engine.log" | grep -vE '^\[[0-9,]+/' | grep -E -A5 'FAILED: |error: |Error: |rror:$|Killed|No space left|out of memory' | awk '!seen[$0]++' | cut -c1-300 | head -n 45 | sed -e 's/%/%25/g' | awk '{printf "%s%%0A", $0}' | cut -c1-3600 || true)"
+            [ -z "${causes}" ] || echo "::error title=macOS arm64 part 16, first errors::${causes}"
+            body="$( { tr '\r' '\n' < "${RUNNER_TEMP}/engine.log" | grep -v -e '^[[:space:]]*$' -e 'Skipping non-existent path' | tail -n 25; echo "Last stage: $(grep '^== Kite: ' "${RUNNER_TEMP}/engine.log" | tail -1)"; echo "Free disk: $(df -h . | tail -1)"; } | cut -c1-300 | sed -e 's/%/%25/g' | awk '{printf "%s%%0A", $0}')"
             echo "::error title=macOS arm64 part 16 failed (last lines)::${body}"
           fi
       - name: Upload the build tree
@@ -1514,7 +1548,9 @@ jobs:
         if: ${{ failure() }}
         run: |
           if [ -f "${RUNNER_TEMP}/engine.log" ]; then
-            body="$( { tr '\r' '\n' < "${RUNNER_TEMP}/engine.log" | grep -v -e '^[[:space:]]*$' -e 'Skipping non-existent path' | tail -n 60; echo "Last stage: $(grep '^== Kite: ' "${RUNNER_TEMP}/engine.log" | tail -1)"; echo "Free disk: $(df -h . | tail -1)"; } | cut -c1-300 | sed -e 's/%/%25/g' | awk '{printf "%s%%0A", $0}')"
+            causes="$(tr '\r' '\n' < "${RUNNER_TEMP}/engine.log" | grep -vE '^\[[0-9,]+/' | grep -E -A5 'FAILED: |error: |Error: |rror:$|Killed|No space left|out of memory' | awk '!seen[$0]++' | cut -c1-300 | head -n 45 | sed -e 's/%/%25/g' | awk '{printf "%s%%0A", $0}' | cut -c1-3600 || true)"
+            [ -z "${causes}" ] || echo "::error title=macOS arm64 part 17, first errors::${causes}"
+            body="$( { tr '\r' '\n' < "${RUNNER_TEMP}/engine.log" | grep -v -e '^[[:space:]]*$' -e 'Skipping non-existent path' | tail -n 25; echo "Last stage: $(grep '^== Kite: ' "${RUNNER_TEMP}/engine.log" | tail -1)"; echo "Free disk: $(df -h . | tail -1)"; } | cut -c1-300 | sed -e 's/%/%25/g' | awk '{printf "%s%%0A", $0}')"
             echo "::error title=macOS arm64 part 17 failed (last lines)::${body}"
           fi
       - name: Upload the build tree
@@ -1599,7 +1635,9 @@ jobs:
         if: ${{ failure() }}
         run: |
           if [ -f "${RUNNER_TEMP}/engine.log" ]; then
-            body="$( { tr '\r' '\n' < "${RUNNER_TEMP}/engine.log" | grep -v -e '^[[:space:]]*$' -e 'Skipping non-existent path' | tail -n 60; echo "Last stage: $(grep '^== Kite: ' "${RUNNER_TEMP}/engine.log" | tail -1)"; echo "Free disk: $(df -h . | tail -1)"; } | cut -c1-300 | sed -e 's/%/%25/g' | awk '{printf "%s%%0A", $0}')"
+            causes="$(tr '\r' '\n' < "${RUNNER_TEMP}/engine.log" | grep -vE '^\[[0-9,]+/' | grep -E -A5 'FAILED: |error: |Error: |rror:$|Killed|No space left|out of memory' | awk '!seen[$0]++' | cut -c1-300 | head -n 45 | sed -e 's/%/%25/g' | awk '{printf "%s%%0A", $0}' | cut -c1-3600 || true)"
+            [ -z "${causes}" ] || echo "::error title=macOS arm64 part 18, first errors::${causes}"
+            body="$( { tr '\r' '\n' < "${RUNNER_TEMP}/engine.log" | grep -v -e '^[[:space:]]*$' -e 'Skipping non-existent path' | tail -n 25; echo "Last stage: $(grep '^== Kite: ' "${RUNNER_TEMP}/engine.log" | tail -1)"; echo "Free disk: $(df -h . | tail -1)"; } | cut -c1-300 | sed -e 's/%/%25/g' | awk '{printf "%s%%0A", $0}')"
             echo "::error title=macOS arm64 part 18 failed (last lines)::${body}"
           fi
       - name: Upload the build tree
@@ -1684,7 +1722,9 @@ jobs:
         if: ${{ failure() }}
         run: |
           if [ -f "${RUNNER_TEMP}/engine.log" ]; then
-            body="$( { tr '\r' '\n' < "${RUNNER_TEMP}/engine.log" | grep -v -e '^[[:space:]]*$' -e 'Skipping non-existent path' | tail -n 60; echo "Last stage: $(grep '^== Kite: ' "${RUNNER_TEMP}/engine.log" | tail -1)"; echo "Free disk: $(df -h . | tail -1)"; } | cut -c1-300 | sed -e 's/%/%25/g' | awk '{printf "%s%%0A", $0}')"
+            causes="$(tr '\r' '\n' < "${RUNNER_TEMP}/engine.log" | grep -vE '^\[[0-9,]+/' | grep -E -A5 'FAILED: |error: |Error: |rror:$|Killed|No space left|out of memory' | awk '!seen[$0]++' | cut -c1-300 | head -n 45 | sed -e 's/%/%25/g' | awk '{printf "%s%%0A", $0}' | cut -c1-3600 || true)"
+            [ -z "${causes}" ] || echo "::error title=macOS arm64 part 19, first errors::${causes}"
+            body="$( { tr '\r' '\n' < "${RUNNER_TEMP}/engine.log" | grep -v -e '^[[:space:]]*$' -e 'Skipping non-existent path' | tail -n 25; echo "Last stage: $(grep '^== Kite: ' "${RUNNER_TEMP}/engine.log" | tail -1)"; echo "Free disk: $(df -h . | tail -1)"; } | cut -c1-300 | sed -e 's/%/%25/g' | awk '{printf "%s%%0A", $0}')"
             echo "::error title=macOS arm64 part 19 failed (last lines)::${body}"
           fi
       - name: Upload the build tree
@@ -1769,7 +1809,9 @@ jobs:
         if: ${{ failure() }}
         run: |
           if [ -f "${RUNNER_TEMP}/engine.log" ]; then
-            body="$( { tr '\r' '\n' < "${RUNNER_TEMP}/engine.log" | grep -v -e '^[[:space:]]*$' -e 'Skipping non-existent path' | tail -n 60; echo "Last stage: $(grep '^== Kite: ' "${RUNNER_TEMP}/engine.log" | tail -1)"; echo "Free disk: $(df -h . | tail -1)"; } | cut -c1-300 | sed -e 's/%/%25/g' | awk '{printf "%s%%0A", $0}')"
+            causes="$(tr '\r' '\n' < "${RUNNER_TEMP}/engine.log" | grep -vE '^\[[0-9,]+/' | grep -E -A5 'FAILED: |error: |Error: |rror:$|Killed|No space left|out of memory' | awk '!seen[$0]++' | cut -c1-300 | head -n 45 | sed -e 's/%/%25/g' | awk '{printf "%s%%0A", $0}' | cut -c1-3600 || true)"
+            [ -z "${causes}" ] || echo "::error title=macOS arm64 part 20, first errors::${causes}"
+            body="$( { tr '\r' '\n' < "${RUNNER_TEMP}/engine.log" | grep -v -e '^[[:space:]]*$' -e 'Skipping non-existent path' | tail -n 25; echo "Last stage: $(grep '^== Kite: ' "${RUNNER_TEMP}/engine.log" | tail -1)"; echo "Free disk: $(df -h . | tail -1)"; } | cut -c1-300 | sed -e 's/%/%25/g' | awk '{printf "%s%%0A", $0}')"
             echo "::error title=macOS arm64 part 20 failed (last lines)::${body}"
           fi
       - name: Upload the build tree
@@ -1854,7 +1896,9 @@ jobs:
         if: ${{ failure() }}
         run: |
           if [ -f "${RUNNER_TEMP}/engine.log" ]; then
-            body="$( { tr '\r' '\n' < "${RUNNER_TEMP}/engine.log" | grep -v -e '^[[:space:]]*$' -e 'Skipping non-existent path' | tail -n 60; echo "Last stage: $(grep '^== Kite: ' "${RUNNER_TEMP}/engine.log" | tail -1)"; echo "Free disk: $(df -h . | tail -1)"; } | cut -c1-300 | sed -e 's/%/%25/g' | awk '{printf "%s%%0A", $0}')"
+            causes="$(tr '\r' '\n' < "${RUNNER_TEMP}/engine.log" | grep -vE '^\[[0-9,]+/' | grep -E -A5 'FAILED: |error: |Error: |rror:$|Killed|No space left|out of memory' | awk '!seen[$0]++' | cut -c1-300 | head -n 45 | sed -e 's/%/%25/g' | awk '{printf "%s%%0A", $0}' | cut -c1-3600 || true)"
+            [ -z "${causes}" ] || echo "::error title=macOS arm64 part 21, first errors::${causes}"
+            body="$( { tr '\r' '\n' < "${RUNNER_TEMP}/engine.log" | grep -v -e '^[[:space:]]*$' -e 'Skipping non-existent path' | tail -n 25; echo "Last stage: $(grep '^== Kite: ' "${RUNNER_TEMP}/engine.log" | tail -1)"; echo "Free disk: $(df -h . | tail -1)"; } | cut -c1-300 | sed -e 's/%/%25/g' | awk '{printf "%s%%0A", $0}')"
             echo "::error title=macOS arm64 part 21 failed (last lines)::${body}"
           fi
       - name: Upload the build tree
@@ -1939,7 +1983,9 @@ jobs:
         if: ${{ failure() }}
         run: |
           if [ -f "${RUNNER_TEMP}/engine.log" ]; then
-            body="$( { tr '\r' '\n' < "${RUNNER_TEMP}/engine.log" | grep -v -e '^[[:space:]]*$' -e 'Skipping non-existent path' | tail -n 60; echo "Last stage: $(grep '^== Kite: ' "${RUNNER_TEMP}/engine.log" | tail -1)"; echo "Free disk: $(df -h . | tail -1)"; } | cut -c1-300 | sed -e 's/%/%25/g' | awk '{printf "%s%%0A", $0}')"
+            causes="$(tr '\r' '\n' < "${RUNNER_TEMP}/engine.log" | grep -vE '^\[[0-9,]+/' | grep -E -A5 'FAILED: |error: |Error: |rror:$|Killed|No space left|out of memory' | awk '!seen[$0]++' | cut -c1-300 | head -n 45 | sed -e 's/%/%25/g' | awk '{printf "%s%%0A", $0}' | cut -c1-3600 || true)"
+            [ -z "${causes}" ] || echo "::error title=macOS arm64 part 22, first errors::${causes}"
+            body="$( { tr '\r' '\n' < "${RUNNER_TEMP}/engine.log" | grep -v -e '^[[:space:]]*$' -e 'Skipping non-existent path' | tail -n 25; echo "Last stage: $(grep '^== Kite: ' "${RUNNER_TEMP}/engine.log" | tail -1)"; echo "Free disk: $(df -h . | tail -1)"; } | cut -c1-300 | sed -e 's/%/%25/g' | awk '{printf "%s%%0A", $0}')"
             echo "::error title=macOS arm64 part 22 failed (last lines)::${body}"
           fi
       - name: Upload the build tree
@@ -2024,7 +2070,9 @@ jobs:
         if: ${{ failure() }}
         run: |
           if [ -f "${RUNNER_TEMP}/engine.log" ]; then
-            body="$( { tr '\r' '\n' < "${RUNNER_TEMP}/engine.log" | grep -v -e '^[[:space:]]*$' -e 'Skipping non-existent path' | tail -n 60; echo "Last stage: $(grep '^== Kite: ' "${RUNNER_TEMP}/engine.log" | tail -1)"; echo "Free disk: $(df -h . | tail -1)"; } | cut -c1-300 | sed -e 's/%/%25/g' | awk '{printf "%s%%0A", $0}')"
+            causes="$(tr '\r' '\n' < "${RUNNER_TEMP}/engine.log" | grep -vE '^\[[0-9,]+/' | grep -E -A5 'FAILED: |error: |Error: |rror:$|Killed|No space left|out of memory' | awk '!seen[$0]++' | cut -c1-300 | head -n 45 | sed -e 's/%/%25/g' | awk '{printf "%s%%0A", $0}' | cut -c1-3600 || true)"
+            [ -z "${causes}" ] || echo "::error title=macOS arm64 part 23, first errors::${causes}"
+            body="$( { tr '\r' '\n' < "${RUNNER_TEMP}/engine.log" | grep -v -e '^[[:space:]]*$' -e 'Skipping non-existent path' | tail -n 25; echo "Last stage: $(grep '^== Kite: ' "${RUNNER_TEMP}/engine.log" | tail -1)"; echo "Free disk: $(df -h . | tail -1)"; } | cut -c1-300 | sed -e 's/%/%25/g' | awk '{printf "%s%%0A", $0}')"
             echo "::error title=macOS arm64 part 23 failed (last lines)::${body}"
           fi
       - name: Upload the build tree
@@ -2110,7 +2158,9 @@ jobs:
         if: ${{ failure() }}
         run: |
           if [ -f "${RUNNER_TEMP}/engine.log" ]; then
-            body="$( { tr '\r' '\n' < "${RUNNER_TEMP}/engine.log" | grep -v -e '^[[:space:]]*$' -e 'Skipping non-existent path' | tail -n 60; echo "Last stage: $(grep '^== Kite: ' "${RUNNER_TEMP}/engine.log" | tail -1)"; echo "Free disk: $(df -h . | tail -1)"; } | cut -c1-300 | sed -e 's/%/%25/g' | awk '{printf "%s%%0A", $0}')"
+            causes="$(tr '\r' '\n' < "${RUNNER_TEMP}/engine.log" | grep -vE '^\[[0-9,]+/' | grep -E -A5 'FAILED: |error: |Error: |rror:$|Killed|No space left|out of memory' | awk '!seen[$0]++' | cut -c1-300 | head -n 45 | sed -e 's/%/%25/g' | awk '{printf "%s%%0A", $0}' | cut -c1-3600 || true)"
+            [ -z "${causes}" ] || echo "::error title=macOS arm64 part 24, first errors::${causes}"
+            body="$( { tr '\r' '\n' < "${RUNNER_TEMP}/engine.log" | grep -v -e '^[[:space:]]*$' -e 'Skipping non-existent path' | tail -n 25; echo "Last stage: $(grep '^== Kite: ' "${RUNNER_TEMP}/engine.log" | tail -1)"; echo "Free disk: $(df -h . | tail -1)"; } | cut -c1-300 | sed -e 's/%/%25/g' | awk '{printf "%s%%0A", $0}')"
             echo "::error title=macOS arm64 part 24 failed (last lines)::${body}"
           fi
       - name: Upload the disk image
@@ -2176,7 +2226,9 @@ jobs:
         if: ${{ failure() }}
         run: |
           if [ -f "${RUNNER_TEMP}/engine.log" ]; then
-            body="$( { tr '\r' '\n' < "${RUNNER_TEMP}/engine.log" | grep -v -e '^[[:space:]]*$' -e 'Skipping non-existent path' | tail -n 60; echo "Last stage: $(grep '^== Kite: ' "${RUNNER_TEMP}/engine.log" | tail -1)"; echo "Free disk: $(df -h . | tail -1)"; } | cut -c1-300 | sed -e 's/%/%25/g' | awk '{printf "%s%%0A", $0}')"
+            causes="$(tr '\r' '\n' < "${RUNNER_TEMP}/engine.log" | grep -vE '^\[[0-9,]+/' | grep -E -A5 'FAILED: |error: |Error: |rror:$|Killed|No space left|out of memory' | awk '!seen[$0]++' | cut -c1-300 | head -n 45 | sed -e 's/%/%25/g' | awk '{printf "%s%%0A", $0}' | cut -c1-3600 || true)"
+            [ -z "${causes}" ] || echo "::error title=macOS x86_64 source, first errors::${causes}"
+            body="$( { tr '\r' '\n' < "${RUNNER_TEMP}/engine.log" | grep -v -e '^[[:space:]]*$' -e 'Skipping non-existent path' | tail -n 25; echo "Last stage: $(grep '^== Kite: ' "${RUNNER_TEMP}/engine.log" | tail -1)"; echo "Free disk: $(df -h . | tail -1)"; } | cut -c1-300 | sed -e 's/%/%25/g' | awk '{printf "%s%%0A", $0}')"
             echo "::error title=macOS x86_64 source failed (last lines)::${body}"
           fi
       - name: Upload the source
@@ -2251,7 +2303,9 @@ jobs:
         if: ${{ failure() }}
         run: |
           if [ -f "${RUNNER_TEMP}/engine.log" ]; then
-            body="$( { tr '\r' '\n' < "${RUNNER_TEMP}/engine.log" | grep -v -e '^[[:space:]]*$' -e 'Skipping non-existent path' | tail -n 60; echo "Last stage: $(grep '^== Kite: ' "${RUNNER_TEMP}/engine.log" | tail -1)"; echo "Free disk: $(df -h . | tail -1)"; } | cut -c1-300 | sed -e 's/%/%25/g' | awk '{printf "%s%%0A", $0}')"
+            causes="$(tr '\r' '\n' < "${RUNNER_TEMP}/engine.log" | grep -vE '^\[[0-9,]+/' | grep -E -A5 'FAILED: |error: |Error: |rror:$|Killed|No space left|out of memory' | awk '!seen[$0]++' | cut -c1-300 | head -n 45 | sed -e 's/%/%25/g' | awk '{printf "%s%%0A", $0}' | cut -c1-3600 || true)"
+            [ -z "${causes}" ] || echo "::error title=macOS x86_64 part 1, first errors::${causes}"
+            body="$( { tr '\r' '\n' < "${RUNNER_TEMP}/engine.log" | grep -v -e '^[[:space:]]*$' -e 'Skipping non-existent path' | tail -n 25; echo "Last stage: $(grep '^== Kite: ' "${RUNNER_TEMP}/engine.log" | tail -1)"; echo "Free disk: $(df -h . | tail -1)"; } | cut -c1-300 | sed -e 's/%/%25/g' | awk '{printf "%s%%0A", $0}')"
             echo "::error title=macOS x86_64 part 1 failed (last lines)::${body}"
           fi
       - name: Upload the build tree
@@ -2336,7 +2390,9 @@ jobs:
         if: ${{ failure() }}
         run: |
           if [ -f "${RUNNER_TEMP}/engine.log" ]; then
-            body="$( { tr '\r' '\n' < "${RUNNER_TEMP}/engine.log" | grep -v -e '^[[:space:]]*$' -e 'Skipping non-existent path' | tail -n 60; echo "Last stage: $(grep '^== Kite: ' "${RUNNER_TEMP}/engine.log" | tail -1)"; echo "Free disk: $(df -h . | tail -1)"; } | cut -c1-300 | sed -e 's/%/%25/g' | awk '{printf "%s%%0A", $0}')"
+            causes="$(tr '\r' '\n' < "${RUNNER_TEMP}/engine.log" | grep -vE '^\[[0-9,]+/' | grep -E -A5 'FAILED: |error: |Error: |rror:$|Killed|No space left|out of memory' | awk '!seen[$0]++' | cut -c1-300 | head -n 45 | sed -e 's/%/%25/g' | awk '{printf "%s%%0A", $0}' | cut -c1-3600 || true)"
+            [ -z "${causes}" ] || echo "::error title=macOS x86_64 part 2, first errors::${causes}"
+            body="$( { tr '\r' '\n' < "${RUNNER_TEMP}/engine.log" | grep -v -e '^[[:space:]]*$' -e 'Skipping non-existent path' | tail -n 25; echo "Last stage: $(grep '^== Kite: ' "${RUNNER_TEMP}/engine.log" | tail -1)"; echo "Free disk: $(df -h . | tail -1)"; } | cut -c1-300 | sed -e 's/%/%25/g' | awk '{printf "%s%%0A", $0}')"
             echo "::error title=macOS x86_64 part 2 failed (last lines)::${body}"
           fi
       - name: Upload the build tree
@@ -2421,7 +2477,9 @@ jobs:
         if: ${{ failure() }}
         run: |
           if [ -f "${RUNNER_TEMP}/engine.log" ]; then
-            body="$( { tr '\r' '\n' < "${RUNNER_TEMP}/engine.log" | grep -v -e '^[[:space:]]*$' -e 'Skipping non-existent path' | tail -n 60; echo "Last stage: $(grep '^== Kite: ' "${RUNNER_TEMP}/engine.log" | tail -1)"; echo "Free disk: $(df -h . | tail -1)"; } | cut -c1-300 | sed -e 's/%/%25/g' | awk '{printf "%s%%0A", $0}')"
+            causes="$(tr '\r' '\n' < "${RUNNER_TEMP}/engine.log" | grep -vE '^\[[0-9,]+/' | grep -E -A5 'FAILED: |error: |Error: |rror:$|Killed|No space left|out of memory' | awk '!seen[$0]++' | cut -c1-300 | head -n 45 | sed -e 's/%/%25/g' | awk '{printf "%s%%0A", $0}' | cut -c1-3600 || true)"
+            [ -z "${causes}" ] || echo "::error title=macOS x86_64 part 3, first errors::${causes}"
+            body="$( { tr '\r' '\n' < "${RUNNER_TEMP}/engine.log" | grep -v -e '^[[:space:]]*$' -e 'Skipping non-existent path' | tail -n 25; echo "Last stage: $(grep '^== Kite: ' "${RUNNER_TEMP}/engine.log" | tail -1)"; echo "Free disk: $(df -h . | tail -1)"; } | cut -c1-300 | sed -e 's/%/%25/g' | awk '{printf "%s%%0A", $0}')"
             echo "::error title=macOS x86_64 part 3 failed (last lines)::${body}"
           fi
       - name: Upload the build tree
@@ -2506,7 +2564,9 @@ jobs:
         if: ${{ failure() }}
         run: |
           if [ -f "${RUNNER_TEMP}/engine.log" ]; then
-            body="$( { tr '\r' '\n' < "${RUNNER_TEMP}/engine.log" | grep -v -e '^[[:space:]]*$' -e 'Skipping non-existent path' | tail -n 60; echo "Last stage: $(grep '^== Kite: ' "${RUNNER_TEMP}/engine.log" | tail -1)"; echo "Free disk: $(df -h . | tail -1)"; } | cut -c1-300 | sed -e 's/%/%25/g' | awk '{printf "%s%%0A", $0}')"
+            causes="$(tr '\r' '\n' < "${RUNNER_TEMP}/engine.log" | grep -vE '^\[[0-9,]+/' | grep -E -A5 'FAILED: |error: |Error: |rror:$|Killed|No space left|out of memory' | awk '!seen[$0]++' | cut -c1-300 | head -n 45 | sed -e 's/%/%25/g' | awk '{printf "%s%%0A", $0}' | cut -c1-3600 || true)"
+            [ -z "${causes}" ] || echo "::error title=macOS x86_64 part 4, first errors::${causes}"
+            body="$( { tr '\r' '\n' < "${RUNNER_TEMP}/engine.log" | grep -v -e '^[[:space:]]*$' -e 'Skipping non-existent path' | tail -n 25; echo "Last stage: $(grep '^== Kite: ' "${RUNNER_TEMP}/engine.log" | tail -1)"; echo "Free disk: $(df -h . | tail -1)"; } | cut -c1-300 | sed -e 's/%/%25/g' | awk '{printf "%s%%0A", $0}')"
             echo "::error title=macOS x86_64 part 4 failed (last lines)::${body}"
           fi
       - name: Upload the build tree
@@ -2591,7 +2651,9 @@ jobs:
         if: ${{ failure() }}
         run: |
           if [ -f "${RUNNER_TEMP}/engine.log" ]; then
-            body="$( { tr '\r' '\n' < "${RUNNER_TEMP}/engine.log" | grep -v -e '^[[:space:]]*$' -e 'Skipping non-existent path' | tail -n 60; echo "Last stage: $(grep '^== Kite: ' "${RUNNER_TEMP}/engine.log" | tail -1)"; echo "Free disk: $(df -h . | tail -1)"; } | cut -c1-300 | sed -e 's/%/%25/g' | awk '{printf "%s%%0A", $0}')"
+            causes="$(tr '\r' '\n' < "${RUNNER_TEMP}/engine.log" | grep -vE '^\[[0-9,]+/' | grep -E -A5 'FAILED: |error: |Error: |rror:$|Killed|No space left|out of memory' | awk '!seen[$0]++' | cut -c1-300 | head -n 45 | sed -e 's/%/%25/g' | awk '{printf "%s%%0A", $0}' | cut -c1-3600 || true)"
+            [ -z "${causes}" ] || echo "::error title=macOS x86_64 part 5, first errors::${causes}"
+            body="$( { tr '\r' '\n' < "${RUNNER_TEMP}/engine.log" | grep -v -e '^[[:space:]]*$' -e 'Skipping non-existent path' | tail -n 25; echo "Last stage: $(grep '^== Kite: ' "${RUNNER_TEMP}/engine.log" | tail -1)"; echo "Free disk: $(df -h . | tail -1)"; } | cut -c1-300 | sed -e 's/%/%25/g' | awk '{printf "%s%%0A", $0}')"
             echo "::error title=macOS x86_64 part 5 failed (last lines)::${body}"
           fi
       - name: Upload the build tree
@@ -2676,7 +2738,9 @@ jobs:
         if: ${{ failure() }}
         run: |
           if [ -f "${RUNNER_TEMP}/engine.log" ]; then
-            body="$( { tr '\r' '\n' < "${RUNNER_TEMP}/engine.log" | grep -v -e '^[[:space:]]*$' -e 'Skipping non-existent path' | tail -n 60; echo "Last stage: $(grep '^== Kite: ' "${RUNNER_TEMP}/engine.log" | tail -1)"; echo "Free disk: $(df -h . | tail -1)"; } | cut -c1-300 | sed -e 's/%/%25/g' | awk '{printf "%s%%0A", $0}')"
+            causes="$(tr '\r' '\n' < "${RUNNER_TEMP}/engine.log" | grep -vE '^\[[0-9,]+/' | grep -E -A5 'FAILED: |error: |Error: |rror:$|Killed|No space left|out of memory' | awk '!seen[$0]++' | cut -c1-300 | head -n 45 | sed -e 's/%/%25/g' | awk '{printf "%s%%0A", $0}' | cut -c1-3600 || true)"
+            [ -z "${causes}" ] || echo "::error title=macOS x86_64 part 6, first errors::${causes}"
+            body="$( { tr '\r' '\n' < "${RUNNER_TEMP}/engine.log" | grep -v -e '^[[:space:]]*$' -e 'Skipping non-existent path' | tail -n 25; echo "Last stage: $(grep '^== Kite: ' "${RUNNER_TEMP}/engine.log" | tail -1)"; echo "Free disk: $(df -h . | tail -1)"; } | cut -c1-300 | sed -e 's/%/%25/g' | awk '{printf "%s%%0A", $0}')"
             echo "::error title=macOS x86_64 part 6 failed (last lines)::${body}"
           fi
       - name: Upload the build tree
@@ -2761,7 +2825,9 @@ jobs:
         if: ${{ failure() }}
         run: |
           if [ -f "${RUNNER_TEMP}/engine.log" ]; then
-            body="$( { tr '\r' '\n' < "${RUNNER_TEMP}/engine.log" | grep -v -e '^[[:space:]]*$' -e 'Skipping non-existent path' | tail -n 60; echo "Last stage: $(grep '^== Kite: ' "${RUNNER_TEMP}/engine.log" | tail -1)"; echo "Free disk: $(df -h . | tail -1)"; } | cut -c1-300 | sed -e 's/%/%25/g' | awk '{printf "%s%%0A", $0}')"
+            causes="$(tr '\r' '\n' < "${RUNNER_TEMP}/engine.log" | grep -vE '^\[[0-9,]+/' | grep -E -A5 'FAILED: |error: |Error: |rror:$|Killed|No space left|out of memory' | awk '!seen[$0]++' | cut -c1-300 | head -n 45 | sed -e 's/%/%25/g' | awk '{printf "%s%%0A", $0}' | cut -c1-3600 || true)"
+            [ -z "${causes}" ] || echo "::error title=macOS x86_64 part 7, first errors::${causes}"
+            body="$( { tr '\r' '\n' < "${RUNNER_TEMP}/engine.log" | grep -v -e '^[[:space:]]*$' -e 'Skipping non-existent path' | tail -n 25; echo "Last stage: $(grep '^== Kite: ' "${RUNNER_TEMP}/engine.log" | tail -1)"; echo "Free disk: $(df -h . | tail -1)"; } | cut -c1-300 | sed -e 's/%/%25/g' | awk '{printf "%s%%0A", $0}')"
             echo "::error title=macOS x86_64 part 7 failed (last lines)::${body}"
           fi
       - name: Upload the build tree
@@ -2846,7 +2912,9 @@ jobs:
         if: ${{ failure() }}
         run: |
           if [ -f "${RUNNER_TEMP}/engine.log" ]; then
-            body="$( { tr '\r' '\n' < "${RUNNER_TEMP}/engine.log" | grep -v -e '^[[:space:]]*$' -e 'Skipping non-existent path' | tail -n 60; echo "Last stage: $(grep '^== Kite: ' "${RUNNER_TEMP}/engine.log" | tail -1)"; echo "Free disk: $(df -h . | tail -1)"; } | cut -c1-300 | sed -e 's/%/%25/g' | awk '{printf "%s%%0A", $0}')"
+            causes="$(tr '\r' '\n' < "${RUNNER_TEMP}/engine.log" | grep -vE '^\[[0-9,]+/' | grep -E -A5 'FAILED: |error: |Error: |rror:$|Killed|No space left|out of memory' | awk '!seen[$0]++' | cut -c1-300 | head -n 45 | sed -e 's/%/%25/g' | awk '{printf "%s%%0A", $0}' | cut -c1-3600 || true)"
+            [ -z "${causes}" ] || echo "::error title=macOS x86_64 part 8, first errors::${causes}"
+            body="$( { tr '\r' '\n' < "${RUNNER_TEMP}/engine.log" | grep -v -e '^[[:space:]]*$' -e 'Skipping non-existent path' | tail -n 25; echo "Last stage: $(grep '^== Kite: ' "${RUNNER_TEMP}/engine.log" | tail -1)"; echo "Free disk: $(df -h . | tail -1)"; } | cut -c1-300 | sed -e 's/%/%25/g' | awk '{printf "%s%%0A", $0}')"
             echo "::error title=macOS x86_64 part 8 failed (last lines)::${body}"
           fi
       - name: Upload the build tree
@@ -2931,7 +2999,9 @@ jobs:
         if: ${{ failure() }}
         run: |
           if [ -f "${RUNNER_TEMP}/engine.log" ]; then
-            body="$( { tr '\r' '\n' < "${RUNNER_TEMP}/engine.log" | grep -v -e '^[[:space:]]*$' -e 'Skipping non-existent path' | tail -n 60; echo "Last stage: $(grep '^== Kite: ' "${RUNNER_TEMP}/engine.log" | tail -1)"; echo "Free disk: $(df -h . | tail -1)"; } | cut -c1-300 | sed -e 's/%/%25/g' | awk '{printf "%s%%0A", $0}')"
+            causes="$(tr '\r' '\n' < "${RUNNER_TEMP}/engine.log" | grep -vE '^\[[0-9,]+/' | grep -E -A5 'FAILED: |error: |Error: |rror:$|Killed|No space left|out of memory' | awk '!seen[$0]++' | cut -c1-300 | head -n 45 | sed -e 's/%/%25/g' | awk '{printf "%s%%0A", $0}' | cut -c1-3600 || true)"
+            [ -z "${causes}" ] || echo "::error title=macOS x86_64 part 9, first errors::${causes}"
+            body="$( { tr '\r' '\n' < "${RUNNER_TEMP}/engine.log" | grep -v -e '^[[:space:]]*$' -e 'Skipping non-existent path' | tail -n 25; echo "Last stage: $(grep '^== Kite: ' "${RUNNER_TEMP}/engine.log" | tail -1)"; echo "Free disk: $(df -h . | tail -1)"; } | cut -c1-300 | sed -e 's/%/%25/g' | awk '{printf "%s%%0A", $0}')"
             echo "::error title=macOS x86_64 part 9 failed (last lines)::${body}"
           fi
       - name: Upload the build tree
@@ -3016,7 +3086,9 @@ jobs:
         if: ${{ failure() }}
         run: |
           if [ -f "${RUNNER_TEMP}/engine.log" ]; then
-            body="$( { tr '\r' '\n' < "${RUNNER_TEMP}/engine.log" | grep -v -e '^[[:space:]]*$' -e 'Skipping non-existent path' | tail -n 60; echo "Last stage: $(grep '^== Kite: ' "${RUNNER_TEMP}/engine.log" | tail -1)"; echo "Free disk: $(df -h . | tail -1)"; } | cut -c1-300 | sed -e 's/%/%25/g' | awk '{printf "%s%%0A", $0}')"
+            causes="$(tr '\r' '\n' < "${RUNNER_TEMP}/engine.log" | grep -vE '^\[[0-9,]+/' | grep -E -A5 'FAILED: |error: |Error: |rror:$|Killed|No space left|out of memory' | awk '!seen[$0]++' | cut -c1-300 | head -n 45 | sed -e 's/%/%25/g' | awk '{printf "%s%%0A", $0}' | cut -c1-3600 || true)"
+            [ -z "${causes}" ] || echo "::error title=macOS x86_64 part 10, first errors::${causes}"
+            body="$( { tr '\r' '\n' < "${RUNNER_TEMP}/engine.log" | grep -v -e '^[[:space:]]*$' -e 'Skipping non-existent path' | tail -n 25; echo "Last stage: $(grep '^== Kite: ' "${RUNNER_TEMP}/engine.log" | tail -1)"; echo "Free disk: $(df -h . | tail -1)"; } | cut -c1-300 | sed -e 's/%/%25/g' | awk '{printf "%s%%0A", $0}')"
             echo "::error title=macOS x86_64 part 10 failed (last lines)::${body}"
           fi
       - name: Upload the build tree
@@ -3101,7 +3173,9 @@ jobs:
         if: ${{ failure() }}
         run: |
           if [ -f "${RUNNER_TEMP}/engine.log" ]; then
-            body="$( { tr '\r' '\n' < "${RUNNER_TEMP}/engine.log" | grep -v -e '^[[:space:]]*$' -e 'Skipping non-existent path' | tail -n 60; echo "Last stage: $(grep '^== Kite: ' "${RUNNER_TEMP}/engine.log" | tail -1)"; echo "Free disk: $(df -h . | tail -1)"; } | cut -c1-300 | sed -e 's/%/%25/g' | awk '{printf "%s%%0A", $0}')"
+            causes="$(tr '\r' '\n' < "${RUNNER_TEMP}/engine.log" | grep -vE '^\[[0-9,]+/' | grep -E -A5 'FAILED: |error: |Error: |rror:$|Killed|No space left|out of memory' | awk '!seen[$0]++' | cut -c1-300 | head -n 45 | sed -e 's/%/%25/g' | awk '{printf "%s%%0A", $0}' | cut -c1-3600 || true)"
+            [ -z "${causes}" ] || echo "::error title=macOS x86_64 part 11, first errors::${causes}"
+            body="$( { tr '\r' '\n' < "${RUNNER_TEMP}/engine.log" | grep -v -e '^[[:space:]]*$' -e 'Skipping non-existent path' | tail -n 25; echo "Last stage: $(grep '^== Kite: ' "${RUNNER_TEMP}/engine.log" | tail -1)"; echo "Free disk: $(df -h . | tail -1)"; } | cut -c1-300 | sed -e 's/%/%25/g' | awk '{printf "%s%%0A", $0}')"
             echo "::error title=macOS x86_64 part 11 failed (last lines)::${body}"
           fi
       - name: Upload the build tree
@@ -3186,7 +3260,9 @@ jobs:
         if: ${{ failure() }}
         run: |
           if [ -f "${RUNNER_TEMP}/engine.log" ]; then
-            body="$( { tr '\r' '\n' < "${RUNNER_TEMP}/engine.log" | grep -v -e '^[[:space:]]*$' -e 'Skipping non-existent path' | tail -n 60; echo "Last stage: $(grep '^== Kite: ' "${RUNNER_TEMP}/engine.log" | tail -1)"; echo "Free disk: $(df -h . | tail -1)"; } | cut -c1-300 | sed -e 's/%/%25/g' | awk '{printf "%s%%0A", $0}')"
+            causes="$(tr '\r' '\n' < "${RUNNER_TEMP}/engine.log" | grep -vE '^\[[0-9,]+/' | grep -E -A5 'FAILED: |error: |Error: |rror:$|Killed|No space left|out of memory' | awk '!seen[$0]++' | cut -c1-300 | head -n 45 | sed -e 's/%/%25/g' | awk '{printf "%s%%0A", $0}' | cut -c1-3600 || true)"
+            [ -z "${causes}" ] || echo "::error title=macOS x86_64 part 12, first errors::${causes}"
+            body="$( { tr '\r' '\n' < "${RUNNER_TEMP}/engine.log" | grep -v -e '^[[:space:]]*$' -e 'Skipping non-existent path' | tail -n 25; echo "Last stage: $(grep '^== Kite: ' "${RUNNER_TEMP}/engine.log" | tail -1)"; echo "Free disk: $(df -h . | tail -1)"; } | cut -c1-300 | sed -e 's/%/%25/g' | awk '{printf "%s%%0A", $0}')"
             echo "::error title=macOS x86_64 part 12 failed (last lines)::${body}"
           fi
       - name: Upload the build tree
@@ -3271,7 +3347,9 @@ jobs:
         if: ${{ failure() }}
         run: |
           if [ -f "${RUNNER_TEMP}/engine.log" ]; then
-            body="$( { tr '\r' '\n' < "${RUNNER_TEMP}/engine.log" | grep -v -e '^[[:space:]]*$' -e 'Skipping non-existent path' | tail -n 60; echo "Last stage: $(grep '^== Kite: ' "${RUNNER_TEMP}/engine.log" | tail -1)"; echo "Free disk: $(df -h . | tail -1)"; } | cut -c1-300 | sed -e 's/%/%25/g' | awk '{printf "%s%%0A", $0}')"
+            causes="$(tr '\r' '\n' < "${RUNNER_TEMP}/engine.log" | grep -vE '^\[[0-9,]+/' | grep -E -A5 'FAILED: |error: |Error: |rror:$|Killed|No space left|out of memory' | awk '!seen[$0]++' | cut -c1-300 | head -n 45 | sed -e 's/%/%25/g' | awk '{printf "%s%%0A", $0}' | cut -c1-3600 || true)"
+            [ -z "${causes}" ] || echo "::error title=macOS x86_64 part 13, first errors::${causes}"
+            body="$( { tr '\r' '\n' < "${RUNNER_TEMP}/engine.log" | grep -v -e '^[[:space:]]*$' -e 'Skipping non-existent path' | tail -n 25; echo "Last stage: $(grep '^== Kite: ' "${RUNNER_TEMP}/engine.log" | tail -1)"; echo "Free disk: $(df -h . | tail -1)"; } | cut -c1-300 | sed -e 's/%/%25/g' | awk '{printf "%s%%0A", $0}')"
             echo "::error title=macOS x86_64 part 13 failed (last lines)::${body}"
           fi
       - name: Upload the build tree
@@ -3356,7 +3434,9 @@ jobs:
         if: ${{ failure() }}
         run: |
           if [ -f "${RUNNER_TEMP}/engine.log" ]; then
-            body="$( { tr '\r' '\n' < "${RUNNER_TEMP}/engine.log" | grep -v -e '^[[:space:]]*$' -e 'Skipping non-existent path' | tail -n 60; echo "Last stage: $(grep '^== Kite: ' "${RUNNER_TEMP}/engine.log" | tail -1)"; echo "Free disk: $(df -h . | tail -1)"; } | cut -c1-300 | sed -e 's/%/%25/g' | awk '{printf "%s%%0A", $0}')"
+            causes="$(tr '\r' '\n' < "${RUNNER_TEMP}/engine.log" | grep -vE '^\[[0-9,]+/' | grep -E -A5 'FAILED: |error: |Error: |rror:$|Killed|No space left|out of memory' | awk '!seen[$0]++' | cut -c1-300 | head -n 45 | sed -e 's/%/%25/g' | awk '{printf "%s%%0A", $0}' | cut -c1-3600 || true)"
+            [ -z "${causes}" ] || echo "::error title=macOS x86_64 part 14, first errors::${causes}"
+            body="$( { tr '\r' '\n' < "${RUNNER_TEMP}/engine.log" | grep -v -e '^[[:space:]]*$' -e 'Skipping non-existent path' | tail -n 25; echo "Last stage: $(grep '^== Kite: ' "${RUNNER_TEMP}/engine.log" | tail -1)"; echo "Free disk: $(df -h . | tail -1)"; } | cut -c1-300 | sed -e 's/%/%25/g' | awk '{printf "%s%%0A", $0}')"
             echo "::error title=macOS x86_64 part 14 failed (last lines)::${body}"
           fi
       - name: Upload the build tree
@@ -3441,7 +3521,9 @@ jobs:
         if: ${{ failure() }}
         run: |
           if [ -f "${RUNNER_TEMP}/engine.log" ]; then
-            body="$( { tr '\r' '\n' < "${RUNNER_TEMP}/engine.log" | grep -v -e '^[[:space:]]*$' -e 'Skipping non-existent path' | tail -n 60; echo "Last stage: $(grep '^== Kite: ' "${RUNNER_TEMP}/engine.log" | tail -1)"; echo "Free disk: $(df -h . | tail -1)"; } | cut -c1-300 | sed -e 's/%/%25/g' | awk '{printf "%s%%0A", $0}')"
+            causes="$(tr '\r' '\n' < "${RUNNER_TEMP}/engine.log" | grep -vE '^\[[0-9,]+/' | grep -E -A5 'FAILED: |error: |Error: |rror:$|Killed|No space left|out of memory' | awk '!seen[$0]++' | cut -c1-300 | head -n 45 | sed -e 's/%/%25/g' | awk '{printf "%s%%0A", $0}' | cut -c1-3600 || true)"
+            [ -z "${causes}" ] || echo "::error title=macOS x86_64 part 15, first errors::${causes}"
+            body="$( { tr '\r' '\n' < "${RUNNER_TEMP}/engine.log" | grep -v -e '^[[:space:]]*$' -e 'Skipping non-existent path' | tail -n 25; echo "Last stage: $(grep '^== Kite: ' "${RUNNER_TEMP}/engine.log" | tail -1)"; echo "Free disk: $(df -h . | tail -1)"; } | cut -c1-300 | sed -e 's/%/%25/g' | awk '{printf "%s%%0A", $0}')"
             echo "::error title=macOS x86_64 part 15 failed (last lines)::${body}"
           fi
       - name: Upload the build tree
@@ -3526,7 +3608,9 @@ jobs:
         if: ${{ failure() }}
         run: |
           if [ -f "${RUNNER_TEMP}/engine.log" ]; then
-            body="$( { tr '\r' '\n' < "${RUNNER_TEMP}/engine.log" | grep -v -e '^[[:space:]]*$' -e 'Skipping non-existent path' | tail -n 60; echo "Last stage: $(grep '^== Kite: ' "${RUNNER_TEMP}/engine.log" | tail -1)"; echo "Free disk: $(df -h . | tail -1)"; } | cut -c1-300 | sed -e 's/%/%25/g' | awk '{printf "%s%%0A", $0}')"
+            causes="$(tr '\r' '\n' < "${RUNNER_TEMP}/engine.log" | grep -vE '^\[[0-9,]+/' | grep -E -A5 'FAILED: |error: |Error: |rror:$|Killed|No space left|out of memory' | awk '!seen[$0]++' | cut -c1-300 | head -n 45 | sed -e 's/%/%25/g' | awk '{printf "%s%%0A", $0}' | cut -c1-3600 || true)"
+            [ -z "${causes}" ] || echo "::error title=macOS x86_64 part 16, first errors::${causes}"
+            body="$( { tr '\r' '\n' < "${RUNNER_TEMP}/engine.log" | grep -v -e '^[[:space:]]*$' -e 'Skipping non-existent path' | tail -n 25; echo "Last stage: $(grep '^== Kite: ' "${RUNNER_TEMP}/engine.log" | tail -1)"; echo "Free disk: $(df -h . | tail -1)"; } | cut -c1-300 | sed -e 's/%/%25/g' | awk '{printf "%s%%0A", $0}')"
             echo "::error title=macOS x86_64 part 16 failed (last lines)::${body}"
           fi
       - name: Upload the build tree
@@ -3611,7 +3695,9 @@ jobs:
         if: ${{ failure() }}
         run: |
           if [ -f "${RUNNER_TEMP}/engine.log" ]; then
-            body="$( { tr '\r' '\n' < "${RUNNER_TEMP}/engine.log" | grep -v -e '^[[:space:]]*$' -e 'Skipping non-existent path' | tail -n 60; echo "Last stage: $(grep '^== Kite: ' "${RUNNER_TEMP}/engine.log" | tail -1)"; echo "Free disk: $(df -h . | tail -1)"; } | cut -c1-300 | sed -e 's/%/%25/g' | awk '{printf "%s%%0A", $0}')"
+            causes="$(tr '\r' '\n' < "${RUNNER_TEMP}/engine.log" | grep -vE '^\[[0-9,]+/' | grep -E -A5 'FAILED: |error: |Error: |rror:$|Killed|No space left|out of memory' | awk '!seen[$0]++' | cut -c1-300 | head -n 45 | sed -e 's/%/%25/g' | awk '{printf "%s%%0A", $0}' | cut -c1-3600 || true)"
+            [ -z "${causes}" ] || echo "::error title=macOS x86_64 part 17, first errors::${causes}"
+            body="$( { tr '\r' '\n' < "${RUNNER_TEMP}/engine.log" | grep -v -e '^[[:space:]]*$' -e 'Skipping non-existent path' | tail -n 25; echo "Last stage: $(grep '^== Kite: ' "${RUNNER_TEMP}/engine.log" | tail -1)"; echo "Free disk: $(df -h . | tail -1)"; } | cut -c1-300 | sed -e 's/%/%25/g' | awk '{printf "%s%%0A", $0}')"
             echo "::error title=macOS x86_64 part 17 failed (last lines)::${body}"
           fi
       - name: Upload the build tree
@@ -3696,7 +3782,9 @@ jobs:
         if: ${{ failure() }}
         run: |
           if [ -f "${RUNNER_TEMP}/engine.log" ]; then
-            body="$( { tr '\r' '\n' < "${RUNNER_TEMP}/engine.log" | grep -v -e '^[[:space:]]*$' -e 'Skipping non-existent path' | tail -n 60; echo "Last stage: $(grep '^== Kite: ' "${RUNNER_TEMP}/engine.log" | tail -1)"; echo "Free disk: $(df -h . | tail -1)"; } | cut -c1-300 | sed -e 's/%/%25/g' | awk '{printf "%s%%0A", $0}')"
+            causes="$(tr '\r' '\n' < "${RUNNER_TEMP}/engine.log" | grep -vE '^\[[0-9,]+/' | grep -E -A5 'FAILED: |error: |Error: |rror:$|Killed|No space left|out of memory' | awk '!seen[$0]++' | cut -c1-300 | head -n 45 | sed -e 's/%/%25/g' | awk '{printf "%s%%0A", $0}' | cut -c1-3600 || true)"
+            [ -z "${causes}" ] || echo "::error title=macOS x86_64 part 18, first errors::${causes}"
+            body="$( { tr '\r' '\n' < "${RUNNER_TEMP}/engine.log" | grep -v -e '^[[:space:]]*$' -e 'Skipping non-existent path' | tail -n 25; echo "Last stage: $(grep '^== Kite: ' "${RUNNER_TEMP}/engine.log" | tail -1)"; echo "Free disk: $(df -h . | tail -1)"; } | cut -c1-300 | sed -e 's/%/%25/g' | awk '{printf "%s%%0A", $0}')"
             echo "::error title=macOS x86_64 part 18 failed (last lines)::${body}"
           fi
       - name: Upload the build tree
@@ -3781,7 +3869,9 @@ jobs:
         if: ${{ failure() }}
         run: |
           if [ -f "${RUNNER_TEMP}/engine.log" ]; then
-            body="$( { tr '\r' '\n' < "${RUNNER_TEMP}/engine.log" | grep -v -e '^[[:space:]]*$' -e 'Skipping non-existent path' | tail -n 60; echo "Last stage: $(grep '^== Kite: ' "${RUNNER_TEMP}/engine.log" | tail -1)"; echo "Free disk: $(df -h . | tail -1)"; } | cut -c1-300 | sed -e 's/%/%25/g' | awk '{printf "%s%%0A", $0}')"
+            causes="$(tr '\r' '\n' < "${RUNNER_TEMP}/engine.log" | grep -vE '^\[[0-9,]+/' | grep -E -A5 'FAILED: |error: |Error: |rror:$|Killed|No space left|out of memory' | awk '!seen[$0]++' | cut -c1-300 | head -n 45 | sed -e 's/%/%25/g' | awk '{printf "%s%%0A", $0}' | cut -c1-3600 || true)"
+            [ -z "${causes}" ] || echo "::error title=macOS x86_64 part 19, first errors::${causes}"
+            body="$( { tr '\r' '\n' < "${RUNNER_TEMP}/engine.log" | grep -v -e '^[[:space:]]*$' -e 'Skipping non-existent path' | tail -n 25; echo "Last stage: $(grep '^== Kite: ' "${RUNNER_TEMP}/engine.log" | tail -1)"; echo "Free disk: $(df -h . | tail -1)"; } | cut -c1-300 | sed -e 's/%/%25/g' | awk '{printf "%s%%0A", $0}')"
             echo "::error title=macOS x86_64 part 19 failed (last lines)::${body}"
           fi
       - name: Upload the build tree
@@ -3866,7 +3956,9 @@ jobs:
         if: ${{ failure() }}
         run: |
           if [ -f "${RUNNER_TEMP}/engine.log" ]; then
-            body="$( { tr '\r' '\n' < "${RUNNER_TEMP}/engine.log" | grep -v -e '^[[:space:]]*$' -e 'Skipping non-existent path' | tail -n 60; echo "Last stage: $(grep '^== Kite: ' "${RUNNER_TEMP}/engine.log" | tail -1)"; echo "Free disk: $(df -h . | tail -1)"; } | cut -c1-300 | sed -e 's/%/%25/g' | awk '{printf "%s%%0A", $0}')"
+            causes="$(tr '\r' '\n' < "${RUNNER_TEMP}/engine.log" | grep -vE '^\[[0-9,]+/' | grep -E -A5 'FAILED: |error: |Error: |rror:$|Killed|No space left|out of memory' | awk '!seen[$0]++' | cut -c1-300 | head -n 45 | sed -e 's/%/%25/g' | awk '{printf "%s%%0A", $0}' | cut -c1-3600 || true)"
+            [ -z "${causes}" ] || echo "::error title=macOS x86_64 part 20, first errors::${causes}"
+            body="$( { tr '\r' '\n' < "${RUNNER_TEMP}/engine.log" | grep -v -e '^[[:space:]]*$' -e 'Skipping non-existent path' | tail -n 25; echo "Last stage: $(grep '^== Kite: ' "${RUNNER_TEMP}/engine.log" | tail -1)"; echo "Free disk: $(df -h . | tail -1)"; } | cut -c1-300 | sed -e 's/%/%25/g' | awk '{printf "%s%%0A", $0}')"
             echo "::error title=macOS x86_64 part 20 failed (last lines)::${body}"
           fi
       - name: Upload the build tree
@@ -3951,7 +4043,9 @@ jobs:
         if: ${{ failure() }}
         run: |
           if [ -f "${RUNNER_TEMP}/engine.log" ]; then
-            body="$( { tr '\r' '\n' < "${RUNNER_TEMP}/engine.log" | grep -v -e '^[[:space:]]*$' -e 'Skipping non-existent path' | tail -n 60; echo "Last stage: $(grep '^== Kite: ' "${RUNNER_TEMP}/engine.log" | tail -1)"; echo "Free disk: $(df -h . | tail -1)"; } | cut -c1-300 | sed -e 's/%/%25/g' | awk '{printf "%s%%0A", $0}')"
+            causes="$(tr '\r' '\n' < "${RUNNER_TEMP}/engine.log" | grep -vE '^\[[0-9,]+/' | grep -E -A5 'FAILED: |error: |Error: |rror:$|Killed|No space left|out of memory' | awk '!seen[$0]++' | cut -c1-300 | head -n 45 | sed -e 's/%/%25/g' | awk '{printf "%s%%0A", $0}' | cut -c1-3600 || true)"
+            [ -z "${causes}" ] || echo "::error title=macOS x86_64 part 21, first errors::${causes}"
+            body="$( { tr '\r' '\n' < "${RUNNER_TEMP}/engine.log" | grep -v -e '^[[:space:]]*$' -e 'Skipping non-existent path' | tail -n 25; echo "Last stage: $(grep '^== Kite: ' "${RUNNER_TEMP}/engine.log" | tail -1)"; echo "Free disk: $(df -h . | tail -1)"; } | cut -c1-300 | sed -e 's/%/%25/g' | awk '{printf "%s%%0A", $0}')"
             echo "::error title=macOS x86_64 part 21 failed (last lines)::${body}"
           fi
       - name: Upload the build tree
@@ -4036,7 +4130,9 @@ jobs:
         if: ${{ failure() }}
         run: |
           if [ -f "${RUNNER_TEMP}/engine.log" ]; then
-            body="$( { tr '\r' '\n' < "${RUNNER_TEMP}/engine.log" | grep -v -e '^[[:space:]]*$' -e 'Skipping non-existent path' | tail -n 60; echo "Last stage: $(grep '^== Kite: ' "${RUNNER_TEMP}/engine.log" | tail -1)"; echo "Free disk: $(df -h . | tail -1)"; } | cut -c1-300 | sed -e 's/%/%25/g' | awk '{printf "%s%%0A", $0}')"
+            causes="$(tr '\r' '\n' < "${RUNNER_TEMP}/engine.log" | grep -vE '^\[[0-9,]+/' | grep -E -A5 'FAILED: |error: |Error: |rror:$|Killed|No space left|out of memory' | awk '!seen[$0]++' | cut -c1-300 | head -n 45 | sed -e 's/%/%25/g' | awk '{printf "%s%%0A", $0}' | cut -c1-3600 || true)"
+            [ -z "${causes}" ] || echo "::error title=macOS x86_64 part 22, first errors::${causes}"
+            body="$( { tr '\r' '\n' < "${RUNNER_TEMP}/engine.log" | grep -v -e '^[[:space:]]*$' -e 'Skipping non-existent path' | tail -n 25; echo "Last stage: $(grep '^== Kite: ' "${RUNNER_TEMP}/engine.log" | tail -1)"; echo "Free disk: $(df -h . | tail -1)"; } | cut -c1-300 | sed -e 's/%/%25/g' | awk '{printf "%s%%0A", $0}')"
             echo "::error title=macOS x86_64 part 22 failed (last lines)::${body}"
           fi
       - name: Upload the build tree
@@ -4121,7 +4217,9 @@ jobs:
         if: ${{ failure() }}
         run: |
           if [ -f "${RUNNER_TEMP}/engine.log" ]; then
-            body="$( { tr '\r' '\n' < "${RUNNER_TEMP}/engine.log" | grep -v -e '^[[:space:]]*$' -e 'Skipping non-existent path' | tail -n 60; echo "Last stage: $(grep '^== Kite: ' "${RUNNER_TEMP}/engine.log" | tail -1)"; echo "Free disk: $(df -h . | tail -1)"; } | cut -c1-300 | sed -e 's/%/%25/g' | awk '{printf "%s%%0A", $0}')"
+            causes="$(tr '\r' '\n' < "${RUNNER_TEMP}/engine.log" | grep -vE '^\[[0-9,]+/' | grep -E -A5 'FAILED: |error: |Error: |rror:$|Killed|No space left|out of memory' | awk '!seen[$0]++' | cut -c1-300 | head -n 45 | sed -e 's/%/%25/g' | awk '{printf "%s%%0A", $0}' | cut -c1-3600 || true)"
+            [ -z "${causes}" ] || echo "::error title=macOS x86_64 part 23, first errors::${causes}"
+            body="$( { tr '\r' '\n' < "${RUNNER_TEMP}/engine.log" | grep -v -e '^[[:space:]]*$' -e 'Skipping non-existent path' | tail -n 25; echo "Last stage: $(grep '^== Kite: ' "${RUNNER_TEMP}/engine.log" | tail -1)"; echo "Free disk: $(df -h . | tail -1)"; } | cut -c1-300 | sed -e 's/%/%25/g' | awk '{printf "%s%%0A", $0}')"
             echo "::error title=macOS x86_64 part 23 failed (last lines)::${body}"
           fi
       - name: Upload the build tree
@@ -4207,7 +4305,9 @@ jobs:
         if: ${{ failure() }}
         run: |
           if [ -f "${RUNNER_TEMP}/engine.log" ]; then
-            body="$( { tr '\r' '\n' < "${RUNNER_TEMP}/engine.log" | grep -v -e '^[[:space:]]*$' -e 'Skipping non-existent path' | tail -n 60; echo "Last stage: $(grep '^== Kite: ' "${RUNNER_TEMP}/engine.log" | tail -1)"; echo "Free disk: $(df -h . | tail -1)"; } | cut -c1-300 | sed -e 's/%/%25/g' | awk '{printf "%s%%0A", $0}')"
+            causes="$(tr '\r' '\n' < "${RUNNER_TEMP}/engine.log" | grep -vE '^\[[0-9,]+/' | grep -E -A5 'FAILED: |error: |Error: |rror:$|Killed|No space left|out of memory' | awk '!seen[$0]++' | cut -c1-300 | head -n 45 | sed -e 's/%/%25/g' | awk '{printf "%s%%0A", $0}' | cut -c1-3600 || true)"
+            [ -z "${causes}" ] || echo "::error title=macOS x86_64 part 24, first errors::${causes}"
+            body="$( { tr '\r' '\n' < "${RUNNER_TEMP}/engine.log" | grep -v -e '^[[:space:]]*$' -e 'Skipping non-existent path' | tail -n 25; echo "Last stage: $(grep '^== Kite: ' "${RUNNER_TEMP}/engine.log" | tail -1)"; echo "Free disk: $(df -h . | tail -1)"; } | cut -c1-300 | sed -e 's/%/%25/g' | awk '{printf "%s%%0A", $0}')"
             echo "::error title=macOS x86_64 part 24 failed (last lines)::${body}"
           fi
       - name: Upload the disk image

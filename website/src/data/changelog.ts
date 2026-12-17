@@ -461,9 +461,11 @@ export const changelog: ChangelogRelease[] = [
             date: '2026-12-17',
             changes: {
               Changed: [
+                'Nightly builds skip a night while a Beta is being built, so the Beta gets the free build machines.',
                 'Each processor type, such as Apple silicon, can be built again on its own without stopping the others.',
                 'Finished builds are kept for two weeks, so one processor type can be built again without losing the other.','The desktop builds restarted with everything written so far: the VPN, sync, the extension store, YouTube blocking and the fixes from the first real build.'],
               Fixed: [
+                'When a build fails, its report starts with the actual error instead of the last files it compiled.',
                 'The Linux build for ARM computers finds the Go tool its graphics code needs. It stopped early because the tool was only set up for Intel and AMD machines.',
                 'The Mac builds use a copy of Go that is in the same place on every build machine.',
                 'The Linux build for ARM computers no longer stops at a test of one of its build tools that fails there by mistake.',
