@@ -27,7 +27,8 @@ let log = '';
 
 function start() {
   const started = spawn(program, ['--no-sandbox', `--remote-debugging-port=${PORT}`, `--user-data-dir=${profile}`, '--window-size=1280,860', '--window-position=0,0'], { stdio: ['ignore', 'ignore', 'pipe'], env: { ...process.env, XDG_CONFIG_HOME: settings } });
-  started.stderr.on('data', (data) => { log = (log + data).slice(-6000); });
+  started.stderr.on('data', (data) => { log = (log + data).slice(-20000); });
+  started.on('exit', (code, signal) => { log += `\nKite stopped: code ${code}, signal ${signal}\n`; });
   return started;
 }
 
@@ -292,6 +293,7 @@ child.kill();
 server.close();
 writeFileSync(join(shots, 'results.json'), JSON.stringify(results, null, 1));
 for (const { name, ok, detail } of results) console.log(`${ok ? 'OK  ' : 'FAIL'} ${name}${detail ? `: ${detail}` : ''}`);
-if (!results[0]?.ok) console.log(log);
+writeFileSync(join(shots, 'log.txt'), log);
+if (!results[0]?.ok) console.log(`::error title=Kite's own output::${log.slice(-3500).replace(/%/g, '%25').replace(/\r?\n/g, '%0A')}`);
 console.log(`::notice title=Trying the finished Kite::${results.map(({ name, ok, detail }) => `${ok ? 'OK' : 'NOT OK'} ${name}${ok ? '' : ` (${detail})`}`).join('%0A').replaceAll('\n', ' ')}`);
 process.exit(0);

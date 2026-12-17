@@ -46,6 +46,9 @@ jobs:
           mkdir kite
           tar -xf raw/*.tar.xz -C kite --strip-components=1
           program="$(find kite -maxdepth 2 -type f -name chrome | head -n 1)"
+          echo "::notice title=Program::${program:-none found} $(ls kite | head -20 | tr '\n' ' ')"
+          missing="$(ldd "${program}" 2>&1 | grep 'not found' | tr '\n' ' ' || true)"
+          [ -z "${missing}" ] || echo "::error title=Missing libraries::${missing}"
           export DISPLAY=:9
           Xvfb :9 -screen 0 1280x900x24 > /dev/null 2>&1 &
           sleep 2
@@ -61,6 +64,6 @@ jobs:
           cp "${RUNNER_TEMP}"/shots/* .
           git config user.name "github-actions[bot]"
           git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
-          git add -- *.png results.json
+          git add -A
           git commit -qm "Pictures of the latest finished build"
           git push -qf origin pictures
