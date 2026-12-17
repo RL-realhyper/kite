@@ -436,6 +436,7 @@ export const changelog: ChangelogRelease[] = [
               Changed: [
                 'Finished builds are kept for two weeks, so one processor type can be built again without losing the other.','The desktop builds restarted with everything written so far: the VPN, sync, the extension store, YouTube blocking and the fixes from the first real build.'],
               Fixed: [
+                'The Linux build for ARM computers no longer stops at a test of one of its build tools that fails there by mistake.',
                 'Linux builds try again when GitHub loses a file between two steps.',
                 'The Mac builds have the tools they need to build the VPN and sync programs.',
                 'The Windows build no longer stops when it adds Kite’s VPN and sync programs to the installer.','Publishing a finished build no longer stops when the code has moved on in the meantime.'],

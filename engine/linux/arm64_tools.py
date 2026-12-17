@@ -21,6 +21,7 @@ EDITS = {
         ("DownloadDebianSysroot('amd64', skip_download=True)", f"DownloadDebianSysroot({NATIVE_PLATFORM}, skip_download=True)"),
     ],
     "tools/rust/build_bindgen.py": [
+        ("    'header_issue_753_h',\n", "    'header_issue_753_h',\n    'test_wrap_static_fns',\n"),
         ('replace("amd64", GetHostSysrootPlatform()}', 'replace("amd64", GetHostSysrootPlatform())}'),
     ],
 }
