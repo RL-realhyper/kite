@@ -24,7 +24,8 @@
 
 *, *::before, *::after { box-sizing: border-box; }
 html { scroll-behavior: smooth; }
-body { display: flex; flex-direction: column; min-height: 100vh; min-height: 100dvh; margin: 0; line-height: 1.6; -webkit-font-smoothing: antialiased; overflow-x: hidden; }
+html { overflow-x: clip; }
+body { display: flex; flex-direction: column; min-height: 100vh; min-height: 100dvh; margin: 0; line-height: 1.6; -webkit-font-smoothing: antialiased; overflow-x: clip; }
 main { flex: 1 0 auto; width: 100%; }
 img, svg, canvas { display: block; max-width: 100%; }
 a { color: var(--kite-theme-text-link); text-underline-offset: 3px; }

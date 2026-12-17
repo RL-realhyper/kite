@@ -551,6 +551,7 @@ export const changelog: ChangelogRelease[] = [
             date: '2026-12-17',
             changes: {
               Fixed: [
+                'On phones, the menu bar sits in the middle again.',
                 'The source page shows its buttons for downloading the code and browsing the files again.',
                 'The file list on the source code page lines up, long names end in dots, and searching hides folders without a match.',
                 'Changing pages no longer flashes dark at the edges. The shrinking and blurring effect is gone, and pages switch at once.',
@@ -570,6 +571,7 @@ export const changelog: ChangelogRelease[] = [
                 'Switching between light and dark now spreads out from the button.',
                 'A new top bar: the highlight glides between links, Product and Help open into panels, and a small kite flies along the bar as you scroll.','Tidier spacing on phones: smaller gaps, even edges and neater cards.'],
               Added: [
+                'The website is now also in French, Italian, Polish and Brazilian Portuguese.',
                 'Headings blow in letter by letter or word by word, the big ones bend away from your mouse, name tags can be thrown around, the notes on the picture draw themselves, and the sections open up as you scroll. If your system asks for less motion, all of it stays still.',
                 'Pages zoom out and blur into the next one when you move through the website, the way tabs do in Kite.',
                 'Thirteen more languages are on the list, including Arabic, Hebrew, Persian and Urdu, which are read from right to left. That makes 53 with English. The website comes first, Kite’s own pages later.',
