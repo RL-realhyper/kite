@@ -125,6 +125,11 @@ class KiteShieldButton : public KitePageButton, public TabStripModelObserver {
     strip_ = nullptr;
   }
 
+  void OnThemeChanged() override {
+    KitePageButton::OnThemeChanged();
+    ShowCount();
+  }
+
  private:
   void Follow(content::WebContents* page) {
     subscription_ = {};
@@ -139,6 +144,9 @@ class KiteShieldButton : public KitePageButton, public TabStripModelObserver {
   }
 
   void ShowCount() {
+    if (!GetColorProvider()) {
+      return;
+    }
     const int count =
         page_ ? subresource_filter::KiteBlockedCount::For(page_.get())->count()
               : 0;
@@ -192,6 +200,13 @@ class KiteContainerButton : public ToolbarButton, public TabStripModelObserver {
     strip_ = nullptr;
   }
 
+  void OnThemeChanged() override {
+    ToolbarButton::OnThemeChanged();
+    if (strip_) {
+      Show(strip_->GetActiveWebContents());
+    }
+  }
+
  private:
   void Show(content::WebContents* page) {
     const std::string id = ContainerOf(page);
@@ -200,7 +215,9 @@ class KiteContainerButton : public ToolbarButton, public TabStripModelObserver {
       return;
     }
     const std::u16string name = ContainerName(browser_->GetProfile(), id);
-    SetHighlight(name, ContainerColor(browser_->GetProfile(), id));
+    if (GetColorProvider()) {
+      SetHighlight(name, ContainerColor(browser_->GetProfile(), id));
+    }
     const std::u16string label = base::StrCat({u"Container: ", name});
     SetTooltipText(label);
     GetViewAccessibility().SetName(label, ax::mojom::NameFrom::kAttribute);
@@ -268,7 +285,9 @@ class KiteVpnButton : public KitePageButton {
     const bool on = state.FindBool("on").value_or(false);
     connected_ = on && state.FindBool("verified").value_or(false);
     SetLabelFor(connected_ ? u"VPN is on" : on ? u"VPN is connecting" : u"VPN");
-    UpdateIcon();
+    if (GetColorProvider()) {
+      UpdateIcon();
+    }
   }
 
   bool connected_ = false;
