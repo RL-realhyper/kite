@@ -41,7 +41,7 @@ jobs:
       - name: Start it and click through
         run: |
           sudo apt-get update -qq
-          sudo apt-get install -y -qq xvfb xdotool imagemagick openbox libnss3 libasound2t64 libgtk-3-0t64 libgbm1 > /dev/null
+          sudo apt-get install -y -qq gdb xvfb xdotool imagemagick openbox libnss3 libasound2t64 libgtk-3-0t64 libgbm1 > /dev/null
           ls -la raw
           mkdir kite
           tar -xf raw/*.tar.xz -C kite --strip-components=1
@@ -55,6 +55,12 @@ jobs:
           openbox > /dev/null 2>&1 &
           node tools/translator/pack.mjs "${RUNNER_TEMP}/languages" "${RUNNER_TEMP}/list" de-en
           KITE_LANGUAGE_FILES="${RUNNER_TEMP}/languages" node tools/try-browser.mjs "$(realpath "${program}")" shots
+          if ! grep -q '"ok": true' shots/results.json 2>/dev/null || grep -q 'Kite stopped' shots/log.txt; then
+            timeout 120 gdb -q -batch -ex "handle SIGPIPE nostop noprint" -ex run -ex "bt 30" -ex "info sharedlibrary" --args "$(realpath "${program}")" --no-sandbox --user-data-dir="$(mktemp -d)" --disable-gpu > "${RUNNER_TEMP}/gdb.txt" 2>&1 || true
+            cp "${RUNNER_TEMP}/gdb.txt" shots/gdb.txt
+            trace="$(grep -E '^#[0-9]+ ' "${RUNNER_TEMP}/gdb.txt" | head -30 | cut -c1-220 | sed -e 's/%/%25/g' | awk '{printf "%s%%0A", $0}')"
+            echo "::error title=Where Kite crashes::${trace:-no stack found}"
+          fi
       - name: Keep the pictures
         run: |
           cp -r shots "${RUNNER_TEMP}/shots"
