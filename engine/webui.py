@@ -1,4 +1,3 @@
-import base64
 import re
 import shutil
 import sys
@@ -326,23 +325,37 @@ def add_kite_host(src, kite):
     )
 
 
-def font_faces(kite):
+FONT_FOLDER = "ui/webui/resources/kite"
+RESOURCE_LIST = "ui/webui/resources/BUILD.gn"
+RESOURCE_LIST_START = '  input_files = [ "test_loader.html" ]\n'
+
+
+def font_faces(src, kite):
     folder = kite / "node_modules/@fontsource-variable/plus-jakarta-sans/files"
+    target = src / FONT_FOLDER
+    target.mkdir(parents=True, exist_ok=True)
     faces = []
+    listed = []
     for name, unicode_range in FONT_FILES:
         path = folder / name
         if not path.is_file():
             raise WebUIError(f"{path} is missing; run npm ci first")
-        data = base64.b64encode(path.read_bytes()).decode("ascii")
+        shutil.copyfile(path, target / name)
+        listed.append(f'"kite/{name}"')
         faces.append(
             "@font-face {\n"
             f"  font-family: '{FONT_FAMILY}';\n"
             "  font-style: normal;\n"
             "  font-weight: 200 800;\n"
-            f"  src: url(data:font/woff2;base64,{data}) format('woff2');\n"
+            f"  src: url(../kite/{name}) format('woff2');\n"
             f"  unicode-range: {unicode_range};\n"
             "}\n"
         )
+    replace_once(
+        src / RESOURCE_LIST,
+        RESOURCE_LIST_START,
+        RESOURCE_LIST_START + f"  input_files += [ {', '.join(listed)} ]\n",
+    )
     return "".join(faces)
 
 
@@ -353,7 +366,7 @@ def restyle_chromium_pages(src, kite):
         original = "font-family: $i18nRaw{fontfamilyMd};"
         if content.count(original) != 2:
             raise WebUIError("text_defaults_md.css changed; review the Kite font override")
-        content = font_faces(kite) + "\n" + content.replace(
+        content = font_faces(src, kite) + "\n" + content.replace(
             original, f"font-family: '{FONT_FAMILY}', $i18nRaw{{fontfamilyMd}};"
         )
         write(text, content)

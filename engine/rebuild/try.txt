@@ -6,3 +6,4 @@
 50164721626 2026-12-18 again, with a debugger
 50164721626 2026-12-18 again, with function names
 50202173462 2026-12-18 Linux with the crash fix
+50202173462 2026-12-18 Linux again, with notes on the panel and translation

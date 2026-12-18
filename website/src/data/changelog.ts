@@ -416,6 +416,12 @@ export const changelog: ChangelogRelease[] = [
         icon: 'sparkle',
         days: [
           {
+            date: '2026-12-18',
+            changes: {
+              Fixed: ['Chromium’s own pages, like Passwords and the address bar suggestions, now really use the Kite font instead of falling back to the old one.'],
+            },
+          },
+          {
             date: '2026-12-17',
             changes: {
               Changed: ['The browser window now looks like Kite all the way: our own icons, sky colours, a bigger address bar and no leftover title bar on Linux.'],
@@ -473,6 +479,12 @@ export const changelog: ChangelogRelease[] = [
         summary: 'How Kite is built for Windows, macOS, Linux and Android, the Beta and Nightly channels, and the source code.',
         icon: 'tools',
         days: [
+          {
+            date: '2026-12-18',
+            changes: {
+              Changed: ['The Linux test now records why the Kite panel or translation didn’t start.'],
+            },
+          },
           {
             date: '2026-12-17',
             changes: {

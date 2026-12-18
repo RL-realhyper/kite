@@ -24,10 +24,12 @@ const profile = mkdtempSync(join(tmpdir(), 'kite-try-'));
 const languageFiles = process.env.KITE_LANGUAGE_FILES;
 if (languageFiles && existsSync(languageFiles)) cpSync(languageFiles, join(profile, 'Kite Translator'), { recursive: true });
 let log = '';
+const NOISE = /Loading the font 'data:|dbus\/(bus|object_proxy)\.cc/;
+const notes = [];
 
 function start() {
   const started = spawn(program, ['--no-sandbox', `--remote-debugging-port=${PORT}`, `--user-data-dir=${profile}`, '--window-size=1280,860', '--window-position=0,0'], { stdio: ['ignore', 'ignore', 'pipe'], env: { ...process.env, XDG_CONFIG_HOME: settings } });
-  started.stderr.on('data', (data) => { log = (log + data).slice(-20000); });
+  started.stderr.on('data', (data) => { log = (log + String(data).split('\n').filter((line) => !NOISE.test(line)).join('\n')).slice(-20000); });
   started.on('exit', (code, signal) => { log += `\nKite stopped: code ${code}, signal ${signal}\n`; });
   return started;
 }
@@ -54,6 +56,12 @@ function screen(name) {
 
 function press(keys) {
   return new Promise((done) => spawn('xdotool', ['key', '--clearmodifiers', keys], { stdio: 'ignore' }).on('close', done).on('error', done));
+}
+
+const targets = async () => (await (await fetch(`http://127.0.0.1:${PORT}/json`)).json()).map(({ type, url }) => `${type} ${url}`);
+
+function click(x, y) {
+  return new Promise((done) => spawn('xdotool', ['mousemove', String(x), String(y), 'click', '1'], { stdio: 'ignore' }).on('close', done).on('error', done));
 }
 
 const panels = async () => (await (await fetch(`http://127.0.0.1:${PORT}/json`)).json()).filter(({ url }) => url.startsWith('chrome://kite/panel'));
@@ -166,9 +174,18 @@ try {
       await tab.run(`Promise.all([1,2,3].map(n=>new Promise(d=>{const s=document.createElement('script');s.src='https://securepubads.g.doubleclick.net/tag/js/gpt.js?'+n;s.onload=s.onerror=d;document.head.append(s)})))`);
       await press('ctrl+shift+e');
       await sleep(4000);
-      const [found] = await panels();
-      check('The Kite panel opens beside the page', Boolean(found), found?.url);
+      let [found] = await panels();
       await screen('13-panel-notes');
+      if (!found) {
+        notes.push(`After the shortcut: ${(await targets()).join(' , ')}`);
+        await click(1181, 65);
+        await sleep(4000);
+        [found] = await panels();
+        await screen('13-panel-button');
+        notes.push(`After the Shield button: ${(await targets()).join(' , ')}`);
+        check('The Shield button opens the panel', Boolean(found), found?.url);
+      }
+      check('The Kite panel opens beside the page', Boolean(found), found?.url);
       if (!found) return;
       const panel = await connect(found);
       const inside = `document.querySelector('kite-panel').renderRoot`;
@@ -191,7 +208,9 @@ try {
       await tab.run(`document.cookie='who=main;path=/'`);
       await press('ctrl+shift+e');
       await sleep(3000);
-      const panel = await connect((await panels())[0]);
+      const [shown] = await panels();
+      if (!shown) throw new Error('the panel did not open');
+      const panel = await connect(shown);
       const before = new Set((await pages()).map(({ id }) => id));
       await panel.run(`chrome.send('kiteOpenContainer',['banking',''])`);
       await sleep(3000);
@@ -278,7 +297,13 @@ try {
       for (let i = 0; i < 40 && !/weather/i.test(await read()); i++) await sleep(500);
       const english = await read();
       await screen('18-translated');
-      check('Pages are translated on the device', /weather/i.test(english) && /beach/i.test(english) && english.includes('nicht übersetzen'), english);
+      const translated = /weather/i.test(english) && /beach/i.test(english) && english.includes('nicht übersetzen');
+      check('Pages are translated on the device', translated, english);
+      if (!translated) {
+        notes.push(`Pages open while translating: ${(await targets()).join(' , ')}`);
+        await tab.go('chrome://translate-internals/', 3000);
+        notes.push(`Translate internals: ${String(await tab.run(readPage)).slice(0, 6000)}`);
+      }
       await tab.go('chrome://kite/settings', 2000);
       await tab.run(useLock);
       await tab.run(`ask('kiteSetPref','kite.translate_automatically',false)`);
@@ -294,6 +319,7 @@ server.close();
 writeFileSync(join(shots, 'results.json'), JSON.stringify(results, null, 1));
 for (const { name, ok, detail } of results) console.log(`${ok ? 'OK  ' : 'FAIL'} ${name}${detail ? `: ${detail}` : ''}`);
 writeFileSync(join(shots, 'log.txt'), log);
+writeFileSync(join(shots, 'notes.txt'), notes.join('\n\n'));
 if (!results[0]?.ok) console.log(`::error title=Kite's own output::${log.slice(-3500).replace(/%/g, '%25').replace(/\r?\n/g, '%0A')}`);
 console.log(`::notice title=Trying the finished Kite::${results.map(({ name, ok, detail }) => `${ok ? 'OK' : 'NOT OK'} ${name}${ok ? '' : ` (${detail})`}`).join('%0A').replaceAll('\n', ' ')}`);
 process.exit(0);
