@@ -8,11 +8,20 @@ interface Ask { ask: number; address: string }
 const worker = new Worker('/translator/worker.js');
 const places = new Map<number, number[]>();
 
+function download(address: string) {
+  return new Promise<ArrayBuffer>((done, fail) => {
+    const request = new XMLHttpRequest();
+    request.open('GET', address);
+    request.responseType = 'arraybuffer';
+    request.onload = () => ([0, 200].includes(request.status) && (request.response as ArrayBuffer | null)?.byteLength ? done(request.response as ArrayBuffer) : fail(new Error(`${address} is missing`)));
+    request.onerror = () => fail(new Error(`${address} is missing`));
+    request.send();
+  });
+}
+
 async function fetchForWorker({ ask, address }: Ask) {
   try {
-    const answer = await fetch(address);
-    if (!answer.ok) throw new Error(`${address} is missing`);
-    const bytes = await answer.arrayBuffer();
+    const bytes = await download(address);
     worker.postMessage({ ask, bytes }, [bytes]);
   } catch (error) {
     worker.postMessage({ ask, problem: error instanceof Error ? error.message : String(error) });

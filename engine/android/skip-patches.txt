@@ -1,3 +1,6 @@
 extra/ungoogled-chromium/enable-extra-locales.patch
 core/inox-patchset/0001-fix-building-without-safebrowsing.patch
 core/ungoogled-chromium/fix-building-without-safebrowsing.patch
+core/ungoogled-chromium/remove-unused-preferences-fields.patch
+core/ungoogled-chromium/move-js-optimizer-unfamiliar-sites.patch
+extra/ungoogled-chromium/remove-uneeded-ui.patch

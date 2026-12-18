@@ -111,12 +111,46 @@ def database_constructor(src):
     return "removed the reporting setting a patch left in the test constructor of the Safe Browsing database"
 
 
+SIGNIN = "components/signin/internal/identity_manager/primary_account_mutator_impl.cc"
+SIGNIN_CHECK = "  bool is_signin_allowed = pref_service_->GetBoolean(prefs::kSigninAllowed);\n"
+SIGNIN_BLOCKED = "  bool is_signin_allowed = false;\n"
+
+
+def no_google_signin(src):
+    path = src / SIGNIN
+    text = path.read_text(encoding="utf-8")
+    if SIGNIN_BLOCKED in text:
+        return "already blocked"
+    if text.count(SIGNIN_CHECK) != 1:
+        raise FixupError("primary_account_mutator_impl.cc changed; review the sign-in block")
+    path.write_text(text.replace(SIGNIN_CHECK, SIGNIN_BLOCKED, 1), encoding="utf-8")
+    return "signing in to a Google account stays impossible"
+
+
+CAPTIONS = "media/base/media_switches.cc"
+CAPTIONS_ON = "BASE_FEATURE(kLiveCaption, base::FEATURE_ENABLED_BY_DEFAULT);"
+
+
+def live_caption_off(src):
+    path = src / CAPTIONS
+    text = path.read_text(encoding="utf-8")
+    off = CAPTIONS_ON.replace("ENABLED", "DISABLED")
+    if off in text:
+        return "already off"
+    if text.count(CAPTIONS_ON) != 1:
+        raise FixupError("media_switches.cc changed; review the Live Caption default")
+    path.write_text(text.replace(CAPTIONS_ON, off, 1), encoding="utf-8")
+    return "Live Caption stays off, so no speech files are downloaded from Google"
+
+
 FIXUPS = [
     search_engine_suggestions,
     safe_browsing_off,
     allowlist_check_site,
     database_constructor,
     no_revenue_pings,
+    no_google_signin,
+    live_caption_off,
 ]
 
 

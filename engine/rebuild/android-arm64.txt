@@ -2,3 +2,4 @@
 2026-12-17 Without the rest of safe browsing and Google's revenue pings, continue 50101490278
 2026-12-17 List every missing symbol, continue 50151645477
 2026-12-17 Keep Safe Browsing switched off and cut off from Google
+2026-12-18 Without the patches that assume no Safe Browsing

@@ -26,10 +26,11 @@ if (languageFiles && existsSync(languageFiles)) cpSync(languageFiles, join(profi
 let log = '';
 const NOISE = /Loading the font 'data:|dbus\/(bus|object_proxy)\.cc/;
 const notes = [];
+const kiteLines = [];
 
 function start() {
-  const started = spawn(program, ['--no-sandbox', `--remote-debugging-port=${PORT}`, `--user-data-dir=${profile}`, '--window-size=1280,860', '--window-position=0,0'], { stdio: ['ignore', 'ignore', 'pipe'], env: { ...process.env, XDG_CONFIG_HOME: settings } });
-  started.stderr.on('data', (data) => { log = (log + String(data).split('\n').filter((line) => !NOISE.test(line)).join('\n')).slice(-20000); });
+  const started = spawn(program, ['--no-sandbox', '--enable-logging=stderr', '--log-level=1', `--remote-debugging-port=${PORT}`, `--user-data-dir=${profile}`, '--window-size=1280,860', '--window-position=0,0'], { stdio: ['ignore', 'ignore', 'pipe'], env: { ...process.env, XDG_CONFIG_HOME: settings } });
+  started.stderr.on('data', (data) => { for (const line of String(data).split('\n')) if (/Kite /.test(line)) kiteLines.push(line.slice(0, 300)); log = (log + String(data).split('\n').filter((line) => !NOISE.test(line)).join('\n')).slice(-20000); });
   started.on('exit', (code, signal) => { log += `\nKite stopped: code ${code}, signal ${signal}\n`; });
   return started;
 }
@@ -319,7 +320,7 @@ server.close();
 writeFileSync(join(shots, 'results.json'), JSON.stringify(results, null, 1));
 for (const { name, ok, detail } of results) console.log(`${ok ? 'OK  ' : 'FAIL'} ${name}${detail ? `: ${detail}` : ''}`);
 writeFileSync(join(shots, 'log.txt'), log);
-writeFileSync(join(shots, 'notes.txt'), notes.join('\n\n'));
+writeFileSync(join(shots, 'notes.txt'), [...notes, `Kite's own log lines:\n${kiteLines.join('\n')}`].join('\n\n'));
 if (!results[0]?.ok) console.log(`::error title=Kite's own output::${log.slice(-3500).replace(/%/g, '%25').replace(/\r?\n/g, '%0A')}`);
 console.log(`::notice title=Trying the finished Kite::${results.map(({ name, ok, detail }) => `${ok ? 'OK' : 'NOT OK'} ${name}${ok ? '' : ` (${detail})`}`).join('%0A').replaceAll('\n', ' ')}`);
 process.exit(0);

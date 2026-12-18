@@ -1,3 +1,4 @@
 2026-12-17 Without the download scanner, continue 49956636341
 2026-12-17 Keep Safe Browsing switched off and cut off from Google
 2026-12-18 Safe Browsing database fix, continue 50166563087
+2026-12-18 Without the patches that assume no Safe Browsing

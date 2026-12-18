@@ -331,7 +331,8 @@ export const changelog: ChangelogRelease[] = [
           {
             date: '2026-12-18',
             changes: {
-              Fixed: ['Translating pages on the device works: the translator now gets its files through its page, since Chromium blocks them in the background worker.'],
+              Fixed: [
+                'The translator page loads its files in a way Chromium allows on Kite’s own pages.','Translating pages on the device works: the translator now gets its files through its page, since Chromium blocks them in the background worker.'],
             },
           },
           {
@@ -491,6 +492,7 @@ export const changelog: ChangelogRelease[] = [
             changes: {
               Fixed: ['Android builds compile Safe Browsing’s on-device database again; a patch had left one setting behind.'],
               Changed: [
+                'Android leaves out three ungoogled-chromium patches that assume Safe Browsing is never built, and keeps their two privacy effects by itself: no Google sign-in and no Live Caption downloads.',
                 'Reusing an earlier Linux build keeps only the source files that changed, so the smaller Arm build machines no longer run out of disk.','The Linux test now records why the Kite panel or translation didn’t start.'],
             },
           },

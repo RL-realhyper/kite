@@ -8,3 +8,4 @@
 50202173462 2026-12-18 Linux with the crash fix
 50202173462 2026-12-18 Linux again, with notes on the panel and translation
 50249276067 2026-12-18 Linux with translation, padding and panel logging
+50249276067 2026-12-18 Linux again, with Kite's warnings shown
