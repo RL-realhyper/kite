@@ -39,6 +39,7 @@ jobs:
         with:
           node-version: 24
       - name: Start it and click through
+        id: try
         run: |
           sudo apt-get update -qq
           sudo apt-get install -y -qq gdb xvfb xdotool imagemagick openbox libnss3 libasound2t64 libgtk-3-0t64 libgbm1 > /dev/null
@@ -55,13 +56,31 @@ jobs:
           openbox > /dev/null 2>&1 &
           node tools/translator/pack.mjs "${RUNNER_TEMP}/languages" "${RUNNER_TEMP}/list" de-en
           KITE_LANGUAGE_FILES="${RUNNER_TEMP}/languages" node tools/try-browser.mjs "$(realpath "${program}")" shots
-          if ! grep -q '"ok": true' shots/results.json 2>/dev/null || grep -q 'Kite stopped' shots/log.txt; then
-            timeout 120 gdb -q -batch -ex "handle SIGPIPE nostop noprint" -ex run -ex "bt 30" -ex "info sharedlibrary" --args "$(realpath "${program}")" --no-sandbox --user-data-dir="$(mktemp -d)" --disable-gpu > "${RUNNER_TEMP}/gdb.txt" 2>&1 || true
-            cp "${RUNNER_TEMP}/gdb.txt" shots/gdb.txt
-            trace="$(grep -E '^#[0-9]+ ' "${RUNNER_TEMP}/gdb.txt" | head -30 | cut -c1-220 | sed -e 's/%/%25/g' | awk '{printf "%s%%0A", $0}')"
-            echo "::error title=Where Kite crashes::${trace:-no stack found}"
-          fi
+          if grep -q 'Kite stopped' shots/log.txt; then echo "crashed=true" >> "$GITHUB_OUTPUT"; fi
+          echo "program=$(realpath "${program}")" >> "$GITHUB_OUTPUT"
+      - name: Get the browser with its function names
+        if: ${{ steps.try.outputs.crashed == 'true' }}
+        uses: actions/download-artifact@v4
+        with:
+          name: build-cache-x86_64
+          path: cache
+          run-id: ${{ steps.run.outputs.id }}
+          github-token: ${{ github.token }}
+      - name: Find where Kite crashes
+        if: ${{ steps.try.outputs.crashed == 'true' }}
+        run: |
+          zstd -dc cache/*.tar.zst | tar -xf - build/src/out/Default/chrome
+          rm -rf cache
+          program="${{ steps.try.outputs.program }}"
+          cp build/src/out/Default/chrome "${program}"
+          export DISPLAY=:9
+          pgrep Xvfb > /dev/null || { Xvfb :9 -screen 0 1280x900x24 > /dev/null 2>&1 & sleep 2; }
+          timeout 180 gdb -q -batch -ex "handle SIGPIPE nostop noprint" -ex "set follow-fork-mode parent" -ex run -ex "bt 40" --args "${program}" --no-sandbox --user-data-dir="$(mktemp -d)" --disable-gpu --no-first-run > gdb.txt 2>&1 || true
+          mkdir -p shots && cp gdb.txt shots/gdb.txt
+          trace="$(grep -E '^#[0-9]+ ' gdb.txt | head -40 | sed -E 's/ \(.*\) (at|from) / /' | cut -c1-200 | sed -e 's/%/%25/g' | awk '{printf "%s%%0A", $0}')"
+          echo "::error title=Where Kite crashes::${trace:-no stack found}"
       - name: Keep the pictures
+        if: ${{ always() }}
         run: |
           cp -r shots "${RUNNER_TEMP}/shots"
           git checkout -q --orphan pictures

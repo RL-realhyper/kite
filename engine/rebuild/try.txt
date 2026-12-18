@@ -4,3 +4,4 @@
 50164721626 2026-12-18 Linux with everything
 50164721626 2026-12-18 again, keeping Kite's own output
 50164721626 2026-12-18 again, with a debugger
+50164721626 2026-12-18 again, with function names
