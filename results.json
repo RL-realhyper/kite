@@ -1,0 +1,202 @@
+[
+ {
+  "name": "The window opens",
+  "ok": true,
+  "detail": "chrome://kite/welcome"
+ },
+ {
+  "name": "The welcome opens on the first start",
+  "ok": true,
+  "detail": "chrome://kite/welcome"
+ },
+ {
+  "name": "Nothing else opens next to the welcome",
+  "ok": true,
+  "detail": "chrome://kite/welcome"
+ },
+ {
+  "name": "DuckDuckGo is the search engine",
+  "ok": true,
+  "detail": "ecurity Performance AI innovations Appearance Search engine Default browser On startup Languages Downloads "
+ },
+ {
+  "name": "chrome://newtab/ works",
+  "ok": true,
+  "detail": "Good morning DuckDuckGo W Wiki M Maps C Code Add"
+ },
+ {
+  "name": "chrome://kite/settings works",
+  "ok": true,
+  "detail": "Settings Get started Appearance New tab Tabs and windows Shield Privacy and security Passwords and autofill Search Languages Downloads Accessibility Performance"
+ },
+ {
+  "name": "chrome://kite/shield works",
+  "ok": true,
+  "detail": "Shield Stops known ads and trackers before they load. The lists come with Kite and every check happens on this device. Block ads and trackers Changes apply the "
+ },
+ {
+  "name": "chrome://kite/vpn works",
+  "ok": true,
+  "detail": "VPN Sends Kite’s traffic through your own Mullvad account. Other apps on this computer aren’t covered. Sign in with your Mullvad account Kite has no VPN plan of"
+ },
+ {
+  "name": "chrome://kite/sync works",
+  "ok": true,
+  "detail": "Sync Share things between your devices without an account. Everything is encrypted with AES-256 before it leaves this device, and there’s no Kite server. Start "
+ },
+ {
+  "name": "chrome://kite/workspaces works",
+  "ok": true,
+  "detail": "Workspaces Each one keeps its own tabs. Switching saves the tabs in this window and opens the other set. Personal Open here · 0 tabs Edit New workspace"
+ },
+ {
+  "name": "A normal page loads",
+  "ok": true,
+  "detail": "Test page"
+ },
+ {
+  "name": "Fingerprints differ between sites",
+  "ok": true,
+  "detail": "-846409982 189660864"
+ },
+ {
+  "name": "Tracking codes are removed from links",
+  "ok": true,
+  "detail": "http://other.localhost:8099/land?id=5"
+ },
+ {
+  "name": "Ad servers are blocked",
+  "ok": true,
+  "detail": "blocked, normal page 200"
+ },
+ {
+  "name": "Empty ad boxes are hidden",
+  "ok": true,
+  "detail": "none none block"
+ },
+ {
+  "name": "The Shield button opens the panel",
+  "ok": false,
+  "detail": ""
+ },
+ {
+  "name": "The Kite panel opens beside the page",
+  "ok": false,
+  "detail": ""
+ },
+ {
+  "name": "Containers keep cookies apart",
+  "ok": false,
+  "detail": "the panel did not open"
+ },
+ {
+  "name": "The screenshot tool starts",
+  "ok": true,
+  "detail": ""
+ },
+ {
+  "name": "The Chrome Web Store can install",
+  "ok": true,
+  "detail": "chromewebstore.google.com uBlock Origin Lite - Chrome Web Store"
+ },
+ {
+  "name": "YouTube could not be checked here",
+  "ok": true,
+  "detail": "0 of 3 played, 0 with ads, JANITOR vs THE BIGGEST GUYS IN THE GYM. They Didn't Expect THAT MOVE - YouTube"
+ },
+ {
+  "name": "Chrome, Edge and Brave are found",
+  "ok": true,
+  "detail": "[\"Google Chrome - Home\",\"Google Chrome - Work\",\"Microsoft Edge\",\"Brave\",\"Bookmarks HTML File\"]"
+ },
+ {
+  "name": "Bookmarks are imported",
+  "ok": true,
+  "detail": "//Bookmarks bar/Chrome start=https://chrome.example/start | //Bookmarks bar/Wölkchen ☁/Chrome deep=https://chrome.example/deep | //Bookmarks bar/Wölkchen ☁/Empt"
+ },
+ {
+  "name": "Pages only the old browser has are left out",
+  "ok": true,
+  "detail": "//Bookmarks bar/Chrome start=https://chrome.example/start | //Bookmarks bar/Wölkchen ☁/Chrome deep=https://chrome.example/deep | //Bookmarks bar/Wölkchen ☁/Empt"
+ },
+ {
+  "name": "History is imported",
+  "ok": true,
+  "detail": "History Search history Open Delete Kite Beta history Delete browsing data Your Google Account may have other forms of browsing history at myactivity.9oo91e.qjz9"
+ },
+ {
+  "name": "Pages are translated on the device",
+  "ok": false,
+  "detail": "[\"Das Wetter ist heute schön.\",\"Wir gehen mit unseren Freunden an den Strand und essen ein Eis. Hier ist der Weg zum Meer.\",\"nicht übersetzen\",\"schön\",\"de\"]"
+ },
+ {
+  "name": "A password can be saved",
+  "ok": true,
+  "detail": "saved"
+ },
+ {
+  "name": "A saved password can be read",
+  "ok": true,
+  "detail": "[\"cloud1=first secret\"]"
+ },
+ {
+  "name": "A master password can be set",
+  "ok": true,
+  "detail": "true open"
+ },
+ {
+  "name": "Passwords survive setting a master password",
+  "ok": true,
+  "detail": "[\"cloud1=first secret\"]"
+ },
+ {
+  "name": "Locking works",
+  "ok": true,
+  "detail": "true locked"
+ },
+ {
+  "name": "Locked passwords cannot be read",
+  "ok": true,
+  "detail": "[]"
+ },
+ {
+  "name": "A password can be saved while locked",
+  "ok": true,
+  "detail": "saved"
+ },
+ {
+  "name": "Passwords are locked after a restart",
+  "ok": true,
+  "detail": "false locked"
+ },
+ {
+  "name": "Nothing is deleted while locked",
+  "ok": true,
+  "detail": "[] true open"
+ },
+ {
+  "name": "Unlocking brings every password back",
+  "ok": true,
+  "detail": "[\"cloud1=first secret\",\"cloud2=second secret\"]"
+ },
+ {
+  "name": "The master password can be changed",
+  "ok": true,
+  "detail": "true open"
+ },
+ {
+  "name": "The old master password stops working",
+  "ok": true,
+  "detail": "true locked false locked"
+ },
+ {
+  "name": "The master password can be turned off",
+  "ok": true,
+  "detail": "true off"
+ },
+ {
+  "name": "Passwords survive turning it off",
+  "ok": true,
+  "detail": "[\"cloud1=first secret\",\"cloud2=second secret\"]"
+ }
+]

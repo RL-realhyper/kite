@@ -1,0 +1,37 @@
+
+DevTools listening on ws://127.0.0.1:9333/devtools/browser/a4ed1703-d5cc-407a-9251-bf0a960e01bb
+[3280:3280:1218/100712.689031:WARNING:ui/base/idle/idle_linux.cc:111] None of the known D-Bus ScreenSaver services could be used.
+[3280:3280:1218/100717.067462:WARNING:chrome/browser/signin/account_consistency_mode_manager.cc:73] Desktop Identity Consistency cannot be enabled as no OAuth client ID and client secret have been configured.
+[3280:3292:1218/100717.254221:ERROR:net/cert/ev_root_ca_metadata.cc:136] Failed to decode OID: 0
+[3314:3314:1218/100718.994714:WARNING:sandbox/policy/linux/sandbox_linux.cc:406] InitializeSandbox() called with multiple threads in process gpu-process.
+[3314:3314:1218/100718.997184:WARNING:ui/gfx/linux/gbm_support_x11.cc:48] dri3 extension not supported.
+[3314:3314:1218/100721.230282:ERROR:gpu/command_buffer/service/context_group.cc:140] ContextResult::kFatalFailure: WebGL1 blocklisted
+[3314:3314:1218/100824.169182:ERROR:gpu/command_buffer/service/context_group.cc:140] ContextResult::kFatalFailure: WebGL1 blocklisted
+[3314:3314:1218/100824.172620:ERROR:gpu/command_buffer/service/context_group.cc:140] ContextResult::kFatalFailure: WebGL1 blocklisted
+[3635:3635:1218/100824.199294:WARNING:media/audio/linux/audio_manager_linux.cc:53] Falling back to ALSA for audio output. PulseAudio is not available or could not be initialized.
+[3280:3280:1218/100824.199914:WARNING:chrome/browser/media/prefs/capture_device_ranking.h:256] Can't initialize the value of media.audio_input.user_preference_ranking because media.default_audio_capture_device isn't registered or is empty
+[3280:3280:1218/100824.200037:WARNING:chrome/browser/media/prefs/capture_device_ranking.h:256] Can't initialize the value of media.video_input.user_preference_ranking because media.default_video_capture_Device isn't registered or is empty
+[3314:3314:1218/100835.361598:ERROR:gpu/command_buffer/service/context_group.cc:140] ContextResult::kFatalFailure: WebGL1 blocklisted
+[3280:3280:1218/100835.394017:WARNING:chrome/browser/media/prefs/capture_device_ranking.h:256] Can't initialize the value of media.audio_input.user_preference_ranking because media.default_audio_capture_device isn't registered or is empty
+[3280:3280:1218/100835.394035:WARNING:chrome/browser/media/prefs/capture_device_ranking.h:256] Can't initialize the value of media.video_input.user_preference_ranking because media.default_video_capture_Device isn't registered or is empty
+[3314:3314:1218/100835.403128:ERROR:gpu/command_buffer/service/context_group.cc:140] ContextResult::kFatalFailure: WebGL1 blocklisted
+[3314:3314:1218/100847.271679:ERROR:gpu/command_buffer/service/context_group.cc:140] ContextResult::kFatalFailure: WebGL1 blocklisted
+[3280:3280:1218/100847.311780:WARNING:chrome/browser/media/prefs/capture_device_ranking.h:256] Can't initialize the value of media.audio_input.user_preference_ranking because media.default_audio_capture_device isn't registered or is empty
+[3280:3280:1218/100847.311833:WARNING:chrome/browser/media/prefs/capture_device_ranking.h:256] Can't initialize the value of media.video_input.user_preference_ranking because media.default_video_capture_Device isn't registered or is empty
+[3314:3314:1218/100847.325564:ERROR:gpu/command_buffer/service/context_group.cc:140] ContextResult::kFatalFailure: WebGL1 blocklisted
+[3314:3314:1218/100858.486314:ERROR:gpu/command_buffer/service/context_group.cc:140] ContextResult::kFatalFailure: WebGL1 blocklisted
+[3314:3314:1218/100858.490327:ERROR:gpu/command_buffer/service/context_group.cc:140] ContextResult::kFatalFailure: WebGL1 blocklisted
+[3280:3280:1218/100858.515229:WARNING:chrome/browser/media/prefs/capture_device_ranking.h:256] Can't initialize the value of media.audio_input.user_preference_ranking because media.default_audio_capture_device isn't registered or is empty
+[3280:3280:1218/100858.515242:WARNING:chrome/browser/media/prefs/capture_device_ranking.h:256] Can't initialize the value of media.video_input.user_preference_ranking because media.default_video_capture_Device isn't registered or is empty
+[3280:3280:1218/100910.013064:ERROR:CONSOLE:1] "Uncaught (in promise) Error", source: chrome://resources/mojo/mojo/public/js/bindings.js (1)
+[3280:3280:1218/100915.047774:ERROR:CONSOLE:1] "Uncaught (in promise) Error", source: chrome://resources/mojo/mojo/public/js/bindings.js (1)
+[3280:3280:1218/100924.879516:ERROR:CONSOLE:1] "Uncaught (in promise) Error", source: chrome://resources/mojo/mojo/public/js/bindings.js (1)
+[3280:3280:1218/100944.749393:ERROR:CONSOLE:1] "Fetch API cannot load chrome://kite/translator/engine.wasm.gz. URL scheme "chrome" is not supported.", source: chrome://kite/assets/translator-qM7N42BG.js (1)
+
+Kite stopped: code 0, signal null
+
+DevTools listening on ws://127.0.0.1:9333/devtools/browser/5ce559d2-1cd4-4e98-8c94-75a8694d2ab3
+[4079:4079:1218/101041.885120:WARNING:sandbox/policy/linux/sandbox_linux.cc:406] InitializeSandbox() called with multiple threads in process gpu-process.
+[4079:4079:1218/101041.887662:WARNING:ui/gfx/linux/gbm_support_x11.cc:48] dri3 extension not supported.
+[4045:4045:1218/101041.961985:WARNING:ui/base/idle/idle_linux.cc:111] None of the known D-Bus ScreenSaver services could be used.
+[4079:4079:1218/101042.013870:ERROR:gpu/command_buffer/service/context_group.cc:140] ContextResult::kFatalFailure: WebGL1 blocklisted

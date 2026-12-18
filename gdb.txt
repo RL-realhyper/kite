@@ -1,0 +1,72 @@
+[Thread debugging using libthread_db enabled]
+Using host libthread_db library "/usr/lib/x86_64-linux-gnu/libthread_db.so.1".
+[Detaching after fork from child process 4402]
+[New Thread 0x7ffff4bff6c0 (LWP 4407)]
+[Detaching after fork from child process 4408]
+[Detaching after fork from child process 4409]
+[New Thread 0x7ffff1dff6c0 (LWP 4410)]
+[New Thread 0x7ffff0dfe6c0 (LWP 4411)]
+[New Thread 0x7fffefdfd6c0 (LWP 4412)]
+[New Thread 0x7fffeedfc6c0 (LWP 4413)]
+[New Thread 0x7fffecdfa6c0 (LWP 4415)]
+[New Thread 0x7fffeddfb6c0 (LWP 4414)]
+[New Thread 0x7fffebdf96c0 (LWP 4416)]
+[New Thread 0x7fffeadf86c0 (LWP 4417)]
+[New Thread 0x7fffe9df76c0 (LWP 4418)]
+[New Thread 0x7fffe8df66c0 (LWP 4419)]
+[4399:4419:1218/101616.916249:ERROR:dbus/bus.cc:405] Failed to connect to the bus: Could not parse server address: Unknown address type (examples of valid types are "tcp" and on UNIX "unix")
+[New Thread 0x7fffe7df56c0 (LWP 4420)]
+[New Thread 0x7fffe6df46c0 (LWP 4421)]
+[New Thread 0x7fffe4dff6c0 (LWP 4422)]
+[New Thread 0x7fffe3dfe6c0 (LWP 4423)]
+[New Thread 0x7fffe2dfd6c0 (LWP 4424)]
+[4399:4419:1218/101616.977177:ERROR:dbus/bus.cc:405] Failed to connect to the bus: Could not parse server address: Unknown address type (examples of valid types are "tcp" and on UNIX "unix")
+[4399:4419:1218/101616.977355:ERROR:dbus/bus.cc:405] Failed to connect to the bus: Could not parse server address: Unknown address type (examples of valid types are "tcp" and on UNIX "unix")
+[4399:4423:1218/101616.978537:ERROR:dbus/bus.cc:405] Failed to connect to the bus: Could not parse server address: Unknown address type (examples of valid types are "tcp" and on UNIX "unix")
+[New Thread 0x7fffe0dfb6c0 (LWP 4426)]
+[4399:4423:1218/101616.978579:ERROR:dbus/bus.cc:405] Failed to connect to the bus: Could not parse server address: Unknown address type (examples of valid types are "tcp" and on UNIX "unix")
+[4399:4423:1218/101616.978587:ERROR:dbus/bus.cc:405] Failed to connect to the bus: Could not parse server address: Unknown address type (examples of valid types are "tcp" and on UNIX "unix")
+[New Thread 0x7fffe1dfc6c0 (LWP 4425)]
+[New Thread 0x7fffdfdfa6c0 (LWP 4427)]
+[New Thread 0x7fffdedf96c0 (LWP 4428)]
+[New Thread 0x7fffdddf86c0 (LWP 4429)]
+[New Thread 0x7fffdcdf76c0 (LWP 4430)]
+[New Thread 0x7fffdbdf66c0 (LWP 4431)]
+[4399:4419:1218/101616.980874:ERROR:dbus/bus.cc:405] Failed to connect to the bus: Could not parse server address: Unknown address type (examples of valid types are "tcp" and on UNIX "unix")
+[Detaching after fork from child process 4436]
+[New Thread 0x7fffdadf56c0 (LWP 4445)]
+[4399:4419:1218/101616.997049:ERROR:dbus/bus.cc:405] Failed to connect to the bus: Could not parse server address: Unknown address type (examples of valid types are "tcp" and on UNIX "unix")
+[New Thread 0x7fffd9df46c0 (LWP 4447)]
+[New Thread 0x7fffd8df36c0 (LWP 4448)]
+[New Thread 0x7fffd7df26c0 (LWP 4457)]
+[New Thread 0x7fffd6df16c0 (LWP 4458)]
+[New Thread 0x7fffd5df06c0 (LWP 4459)]
+[New Thread 0x7fffd3dee6c0 (LWP 4473)]
+[New Thread 0x7fffd4def6c0 (LWP 4472)]
+[New Thread 0x7fffd2ded6c0 (LWP 4474)]
+[New Thread 0x7fffd1dec6c0 (LWP 4475)]
+[4399:4419:1218/101617.021845:ERROR:dbus/bus.cc:405] Failed to connect to the bus: Could not parse server address: Unknown address type (examples of valid types are "tcp" and on UNIX "unix")
+[4399:4419:1218/101617.021863:ERROR:dbus/bus.cc:405] Failed to connect to the bus: Could not parse server address: Unknown address type (examples of valid types are "tcp" and on UNIX "unix")
+[New Thread 0x7fffd0deb6c0 (LWP 4476)]
+[New Thread 0x7fffcfdea6c0 (LWP 4477)]
+[4399:4399:1218/101617.065710:ERROR:dbus/object_proxy.cc:572] Failed to call method: org.freedesktop.DBus.NameHasOwner: object_path= /org/freedesktop/DBus: unknown error type: 
+[4399:4419:1218/101617.065761:ERROR:dbus/bus.cc:405] Failed to connect to the bus: Could not parse server address: Unknown address type (examples of valid types are "tcp" and on UNIX "unix")
+[4399:4399:1218/101617.065975:ERROR:dbus/object_proxy.cc:572] Failed to call method: org.freedesktop.DBus.NameHasOwner: object_path= /org/freedesktop/DBus: unknown error type: 
+[4399:4419:1218/101617.066001:ERROR:dbus/bus.cc:405] Failed to connect to the bus: Could not parse server address: Unknown address type (examples of valid types are "tcp" and on UNIX "unix")
+[4399:4399:1218/101617.066468:ERROR:dbus/object_proxy.cc:572] Failed to call method: org.freedesktop.DBus.NameHasOwner: object_path= /org/freedesktop/DBus: unknown error type: 
+[4399:4399:1218/101617.067650:ERROR:dbus/object_proxy.cc:572] Failed to call method: org.freedesktop.DBus.NameHasOwner: object_path= /org/freedesktop/DBus: unknown error type: 
+[New Thread 0x7fffcd8456c0 (LWP 4510)]
+[New Thread 0x7fffce8466c0 (LWP 4509)]
+[4399:4399:1218/101617.084253:ERROR:dbus/object_proxy.cc:572] Failed to call method: org.freedesktop.DBus.NameHasOwner: object_path= /org/freedesktop/DBus: unknown error type: 
+[4399:4399:1218/101617.084488:ERROR:dbus/object_proxy.cc:572] Failed to call method: org.freedesktop.DBus.NameHasOwner: object_path= /org/freedesktop/DBus: unknown error type: 
+[4399:4419:1218/101617.084565:ERROR:dbus/bus.cc:405] Failed to connect to the bus: Could not parse server address: Unknown address type (examples of valid types are "tcp" and on UNIX "unix")
+[4399:4399:1218/101617.099464:ERROR:dbus/object_proxy.cc:572] Failed to call method: org.freedesktop.DBus.NameHasOwner: object_path= /org/freedesktop/DBus: unknown error type: 
+[4399:4419:1218/101617.099514:ERROR:dbus/bus.cc:405] Failed to connect to the bus: Could not parse server address: Unknown address type (examples of valid types are "tcp" and on UNIX "unix")
+[4399:4399:1218/101617.116277:ERROR:dbus/object_proxy.cc:572] Failed to call method: org.freedesktop.DBus.NameHasOwner: object_path= /org/freedesktop/DBus: unknown error type: 
+[4399:4419:1218/101617.116415:ERROR:dbus/bus.cc:405] Failed to connect to the bus: Could not parse server address: Unknown address type (examples of valid types are "tcp" and on UNIX "unix")
+[4399:4399:1218/101617.119537:ERROR:dbus/object_proxy.cc:572] Failed to call method: org.freedesktop.DBus.NameHasOwner: object_path= /org/freedesktop/DBus: unknown error type: 
+[Thread 0x7fffd0deb6c0 (LWP 4476) exited]
+[4399:4413:1218/101817.094580:ERROR:net/cert/ev_root_ca_metadata.cc:136] Failed to decode OID: 0
+[Detaching after fork from child process 4544]
+[New Thread 0x7fffd0deb6c0 (LWP 4545)]
+[Thread 0x7fffd0deb6c0 (LWP 4545) exited]
