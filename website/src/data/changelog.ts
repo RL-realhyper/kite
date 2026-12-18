@@ -482,7 +482,9 @@ export const changelog: ChangelogRelease[] = [
           {
             date: '2026-12-18',
             changes: {
-              Changed: ['The Linux test now records why the Kite panel or translation didn’t start.'],
+              Fixed: ['Android builds compile Safe Browsing’s on-device database again; a patch had left one setting behind.'],
+              Changed: [
+                'Reusing an earlier Linux build keeps only the source files that changed, so the smaller Arm build machines no longer run out of disk.','The Linux test now records why the Kite panel or translation didn’t start.'],
             },
           },
           {

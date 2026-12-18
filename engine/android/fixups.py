@@ -89,10 +89,33 @@ def allowlist_check_site(src):
     return "restored the site name the build-time allow list check hashes, which domain substitution renamed"
 
 
+DATABASE = "components/safe_browsing/core/browser/db/sb_local_database_manager"
+LEFTOVER_PARAMETER = "    ExtendedReportingLevelCallback extended_reporting_level_callback,\n"
+LEFTOVER_ARGUMENT = "                             extended_reporting_level_callback,\n"
+
+
+def database_constructor(src):
+    header = Path(f"{src / DATABASE}.h")
+    source = Path(f"{src / DATABASE}.cc")
+    header_text = header.read_text(encoding="utf-8")
+    source_text = source.read_text(encoding="utf-8")
+    if "extended_reporting_level_callback_" in header_text:
+        return "not needed"
+    header_line = "  " + LEFTOVER_PARAMETER
+    if header_line not in header_text and LEFTOVER_PARAMETER not in source_text:
+        return "already fixed"
+    if header_text.count(header_line) != 1 or source_text.count(LEFTOVER_PARAMETER) != 1 or source_text.count(LEFTOVER_ARGUMENT) != 1:
+        raise FixupError("sb_local_database_manager changed; review the database constructor fix-up")
+    header.write_text(header_text.replace(header_line, "", 1), encoding="utf-8")
+    source.write_text(source_text.replace(LEFTOVER_PARAMETER, "", 1).replace(LEFTOVER_ARGUMENT, "", 1), encoding="utf-8")
+    return "removed the reporting setting a patch left in the test constructor of the Safe Browsing database"
+
+
 FIXUPS = [
     search_engine_suggestions,
     safe_browsing_off,
     allowlist_check_site,
+    database_constructor,
     no_revenue_pings,
 ]
 

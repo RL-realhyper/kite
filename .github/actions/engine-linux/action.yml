@@ -109,6 +109,8 @@ runs:
       run: |
         mv build/src fresh
         rm -rf build
+        python3 kite/engine/reuse/thin.py fresh --prune
+        df -h /
 
     - name: Get the earlier build tree
       if: ${{ inputs.earlier != '' }}
@@ -118,6 +120,13 @@ runs:
         path: .github/cache/
         run-id: ${{ inputs.earlier }}
         github-token: ${{ github.token }}
+
+    - name: Keep only the changed source
+      if: ${{ inputs.earlier != '' }}
+      shell: bash
+      run: |
+        zstd -d -c ".github/cache/build-cache-${ARCH}.tar.zst" | python3 kite/engine/reuse/thin.py fresh
+        df -h /
 
     - name: Swap in the changed source
       if: ${{ inputs.earlier != '' }}
