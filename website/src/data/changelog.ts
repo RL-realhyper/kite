@@ -329,6 +329,12 @@ export const changelog: ChangelogRelease[] = [
         icon: 'settings',
         days: [
           {
+            date: '2026-12-18',
+            changes: {
+              Fixed: ['Translating pages on the device works: the translator now gets its files through its page, since Chromium blocks them in the background worker.'],
+            },
+          },
+          {
             date: '2026-12-17',
             changes: {
               Changed: ['The welcome says exactly what can be imported today: Firefox, or a bookmarks file from any browser.'],
@@ -418,7 +424,8 @@ export const changelog: ChangelogRelease[] = [
           {
             date: '2026-12-18',
             changes: {
-              Fixed: ['Chromium’s own pages, like Passwords and the address bar suggestions, now really use the Kite font instead of falling back to the old one.'],
+              Fixed: [
+                'The page now has the same 8px of space above it as on its sides and below.','Chromium’s own pages, like Passwords and the address bar suggestions, now really use the Kite font instead of falling back to the old one.'],
             },
           },
           {

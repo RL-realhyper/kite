@@ -7,11 +7,15 @@
 namespace kite {
 
 inline constexpr int kPageMargin = 8;
+inline constexpr int kToolbarSpaceBelowAddressBar = 6;
+inline constexpr int kPageTopMargin =
+    kPageMargin - kToolbarSpaceBelowAddressBar;
 inline constexpr float kPageCornerRadius = 16.0f;
 
 inline gfx::Insets PageInsets(bool maximized) {
   return maximized ? gfx::Insets()
-                   : gfx::Insets::TLBR(0, kPageMargin, kPageMargin, kPageMargin);
+                   : gfx::Insets::TLBR(kPageTopMargin, kPageMargin, kPageMargin,
+                                       kPageMargin);
 }
 
 inline gfx::RoundedCornersF PageCorners(bool maximized) {

@@ -3,10 +3,27 @@ importScripts('core.js', 'engine.js');
 const MOST_MODELS = 4;
 let translator;
 
+const asked = new Map();
+let nextAsk = 0;
+
+function fetchThroughPage(address) {
+  return new Promise((done, fail) => {
+    const ask = nextAsk++;
+    asked.set(ask, { done, fail });
+    postMessage({ ask, address: new URL(address, location.href).href });
+  });
+}
+
+function answerAsk({ ask, bytes, problem }) {
+  const waiting = asked.get(ask);
+  asked.delete(ask);
+  if (bytes) waiting?.done(bytes);
+  else waiting?.fail(new Error(problem));
+}
+
 async function unpack(address) {
-  const answer = await fetch(address);
-  if (!answer.ok) throw new Error(`${address} is missing`);
-  return new Uint8Array(await new Response(answer.body.pipeThrough(new DecompressionStream('gzip'))).arrayBuffer());
+  const packed = await fetchThroughPage(address);
+  return new Uint8Array(await new Response(new Response(packed).body.pipeThrough(new DecompressionStream('gzip'))).arrayBuffer());
 }
 
 async function translate({ steps, texts }) {
@@ -21,5 +38,6 @@ async function translate({ steps, texts }) {
 
 let queue = Promise.resolve();
 onmessage = ({ data }) => {
+  if ('ask' in data) return answerAsk(data);
   queue = queue.then(() => translate(data)).then((texts) => postMessage({ id: data.id, texts }), (error) => postMessage({ id: data.id, problem: String(error?.message ?? error) }));
 };

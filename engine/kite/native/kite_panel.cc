@@ -6,6 +6,7 @@
 #include <vector>
 
 #include "base/functional/bind.h"
+#include "base/logging.h"
 #include "base/memory/weak_ptr.h"
 #include "base/no_destructor.h"
 #include "base/strings/strcat.h"
@@ -76,6 +77,7 @@ class KitePanelView : public views::WebView {
     set_allow_accelerators_deprecated(true);
     OpenPanels().push_back({browser->GetWeakPtr(), contents->GetWeakPtr()});
     LoadInitialURL(AddressOf(NextView()));
+    LOG(WARNING) << "Kite panel: page created for " << NextView();
   }
 };
 
@@ -84,6 +86,7 @@ END_METADATA
 
 SidePanelNativeView CreatePanel(base::WeakPtr<BrowserWindowInterface> browser,
                                 SidePanelEntryScope& scope) {
+  LOG(WARNING) << "Kite panel: creating the view, window " << bool(browser);
   return std::make_unique<KitePanelView>(browser.get());
 }
 
@@ -108,6 +111,9 @@ void RegisterPanel(BrowserWindowInterface* browser) {
 
 void TogglePanel(BrowserWindowInterface* browser, std::string_view view) {
   SidePanelUI* side_panel = SidePanelUI::From(browser);
+  LOG(WARNING) << "Kite panel: toggle " << view << ", side panel "
+               << bool(side_panel) << ", window type "
+               << static_cast<int>(browser->GetType());
   if (!side_panel ||
       browser->GetType() != BrowserWindowInterface::Type::TYPE_NORMAL) {
     ShowSingletonTab(browser, GURL(base::StrCat({"chrome://kite/", view})));
@@ -127,7 +133,12 @@ void TogglePanel(BrowserWindowInterface* browser, std::string_view view) {
                                       std::string());
     return;
   }
+  LOG(WARNING) << "Kite panel: showing, registered "
+               << bool(SidePanelRegistry::From(browser)->GetEntryForKey(
+                      PanelKey()));
   side_panel->Show(PanelKey(), SidePanelOpenTrigger::kToolbarButton);
+  LOG(WARNING) << "Kite panel: shown "
+               << side_panel->IsSidePanelEntryShowing(PanelKey());
 }
 
 void ClosePanel(BrowserWindowInterface* browser) {
