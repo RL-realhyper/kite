@@ -1,6 +1,6 @@
 export type State = 'works' | 'written' | 'planned' | 'none';
 
-export const updated = '17 December 2026';
+export const updated = '21 December 2026';
 
 export const systems = ['Linux', 'Windows', 'macOS', 'Android'] as const;
 
@@ -18,6 +18,8 @@ export const groups: { title: string; rows: { label: string; note?: string; stat
     { label: 'Starts and opens websites', states: desktop('works', 'written', 'written') },
     { label: 'Kite’s new tab page', states: desktop('works', 'written', 'written') },
     { label: 'Themes and Kite’s settings page', states: desktop('works', 'written', 'planned') },
+    { label: 'Cards for Shield, the VPN, workspaces and downloads', note: 'New. They open under their buttons, like in the preview.', states: desktop('written', 'written', 'none') },
+    { label: 'Downloads with live speed', states: desktop('written', 'written', 'planned') },
     { label: 'Workspaces', note: 'The page opens on Linux. Switching between sets of tabs hasn’t been checked yet.', states: desktop('written', 'written', 'planned') },
     { label: 'Kite’s pages in other languages', states: desktop('written', 'written', 'written') },
   ] },
@@ -30,7 +32,7 @@ export const groups: { title: string; rows: { label: string; note?: string; stat
     { label: 'Mullvad VPN', note: 'The tunnel passes our tests outside the browser. It hasn’t been tried with a real account.', states: desktop('written', 'written', 'planned') },
   ] },
   { title: 'Your things', rows: [
-    { label: 'Import from Chrome, Edge, Brave and Firefox', states: desktop('written', 'written', 'none') },
+    { label: 'Import from Chrome, Edge, Brave, Firefox or a bookmark file', states: desktop('written', 'written', 'none') },
     { label: 'Sync without an account', states: desktop('written', 'written', 'planned') },
     { label: 'Chrome Web Store extensions', states: desktop('written', 'written', 'none') },
     { label: 'Translating pages', note: 'On your device; the files for a language are downloaded once.', states: desktop('written', 'written', 'none') },

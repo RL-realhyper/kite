@@ -35,7 +35,9 @@ const groups = [
     ['YouTube ads and empty ad boxes', 'Shield takes ads out of YouTube videos and hides the gaps that blocked ads leave behind. It’s written and goes into an upcoming test build.'],
     ['AES-256 on every system', 'One strong standard everywhere, with an optional master password.'],
     ['Chrome Web Store installs', 'Add Chrome extensions straight from the store, and keep them up to date. Older Manifest V2 extensions work from a file. It’s written and goes into an upcoming test build.'],
-    ['Import from other browsers', 'Bring bookmarks with their folders, history and your own search engines from Chrome, Edge, Brave and others. It’s written and goes into an upcoming test build.'],
+    ['Import from other browsers', 'Bring bookmarks with their folders, history and your own search engines from Chrome, Edge, Brave, Firefox and others, or from a bookmark file. It’s written and goes into an upcoming test build.'],
+    ['Cards under your buttons', 'Shield, the VPN, workspaces and downloads open right where you clicked, without leaving the page. It’s written and goes into an upcoming test build.'],
+    ['Downloads you can steer', 'Live speed and time left for every file, with pause, resume and retry. It’s written and goes into an upcoming test build.'],
     ['Page translation', 'Kite translates pages right on your device, in 57 languages. The text never leaves it. The files for a language are downloaded the first time you use it. It’s written and goes into an upcoming test build.'],
     ['Container tabs', 'Use two accounts on one site, or keep your bank apart: each container has its own cookies. It’s written and goes into an upcoming test build.'],
     ['Tab groups that form on their own', 'Open a few links from one page and they gather in a group. It’s written and goes into an upcoming test build.'],
@@ -51,6 +53,11 @@ const groups = [
     <h1 class="display">Everything Kite does</h1>
     <p class="lede">Private by default, and shaped to your liking. Kite is still in development, so the last section lists what isn’t ready yet.</p>
   </div></section>
+  <figure class="wrap look">
+    <img class="by-day" src="/shots/downloads-day.webp" width="1770" height="1113" loading="lazy" alt="Kite’s window with the Downloads card open, showing live speed for two files" />
+    <img class="by-night" src="/shots/downloads-night.webp" width="1770" height="1113" loading="lazy" alt="" aria-hidden="true" />
+    <figcaption>The Downloads card, in our design preview.</figcaption>
+  </figure>
   {groups.map((g) => (
     <section class:list={['group', { planned: g.planned }]}>
       <div class="wrap">
@@ -65,6 +72,11 @@ const groups = [
   .head { padding: var(--head-top) 0 72px; background: var(--head-sky); }
   .head h1 { max-width: 8em; font-size: clamp(52px, 8.4vw, 124px); line-height: 0.96; letter-spacing: -0.02em; }
   .head .lede { margin: 28px 0 0; }
+  .look { margin-block: 56px; }
+  .look img { width: 100%; height: auto; border-radius: 24px; box-shadow: 0 40px 90px -50px var(--kite-theme-shadow-color), 0 0 0 1px var(--kite-theme-border-subtle); }
+  .look figcaption { margin-top: 14px; font-size: 15px; color: var(--kite-theme-text-secondary); }
+  .by-night, :global([data-dark]) .by-day { display: none; }
+  :global([data-dark]) .by-night { display: block; }
   .group .wrap { display: grid; grid-template-columns: minmax(0, 4fr) minmax(0, 8fr); gap: 24px 56px; align-items: start; padding-block: 64px; border-top: 1px solid var(--kite-theme-text-primary); }
   .group h2 { position: sticky; top: 120px; font-size: clamp(34px, 4vw, 52px); }
   dl { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 40px 56px; margin: 6px 0 0; }

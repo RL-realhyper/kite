@@ -654,7 +654,8 @@ export const changelog: ChangelogRelease[] = [
           {
             date: '2026-12-21',
             changes: {
-              Added: ['The download page shows what each installer looks like, and the features page covers importing, the new cards and downloads.'],
+              Added: [
+                'The docs have a page with error codes for web pages, certificates, crashes, downloads, the installers, updates, the VPN and sync. It says what each code means and what to do, and you can search it.','The download page shows the Windows installer, and the features page covers importing, the new cards and downloads.'],
             },
           },
           {

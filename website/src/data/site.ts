@@ -24,6 +24,7 @@ export const nav = [
     { href: '/docs/', icon: 'browser', label: 'Install guides', body: 'Windows, macOS, Linux and Android' },
     { href: '/docs/switch/', icon: 'forward', label: 'Move to Kite', body: 'Bring your bookmarks from another browser' },
     { href: '/docs/faq/', icon: 'help', label: 'Questions', body: 'Short answers, and fixes when something breaks' },
+    { href: '/docs/errors/', icon: 'warning', label: 'Error codes', body: 'What a code means, and how to fix it' },
     { href: '/docs/verify/', icon: 'check', label: 'Verify a download', body: 'Make sure a file is really ours' },
     { href: '/docs/build/', icon: 'code', label: 'Build it yourself', body: 'Make Kite from its source code' },
     { href: '/press/', icon: 'reader', label: 'Press kit', body: 'Logos and colours for writing about Kite' },
