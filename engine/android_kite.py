@@ -5,6 +5,7 @@ from pathlib import Path
 
 sys.path.insert(0, str(Path(__file__).resolve().parent))
 
+from kite_font import fetch_font
 from textfiles import read, write
 
 PALETTE_FILE = "ui/android/java/res/values/color_palette.xml"
@@ -31,10 +32,208 @@ HOME_LAYOUT = "chrome/android/java/res/layout/new_tab_page_layout.xml"
 
 KITE_RESOURCES = [
     "drawable/kite_flying.xml",
+    "drawable/kite_shield.xml",
     "font/kite_display.ttf",
     "values-night/kite_colors.xml",
     "values/kite_colors.xml",
+    "values/kite_values.xml",
 ]
+
+MENU = "chrome/browser/ui/android/appmenu"
+MENU_JAVA = f"{MENU}/internal/java/src/org/chromium/chrome/browser/ui/appmenu"
+TABBED_MENU = f"{CHROME_JAVA}/tabbed_mode/TabbedAppMenuPropertiesDelegate.java"
+WIDGET_RES = "components/browser_ui/widget/android/java/res"
+UI_RES = "ui/android/java/res"
+FONT_FAMILY = '        <item name="android:fontFamily">%s</item>\n'
+
+KITE_JAVA = {
+    "KiteBlockedLine.java": f"{CHROME_JAVA}/ntp",
+    "KiteHomeHeader.java": f"{CHROME_JAVA}/ntp",
+    "KiteMenuSheet.java": MENU_JAVA,
+    "KiteShield.java": f"{CHROME_JAVA}/kite",
+    "KiteSky.java": f"{CHROME_JAVA}/ntp",
+    "KiteWelcome.java": f"{CHROME_JAVA}/ntp",
+}
+
+KITE_FONTS = ["kite_title.ttf", "kite_ui.xml", "kite_ui_medium.xml", "kite_ui_variable.ttf"]
+
+BLOCKED_LINE = """    <org.chromium.chrome.browser.ntp.KiteBlockedLine
+        android:layout_width="match_parent"
+        android:layout_height="wrap_content" />
+
+"""
+
+SPACER = "    <!-- Spacer for when there is no search provider logo. -->\n"
+
+SHOW_MENU = """        assert !(isByPermanentButton && startDragging);
+
+        mModelList = mDelegate.getMenuItems();
+"""
+
+KITE_SHOW_MENU = """        assert !(isByPermanentButton && startDragging);
+
+        if (KiteMenuSheet.fits(mContext)) return showKiteMenu();
+
+        mModelList = mDelegate.getMenuItems();
+"""
+
+MENU_DISMISSED = """    @Override
+    public void appMenuDismissed() {
+"""
+
+KITE_MENU = """    private boolean showKiteMenu() {
+        mWindowAndroid.getKeyboardDelegate().hideKeyboard(mDecorView);
+        KiteMenuSheet sheet =
+                new KiteMenuSheet(
+                        mContext,
+                        mDelegate.getMenuItems(),
+                        mDelegate::isKiteTile,
+                        this::chooseInKiteMenu);
+        sheet.setOnDismissListener(
+                dialog -> {
+                    mKiteMenu = null;
+                    mDelegate.onMenuDismissed();
+                    onMenuVisibilityChanged(false);
+                });
+        mKiteMenu = sheet;
+        sheet.show();
+        onMenuVisibilityChanged(true);
+        clearMenuHighlight();
+        mDelegate.onMenuShown();
+        return true;
+    }
+
+    private void chooseInKiteMenu(PropertyModel model) {
+        Bundle bundle = mDelegate.getBundleForMenuItem(model);
+        hideAppMenu();
+        mAppMenuDelegate.onOptionsItemSelected(
+                model.get(AppMenuItemProperties.MENU_ITEM_ID), bundle, null);
+    }
+
+"""
+
+DYNAMIC_COLOURS = """            if (!maybeApplyCustomizedColors()) {
+                DynamicColors.applyToActivityIfAvailable(this);
+            }
+"""
+
+MENU_EDITS = {
+    f"{MENU_JAVA}/AppMenuHandlerImpl.java": [
+        (SHOW_MENU, KITE_SHOW_MENU),
+        (MENU_DISMISSED, KITE_MENU + MENU_DISMISSED),
+        (
+            "    private @Nullable AppMenu mAppMenu;\n",
+            "    private @Nullable KiteMenuSheet mKiteMenu;\n    private @Nullable AppMenu mAppMenu;\n",
+        ),
+        (
+            "        return mAppMenu != null && mAppMenu.isShowing();\n",
+            "        return mKiteMenu != null || (mAppMenu != null && mAppMenu.isShowing());\n",
+        ),
+        (
+            "    public void hideAppMenu() {\n",
+            "    public void hideAppMenu() {\n        if (mKiteMenu != null) mKiteMenu.dismiss();\n",
+        ),
+        ("import android.graphics.Rect;\n", "import android.graphics.Rect;\nimport android.os.Bundle;\n"),
+    ],
+    f"{MENU}/internal/BUILD.gn": [
+        (
+            '    "java/src/org/chromium/chrome/browser/ui/appmenu/DividerLineMenuItemViewBinder.java",\n',
+            '    "java/src/org/chromium/chrome/browser/ui/appmenu/DividerLineMenuItemViewBinder.java",\n'
+            '    "java/src/org/chromium/chrome/browser/ui/appmenu/KiteMenuSheet.java",\n',
+        ),
+        (
+            '    ":java_resources",\n    "//base:base_java",\n',
+            '    ":java_resources",\n    "//base:base_java",\n    "//base:supplier_java",\n',
+        ),
+    ],
+    f"{MENU}/java/src/org/chromium/chrome/browser/ui/appmenu/AppMenuPropertiesDelegate.java": [
+        (
+            "    boolean shouldKeepMenuBelowTopControls();\n",
+            "    boolean shouldKeepMenuBelowTopControls();\n\n"
+            "    default boolean isKiteTile(int id) {\n        return false;\n    }\n",
+        ),
+    ],
+    TABBED_MENU: [
+        (
+            "        mUpdateMenuItemVisible = shouldShowUpdateMenuItem();\n",
+            "        if (KiteShield.protects(currentTab)) {\n"
+            "            modelList.add(KiteShield.menuItem(mContext, assumeNonNull(currentTab)));\n        }\n\n"
+            "        mUpdateMenuItemVisible = shouldShowUpdateMenuItem();\n",
+        ),
+        (
+            "    private void populatePageModeMenu(MVCListAdapter.ModelList modelList) {\n",
+            "    @Override\n    public boolean isKiteTile(int id) {\n"
+            "        return id == R.id.new_tab_menu_id\n"
+            "                || id == R.id.new_incognito_tab_menu_id\n"
+            "                || id == R.id.kite_shield_id\n"
+            "                || id == R.id.quick_delete_menu_id;\n    }\n\n"
+            "    private void populatePageModeMenu(MVCListAdapter.ModelList modelList) {\n",
+        ),
+        (
+            "import org.chromium.chrome.browser.app.appmenu.AppMenuItemUtils;\n",
+            "import org.chromium.chrome.browser.app.appmenu.AppMenuItemUtils;\n"
+            "import org.chromium.chrome.browser.kite.KiteShield;\n",
+        ),
+    ],
+    f"{CHROME_JAVA}/app/ChromeActivity.java": [
+        (
+            "        if (id == R.id.reload_menu_id) {\n",
+            "        if (id == R.id.kite_shield_id) {\n"
+            "            org.chromium.chrome.browser.kite.KiteShield.toggle(currentTab);\n"
+            "            return true;\n        }\n\n"
+            "        if (id == R.id.reload_menu_id) {\n",
+        ),
+    ],
+    f"{CHROME_JAVA}/ChromeBaseAppCompatActivity.java": [
+        (DYNAMIC_COLOURS, "            maybeApplyCustomizedColors();\n"),
+    ],
+}
+
+SHAPE_EDITS = {
+    f"{WIDGET_RES}/values/dimens.xml": [
+        (f'<dimen name="{name}">{old}dp<', f'<dimen name="{name}">{new}dp<')
+        for name, old, new in (
+            ("bottom_sheet_corner_radius", 16, 28),
+            ("card_rounded_corner_radius", 16, 22),
+            ("dialog_corner_radius", 24, 28),
+            ("settings_item_rounded_corner_radius_default", 16, 22),
+        )
+    ],
+    f"{WIDGET_RES}/drawable/tile_view_icon_background_modern.xml": [
+        ('  android:shape="oval">\n', '  android:shape="rectangle">\n  <corners android:radius="18dp"/>\n'),
+    ],
+}
+
+FONT_EDITS = {
+    "ui/android/BUILD.gn": [
+        (
+            '    "java/res/font/accent_font.xml",\n',
+            '    "java/res/font/accent_font.xml",\n'
+            + "".join(f'    "java/res/font/{name}",\n' for name in KITE_FONTS),
+        ),
+    ],
+    f"{UI_RES}/values/styles.xml": [
+        (FONT_FAMILY % "sans-serif", FONT_FAMILY % "@font/kite_ui"),
+        (FONT_FAMILY % "sans-serif-medium", FONT_FAMILY % "@font/kite_ui_medium"),
+        (
+            '    <style name="TextAppearance.Headline">\n' + FONT_FAMILY % "@font/accent_font",
+            '    <style name="TextAppearance.Headline">\n' + FONT_FAMILY % "@font/kite_title",
+        ),
+        (
+            '    <style name="TextAppearance.Headline2">\n' + FONT_FAMILY % "@font/accent_font",
+            '    <style name="TextAppearance.Headline2">\n' + FONT_FAMILY % "@font/kite_title",
+        ),
+        (
+            '    <style name="TextAppearance.TextAccentLarge" parent="TextAppearance.TextLarge">\n'
+            + FONT_FAMILY % "@font/accent_font",
+            '    <style name="TextAppearance.TextAccentLarge" parent="TextAppearance.TextLarge">\n'
+            + FONT_FAMILY % "@font/kite_ui_medium",
+        ),
+    ],
+    "components/browser_ui/styles/android/java/res/values/styles.xml": [
+        (FONT_FAMILY % "@font/accent_font", FONT_FAMILY % "@font/kite_title"),
+    ],
+}
 
 LOGO_STUB = """    <ViewStub
         android:id="@+id/logo_view_stub"
@@ -122,10 +321,13 @@ JAVA_EDITS = {
     HOME_LAYOUT: [
         (LOGO_STUB, KITE_HEADER + LOGO_STUB),
         (SEARCH_STUB, SEARCH_STUB + "    </LinearLayout>\n"),
+        (SPACER, BLOCKED_LINE + SPACER),
     ],
     "chrome/android/chrome_java_sources.gni": [
         (
             '  "java/src/org/chromium/chrome/browser/ntp/NativePageRootFrameLayout.java",\n',
+            '  "java/src/org/chromium/chrome/browser/kite/KiteShield.java",\n'
+            '  "java/src/org/chromium/chrome/browser/ntp/KiteBlockedLine.java",\n'
             '  "java/src/org/chromium/chrome/browser/ntp/KiteHomeHeader.java",\n'
             '  "java/src/org/chromium/chrome/browser/ntp/KiteSky.java",\n'
             '  "java/src/org/chromium/chrome/browser/ntp/KiteWelcome.java",\n'
@@ -232,13 +434,21 @@ def replace_once(path, old, new):
 
 def redesign(src, kite):
     own = kite / "engine/kite/android"
-    for name in ("KiteHomeHeader.java", "KiteSky.java", "KiteWelcome.java"):
-        shutil.copyfile(own / "java" / name, src / CHROME_JAVA / "ntp" / name)
+    for name, folder in KITE_JAVA.items():
+        (src / folder).mkdir(parents=True, exist_ok=True)
+        shutil.copyfile(own / "java" / name, src / folder / name)
     for name in KITE_RESOURCES:
         target = src / "chrome/android/java/res" / name
         target.parent.mkdir(parents=True, exist_ok=True)
         shutil.copyfile(own / "res" / name, target)
-    for name, edits in JAVA_EDITS.items():
+    fonts = src / UI_RES / "font"
+    fonts.mkdir(parents=True, exist_ok=True)
+    shutil.copyfile(own / "res/font/kite_display.ttf", fonts / "kite_title.ttf")
+    for name in ("kite_ui.xml", "kite_ui_medium.xml"):
+        shutil.copyfile(own / "ui/font" / name, fonts / name)
+    if not (fonts / "kite_ui_variable.ttf").is_file():
+        (fonts / "kite_ui_variable.ttf").write_bytes(fetch_font())
+    for name, edits in (JAVA_EDITS | MENU_EDITS | SHAPE_EDITS | FONT_EDITS).items():
         for old, new in edits:
             replace_once(src / name, old, new)
 
@@ -270,7 +480,7 @@ def main():
     except AndroidKiteError as error:
         print(f"::error title=Kite Android look::{error}")
         return 1
-    print("Kite colours, home page, bottom address bar and tablet sidebar set for Android")
+    print("Kite colours, font, home page, menu, bottom address bar and tablet sidebar set for Android")
     return 0
 
 

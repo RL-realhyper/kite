@@ -146,6 +146,8 @@ jobs:
             rm -rf "${RUNNER_TEMP}/app" && mkdir "${RUNNER_TEMP}/app"
             ditto "${RUNNER_TEMP}/old/${product}.app" "${RUNNER_TEMP}/app/${product}.app"
             hdiutil detach -quiet "${RUNNER_TEMP}/old"
+            xattr -cs "${RUNNER_TEMP}/app/${product}.app"
+            codesign --verify --deep --strict "${RUNNER_TEMP}/app/${product}.app" 2>&1 | tee "${RUNNER_TEMP}/engine.log"
             bash kite/engine/macos/disk.sh "${RUNNER_TEMP}/app/${product}.app" "${product}" "kite/packaging/icons/${icon}.icns" "made/$(basename "${image}")" 2>&1 | tee "${RUNNER_TEMP}/engine.log"
           done
           ls -la raw made
@@ -171,6 +173,8 @@ jobs:
           ditto "${app}" "${RUNNER_TEMP}/copied.app"
           if ! answer="$(codesign --verify --deep --strict "${RUNNER_TEMP}/copied.app" 2>&1)"; then
             echo "::error title=The copied app is not intact::$(echo "${answer}" | tr '\n' ' ' | cut -c1-600)"
+            echo "::error title=Flags on the disk::$(xattr -r "${app}" | sed 's|.*/||' | sort | uniq -c | head -20 | tr '\n' ' ')"
+            echo "::error title=Flags on the copy::$(xattr -r "${RUNNER_TEMP}/copied.app" | sed 's|.*/||' | sort | uniq -c | head -20 | tr '\n' ' ')"
             exit 1
           fi
           echo "::notice title=Passed::The disk image opens and the copied app is intact"

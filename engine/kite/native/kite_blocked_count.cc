@@ -6,6 +6,7 @@
 #include <string>
 #include <utility>
 
+#include "base/strings/strcat.h"
 #include "base/strings/string_number_conversions.h"
 #include "base/time/time.h"
 #include "components/prefs/pref_service.h"
@@ -24,6 +25,7 @@ constexpr int kMost = 99999;
 constexpr int kMostPerDay = 9999999;
 constexpr int kDaysKept = 7;
 constexpr char kDays[] = "kite.blocked_days";
+constexpr char kDaysText[] = "kite.blocked_days_text";
 
 int Today() {
   return (base::Time::Now() - base::Time::UnixEpoch()).InDays();
@@ -45,6 +47,16 @@ void AddToToday(content::BrowserContext* context, int blocked) {
   const std::string today = base::NumberToString(Today());
   days->Set(today,
             std::min(kMostPerDay, days->FindInt(today).value_or(0) + blocked));
+  if (!prefs->FindPreference(kDaysText)) {
+    return;
+  }
+  std::string text;
+  for (const auto [day, count] : *days) {
+    base::StrAppend(&text,
+                    {text.empty() ? "" : ",", day, ":",
+                     base::NumberToString(count.GetIfInt().value_or(0))});
+  }
+  prefs->SetString(kDaysText, text);
 }
 
 }  // namespace

@@ -165,7 +165,8 @@ export const changelog: ChangelogRelease[] = [
           {
             date: '2026-12-21',
             changes: {
-              Added: ['The new tab page shows how many trackers were blocked this week. It is one number per day for seven days, kept only on your device and never counted in private windows.'],
+              Added: [
+                'Android: the home page shows how many trackers were blocked this week.','The new tab page shows how many trackers were blocked this week. It is one number per day for seven days, kept only on your device and never counted in private windows.'],
             },
           },
           {
@@ -226,6 +227,7 @@ export const changelog: ChangelogRelease[] = [
           {
             date: '2026-12-21',
             changes: {
+              Added: ['Android: a Shield button in the menu turns protection on or off for the site you are on.'],
               Fixed: ['Android now builds without code for browser extensions in the download check, which it does not have.'],
             },
           },
@@ -469,7 +471,9 @@ export const changelog: ChangelogRelease[] = [
           {
             date: '2026-12-21',
             changes: {
+              Fixed: ['On newer Android phones, wallpaper colours no longer replace Kite’s own colours.'],
               Changed: [
+                'The Android app is being redesigned. The menu is now a card that slides up from the bottom with big buttons, the app uses Kite’s own font, and cards and windows have rounder corners. It has not run on a phone yet.',
                 'The kite on error pages sways in the wind, like in the preview, unless you prefer less motion.',
                 'Kite’s logo replaces Chromium’s in the places that still showed it.','Cards, menus and the bookmarks bar in the real browser use Kite’s sky colours in light and dark, all checked for contrast.'],
             },

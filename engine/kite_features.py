@@ -1066,6 +1066,8 @@ def apply_android(src, kite):
         src / "chrome/browser/prefs/browser_prefs.cc",
         PROFILE_PREFS,
         PROFILE_PREFS
+        + '  registry->RegisterDictionaryPref("kite.blocked_days");\n'
+        + '  registry->RegisterStringPref("kite.blocked_days_text", std::string());\n'
         + '  registry->RegisterBooleanPref("kite.clean_links", true);\n'
         + '  registry->RegisterBooleanPref("kite.fingerprinting_protection", true);\n',
     )

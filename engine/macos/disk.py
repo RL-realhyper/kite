@@ -2,7 +2,7 @@ from pathlib import Path
 
 app = Path(defines["app"])
 format = "ULMO"
-filesystem = "HFS+"
+filesystem = "APFS"
 files = [str(app)]
 symlinks = {"Applications": "/Applications"}
 icon = defines["icon"]
