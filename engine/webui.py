@@ -177,6 +177,19 @@ body {
 
 .icon.icon-generic {
   content: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='72' height='116' viewBox='14 4 36 58'%3E%3Cpath d='M31.2 5.6 17 19 31.2 42.2z' fill='%236FB1FF'/%3E%3Cpath d='M32.8 5.6 47 19 32.8 42.2z' fill='%232F6BFF'/%3E%3Cpath d='M32 43c1.2 5-5.2 5.6-3.6 10.2 1.2 3.4 5.6 3.4 5.6 7.8' fill='none' stroke='%236FB1FF' stroke-width='1.75' stroke-linecap='round'/%3E%3C/svg%3E");
+  animation: hang 5s ease-in-out infinite;
+  height: 116px;
+  transform: rotate(24deg);
+  transform-origin: 50% 35%;
+  width: 72px;
+}
+
+@keyframes hang {
+  50% { transform: rotate(14deg) translateY(10px); }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .icon.icon-generic { animation: none; }
 }
 
 @media (prefers-color-scheme: dark) {

@@ -470,6 +470,7 @@ export const changelog: ChangelogRelease[] = [
             date: '2026-12-21',
             changes: {
               Changed: [
+                'The kite on error pages sways in the wind, like in the preview, unless you prefer less motion.',
                 'Kite’s logo replaces Chromium’s in the places that still showed it.','Cards, menus and the bookmarks bar in the real browser use Kite’s sky colours in light and dark, all checked for contrast.'],
             },
           },

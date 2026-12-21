@@ -169,7 +169,10 @@ jobs:
           screencapture -x shots/macos-disk.png || echo "::warning title=No picture::The screen could not be captured."
           app="$(ls -d /Volumes/Kite*/*.app)"
           ditto "${app}" "${RUNNER_TEMP}/copied.app"
-          codesign --verify --deep --strict "${RUNNER_TEMP}/copied.app"
+          if ! answer="$(codesign --verify --deep --strict "${RUNNER_TEMP}/copied.app" 2>&1)"; then
+            echo "::error title=The copied app is not intact::$(echo "${answer}" | tr '\n' ' ' | cut -c1-600)"
+            exit 1
+          fi
           echo "::notice title=Passed::The disk image opens and the copied app is intact"
       - name: Keep the pictures
         if: ${{ always() }}

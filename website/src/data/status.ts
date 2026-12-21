@@ -15,7 +15,8 @@ const desktop = (linux: State, others: State, android: State): State[] => [linux
 
 export const groups: { title: string; rows: { label: string; note?: string; states: State[] }[] }[] = [
   { title: 'The browser', rows: [
-    { label: 'Starts and opens websites', states: desktop('works', 'written', 'written') },
+    { label: 'Starts and opens websites', note: 'On Windows we have seen it install and start. Opening websites there hasn’t been checked yet.', states: desktop('works', 'written', 'written') },
+    { label: 'Kite’s own installer', note: 'It installs, updates quietly and opens Kite on a clean Windows computer. Linux has packages instead.', states: ['none', 'works', 'written', 'none'] },
     { label: 'Kite’s new tab page', states: desktop('works', 'written', 'written') },
     { label: 'Themes and Kite’s settings page', states: desktop('works', 'written', 'planned') },
     { label: 'Cards for Shield, the VPN, workspaces and downloads', note: 'New. They open under their buttons, like in the preview.', states: desktop('written', 'written', 'none') },

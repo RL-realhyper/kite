@@ -7,7 +7,6 @@ files = [str(app)]
 symlinks = {"Applications": "/Applications"}
 icon = defines["icon"]
 background = defines["background"]
-hide_extensions = [app.name]
 window_rect = ((240, 160), (660, 440))
 default_view = "icon-view"
 show_status_bar = False

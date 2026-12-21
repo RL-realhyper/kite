@@ -181,48 +181,70 @@ try {
       const shown = await tab.run(`['ad','gpt-ad-banner','text'].map(id=>getComputedStyle(document.getElementById(id)).display).join(' ')`);
       check('Empty ad boxes are hidden', shown === 'none none block', shown);
     });
-    await step('The Kite panel opens beside the page', async () => {
+    await step('The scratchpad opens beside the page', async () => {
       await tab.go('http://news.localhost:8099/');
       await tab.run(`Promise.all([1,2,3].map(n=>new Promise(d=>{const s=document.createElement('script');s.src='https://securepubads.g.doubleclick.net/tag/js/gpt.js?'+n;s.onload=s.onerror=d;document.head.append(s)})))`);
       await press('ctrl+shift+e');
-      await sleep(4000);
-      let [found] = await panels();
-      await screen('13-panel-notes');
+      await sleep(3500);
+      const [found] = await panels();
+      await screen('13-scratchpad');
+      check('The scratchpad opens beside the page', Boolean(found), found?.url);
       if (!found) {
         notes.push(`After the shortcut: ${(await targets()).join(' , ')}`);
-        await click(1181, 65);
-        await sleep(4000);
-        [found] = await panels();
-        await screen('13-panel-button');
-        notes.push(`After the Shield button: ${(await targets()).join(' , ')}`);
         notes.push(`The program has the panel's log lines: ${await programHas('Kite panel: toggle')}`);
-        await click(27, 20);
-        await sleep(3000);
-        await screen('14-workspaces-button');
-        notes.push(`After the Workspaces button: ${(await targets()).join(' , ')}`);
-        await click(1253, 65);
-        await sleep(2000);
-        await screen('14-menu');
-        await press('Escape');
-        await sleep(500);
-        check('The Shield button opens the panel', Boolean(found), found?.url);
       }
-      check('The Kite panel opens beside the page', Boolean(found), found?.url);
-      if (!found) return;
-      const panel = await connect(found);
-      const inside = `document.querySelector('kite-panel').renderRoot`;
-      await panel.run(`location.hash='shield'`);
-      await sleep(1500);
-      const seen = await panel.run(`${inside}.querySelector('main').innerText`);
-      check('The panel knows the page next to it', String(seen).includes('news.localhost'), seen);
-      await screen('14-panel-shield');
-      for (const view of ['vpn', 'workspaces', 'sync']) { await panel.run(`location.hash='${view}'`); await sleep(1500); await screen(`15-panel-${view}`); }
-      panel.close();
       await press('ctrl+shift+e');
       await sleep(1500);
-      await press('ctrl+shift+e');
+      check('The scratchpad closes again', (await panels()).length === 0);
+    });
+    await step('Cards open under their buttons', async () => {
+      await tab.run(`(()=>{const a=document.createElement('a');a.href=URL.createObjectURL(new Blob(['a cloud'.repeat(4000)]));a.download='cloud-atlas.txt';document.body.append(a);a.click()})()`);
+      await sleep(3000);
+      await screen('14-after-download');
+      await press('Escape');
+      const seen = new Map();
+      const places = [];
+      for (let x = 1264; x >= 940; x -= 15) places.push([x, 65]);
+      for (let x = 20; x <= 150; x += 15) places.push([x, 20]);
+      for (const [x, y] of places) {
+        await click(x, y);
+        await sleep(900);
+        const [card] = await panels();
+        const name = card?.url.split('#')[1];
+        if (name && !seen.has(name)) {
+          await sleep(900);
+          await screen(`14-card-${name}`);
+          const view = await connect(card);
+          seen.set(name, String(await view.run(`document.querySelector('kite-panel').renderRoot.querySelector('main').innerText`)).replace(/\s+/g, ' '));
+          view.close();
+        }
+        await press('Escape');
+        await sleep(300);
+      }
+      notes.push(`Cards: ${[...seen].map(([name, text]) => `${name}: ${text.slice(0, 120)}`).join(' | ')}`);
+      for (const [name, title] of [['shield', 'Shield'], ['vpn', 'VPN'], ['downloads', 'Downloads'], ['workspaces', 'Workspaces']]) check(`The ${title} card opens under its button`, seen.has(name), seen.get(name) ?? [...seen.keys()].join(' '));
+      if (seen.has('shield')) check('The Shield card knows the page', seen.get('shield').includes('news.localhost'), seen.get('shield'));
+      if (seen.has('downloads')) check('The Downloads card lists the file', seen.get('downloads').includes('cloud-atlas'), seen.get('downloads'));
+    });
+    await step('The Downloads page is Kite’s own', async () => {
+      await press('ctrl+j');
+      await sleep(3500);
+      await screen('15-downloads-page');
+      const found = (await pages()).find(({ url }) => url.includes('downloads'));
+      if (!found) throw new Error((await targets()).join(' '));
+      const page = await connect(found);
+      const text = await page.run(`(function read(root){return [...root.children].map((e)=>(e.shadowRoot?read(e.shadowRoot):'')+(e.children.length?read(e):e.textContent)).join(' ')})(document.body)`);
+      check('The Downloads page is Kite’s own', found.url.includes('kite/downloads') && String(text).includes('cloud-atlas'), `${found.url} ${String(text).replace(/\s+/g, ' ')}`);
+      page.close();
+      await press('ctrl+w');
+      await sleep(800);
+    });
+    await step('Kite’s menu opens', async () => {
+      await tab.go('http://news.localhost:8099/');
+      await press('alt+f');
       await sleep(1500);
-      check('The Kite panel closes again', (await panels()).length === 0);
+      await screen('16-menu');
+      await press('Escape');
     });
     await step('Containers keep cookies apart', async () => {
       const address = 'http://news.localhost:8099/';
