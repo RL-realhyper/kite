@@ -35,7 +35,7 @@ jobs:
           persist-credentials: false
       - id: read
         run: |
-          while read -r os intel arm channel; do
+          while read -r os intel arm channel _; do
             [ -n "${os}" ] || continue
             {
               echo "${os}_intel=${intel}"

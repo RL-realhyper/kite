@@ -6,7 +6,6 @@
     <Icon Id="KiteIcon" SourceFile="$(IconFile)" />
     <Property Id="ARPPRODUCTICON" Value="KiteIcon" />
     <Property Id="ARPURLINFOABOUT" Value="https://getkite.pages.dev" />
-    <Property Id="ARPNOMODIFY" Value="1" />
 
     <WixVariable Id="WixUIDialogBmp" Value="$(DialogArt)" />
     <WixVariable Id="WixUIBannerBmp" Value="$(BannerArt)" />
