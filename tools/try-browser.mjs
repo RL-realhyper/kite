@@ -1,5 +1,5 @@
 import { spawn } from 'node:child_process';
-import { cpSync, existsSync, mkdirSync, mkdtempSync, writeFileSync } from 'node:fs';
+import { cpSync, createReadStream, existsSync, mkdirSync, mkdtempSync, writeFileSync } from 'node:fs';
 import { createServer } from 'node:http';
 import { tmpdir } from 'node:os';
 import { join } from 'node:path';
@@ -62,7 +62,16 @@ function press(keys) {
 const targets = async () => (await (await fetch(`http://127.0.0.1:${PORT}/json`)).json()).map(({ type, url }) => `${type} ${url}`);
 
 function click(x, y) {
-  return new Promise((done) => spawn('xdotool', ['mousemove', String(x), String(y), 'click', '1'], { stdio: 'ignore' }).on('close', done).on('error', done));
+  return new Promise((done) => spawn('xdotool', ['mousemove', String(x), String(y), 'sleep', '0.3', 'mousedown', '1', 'sleep', '0.1', 'mouseup', '1'], { stdio: 'ignore' }).on('close', done).on('error', done));
+}
+
+async function programHas(words) {
+  let tail = '';
+  for await (const part of createReadStream(program, { encoding: 'latin1', highWaterMark: 1 << 24 })) {
+    if ((tail + part).includes(words)) return true;
+    tail = part.slice(-words.length);
+  }
+  return false;
 }
 
 const panels = async () => (await (await fetch(`http://127.0.0.1:${PORT}/json`)).json()).filter(({ url }) => url.startsWith('chrome://kite/panel'));
@@ -130,6 +139,8 @@ try {
     check('The welcome opens on the first start', open.some(({ url }) => url.includes('kite/welcome')), open.map(({ url }) => url).join(' '));
     check('Nothing else opens next to the welcome', open.length === 1, open.map(({ url }) => url).join(' '));
     const tab = await connect(open[0]);
+    await click(1246, 121);
+    await sleep(1000);
     const readPage = `(()=>{const read=(root)=>[...root.childNodes].map(n=>n.nodeType===3?n.textContent:n.nodeType===1&&!['STYLE','SCRIPT'].includes(n.tagName)?(n.shadowRoot?read(n.shadowRoot)+' ':'')+read(n):'').join(' ');return read(document.body).replace(/\\s+/g,' ').trim()})()`;
     await step('DuckDuckGo is the search engine', async () => {
       await tab.go('chrome://settings/searchEngines', 4000);
@@ -184,6 +195,16 @@ try {
         [found] = await panels();
         await screen('13-panel-button');
         notes.push(`After the Shield button: ${(await targets()).join(' , ')}`);
+        notes.push(`The program has the panel's log lines: ${await programHas('Kite panel: toggle')}`);
+        await click(27, 20);
+        await sleep(3000);
+        await screen('14-workspaces-button');
+        notes.push(`After the Workspaces button: ${(await targets()).join(' , ')}`);
+        await click(1253, 65);
+        await sleep(2000);
+        await screen('14-menu');
+        await press('Escape');
+        await sleep(500);
         check('The Shield button opens the panel', Boolean(found), found?.url);
       }
       check('The Kite panel opens beside the page', Boolean(found), found?.url);

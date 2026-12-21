@@ -9,3 +9,4 @@
 50202173462 2026-12-18 Linux again, with notes on the panel and translation
 50249276067 2026-12-18 Linux with translation, padding and panel logging
 50249276067 2026-12-18 Linux again, with Kite's warnings shown
+50249276067 2026-12-21 Look inside the program and the menu
