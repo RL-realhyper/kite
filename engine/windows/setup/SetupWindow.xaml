@@ -1,0 +1,120 @@
+<Window xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
+        xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+        Width="836" Height="536" WindowStyle="None" AllowsTransparency="True" Background="Transparent"
+        ResizeMode="CanMinimize" WindowStartupLocation="CenterScreen" FontFamily="Segoe UI Variable Text, Segoe UI"
+        Foreground="{DynamicResource Text}" UseLayoutRounding="True" TextOptions.TextFormattingMode="Ideal">
+  <Window.Resources>
+    <Style x:Key="Focus">
+      <Setter Property="Control.Template">
+        <Setter.Value>
+          <ControlTemplate>
+            <Border Margin="-4" CornerRadius="28" BorderThickness="2" BorderBrush="{DynamicResource Accent}" />
+          </ControlTemplate>
+        </Setter.Value>
+      </Setter>
+    </Style>
+    <Style x:Key="Pill" TargetType="Button">
+      <Setter Property="Cursor" Value="Hand" />
+      <Setter Property="FocusVisualStyle" Value="{StaticResource Focus}" />
+      <Setter Property="Height" Value="48" />
+      <Setter Property="Padding" Value="34,0" />
+      <Setter Property="FontSize" Value="16" />
+      <Setter Property="FontWeight" Value="SemiBold" />
+      <Setter Property="Background" Value="{DynamicResource AccentFill}" />
+      <Setter Property="Foreground" Value="{DynamicResource OnAccent}" />
+      <Setter Property="RenderTransformOrigin" Value="0.5,0.5" />
+      <Setter Property="Template">
+        <Setter.Value>
+          <ControlTemplate TargetType="Button">
+            <Border x:Name="Face" CornerRadius="24" Background="{TemplateBinding Background}" Padding="{TemplateBinding Padding}">
+              <ContentPresenter HorizontalAlignment="Center" VerticalAlignment="Center" />
+            </Border>
+            <ControlTemplate.Triggers>
+              <Trigger Property="IsMouseOver" Value="True"><Setter TargetName="Face" Property="Opacity" Value="0.9" /></Trigger>
+              <Trigger Property="IsPressed" Value="True"><Setter TargetName="Face" Property="Opacity" Value="0.76" /></Trigger>
+            </ControlTemplate.Triggers>
+          </ControlTemplate>
+        </Setter.Value>
+      </Setter>
+    </Style>
+    <Style x:Key="Corner" TargetType="Button">
+      <Setter Property="FocusVisualStyle" Value="{StaticResource Focus}" />
+      <Setter Property="Width" Value="36" />
+      <Setter Property="Height" Value="36" />
+      <Setter Property="Foreground" Value="{DynamicResource Text}" />
+      <Setter Property="Template">
+        <Setter.Value>
+          <ControlTemplate TargetType="Button">
+            <Border x:Name="Face" CornerRadius="18" Background="Transparent">
+              <ContentPresenter HorizontalAlignment="Center" VerticalAlignment="Center" />
+            </Border>
+            <ControlTemplate.Triggers>
+              <Trigger Property="IsMouseOver" Value="True"><Setter TargetName="Face" Property="Background" Value="{DynamicResource Hover}" /></Trigger>
+            </ControlTemplate.Triggers>
+          </ControlTemplate>
+        </Setter.Value>
+      </Setter>
+    </Style>
+    <Style x:Key="Quiet" TargetType="TextBlock">
+      <Setter Property="FontSize" Value="13.5" />
+      <Setter Property="LineHeight" Value="20" />
+      <Setter Property="TextWrapping" Value="Wrap" />
+      <Setter Property="Foreground" Value="{DynamicResource Muted}" />
+    </Style>
+  </Window.Resources>
+  <Grid Margin="28">
+    <Border CornerRadius="28" Background="{DynamicResource Base}">
+      <Border.Effect><DropShadowEffect BlurRadius="28" ShadowDepth="8" Direction="270" Opacity="0.32" Color="#0E1A33" /></Border.Effect>
+    </Border>
+    <Border CornerRadius="28" Background="{DynamicResource Sky}" BorderBrush="{DynamicResource Edge}" BorderThickness="1" />
+    <Canvas x:Name="Scene" IsHitTestVisible="False" ClipToBounds="True">
+      <Canvas x:Name="Stars" Opacity="0">
+        <Path Fill="#F5F7FF" Opacity="0.75" Data="M70 60 a1.2 1.2 0 1 0 2.4 0 a1.2 1.2 0 1 0 -2.4 0 M182 34 a0.9 0.9 0 1 0 1.8 0 a0.9 0.9 0 1 0 -1.8 0 M298 78 a1.1 1.1 0 1 0 2.2 0 a1.1 1.1 0 1 0 -2.2 0 M390 40 a0.8 0.8 0 1 0 1.6 0 a0.8 0.8 0 1 0 -1.6 0 M452 118 a1.2 1.2 0 1 0 2.4 0 a1.2 1.2 0 1 0 -2.4 0 M520 52 a1 1 0 1 0 2 0 a1 1 0 1 0 -2 0 M694 96 a1.2 1.2 0 1 0 2.4 0 a1.2 1.2 0 1 0 -2.4 0 M730 210 a0.9 0.9 0 1 0 1.8 0 a0.9 0.9 0 1 0 -1.8 0 M486 236 a0.9 0.9 0 1 0 1.8 0 a0.9 0.9 0 1 0 -1.8 0 M640 36 a0.9 0.9 0 1 0 1.8 0 a0.9 0.9 0 1 0 -1.8 0" />
+      </Canvas>
+      <Path x:Name="CloudNear" Canvas.Left="452" Canvas.Top="300" Fill="{DynamicResource Cloud}" Data="M24 44 C8 44 0 36 0 27 C0 18 8 12 17 12 C21 4 30 0 40 0 C53 0 62 7 65 16 C67 15 70 15 73 15 C84 15 92 21 92 30 C92 39 84 44 73 44 Z">
+        <Path.RenderTransform><TranslateTransform /></Path.RenderTransform>
+      </Path>
+      <Path x:Name="CloudFar" Canvas.Left="640" Canvas.Top="92" Fill="{DynamicResource Cloud}" Opacity="0.7" Data="M15 28 C5 28 0 23 0 17 C0 11 5 8 11 8 C13 3 19 0 25 0 C33 0 39 4 41 10 C42 9 44 9 46 9 C53 9 58 13 58 19 C58 25 53 28 46 28 Z">
+        <Path.RenderTransform><TranslateTransform /></Path.RenderTransform>
+      </Path>
+      <Canvas x:Name="Kite" Canvas.Left="516" Canvas.Top="58">
+        <Canvas.RenderTransform>
+          <TransformGroup><RotateTransform CenterX="80" CenterY="96" Angle="8" /><TranslateTransform /></TransformGroup>
+        </Canvas.RenderTransform>
+        <Path Stroke="{DynamicResource Line}" StrokeThickness="1.4" StrokeStartLineCap="Round" StrokeEndLineCap="Round" Data="M80 170 C96 236 40 300 78 400" />
+        <Path Stroke="#F3A6C8" StrokeThickness="4" StrokeStartLineCap="Round" StrokeEndLineCap="Round" Data="M80 172 C86 196 54 200 62 222 C68 238 88 238 88 260" />
+        <Path Fill="#FFD98A" Data="M51 200 L67 208 L51 216 Z M83 200 L67 208 L83 216 Z M66 233 L82 241 L66 249 Z M98 233 L82 241 L98 249 Z" />
+        <Path Data="M76 0 L8 64 L76 174 Z">
+          <Path.Fill><LinearGradientBrush StartPoint="0,0" EndPoint="1,1"><GradientStop Color="#9CCBFF" Offset="0" /><GradientStop Color="#4A8BFF" Offset="1" /></LinearGradientBrush></Path.Fill>
+        </Path>
+        <Path Data="M84 0 L152 64 L84 174 Z">
+          <Path.Fill><LinearGradientBrush StartPoint="1,0" EndPoint="0,1"><GradientStop Color="#4A8BFF" Offset="0" /><GradientStop Color="#2F6BFF" Offset="1" /></LinearGradientBrush></Path.Fill>
+        </Path>
+      </Canvas>
+    </Canvas>
+    <Border x:Name="Handle" Background="Transparent" Height="60" VerticalAlignment="Top" />
+    <StackPanel Orientation="Horizontal" HorizontalAlignment="Right" VerticalAlignment="Top" Margin="0,14,14,0">
+      <Button x:Name="Minimise" Style="{StaticResource Corner}" AutomationProperties.Name="Minimise">
+        <Path Data="M0 6 H12" Width="12" Height="12" Stroke="{DynamicResource Text}" StrokeThickness="1.75" StrokeStartLineCap="Round" StrokeEndLineCap="Round" />
+      </Button>
+      <Button x:Name="Dismiss" Style="{StaticResource Corner}" IsCancel="True" AutomationProperties.Name="Close">
+        <Path Data="M1 1 L11 11 M11 1 L1 11" Width="12" Height="12" Stroke="{DynamicResource Text}" StrokeThickness="1.75" StrokeStartLineCap="Round" StrokeEndLineCap="Round" />
+      </Button>
+    </StackPanel>
+    <Grid Width="400" HorizontalAlignment="Left" Margin="52,0,0,0">
+      <StackPanel VerticalAlignment="Center">
+        <TextBlock x:Name="Heading" FontFamily="{DynamicResource Display}" FontSize="64" LineHeight="66" TextWrapping="Wrap" />
+        <TextBlock x:Name="Words" FontSize="16.5" LineHeight="25" Margin="2,10,0,0" TextWrapping="Wrap" />
+        <Grid x:Name="Progress" Height="8" Margin="2,30,0,0" Visibility="Collapsed">
+          <Border CornerRadius="4" Background="{DynamicResource Track}" />
+          <Border x:Name="Bar" CornerRadius="4" HorizontalAlignment="Left" Width="0">
+            <Border.Background><LinearGradientBrush StartPoint="0,0" EndPoint="1,0"><GradientStop Color="#2F6BFF" Offset="0" /><GradientStop Color="#6FB1FF" Offset="0.5" /><GradientStop Color="#F3A6C8" Offset="1" /></LinearGradientBrush></Border.Background>
+            <Border.RenderTransform><TranslateTransform /></Border.RenderTransform>
+          </Border>
+        </Grid>
+        <Button x:Name="Go" Style="{StaticResource Pill}" IsDefault="True" HorizontalAlignment="Left" Margin="0,30,0,0" />
+        <TextBlock x:Name="Note" Style="{StaticResource Quiet}" Margin="2,22,0,0" />
+      </StackPanel>
+    </Grid>
+  </Grid>
+</Window>

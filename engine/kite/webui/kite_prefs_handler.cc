@@ -18,6 +18,7 @@
 #include "components/prefs/pref_service.h"
 #include "components/search_engines/template_url.h"
 #include "components/search_engines/template_url_service.h"
+#include "components/subresource_filter/content/browser/kite_blocked_count.h"
 #include "content/public/browser/web_ui.h"
 
 namespace {
@@ -129,6 +130,10 @@ void KitePrefsHandler::RegisterMessages() {
       "kiteGetPrefs", base::BindRepeating(&KitePrefsHandler::HandleGetPrefs,
                                           base::Unretained(this)));
   web_ui()->RegisterMessageCallback(
+      "kiteGetBlockedWeek",
+      base::BindRepeating(&KitePrefsHandler::HandleGetBlockedWeek,
+                          base::Unretained(this)));
+  web_ui()->RegisterMessageCallback(
       "kiteSetPref", base::BindRepeating(&KitePrefsHandler::HandleSetPref,
                                          base::Unretained(this)));
   web_ui()->RegisterMessageCallback(
@@ -143,6 +148,15 @@ void KitePrefsHandler::RegisterMessages() {
       "kiteSetSearchEngine",
       base::BindRepeating(&KitePrefsHandler::HandleSetSearchEngine,
                           base::Unretained(this)));
+}
+
+void KitePrefsHandler::HandleGetBlockedWeek(const base::ListValue& args) {
+  if (args.empty() || !args[0].is_string()) {
+    return;
+  }
+  AllowJavascript();
+  ResolveJavascriptCallback(
+      args[0], subresource_filter::KiteBlockedCount::ThisWeek(prefs()));
 }
 
 void KitePrefsHandler::OnJavascriptAllowed() {

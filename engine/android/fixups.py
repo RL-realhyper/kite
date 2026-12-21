@@ -143,6 +143,25 @@ def live_caption_off(src):
     return "Live Caption stays off, so no speech files are downloaded from Google"
 
 
+DOWNLOAD_TARGET = "chrome/browser/download/download_target_determiner.cc"
+EXTENSION_UTIL = '#include "extensions/browser/extension_util.h"\n'
+EXTENSION_BLOCK = '#if BUILDFLAG(ENABLE_EXTENSIONS_CORE)\n#include "extensions/browser/webstore_installer.h"\n'
+
+
+def extension_include_guarded(src):
+    path = src / DOWNLOAD_TARGET
+    text = path.read_text(encoding="utf-8")
+    guarded = EXTENSION_BLOCK.replace("\n", "\n" + EXTENSION_UTIL, 1)
+    if guarded in text:
+        return "already guarded"
+    if text.count(EXTENSION_UTIL) == 0:
+        return "not included"
+    if text.count(EXTENSION_UTIL) != 1 or text.count(EXTENSION_BLOCK) != 1:
+        raise FixupError("download_target_determiner.cc changed; review the extension include")
+    path.write_text(text.replace(EXTENSION_UTIL, "", 1).replace(EXTENSION_BLOCK, guarded, 1), encoding="utf-8")
+    return "extension code is only included where extensions exist"
+
+
 FIXUPS = [
     search_engine_suggestions,
     safe_browsing_off,
@@ -151,6 +170,7 @@ FIXUPS = [
     no_revenue_pings,
     no_google_signin,
     live_caption_off,
+    extension_include_guarded,
 ]
 
 

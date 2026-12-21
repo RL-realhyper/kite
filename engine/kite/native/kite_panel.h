@@ -4,12 +4,19 @@
 #include <string_view>
 
 class BrowserWindowInterface;
+class CommandUpdater;
 
 namespace kite {
 
 void TogglePanel(BrowserWindowInterface* browser, std::string_view view);
 
-void ClosePanel(BrowserWindowInterface* browser);
+void CloseDockedPanel(BrowserWindowInterface* browser);
+
+bool IsPanelCommand(int command);
+
+bool RunPanelCommand(BrowserWindowInterface* browser, int command);
+
+void EnablePanelCommands(CommandUpdater* commands, bool enabled);
 
 }  // namespace kite
 

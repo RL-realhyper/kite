@@ -90,6 +90,15 @@ for size in 24 48 64 128 256; do
   [ -f "${theme}/linux/product_logo_${size}.png" ] || fail "missing chrome/app/theme/chromium/linux/product_logo_${size}.png"
   cp "${icon_prefix}-${size}.png" "${theme}/linux/product_logo_${size}.png"
 done
+for scale in 1 2; do
+  small="${src}/chrome/app/theme/default_${scale}00_percent/chromium"
+  for folder in "${small}" "${small}/linux"; do
+    for size in 16 32; do
+      [ -f "${folder}/product_logo_${size}.png" ] || continue
+      cp "${icon_prefix}-$((size * scale)).png" "${folder}/product_logo_${size}.png"
+    done
+  done
+done
 
 python3 "${kite}/engine/strings.py" "${src}" "${product}" || fail "could not rename Chromium in the string tables"
 python3 "${kite}/engine/kite_native.py" "${src}" "${kite}" || fail "could not add Kite's flags"

@@ -1,11 +1,10 @@
 import { VPN_SKY, vpnScene, vpnSkyStyles, type VpnStatus } from '../components/vpn-sky';
 import { LitElement, css, html, nothing } from 'lit';
 import { focusRing } from '../components/controls';
-import { bridge, type DownloadItem } from '../lib/bridge';
+import { bridge } from '../lib/bridge';
 import type { BlockedItem, SiteShield } from '../lib/site-shield';
 import { CONTAINER_COLORS, type Container } from '../lib/containers';
 import type { Extension } from '../lib/extensions';
-import { formatBytes, formatEta, formatSpeed } from '../lib/format';
 import { USER_AGENT_PRESETS, UserAgentStore } from '../lib/user-agent';
 
 export const panelBase = [focusRing, css`
@@ -27,6 +26,8 @@ export const panelBase = [focusRing, css`
   @keyframes content-out { to { opacity: 0; filter: blur(12px); } }
   @keyframes close-fade { to { opacity: 0; transform: scale(0.94) translateY(-6px); filter: blur(10px); } }
   :host-context([data-reduce-transparency='true'])::before { backdrop-filter: none; background: var(--kite-theme-bg-surface-strong); }
+  :host([framed]) { position: static; width: auto; max-height: none; overflow: visible; border-radius: 0; box-shadow: none; background: none; -webkit-backdrop-filter: none; backdrop-filter: none; animation: none; }
+  :host([framed])::before { display: none; }
   .row { display: flex; align-items: center; gap: 12px; }
   .grow { flex: 1; min-width: 0; }
   .muted { color: var(--kite-theme-text-secondary); font-size: 13px; }
@@ -465,37 +466,6 @@ export class MainMenu extends LitElement {
   }
 }
 
-export class DownloadsBubble extends LitElement {
-  static properties = { items: { state: true } };
-  items: DownloadItem[] = [];
-  private off?: () => void;
-  static styles = [...panelBase, css`
-    .item { padding: 10px 0; }
-    .item + .item { border-top: 1px solid var(--kite-theme-border-subtle); }
-    .name { font: 500 14px/1.3 var(--kite-font-family-ui); overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
-    .bar { height: 4px; margin: 6px 0 4px; border-radius: 2px; background: var(--kite-theme-bg-surface-sunken); overflow: hidden; }
-    .bar span { display: block; height: 100%; background: linear-gradient(90deg, var(--kite-theme-accent-default), #F3A6C8); transition: width 250ms linear; }
-    .speed { font: 600 12px/1 var(--kite-font-family-mono); color: var(--kite-theme-accent-default); }
-  `];
-  async connectedCallback() {
-    super.connectedCallback();
-    this.items = await bridge().getDownloads();
-    this.off = bridge().onDownloadsChanged((d) => (this.items = d));
-  }
-  disconnectedCallback() { super.disconnectedCallback(); this.off?.(); }
-  render() {
-    const recent = [...this.items].sort((a, b) => b.startTime - a.startTime).slice(0, 4);
-    return html`<div class="row"><h2 class="grow">Downloads</h2><button class="link" @click=${() => this.dispatchEvent(new CustomEvent('menu-action', { detail: 'kite://downloads', bubbles: true, composed: true }))}>Show all</button></div>
-      ${recent.map((d) => {
-        const pct = d.totalBytes ? (d.receivedBytes / d.totalBytes) * 100 : 0;
-        const active = d.state === 'in_progress';
-        return html`<div class="item"><div class="name">${d.fileName}</div>
-          ${active ? html`<div class="bar"><span style="width:${pct}%"></span></div><div class="row muted"><span class="speed">${formatSpeed(d.bytesPerSecond)}</span><span>${formatBytes(d.receivedBytes)} of ${formatBytes(d.totalBytes)}</span><span>${formatEta((d.totalBytes - d.receivedBytes) / Math.max(1, d.bytesPerSecond))}</span></div>`
-            : html`<div class="muted">${d.state === 'complete' ? `${formatBytes(d.totalBytes)} · Done` : d.reason ?? d.state}</div>`}</div>`;
-      })}`;
-  }
-}
-
 export function extensionTile(ext: Extension, size = 28) {
   return html`<span class="xt" style="width:${size}px;height:${size}px;border-radius:${Math.round(size / 3.2)}px;font-size:${Math.round(size * 0.45)}px;background:${ext.iconUrl ? 'transparent' : ext.color}" aria-hidden="true">${ext.iconUrl ? html`<img src=${ext.iconUrl} alt="" />` : ext.glyph}</span>`;
 }
@@ -567,6 +537,5 @@ export class ExtensionPopup extends LitElement {
 customElements.define('kite-shield-panel', ShieldPanel);
 customElements.define('kite-vpn-panel', VpnPanel);
 customElements.define('kite-main-menu', MainMenu);
-customElements.define('kite-downloads-bubble', DownloadsBubble);
 customElements.define('kite-extensions-panel', ExtensionsPanel);
 customElements.define('kite-extension-popup', ExtensionPopup);

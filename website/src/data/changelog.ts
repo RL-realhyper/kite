@@ -33,6 +33,12 @@ export const changelog: ChangelogRelease[] = [
         icon: 'tab',
         days: [
           {
+            date: '2026-12-21',
+            changes: {
+              Changed: ['The Workspaces button shows the name of the workspace you are in.'],
+            },
+          },
+          {
             date: '2026-12-17',
             changes: {
               Changed: ['The Workspaces button sits right before your tabs. With tabs in the sidebar it stays in the toolbar.'],
@@ -94,6 +100,16 @@ export const changelog: ChangelogRelease[] = [
         icon: 'search',
         days: [
           {
+            date: '2026-12-21',
+            changes: {
+              Fixed: ['Kite’s toolbar buttons and menu commands did nothing in the first builds. They now call Kite’s own windows directly.'],
+              Changed: [
+                'The main menu is arranged Kite’s way, with rounder corners, more room and Kite’s own icons.','The toolbar uses Kite’s own drawn icons, with buttons for the scratchpad, Workspaces, the VPN and downloads.'],
+              Added: [
+                'The Shield button sits in the address bar and shows how much Kite stopped on the page. Its card has the switch for the site and the controls for ads, cookies, scripts and fingerprinting.','Shield, VPN, Workspaces and Downloads open as rounded cards right under their buttons, like in the preview.'],
+            },
+          },
+          {
             date: '2026-12-17',
             changes: {
               Added: [
@@ -146,6 +162,12 @@ export const changelog: ChangelogRelease[] = [
         summary: 'The live sky, search, shortcuts and the Customize panel.',
         icon: 'cloud',
         days: [
+          {
+            date: '2026-12-21',
+            changes: {
+              Added: ['The new tab page shows how many trackers were blocked this week. It is one number per day for seven days, kept only on your device and never counted in private windows.'],
+            },
+          },
           {
             date: '2026-12-17',
             changes: {
@@ -201,6 +223,12 @@ export const changelog: ChangelogRelease[] = [
         summary: 'Tracker blocking, encryption on your device, sync without an account and clearing data.',
         icon: 'shield-check',
         days: [
+          {
+            date: '2026-12-21',
+            changes: {
+              Fixed: ['Android now builds without code for browser extensions in the download check, which it does not have.'],
+            },
+          },
           {
             date: '2026-12-17',
             changes: {
@@ -329,6 +357,15 @@ export const changelog: ChangelogRelease[] = [
         icon: 'settings',
         days: [
           {
+            date: '2026-12-21',
+            changes: {
+              Changed: ['The menu opens Kite’s own Settings, with every section from the preview and links to the pages that still belong to Chromium.'],
+              Added: [
+                'The welcome pages can import from another browser before you start.',
+                'The VPN and sync pages are now inside Settings, and Kite can be made your default browser there.','Bring your bookmarks, history and search engines over from another browser on your computer, or open a bookmark file. Everything stays on your device, and bookmarks can be undone.'],
+            },
+          },
+          {
             date: '2026-12-18',
             changes: {
               Fixed: [
@@ -408,6 +445,13 @@ export const changelog: ChangelogRelease[] = [
         icon: 'downloads',
         days: [
           {
+            date: '2026-12-21',
+            changes: {
+              Changed: ['The Downloads page in the real browser is now the one from the preview, with search, filters and live MB/s.'],
+              Added: ['The Downloads card shows speed, time left and size for each file, with pause, resume, cancel, retry, open and show in folder.'],
+            },
+          },
+          {
             date: '2026-12-09',
             changes: {
               Added: ['Downloads page with live speed in MB/s, total speed, time left, pause, resume, cancel and retry.'],
@@ -422,6 +466,13 @@ export const changelog: ChangelogRelease[] = [
         summary: 'The design system, themes, the kite mark and app icons.',
         icon: 'sparkle',
         days: [
+          {
+            date: '2026-12-21',
+            changes: {
+              Changed: [
+                'Kite’s logo replaces Chromium’s in the places that still showed it.','Cards, menus and the bookmarks bar in the real browser use Kite’s sky colours in light and dark, all checked for contrast.'],
+            },
+          },
           {
             date: '2026-12-18',
             changes: {
@@ -487,6 +538,16 @@ export const changelog: ChangelogRelease[] = [
         summary: 'How Kite is built for Windows, macOS, Linux and Android, the Beta and Nightly channels, and the source code.',
         icon: 'tools',
         days: [
+          {
+            date: '2026-12-21',
+            changes: {
+              Fixed: ['The Windows MSI packages failed because an unpacking tool was missing on the build machine.'],
+              Changed: ['The Windows MSI opens a proper installer with Kite’s artwork and lets you choose the folder.'],
+              Added: [
+                'The installers are tested on real Windows and Mac machines: a script presses Install, opens Kite and takes pictures.',
+                'The Mac disk image has a drawn background that shows where to drag Kite.','Windows has a new installer: one window with a flying kite, one button and a progress bar, in light and dark. It checks the download is complete before it installs, works with the keyboard and screen readers, and stays quiet during updates.'],
+            },
+          },
           {
             date: '2026-12-18',
             changes: {
@@ -590,6 +651,12 @@ export const changelog: ChangelogRelease[] = [
         summary: 'The download page, docs, changelog and the rest of this site.',
         icon: 'globe',
         days: [
+          {
+            date: '2026-12-21',
+            changes: {
+              Added: ['The download page shows what each installer looks like, and the features page covers importing, the new cards and downloads.'],
+            },
+          },
           {
             date: '2026-12-17',
             changes: {

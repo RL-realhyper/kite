@@ -117,6 +117,11 @@
       "sha256": "c0aee21a0fb71d1ccd402ecf6e68d52b4c1f5dde275c87102161fde3446de871"
     },
     {
+      "id": "file",
+      "file": "file.svg",
+      "sha256": "e60173bd0c81fdb2e98c1e08ec15cff6297a49464d646c4c94cb5dd09867d3cd"
+    },
+    {
       "id": "filter",
       "file": "filter.svg",
       "sha256": "6e529624f5ea68e01743faa127737852bb07096019d61751eb9e160f3708d86a"
@@ -130,6 +135,11 @@
       "id": "fingerprint",
       "file": "fingerprint.svg",
       "sha256": "892eedb5b99bc52d51202771a7a30930c6cf9593984f17757f9f0b8bf6a06244"
+    },
+    {
+      "id": "folder",
+      "file": "folder.svg",
+      "sha256": "36729b22b535d71f87bea09f228afb8ede6e82e5420d2f36e60fe10a61a15c95"
     },
     {
       "id": "forward",
@@ -177,6 +187,11 @@
       "sha256": "579b0bb2aee80ecb190b9e076b4a728ab04a073ba4efc41dd15edeb6e7c5b97d"
     },
     {
+      "id": "layers",
+      "file": "layers.svg",
+      "sha256": "c75d89eba33a54be7cff5af26ee3793db2e4ede61deb7304e88a779d083cb9c5"
+    },
+    {
       "id": "location",
       "file": "location.svg",
       "sha256": "15f0469cbae27db61e519f0a3ccf1651d96d9ab07cb0a2ccf5f9e745a46acff3"
@@ -207,6 +222,16 @@
       "sha256": "9a95e36e4ebb280b76ddd7fd4ba5faba8288dc0458534846d2789e09ec42dace"
     },
     {
+      "id": "note",
+      "file": "note.svg",
+      "sha256": "51988798562e43be1c2cdc69c5bfeac98571076165b7c1511c20d03bbd9995a7"
+    },
+    {
+      "id": "pause",
+      "file": "pause.svg",
+      "sha256": "65bb28565c95b0bb1296c710d4b383461893232c7e270819cc83492ed671076e"
+    },
+    {
       "id": "pin",
       "file": "pin.svg",
       "sha256": "6c8d1d768d19a09f8e03e099b6b763a1d9779c1c0afba7c5480de37ac183d243"
@@ -220,6 +245,11 @@
       "id": "pip",
       "file": "pip.svg",
       "sha256": "cc09f6a4880021ca1578f89480bb0696649d4ec367ab61d9ffbfbb08d62ba84c"
+    },
+    {
+      "id": "play",
+      "file": "play.svg",
+      "sha256": "04e14e7ab2331c5baa50cc5e83fab59689eba41d46667cf81661540690ec324c"
     },
     {
       "id": "plus",
@@ -365,26 +395,6 @@
       "id": "zoom",
       "file": "zoom.svg",
       "sha256": "76414605af244135a01fa3800de185acd729fe7c902d11705250110a404af361"
-    },
-    {
-      "id": "folder",
-      "file": "folder.svg",
-      "sha256": "24d8d2a1c6f0417ace79b58ab18ea0ec2a2455728a864e88233e1c59a273a72d"
-    },
-    {
-      "id": "note",
-      "file": "note.svg",
-      "sha256": "24d8d2a1c6f0417ace79b58ab18ea0ec2a2455728a864e88233e1c59a273a72d"
-    },
-    {
-      "id": "layers",
-      "file": "layers.svg",
-      "sha256": "24d8d2a1c6f0417ace79b58ab18ea0ec2a2455728a864e88233e1c59a273a72d"
-    },
-    {
-      "id": "file",
-      "file": "file.svg",
-      "sha256": "24d8d2a1c6f0417ace79b58ab18ea0ec2a2455728a864e88233e1c59a273a72d"
     }
   ]
 }

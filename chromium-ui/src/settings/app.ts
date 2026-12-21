@@ -101,7 +101,10 @@ export class SettingsApp extends LitElement {
     super.connectedCallback();
     this.prefs = await bridge().getPrefs();
     const native = nativeSettings();
-    if (native) this.categories = liveCategories(CATEGORIES, native);
+    if (native) {
+      this.categories = liveCategories(CATEGORIES, native);
+      native.loadProfile().catch(() => undefined);
+    }
     bridge().onPrefsChanged((p) => { this.prefs = p; applyAppearance(p); });
     applyAppearance(this.prefs);
     watchSystemAppearance(() => applyAppearance(this.prefs));
@@ -125,7 +128,13 @@ export class SettingsApp extends LitElement {
     switch (name) {
       case 'clear-data': (this.renderRoot.querySelector('kite-clear-data-dialog') as ClearDataDialog).open(); break;
       case 'import': importDialog.openFor(detail as never); break;
-      case 'import-pick': { const source = await bridge().pickImportPath(detail as 'file' | 'folder'); if (source) importDialog.openFor(source); break; }
+      case 'import-pick': {
+        try {
+          const source = await bridge().pickImportPath(detail as 'file' | 'folder');
+          if (source) importDialog.openFor(source);
+        } catch { this.notify('Kite found no bookmarks there'); }
+        break;
+      }
       case 'export-settings': {
         const blob = await bridge().exportSettings();
         const a = Object.assign(document.createElement('a'), { href: URL.createObjectURL(blob), download: 'kite-settings.json' });
@@ -148,7 +157,11 @@ export class SettingsApp extends LitElement {
         break;
       }
       case 'reset': if (confirm(t('Reset all settings to their defaults? Bookmarks, history and passwords are kept.'))) { await bridge().resetPrefs(); this.notify('Settings reset'); } break;
-      case 'default-browser': this.notify('Your system will ask you to confirm'); break;
+      case 'default-browser': {
+        const state = await nativeSettings()?.makeDefaultBrowser().catch(() => undefined);
+        this.notify(state?.isDefault ? 'Kite is your default browser' : 'Your system will ask you to confirm');
+        break;
+      }
       case 'open-whats-new': if (!openInBrowser('kite://whats-new')) location.href = 'whats-new.html'; break;
       default:
         if (name.startsWith('chrome:')) location.assign(`chrome://${name.slice(7)}`);
@@ -204,8 +217,13 @@ export class SettingsApp extends LitElement {
   }
 
   private renderSection(section: Section, crumb?: string) {
-    const rows = section.rows.map((r) => this.renderRow(r, crumb));
-    return html`<section><h2>${section.title}</h2><div class="card">${rows}</div></section>`;
+    if (section.bare) {
+      return html`<section>${section.rows.map((row) => {
+        const tag = unsafeStatic((row as Extract<Row, { kind: 'widget' }>).widget);
+        return staticHtml`<${tag} embedded></${tag}>`;
+      })}</section>`;
+    }
+    return html`<section><h2>${section.title}</h2><div class="card">${section.rows.map((row) => this.renderRow(row, crumb))}</div></section>`;
   }
 
   private renderSearch() {
@@ -221,11 +239,11 @@ export class SettingsApp extends LitElement {
   render() {
     const category = this.categories.find((c) => c.id === this.page) ?? this.categories[0];
     const main = this.categories.filter((c) => c.id !== 'about');
-    const dividers = this.categories === CATEGORIES;
+    const dividers = new Set(['languages', 'performance']);
     return html`
       <nav class=${this.navOpen ? 'open' : ''} aria-label="Settings sections">
         <div class="brand"><kite-icon name="kite" size="26"></kite-icon>Settings</div>
-        ${main.map((c, i) => html`${dividers && (i === 9 || i === 13) ? html`<hr />` : nothing}<a href="#${c.id}" aria-current=${this.page === c.id && !this.query ? 'page' : 'false'} @click=${() => { this.query = ''; this.navOpen = false; }}><kite-icon name=${c.icon} size="20"></kite-icon>${c.title}</a>`)}
+        ${main.map((c) => html`${dividers.has(c.id) ? html`<hr />` : nothing}<a href="#${c.id}" aria-current=${this.page === c.id && !this.query ? 'page' : 'false'} @click=${() => { this.query = ''; this.navOpen = false; }}><kite-icon name=${c.icon} size="20"></kite-icon>${c.title}</a>`)}
         <hr /><a href="#about" aria-current=${this.page === 'about' && !this.query ? 'page' : 'false'} @click=${() => (this.query = '')}><kite-icon name="kite" size="20"></kite-icon>About Kite</a>
       </nav>
       <main>

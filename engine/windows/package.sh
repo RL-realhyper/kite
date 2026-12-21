@@ -21,7 +21,13 @@ found=0
 for installer in "${raw}"/*_installer_*.exe; do
   arch="$(basename "${installer}" .exe)"
   arch="${arch##*_}"
-  cp "${installer}" "${release}/${slug}-${version}-windows-${arch}-setup.exe"
+  name="${slug}-${version}-windows-${arch}-setup.exe"
+  if [ -f "${raw}/${name}" ]; then
+    cp "${raw}/${name}" "${release}/${name}"
+  else
+    echo "::warning title=Plain installer::The setup window for ${arch} was not made, so the plain installer is used."
+    cp "${installer}" "${release}/${name}"
+  fi
   found=$((found + 1))
 done
 

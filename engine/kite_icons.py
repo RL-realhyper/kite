@@ -90,6 +90,8 @@ def shape_lines(shape, style):
         lines = path_lines(get("d"))
     elif tag == "circle":
         lines = [f"CIRCLE, {number(get('cx'))}, {number(get('cy'))}, {number(get('r'))}"]
+    elif tag == "ellipse":
+        lines = [f"OVAL, {', '.join(number(get(name)) for name in ('cx', 'cy', 'rx', 'ry'))}"]
     elif tag == "rect":
         lines = [f"ROUND_RECT, {', '.join(number(get(name)) for name in ('x', 'y', 'width', 'height'))}, {number(get('rx'))}"]
     else:

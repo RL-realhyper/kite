@@ -84,6 +84,25 @@ DARK = {
     "kColorSysStateFocusRing": "azure",
 }
 
+SURFACES = {
+    "light": {
+        "ui::kColorMenuBackground": "pearl",
+        "ui::kColorMenuSelectionBackground": ("mist", "sky", 0.45),
+        "ui::kColorMenuSeparator": ("pearl", "sky", 0.55),
+        "ui::kColorMenuIcon": "deep-sky-ink",
+        "kColorBookmarkBarBackground": ("mist", "sky", 0.12),
+        "kColorBookmarkBarForeground": "slate-navy",
+    },
+    "dark": {
+        "ui::kColorMenuBackground": ("dusk-indigo", "violet-haze", 0.3),
+        "ui::kColorMenuSelectionBackground": ("dusk-indigo", "violet-haze", 0.9),
+        "ui::kColorMenuSeparator": ("dusk-indigo", "violet-haze", 0.8),
+        "ui::kColorMenuIcon": "azure",
+        "kColorBookmarkBarBackground": ("midnight", "dusk-indigo", 0.55),
+        "kColorBookmarkBarForeground": "star-white",
+    },
+}
+
 TOOLBAR = {"light": ("mist", "sky", 0.12), "dark": ("midnight", "dusk-indigo", 0.55)}
 
 TEXT_PAIRS = [
@@ -184,7 +203,24 @@ def toolbar_color(rgb, indent):
     return f"{indent}mixer[kColorToolbar] = {{SkColorSetRGB(0x{r:02X}, 0x{g:02X}, 0x{b:02X})}};\n"
 
 
-def mixer_function(light, dark, accent, toolbar):
+def surface_colors(mode, palette, text_color, indent):
+    scheme = {name: resolve(spec, palette) for name, spec in SURFACES[mode].items()}
+    pairs = [
+        (text_color, scheme["ui::kColorMenuBackground"], 4.5),
+        (text_color, scheme["ui::kColorMenuSelectionBackground"], 4.5),
+        (scheme["ui::kColorMenuIcon"], scheme["ui::kColorMenuBackground"], 3),
+        (scheme["kColorBookmarkBarForeground"], scheme["kColorBookmarkBarBackground"], 4.5),
+    ]
+    for text, background, least in pairs:
+        if contrast(text, background) < least:
+            raise ColorError(f"a {mode} menu or bookmarks bar colour is below WCAG AA")
+    return "".join(
+        f"{indent}mixer[{name}] = {{SkColorSetRGB(0x{r:02X}, 0x{g:02X}, 0x{b:02X})}};\n"
+        for name, (r, g, b) in scheme.items()
+    )
+
+
+def mixer_function(light, dark, accent, toolbar, surfaces):
     r, g, b = accent
     return (
         "bool UsesKitePalette(const ui::ColorProviderKey& key) {\n"
@@ -209,10 +245,12 @@ def mixer_function(light, dark, accent, toolbar):
         "  if (key.color_mode == ui::ColorProviderKey::ColorMode::kDark) {\n"
         + toolbar_color(toolbar["dark"], "    ")
         + cpp_assignments(dark, "    ")
+        + surfaces["dark"]
         + "    return;\n"
         "  }\n"
         + toolbar_color(toolbar["light"], "  ")
         + cpp_assignments(light, "  ")
+        + surfaces["light"]
         + "}\n"
         "\n"
     )
@@ -223,6 +261,10 @@ def apply(src, kite):
     toolbar = {mode: resolve(spec, palette) for mode, spec in TOOLBAR.items()}
     light = build_scheme(LIGHT, palette)
     dark = build_scheme(DARK, palette)
+    surfaces = {
+        "light": surface_colors("light", palette, light["kColorSysOnSurface"], "  "),
+        "dark": surface_colors("dark", palette, dark["kColorSysOnSurface"], "    "),
+    }
     path = src / MIXER_FILE
     text = read(path)
     if "AddKiteColorMixer" in text:
@@ -233,7 +275,7 @@ def apply(src, kite):
     text = text.replace(INCLUDE_ANCHOR, INCLUDE_ANCHOR + "".join(INCLUDES), 1)
     text = text.replace(
         FUNCTION_ANCHOR,
-        mixer_function(light, dark, palette[ACCENT], toolbar) + FUNCTION_ANCHOR,
+        mixer_function(light, dark, palette[ACCENT], toolbar, surfaces) + FUNCTION_ANCHOR,
         1,
     )
     text = text.replace(CALL_ANCHOR, CALL_ANCHOR + "  AddKiteColorMixer(provider, key);\n", 1)

@@ -4,11 +4,13 @@ import { demo, insideKite } from './runtime';
 import { ExtensionStore, type Extension, type UnpackedResult } from './extensions';
 import { Vault, type VaultRecord, type VaultStatus } from './vault';
 import { DEFAULT_PREFS, PREF_STORAGE_KEY, type PrefValue, type Prefs } from './prefs';
+import { bookmarksIn, readAny, type CarriedNode } from './bookmark-files';
 import { checkForUpdate, type UpdateInfo } from './updates';
 import { checkPassword, type BreachResult } from './breach';
+import { t } from './words';
 import { SiteShieldStore, sampleBlocked, type BlockedItem, type SiteShield } from './site-shield';
 import {
-  NATIVE_PREFS, addNativeListener, engineName, hasNativeSettings, sendWithPromise,
+  NATIVE_PREFS, addNativeListener, engineName, hasNativeSettings, sendMessage, sendWithPromise,
   type NativeEntry, type NativeSnapshot, type SearchEngine,
 } from './native-prefs';
 
@@ -36,6 +38,7 @@ export interface ImportResult {
   history: number;
   searchEngines: number;
   skippedDuplicates: number;
+  others?: ImportItem[];
 }
 
 export type ClearRange = 'hour' | 'day' | 'week' | 'month' | 'all';
@@ -61,6 +64,8 @@ export interface DownloadItem {
   endTime?: number;
   bytesPerSecond: number;
   reason?: string;
+  missing?: boolean;
+  openWhenDone?: boolean;
 }
 
 export interface SyncDevice {
@@ -129,6 +134,9 @@ export interface BrowserBridge {
   openDownload(id: string): Promise<void>;
   showDownloadInFolder(id: string): Promise<void>;
   clearDownloads(): Promise<void>;
+  keepDownload(id: string): Promise<void>;
+  openDownloadWhenDone(id: string, open: boolean): Promise<void>;
+  openDownloadsFolder(): Promise<void>;
   getExtensions(): Promise<Extension[]>;
   onExtensionsChanged(listener: (items: Extension[]) => void): () => void;
   updateExtension(id: string, patch: Partial<Extension>): Promise<void>;
@@ -185,7 +193,7 @@ class LocalBridge implements BrowserBridge {
     return this.saveShortcuts();
   }
   async removeShortcut(id: string) { this.shortcuts = this.shortcuts.filter((s) => s.id !== id); return this.saveShortcuts(); }
-  async getBlockedThisWeek() { return insideKite || demo ? null : 2481; }
+  async getBlockedThisWeek(): Promise<number | null> { return insideKite || demo ? null : 2481; }
   async navigate(input: string) {
     const url = resolveInput(input, String(this.prefs['search.engine']));
     if (window.parent !== window) window.parent.postMessage({ type: 'kite-navigate', url }, parentOrigin());
@@ -194,7 +202,7 @@ class LocalBridge implements BrowserBridge {
   }
   protected prefs: Prefs;
   protected prefListeners = new Set<(p: Prefs) => void>();
-  private downloadListeners = new Set<(d: DownloadItem[]) => void>();
+  protected downloadListeners = new Set<(d: DownloadItem[]) => void>();
   private downloads: DownloadItem[];
   private sync: SyncState = { inChain: false, devices: [] };
   private ticker?: number;
@@ -270,7 +278,7 @@ class LocalBridge implements BrowserBridge {
     };
   }
 
-  async undoImport() { await wait(300); }
+  async undoImport(_importId: string) { await wait(300); }
 
   async estimateCacheSize() { return 734 * MB; }
 
@@ -399,9 +407,13 @@ class LocalBridge implements BrowserBridge {
   async cancelDownload(id: string) { const d = this.find(id); if (d) { d.state = 'cancelled'; d.bytesPerSecond = 0; } this.emit(); }
   async removeDownload(id: string) { this.downloads = this.downloads.filter((d) => d.id !== id); this.emit(); }
   async retryDownload(id: string) { const d = this.find(id); if (d) { d.state = 'in_progress'; d.receivedBytes = 0; d.startTime = Date.now(); } this.startTicker(); this.emit(); }
-  async openDownload() {}
-  async showDownloadInFolder() {}
+  async openDownload(_id?: string) {}
+  async showDownloadInFolder(_id?: string) {}
   async clearDownloads() { this.downloads = this.downloads.filter((d) => d.state === 'in_progress' || d.state === 'paused'); this.emit(); }
+
+  async keepDownload(id: string) { const d = this.find(id); if (d) { d.state = 'in_progress'; d.reason = undefined; } this.startTicker(); this.emit(); }
+  async openDownloadWhenDone(id: string, open: boolean) { const d = this.find(id); if (d) d.openWhenDone = open; this.emit(); }
+  async openDownloadsFolder() {}
 
   private extensionStore = new ExtensionStore();
   async getExtensions() { return this.extensionStore.list(); }
@@ -420,11 +432,40 @@ class LocalBridge implements BrowserBridge {
 
 const KITE_ONLY_THEMES = new Set(['oled', 'high-contrast']);
 
+interface NativeDownload extends DownloadItem { held?: 'insecure' | 'risky' }
+
+const HELD_REASONS = {
+  insecure: 'Came over an insecure connection',
+  risky: 'This kind of file can harm your computer',
+};
+
+const fromNative = ({ held, ...item }: NativeDownload): DownloadItem => (held ? { ...item, reason: HELD_REASONS[held] } : item);
+
+export interface StartState { name: string; isDefault: boolean; canBeDefault: boolean }
+
+interface FoundSource { id: number; name: string; profile: string; items: ImportItem[] }
+interface BroughtItems { items: ImportItem[]; bookmarks: number }
+interface AddedBookmarks { id?: string; bookmarks: number; folders: number; skipped: number }
+
+function chooseFiles(folder: boolean): Promise<File[]> {
+  return new Promise((resolve) => {
+    const input = Object.assign(document.createElement('input'), { type: 'file' });
+    if (folder) input.webkitdirectory = true;
+    else input.accept = '.html,.htm,.json,.jsonlz4,*';
+    input.onchange = () => resolve([...(input.files ?? [])]);
+    input.oncancel = () => resolve([]);
+    input.click();
+  });
+}
+
 class NativeBridge extends LocalBridge {
   private native: Record<string, NativeEntry> = {};
   private kite: Record<string, PrefValue> = {};
   private engines: SearchEngine[] = [];
   private ready: Promise<void>;
+  private profileName = '';
+  private carried = new Map<string, CarriedNode[]>();
+  private sourceNames = new Map<string, string>();
 
   constructor() {
     super();
@@ -457,6 +498,7 @@ class NativeBridge extends LocalBridge {
     }
     const engine = this.engines.find((e) => e.isDefault);
     if (engine) prefs['search.engine'] = engineName(engine);
+    if (this.profileName) prefs['profile.name'] = this.profileName;
     this.prefs = prefs;
   }
 
@@ -488,6 +530,11 @@ class NativeBridge extends LocalBridge {
     await this.ready.catch(() => undefined);
     this.prefs = { ...this.prefs, [key]: value };
     this.emitPrefs();
+    if (key === 'profile.name') {
+      this.profileName = String(value);
+      sendMessage('kiteStartName', this.profileName);
+      return;
+    }
     if (key === 'search.engine') {
       const engine = this.engines.find((e) => engineName(e) === value && e.canMakeDefault);
       if (engine) this.engines = await sendWithPromise<SearchEngine[]>('kiteSetSearchEngine', engine.id);
@@ -510,6 +557,90 @@ class NativeBridge extends LocalBridge {
     this.kite = Object.fromEntries(Object.entries(this.kite).filter(([key]) => prefix && !key.startsWith(prefix)));
     await sendWithPromise('kiteSetKitePrefs', this.kite).catch(() => undefined);
   }
+
+  async loadProfile(): Promise<StartState> {
+    await this.ready.catch(() => undefined);
+    const state = await sendWithPromise<StartState>('kiteStartGet');
+    this.profileName = state.name;
+    this.prefs = { ...this.prefs, 'profile.name': state.name };
+    this.emitPrefs();
+    return state;
+  }
+
+  makeDefaultBrowser() { return sendWithPromise<StartState>('kiteStartDefault'); }
+
+  override async detectImportSources(): Promise<ImportSource[]> {
+    const found = await sendWithPromise<FoundSource[]>('kiteImportSources').catch(() => []);
+    return found.map(({ id, name, profile, items }) => ({ id: String(id), browser: 'folder', name, profile, available: items }));
+  }
+
+  override async pickImportPath(kind: 'file' | 'folder'): Promise<ImportSource | null> {
+    const files = await chooseFiles(kind === 'folder');
+    const file = kind === 'folder' ? bookmarksIn(files) : files[0];
+    if (!file) {
+      if (files.length) throw new Error('No bookmarks in this folder');
+      return null;
+    }
+    const id = `${kind}:${file.name}`;
+    this.sourceNames.set(id, file.name);
+    this.carried.set(id, readAny(file.name, new Uint8Array(await file.arrayBuffer())));
+    return { id, browser: kind, name: file.name, available: ['bookmarks'] };
+  }
+
+  override async importData(sourceId: string, items: ImportItem[], onProgress: (p: ImportProgress) => void): Promise<ImportResult> {
+    onProgress({ item: 'bookmarks', done: 0, total: 1 });
+    const nodes = this.carried.get(sourceId);
+    if (!nodes) {
+      const brought = await sendWithPromise<BroughtItems>('kiteImportRun', Number(sourceId), items);
+      return { importId: '', bookmarks: brought.bookmarks, folders: 0, history: 0, searchEngines: 0, skippedDuplicates: 0, others: brought.items.filter((item) => item !== 'bookmarks') };
+    }
+    const from = this.sourceNames.get(sourceId) ?? sourceId;
+    const added = await sendWithPromise<AddedBookmarks>('kiteImportAdd', t('Imported from {0}', from), nodes);
+    onProgress({ item: 'bookmarks', done: 1, total: 1 });
+    return { importId: added.id ?? '', bookmarks: added.bookmarks, folders: added.folders, history: 0, searchEngines: 0, skippedDuplicates: added.skipped };
+  }
+
+  override async undoImport(importId: string) { if (importId) sendMessage('kiteImportUndo', importId); }
+
+  override async getBlockedThisWeek(): Promise<number | null> {
+    return sendWithPromise<number>('kiteGetBlockedWeek').catch(() => null);
+  }
+
+  private followingDownloads = false;
+
+  private followDownloads() {
+    if (this.followingDownloads) return;
+    this.followingDownloads = true;
+    addNativeListener('kite-downloads-changed', (items) => {
+      const list = (items as NativeDownload[]).map(fromNative);
+      for (const listener of this.downloadListeners) listener(list);
+    });
+  }
+
+  private act(action: string, id: string) { sendMessage('kiteDownloadsAct', action, id); }
+
+  override async getDownloads() {
+    this.followDownloads();
+    return (await sendWithPromise<NativeDownload[]>('kiteDownloadsGet').catch(() => [])).map(fromNative);
+  }
+
+  override onDownloadsChanged(listener: (items: DownloadItem[]) => void) {
+    this.followDownloads();
+    this.downloadListeners.add(listener);
+    return () => this.downloadListeners.delete(listener);
+  }
+
+  override async pauseDownload(id: string) { this.act('pause', id); }
+  override async resumeDownload(id: string) { this.act('resume', id); }
+  override async cancelDownload(id: string) { this.act('cancel', id); }
+  override async removeDownload(id: string) { this.act('remove', id); }
+  override async retryDownload(id: string) { this.act('retry', id); }
+  override async openDownload(id?: string) { if (id) this.act('open', id); }
+  override async showDownloadInFolder(id?: string) { if (id) this.act('show', id); }
+  override async keepDownload(id: string) { this.act('keep', id); }
+  override async openDownloadWhenDone(id: string, open: boolean) { this.act(open ? 'open-when-done' : 'keep-closed', id); }
+  override async clearDownloads() { sendMessage('kiteDownloadsClear'); }
+  override async openDownloadsFolder() { sendMessage('kiteDownloadsFolder'); }
 }
 
 let instance: BrowserBridge | undefined;

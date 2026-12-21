@@ -6,6 +6,8 @@
 #include "content/public/browser/web_contents_observer.h"
 #include "content/public/browser/web_contents_user_data.h"
 
+class PrefService;
+
 namespace content {
 class Page;
 class WebContents;
@@ -22,6 +24,7 @@ class KiteBlockedCount : public content::WebContentsUserData<KiteBlockedCount>,
 
   static KiteBlockedCount* For(content::WebContents* contents);
   static void Add(content::Page& page, int blocked);
+  static int ThisWeek(PrefService* prefs);
 
   int count() const { return count_; }
   base::CallbackListSubscription AddCallback(base::RepeatingClosure callback);

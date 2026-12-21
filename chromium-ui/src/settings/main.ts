@@ -3,6 +3,8 @@ import '../components/controls';
 import './widgets';
 import './dialogs';
 import './app';
+import '../tools/vpn';
+import '../tools/sync';
 import { forwardBrowserShortcuts } from '../lib/embed';
 
 forwardBrowserShortcuts();

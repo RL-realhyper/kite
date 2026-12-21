@@ -16,7 +16,13 @@ namespace kite {
 std::vector<std::unique_ptr<ToolbarButton>> CreateToolbarButtons(
     BrowserWindowInterface* browser);
 
-std::unique_ptr<views::View> CreateTabStripButton(
+std::unique_ptr<views::View> CreateTabStripButtons(
+    BrowserWindowInterface* browser);
+
+std::unique_ptr<views::View> CreateShieldButton(
+    BrowserWindowInterface* browser);
+
+std::unique_ptr<views::View> CreateDownloadsButton(
     BrowserWindowInterface* browser);
 
 }  // namespace kite

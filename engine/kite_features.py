@@ -120,6 +120,10 @@ NATIVE_FILES = {
     "page_frame.h": "chrome/browser/kite",
     "tab_grouping.cc": "chrome/browser/kite",
     "tab_grouping.h": "chrome/browser/kite",
+    "kite_menu.cc": "chrome/browser/kite",
+    "kite_menu.h": "chrome/browser/kite",
+    "kite_popover.cc": "chrome/browser/kite",
+    "kite_popover.h": "chrome/browser/kite",
     "toolbar_buttons.cc": "chrome/browser/kite",
     "toolbar_buttons.h": "chrome/browser/kite",
     "kite_password_database.cc": "components/password_manager/core/browser/password_store",
@@ -180,11 +184,11 @@ KITE_TAB_SHOWN = """    UpdateFastResizeForContentViews(original_fast_resize);
 """
 
 PAGES = [
-    ("IDC_KITE_WORKSPACES", 40950, "workspaces", "Workspaces", "kNewWindowIcon"),
-    ("IDC_KITE_SCRATCHPAD", 40951, "scratchpad", "Scratchpad", "kNotesIcon"),
-    ("IDC_KITE_SHIELD", 40952, "shield", "Shield and site identity", "kSecurityIcon"),
-    ("IDC_KITE_VPN", 40953, "vpn", "VPN", "kVpnKeyFilledIcon"),
-    ("IDC_KITE_SYNC", 40954, "sync", "Sync", "vector_icons::kDevicesIcon"),
+    ("IDC_KITE_WORKSPACES", 40950),
+    ("IDC_KITE_SCRATCHPAD", 40951),
+    ("IDC_KITE_SHIELD", 40952),
+    ("IDC_KITE_VPN", 40953),
+    ("IDC_KITE_SYNC", 40954),
 ]
 
 BLINK = "third_party/blink/renderer"
@@ -334,9 +338,44 @@ KITE_LOGIN = """  if (std::optional<net::AuthCredentials> kite_login =
   }
 """
 
-DOWNLOADS_ITEM = """  AddItemWithStringIdAndVectorIcon(
+MENU_PARTS = {
+    "start": "  int new_tab_string_id = IDS_NEW_TAB;\n",
+    "profile": """  AddSeparator(ui::NORMAL_SEPARATOR);
+
+#if !BUILDFLAG(IS_CHROMEOS)
+  sub_menus_.push_back(std::make_unique<ProfileSubMenuModel>(
+""",
+    "passwords": """  if (!browser_->GetProfile()->IsGuestSession()) {
+    sub_menus_.push_back(
+        std::make_unique<PasswordsAndAutofillSubMenuModel>(this));
+""",
+    "history": """  if (!browser_->GetProfile()->IsOffTheRecord()) {
+    auto recent_tabs_sub_menu =
+""",
+    "downloads": """  AddItemWithStringIdAndVectorIcon(
       this, IDC_SHOW_DOWNLOADS, IDS_SHOW_DOWNLOADS,
+""",
+    "bookmarks": """  if (!browser_->GetProfile()->IsGuestSession()) {
+    bookmark_sub_menu_model_ =
+""",
+    "groups": """  if (browser_->GetProfile()->IsRegularProfile()) {
+    auto saved_tab_groups_model = std::make_unique<ui::SimpleMenuModel>(this);
+""",
+}
+MENU_BEFORE_PROFILE = "  kite::AddSpaceItems(this, sub_menus_, browser_);\n\n"
+MENU_PROFILE_START = "#if !BUILDFLAG(IS_CHROMEOS)\n  if (kite::HasSeveralProfiles()) {\n"
+MENU_VIEW_ITEMS = "  kite::AddViewItems(this, sub_menus_, browser_);\n  AddSeparator(ui::NORMAL_SEPARATOR);\n\n"
+MENU_ABOUT = """  AddItemWithStringIdAndVectorIcon(this, IDC_ABOUT, IDS_ABOUT,
+                                   features::IsRoundedIconsEnabled()
+                                       ? vector_icons::kInfoIcon
+                                       : vector_icons::kInfoRefreshOldIcon);
+#endif
+#endif
 """
+MENU_TOOLS = "void ToolsMenuModel::Build(BrowserWindowInterface* browser) {\n"
+MENU_BUILT = "  uma_action_recorded_ = false;\n}\n\nvoid AppMenuModel::CreateCutCopyPasteMenu() {\n"
+MENU_ENABLED = "    default:\n      return chrome::IsCommandEnabled(browser_, command_id);\n"
+MENU_RUN = "    default:\n      chrome::ExecuteCommand(browser_, command_id);\n      break;\n"
 
 
 def read(path):
@@ -444,6 +483,11 @@ def add_shield(src, kite, android=False):
         '    "kite_page_activation_throttle.cc",\n'
         '    "kite_page_activation_throttle.h",\n',
     )
+    replace_once(
+        component / "BUILD.gn",
+        '    "//components/ukm",\n    "//content/public/browser",\n    "//content/public/common",\n    "//ipc",\n',
+        '    "//components/ukm",\n    "//components/user_prefs",\n    "//content/public/browser",\n    "//content/public/common",\n    "//ipc",\n',
+    )
     manager = component / "content_subresource_filter_throttle_manager.cc"
     add_include(
         manager,
@@ -511,6 +555,19 @@ def remove_other_first_page(src):
 def use_kite_icon(src, kite):
     for name in ("product.icon", "product_refresh.icon"):
         shutil.copyfile(kite / "engine/kite" / name, src / "components/vector_icons/chromium" / name)
+    address_bar = sorted((src / "components/omnibox/browser/vector_icons").glob("*product*.icon"))
+    if not address_bar:
+        raise FeatureError("the address bar has no product icon to replace")
+    for path in address_bar:
+        shutil.copyfile(kite / "engine/kite/product_refresh.icon", path)
+    drawings = {
+        "chrome/app/theme/chromium/product_logo.svg": "app-icon.svg",
+        "chrome/app/theme/chromium/product_logo_animation.svg": "app-icon.svg",
+        "ui/webui/resources/images/chrome_logo_dark.svg": "kite-mark-dark.svg",
+    }
+    for name, drawing in drawings.items():
+        if (src / name).is_file():
+            shutil.copyfile(kite / "assets/art" / drawing, src / name)
 
 
 def add_first_start(src, kite):
@@ -883,30 +940,67 @@ def add_vpn(src):
 def add_menu(src):
     ids = src / "chrome/app/chrome_command_ids.h"
     text = read(ids)
-    for name, number, _, _, _ in PAGES:
+    for name, number in PAGES:
         if name not in text and str(number) in text:
             raise FeatureError(f"command id {number} is already used")
-    lines = "".join(f"#define {name} {number}\n" for name, number, _, _, _ in PAGES)
+    lines = "".join(f"#define {name} {number}\n" for name, number in PAGES)
     replace_once(ids, "\n// Spell-check\n", "\n" + lines + "\n// Spell-check\n")
-    menu = src / "chrome/browser/ui/toolbar/app_menu_model.cc"
-    items = "".join(
-        f"  AddItemWithIcon({name}, u\"{label}\",\n"
-        f"                  ui::ImageModel::FromVectorIcon(\n"
-        f"                      {icon}, ui::kColorMenuIcon,\n"
-        f"                      ui::SimpleMenuModel::kDefaultIconSize));\n"
-        for name, _, _, label, icon in PAGES
-    )
-    replace_once(menu, DOWNLOADS_ITEM, items + DOWNLOADS_ITEM)
+    arrange_menu(src / "chrome/browser/ui/toolbar/app_menu_model.cc")
     controller = src / "chrome/browser/ui/browser_command_controller.cc"
     add_include(controller, "chrome/browser/ui/browser_command_controller.h", "chrome/browser/kite/kite_panel.h")
-    cases = "".join(
-        f'    case {name}:\n      kite::TogglePanel(browser_, "{page}");\n      break;\n'
-        for name, _, page, _, _ in PAGES
+    cases = "".join(f"    case {name}:\n" for name, _ in PAGES)
+    replace_once(
+        controller,
+        "    case IDC_SHOW_DOWNLOADS:\n",
+        cases + "      kite::RunPanelCommand(browser_, id);\n      break;\n    case IDC_SHOW_DOWNLOADS:\n",
     )
-    replace_once(controller, "    case IDC_SHOW_DOWNLOADS:\n", cases + "    case IDC_SHOW_DOWNLOADS:\n")
-    enabled = "".join(f"  command_updater_->UpdateCommandEnabled({name}, !guest_session);\n" for name, _, _, _, _ in PAGES)
     downloads = "  command_updater_->UpdateCommandEnabled(IDC_SHOW_DOWNLOADS, true);\n"
-    replace_once(controller, downloads, enabled + downloads)
+    replace_once(controller, downloads, "  kite::EnablePanelCommands(command_updater_.get(), !guest_session);\n" + downloads)
+
+
+def arrange_menu(path):
+    text = read(path)
+    if "kite::DressMenu(this);" in text:
+        return
+    for part in (*MENU_PARTS.values(), MENU_ABOUT, MENU_TOOLS, MENU_BUILT, MENU_ENABLED, MENU_RUN):
+        if text.count(part) != 1:
+            raise FeatureError(f"the app menu changed: {part.strip()[:80]}")
+    places = [text.index(part) for part in MENU_PARTS.values()]
+    if places != sorted(places):
+        raise FeatureError("the app menu is in a different order")
+    start, profile, passwords, history, downloads, bookmarks, groups = places
+    people = text[profile:passwords].replace("#if !BUILDFLAG(IS_CHROMEOS)\n", MENU_PROFILE_START, 1)
+    people = people.replace("  AddSeparator(ui::SPACING_SEPARATOR);\n#endif", "  }\n  AddSeparator(ui::SPACING_SEPARATOR);\n#endif", 1)
+    text = (
+        text[:profile]
+        + MENU_BEFORE_PROFILE
+        + people
+        + MENU_VIEW_ITEMS
+        + text[passwords:downloads]
+        + text[bookmarks:groups]
+        + text[downloads:bookmarks]
+        + text[groups:]
+    )
+    text = text.replace(MENU_ABOUT, "  kite::AddHelpItems(this, sub_menus_, browser_);\n#endif\n#endif\n")
+    text = text.replace(MENU_TOOLS, MENU_TOOLS + "  kite::AddToolItems(this);\n")
+    text = text.replace(MENU_BUILT, "  kite::DressMenu(this);\n" + MENU_BUILT)
+    text = text.replace(
+        MENU_ENABLED,
+        "    default:\n      return kite::IsPanelCommand(command_id) ||\n"
+        "             chrome::IsCommandEnabled(browser_, command_id);\n",
+    )
+    text = text.replace(
+        MENU_RUN,
+        "    default:\n      if (!kite::RunPanelCommand(browser_, command_id)) {\n"
+        "        chrome::ExecuteCommand(browser_, command_id);\n      }\n      break;\n",
+    )
+    first = '#include "chrome/browser/ui/toolbar/app_menu_model.h"\n'
+    if text.count(first) != 1:
+        raise FeatureError("the app menu does not start as expected")
+    marker = '#include "base/'
+    at = text.index(marker, text.index(first))
+    text = text[:at] + '#include "chrome/browser/kite/kite_menu.h"\n#include "chrome/browser/kite/kite_panel.h"\n' + text[at:]
+    write(path, text)
 
 
 def register_prefs(src):
@@ -920,6 +1014,7 @@ def register_prefs(src):
         src / "chrome/browser/prefs/browser_prefs.cc",
         line,
         line
+        + '  registry->RegisterDictionaryPref("kite.blocked_days");\n'
         + '  registry->RegisterBooleanPref("kite.clean_links", true);\n'
         + '  registry->RegisterBooleanPref("kite.fingerprinting_protection", true);\n'
         + '  registry->RegisterBooleanPref("kite.group_tabs", true);\n'

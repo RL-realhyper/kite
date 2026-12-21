@@ -1,47 +1,61 @@
 #include "chrome/browser/kite/toolbar_buttons.h"
 
+#include <algorithm>
+#include <memory>
 #include <optional>
+#include <set>
 #include <string>
 #include <utility>
+#include <vector>
 
 #include "base/callback_list.h"
 #include "base/functional/bind.h"
+#include "base/location.h"
 #include "base/memory/raw_ptr.h"
 #include "base/memory/raw_ref.h"
 #include "base/memory/weak_ptr.h"
 #include "base/strings/strcat.h"
 #include "base/strings/string_number_conversions.h"
+#include "base/time/time.h"
+#include "base/timer/timer.h"
 #include "base/values.h"
-#include "chrome/app/chrome_command_ids.h"
+#include "cc/paint/paint_flags.h"
 #include "chrome/app/vector_icons/vector_icons.h"
 #include "chrome/browser/kite/containers.h"
 #include "chrome/browser/kite/kite_panel.h"
+#include "chrome/browser/kite/kite_popover.h"
 #include "chrome/browser/kite/password_lock.h"
 #include "chrome/browser/kite/tab_grouping.h"
 #include "chrome/browser/kite/vpn_service.h"
 #include "chrome/browser/profiles/profile.h"
-#include "chrome/browser/ui/browser_commands.h"
 #include "chrome/browser/ui/browser_window/public/browser_window_interface.h"
 #include "chrome/browser/ui/tabs/tab_strip_model.h"
 #include "chrome/browser/ui/tabs/tab_strip_model_observer.h"
 #include "chrome/browser/ui/views/toolbar/toolbar_button.h"
+#include "chrome/browser/ui/webui/kite/kite_workspaces_handler.h"
 #include "chrome/common/pref_names.h"
+#include "components/download/content/public/all_download_item_notifier.h"
+#include "components/download/public/common/download_item.h"
 #include "components/password_manager/core/browser/password_store/kite_password_lock.h"
 #include "components/prefs/pref_change_registrar.h"
 #include "components/prefs/pref_service.h"
 #include "components/subresource_filter/content/browser/kite_blocked_count.h"
+#include "content/public/browser/download_manager.h"
 #include "content/public/browser/web_contents.h"
+#include "third_party/skia/include/core/SkColor.h"
 #include "ui/accessibility/ax_enums.mojom.h"
 #include "ui/base/metadata/metadata_header_macros.h"
 #include "ui/base/metadata/metadata_impl_macros.h"
-#include "ui/base/window_open_disposition_utils.h"
 #include "ui/color/color_id.h"
 #include "ui/color/color_provider.h"
-#include "ui/events/event.h"
+#include "ui/gfx/canvas.h"
 #include "ui/gfx/geometry/insets.h"
+#include "ui/gfx/geometry/rect_f.h"
 #include "ui/gfx/vector_icon_types.h"
 #include "ui/views/accessibility/view_accessibility.h"
+#include "ui/views/layout/box_layout.h"
 #include "ui/views/layout/flex_layout_types.h"
+#include "ui/views/layout/layout_types.h"
 #include "ui/views/view.h"
 #include "ui/views/view_class_properties.h"
 
@@ -51,12 +65,19 @@ namespace {
 
 constexpr int kFirstToHide = 100;
 constexpr int kBesideTabs = 6;
+constexpr int kBetweenButtons = 2;
+constexpr base::TimeDelta kNoteTime = base::Seconds(6);
+constexpr float kBarWidth = 18.0f;
+constexpr float kBarHeight = 3.0f;
 
-void RunCommand(BrowserWindowInterface* browser,
-                int command,
-                const ui::Event& event) {
-  chrome::ExecuteCommandWithDisposition(
-      browser, command, ui::DispositionFromEventFlags(event.flags()));
+void OpenPanel(BrowserWindowInterface* browser, const std::string& view) {
+  TogglePanel(browser, view);
+}
+
+void ToggleSidebar(BrowserWindowInterface* browser) {
+  PrefService* prefs = browser->GetProfile()->GetPrefs();
+  prefs->SetBoolean(prefs::kVerticalTabsEnabled,
+                    !prefs->GetBoolean(prefs::kVerticalTabsEnabled));
 }
 
 class KitePageButton : public ToolbarButton {
@@ -64,10 +85,19 @@ class KitePageButton : public ToolbarButton {
 
  public:
   KitePageButton(BrowserWindowInterface* browser,
-                 int command,
+                 const std::string& view,
                  const gfx::VectorIcon& icon,
                  const std::u16string& name)
-      : ToolbarButton(base::BindRepeating(&RunCommand, browser, command)) {
+      : KitePageButton(base::BindRepeating(&OpenPanel, browser, view),
+                       icon,
+                       name) {
+    AnchorPopover(browser, view, this);
+  }
+
+  KitePageButton(PressedCallback pressed,
+                 const gfx::VectorIcon& icon,
+                 const std::u16string& name)
+      : ToolbarButton(std::move(pressed)) {
     SetVectorIcon(icon);
     SetLabelFor(name);
     SetProperty(views::kFlexBehaviorKey,
@@ -93,7 +123,7 @@ class KiteShieldButton : public KitePageButton, public TabStripModelObserver {
 
  public:
   explicit KiteShieldButton(BrowserWindowInterface* browser)
-      : KitePageButton(browser, IDC_KITE_SHIELD, kKiteShieldIcon, u"Shield"),
+      : KitePageButton(browser, "shield", kKiteShieldIcon, u"Shield"),
         browser_(browser) {
     strip_ = browser->GetTabStripModel();
     strip_->AddObserver(this);
@@ -177,6 +207,7 @@ class KiteContainerButton : public ToolbarButton, public TabStripModelObserver {
             },
             browser)),
         browser_(browser) {
+    AnchorPopover(browser, "containers", this);
     strip_ = browser->GetTabStripModel();
     strip_->AddObserver(this);
     Show(strip_->GetActiveWebContents());
@@ -241,6 +272,7 @@ class KiteUnlockButton : public ToolbarButton {
             },
             browser)),
         lock_(PasswordLockFor(browser->GetProfile())) {
+    AnchorPopover(browser, "passwords", this);
     const std::u16string label = u"Unlock your saved passwords";
     SetVectorIcon(kKiteKeyIcon);
     SetTooltipText(label);
@@ -265,7 +297,7 @@ class KiteVpnButton : public KitePageButton {
 
  public:
   explicit KiteVpnButton(BrowserWindowInterface* browser)
-      : KitePageButton(browser, IDC_KITE_VPN, kKiteVpnIcon, u"VPN") {
+      : KitePageButton(browser, "vpn", kKiteVpnIcon, u"VPN") {
     subscription_ = VpnService::Get().AddCallback(base::BindRepeating(
         &KiteVpnButton::OnVpnChanged, base::Unretained(this)));
     OnVpnChanged();
@@ -297,44 +329,248 @@ class KiteVpnButton : public KitePageButton {
 BEGIN_METADATA(KiteVpnButton)
 END_METADATA
 
-class KiteSidebarWorkspacesButton : public KitePageButton {
-  METADATA_HEADER(KiteSidebarWorkspacesButton, KitePageButton)
+class KiteWorkspaceChip : public KitePageButton {
+  METADATA_HEADER(KiteWorkspaceChip, KitePageButton)
 
  public:
-  explicit KiteSidebarWorkspacesButton(BrowserWindowInterface* browser)
+  explicit KiteWorkspaceChip(BrowserWindowInterface* browser)
       : KitePageButton(browser,
-                       IDC_KITE_WORKSPACES,
+                       "workspaces",
                        kKiteWorkspacesIcon,
-                       u"Workspaces") {
+                       u"Workspaces"),
+        browser_(browser) {
+    prefs_.Init(browser->GetProfile()->GetPrefs());
+    prefs_.Add(kKiteWorkspacesPrefName,
+               base::BindRepeating(&KiteWorkspaceChip::ShowName,
+                                   base::Unretained(this)));
+  }
+
+  void OnThemeChanged() override {
+    KitePageButton::OnThemeChanged();
+    ShowName();
+  }
+
+ private:
+  void ShowName() {
+    if (!GetColorProvider()) {
+      return;
+    }
+    const std::u16string name = WorkspaceName(browser_);
+    SetHighlight(name, std::nullopt);
+    SetLabelFor(base::StrCat({u"Workspace: ", name}));
+  }
+
+  const raw_ptr<BrowserWindowInterface> browser_;
+  PrefChangeRegistrar prefs_;
+};
+
+BEGIN_METADATA(KiteWorkspaceChip)
+END_METADATA
+
+class KiteWhenSidebarIsOpen {
+ public:
+  KiteWhenSidebarIsOpen(BrowserWindowInterface* browser, views::View* button)
+      : button_(button) {
     prefs_.Init(browser->GetProfile()->GetPrefs());
     prefs_.Add(prefs::kVerticalTabsEnabled,
-               base::BindRepeating(&KiteSidebarWorkspacesButton::Update,
+               base::BindRepeating(&KiteWhenSidebarIsOpen::Update,
                                    base::Unretained(this)));
     Update();
   }
 
  private:
   void Update() {
-    SetVisible(prefs_.prefs()->GetBoolean(prefs::kVerticalTabsEnabled));
+    button_->SetVisible(
+        prefs_.prefs()->GetBoolean(prefs::kVerticalTabsEnabled));
   }
 
+  const raw_ptr<views::View> button_;
   PrefChangeRegistrar prefs_;
+};
+
+class KiteSidebarButton : public KitePageButton {
+  METADATA_HEADER(KiteSidebarButton, KitePageButton)
+
+ public:
+  KiteSidebarButton(BrowserWindowInterface* browser, bool in_toolbar)
+      : KitePageButton(base::BindRepeating(&ToggleSidebar, browser),
+                       kKiteSidebarIcon,
+                       u"Tabs in a sidebar") {
+    if (in_toolbar) {
+      visibility_.emplace(browser, this);
+    }
+  }
+
+ private:
+  std::optional<KiteWhenSidebarIsOpen> visibility_;
+};
+
+BEGIN_METADATA(KiteSidebarButton)
+END_METADATA
+
+class KiteSidebarWorkspacesButton : public KitePageButton {
+  METADATA_HEADER(KiteSidebarWorkspacesButton, KitePageButton)
+
+ public:
+  explicit KiteSidebarWorkspacesButton(BrowserWindowInterface* browser)
+      : KitePageButton(browser,
+                       "workspaces",
+                       kKiteWorkspacesIcon,
+                       u"Workspaces"),
+        visibility_(browser, this) {}
+
+ private:
+  KiteWhenSidebarIsOpen visibility_;
 };
 
 BEGIN_METADATA(KiteSidebarWorkspacesButton)
 END_METADATA
 
+class KiteDownloadsButton : public KitePageButton,
+                            public download::AllDownloadItemNotifier::Observer {
+  METADATA_HEADER(KiteDownloadsButton, KitePageButton)
+
+ public:
+  explicit KiteDownloadsButton(BrowserWindowInterface* browser)
+      : KitePageButton(browser,
+                       "downloads",
+                       kKiteDownloadsIcon,
+                       u"Downloads"),
+        notifier_(browser->GetProfile()->GetDownloadManager(), this) {}
+
+  void OnDownloadCreated(content::DownloadManager* manager,
+                         download::DownloadItem* item) override {
+    Measure();
+  }
+
+  void OnDownloadUpdated(content::DownloadManager* manager,
+                         download::DownloadItem* item) override {
+    Measure();
+    if (item->IsTransient() || !running_.contains(item->GetGuid())) {
+      if (item->GetState() == download::DownloadItem::IN_PROGRESS &&
+          !item->IsTransient()) {
+        running_.insert(item->GetGuid());
+      }
+      return;
+    }
+    if (item->GetState() != download::DownloadItem::IN_PROGRESS) {
+      running_.erase(item->GetGuid());
+      if (item->GetState() == download::DownloadItem::COMPLETE) {
+        Announce(u"Done");
+      }
+    } else if (item->IsDangerous() || item->IsInsecure()) {
+      running_.erase(item->GetGuid());
+      Announce(u"Check");
+    }
+  }
+
+ protected:
+  void PaintButtonContents(gfx::Canvas* canvas) override {
+    KitePageButton::PaintButtonContents(canvas);
+    if (!part_done_ || !GetColorProvider()) {
+      return;
+    }
+    const gfx::RectF track(width() / 2.0f - kBarWidth / 2.0f,
+                           height() - kBarHeight - 2.0f, kBarWidth, kBarHeight);
+    cc::PaintFlags flags;
+    flags.setAntiAlias(true);
+    flags.setColor(SkColorSetA(
+        GetColorProvider()->GetColor(ui::kColorSysOnSurfaceSubtle), 0x55));
+    canvas->DrawRoundRect(track, kBarHeight / 2.0f, flags);
+    gfx::RectF done = track;
+    done.set_width(std::max(kBarHeight, track.width() * *part_done_));
+    flags.setColor(GetColorProvider()->GetColor(ui::kColorSysPrimary));
+    canvas->DrawRoundRect(done, kBarHeight / 2.0f, flags);
+  }
+
+ private:
+  void Measure() {
+    std::optional<float> part;
+    if (content::DownloadManager* manager = notifier_.GetManager()) {
+      content::DownloadManager::DownloadVector items;
+      manager->GetAllDownloads(&items);
+      double received = 0;
+      double total = 0;
+      for (const download::DownloadItem* item : items) {
+        if (item->GetState() == download::DownloadItem::IN_PROGRESS &&
+            !item->IsTransient()) {
+          part = 0.0f;
+          if (item->GetTotalBytes() > 0) {
+            received += item->GetReceivedBytes();
+            total += item->GetTotalBytes();
+          }
+        }
+      }
+      if (total > 0) {
+        part = static_cast<float>(std::min(1.0, received / total));
+      }
+    }
+    if (part.has_value() != part_done_.has_value()) {
+      SetLabelFor(part ? u"Downloads in progress" : u"Downloads");
+    }
+    if (part != part_done_) {
+      part_done_ = part;
+      SchedulePaint();
+    }
+  }
+
+  void Announce(const std::u16string& note) {
+    if (!GetColorProvider()) {
+      return;
+    }
+    SetHighlight(note, std::nullopt);
+    timer_.Start(FROM_HERE, kNoteTime,
+                 base::BindOnce(&KiteDownloadsButton::ClearNote,
+                                base::Unretained(this)));
+  }
+
+  void ClearNote() { SetHighlight(std::u16string(), std::nullopt); }
+
+  download::AllDownloadItemNotifier notifier_;
+  std::optional<float> part_done_;
+  std::set<std::string> running_;
+  base::OneShotTimer timer_;
+};
+
+BEGIN_METADATA(KiteDownloadsButton)
+END_METADATA
+
+class KiteStripStart : public views::View {
+  METADATA_HEADER(KiteStripStart, views::View)
+
+ public:
+  explicit KiteStripStart(BrowserWindowInterface* browser) {
+    SetLayoutManager(std::make_unique<views::BoxLayout>(
+                         views::BoxLayout::Orientation::kHorizontal,
+                         gfx::Insets(), kBetweenButtons))
+        ->set_cross_axis_alignment(views::LayoutAlignment::kCenter);
+    AddChildView(std::make_unique<KiteSidebarButton>(browser, false));
+    AddChildView(std::make_unique<KiteWorkspaceChip>(browser));
+    AddChildView(std::make_unique<KitePageButton>(
+        browser, "scratchpad", kKiteNoteIcon, u"Scratchpad"));
+    SetProperty(views::kCrossAxisAlignmentKey, views::LayoutAlignment::kCenter);
+    SetProperty(views::kMarginsKey, gfx::Insets::TLBR(0, kBesideTabs, 0, 2));
+  }
+};
+
+BEGIN_METADATA(KiteStripStart)
+END_METADATA
+
 }  // namespace
 
-std::unique_ptr<views::View> CreateTabStripButton(
+std::unique_ptr<views::View> CreateTabStripButtons(
     BrowserWindowInterface* browser) {
-  auto button = std::make_unique<KitePageButton>(
-      browser, IDC_KITE_WORKSPACES, kKiteWorkspacesIcon, u"Workspaces");
-  button->SetProperty(views::kCrossAxisAlignmentKey,
-                      views::LayoutAlignment::kCenter);
-  button->SetProperty(views::kMarginsKey,
-                      gfx::Insets::TLBR(0, kBesideTabs, 0, 0));
-  return button;
+  return std::make_unique<KiteStripStart>(browser);
+}
+
+std::unique_ptr<views::View> CreateShieldButton(
+    BrowserWindowInterface* browser) {
+  return std::make_unique<KiteShieldButton>(browser);
+}
+
+std::unique_ptr<views::View> CreateDownloadsButton(
+    BrowserWindowInterface* browser) {
+  return std::make_unique<KiteDownloadsButton>(browser);
 }
 
 std::vector<std::unique_ptr<ToolbarButton>> CreateToolbarButtons(
@@ -342,9 +578,9 @@ std::vector<std::unique_ptr<ToolbarButton>> CreateToolbarButtons(
   std::vector<std::unique_ptr<ToolbarButton>> buttons;
   buttons.push_back(std::make_unique<KiteContainerButton>(browser));
   buttons.push_back(std::make_unique<KiteUnlockButton>(browser));
-  buttons.push_back(std::make_unique<KiteShieldButton>(browser));
-  buttons.push_back(std::make_unique<KiteVpnButton>(browser));
+  buttons.push_back(std::make_unique<KiteSidebarButton>(browser, true));
   buttons.push_back(std::make_unique<KiteSidebarWorkspacesButton>(browser));
+  buttons.push_back(std::make_unique<KiteVpnButton>(browser));
   return buttons;
 }
 

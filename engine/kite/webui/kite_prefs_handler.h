@@ -34,6 +34,7 @@ class KitePrefsHandler : public content::WebUIMessageHandler {
   base::ListValue SearchEngines();
   bool AcceptsValue(const std::string& name, const base::Value& value);
   void HandleGetPrefs(const base::ListValue& args);
+  void HandleGetBlockedWeek(const base::ListValue& args);
   void HandleSetPref(const base::ListValue& args);
   void HandleSetKitePrefs(const base::ListValue& args);
   void HandleGetSearchEngines(const base::ListValue& args);

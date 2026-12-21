@@ -7,6 +7,28 @@ TAB_STYLE = "chrome/browser/ui/views/tabs/common/horizontal_tab_style_views.cc"
 WINDOW_LAYOUT = "chrome/browser/ui/views/frame/layout/browser_view_tabbed_layout_impl.cc"
 TOOLBAR = "chrome/browser/ui/views/toolbar"
 ICONS = ("kite_key", "kite_shield", "kite_vpn", "kite_workspaces")
+DRAWN_ICONS = {
+    "kite_bookmarks": "bookmarks",
+    "kite_containers": "chip",
+    "kite_downloads": "downloads",
+    "kite_extensions": "extensions",
+    "kite_file": "file",
+    "kite_find": "find",
+    "kite_history": "history",
+    "kite_info": "info",
+    "kite_new_tab": "tab-new",
+    "kite_note": "note",
+    "kite_exit": "exit",
+    "kite_printer": "printer",
+    "kite_private": "private",
+    "kite_settings": "settings",
+    "kite_sidebar": "sidebar",
+    "kite_sync": "cloud",
+    "kite_tools": "command",
+    "kite_trash": "trash",
+    "kite_window": "window",
+    "kite_zoom": "search",
+}
 
 SEPARATE_TABS = """  if (path_type == TabStyle::PathType::kHighlight ||
       path_type == TabStyle::PathType::kHitTest) {
@@ -77,6 +99,7 @@ PAGE_CORNERS_SET = """    views().multi_contents_view->SetBackgroundRadii(conten
   }
 """
 
+EXTENSIONS_ADDED = "  if (extensions_container) {\n    extensions_container_ = AddChildView(std::move(extensions_container));\n"
 BATTERY = "  // Only show the Battery Saver button when it is not controlled by the OS. On\n"
 BUTTONS = """  for (auto& button : kite::CreateToolbarButtons(browser_)) {
     AddChildView(std::move(button));
@@ -116,6 +139,60 @@ def frame_page(src):
     features.replace_once(layout, PAGE_PLACED, FRAMED_PAGE_PLACED + PAGE_PLACED)
     features.replace_once(layout, CORNERS_SET, PAGE_CORNERS_SET)
 
+
+DOWNLOADS_BUTTON = """  AddChildView(kite::CreateDownloadsButton(browser_));
+
+"""
+DIVIDER_HIDDEN = ".SetViewHidden(toolbar_divider_, !extensions_container_->GetVisible());"
+NO_EXTENSIONS = """  if (!toolbar_view_model_->HasAnyExtensions()) {
+    return false;
+  }
+
+  // All other display modes are constantly visible.
+"""
+
+DOWNLOAD_BUBBLE_START = """void DownloadToolbarUIController::ShowBubble(
+    DownloadBubbleMode mode,
+    std::optional<ContentId> content_id) {
+"""
+
+LOCATION_BAR = "chrome/browser/ui/views/location_bar/location_bar_view"
+LOCATION_MEMBER = "  const raw_ptr<BrowserWindowInterface> browser_;\n"
+LOCATION_FILLED = "  auto clear_all_button = views::CreateVectorImageButton(base::BindRepeating(\n"
+SHIELD_ADDED = """  if (browser_ &&
+      browser_->GetType() == BrowserWindowInterface::Type::TYPE_NORMAL) {
+    kite_shield_ = AddChildView(kite::CreateShieldButton(browser_));
+  }
+
+"""
+LOCATION_HINT = "  add_trailing_decoration(ai_mode_hint_label_, /*intra_item_padding=*/0,\n"
+SHIELD_PLACED = """  if (kite_shield_) {
+    add_trailing_decoration(kite_shield_, /*intra_item_padding=*/0,
+                            /*edge_padding=*/trailing_decorations_edge_padding);
+  }
+"""
+LOCATION_MINIMUM = "  int trailing_width = IncrementalMinimumWidth(page_action_container_);\n"
+SHIELD_MINIMUM = """  if (kite_shield_) {
+    trailing_width += IncrementalMinimumWidth(kite_shield_);
+  }
+"""
+
+MENU_SIZES = """MenuConfig::MenuConfig() {
+  InitCommon();
+  InitPlatform();
+}
+"""
+KITE_MENU_SIZES = """MenuConfig::MenuConfig() {
+  InitCommon();
+  InitPlatform();
+  corner_radius = 20;
+  auxiliary_corner_radius = 16;
+  item_corner_radius = 11;
+  item_vertical_margin = 8;
+  menu_horizontal_border_size = 6;
+  rounded_menu_vertical_border_size = 6;
+}
+"""
 
 SKY = """void ToolbarView::OnPaintBackground(gfx::Canvas* canvas) {
   AccessiblePaneView::OnPaintBackground(canvas);
@@ -162,7 +239,7 @@ STRIP_ADDED = "  tab_strip_ = AddChildView(CreateTabStrip(this, browser_view));\
 STRIP_BUTTON = """  if (browser &&
       browser->GetType() == BrowserWindowInterface::Type::TYPE_NORMAL &&
       !browser->GetProfile()->IsOffTheRecord()) {
-    kite_button_ = AddChildView(kite::CreateTabStripButton(browser));
+    kite_button_ = AddChildView(kite::CreateTabStripButtons(browser));
   }
 
 """
@@ -193,15 +270,75 @@ def add_buttons(src, kite):
     for name in ICONS:
         (icons / f"{name}.icon").parent.mkdir(parents=True, exist_ok=True)
         shutil.copyfile(kite / "engine/kite/icons" / f"{name}.icon", icons / f"{name}.icon")
+    for name, drawing in DRAWN_ICONS.items():
+        svg = (kite / "assets/icons" / f"{drawing}.svg").read_text(encoding="utf-8")
+        features.write(icons / f"{name}.icon", kite_icons.convert(svg))
+    names = sorted((*ICONS, *DRAWN_ICONS))
     first = '    # go/keep-sorted start\n    "account_add_chrome_refresh_old.icon",\n'
     features.replace_once(
-        icons / "BUILD.gn", first, "".join(f'    "{name}.icon",\n' for name in ICONS) + first
+        icons / "BUILD.gn", first, "".join(f'    "{name}.icon",\n' for name in names) + first
     )
     build = src / TOOLBAR / "BUILD.gn"
-    features.replace_once(build, '    "toolbar_view.cc",\n', '    "toolbar_view.cc",\n    "//chrome/browser/kite/containers.cc",\n    "//chrome/browser/kite/kite_panel.cc",\n    "//chrome/browser/kite/password_lock.cc",\n    "//chrome/browser/kite/tab_grouping.cc",\n    "//chrome/browser/kite/toolbar_buttons.cc",\n')
+    features.replace_once(build, '    "toolbar_view.cc",\n', '    "toolbar_view.cc",\n    "//chrome/browser/kite/containers.cc",\n    "//chrome/browser/kite/kite_panel.cc",\n    "//chrome/browser/kite/kite_popover.cc",\n    "//chrome/browser/kite/kite_menu.cc",\n    "//chrome/browser/kite/password_lock.cc",\n    "//chrome/browser/kite/tab_grouping.cc",\n    "//chrome/browser/kite/toolbar_buttons.cc",\n')
     view = src / TOOLBAR / "toolbar_view.cc"
     features.add_include(view, "chrome/browser/ui/views/toolbar/toolbar_view.h", "chrome/browser/kite/toolbar_buttons.h")
-    features.replace_once(view, BATTERY, BUTTONS + BATTERY)
+    features.replace_once(view, EXTENSIONS_ADDED, BUTTONS + EXTENSIONS_ADDED)
+    features.replace_once(view, BATTERY, DOWNLOADS_BUTTON + BATTERY)
+    features.replace_once(view, DIVIDER_HIDDEN, ".SetViewHidden(toolbar_divider_, true);")
+    features.replace_once(
+        src / "chrome/browser/ui/views/extensions/extensions_toolbar_desktop.cc",
+        NO_EXTENSIONS,
+        "  // All other display modes are constantly visible.\n",
+    )
+
+
+def use_kite_pages(src):
+    pages = src / "chrome/browser/ui/chrome_pages.cc"
+    features.replace_once(
+        pages,
+        "  ShowSingletonTabOverwritingNTP(browser, GURL(kChromeUIDownloadsURL));\n",
+        '  ShowSingletonTabOverwritingNTP(browser, GURL("chrome://kite/downloads"));\n',
+    )
+    features.replace_once(
+        pages,
+        "  ShowSingletonTabIgnorePathOverwriteNTP(browser, GetSettingsUrl(sub_page));\n",
+        '  ShowSingletonTabIgnorePathOverwriteNTP(\n'
+        '      browser, sub_page.empty() ? GURL("chrome://kite/settings")\n'
+        '                                : GetSettingsUrl(sub_page));\n',
+    )
+    controller = src / "chrome/browser/ui/views/download/bubble/download_toolbar_ui_controller.cc"
+    features.add_include(controller, "chrome/browser/download/bubble/download_display_controller.h", "chrome/browser/kite/kite_popover.h")
+    replace_body(controller, "void DownloadToolbarUIController::Show() {\n", "")
+    replace_body(controller, "void DownloadToolbarUIController::ShowDetails() {\n", "")
+    replace_body(
+        controller,
+        DOWNLOAD_BUBBLE_START,
+        '  if (!kite::IsPopoverOpen(browser_view_->browser(), "downloads")) {\n'
+        '    kite::TogglePopover(browser_view_->browser(), "downloads");\n  }\n',
+    )
+
+
+def replace_body(path, start, body):
+    text = features.read(path)
+    if text.count(start) != 1:
+        raise features.FeatureError(f"{start.strip()} not found exactly once in {path}")
+    opened = text.index(start) + len(start)
+    closed = text.index("\n}\n", opened) + 1 if not text.startswith("}\n", opened) else opened
+    features.write(path, text[:opened] + body + text[closed:])
+
+
+def add_shield_to_address(src):
+    header = src / f"{LOCATION_BAR}.h"
+    code = src / f"{LOCATION_BAR}.cc"
+    features.replace_once(header, LOCATION_MEMBER, LOCATION_MEMBER + "  raw_ptr<views::View> kite_shield_ = nullptr;\n")
+    features.add_include(code, "chrome/browser/ui/views/location_bar/location_bar_view.h", "chrome/browser/kite/toolbar_buttons.h")
+    features.replace_once(code, LOCATION_FILLED, SHIELD_ADDED + LOCATION_FILLED)
+    features.replace_once(code, LOCATION_HINT, SHIELD_PLACED + LOCATION_HINT)
+    features.replace_once(code, LOCATION_MINIMUM, LOCATION_MINIMUM + SHIELD_MINIMUM)
+
+
+def round_menus(src):
+    features.replace_once(src / "ui/views/controls/menu/menu_config.cc", MENU_SIZES, KITE_MENU_SIZES)
 
 
 def quiet_window(src):
@@ -233,6 +370,9 @@ def apply(src, kite):
     frame_page(src)
     add_buttons(src, kite)
     add_strip_button(src)
+    add_shield_to_address(src)
+    round_menus(src)
+    use_kite_pages(src)
     quiet_window(src)
     paint_sky(src)
     kite_icons.apply(src, kite)

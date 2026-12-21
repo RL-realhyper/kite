@@ -20,6 +20,8 @@ export const pageStyles = css`
   :host([compact]) { max-width: none; padding: 4px 16px 24px; }
   :host([compact]) h1 { font-size: 32px; }
   :host([compact]) .card { margin-top: 14px; padding: 16px 18px; }
+  :host([embedded]) { max-width: none; padding: 0; }
+  :host([embedded]) h1 { display: none; }
   .warn { margin-top: 14px; color: var(--kite-theme-text-primary); }
 `;
 

@@ -9,6 +9,7 @@
 #include "base/memory/weak_ptr.h"
 #include "base/no_destructor.h"
 #include "base/strings/string_util.h"
+#include "base/strings/utf_string_conversions.h"
 #include "base/task/single_thread_task_runner.h"
 #include "base/uuid.h"
 #include "chrome/browser/profiles/profile.h"
@@ -172,6 +173,29 @@ bool IsToken(const std::string& value) {
 }
 
 }  // namespace
+
+namespace kite {
+
+std::u16string WorkspaceName(BrowserWindowInterface* window) {
+  const base::DictValue& store =
+      window->GetProfile()->GetPrefs()->GetDict(kKiteWorkspacesPrefName);
+  const base::ListValue* items = store.FindList("items");
+  if (!items || items->empty()) {
+    return u"Personal";
+  }
+  const std::string current = CurrentWorkspace(window, store);
+  for (const base::Value& item : *items) {
+    const base::DictValue* found = item.GetIfDict();
+    const std::string* id = found ? found->FindString("id") : nullptr;
+    const std::string* name = found ? found->FindString("name") : nullptr;
+    if (id && name && *id == current && !name->empty()) {
+      return base::UTF8ToUTF16(*name);
+    }
+  }
+  return u"Workspaces";
+}
+
+}  // namespace kite
 
 KiteWorkspacesHandler::KiteWorkspacesHandler() = default;
 
@@ -360,8 +384,8 @@ void KiteWorkspacesHandler::HandleSwitch(const base::ListValue& args) {
       next = tabs->Clone();
     }
     store->Set("current", id);
+    SetClaim(browser, id);
   }
-  SetClaim(browser, id);
   ResolveJavascriptCallback(args[0], base::Value(true));
   base::SingleThreadTaskRunner::GetCurrentDefault()->PostTask(
       FROM_HERE,

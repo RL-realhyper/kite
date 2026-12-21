@@ -1,11 +1,13 @@
 import { LitElement, css, html, nothing } from 'lit';
 import { repeat } from 'lit/directives/repeat.js';
-import { bridge } from '../lib/bridge';
+import { bridge, type DownloadItem } from '../lib/bridge';
+import { isActive, progressOf } from '../lib/downloads';
 import type { Prefs } from '../lib/prefs';
 import { applyAppearance } from '../lib/theme';
 import { focusRing } from '../components/controls';
 import { SITE_URL, BrowserModel, hostOf, titleFor, type Tab } from './model';
 import { extensionTile, tileStyles, type SidebarMode } from './panels';
+import './downloads-bubble';
 import './screenshot';
 import './bookmarks-bar';
 import './workspaces';
@@ -46,10 +48,11 @@ const ARTICLES: Record<string, string[]> = {
 };
 
 export class KiteBrowser extends LitElement {
-  static properties = { prefs: { state: true }, tick: { state: true }, panel: { state: true }, editing: { state: true }, vpn: { state: true }, crashNotice: { state: true }, newVersion: { state: true }, shooting: { state: true }, wipe: { state: true }, toast: { state: true }, zoomTick: { state: true }, exts: { state: true }, padOpen: { state: true }, dropping: { state: true } };
+  static properties = { prefs: { state: true }, tick: { state: true }, panel: { state: true }, editing: { state: true }, vpn: { state: true }, crashNotice: { state: true }, newVersion: { state: true }, shooting: { state: true }, wipe: { state: true }, toast: { state: true }, zoomTick: { state: true }, exts: { state: true }, padOpen: { state: true }, downloads: { state: true }, dropping: { state: true } };
   zoomTick = 0;
   exts: Extension[] = [];
   padOpen = false;
+  downloads: DownloadItem[] = [];
   dropping = false;
   private bookmarks = new BookmarkStore();
   private files = new LocalFiles();
@@ -95,7 +98,7 @@ export class KiteBrowser extends LitElement {
     .tb[aria-pressed='true'] { background: var(--kite-theme-accent-lavender); color: var(--kite-theme-accent-default); }
     .tb:disabled { opacity: 0.35; pointer-events: none; }
     .tb .dot { position: absolute; right: 7px; top: 7px; width: 7px; height: 7px; border-radius: 50%; background: #2DA37A; box-shadow: 0 0 0 2px var(--kite-theme-bg-surface-strong); }
-    .tb .ring { position: absolute; inset: 4px; border-radius: 50%; background: conic-gradient(var(--kite-theme-accent-default) var(--p), transparent 0); mask: radial-gradient(circle, transparent 12px, #000 12.5px); opacity: 0.9; }
+    .tb .ring { position: absolute; left: 7px; right: 7px; bottom: 3px; height: 3px; border-radius: 2px; background: linear-gradient(90deg, var(--kite-theme-accent-default), #F3A6C8) 0 0 / var(--p) 100% no-repeat, var(--kite-theme-border-subtle); }
     .omni { flex: 1; min-width: 0; display: flex; align-items: center; gap: 8px; height: 44px; padding: 0 4px 0 16px; border-radius: 999px; margin: 0 4px;
       background: var(--kite-theme-bg-surface-sunken); box-shadow: inset 0 0 0 1px var(--kite-theme-border-subtle); transition: box-shadow var(--kite-motion-duration-base), background var(--kite-motion-duration-base); }
     .omni.focused { background: var(--kite-theme-bg-surface-strong); box-shadow: inset 0 0 0 1.5px color-mix(in srgb, var(--kite-theme-focus-ring) 65%, transparent); }
@@ -191,6 +194,8 @@ export class KiteBrowser extends LitElement {
     this.crashNotice = this.model.crashed && Boolean(this.prefs['startup.restoreAfterCrash']);
     this.exts = await bridge().getExtensions();
     bridge().onExtensionsChanged((items) => (this.exts = items));
+    this.downloads = await bridge().getDownloads();
+    bridge().onDownloadsChanged((items) => (this.downloads = items));
     this.syncSleep();
     this.model.subscribe(() => this.tick++);
     bridge().onPrefsChanged((p) => { this.prefs = p; this.applyPrefs(p); this.syncSleep(); });
@@ -489,6 +494,7 @@ export class KiteBrowser extends LitElement {
       @click=${() => { if (panel) this.panel = this.panel === panel ? null : panel; else if (id === 'home') this.go('kite://newtab'); else if (id === 'sidebar') bridge().setPref('tabs.layout', this.prefs['tabs.layout'] === 'vertical' ? 'horizontal' : 'vertical'); else this.menuAction(id); }}>
       <kite-icon name=${icon} size="20"></kite-icon>
       ${id === 'vpn' && this.vpn === 'on' ? html`<span class="dot"></span>` : nothing}
+      ${id === 'downloads' && this.downloads.some(isActive) ? html`<span class="ring" style="--p:${progressOf(this.downloads) * 100}%"></span>` : nothing}
     </button>`;
   }
 

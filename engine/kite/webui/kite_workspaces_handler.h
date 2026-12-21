@@ -11,6 +11,12 @@ class Profile;
 
 inline constexpr char kKiteWorkspacesPrefName[] = "kite.workspaces";
 
+namespace kite {
+
+std::u16string WorkspaceName(BrowserWindowInterface* window);
+
+}  // namespace kite
+
 class KiteWorkspacesHandler : public content::WebUIMessageHandler {
  public:
   KiteWorkspacesHandler();

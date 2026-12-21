@@ -1,7 +1,8 @@
 import { LitElement, css, nothing } from 'lit';
 import { html } from '../lib/i18n';
 import { keyed } from 'lit/directives/keyed.js';
-import { bridge, nativeSettings } from '../lib/bridge';
+import { bridge, nativeSettings, type ImportSource } from '../lib/bridge';
+import type { ImportDialog } from '../settings/dialogs';
 import { applyAppearance, watchSystemAppearance } from '../lib/theme';
 import { focusRing } from '../components/controls';
 import { engineName } from '../lib/native-prefs';
@@ -36,12 +37,13 @@ function motionAllowed(): boolean {
 const pause = (ms: number) => new Promise((resolve) => setTimeout(resolve, ms));
 
 export class WelcomeApp extends LitElement {
-  static properties = { prefs: { state: true }, step: { state: true }, engines: { state: true }, leaving: { state: true }, closing: { state: true } };
+  static properties = { prefs: { state: true }, step: { state: true }, engines: { state: true }, leaving: { state: true }, closing: { state: true }, note: { state: true } };
   prefs: Prefs = {};
   step: Step = 'welcome';
   engines: Choice[] = FALLBACK_ENGINES;
   leaving = false;
   closing = false;
+  note = '';
 
   static styles = [focusRing, css`
     :host { display: grid; place-items: center; min-height: 100vh; padding: 32px 16px; box-sizing: border-box; font-family: var(--kite-font-family-ui);
@@ -93,6 +95,7 @@ export class WelcomeApp extends LitElement {
 
   async connectedCallback() {
     super.connectedCallback();
+    this.addEventListener('settings-action', (event) => this.bring((event as CustomEvent).detail));
     this.prefs = await bridge().getPrefs();
     applyAppearance(this.prefs);
     watchSystemAppearance(() => applyAppearance(this.prefs));
@@ -130,8 +133,12 @@ export class WelcomeApp extends LitElement {
     else location.href = 'newtab.html';
   }
 
-  private openImport() {
-    if (insideKite) window.open('chrome://settings/importData', '_blank');
+  private async bring({ name, detail }: { name: string; detail: unknown }) {
+    this.note = '';
+    try {
+      const source = name === 'import-pick' ? await bridge().pickImportPath(detail as 'file' | 'folder') : detail as ImportSource;
+      if (source) (this.renderRoot.querySelector('kite-import-dialog') as ImportDialog).openFor(source);
+    } catch { this.note = 'Kite found no bookmarks there'; }
   }
 
   private pick(value: string) {
@@ -152,8 +159,9 @@ export class WelcomeApp extends LitElement {
       case 'import':
         return html`<kite-icon name="downloads" size="40"></kite-icon>
           <h1>Bring your stuff</h1>
-          <p>Copy bookmarks, history and search engines from Chrome, Edge, Brave, Firefox and other browsers on this device, or bookmarks from a file. Nothing leaves your device, and your other browser isn’t changed.</p>
-          <div><kite-button tone="secondary" icon="downloads" @click=${() => this.openImport()} ?disabled=${!insideKite}>Choose what to import</kite-button></div>`;
+          <p>Nothing leaves your device, and your other browser isn’t changed.</p>
+          <kite-import-card></kite-import-card>
+          ${this.note ? html`<p role="status">${this.note}</p>` : nothing}`;
       case 'search': {
         const current = String(this.prefs['search.engine'] ?? 'duckduckgo');
         return html`<kite-icon name="search" size="40"></kite-icon>
@@ -180,7 +188,8 @@ export class WelcomeApp extends LitElement {
           <kite-button tone="primary" @click=${() => this.next()}>${last ? 'Start browsing' : 'Next'}</kite-button>
         </div>
       </div>
-    </main>`;
+    </main>
+    <kite-import-dialog></kite-import-dialog>`;
   }
 }
 

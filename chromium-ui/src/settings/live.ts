@@ -4,23 +4,44 @@ import type { Category, Row, Section } from './schema';
 
 type Native = NonNullable<ReturnType<typeof nativeSettings>>;
 
-const WORKING_ACTIONS = new Set(['open-whats-new', 'export-settings', 'import-settings']);
+const WORKING_ACTIONS = new Set(['open-whats-new', 'export-settings', 'import-settings', 'default-browser']);
 
-const BROWSER_LINKS: Section = {
-  title: 'More from the browser',
-  rows: [
-    { kind: 'link', label: 'Import bookmarks, passwords and settings', description: 'From another browser on this device or a bookmarks file.', action: 'chrome:settings/importData', icon: 'downloads' },
-    { kind: 'link', label: 'Workspaces', description: 'Keep separate sets of tabs and switch between them.', action: 'chrome:kite/workspaces', icon: 'layers' },
-    { kind: 'link', label: 'Shield and site identity', description: 'Block ads and trackers, and choose which browser a site sees.', action: 'chrome:kite/shield', icon: 'shield' },
-    { kind: 'link', label: 'Sync', description: 'Share bookmarks, settings and open tabs between your devices, without an account.', action: 'chrome:kite/sync', icon: 'cloud' },
-    { kind: 'link', label: 'VPN', description: 'Send Kite’s traffic through your own Mullvad account.', action: 'chrome:kite/vpn', icon: 'vpn' },
-    { kind: 'link', label: 'Master password', description: 'Lock your saved passwords with a password only you know.', action: 'chrome:kite/passwords', icon: 'key' },
-    { kind: 'link', label: 'Scratchpad', description: 'Notes that stay encrypted on this device.', action: 'chrome:kite/scratchpad', icon: 'note' },
-    { kind: 'link', label: 'Look inside a file', description: 'Preview text, tables, images and more without uploading anything.', action: 'chrome:kite/files', icon: 'file' },
-    { kind: 'link', label: 'All browser settings', description: 'Every Chromium setting, including site permissions, passwords and profiles.', action: 'chrome:settings', icon: 'settings' },
-    { kind: 'link', label: 'Version and engine details', action: 'chrome:version', icon: 'info' },
-  ],
+const door = (icon: string, label: string, action: string, description?: string): Row => ({ kind: 'link', icon, label, action: `chrome:${action}`, description });
+
+const DOORS: Record<string, Section> = {
+  shield: { title: 'More Shield controls', rows: [
+    door('shield', 'Shield for each site', 'kite/shield', 'Filter lists, sites with their own rules and the identity Kite shows.'),
+  ] },
+  privacy: { title: 'Your data', rows: [
+    door('trash', 'Delete browsing data', 'settings/clearBrowserData', 'History, cookies, cached files and more.'),
+    door('globe', 'Site permissions', 'settings/content', 'Camera, microphone, location, notifications and more.'),
+  ] },
+  passwords: { title: 'Your passwords', rows: [
+    door('key', 'Saved passwords', 'password-manager/passwords', 'See, change and export what Kite remembers.'),
+    door('lock', 'Master password', 'kite/passwords', 'Lock your saved passwords with a password only you know.'),
+  ] },
+  extensions: { title: 'Extensions', rows: [
+    door('extensions', 'Your extensions', 'extensions', 'Turn them on or off, choose where they run, and add new ones.'),
+    door('command', 'Extension shortcuts', 'extensions/shortcuts'),
+  ] },
+  downloads: { title: 'Your files', rows: [
+    door('downloads', 'All downloads', 'kite/downloads', 'Everything you downloaded, with speed and progress.'),
+    door('file', 'Look inside a file', 'kite/files', 'Preview text, tables, images and more without uploading anything.'),
+  ] },
+  languages: { title: 'More languages', rows: [
+    door('globe', 'Language list', 'settings/languages', 'Choose the languages you read and the ones Kite checks spelling in.'),
+  ] },
+  tabs: { title: 'Sets of tabs', rows: [
+    door('layers', 'Workspaces', 'kite/workspaces', 'Keep separate sets of tabs and switch between them.'),
+    door('note', 'Scratchpad', 'kite/scratchpad', 'Notes that stay encrypted on this device.'),
+  ] },
+  system: { title: 'More from the browser', rows: [
+    door('settings', 'All browser settings', 'settings', 'Every Chromium setting, including site permissions, passwords and profiles.'),
+    door('info', 'Version and engine details', 'version'),
+  ] },
 };
+
+const LIVE_PAGES: Record<string, string> = { vpn: 'kite-vpn-page', sync: 'kite-sync-page' };
 
 function liveRow(row: Row, native: Native): Row | null {
   if (row.kind === 'widget') return KITE_WIDGETS.has(row.widget) ? row : null;
@@ -40,16 +61,19 @@ function liveRow(row: Row, native: Native): Row | null {
   return row;
 }
 
+function liveSections(category: Category, native: Native): Section[] {
+  const page = LIVE_PAGES[category.id];
+  if (page) return [{ title: '', bare: true, rows: [{ kind: 'widget', widget: page }] }];
+  const sections = category.sections
+    .map((section) => ({ ...section, rows: section.rows.map((row) => liveRow(row, native)).filter((row): row is Row => row !== null) }))
+    .filter((section) => section.rows.length > 0);
+  const doors = DOORS[category.id];
+  if (!doors) return sections;
+  return category.id === 'extensions' || category.id === 'passwords' ? [doors, ...sections] : [...sections, doors];
+}
+
 export function liveCategories(categories: Category[], native: Native): Category[] {
-  const result: Category[] = [];
-  for (const category of categories) {
-    const sections = category.sections
-      .map((section) => ({ ...section, rows: section.rows.map((r) => liveRow(r, native)).filter((r): r is Row => r !== null) }))
-      .filter((section) => section.rows.length > 0);
-    if (category.id === 'start') sections.unshift(BROWSER_LINKS);
-    if (sections.length) result.push({ ...category, sections });
-  }
-  return result;
+  return categories.map((category) => ({ ...category, sections: liveSections(category, native) })).filter((category) => category.sections.length > 0);
 }
 
 export function isLocked(row: Row, native: Native): boolean {

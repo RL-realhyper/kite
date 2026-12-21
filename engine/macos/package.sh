@@ -61,11 +61,16 @@ arch="${target_cpu}"
 [[ "${arch}" == "x86-64" ]] && arch="x86_64"
 name="${slug}-${version}-macos-${arch}.dmg"
 mkdir -p "${root}/release_asset"
-"${src}/chrome/installer/mac/pkg-dmg" \
-  --sourcefile --source "${app}" \
-  --target "${root}/release_asset/${name}" \
-  --volname "${product}" --symlink /Applications:/Applications \
-  --format UDBZ --verbosity 2
+target="${root}/release_asset/${name}"
+if ! bash "${kite}/engine/macos/disk.sh" "${app}" "${product}" "${kite}/packaging/icons/$([[ "${channel}" == stable ]] || echo "${channel}/")${slug}.icns" "${target}"; then
+  echo "::warning title=Plain disk image::The drawn disk image could not be made, so a plain one is used."
+  rm -f "${target}"
+  "${src}/chrome/installer/mac/pkg-dmg" \
+    --sourcefile --source "${app}" \
+    --target "${target}" \
+    --volname "${product}" --symlink /Applications:/Applications \
+    --format UDBZ --verbosity 2
+fi
 
 printf 'file_name=%s\n' "${name}" >> "${GITHUB_OUTPUT:-/dev/null}"
 ls -la "${root}/release_asset"

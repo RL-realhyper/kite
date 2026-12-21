@@ -1,6 +1,7 @@
 import { css, nothing } from 'lit';
 import { html, t } from '../lib/i18n';
 import { GROUP_COLORS, type GroupColor } from '../browser/model';
+import { WorkspacesPanel } from '../browser/workspaces';
 import { sendWithPromise } from '../lib/native-prefs';
 import { KitePage, pageStyles } from './page';
 
@@ -45,26 +46,26 @@ class WorkspacesPage extends KitePage {
     catch { this.problem = 'Kite couldn’t do that. The workspace may be open in another window.'; return false; }
   }
 
-  private async open(space: Space) {
+  protected async open(space: Space) {
     if (this.busy || space.id === this.spaces?.current) return;
     this.busy = true;
     try { await sendWithPromise('kiteSwitchWorkspace', space.id); }
     catch { this.problem = 'Kite couldn’t open that workspace. It may be open in another window.'; this.busy = false; }
   }
 
-  private erase(space: Space) {
+  protected erase(space: Space) {
     if (this.deleting !== space.id) { this.deleting = space.id; return; }
     this.deleting = '';
     this.send('kiteRemoveWorkspace', space.id);
   }
 
-  private create() {
+  protected create() {
     const used = new Set(this.spaces?.items.map((item) => item.color));
     const color = (Object.keys(GROUP_COLORS) as GroupColor[]).find((item) => !used.has(item)) ?? 'sky';
     this.editing = { id: '', name: '', color, icon: 'cloud', count: 0, elsewhere: false };
   }
 
-  private async save() {
+  protected async save() {
     const { editing } = this;
     if (!editing) return;
     const { id, color, icon } = editing;
@@ -105,4 +106,46 @@ class WorkspacesPage extends KitePage {
   }
 }
 
+class WorkspacesPopover extends WorkspacesPage {
+  static styles = [...WorkspacesPanel.styles, css`
+    .space[disabled] { opacity: 0.6; cursor: default; }
+    p { margin: 0 8px 8px; font-size: 13px; line-height: 1.5; color: var(--kite-theme-text-secondary); }
+  `];
+
+  private renderForm(space: Space, removable: boolean) {
+    const change = (patch: Partial<Space>) => { this.editing = { ...space, ...patch }; };
+    return html`<div class="edit">
+      <input aria-label="Workspace name" placeholder="Work, travel, reading…" maxlength="30" .value=${space.name} @input=${(event: Event) => change({ name: (event.target as HTMLInputElement).value })} @keydown=${(event: KeyboardEvent) => { if (event.key === 'Enter') this.save(); }} />
+      <div class="picks" role="group" aria-label="Colour">${(Object.keys(GROUP_COLORS) as GroupColor[]).map((color) => html`<button class="sw" aria-label=${color} aria-pressed=${String(space.color === color)} style="background:${GROUP_COLORS[color]}" @click=${() => change({ color })}></button>`)}</div>
+      <div class="picks" role="group" aria-label="Icon">${ICONS.map((icon) => html`<button class="pick" aria-label=${icon} aria-pressed=${String(space.icon === icon)} @click=${() => change({ icon })}><kite-icon name=${icon} size="18"></kite-icon></button>`)}</div>
+      <div class="ends">
+        ${removable ? html`<kite-button tone="ghost" @click=${() => this.erase(space)}>${this.deleting === space.id ? t('Delete {0} saved tabs?', space.count) : 'Delete'}</kite-button>` : html`<kite-button tone="ghost" @click=${() => (this.editing = null)}>Cancel</kite-button>`}
+        <kite-button tone="primary" @click=${() => this.save()}>Save</kite-button>
+      </div>
+    </div>`;
+  }
+
+  render() {
+    const { spaces, editing } = this;
+    if (!spaces?.available) return html`<div class="head"><h2>Workspaces</h2><div class="muted">${spaces ? 'Workspaces aren’t available in private windows.' : this.problem}</div></div>`;
+    return html`
+      <div class="head"><h2>Workspaces</h2><div class="muted">Each one keeps its own tabs and groups.</div></div>
+      ${this.problem ? html`<p role="alert">${this.problem}</p>` : nothing}
+      ${spaces.items.map((space) => {
+        const current = space.id === spaces.current;
+        const open = editing?.id === space.id;
+        return html`<div class="line">
+          <button class="space" aria-current=${String(current)} ?disabled=${space.elsewhere || this.busy} @click=${() => this.open(space)}>
+            <span class="orb" style="--c:${GROUP_COLORS[space.color] ?? GROUP_COLORS.sky}"><kite-icon name=${space.icon} size="18"></kite-icon></span>
+            <span class="grow">${space.name || 'Unnamed'}<div class="count">${space.elsewhere ? 'In another window · ' : ''}${space.count} ${space.count === 1 ? 'tab' : 'tabs'}</div></span>
+            ${current ? html`<kite-icon name="check" size="18"></kite-icon>` : nothing}
+          </button>
+          <button class="mini" aria-label=${t('Edit {0}', space.name)} aria-expanded=${String(open)} @click=${() => (this.editing = open ? null : space)}><kite-icon name="more" size="16"></kite-icon></button>
+        </div>${open && editing ? this.renderForm(editing, !current && !space.elsewhere && spaces.items.length > 1) : nothing}`;
+      })}
+      ${editing && !editing.id ? this.renderForm(editing, false) : html`<div class="new"><kite-button tone="secondary" icon="plus" @click=${() => this.create()}>New workspace</kite-button></div>`}`;
+  }
+}
+
 customElements.define('kite-workspaces-page', WorkspacesPage);
+customElements.define('kite-workspaces-popover', WorkspacesPopover);

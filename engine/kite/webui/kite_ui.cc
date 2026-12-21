@@ -4,10 +4,12 @@
 
 #include "chrome/browser/profiles/profile.h"
 #include "chrome/browser/ui/webui/kite/kite_containers_handler.h"
+#include "chrome/browser/ui/webui/kite/kite_downloads_handler.h"
 #include "chrome/browser/ui/webui/kite/kite_panel_handler.h"
 #include "chrome/browser/ui/webui/kite/kite_password_handler.h"
 #include "chrome/browser/ui/webui/kite/kite_prefs_handler.h"
 #include "chrome/browser/ui/webui/kite/kite_sites_handler.h"
+#include "chrome/browser/ui/webui/kite/kite_start_handler.h"
 #include "chrome/browser/ui/webui/kite/kite_sync_handler.h"
 #include "chrome/browser/ui/webui/kite/kite_translator_handler.h"
 #include "chrome/browser/ui/webui/kite/kite_update_handler.h"
@@ -26,6 +28,7 @@ KiteUI::KiteUI(content::WebUI* web_ui) : content::WebUIController(web_ui) {
   webui::SetupWebUIDataSource(source, kKiteWebuiResources,
                               IDR_KITE_WEBUI_SETTINGS_HTML);
   source->AddResourcePath("settings", IDR_KITE_WEBUI_SETTINGS_HTML);
+  source->AddResourcePath("downloads", IDR_KITE_WEBUI_DOWNLOADS_HTML);
   source->AddResourcePath("welcome", IDR_KITE_WEBUI_WELCOME_HTML);
   source->AddResourcePath("scratchpad", IDR_KITE_WEBUI_SCRATCHPAD_HTML);
   source->AddResourcePath("files", IDR_KITE_WEBUI_FILES_HTML);
@@ -59,10 +62,12 @@ KiteUI::KiteUI(content::WebUI* web_ui) : content::WebUIController(web_ui) {
   source->OverrideContentSecurityPolicy(
       network::mojom::CSPDirectiveName::ConnectSrc, "connect-src 'self';");
   web_ui->AddMessageHandler(std::make_unique<KiteContainersHandler>());
+  web_ui->AddMessageHandler(std::make_unique<KiteDownloadsHandler>());
   web_ui->AddMessageHandler(std::make_unique<KitePanelHandler>());
   web_ui->AddMessageHandler(std::make_unique<KitePasswordHandler>());
   web_ui->AddMessageHandler(std::make_unique<KitePrefsHandler>());
   web_ui->AddMessageHandler(std::make_unique<KiteSitesHandler>());
+  web_ui->AddMessageHandler(std::make_unique<KiteStartHandler>());
   web_ui->AddMessageHandler(std::make_unique<KiteSyncHandler>());
   web_ui->AddMessageHandler(std::make_unique<KiteTranslatorHandler>());
   web_ui->AddMessageHandler(std::make_unique<KiteUpdateHandler>());

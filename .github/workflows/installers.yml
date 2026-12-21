@@ -1,0 +1,206 @@
+name: Installers from finished builds
+
+on:
+  push:
+    branches: [main]
+    paths:
+      - engine/rebuild/installers.txt
+
+permissions:
+  contents: read
+  actions: read
+
+concurrency:
+  group: installers
+  cancel-in-progress: true
+
+defaults:
+  run:
+    shell: bash
+
+jobs:
+  pick:
+    name: Pick the finished builds
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+    outputs:
+      windows_intel: ${{ steps.read.outputs.windows_intel }}
+      windows_arm: ${{ steps.read.outputs.windows_arm }}
+      macos_intel: ${{ steps.read.outputs.macos_intel }}
+      macos_arm: ${{ steps.read.outputs.macos_arm }}
+      channel: ${{ steps.read.outputs.channel }}
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          persist-credentials: false
+      - id: read
+        run: |
+          while read -r os intel arm channel; do
+            [ -n "${os}" ] || continue
+            {
+              echo "${os}_intel=${intel}"
+              echo "${os}_arm=${arm}"
+              echo "channel=${channel}"
+            } >> "$GITHUB_OUTPUT"
+          done < engine/rebuild/installers.txt
+
+  windows:
+    name: Windows installers
+    runs-on: windows-2022
+    needs: pick
+    if: needs.pick.outputs.windows_intel != ''
+    timeout-minutes: 60
+    env:
+      KITE_CHANNEL: ${{ needs.pick.outputs.channel }}
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          path: kite
+          persist-credentials: false
+      - name: Get the Intel build
+        uses: actions/download-artifact@v4
+        with:
+          name: windows-raw-x64
+          path: raw
+          run-id: ${{ needs.pick.outputs.windows_intel }}
+          github-token: ${{ github.token }}
+      - name: Get the Arm build
+        uses: actions/download-artifact@v4
+        with:
+          name: windows-raw-arm64
+          path: raw
+          run-id: ${{ needs.pick.outputs.windows_arm }}
+          github-token: ${{ github.token }}
+      - name: Build the installers
+        run: |
+          version="$(bash kite/engine/version.sh "$KITE_CHANNEL" kite)"
+          {
+            bash kite/engine/windows/setup.sh raw made "$KITE_CHANNEL" "${version}" &&
+            bash kite/engine/windows/msi.sh raw made "$KITE_CHANNEL" "${version}"
+          } 2>&1 | tee "${RUNNER_TEMP}/engine.log"
+      - name: Report failure
+        if: ${{ failure() }}
+        run: |
+          body="$(tail -n 40 "${RUNNER_TEMP}/engine.log" | cut -c1-300 | sed -e 's/%/%25/g' | awk '{printf "%s%%0A", $0}')"
+          echo "::error title=Installers failed (last lines)::${body}"
+      - name: Keep the installers
+        uses: actions/upload-artifact@v4
+        with:
+          name: windows-installers
+          path: made
+          compression-level: 0
+          retention-days: 14
+      - name: Install Kite the way a person would
+        shell: pwsh
+        run: |
+          $setup = (Get-Item made/*-windows-x64-setup.exe).FullName
+          $msi = (Get-Item made/*-windows-x64.msi).FullName
+          $product = @{ beta = 'Kite Beta'; nightly = 'Kite Nightly'; stable = 'Kite' }[$env:KITE_CHANNEL]
+          powershell -NoProfile -ExecutionPolicy Bypass -File kite/tools/try-installer.ps1 -Setup $setup -Msi $msi -Product $product -Shots shots
+          exit $LASTEXITCODE
+      - name: Keep the pictures
+        if: ${{ always() }}
+        uses: actions/upload-artifact@v4
+        with:
+          name: shots-windows
+          path: shots
+          if-no-files-found: ignore
+
+  macos:
+    name: Mac disk images
+    runs-on: macos-26
+    needs: pick
+    if: needs.pick.outputs.macos_intel != ''
+    timeout-minutes: 45
+    env:
+      KITE_CHANNEL: ${{ needs.pick.outputs.channel }}
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          path: kite
+          persist-credentials: false
+      - name: Get the Intel build
+        uses: actions/download-artifact@v4
+        with:
+          name: macos-raw-x86_64
+          path: raw
+          run-id: ${{ needs.pick.outputs.macos_intel }}
+          github-token: ${{ github.token }}
+      - name: Get the Apple silicon build
+        uses: actions/download-artifact@v4
+        with:
+          name: macos-raw-arm64
+          path: raw
+          run-id: ${{ needs.pick.outputs.macos_arm }}
+          github-token: ${{ github.token }}
+      - name: Build the disk images
+        run: |
+          case "$KITE_CHANNEL" in
+            beta) product="Kite Beta"; icon=beta/kite-beta ;;
+            nightly) product="Kite Nightly"; icon=nightly/kite-nightly ;;
+            stable) product="Kite"; icon=kite ;;
+          esac
+          mkdir -p made shots
+          for image in raw/*.dmg; do
+            hdiutil attach -quiet -nobrowse -mountpoint "${RUNNER_TEMP}/old" "${image}"
+            rm -rf "${RUNNER_TEMP}/app" && mkdir "${RUNNER_TEMP}/app"
+            ditto "${RUNNER_TEMP}/old/${product}.app" "${RUNNER_TEMP}/app/${product}.app"
+            hdiutil detach -quiet "${RUNNER_TEMP}/old"
+            bash kite/engine/macos/disk.sh "${RUNNER_TEMP}/app/${product}.app" "${product}" "kite/packaging/icons/${icon}.icns" "made/$(basename "${image}")" 2>&1 | tee "${RUNNER_TEMP}/engine.log"
+          done
+          ls -la raw made
+      - name: Report failure
+        if: ${{ failure() }}
+        run: |
+          body="$(tail -n 40 "${RUNNER_TEMP}/engine.log" | cut -c1-300 | sed -e 's/%/%25/g' | awk '{printf "%s%%0A", $0}')"
+          echo "::error title=Disk images failed (last lines)::${body}"
+      - name: Keep the disk images
+        uses: actions/upload-artifact@v4
+        with:
+          name: macos-installers
+          path: made
+          compression-level: 0
+          retention-days: 14
+      - name: Open the disk image and copy Kite out
+        run: |
+          hdiutil attach "$(ls made/*arm64.dmg)"
+          open /Volumes/Kite*
+          sleep 8
+          screencapture -x shots/macos-disk.png || echo "::warning title=No picture::The screen could not be captured."
+          app="$(ls -d /Volumes/Kite*/*.app)"
+          ditto "${app}" "${RUNNER_TEMP}/copied.app"
+          codesign --verify --deep --strict "${RUNNER_TEMP}/copied.app"
+          echo "::notice title=Passed::The disk image opens and the copied app is intact"
+      - name: Keep the pictures
+        if: ${{ always() }}
+        uses: actions/upload-artifact@v4
+        with:
+          name: shots-macos
+          path: shots
+          if-no-files-found: ignore
+
+  pictures:
+    name: Keep the pictures together
+    runs-on: ubuntu-latest
+    needs: [windows, macos]
+    if: ${{ always() }}
+    timeout-minutes: 10
+    permissions:
+      contents: write
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/download-artifact@v4
+        with:
+          pattern: shots-*
+          path: ${{ runner.temp }}/shots
+          merge-multiple: true
+      - run: |
+          git checkout -q --orphan installer-pictures
+          git rm -rqf . > /dev/null
+          rm -rf ./*
+          cp "${RUNNER_TEMP}"/shots/* .
+          git config user.name "github-actions[bot]"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          git add -A
+          git commit -qm "Pictures of the installers"
+          git push -qf origin installer-pictures

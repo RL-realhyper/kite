@@ -10,6 +10,7 @@
 #include "chrome/app/chrome_command_ids.h"
 #include "chrome/browser/content_settings/host_content_settings_map_factory.h"
 #include "chrome/browser/kite/kite_panel.h"
+#include "chrome/browser/kite/kite_popover.h"
 #include "chrome/browser/profiles/profile.h"
 #include "chrome/browser/ui/browser_commands.h"
 #include "chrome/browser/ui/browser_window/public/browser_window_interface.h"
@@ -52,6 +53,9 @@ void KitePanelHandler::RegisterMessages() {
       "kitePanelScreenshot",
       base::BindRepeating(&KitePanelHandler::HandleScreenshot,
                           base::Unretained(this)));
+  web_ui()->RegisterMessageCallback(
+      "kitePanelHeight", base::BindRepeating(&KitePanelHandler::HandleHeight,
+                                             base::Unretained(this)));
   web_ui()->RegisterMessageCallback(
       "kitePanelClose", base::BindRepeating(&KitePanelHandler::HandleClose,
                                             base::Unretained(this)));
@@ -161,7 +165,8 @@ void KitePanelHandler::HandleOpen(const base::ListValue& args) {
   if (address.is_valid() &&
       (address.SchemeIsHTTPOrHTTPS() ||
        (address.SchemeIs(content::kChromeUIScheme) &&
-        address.GetHost() == "kite"))) {
+        (address.GetHost() == "kite" || address.GetHost() == "settings" ||
+         address.GetHost() == "extensions")))) {
     ShowSingletonTab(browser, address);
   }
 }
@@ -172,16 +177,31 @@ void KitePanelHandler::HandleScreenshot(const base::ListValue& args) {
   }
 }
 
-void KitePanelHandler::HandleClose(const base::ListValue& args) {
-  if (BrowserWindowInterface* browser = window()) {
-    base::SingleThreadTaskRunner::GetCurrentDefault()->PostTask(
-        FROM_HERE,
-        base::BindOnce(
-            [](base::WeakPtr<BrowserWindowInterface> target) {
-              if (target) {
-                kite::ClosePanel(target.get());
-              }
-            },
-            browser->GetWeakPtr()));
+void KitePanelHandler::HandleHeight(const base::ListValue& args) {
+  BrowserWindowInterface* browser = window();
+  if (browser && args.size() == 1 && args[0].is_int()) {
+    kite::ResizePopover(browser, args[0].GetInt());
   }
+}
+
+void KitePanelHandler::HandleClose(const base::ListValue& args) {
+  BrowserWindowInterface* browser = window();
+  if (!browser) {
+    return;
+  }
+  const bool docked = args.size() == 1 && args[0].is_bool() && args[0].GetBool();
+  base::SingleThreadTaskRunner::GetCurrentDefault()->PostTask(
+      FROM_HERE, base::BindOnce(
+                     [](base::WeakPtr<BrowserWindowInterface> target,
+                        bool is_docked) {
+                       if (!target) {
+                         return;
+                       }
+                       if (is_docked) {
+                         kite::CloseDockedPanel(target.get());
+                       } else {
+                         kite::ClosePopover(target.get());
+                       }
+                     },
+                     browser->GetWeakPtr(), docked));
 }

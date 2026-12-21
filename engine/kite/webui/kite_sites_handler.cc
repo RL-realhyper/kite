@@ -1,5 +1,6 @@
 #include "chrome/browser/ui/webui/kite/kite_sites_handler.h"
 
+#include <algorithm>
 #include <optional>
 #include <string>
 #include <utility>
@@ -10,6 +11,7 @@
 #include "chrome/browser/profiles/profile.h"
 #include "components/content_settings/core/browser/host_content_settings_map.h"
 #include "components/content_settings/core/common/content_settings.h"
+#include "components/content_settings/core/common/content_settings_pattern.h"
 #include "components/content_settings/core/common/content_settings_types.h"
 #include "components/prefs/pref_service.h"
 #include "components/prefs/scoped_user_pref_update.h"
@@ -61,6 +63,13 @@ void KiteSitesHandler::RegisterMessages() {
       "kiteSetIdentity",
       base::BindRepeating(&KiteSitesHandler::HandleSetIdentity,
                           base::Unretained(this)));
+  web_ui()->RegisterMessageCallback(
+      "kiteGetSiteRules",
+      base::BindRepeating(&KiteSitesHandler::HandleGetRules,
+                          base::Unretained(this)));
+  web_ui()->RegisterMessageCallback(
+      "kiteSetSiteRule", base::BindRepeating(&KiteSitesHandler::HandleSetRule,
+                                             base::Unretained(this)));
 }
 
 base::DictValue KiteSitesHandler::Snapshot() {
@@ -155,4 +164,113 @@ void KiteSitesHandler::HandleSetIdentity(const base::ListValue& args) {
     }
   }
   ResolveJavascriptCallback(args[0], Snapshot());
+}
+
+ContentSetting KiteSitesHandler::OwnSetting(const GURL& site,
+                                            ContentSettingsType type) {
+  const ContentSetting setting =
+      settings()->GetContentSetting(site, site, type);
+  return setting == settings()->GetDefaultContentSetting(type)
+             ? CONTENT_SETTING_DEFAULT
+             : setting;
+}
+
+bool KiteSitesHandler::AcceptsOtherSites(const GURL& site) {
+  const ContentSettingsPattern pattern =
+      ContentSettingsPattern::FromURLNoWildcard(site);
+  return std::ranges::any_of(
+      settings()->GetSettingsForOneType(ContentSettingsType::COOKIES),
+      [&pattern](const ContentSettingPatternSource& rule) {
+        return rule.primary_pattern == ContentSettingsPattern::Wildcard() &&
+               rule.secondary_pattern == pattern &&
+               rule.GetContentSetting() == CONTENT_SETTING_ALLOW;
+      });
+}
+
+void KiteSitesHandler::AcceptOtherSites(const GURL& site, bool accept) {
+  settings()->SetContentSettingCustomScope(
+      ContentSettingsPattern::Wildcard(),
+      ContentSettingsPattern::FromURLNoWildcard(site),
+      ContentSettingsType::COOKIES,
+      accept ? CONTENT_SETTING_ALLOW : CONTENT_SETTING_DEFAULT);
+}
+
+base::DictValue KiteSitesHandler::Rules(const std::string& host,
+                                        const GURL& site) {
+  const bool scripts =
+      OwnSetting(site, ContentSettingsType::JAVASCRIPT) ==
+      CONTENT_SETTING_BLOCK;
+  const ContentSetting cookies = OwnSetting(site, ContentSettingsType::COOKIES);
+  const bool open = AcceptsOtherSites(site);
+  const base::DictValue* identity =
+      profile()->GetPrefs()->GetDict(kite::kSiteIdentityPrefName).FindDict(host);
+  const std::string* preset =
+      identity ? identity->FindString("preset") : nullptr;
+  base::DictValue rules;
+  rules.Set("scripts", scripts);
+  rules.Set("cookies", cookies == CONTENT_SETTING_BLOCK ? "all"
+                       : open                           ? "none"
+                                                        : "default");
+  rules.Set("forget", cookies == CONTENT_SETTING_SESSION_ONLY);
+  rules.Set("identity", preset ? *preset : "default");
+  rules.Set("custom", scripts || open || preset ||
+                          cookies == CONTENT_SETTING_BLOCK ||
+                          cookies == CONTENT_SETTING_SESSION_ONLY);
+  return rules;
+}
+
+void KiteSitesHandler::HandleGetRules(const base::ListValue& args) {
+  if (args.empty() || !args[0].is_string()) {
+    return;
+  }
+  AllowJavascript();
+  std::optional<GURL> site =
+      args.size() == 2 ? SiteFrom(args[1]) : std::nullopt;
+  if (!site) {
+    RejectJavascriptCallback(args[0], base::Value("refused"));
+    return;
+  }
+  ResolveJavascriptCallback(args[0], Rules(args[1].GetString(), *site));
+}
+
+void KiteSitesHandler::HandleSetRule(const base::ListValue& args) {
+  if (args.empty() || !args[0].is_string()) {
+    return;
+  }
+  AllowJavascript();
+  std::optional<GURL> site =
+      args.size() == 4 ? SiteFrom(args[1]) : std::nullopt;
+  if (!site || !args[2].is_string() || !args[3].is_string()) {
+    RejectJavascriptCallback(args[0], base::Value("refused"));
+    return;
+  }
+  const std::string& rule = args[2].GetString();
+  const std::string& choice = args[3].GetString();
+  const auto set = [&](ContentSettingsType type, ContentSetting setting) {
+    settings()->SetContentSettingDefaultScope(*site, GURL(), type, setting);
+  };
+  if (rule == "scripts") {
+    set(ContentSettingsType::JAVASCRIPT, choice == "block"
+                                             ? CONTENT_SETTING_BLOCK
+                                             : CONTENT_SETTING_DEFAULT);
+  } else if (rule == "cookies") {
+    AcceptOtherSites(*site, choice == "none");
+    set(ContentSettingsType::COOKIES,
+        choice == "all" ? CONTENT_SETTING_BLOCK : CONTENT_SETTING_DEFAULT);
+  } else if (rule == "forget") {
+    set(ContentSettingsType::COOKIES, choice == "on"
+                                          ? CONTENT_SETTING_SESSION_ONLY
+                                          : CONTENT_SETTING_DEFAULT);
+  } else if (rule == "all") {
+    AcceptOtherSites(*site, false);
+    set(ContentSettingsType::JAVASCRIPT, CONTENT_SETTING_DEFAULT);
+    set(ContentSettingsType::COOKIES, CONTENT_SETTING_DEFAULT);
+    ScopedDictPrefUpdate update(profile()->GetPrefs(),
+                                kite::kSiteIdentityPrefName);
+    update->Remove(args[1].GetString());
+  } else {
+    RejectJavascriptCallback(args[0], base::Value("refused"));
+    return;
+  }
+  ResolveJavascriptCallback(args[0], Rules(args[1].GetString(), *site));
 }

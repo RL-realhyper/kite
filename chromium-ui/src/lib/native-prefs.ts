@@ -74,6 +74,7 @@ export const NATIVE_PREFS: Record<string, NativeMapping> = {
   'startup.mode': table('session.restore_on_startup', { restore: 1, pages: 4, ntp: 5 }),
   'appearance.theme': table('browser.theme.color_scheme2', { auto: 0, day: 1, twilight: 2 }),
   'appearance.accent': accent,
+  'profile.color': accent,
   'appearance.showHomeButton': flag('browser.show_home_button'),
   'appearance.showBookmarksBar': table('bookmark_bar.show_on_all_tabs', { always: true, ntp: false }),
   'appearance.fontSize': number('webkit.webprefs.default_font_size', 9, 72),
@@ -112,10 +113,10 @@ export const NATIVE_PREFS: Record<string, NativeMapping> = {
 export const KITE_PAGE_PREFS = new Set([
   'ntp.greeting', 'ntp.name', 'ntp.clock', 'ntp.shortcuts', 'ntp.kite', 'ntp.searchPosition',
   'a11y.reduceTransparency', 'a11y.forceHighContrast', 'a11y.readableFont', 'a11y.underlineLinks',
-  'system.whatsNew',
+  'system.whatsNew', 'profile.name',
 ]);
 
-export const KITE_WIDGETS = new Set(['kite-theme-picker', 'kite-accent-picker', 'kite-sky-picker', 'kite-about-card']);
+export const KITE_WIDGETS = new Set(['kite-import-card', 'kite-profile-color', 'kite-theme-picker', 'kite-accent-picker', 'kite-sky-picker', 'kite-about-card']);
 
 const ENGINE_KEYWORDS: Record<string, string> = {
   'duckduckgo.com': 'duckduckgo',

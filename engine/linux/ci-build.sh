@@ -65,7 +65,9 @@ kite_files=(
   chrome/browser/kite/containers.cc
   chrome/browser/kite/farbling_key.cc
   chrome/browser/kite/helper_process.cc
+  chrome/browser/kite/kite_menu.cc
   chrome/browser/kite/kite_panel.cc
+  chrome/browser/kite/kite_popover.cc
   chrome/browser/kite/link_cleaner.cc
   chrome/browser/kite/page_translator.cc
   chrome/browser/kite/password_lock.cc
@@ -113,11 +115,13 @@ kite_files=(
   chrome/browser/ui/views/toolbar/toolbar_view.cc
   chrome/browser/ui/webui/chrome_web_ui_configs.cc
   chrome/browser/ui/webui/kite/kite_containers_handler.cc
+  chrome/browser/ui/webui/kite/kite_downloads_handler.cc
   chrome/browser/ui/webui/kite/kite_panel_handler.cc
   chrome/browser/ui/webui/kite/kite_password_handler.cc
   chrome/browser/ui/webui/kite/kite_translator_handler.cc
   chrome/browser/ui/webui/kite/kite_prefs_handler.cc
   chrome/browser/ui/webui/kite/kite_sites_handler.cc
+  chrome/browser/ui/webui/kite/kite_start_handler.cc
   chrome/browser/ui/webui/kite/kite_sync_handler.cc
   chrome/browser/ui/webui/kite/kite_ui.cc
   chrome/browser/ui/webui/kite/kite_update_handler.cc

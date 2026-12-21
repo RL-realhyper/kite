@@ -91,7 +91,7 @@ export class ImportDialog extends KiteDialog {
   static properties = { source: { state: true }, items: { state: true }, step: { state: true }, progress: { state: true }, result: { state: true } };
   source: ImportSource | null = null;
   items = new Set<ImportItem>(['bookmarks']);
-  step: 'choose' | 'working' | 'done' = 'choose';
+  step: 'choose' | 'working' | 'done' | 'failed' = 'choose';
   progress: ImportProgress | null = null;
   result: ImportResult | null = null;
   static styles = dialogStyles;
@@ -100,8 +100,11 @@ export class ImportDialog extends KiteDialog {
   private async run() {
     if (!this.source) return;
     this.step = 'working';
-    this.result = await bridge().importData(this.source.id, [...this.items], (p) => (this.progress = p));
-    this.step = 'done';
+    this.progress = null;
+    try {
+      this.result = await bridge().importData(this.source.id, [...this.items], (p) => (this.progress = p));
+      this.step = 'done';
+    } catch { this.step = 'failed'; }
   }
   private async undo() { if (this.result) await bridge().undoImport(this.result.importId); this.close(); }
   render() {
@@ -117,10 +120,14 @@ export class ImportDialog extends KiteDialog {
           <h2 id="t">${this.progress ? BRINGING[this.progress.item] : 'Bringing your data over…'}</h2>
           <progress max=${this.progress?.total ?? 1} value=${this.progress?.done ?? 0}></progress>
           <p class="muted">${this.progress ? say('{0} of {1}', this.progress.done.toLocaleString(), this.progress.total.toLocaleString()) : ''}</p>`
+        : this.step === 'failed' ? html`
+          <h2 id="t">That didn’t work</h2>
+          <p class="muted">Kite couldn’t read these bookmarks. In the other browser, export them to a file and choose “From a file”.</p>`
         : html`
           <h2 id="t">All set</h2>
           <div class="card"><kite-icon name="check" size="22"></kite-icon><div>
-            ${this.result!.bookmarks ? html`<div>${say('{0} bookmarks in {1} folders, under “Imported from {2}”.', this.result!.bookmarks, this.result!.folders, s.name)}</div>` : nothing}
+            ${this.result!.bookmarks ? html`<div>${this.result!.folders ? say('{0} bookmarks in {1} folders, under “Imported from {2}”.', this.result!.bookmarks, this.result!.folders, s.name) : say('Bookmarks added: {0}.', this.result!.bookmarks)}</div>` : nothing}
+            ${this.result!.others?.map((item) => html`<div>${ITEM_LABELS[item][0]}</div>`)}
             ${this.result!.history ? html`<div>${say('{0} history entries.', this.result!.history.toLocaleString())}</div>` : nothing}
             ${this.result!.searchEngines ? html`<div>${say('{0} search engines.', this.result!.searchEngines)}</div>` : nothing}
             ${this.result!.skippedDuplicates ? html`<div class="muted">${say('{0} duplicates skipped.', this.result!.skippedDuplicates)}</div>` : nothing}
@@ -128,7 +135,8 @@ export class ImportDialog extends KiteDialog {
       </div>
       <footer>
         ${this.step === 'choose' ? html`<kite-button tone="ghost" @click=${() => this.close()}>Cancel</kite-button><kite-button tone="primary" ?disabled=${this.items.size === 0} @click=${this.run}>Import</kite-button>` : nothing}
-        ${this.step === 'done' ? html`<kite-button tone="ghost" icon="back" @click=${this.undo}>Undo import</kite-button><kite-button tone="primary" @click=${() => this.close()}>Done</kite-button>` : nothing}
+        ${this.step === 'failed' ? html`<kite-button tone="primary" @click=${() => this.close()}>Close</kite-button>` : nothing}
+        ${this.step === 'done' ? html`${this.result?.importId ? html`<kite-button tone="ghost" icon="back" @click=${this.undo}>Undo import</kite-button>` : nothing}<kite-button tone="primary" @click=${() => this.close()}>Done</kite-button>` : nothing}
       </footer>
     </dialog>`;
   }

@@ -9,7 +9,7 @@ import kite_extensions
 import kite_features
 from textfiles import read, write
 
-PAGES = ["files.html", "newtab.html", "panel.html", "passwords.html", "scratchpad.html", "settings.html", "shield.html", "sync.html", "translator.html", "vpn.html", "welcome.html", "whats-new.html", "workspaces.html"]
+PAGES = ["downloads.html", "files.html", "newtab.html", "panel.html", "passwords.html", "scratchpad.html", "settings.html", "shield.html", "sync.html", "translator.html", "vpn.html", "welcome.html", "whats-new.html", "workspaces.html"]
 PREFIX = "kite_webui"
 
 BUILD_GN = """import("//tools/grit/grit_rule.gni")
@@ -194,12 +194,16 @@ KITE_HOST_FILES = [
     "kite_password_handler.h",
     "kite_containers_handler.cc",
     "kite_containers_handler.h",
+    "kite_downloads_handler.cc",
+    "kite_downloads_handler.h",
     "kite_panel_handler.cc",
     "kite_panel_handler.h",
     "kite_prefs_handler.cc",
     "kite_prefs_handler.h",
     "kite_sites_handler.cc",
     "kite_sites_handler.h",
+    "kite_start_handler.cc",
+    "kite_start_handler.h",
     "kite_sync_handler.cc",
     "kite_sync_handler.h",
     "kite_ui.cc",
@@ -239,10 +243,12 @@ def add_kite_host(src, kite):
         '    "new_tab_page_third_party_ui.h",\n  ]\n',
         '    "new_tab_page_third_party_ui.h",\n'
         '    "//chrome/browser/ui/webui/kite/kite_containers_handler.h",\n'
+        '    "//chrome/browser/ui/webui/kite/kite_downloads_handler.h",\n'
         '    "//chrome/browser/ui/webui/kite/kite_panel_handler.h",\n'
         '    "//chrome/browser/ui/webui/kite/kite_password_handler.h",\n'
         '    "//chrome/browser/ui/webui/kite/kite_prefs_handler.h",\n'
         '    "//chrome/browser/ui/webui/kite/kite_sites_handler.h",\n'
+        '    "//chrome/browser/ui/webui/kite/kite_start_handler.h",\n'
         '    "//chrome/browser/ui/webui/kite/kite_vpn_handler.h",\n'
         '    "//chrome/browser/kite/helper_process.h",\n'
         '    "//chrome/browser/kite/sync_bookmarks.h",\n'
@@ -262,10 +268,12 @@ def add_kite_host(src, kite):
         '    "new_tab_page_third_party_ui.cc",\n  ]\n',
         '    "new_tab_page_third_party_ui.cc",\n'
         '    "//chrome/browser/ui/webui/kite/kite_containers_handler.cc",\n'
+        '    "//chrome/browser/ui/webui/kite/kite_downloads_handler.cc",\n'
         '    "//chrome/browser/ui/webui/kite/kite_panel_handler.cc",\n'
         '    "//chrome/browser/ui/webui/kite/kite_password_handler.cc",\n'
         '    "//chrome/browser/ui/webui/kite/kite_prefs_handler.cc",\n'
         '    "//chrome/browser/ui/webui/kite/kite_sites_handler.cc",\n'
+        '    "//chrome/browser/ui/webui/kite/kite_start_handler.cc",\n'
         '    "//chrome/browser/ui/webui/kite/kite_vpn_handler.cc",\n'
         '    "//chrome/browser/kite/helper_process.cc",\n'
         '    "//chrome/browser/kite/sync_bookmarks.cc",\n'
@@ -292,6 +300,10 @@ def add_kite_host(src, kite):
         '    "//components/bookmarks/browser",\n'
         '    "//components/os_crypt/async/browser",\n'
         '    "//ui/shell_dialogs",\n'
+        '    "//components/user_data_importer/common",\n'
+        '    "//components/download/content/public",\n'
+        '    "//components/download/public/common:public",\n'
+        '    "//net/traffic_annotation",\n'
         '    "//components/tabs:public",\n',
     )
     ui = ntp / "new_tab_page_third_party_ui.cc"

@@ -708,7 +708,7 @@ function androidSignStep() {
 function msiJob(ends) {
   return `
   windows_msi:
-    name: Windows MSI packages
+    name: Windows installers
     runs-on: windows-2022
     timeout-minutes: 60
     needs: [${ends.join(', ')}]
@@ -721,7 +721,12 @@ ${checkoutKite}
           pattern: windows-raw-*
           path: raw
           merge-multiple: true
+      - name: Build the setup programs
+        run: |
+          version="$(bash kite/engine/version.sh "$KITE_CHANNEL" kite)"
+          bash kite/engine/windows/setup.sh raw msi "$KITE_CHANNEL" "\${version}" 2>&1 | tee "\${RUNNER_TEMP}/engine.log"
       - name: Build the MSI packages
+        if: \${{ !cancelled() }}
         run: |
           if ! ls raw/*_windows_*.zip >/dev/null 2>&1; then
             echo "::warning title=No MSI::No Windows build finished, so there is nothing to put in an MSI."
@@ -730,11 +735,14 @@ ${checkoutKite}
           version="$(bash kite/engine/version.sh "$KITE_CHANNEL" kite)"
           bash kite/engine/windows/msi.sh raw msi "$KITE_CHANNEL" "\${version}" 2>&1 | tee "\${RUNNER_TEMP}/engine.log"
 ${failureReport('MSI packaging')}
-      - name: Upload the MSI packages
+      - name: Upload the installers
+        if: \${{ !cancelled() }}
         uses: actions/upload-artifact@v4
         with:
           name: windows-raw-msi
-          path: msi/*.msi
+          path: |
+            msi/*.msi
+            msi/*-setup.exe
           if-no-files-found: ignore
           compression-level: 0
           retention-days: 14

@@ -22,7 +22,7 @@ export type Row =
   | (Base & { kind: 'sites'; key: string; label: string; empty: string })
   | (Base & { kind: 'widget'; widget: string });
 
-export interface Section { title: string; rows: Row[] }
+export interface Section { title: string; rows: Row[]; bare?: boolean }
 export interface Category { id: string; title: string; icon: string; sections: Section[] }
 
 const o = (value: string, label: string, description?: string): ChoiceOption => ({ value, label, description });

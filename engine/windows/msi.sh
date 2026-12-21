@@ -23,16 +23,24 @@ if ! command -v wix >/dev/null 2>&1; then
   export PATH="${PATH}:${USERPROFILE}/.dotnet/tools"
 fi
 
+wix extension add --global "WixToolset.UI.wixext/${wix_version}" -acceptEula wix7 || wix extension add --global "WixToolset.UI.wixext/${wix_version}"
+
 mkdir -p "${release}"
 release="$(cd "${release}" && pwd)"
 shopt -s nullglob
 found=0
+art="$(mktemp -d)"
+
+for picture in dialog banner; do
+  powershell -NoProfile -Command "Add-Type -AssemblyName System.Drawing; \$from = [Drawing.Image]::FromFile('$(cygpath -w "${kite}/packaging/installers/msi-${picture}.png")'); \$to = New-Object Drawing.Bitmap \$from.Width, \$from.Height, ([Drawing.Imaging.PixelFormat]::Format24bppRgb); \$draw = [Drawing.Graphics]::FromImage(\$to); \$draw.DrawImage(\$from, 0, 0, \$from.Width, \$from.Height); \$draw.Dispose(); \$to.Save('$(cygpath -w "${art}/${picture}.bmp")', [Drawing.Imaging.ImageFormat]::Bmp)"
+done
 
 for archive in "${raw}"/*_windows_*.zip; do
   arch="$(basename "${archive}" .zip)"
   arch="${arch##*_}"
   work="$(mktemp -d)"
-  unzip -q "${archive}" -d "${work}/unpacked" || [ $? -eq 1 ]
+  mkdir -p "${work}/unpacked"
+  7z x -y -bso0 -bsp0 "$(cygpath -w "${archive}")" "-o$(cygpath -w "${work}/unpacked")"
   entries=("${work}/unpacked"/*)
   source_dir="${work}/unpacked"
   if [ "${#entries[@]}" -eq 1 ] && [ -d "${entries[0]}" ]; then
@@ -43,7 +51,10 @@ for archive in "${raw}"/*_windows_*.zip; do
   target="${release}/${slug}-${version}-windows-${arch}.msi"
   wix build "$(cygpath -w "${here}/msi/kite.wxs")" \
     -acceptEula wix7 \
+    -ext WixToolset.UI.wixext \
     -arch "${arch}" \
+    -d "DialogArt=$(cygpath -w "${art}/dialog.bmp")" \
+    -d "BannerArt=$(cygpath -w "${art}/banner.bmp")" \
     -d "ProductName=${product}" \
     -d "MsiVersion=${core}" \
     -d "UpgradeCode=${upgrade}" \
