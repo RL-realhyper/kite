@@ -362,6 +362,9 @@ void SyncService::SendTabs() {
   if (Wants("tabs")) {
     tabs::ForEachTabInterface([this, &open](tabs::TabInterface* tab) {
       content::WebContents* contents = tab->GetContents();
+      if (!contents) {
+        return true;
+      }
       const GURL& url = contents->GetLastCommittedURL();
       if (contents->GetBrowserContext() == profile_ &&
           url.SchemeIsHTTPOrHTTPS()) {

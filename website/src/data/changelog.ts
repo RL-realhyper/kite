@@ -546,8 +546,7 @@ export const changelog: ChangelogRelease[] = [
           {
             date: '2026-12-21',
             changes: {
-              fixed: ['The new cards and the browser import compile again: one Chromium function had a different name, and one header was missing'],
-              Fixed: ['The Windows MSI packages failed because an unpacking tool was missing on the build machine.'],
+              Fixed: ['The new cards and the browser import compile again: one Chromium function had a different name, and one header was missing', 'The Windows MSI packages failed because an unpacking tool was missing on the build machine.'],
               Changed: ['The Windows MSI opens a proper installer with Kite’s artwork and lets you choose the folder.'],
               Added: [
                 'The installers are tested on real Windows and Mac machines: a script presses Install, opens Kite and takes pictures.',

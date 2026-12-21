@@ -90,6 +90,9 @@ void UpdateCallsAndNames() {
       ->UpdateNetworkService(false);
   tabs::ForEachTabInterface([](tabs::TabInterface* tab) {
     content::WebContents* contents = tab->GetContents();
+    if (!contents) {
+      return true;
+    }
     renderer_preferences_util::UpdateFromSystemSettings(
         contents->GetMutableRendererPrefs(),
         Profile::FromBrowserContext(contents->GetBrowserContext()));
@@ -100,8 +103,11 @@ void UpdateCallsAndNames() {
 
 void ReloadFailedPages() {
   tabs::ForEachTabInterface([](tabs::TabInterface* tab) {
-    content::NavigationController& controller =
-        tab->GetContents()->GetController();
+    content::WebContents* contents = tab->GetContents();
+    if (!contents) {
+      return true;
+    }
+    content::NavigationController& controller = contents->GetController();
     content::NavigationEntry* entry = controller.GetLastCommittedEntry();
     if (entry && entry->GetPageType() == content::PAGE_TYPE_ERROR) {
       controller.Reload(content::ReloadType::NORMAL, false);
