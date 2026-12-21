@@ -112,7 +112,7 @@ class Popover {
     widget_ = views::BubbleDialogDelegate::CreateBubble(
         bubble_.get(),
         base::BindOnce(&Popover::OnClosed, base::Unretained(this)));
-    page_->holder()->SetCornerRadii(gfx::RoundedCornersF(kCorner));
+    page_->holder()->SetNativeViewCornerRadii(gfx::RoundedCornersF(kCorner));
     page_->GetWebContents()->SetPageBaseBackgroundColor(
         widget_->GetColorProvider()->GetColor(ui::kColorSysBase));
     widget_->Show();

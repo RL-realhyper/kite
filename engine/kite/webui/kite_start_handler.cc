@@ -22,6 +22,7 @@
 #include "chrome/browser/profiles/profiles_state.h"
 #include "components/bookmarks/browser/bookmark_model.h"
 #include "components/bookmarks/browser/bookmark_node.h"
+#include "components/bookmarks/browser/url_and_title.h"
 #include "components/bookmarks/common/bookmark_metrics.h"
 #include "components/user_data_importer/common/importer_data_types.h"
 #include "content/public/browser/web_ui.h"
