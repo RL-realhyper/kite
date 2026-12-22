@@ -1,5 +1,5 @@
 import { spawn } from 'node:child_process';
-import { cpSync, createReadStream, existsSync, mkdirSync, mkdtempSync, readFileSync, readdirSync, writeFileSync } from 'node:fs';
+import { cpSync, createReadStream, existsSync, mkdirSync, mkdtempSync, readFileSync, readdirSync, statSync, writeFileSync } from 'node:fs';
 import { createServer } from 'node:http';
 import { homedir, tmpdir } from 'node:os';
 import { join } from 'node:path';
@@ -107,8 +107,22 @@ const TRANSLATOR_PROBE = `(async()=>{
   return said.concat(await answer).join(' | ');
 })()`;
 
+const germanModel = () => JSON.parse(readFileSync(new URL('../engine/translator/models.json', import.meta.url), 'utf8')).find(({ from, to }) => from === 'de' && to === 'en');
+
+function languageFileSize() {
+  const model = germanModel();
+  const file = join(profile, 'Kite Translator', model.name);
+  return `${existsSync(file) ? statSync(file).size : 'missing'} bytes here, Kite expects ${model.size}`;
+}
+
+async function openBeside(url) {
+  const opened = await (await fetch(`http://127.0.0.1:${PORT}/json/new?${url}`, { method: 'PUT' })).json();
+  await sleep(2500);
+  return connect(opened);
+}
+
 async function askTranslator() {
-  const model = JSON.parse(readFileSync(new URL('../engine/translator/models.json', import.meta.url), 'utf8')).find(({ from, to }) => from === 'de' && to === 'en');
+  const model = germanModel();
   const all = await (await fetch(`http://127.0.0.1:${PORT}/json`)).json();
   const found = all.find(({ url }) => url.startsWith('chrome://kite/translator'));
   if (!found) return 'its page is not open';
@@ -393,6 +407,8 @@ try {
       await tab.run(useLock);
       await tab.run(`ask('kiteSetPref','translate.enabled',true)`);
       await tab.run(`ask('kiteSetPref','kite.translate_automatically',true)`);
+      const chosen = await tab.run(`ask('kiteGetPrefs').then((prefs)=>JSON.stringify({offer:prefs?.['translate.enabled'],automatic:prefs?.['kite.translate_automatically']}))`).catch((error) => error.message);
+      const watcher = await openBeside('chrome://translate-internals/');
       await tab.go('http://news.localhost:8099/german', 4000);
       const read = () => tab.run(`JSON.stringify([document.getElementById('h').innerText,document.getElementById('p').innerText,document.getElementById('c').innerText,document.querySelector('#h em')?.innerText,document.documentElement.lang])`);
       for (let i = 0; i < 40 && !/weather/i.test(await read()); i++) await sleep(500);
@@ -403,9 +419,12 @@ try {
       if (!translated) {
         notes.push(`Pages open while translating: ${(await targets()).join(' , ')}`);
         notes.push(`Translator alone: ${await askTranslator()}`);
-        await tab.go('chrome://translate-internals/', 3000);
-        notes.push(`Translate internals: ${String(await tab.run(readPage)).slice(0, 6000)}`);
+        notes.push(`Translation settings: ${chosen}`);
+        notes.push(`Language file: ${languageFileSize()}`);
+        notes.push(`Translate internals: ${String(await watcher.run(readPage)).split('Detection Logs Dump').pop().slice(0, 4000)}`);
       }
+      await watcher.run('window.close()').catch(() => {});
+      watcher.close();
       await tab.go('chrome://kite/settings', 2000);
       await tab.run(useLock);
       await tab.run(`ask('kiteSetPref','kite.translate_automatically',false)`);
