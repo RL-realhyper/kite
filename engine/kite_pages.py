@@ -8,6 +8,7 @@ ELEMENTS = "ui/webui/resources/cr_elements"
 PICKER = "third_party/blink/renderer/core/html/forms/resources"
 POPUP = "ui/views/widget/desktop_aura/desktop_native_widget_aura.cc"
 MARK = "/* kite */"
+OVERRIDES = "/* stylelint-disable no-duplicate-selectors */"
 TEXT_STYLE = "chrome://resources/css/text_defaults_md.css"
 
 PAGES = {
@@ -79,7 +80,7 @@ def style_part(src, styles, name, part):
         return
     text = features.read(path)
     if MARK not in text:
-        features.write(path, f"{text.rstrip()}\n\n{MARK}\n{features.read(styles / part)}")
+        features.write(path, f"{text.rstrip()}\n\n{MARK}\n{OVERRIDES}\n{features.read(styles / part)}")
 
 
 def inspect_font(kite, family, package, weights):

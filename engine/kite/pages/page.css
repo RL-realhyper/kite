@@ -6,7 +6,7 @@ html:root {
   --kite-surface-strong: #fbfdff;
   --kite-side: #ffffff80;
   --kite-line: #0e1a331f;
-  --kite-rim: #ffffffcc;
+  --kite-rim: #fffc;
   --kite-text: #0e1a33;
   --kite-quiet: #0e1a33b3;
   --kite-accent: #1f57e0;
@@ -71,7 +71,7 @@ html:root[dir='rtl'] { --kite-side-width: 0px !important; }
     --kite-accent: #6fb1ff;
     --kite-accent-soft: #6fb1ff29;
     --kite-hover: color-mix(in srgb, var(--color-sys-tonal-container, #3a3470) 50%, transparent);
-    --kite-shadow: #00000066;
+    --kite-shadow: #0006;
   }
 }
 

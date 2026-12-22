@@ -1,7 +1,7 @@
 import os
 import sys
 
-MOST_CHANGES = 4000
+MOST_CHANGES = 12000
 LEFT_ALONE = (
     "out/",
     "uc_staging/",

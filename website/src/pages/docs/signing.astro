@@ -1,0 +1,29 @@
+---
+import Prose from '../../layouts/Prose.astro';
+---
+<Prose title="Code signing policy" lede="What proves that a Kite file is ours, who can sign one, and what isn’t signed yet.">
+  <h2>What’s signed today</h2>
+  <ul>
+    <li><strong>Every download list</strong>: the <code>SHA256SUMS</code> file of each system is signed with Kite’s own key.</li>
+    <li><strong>Every file</strong>: GitHub signs a public record of which source code and which build made it.</li>
+    <li><strong>Updates</strong>: Kite only installs a version from a list signed with Kite’s key.</li>
+    <li><strong>Android</strong>: the APKs are signed with Kite’s Android key, and Android refuses an update from anyone else.</li>
+    <li><strong>macOS</strong>: the apps have a free ad-hoc signature. Apple only trusts developers who pay for a yearly membership, so the first launch needs “Open Anyway”.</li>
+    <li><strong>Windows</strong>: the installers aren’t signed yet, so SmartScreen shows a warning.</li>
+  </ul>
+
+  <h2>Windows</h2>
+  <p>SignPath Foundation signs open source programs for free, but only after their first public release. Our builds are ready for it. When the foundation has accepted Kite, this line applies to the Windows installers: free code signing provided by <a href="https://signpath.io/">SignPath.io</a>, certificate by <a href="https://signpath.org/">SignPath Foundation</a>.</p>
+
+  <h2>Who does what</h2>
+  <ul>
+    <li><strong>Writes and reviews the code</strong>: <a href="https://github.com/RL-realhyper">RL-realhyper</a>. Changes from anyone else are reviewed before they’re added.</li>
+    <li><strong>Approves each signature</strong>: <a href="https://github.com/RL-realhyper">RL-realhyper</a>.</li>
+  </ul>
+  <p>Only files that GitHub built from <a href="https://github.com/RL-realhyper/kite">Kite’s public source code</a> are signed. The keys are kept as encrypted secrets and never appear in the code or the build logs.</p>
+
+  <h2>Privacy</h2>
+  <p>Kite has no telemetry and sends us nothing. The <a href="/privacy/">privacy page</a> lists every connection Kite makes and why.</p>
+
+  <p>Want to check a file yourself? <a href="/docs/verify/">Verify a download</a>.</p>
+</Prose>

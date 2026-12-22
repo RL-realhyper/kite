@@ -3,7 +3,8 @@ import { html, t } from '../lib/i18n';
 import { unsafeStatic, html as staticHtml } from 'lit/static-html.js';
 import { keyed } from 'lit/directives/keyed.js';
 import { bridge, nativeSettings } from '../lib/bridge';
-import { openInBrowser } from '../lib/embed';
+import { openInBrowser, openTab } from '../lib/embed';
+import { insideKite } from '../lib/runtime';
 import type { PrefValue, Prefs } from '../lib/prefs';
 import { readSetup } from '../lib/setup';
 import { applyAppearance, watchSystemAppearance } from '../lib/theme';
@@ -11,6 +12,8 @@ import { focusRing } from '../components/controls';
 import { CATEGORIES, type Category, type Platform, type Row, type Section } from './schema';
 import type { ClearDataDialog, ImportDialog } from './dialogs';
 import { isLocked, liveCategories } from './live';
+
+const SOURCE_CODE = 'https://github.com/RL-realhyper/kite';
 
 function currentPlatform(): Platform {
   const ua = navigator.userAgent;
@@ -165,9 +168,12 @@ export class SettingsApp extends LitElement {
         break;
       }
       case 'open-whats-new': if (!openInBrowser('kite://whats-new')) location.href = 'whats-new.html'; break;
+      case 'open-source': openTab(SOURCE_CODE); break;
+      case 'open-licenses': openTab(insideKite ? 'chrome://credits' : `${SOURCE_CODE}/blob/main/THIRD_PARTY_NOTICES.md`); break;
+      case 'open-mullvad': openTab('https://mullvad.net/account/create'); break;
       default:
         if (name.startsWith('chrome:')) location.assign(`chrome://${name.slice(7)}`);
-        else this.notify('This opens in Kite');
+        else this.notify('This preview can’t open that page. It works in Kite itself.');
     }
   }
 

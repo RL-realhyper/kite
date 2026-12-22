@@ -12,6 +12,20 @@ export const LOAD_ERRORS: Record<LoadError, ErrorCopy> = {
   crashed: { icon: 'bolt', title: 'This tab lost its string', body: 'The page stopped working. Your other tabs are fine.', tips: ['Reload to bring it back', 'Close tabs you don’t need if memory is low'], code: 'TAB_CRASHED', action: 'Reload' },
 };
 
+const MISSING: LoadError[] = ['dns', 'refused', 'timeout'];
+
+export interface OlderCopies { latest: string; all: string }
+
+export function olderCopies(url: string, kind: LoadError): OlderCopies | null {
+  if (!MISSING.includes(kind) || !/^https?:/i.test(url)) return null;
+  const address = new URL(url);
+  if (!address.hostname.includes('.') || /^[\d.]+$/.test(address.hostname) || address.hostname.startsWith('[')) return null;
+  address.username = '';
+  address.password = '';
+  address.hash = '';
+  return { latest: `https://web.archive.org/web/${address.href}`, all: `https://web.archive.org/web/*/${address.href}` };
+}
+
 const SAMPLES: Array<[RegExp, LoadError]> = [
   [/(^|\.)invalid$/, 'dns'], [/^refused\./, 'refused'], [/^slow\./, 'timeout'], [/^expired\./, 'certificate'], [/^(ads|tracker)\./, 'blocked'], [/^crash\./, 'crashed'],
 ];

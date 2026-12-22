@@ -197,6 +197,9 @@ kite_files=(
   chrome/browser/ui/views/location_bar/location_bar_view.cc
   chrome/browser/ui/views/page_info/page_info_bubble_view.cc
   ui/views/controls/menu/menu_config.cc
+  components/error_page/common/localized_error.cc
+  chrome/browser/ui/webui/chrome_urls/chrome_urls_ui.cc
+  content/browser/webui/web_ui_url_loader_factory.cc
 )
 checked=out/Default/.kite-files-compiled
 if [ ! -f "${checked}" ]; then
@@ -214,8 +217,8 @@ if [ ! -f "${checked}" ]; then
   elif [ "${rc}" -ne 124 ]; then
     { set +x; } 2>/dev/null
     echo "== Kite: every error in Kite's own files"
-    grep -E "(error|fatal error): |^FAILED: " /tmp/kite-files.log | awk '!seen[$0]++' | cut -c1-420 | head -60 | tee /tmp/kite-errors.log
-    for start in 1 9 17 25; do
+    awk '/^FAILED: / { left = 14 } /(error|fatal error): / { print; next } /^\[[0-9]+\// { left = 0 } left > 0 { print; left-- }' /tmp/kite-files.log | awk '!seen[$0]++' | cut -c1-420 | head -90 | tee /tmp/kite-errors.log
+    for start in 1 9 17 25 33 41; do
       part="$(sed -n "${start},$((start + 7))p" /tmp/kite-errors.log | sed -e 's/%/%25/g' | awk '{printf "%s%%0A", $0}')"
       [ -z "${part}" ] || echo "::error title=Kite compile errors from ${start}::${part}"
     done

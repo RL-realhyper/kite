@@ -1,0 +1,101 @@
+html:root {
+  --google-blue-600: var(--kite-accent);
+  --google-blue-700: var(--kite-accent);
+  --secondary-color: var(--kite-quiet);
+  --kite-accent-ink: #fff;
+  --kite-field: #fff;
+  color-scheme: light dark;
+  min-height: 100%;
+}
+
+html:root body {
+  box-sizing: border-box;
+  font-family: 'Kite Sans', system-ui, sans-serif;
+  line-height: 1.55;
+}
+
+@media (prefers-color-scheme: dark) {
+  html:root {
+    --google-blue-300: var(--kite-accent);
+    --kite-accent-ink: #070b1c;
+    --kite-field: #ffffff12;
+  }
+}
+
+@media (prefers-reduced-motion: no-preference) {
+  html:root body { animation: kite-page-in 420ms cubic-bezier(0.05, 0.7, 0.1, 1); }
+}
+
+@keyframes kite-page-in { from { opacity: 0; } }
+
+html:root :is(chrome-urls-app, device-log-app, flags-app) {
+  --primary-color: var(--kite-text);
+  --toolbar-color: var(--kite-surface-strong);
+  background: transparent;
+}
+
+html:root :is(.page-header, .sidebar-content, .sticky-bar, #sidebar) {
+  background: var(--kite-surface-strong);
+  border-color: var(--kite-line);
+}
+
+html:root .content-header {
+  background: transparent;
+  border-color: var(--kite-line);
+}
+
+html:root :is(#caption, .page-title, .secondary, .small-link, .type-tag) { color: var(--kite-quiet); }
+
+html:root :is(.section-header, .indexeddb-summary, #countBanner) {
+  background: var(--kite-accent-soft);
+  border-color: transparent;
+  border-radius: 12px;
+}
+
+html:root :is(.section-header-title, .section-header, #countBanner, label) { color: var(--kite-text); }
+
+html:root :is(.product, .user-media-request-div-class) {
+  background: var(--kite-surface);
+  border-color: var(--kite-line);
+  border-radius: 14px;
+}
+
+html:root .active-tab-head {
+  background: var(--kite-accent-soft);
+  border-color: var(--kite-line);
+  border-radius: 12px;
+}
+
+html:root .tab-header { border-inline-start-color: transparent; }
+
+html:root .tab-header.selected { border-inline-start-color: var(--kite-accent); }
+
+html:root :is(.tab-header > button, #navigation button, .sidebar-content button) {
+  background: transparent;
+  border-radius: 10px;
+  color: var(--kite-quiet);
+  padding: 8px 12px;
+  text-align: start;
+}
+
+html:root :is(.tab-header.selected > button, .selected > .custom-appearance) {
+  background: var(--kite-accent-soft);
+  color: var(--kite-accent);
+}
+
+:where(html:root:has(meta[name='kite-report']) body) {
+  font-size: 14px;
+  margin: 0;
+  padding: 32px clamp(20px, 4vw, 56px) 64px;
+}
+
+html:root :is(.tab-links, .url) { color: var(--kite-quiet); }
+
+html:root :is(a, .action, .link-button) { color: var(--kite-accent); }
+
+html:root :is(a.disabled, .engagement-bar) { color: var(--kite-quiet); }
+
+html:root :is(.recordEventsButton, .check-update, .dismissing) {
+  background: var(--kite-accent-soft);
+  color: var(--kite-accent);
+}

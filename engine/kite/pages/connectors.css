@@ -1,0 +1,4 @@
+.tabs button.active {
+  background: var(--kite-accent);
+  color: var(--kite-accent-ink);
+}

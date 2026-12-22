@@ -14,9 +14,9 @@ concurrency:
 
 env:
   KITE_CHANNEL: nightly
-  CHROMIUM_VERSION: 159.0.8154.58
+  CHROMIUM_VERSION: 159.0.8154.112
   UPSTREAM_REPO: ungoogled-software/ungoogled-chromium-portablelinux
-  UPSTREAM_REF: 1aef139ec96c03983ce2d5f6e25f6484a0b057fa
+  UPSTREAM_REF: ce17c04d895ea10bec896f9bad096842bae99fce
 
 defaults:
   run:
@@ -922,9 +922,11 @@ jobs:
         env:
           GH_TOKEN: ${{ github.token }}
           VERSION: ${{ steps.meta.outputs.version }}
+          KITE_UPDATE_KEY: ${{ secrets.KITE_UPDATE_KEY }}
         run: |
+          node kite/tools/sign-checksums.mjs release/SHA256SUMS-linux
           tag="nightly-linux"
-          notes="Kite Nightly ${VERSION} for Linux, built automatically from ${GITHUB_SHA::7} on Chromium ${CHROMIUM_VERSION}. Nightly builds come straight from the newest code and nobody tests them by hand, so expect bugs. Nightly installs next to Kite and Kite Beta with its own icon and profile. The files are not signed with paid certificates; verify them with SHA256SUMS-linux and gh attestation verify."
+          notes="Kite Nightly ${VERSION} for Linux, built automatically from ${GITHUB_SHA::7} on Chromium ${CHROMIUM_VERSION}. Nightly builds come straight from the newest code and nobody tests them by hand, so expect bugs. Nightly installs next to Kite and Kite Beta with its own icon and profile. Check them with SHA256SUMS-linux, which is signed with Kite's key, and gh attestation verify."
           if gh release view "${tag}" -R "${GITHUB_REPOSITORY}" >/dev/null 2>&1; then
             gh release delete "${tag}" --cleanup-tag --yes -R "${GITHUB_REPOSITORY}"
           fi

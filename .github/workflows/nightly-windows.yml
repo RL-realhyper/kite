@@ -14,9 +14,9 @@ concurrency:
 
 env:
   KITE_CHANNEL: nightly
-  CHROMIUM_VERSION: 159.0.8154.58
+  CHROMIUM_VERSION: 159.0.8154.112
   UPSTREAM_REPO: ungoogled-software/ungoogled-chromium-windows
-  UPSTREAM_REF: c1ce31f871301152b3f3bd7b298fbdd1bcc03add
+  UPSTREAM_REF: 605b889833622c8886334b148c7719ddaef1b856
 
 defaults:
   run:
@@ -3208,7 +3208,7 @@ jobs:
   windows_msi:
     name: Windows installers
     runs-on: windows-2022
-    timeout-minutes: 60
+    timeout-minutes: 360
     needs: [windows_x64_16, windows_arm64_16]
     if: ${{ !cancelled() }}
     steps:
@@ -3310,9 +3310,11 @@ jobs:
         env:
           GH_TOKEN: ${{ github.token }}
           VERSION: ${{ steps.meta.outputs.version }}
+          KITE_UPDATE_KEY: ${{ secrets.KITE_UPDATE_KEY }}
         run: |
+          node kite/tools/sign-checksums.mjs release/SHA256SUMS-windows
           tag="nightly-windows"
-          notes="Kite Nightly ${VERSION} for Windows, built automatically from ${GITHUB_SHA::7} on Chromium ${CHROMIUM_VERSION}. Nightly builds come straight from the newest code and nobody tests them by hand, so expect bugs. Nightly installs next to Kite and Kite Beta with its own icon and profile. The files are not signed with paid certificates; verify them with SHA256SUMS-windows and gh attestation verify."
+          notes="Kite Nightly ${VERSION} for Windows, built automatically from ${GITHUB_SHA::7} on Chromium ${CHROMIUM_VERSION}. Nightly builds come straight from the newest code and nobody tests them by hand, so expect bugs. Nightly installs next to Kite and Kite Beta with its own icon and profile. Check them with SHA256SUMS-windows, which is signed with Kite's key, and gh attestation verify."
           if gh release view "${tag}" -R "${GITHUB_REPOSITORY}" >/dev/null 2>&1; then
             gh release delete "${tag}" --cleanup-tag --yes -R "${GITHUB_REPOSITORY}"
           fi

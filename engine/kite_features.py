@@ -127,7 +127,6 @@ NATIVE_FILES = {
     "vpn_route.h": "chrome/browser/kite",
     "vpn_service.cc": "chrome/browser/kite",
     "vpn_service.h": "chrome/browser/kite",
-    "page_frame.h": "chrome/browser/kite",
     "page_motion.cc": "chrome/browser/kite",
     "page_motion.h": "chrome/browser/kite",
     "page_motion_mac.mm": "chrome/browser/kite",

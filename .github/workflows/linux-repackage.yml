@@ -16,7 +16,7 @@ concurrency:
 env:
   ARCH: x86_64
   UPSTREAM_REPO: ungoogled-software/ungoogled-chromium-portablelinux
-  UPSTREAM_REF: 1aef139ec96c03983ce2d5f6e25f6484a0b057fa
+  UPSTREAM_REF: ce17c04d895ea10bec896f9bad096842bae99fce
 
 defaults:
   run:

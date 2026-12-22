@@ -61,7 +61,7 @@ const mb = (b: number) => `${(b / 1048576).toFixed(0)} MB`;
 shasum -a 256 kite-beta-&lt;version&gt;-macos-arm64.dmg
 <span class="c"># 2. The file was built in public by Kite’s own workflow</span>
 gh attestation verify kite-beta-&lt;version&gt;-macos-arm64.dmg --repo RL-realhyper/kite</code>
-      <p class="muted center">On Windows, use <code class="mono">Get-FileHash &lt;file&gt; -Algorithm SHA256</code> for the first step. Full steps are in the <a href="/docs/verify/">verification guide</a>.</p>
+      <p class="muted center">On Windows, use <code class="mono">Get-FileHash &lt;file&gt; -Algorithm SHA256</code> for the first step. Full steps are in the <a href="/docs/verify/">verification guide</a>. The <a href="/docs/signing/">code signing policy</a> says what’s signed.</p>
     </div>
   </section>
 </Base>

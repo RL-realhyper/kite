@@ -11,6 +11,7 @@ import strings
 import webui
 import kite_native
 import android_kite
+import kite_errors
 import kite_features
 import textfiles
 
@@ -20,6 +21,7 @@ CHANNELS = {
     "nightly": {"product": "Kite Nightly", "slug": "kite-nightly", "icons": "nightly", "progid": "KiteNtlyHTM", "pdfid": "KiteNtlyPDF", "app_id": "KiteNightly"},
 }
 
+SAME_CODE = {"build": "8154", "patch": "112", "released": "113"}
 WINDOWS_IDS = {
     "stable": {
         "active_setup": "{3B0C0E2A-6E4B-4F3E-9C55-2D8B6A1F4C10}",
@@ -142,6 +144,14 @@ def copy_product_logos(src, kite, channel):
             copy(pngs / f"{slug}-{size * scale}.png", folder / f"product_logo_{size}.png")
 
 
+def use_released_number(src):
+    path = src / "chrome/VERSION"
+    text = read(path)
+    _, _, build, patch = (line.split("=")[1] for line in text.split()[:4])
+    if (build, patch) == (SAME_CODE["build"], SAME_CODE["patch"]):
+        write(path, text.replace(f"PATCH={patch}", f"PATCH={SAME_CODE['released']}"))
+
+
 def brand_windows(src, kite, channel):
     config = CHANNELS[channel]
     ids = WINDOWS_IDS[channel]
@@ -230,6 +240,8 @@ def brand_android(src, kite, channel):
         android_kite.apply(src, kite)
         print(f"Shield on Android with {kite_features.apply_android(src, kite)} rules, clean links and fingerprinting protection")
         print(f"Kite pages on Android: {webui.apply_android(src, kite)} files")
+        kite_errors.apply(src, kite)
+        webui.style_internal_pages(src, kite)
     except (android_kite.AndroidKiteError, kite_features.FeatureError, webui.WebUIError) as error:
         fail(str(error))
 
@@ -263,6 +275,7 @@ def main():
         elif target == "macos":
             brand_macos(src, kite, channel)
         if target in ("windows", "macos"):
+            use_released_number(src)
             try:
                 print(f"Kite flags added: {kite_native.apply(src, kite)}")
                 os.environ["KITE_CHANNEL"] = channel

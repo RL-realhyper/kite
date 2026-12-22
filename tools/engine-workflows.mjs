@@ -9,7 +9,7 @@ const PLATFORMS = {
   linux: {
     title: 'Linux',
     repo: 'ungoogled-software/ungoogled-chromium-portablelinux',
-    ref: '1aef139ec96c03983ce2d5f6e25f6484a0b057fa',
+    ref: 'ce17c04d895ea10bec896f9bad096842bae99fce',
     chromium: pinnedChromium,
     arches: ['x86_64', 'aarch64'],
     parts: 10,
@@ -17,7 +17,7 @@ const PLATFORMS = {
   windows: {
     title: 'Windows',
     repo: 'ungoogled-software/ungoogled-chromium-windows',
-    ref: 'c1ce31f871301152b3f3bd7b298fbdd1bcc03add',
+    ref: '605b889833622c8886334b148c7719ddaef1b856',
     chromium: pinnedChromium,
     arches: ['x64', 'arm64'],
     parts: 16,
@@ -25,8 +25,8 @@ const PLATFORMS = {
   macos: {
     title: 'macOS',
     repo: 'ungoogled-software/ungoogled-chromium-macos',
-    ref: '9f14cd89073a25065e581ce2105d7e8c02a255b0',
-    chromium: '158.0.8127.88',
+    ref: '536d0335662e802bbca3efe6a2809f938a6925fb',
+    chromium: pinnedChromium,
     arches: ['arm64', 'x86_64'],
     parts: 24,
     runner: 'macos-26',
@@ -545,9 +545,11 @@ function publishStep(channel, os) {
         env:
           GH_TOKEN: \${{ github.token }}
           VERSION: \${{ steps.meta.outputs.version }}
+          KITE_UPDATE_KEY: \${{ secrets.KITE_UPDATE_KEY }}
         run: |
+          node kite/tools/sign-checksums.mjs release/SHA256SUMS-${os}
           tag="nightly-${os}"
-          notes="Kite Nightly \${VERSION} for ${title}, built automatically from \${GITHUB_SHA::7} on Chromium \${CHROMIUM_VERSION}. Nightly builds come straight from the newest code and nobody tests them by hand, so expect bugs. Nightly installs next to Kite and Kite Beta with its own icon and profile. The files are not signed with paid certificates; verify them with SHA256SUMS-${os} and gh attestation verify."
+          notes="Kite Nightly \${VERSION} for ${title}, built automatically from \${GITHUB_SHA::7} on Chromium \${CHROMIUM_VERSION}. Nightly builds come straight from the newest code and nobody tests them by hand, so expect bugs. Nightly installs next to Kite and Kite Beta with its own icon and profile. Check them with SHA256SUMS-${os}, which is signed with Kite's key, and gh attestation verify."
           if gh release view "\${tag}" -R "\${GITHUB_REPOSITORY}" >/dev/null 2>&1; then
             gh release delete "\${tag}" --cleanup-tag --yes -R "\${GITHUB_REPOSITORY}"
           fi
@@ -563,6 +565,7 @@ function publishStep(channel, os) {
         env:
           GH_TOKEN: \${{ github.token }}
           VERSION: \${{ steps.meta.outputs.version }}
+          KITE_UPDATE_KEY: \${{ secrets.KITE_UPDATE_KEY }}
         run: |
           tag="v\${VERSION}"
           sums="SHA256SUMS-${os}"
@@ -570,7 +573,8 @@ function publishStep(channel, os) {
             awk 'FNR == NR { seen[$2] = 1; print; next } !($2 in seen)' "release/\${sums}" "earlier/\${sums}" > all-sums.txt
             mv all-sums.txt "release/\${sums}"
           fi
-          notes="Kite Beta \${VERSION}. Files are added here as each platform's build finishes. Beta builds may have bugs. The files are not signed with paid certificates; verify them with the SHA256SUMS files and gh attestation verify."
+          node kite/tools/sign-checksums.mjs "release/\${sums}"
+          notes="Kite Beta \${VERSION}. Files are added here as each platform's build finishes. Beta builds may have bugs. Check them with the SHA256SUMS files, which are signed with Kite's key, and gh attestation verify."
           for attempt in 1 2 3 4 5; do
             if gh release view "\${tag}" -R "\${GITHUB_REPOSITORY}" >/dev/null 2>&1; then
               gh release upload "\${tag}" release/* --clobber -R "\${GITHUB_REPOSITORY}" && break
@@ -710,12 +714,51 @@ function androidSignStep() {
 `;
 }
 
-function msiJob(ends) {
+const signingReady = "vars.SIGNPATH_ORGANIZATION != ''";
+
+function signInstallersStep(channel) {
+  if (channel === 'nightly') return '';
+  return `      - name: Hand the installers to the signing service
+        id: unsigned
+        if: \${{ !cancelled() && ${signingReady} }}
+        continue-on-error: true
+        uses: actions/upload-artifact@v4
+        with:
+          name: windows-unsigned
+          path: |
+            msi/*.msi
+            msi/*-setup.exe
+          if-no-files-found: error
+          compression-level: 0
+          retention-days: 3
+      - name: Sign the installers after a person approves it
+        id: signed
+        if: \${{ !cancelled() && steps.unsigned.outputs.artifact-id != '' }}
+        continue-on-error: true
+        uses: SignPath/github-action-submit-signing-request@f6fab66967157cd0cb21458b70a4dcf0d0c273eb
+        with:
+          api-token: \${{ secrets.SIGNPATH_API_TOKEN }}
+          organization-id: \${{ vars.SIGNPATH_ORGANIZATION }}
+          project-slug: kite
+          signing-policy-slug: release-signing
+          github-artifact-id: \${{ steps.unsigned.outputs.artifact-id }}
+          wait-for-completion-timeout-in-seconds: 18000
+          output-artifact-directory: msi
+      - name: Check the signatures
+        if: \${{ !cancelled() && ${signingReady} }}
+        shell: pwsh
+        run: |
+          $unsigned = Get-ChildItem msi -Include *.msi, *-setup.exe -Recurse | Get-AuthenticodeSignature | Where-Object Status -ne 'Valid'
+          foreach ($file in $unsigned) { Write-Output "::warning title=Not signed::$(Split-Path $file.Path -Leaf) is $($file.Status)" }
+`;
+}
+
+function msiJob(channel, ends) {
   return `
   windows_msi:
     name: Windows installers
     runs-on: windows-2022
-    timeout-minutes: 60
+    timeout-minutes: 360
     needs: [${ends.join(', ')}]
     if: \${{ !cancelled() }}
     steps:
@@ -740,7 +783,7 @@ ${checkoutKite}
           version="$(bash kite/engine/version.sh "$KITE_CHANNEL" kite)"
           bash kite/engine/windows/msi.sh raw msi "$KITE_CHANNEL" "\${version}" 2>&1 | tee "\${RUNNER_TEMP}/engine.log"
 ${failureReport('MSI packaging')}
-      - name: Upload the installers
+${signInstallersStep(channel)}      - name: Upload the installers
         if: \${{ !cancelled() }}
         uses: actions/upload-artifact@v4
         with:
@@ -833,7 +876,7 @@ export function workflow(channel, os, only = '') {
     ends.push(built.end);
   }
   if (os === 'windows') {
-    jobs += msiJob(ends);
+    jobs += msiJob(channel, ends);
     ends.push('windows_msi');
   }
   jobs += releaseJob(channel, os, ends, gated);

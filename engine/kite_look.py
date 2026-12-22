@@ -83,41 +83,22 @@ SIZES = [
 ]
 
 LAYOUT_STATE = "  WindowState window_state;\n  TabStripType tab_strip_type;\n"
-FRAME_STATE = """
-  bool has_page_frame() const {
+BACKDROP_STATE = """
+  bool has_page_backdrop() const {
     return (tab_strip_type == TabStripType::kHorizontal ||
             tab_strip_type == TabStripType::kVertical) &&
            (window_state == WindowState::kNormal ||
             window_state == WindowState::kMaximized) &&
-           !horizontal_layout.has_side_panel() &&
            !horizontal_layout.is_split_view;
   }
 """
-SEPARATORS_DONE = "  return info;\n}\n\nBrowserViewTabbedLayoutImpl::SidePanelContentAnimation\n"
 BACKGROUND_SHOWN = "    const bool main_background_visibility = horizontal_layout.has_side_panel();\n"
-FRAMED_BACKGROUND_SHOWN = """    const bool main_background_visibility =
-        horizontal_layout.has_side_panel() || layout_data_->has_page_frame();
+PANEL_FRAME = """      info.shadow_box =
+          has_side_panel && (has_infobar || !is_split_view || !is_force_to_top);
 """
-PAGE_PLACED = "  int content_left = params.visual_client_area.x();\n"
-FRAMED_PAGE_PLACED = """  if (layout_data_->has_page_frame()) {
-    const gfx::Insets page_insets = kite::PageInsets(
-        layout_data_->window_state == WindowState::kMaximized);
-    params.Inset(page_insets);
-    unclipped_contents_region.Inset(
-        gfx::Insets::TLBR(0, page_insets.left(), 0, page_insets.right()));
-  }
-"""
-CORNERS_SET = """    views().multi_contents_view->SetBackgroundRadii(content_corners);
-  }
-"""
-PAGE_CORNERS_SET = """    views().multi_contents_view->SetBackgroundRadii(content_corners);
-  } else {
-    views().multi_contents_view->SetBackgroundRadii(
-        layout_data_->has_page_frame()
-            ? kite::PageCorners(layout_data_->window_state ==
-                                WindowState::kMaximized)
-            : gfx::RoundedCornersF());
-  }
+NO_PANEL_FRAME = "      info.shadow_box = false;\n"
+BACKDROP_SHOWN = """    const bool main_background_visibility =
+        horizontal_layout.has_side_panel() || layout_data_->has_page_backdrop();
 """
 
 EXTENSIONS_ADDED = "  if (extensions_container) {\n    extensions_container_ = AddChildView(std::move(extensions_container));\n"
@@ -143,22 +124,11 @@ def shape_tabs(src):
     )
 
 
-def frame_page(src):
+def fill_window_with_page(src):
     layout = src / WINDOW_LAYOUT
-    features.add_include(
-        layout,
-        "chrome/browser/ui/views/frame/layout/browser_view_tabbed_layout_impl.h",
-        "chrome/browser/kite/page_frame.h",
-    )
-    features.add_after(layout, LAYOUT_STATE, "  TabStripType tab_strip_type;\n", FRAME_STATE)
-    features.replace_once(
-        layout,
-        SEPARATORS_DONE,
-        "  if (layout_data_->has_page_frame()) {\n    info.multi_contents_separator = false;\n  }\n\n" + SEPARATORS_DONE,
-    )
-    features.replace_once(layout, BACKGROUND_SHOWN, FRAMED_BACKGROUND_SHOWN)
-    features.replace_once(layout, PAGE_PLACED, FRAMED_PAGE_PLACED + PAGE_PLACED)
-    features.replace_once(layout, CORNERS_SET, PAGE_CORNERS_SET)
+    features.add_after(layout, LAYOUT_STATE, "  TabStripType tab_strip_type;\n", BACKDROP_STATE)
+    features.replace_once(layout, BACKGROUND_SHOWN, BACKDROP_SHOWN)
+    features.replace_once(layout, PANEL_FRAME, NO_PANEL_FRAME)
 
 
 DOWNLOADS_BUTTON = """  AddChildView(kite::CreateDownloadsButton(browser_));
@@ -519,7 +489,7 @@ def quiet_window(src):
 
 def apply(src, kite):
     shape_tabs(src)
-    frame_page(src)
+    fill_window_with_page(src)
     add_buttons(src, kite)
     add_strip_button(src)
     add_shield_to_address(src)

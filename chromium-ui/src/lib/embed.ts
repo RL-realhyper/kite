@@ -8,6 +8,10 @@ export function openInBrowser(url: string): boolean {
   return true;
 }
 
+export function openTab(url: string): void {
+  if (!openInBrowser(url)) window.open(url, '_blank', 'noopener');
+}
+
 export function forwardBrowserShortcuts(): void {
   if (window.parent === window) return;
   addEventListener('keydown', (e) => {

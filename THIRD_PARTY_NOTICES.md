@@ -4,11 +4,11 @@
 
 | Component | Use in Kite | License | Status |
 |---|---|---|---|
-| Chromium 159.0.8154.58 | Browser engine | BSD-3-Clause (plus many bundled third-party licenses, collected at build time) | fetched and compiled by the Linux and Windows builds (macOS uses 158.0.8127.88 until its build scripts catch up); not stored in this repository |
-| ungoogled-chromium 159.0.8154.58-1 and ungoogled-chromium-portablelinux | De-Googling patches, Linux build container and scripts | BSD-3-Clause | used by the Linux builds at a pinned commit; not stored in this repository |
-| ungoogled-chromium-windows 159.0.8154.58-1.1 | Windows build scripts, patches and installer packaging | BSD-3-Clause | used by the Windows builds at a pinned commit; not stored in this repository |
-| ungoogled-chromium-macos 158.0.8127.88-1.1 | macOS build scripts, patches and the app entitlements used for ad-hoc signing | BSD-3-Clause | used by the macOS builds at a pinned commit; not stored in this repository |
-| Chromium for Android (chromium/src 159.0.8154.58) | The Android browser engine and app, with the ungoogled-chromium patches applied | BSD-3-Clause and the licences in its tree | fetched by the Android builds; not stored in this repository |
+| Chromium 159.0.8154.112 | Browser engine | BSD-3-Clause (plus many bundled third-party licenses, collected at build time) | fetched and compiled by the Linux, Windows and macOS builds; not stored in this repository |
+| ungoogled-chromium 159.0.8154.112-1 and ungoogled-chromium-portablelinux | De-Googling patches, Linux build container and scripts | BSD-3-Clause | used by the Linux builds at a pinned commit; not stored in this repository |
+| ungoogled-chromium-windows 159.0.8154.112-1.1 | Windows build scripts, patches and installer packaging | BSD-3-Clause | used by the Windows builds at a pinned commit; not stored in this repository |
+| ungoogled-chromium-macos 159.0.8154.112-1.1 | macOS build scripts, patches and the app entitlements used for ad-hoc signing | BSD-3-Clause | used by the macOS builds at a pinned commit; not stored in this repository |
+| Chromium for Android (chromium/src 159.0.8154.112) | The Android browser engine and app, with the ungoogled-chromium patches applied | BSD-3-Clause and the licences in its tree | fetched by the Android builds; not stored in this repository |
 | SecLists Pwdb_top-100000 password list (commit 913b327) | Offline breached-password check; shipped only as a Bloom filter built from the list (chromium-ui/public/breached-passwords.bloom) | MIT (LICENSES/SecLists-MIT.txt) | included |
 | Zypak, from Flathub’s Chromium BaseApp 25.08 | Lets Chromium’s sandbox run inside Flatpak | BSD-3-Clause | included in the Flatpak package |
 | adblock-rust (Brave) | Native content blocker | MPL-2.0 | planned, not yet included |

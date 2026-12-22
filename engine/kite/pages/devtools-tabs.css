@@ -9,7 +9,7 @@
 }
 
 .tabbed-pane-shadow:not(.vertical-tab-layout) .tabbed-pane-header-tab::before {
-  content: "";
+  content: '';
   position: absolute;
   inset: 3px 1px;
   z-index: -1;

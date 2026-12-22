@@ -42,7 +42,7 @@ The VPN, sync and YouTube blocking are written but haven’t been tested in a fi
 - The VPN covers Kite only, not your other apps.
 - No browser can make you impossible to fingerprint. Kite makes it harder.
 - Kite is not Tor. If your safety depends on being anonymous, use [Tor Browser](https://www.torproject.org/).
-- The installers aren’t signed, because certificates cost money every year and Kite is free. We publish checksums and build attestations instead, so you can [check every file](https://getkite.pages.dev/docs/verify/).
+- The Windows installers aren’t signed yet and the Mac apps aren’t approved by Apple, because those certificates cost money every year and Kite is free. We publish signed checksums and build attestations, so you can [check every file](https://getkite.pages.dev/docs/verify/). Our [code signing policy](https://getkite.pages.dev/docs/signing/) has the details.
 
 ## How it’s put together
 

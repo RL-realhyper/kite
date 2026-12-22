@@ -16,9 +16,9 @@ concurrency:
 
 env:
   KITE_CHANNEL: beta
-  CHROMIUM_VERSION: 159.0.8154.58
+  CHROMIUM_VERSION: 159.0.8154.112
   UPSTREAM_REPO: ungoogled-software/ungoogled-chromium-windows
-  UPSTREAM_REF: c1ce31f871301152b3f3bd7b298fbdd1bcc03add
+  UPSTREAM_REF: 605b889833622c8886334b148c7719ddaef1b856
 
 defaults:
   run:
@@ -1703,7 +1703,7 @@ jobs:
   windows_msi:
     name: Windows installers
     runs-on: windows-2022
-    timeout-minutes: 60
+    timeout-minutes: 360
     needs: [windows_x64_16]
     if: ${{ !cancelled() }}
     steps:
@@ -1740,6 +1740,38 @@ jobs:
             body="$( { tr '\r' '\n' < "${RUNNER_TEMP}/engine.log" | grep -v -e '^[[:space:]]*$' -e 'Skipping non-existent path' | tail -n 25; echo "Last stage: $(grep '^== Kite: ' "${RUNNER_TEMP}/engine.log" | tail -1)"; echo "Free disk: $(df -h . | tail -1)"; } | cut -c1-300 | sed -e 's/%/%25/g' | awk '{printf "%s%%0A", $0}')"
             echo "::error title=MSI packaging failed (last lines)::${body}"
           fi
+      - name: Hand the installers to the signing service
+        id: unsigned
+        if: ${{ !cancelled() && vars.SIGNPATH_ORGANIZATION != '' }}
+        continue-on-error: true
+        uses: actions/upload-artifact@v4
+        with:
+          name: windows-unsigned
+          path: |
+            msi/*.msi
+            msi/*-setup.exe
+          if-no-files-found: error
+          compression-level: 0
+          retention-days: 3
+      - name: Sign the installers after a person approves it
+        id: signed
+        if: ${{ !cancelled() && steps.unsigned.outputs.artifact-id != '' }}
+        continue-on-error: true
+        uses: SignPath/github-action-submit-signing-request@f6fab66967157cd0cb21458b70a4dcf0d0c273eb
+        with:
+          api-token: ${{ secrets.SIGNPATH_API_TOKEN }}
+          organization-id: ${{ vars.SIGNPATH_ORGANIZATION }}
+          project-slug: kite
+          signing-policy-slug: release-signing
+          github-artifact-id: ${{ steps.unsigned.outputs.artifact-id }}
+          wait-for-completion-timeout-in-seconds: 18000
+          output-artifact-directory: msi
+      - name: Check the signatures
+        if: ${{ !cancelled() && vars.SIGNPATH_ORGANIZATION != '' }}
+        shell: pwsh
+        run: |
+          $unsigned = Get-ChildItem msi -Include *.msi, *-setup.exe -Recurse | Get-AuthenticodeSignature | Where-Object Status -ne 'Valid'
+          foreach ($file in $unsigned) { Write-Output "::warning title=Not signed::$(Split-Path $file.Path -Leaf) is $($file.Status)" }
       - name: Upload the installers
         if: ${{ !cancelled() }}
         uses: actions/upload-artifact@v4
@@ -1805,6 +1837,7 @@ jobs:
         env:
           GH_TOKEN: ${{ github.token }}
           VERSION: ${{ steps.meta.outputs.version }}
+          KITE_UPDATE_KEY: ${{ secrets.KITE_UPDATE_KEY }}
         run: |
           tag="v${VERSION}"
           sums="SHA256SUMS-windows"
@@ -1812,7 +1845,8 @@ jobs:
             awk 'FNR == NR { seen[$2] = 1; print; next } !($2 in seen)' "release/${sums}" "earlier/${sums}" > all-sums.txt
             mv all-sums.txt "release/${sums}"
           fi
-          notes="Kite Beta ${VERSION}. Files are added here as each platform's build finishes. Beta builds may have bugs. The files are not signed with paid certificates; verify them with the SHA256SUMS files and gh attestation verify."
+          node kite/tools/sign-checksums.mjs "release/${sums}"
+          notes="Kite Beta ${VERSION}. Files are added here as each platform's build finishes. Beta builds may have bugs. Check them with the SHA256SUMS files, which are signed with Kite's key, and gh attestation verify."
           for attempt in 1 2 3 4 5; do
             if gh release view "${tag}" -R "${GITHUB_REPOSITORY}" >/dev/null 2>&1; then
               gh release upload "${tag}" release/* --clobber -R "${GITHUB_REPOSITORY}" && break

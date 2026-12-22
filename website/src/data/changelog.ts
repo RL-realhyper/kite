@@ -37,6 +37,7 @@ export const changelog: ChangelogRelease[] = [
             changes: {
               Fixed: ['The visible colour edge beside the window buttons is gone when tabs are in the sidebar.'],
               Changed: [
+                'On computers, pages now fill the whole window, with no frame around them. On tablets they keep their rounded corners.',
                 'Kite opens with the tabs you had when you closed it. You can choose the new tab page or your own pages instead in Settings.',
                 'Private tabs have Kite’s night sky. The explanation of what private browsing does and does not hide is still there.','With tabs in the sidebar, the page has the same soft space and rounded corners as with tabs on top.'],
               Added: [
@@ -267,6 +268,7 @@ export const changelog: ChangelogRelease[] = [
                 'The tracker count in the toolbar now keeps counting while you use a page, instead of stopping once the page has loaded.',
                 'Sync notices when you move to another network and looks for your devices there, without a restart.'],
               Added: [
+                'When a site can’t be found, the error page can look for older copies of it on the Wayback Machine. The address is only sent if you choose that.',
                 'Blocking an element also offers to show everything you hid on that site again.',
                 'Android: block an element. Pick it in the menu, tap any part of a page and it stays hidden on that site.',
                 'Settings can send website lookups through a secure server of your choice: Mullvad, Quad9 or your own.',
@@ -423,7 +425,8 @@ export const changelog: ChangelogRelease[] = [
               Added: [
                 'Android: the welcome steps let you turn search suggestions off before you start.',
                 'More of Chromium’s options are in Kite’s settings: graphics acceleration, Energy Saver, warnings about slow tabs, tab previews, switching between recent tabs, page zoom, smallest text size, home page, quiet notification requests, PDF handling and the default printer.','Kite can keep running in the background after you close the last window, and start when you sign in to Windows. Both are off until you turn them on.'],
-              Fixed: ['Pages are translated again: Kite was unpacking the on-device translator twice, so it never started.'],
+              Fixed: [
+                'Source code and Open-source licences in Settings → About now open in Kite instead of saying that they open in Kite.','Pages are translated again: Kite was unpacking the on-device translator twice, so it never started.'],
               Changed: ['The “You and Google” settings section is now simply called Profile.'],
             },
           },
@@ -559,6 +562,8 @@ export const changelog: ChangelogRelease[] = [
               Fixed: [
                 'Kite’s own settings pages show kite:// in the address bar.','The screenshot tool covers the whole page again, and the area you mark is the area you get.'],
               Added: [
+                'Every kite:// page has Kite’s design now, including the ones for developers, and the list of pages shows kite:// addresses.',
+                'Error pages have Kite’s look, in the browser and in the Android app.',
                 'Android: a pure black dark theme for OLED screens, in Settings, Theme.','Android: the address bar and its buttons sit in one rounded floating bar at the bottom of the screen.'],
             },
           },
@@ -640,12 +645,15 @@ export const changelog: ChangelogRelease[] = [
           {
             date: '2026-12-22',
             changes: {
-              Added: ['When Kite is already installed, the Windows installer lets you update it, repair it, move it to another folder or uninstall it.'],
+              Security: ['Kite moves to Chromium 159.0.8154.112 on every system, with nearly a thousand fixes since the last version. macOS catches up from version 158.'],
+              Added: [
+                'The checksum list of every release gets a signature made with Kite’s own key, and Android apps get Kite’s own Android signature.','When Kite is already installed, the Windows installer lets you update it, repair it, move it to another folder or uninstall it.'],
               Fixed: [
                 'The Windows installer closes Kite before it updates it and brings your tabs back afterwards, so an open Kite no longer stops the update.',
                 'The Android app’s new tracker count was listed in the wrong part of the build',
                 'The Mac builds stopped on the weekly blocked count, because Mac uses a slightly older engine; the count now works on both','Clear leftover Finder flags from every file in the Mac app before it is signed, so macOS accepts the app after you copy it.'],
               Changed: [
+                'The Windows installer has its own icon: an open package with the kite coming out.',
                 'Updates on Windows also work when Kite is installed in a folder you chose.',
                 'The Android build now makes Kite’s own pages first, so the phone app can show the same pages as the computer version.',
                 'A Mac build that reuses an earlier one now lists every error at once instead of stopping at the first','All six desktop versions are being built again with the new cards, the browser import and the new installers'],
@@ -767,6 +775,7 @@ export const changelog: ChangelogRelease[] = [
           {
             date: '2026-12-22',
             changes: {
+              Added: ['A code signing policy says what’s signed, by whom, and what isn’t signed yet. The verification guide shows how to check Kite’s signature.'],
               Changed: ['The download page no longer shows a picture of the Windows installer.'],
             },
           },

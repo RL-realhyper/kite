@@ -16,9 +16,9 @@ concurrency:
 
 env:
   KITE_CHANNEL: beta
-  CHROMIUM_VERSION: 159.0.8154.58
+  CHROMIUM_VERSION: 159.0.8154.112
   UPSTREAM_REPO: ungoogled-software/ungoogled-chromium
-  UPSTREAM_REF: 159.0.8154.58-1
+  UPSTREAM_REF: 159.0.8154.112-1
 
 defaults:
   run:
@@ -665,6 +665,7 @@ jobs:
         env:
           GH_TOKEN: ${{ github.token }}
           VERSION: ${{ steps.meta.outputs.version }}
+          KITE_UPDATE_KEY: ${{ secrets.KITE_UPDATE_KEY }}
         run: |
           tag="v${VERSION}"
           sums="SHA256SUMS-android"
@@ -672,7 +673,8 @@ jobs:
             awk 'FNR == NR { seen[$2] = 1; print; next } !($2 in seen)' "release/${sums}" "earlier/${sums}" > all-sums.txt
             mv all-sums.txt "release/${sums}"
           fi
-          notes="Kite Beta ${VERSION}. Files are added here as each platform's build finishes. Beta builds may have bugs. The files are not signed with paid certificates; verify them with the SHA256SUMS files and gh attestation verify."
+          node kite/tools/sign-checksums.mjs "release/${sums}"
+          notes="Kite Beta ${VERSION}. Files are added here as each platform's build finishes. Beta builds may have bugs. Check them with the SHA256SUMS files, which are signed with Kite's key, and gh attestation verify."
           for attempt in 1 2 3 4 5; do
             if gh release view "${tag}" -R "${GITHUB_REPOSITORY}" >/dev/null 2>&1; then
               gh release upload "${tag}" release/* --clobber -R "${GITHUB_REPOSITORY}" && break

@@ -156,11 +156,11 @@ export class KiteBrowser extends LitElement {
       background: color-mix(in srgb, var(--kite-theme-accent-halo) 45%, var(--kite-theme-bg-surface-strong)); animation: drop var(--kite-motion-duration-slow) cubic-bezier(0.34, 1.2, 0.64, 1); }
     @keyframes drop { from { opacity: 0; transform: translateY(-8px) scale(0.96); filter: blur(8px); } }
     .notice span { flex: 1; }
-    .content { position: relative; min-height: 0; overflow: hidden; margin: 0 8px 8px; box-shadow: 0 0 0 1px var(--kite-theme-border-subtle), 0 18px 50px -30px var(--kite-theme-shadow-color); }
+    .content { position: relative; min-height: 0; overflow: hidden; box-shadow: 0 -1px 0 var(--kite-theme-border-subtle); }
     .stage { display: grid; grid-template-columns: minmax(0, 1fr); min-height: 0; }
     :host([vertical]) .stage { grid-column: 2; }
     .stage.pad { grid-template-columns: minmax(0, 1fr) minmax(280px, 380px); }
-    .padside { display: flex; flex-direction: column; min-height: 0; margin: 0 8px 8px 0; background: var(--kite-theme-bg-surface); box-shadow: 0 0 0 1px var(--kite-theme-border-subtle); animation: pad-in 280ms var(--kite-motion-easing-emphasized); }
+    .padside { display: flex; flex-direction: column; min-height: 0; background: var(--kite-theme-bg-surface); box-shadow: -1px -1px 0 var(--kite-theme-border-subtle); animation: pad-in 280ms var(--kite-motion-easing-emphasized); }
     @keyframes pad-in { from { opacity: 0; transform: translateX(24px) scale(0.98); filter: blur(10px); } }
     .padhead { display: flex; align-items: center; gap: 10px; padding: 12px 10px 8px 18px; font: 600 15px/1.3 var(--kite-font-family-ui); }
     .padhead span { flex: 1; }
@@ -343,6 +343,7 @@ export class KiteBrowser extends LitElement {
   private onError(action: string, tab: Tab) {
     if (action === 'retry') { if (tab.url.startsWith('kite://error')) this.model.navigate(tab.id, 'kite://newtab'); else this.retry(tab); }
     else if (action === 'home') this.model.navigate(tab.id, 'kite://newtab');
+    else if (action.startsWith('https:')) this.model.navigate(tab.id, action);
     else if (action === 'proceed') { this.allowed.add(hostOf(tab.url)); this.retry(tab); }
     else if (this.model.canGo(tab.id, -1)) this.model.go(tab.id, -1);
     else this.model.navigate(tab.id, 'kite://newtab');
@@ -779,9 +780,9 @@ export class KiteBrowser extends LitElement {
 
   private renderPage(tab: Tab) {
     const error = this.errorOf(tab);
-    if (error) return html`<kite-error-page .kind=${error} .host=${hostOf(tab.url)} @error-action=${(e: CustomEvent) => this.onError(String(e.detail), tab)}></kite-error-page>`;
+    if (error) return html`<kite-error-page .kind=${error} .host=${hostOf(tab.url)} .url=${tab.url} @error-action=${(e: CustomEvent) => this.onError(String(e.detail), tab)}></kite-error-page>`;
     if (tab.url.startsWith('kite://file')) return html`<kite-file-preview .file=${this.files.get(tab.url)} .name=${tab.url.startsWith('kite://file/') ? fileNameOf(tab.url) : ''} @file-chosen=${(e: CustomEvent) => this.openFile(e.detail as File, tab)}></kite-file-preview>`;
-    const page = Object.entries(PAGES).find(([k]) => tab.url.startsWith(k))?.[1];
+    const page = this.isPrivate && tab.url === 'kite://newtab' ? 'private.html' : Object.entries(PAGES).find(([k]) => tab.url.startsWith(k))?.[1];
     if (page) return html`<iframe src=${page + (tab.url.includes('#') ? tab.url.slice(tab.url.indexOf('#')) : '')} title=${tab.title} @load=${(e: Event) => this.watchFrame(e, tab)}></iframe>`;
     if (tab.url.startsWith('kite://')) return html`<div class="article"><div class="col"><h1>${titleFor(tab.url)}</h1><p class="meta">This Kite page is coming soon.</p></div></div>`;
     if (tab.url.startsWith(SITE_URL)) {

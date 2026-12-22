@@ -3,7 +3,7 @@ import assert from 'node:assert/strict';
 import { BOOKMARKS_KEY, BookmarkStore, ROOT_ID } from '../../chromium-ui/src/lib/bookmarks.ts';
 import { USER_AGENT_PRESETS, UserAgentStore, cleanUserAgent } from '../../chromium-ui/src/lib/user-agent.ts';
 import { fileKind, fileNameOf, parseInline, parseMarkdown, parseTable } from '../../chromium-ui/src/lib/local-files.ts';
-import { LOAD_ERRORS, errorFor } from '../../chromium-ui/src/lib/load-errors.ts';
+import { LOAD_ERRORS, errorFor, olderCopies } from '../../chromium-ui/src/lib/load-errors.ts';
 
 const memory = (seed = {}) => {
   const data = new Map(Object.entries(seed));
@@ -83,5 +83,10 @@ test('each load problem has its own page', () => {
   assert.equal(errorFor('https://example.com/', false), 'offline');
   assert.equal(errorFor('https://example.com/', true), null);
   assert.equal(errorFor('kite://error/timeout', true), 'timeout');
+  assert.deepEqual(olderCopies('https://me:secret@old.example/2019?page=2#top', 'dns'), {
+    latest: 'https://web.archive.org/web/https://old.example/2019?page=2',
+    all: 'https://web.archive.org/web/*/https://old.example/2019?page=2',
+  });
+  for (const [url, kind] of [['https://old.example/', 'certificate'], ['http://192.168.1.1/', 'dns'], ['http://printer/', 'dns'], ['kite://error/dns', 'dns']]) assert.equal(olderCopies(url, kind), null);
   for (const copy of Object.values(LOAD_ERRORS)) assert.ok(copy.title && copy.tips.length && copy.code);
 });

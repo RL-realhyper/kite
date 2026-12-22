@@ -63,6 +63,8 @@ function shortId(root) {
 export const CHANNELS = { stable: 'app-icon.svg', beta: 'app-icon-beta.svg', nightly: 'app-icon-nightly.svg' };
 export const TASKBAR = { stable: 'taskbar.svg', beta: 'taskbar-beta.svg', nightly: 'taskbar-nightly.svg' };
 
+export const SETUP = { stable: 'setup.svg', beta: 'setup-beta.svg', nightly: 'setup-nightly.svg' };
+
 export function buildAppIcons(root = repoRoot, channel = 'stable') {
   if (!CHANNELS[channel]) throw new Error(`unknown channel ${channel}`);
   const id = channel === 'stable' ? shortId(root) : `${shortId(root)}-${channel}`;
@@ -92,6 +94,12 @@ export function buildAppIcons(root = repoRoot, channel = 'stable') {
     const taskbarSvg = readFileSync(taskbarSvgPath, 'utf8');
     put(`${id}-taskbar.ico`, writeIco(ICO_SIZES.map((s) => renderPng(taskbarSvg, s))));
     put(join('png', `${id}-taskbar-256.png`), renderPng(taskbarSvg, 256));
+  }
+  const setupSvgPath = join(root, 'assets', 'art', SETUP[channel]);
+  if (existsSync(setupSvgPath)) {
+    const setupSvg = readFileSync(setupSvgPath, 'utf8');
+    put(`${id}-setup.ico`, writeIco(ICO_SIZES.map((s) => renderPng(setupSvg, s))));
+    put(join('png', `${id}-setup-256.png`), renderPng(setupSvg, 256));
   }
   put(join('win', 'Logo.png'), png(150));
   put(join('win', 'SmallLogo.png'), png(70));

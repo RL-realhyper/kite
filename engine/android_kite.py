@@ -422,6 +422,89 @@ SHAPE_EDITS = {
     ],
 }
 
+PAGE_LAYER = "chrome/browser/android/compositor/scene_layer/static_tab_scene_layer.cc"
+PAGE_LAYOUT = "chrome/android/java/src/org/chromium/chrome/browser/compositor/layouts/StaticLayout.java"
+PAGE_HOLDER = "chrome/android/java/src/org/chromium/chrome/browser/compositor/CompositorViewHolder.java"
+TABLET_EDITS = {
+    PAGE_LAYER: [
+        (
+            '#include "ui/android/view_android.h"\n',
+            '#include "ui/android/view_android.h"\n#include "ui/base/device_form_factor.h"\n'
+            '#include "ui/gfx/geometry/rounded_corners_f.h"\n#include "ui/gfx/geometry/size.h"\n',
+        ),
+        (
+            "namespace {\n\nstatic bool LayerDraws(",
+            """namespace {
+
+constexpr float kTabletPageCorner = 22.f;
+
+void RoundTabletPage(cc::slim::Layer* page,
+                     cc::slim::Layer* window,
+                     TabAndroid* tab,
+                     float x,
+                     float y) {
+  if (ui::GetDeviceFormFactor() != ui::DEVICE_FORM_FACTOR_TABLET || !window ||
+      !tab || !tab->web_contents() || !tab->web_contents()->GetNativeView()) {
+    return;
+  }
+  const float radius =
+      kTabletPageCorner * tab->web_contents()->GetNativeView()->GetDipScale();
+  page->SetBounds(gfx::Size(window->bounds().width() - static_cast<int>(x),
+                            window->bounds().height() - static_cast<int>(y)));
+  page->SetRoundedCorner(gfx::RoundedCornersF(radius, radius, 0.f, 0.f));
+}
+
+static bool LayerDraws(""",
+        ),
+        (
+            "  content_layer_->layer()->SetIsDrawable(true);\n",
+            """  content_layer_->layer()->SetIsDrawable(true);
+  RoundTabletPage(content_layer_->layer().get(), layer_->RootLayer().get(),
+                  tab_content_manager_->GetTab(id), x, y);
+""",
+        ),
+    ],
+    PAGE_LAYOUT: [
+        (
+            "        mModel.set(LayoutTab.BACKGROUND_COLOR, ThemeUtils.getBackgroundColor(tab));\n",
+            """        mModel.set(
+                LayoutTab.BACKGROUND_COLOR,
+                mHandlesTabLifecycles
+                        ? toolbarTheme.getToolbarBackgroundColor(tab)
+                        : ThemeUtils.getBackgroundColor(tab));
+""",
+        ),
+    ],
+    PAGE_HOLDER: [
+        ("import android.graphics.Color;\n", "import android.graphics.Color;\nimport android.graphics.Outline;\n"),
+        ("import android.view.ViewGroup;\n", "import android.view.ViewGroup;\nimport android.view.ViewOutlineProvider;\n"),
+        (
+            "import org.chromium.ui.base.ApplicationViewportInsetTracker;\n",
+            "import org.chromium.ui.base.ApplicationViewportInsetTracker;\nimport org.chromium.ui.base.DeviceFormFactor;\n",
+        ),
+        ("            addView(mView, 1);\n", "            addView(mView, 1);\n            roundPageOnTablet(mView);\n"),
+        (
+            "    private void updateContentOverlayVisibility(boolean show) {\n",
+            """    private void roundPageOnTablet(View page) {
+        if (!DeviceFormFactor.isNonMultiDisplayContextOnTablet(getContext())) return;
+        float corner = 22 * getResources().getDisplayMetrics().density;
+        page.setOutlineProvider(
+                new ViewOutlineProvider() {
+                    @Override
+                    public void getOutline(View view, Outline outline) {
+                        int bottom = view.getHeight() + (int) corner;
+                        outline.setRoundRect(0, 0, view.getWidth(), bottom, corner);
+                    }
+                });
+        page.setClipToOutline(true);
+    }
+
+    private void updateContentOverlayVisibility(boolean show) {
+""",
+        ),
+    ],
+}
+
 FONT_EDITS = {
     "ui/android/BUILD.gn": [
         (
@@ -766,7 +849,7 @@ def redesign(src, kite):
         shutil.copyfile(own / "ui/font" / name, fonts / name)
     if not (fonts / "kite_ui_variable.ttf").is_file():
         (fonts / "kite_ui_variable.ttf").write_bytes(fetch_font(FONT_URL, FONT_SHA256))
-    for name, edits in (JAVA_EDITS | MENU_EDITS | BADGE_EDITS | FLOATING_BAR_EDITS | SHAPE_EDITS | FONT_EDITS | THEME_EDITS | PRIVATE_TAB_EDITS).items():
+    for name, edits in (JAVA_EDITS | MENU_EDITS | BADGE_EDITS | FLOATING_BAR_EDITS | SHAPE_EDITS | TABLET_EDITS | FONT_EDITS | THEME_EDITS | PRIVATE_TAB_EDITS).items():
         for old, new in edits:
             replace_once(src / name, old, new)
 

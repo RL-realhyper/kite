@@ -25,7 +25,7 @@ for installer in "${raw}"/*_installer_*.exe; do
   powershell -NoProfile -ExecutionPolicy Bypass -File "$(cygpath -w "${here}/setup/build.ps1")" \
     -Product "${product}" \
     -Version "${version}" \
-    -Icon "$(cygpath -w "${icons}/${slug}.ico")" \
+    -Icon "$(cygpath -w "${icons}/${slug}-setup.ico")" \
     -Installer "$(cygpath -w "${installer}")" \
     -Output "$(cygpath -w "${release}/${slug}-${version}-windows-${arch}-setup.exe")"
 done

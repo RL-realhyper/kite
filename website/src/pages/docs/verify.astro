@@ -1,7 +1,7 @@
 ---
 import Prose from '../../layouts/Prose.astro';
 ---
-<Prose title="Verify a download" lede="Two checks that prove a file came from Kite and wasn’t changed on the way to you.">
+<Prose title="Verify a download" lede="Checks that prove a file came from Kite and wasn’t changed on the way to you.">
   <h2>1. Check the SHA-256</h2>
   <p>Every release has a checksum list for each system, such as <code>SHA256SUMS-windows</code>. Work out your file’s hash and compare it with the one in the list:</p>
   <code class="code"><span class="c"># macOS</span>
@@ -14,6 +14,13 @@ Get-FileHash .\kite-beta-&lt;version&gt;-windows-x64-setup.exe -Algorithm SHA256
   <h2>2. Check where it was built</h2>
   <p>Kite’s files are built in public on GitHub, which signs a record of exactly which source and workflow made each one. With GitHub’s command-line tool:</p>
   <code class="code">gh attestation verify kite-beta-&lt;version&gt;-macos-arm64.dmg --repo RL-realhyper/kite</code>
+
+  <h2>3. Check Kite’s signature</h2>
+  <p>Each checksum list has a <code>.sig</code> file next to it, made with Kite’s own key. Download <a href="/kite-signing-key.pem" download>our public key</a>, then use OpenSSL 3:</p>
+  <code class="code">openssl pkeyutl -verify -pubin -inkey kite-signing-key.pem -rawin -in SHA256SUMS-linux -sigfile SHA256SUMS-linux.sig</code>
+  <p>The Android app’s certificate has this SHA-256 fingerprint:</p>
+  <code class="code">34:29:4F:15:9E:83:02:4C:64:9A:8D:81:29:0F:B2:E7:9D:D0:16:12:96:9C:19:E1:7C:C7:89:97:3E:18:B9:CA</code>
+  <p>The <a href="/docs/signing/">code signing policy</a> says what’s signed and by whom.</p>
 
   <p>If a check fails, don’t run the file, and please <a href="/security/">tell us</a>.</p>
 </Prose>

@@ -5,8 +5,10 @@ from pathlib import Path
 
 sys.path.insert(0, str(Path(__file__).resolve().parent))
 
+import kite_errors
 import kite_extensions
 import kite_features
+import kite_internals
 from textfiles import read, write
 
 PAGES = ["downloads.html", "files.html", "newtab.html", "panel.html", "passwords.html", "scratchpad.html", "settings.html", "shield.html", "sync.html", "translator.html", "vpn.html", "welcome.html", "whats-new.html", "workspaces.html"]
@@ -211,43 +213,6 @@ def serve_on_new_tab_page(src):
     )
     replace_once(ui, NTP_SOURCE, KITE_SOURCE)
 
-
-ERROR_PAGE_STYLE = """
-body {
-  background: linear-gradient(180deg, #bfddff, #eaf3ff 60%, #fbfdff) fixed;
-  color: #0e1a33;
-  font-family: 'Plus Jakarta Sans', system-ui, sans-serif;
-}
-
-#main-message h1 {
-  font-size: 2em;
-  font-weight: 600;
-}
-
-.icon.icon-generic {
-  content: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='72' height='116' viewBox='14 4 36 58'%3E%3Cpath d='M31.2 5.6 17 19 31.2 42.2z' fill='%236FB1FF'/%3E%3Cpath d='M32.8 5.6 47 19 32.8 42.2z' fill='%232F6BFF'/%3E%3Cpath d='M32 43c1.2 5-5.2 5.6-3.6 10.2 1.2 3.4 5.6 3.4 5.6 7.8' fill='none' stroke='%236FB1FF' stroke-width='1.75' stroke-linecap='round'/%3E%3C/svg%3E");
-  animation: hang 5s ease-in-out infinite;
-  height: 116px;
-  transform: rotate(24deg);
-  transform-origin: 50% 35%;
-  width: 72px;
-}
-
-@keyframes hang {
-  50% { transform: rotate(14deg) translateY(10px); }
-}
-
-@media (prefers-reduced-motion: reduce) {
-  .icon.icon-generic { animation: none; }
-}
-
-@media (prefers-color-scheme: dark) {
-  body {
-    background: linear-gradient(180deg, #070b1c, #141b3d) fixed;
-    color: #f5f7ff;
-  }
-}
-"""
 
 ANDROID_HOST_FILES = [
     "kite_prefs_handler.cc",
@@ -536,6 +501,17 @@ def font_faces(src, kite):
     return "".join(faces)
 
 
+def kite_fonts(src, kite):
+    text = read(src / "ui/webui/resources/css/text_defaults_md.css")
+    if FONT_FAMILY in text:
+        return "".join(re.findall(r"@font-face \{\n  font-family: 'Kite [^}]*\}\n", text))
+    return font_faces(src, kite)
+
+
+def style_internal_pages(src, kite):
+    kite_internals.apply(src, kite, kite_fonts(src, kite))
+
+
 def restyle_chromium_pages(src, kite):
     text = src / "ui/webui/resources/css/text_defaults_md.css"
     content = read(text)
@@ -559,24 +535,15 @@ def restyle_chromium_pages(src, kite):
     write(shared, content)
 
 
-def restyle_error_pages(src):
-    path = src / "components/neterror/resources/neterror.css"
-    if not path.is_file():
-        print("::warning title=Kite error pages::neterror.css moved; Chromium's error pages keep their look")
-        return
-    content = read(path)
-    if ERROR_PAGE_STYLE not in content:
-        write(path, content.rstrip("\n") + "\n" + ERROR_PAGE_STYLE)
-
-
 def apply(src, kite):
     count = copy_pages(src, kite)
     register_resources(src)
     serve_on_new_tab_page(src)
     add_kite_host(src, kite)
     restyle_chromium_pages(src, kite)
-    restyle_error_pages(src)
     try:
+        kite_errors.apply(src, kite)
+        style_internal_pages(src, kite)
         kite_extensions.apply(src)
         rules = kite_features.apply(src, kite)
     except (kite_extensions.ExtensionError, kite_features.FeatureError) as error:
