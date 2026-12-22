@@ -46,9 +46,10 @@ const HTTPS_MODES = [{ value: 'upgrade', label: 'Upgrade' }, { value: 'only', la
 export class ShieldPanel extends LitElement {
   static properties = {
     host: { type: String }, blocked: { type: Number }, shown: { state: true }, settings: { state: true }, custom: { state: true },
-    view: { state: true }, controlsOpen: { state: true }, items: { state: true },
+    view: { state: true }, controlsOpen: { state: true }, items: { state: true }, hiddenParts: { type: Number },
   };
   host = '';
+  hiddenParts = 0;
   blocked = 0;
   shown = 0;
   settings: SiteShield | null = null;
@@ -82,6 +83,7 @@ export class ShieldPanel extends LitElement {
     .control .label { font: 500 14px/1.35 var(--kite-font-family-ui); }
     .control .hint { margin-top: 3px; font-size: 12.5px; line-height: 1.4; color: var(--kite-theme-text-secondary); }
     .control kite-segmented { grid-column: 2 / 4; }
+    .pick { display: flex; align-items: center; gap: 12px; }
     .chip { display: inline-grid; place-items: center; min-width: 22px; height: 20px; padding: 0 7px; margin-left: 6px; border-radius: 999px; font: 600 12px/1 var(--kite-font-family-ui); vertical-align: 1px;
       background: color-mix(in srgb, var(--kite-theme-accent-lavender) 70%, transparent); }
     .actions { display: grid; grid-template-columns: 1fr 1fr; gap: 10px; margin-top: 16px; }
@@ -190,12 +192,20 @@ export class ShieldPanel extends LitElement {
         ${!local && on && this.blocked ? html`<kite-icon name="chevron-right" size="18"></kite-icon>` : nothing}
       </button>
       ${local || !s ? nothing : html`
+        <div class="controls blocking">
+          ${this.control('filter', 'Ads and trackers', s.on && s.trackers !== 'off' ? 'Blocked on this site' : 'Allowed on this site',
+            html`<kite-switch label="Ads and trackers" ?checked=${s.on && s.trackers !== 'off'} @change=${(e: CustomEvent) => this.change(e.detail ? { on: true, trackers: 'standard' } : { trackers: 'off' })}></kite-switch>`)}
+          ${this.control('cookie', 'Third-party cookies', s.on && s.cookies !== 'allow' ? 'Blocked, so other sites can’t follow you here' : 'Allowed on this site',
+            html`<kite-switch label="Third-party cookies" ?checked=${s.on && s.cookies !== 'allow'} @change=${(e: CustomEvent) => this.change(e.detail ? { on: true, cookies: 'block-third-party' } : { cookies: 'allow' })}></kite-switch>`)}
+          ${this.control('eye-off', 'Block an element', this.hiddenParts === 1 ? '1 thing hidden on this site' : this.hiddenParts ? `${this.hiddenParts} things hidden on this site` : 'Hide a banner, a box or anything else on this page',
+            html`<div class="pick">${this.hiddenParts ? html`<button class="link" @click=${() => this.open('show-hidden')}>Show again</button>` : nothing}<kite-button tone="secondary" @click=${() => this.open('block-element')}>Choose</kite-button></div>`)}
+        </div>
         <button class="toggle-controls" aria-expanded=${String(this.controlsOpen)} aria-controls="controls" @click=${() => this.toggleControls()}>
           <kite-icon name="settings" size="18"></kite-icon>Controls for this site${this.custom ? html`<span class="chip">Custom</span>` : nothing}<kite-icon class="chev" name="chevron-down" size="18"></kite-icon>
         </button>
         ${this.controlsOpen ? html`<div class="controls" id="controls">
-          ${this.control('filter', 'Trackers and ads', 'Strict blocks more but may break parts of a site.',
-            html`<kite-segmented label="Trackers and ads" .value=${s.trackers} .options=${TRACKER_LEVELS} @change=${(e: CustomEvent) => this.change({ trackers: e.detail })}></kite-segmented>`,
+          ${this.control('filter', 'Blocking level', 'Strict blocks more but may break parts of a site.',
+            html`<kite-segmented label="Blocking level" .value=${s.trackers} .options=${TRACKER_LEVELS} @change=${(e: CustomEvent) => this.change({ trackers: e.detail })}></kite-segmented>`,
             this.blocked ? html`<span class="chip">${this.blocked}</span>` : nothing)}
           ${this.control('code', 'Block scripts', 'Stops all JavaScript here. Most sites need it to work.',
             html`<kite-switch label="Block scripts" ?checked=${s.scripts} @change=${(e: CustomEvent) => this.change({ scripts: e.detail })}></kite-switch>`)}

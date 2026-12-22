@@ -102,6 +102,47 @@ export class KiteSelect extends LitElement {
     }
     select:hover { border-color: var(--kite-ui-accent); }
     option { background: var(--kite-theme-bg-surface-strong); color: var(--kite-theme-text-primary); }
+
+    @supports (appearance: base-select) {
+      select, select::picker(select) { appearance: base-select; }
+      select {
+        display: inline-flex; align-items: center; justify-content: space-between; gap: 12px; padding: 9px 12px 9px 14px;
+        background: var(--kite-theme-bg-surface-sunken);
+        transition: border-color var(--kite-motion-duration-fast), box-shadow var(--kite-motion-duration-fast);
+      }
+      select:open { border-color: var(--kite-ui-accent); box-shadow: 0 0 0 3px color-mix(in srgb, var(--kite-ui-accent) 22%, transparent); }
+      select::picker-icon {
+        content: ''; width: 16px; height: 16px; flex: none; background: var(--kite-theme-text-secondary);
+        mask: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='16' height='16' viewBox='0 0 24 24' fill='none' stroke='%23000' stroke-width='2' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpolyline points='6.5 9.5 12 15 17.5 9.5'/%3E%3C/svg%3E");
+        transition: rotate var(--kite-motion-duration-base) var(--kite-motion-easing-emphasized);
+      }
+      select:open::picker-icon { rotate: 180deg; }
+      select::picker(select) {
+        box-sizing: border-box; min-width: anchor-size(width); max-height: min(340px, 60vh); margin-block: 6px; padding: 6px; overflow: auto; overscroll-behavior: contain;
+        border: 1px solid var(--kite-theme-border-luminous); border-radius: 18px; color: var(--kite-theme-text-primary);
+        background: var(--kite-glass-sheen), var(--kite-glass-bg); backdrop-filter: var(--kite-glass-filter);
+        box-shadow: 0 24px 60px -24px var(--kite-theme-shadow-color), 0 6px 18px -10px rgb(7 11 28 / 0.35);
+        scrollbar-width: thin; scrollbar-color: color-mix(in srgb, var(--kite-ui-accent) 55%, transparent) transparent;
+        opacity: 0; transform: translateY(-6px) scale(0.96); transform-origin: 50% 0; filter: blur(8px);
+        transition: opacity 200ms, filter 200ms, transform 260ms cubic-bezier(0.34, 1.25, 0.64, 1), overlay 200ms allow-discrete, display 200ms allow-discrete;
+      }
+      select:open::picker(select) { opacity: 1; transform: none; filter: none; }
+      @starting-style { select:open::picker(select) { opacity: 0; transform: translateY(-6px) scale(0.96); filter: blur(8px); } }
+      option {
+        display: flex; align-items: center; gap: 10px; min-height: 36px; padding: 7px 12px; border-radius: 12px; background: none; cursor: pointer; outline: none;
+        transition: background var(--kite-motion-duration-fast);
+      }
+      option::checkmark {
+        order: 1; content: ''; width: 16px; height: 16px; margin-inline-start: auto; flex: none; background: var(--kite-ui-accent);
+        mask: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='16' height='16' viewBox='0 0 24 24' fill='none' stroke='%23000' stroke-width='2.4' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpolyline points='5 12.5 10 17.5 19 7.5'/%3E%3C/svg%3E");
+      }
+      option:hover, option:focus-visible { background: color-mix(in srgb, var(--kite-theme-accent-lavender) 55%, transparent); }
+      option:checked { font-weight: 600; background: color-mix(in srgb, var(--kite-ui-accent) 16%, transparent); }
+      option:focus-visible { box-shadow: inset 0 0 0 2px var(--kite-ui-focus); }
+      :host-context([data-reduce-transparency='true']) select::picker(select) { background: var(--kite-theme-bg-surface-strong); backdrop-filter: none; }
+      :host-context([data-motion='off']) select::picker(select), :host-context([data-motion='reduced']) select::picker(select) { transition: none; transform: none; filter: none; }
+    }
+    @media (forced-colors: active) { option:checked { background: Highlight; color: HighlightText; } }
   `];
   private change(e: Event) {
     this.value = (e.target as HTMLSelectElement).value;

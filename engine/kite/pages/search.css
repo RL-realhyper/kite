@@ -1,0 +1,20 @@
+:host(:not([narrow])) {
+  box-shadow: 0 0 0 1px var(--kite-line, transparent), 0 12px 32px -18px var(--kite-shadow, transparent);
+  height: 46px;
+  margin: 2px;
+  padding: 0 12px;
+  transition: box-shadow 240ms cubic-bezier(0.2, 0, 0, 1);
+}
+
+:host([search-focused_]:not([narrow])) {
+  box-shadow: 0 0 28px -6px var(--cr-focus-outline-color);
+  outline-offset: 0;
+}
+
+#searchTerm,
+input {
+  font-size: 14px;
+  font-weight: 400;
+}
+
+cr-icon-button { margin-inline-end: 6px; }

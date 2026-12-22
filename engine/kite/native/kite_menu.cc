@@ -14,14 +14,13 @@
 #include "chrome/app/vector_icons/vector_icons.h"
 #include "chrome/browser/browser_process.h"
 #include "chrome/browser/kite/containers.h"
+#include "chrome/browser/kite/kite_menu_rows.h"
 #include "chrome/browser/kite/kite_panel.h"
-#include "chrome/browser/kite/vpn_route.h"
 #include "chrome/browser/profiles/profile.h"
 #include "chrome/browser/profiles/profile_manager.h"
 #include "chrome/browser/search_engines/template_url_service_factory.h"
 #include "chrome/browser/ui/browser_window/public/browser_window_interface.h"
 #include "chrome/browser/ui/singleton_tabs.h"
-#include "chrome/common/pref_names.h"
 #include "components/prefs/pref_service.h"
 #include "components/search_engines/template_url.h"
 #include "components/search_engines/template_url_service.h"
@@ -37,10 +36,6 @@ namespace {
 
 constexpr int kFirstAction = 40960;
 constexpr int kContainersMenu = 40955;
-constexpr int kSidebarMenu = 40956;
-constexpr int kSidebarOn = 40957;
-constexpr int kSidebarAutohide = 40958;
-constexpr int kSidebarOff = 40959;
 constexpr int kMostContainers = 32;
 constexpr char kWebsite[] = "https://getkite.pages.dev/";
 constexpr char kHelpPage[] = "https://github.com/RL-realhyper/kite/issues";
@@ -117,41 +112,6 @@ class ContainersMenu : public ActionMenu {
   std::vector<std::string> ids_;
 };
 
-class SidebarMenu : public ActionMenu {
- public:
-  explicit SidebarMenu(BrowserWindowInterface* browser) : ActionMenu(browser) {
-    AddRadioItem(kSidebarOn, u"On", kSidebarMenu);
-    AddRadioItem(kSidebarAutohide, u"Autohide", kSidebarMenu);
-    AddRadioItem(kSidebarOff, u"Off", kSidebarMenu);
-  }
-
-  bool IsCommandIdChecked(int command_id) const override {
-    return browser() && command_id == Current(browser());
-  }
-
-  static int Current(BrowserWindowInterface* browser) {
-    const PrefService* prefs = browser->GetProfile()->GetPrefs();
-    if (!prefs->GetBoolean(prefs::kVerticalTabsEnabled)) {
-      return kSidebarOff;
-    }
-    return prefs->GetBoolean(prefs::kVerticalTabsExpandOnHoverEnabled) &&
-                   prefs->GetBoolean(prefs::kVerticalTabsCollapsedState)
-               ? kSidebarAutohide
-               : kSidebarOn;
-  }
-
- private:
-  void Run(BrowserWindowInterface* browser, int command_id) override {
-    PrefService* prefs = browser->GetProfile()->GetPrefs();
-    const bool autohide = command_id == kSidebarAutohide;
-    if (command_id != kSidebarOff) {
-      prefs->SetBoolean(prefs::kVerticalTabsExpandOnHoverEnabled, autohide);
-      prefs->SetBoolean(prefs::kVerticalTabsCollapsedState, autohide);
-    }
-    prefs->SetBoolean(prefs::kVerticalTabsEnabled, command_id != kSidebarOff);
-  }
-};
-
 class HelpMenu : public ActionMenu {
  public:
   explicit HelpMenu(BrowserWindowInterface* browser) : ActionMenu(browser) {
@@ -182,7 +142,7 @@ bool HasSeveralProfiles() {
 }
 
 bool IsMenuCommand(int command_id) {
-  return command_id == kContainersMenu || command_id == kSidebarMenu ||
+  return command_id == kContainersMenu || command_id == kSidebarRow ||
          IsPanelCommand(command_id);
 }
 
@@ -199,19 +159,10 @@ void AddSpaceItems(ui::SimpleMenuModel* menu,
                         IconOf(kKiteWorkspacesIcon));
 }
 
-void AddViewItems(ui::SimpleMenuModel* menu,
-                  Submenus& submenus,
-                  BrowserWindowInterface* browser) {
+void AddViewItems(ui::SimpleMenuModel* menu) {
   menu->AddItemWithIcon(IDC_KITE_VPN, u"VPN", IconOf(kKiteVpnIcon));
-  menu->SetMinorText(menu->GetItemCount() - 1, VpnIsOn() ? u"On" : u"Off");
-  const int current = SidebarMenu::Current(browser);
-  submenus.push_back(std::make_unique<SidebarMenu>(browser));
-  menu->AddSubMenuWithIcon(kSidebarMenu, u"Sidebar", submenus.back().get(),
-                           IconOf(kKiteSidebarIcon));
-  menu->SetMinorText(menu->GetItemCount() - 1,
-                     current == kSidebarOn         ? u"On"
-                     : current == kSidebarAutohide ? u"Autohide"
-                                                   : u"Off");
+  menu->AddSeparator(ui::NORMAL_SEPARATOR);
+  menu->AddItemWithIcon(kSidebarRow, u"Sidebar", IconOf(kKiteSidebarIcon));
 }
 
 void AddToolItems(ui::SimpleMenuModel* menu) {

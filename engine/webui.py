@@ -62,11 +62,13 @@ KITE_SOURCE = """  if (base::FeatureList::IsEnabled(features::kKiteNewTabPage)) 
         "style-src 'self' 'unsafe-inline';");
     source->OverrideContentSecurityPolicy(
         network::mojom::CSPDirectiveName::ImgSrc,
-        "img-src 'self' data: blob:;");
+        "img-src 'self' data: blob: chrome://image;");
     source->OverrideContentSecurityPolicy(
         network::mojom::CSPDirectiveName::FontSrc, "font-src 'self' data:;");
     source->OverrideContentSecurityPolicy(
         network::mojom::CSPDirectiveName::ConnectSrc, "connect-src 'self';");
+    content::URLDataSource::Add(
+        profile, std::make_unique<SanitizedImageSource>(profile));
   } else {
     webui::SetupWebUIDataSource(
         source, kNewTabPageThirdPartyResources,
@@ -79,6 +81,11 @@ FONT_FILES = [
     ("plus-jakarta-sans-latin-ext-wght-normal.woff2", "U+0100-02BA, U+02BD-02C5, U+02C7-02CC, U+02CE-02D7, U+02DD-02FF, U+0304, U+0308, U+0329, U+1D00-1DBF, U+1E00-1E9F, U+1EF2-1EFF, U+2020, U+20A0-20AB, U+20AD-20C0, U+2113, U+2C60-2C7F, U+A720-A7FF"),
 ]
 FONT_FAMILY = "Kite Sans"
+SERIF_FILES = [
+    "instrument-serif-latin-400-normal.woff2",
+    "instrument-serif-latin-ext-400-normal.woff2",
+]
+SERIF_FAMILY = "Kite Serif"
 CARD_VALUES = [
     ("--cr-card-shadow: var(--cr-elevation-2);",
      "--cr-card-shadow: var(--cr-shadow-key-color_) 0 0 0 1px, var(--cr-shadow-ambient-color_) 0 18px 40px -28px;"),
@@ -175,6 +182,12 @@ def serve_on_new_tab_page(src):
         '    "//chrome/browser/resources/kite:resources",\n'
         '    "//chrome/browser/resources/new_tab_page_third_party:resources",\n',
     )
+    replace_once(
+        folder / "BUILD.gn",
+        '    "//chrome/browser/ui/webui/page_not_available_for_guest",\n',
+        '    "//chrome/browser/ui/webui/page_not_available_for_guest",\n'
+        '    "//chrome/browser/ui/webui/sanitized_image:sanitized_image_source",\n',
+    )
     ui = folder / "new_tab_page_third_party_ui.cc"
     replace_once(
         ui,
@@ -183,6 +196,18 @@ def serve_on_new_tab_page(src):
         f'#include "chrome/grit/{PREFIX}_resources.h"\n'
         f'#include "chrome/grit/{PREFIX}_resources_map.h"\n'
         '#include "services/network/public/mojom/content_security_policy.mojom.h"\n',
+    )
+    replace_once(
+        ui,
+        '#include "chrome/browser/ui/webui/theme_source.h"\n',
+        '#include "chrome/browser/ui/webui/sanitized_image/sanitized_image_source.h"\n'
+        '#include "chrome/browser/ui/webui/theme_source.h"\n',
+    )
+    replace_once(
+        ui,
+        '#include "content/public/browser/web_contents.h"\n',
+        '#include "content/public/browser/url_data_source.h"\n'
+        '#include "content/public/browser/web_contents.h"\n',
     )
     replace_once(ui, NTP_SOURCE, KITE_SOURCE)
 
@@ -484,6 +509,21 @@ def font_faces(src, kite):
             f"  font-family: '{FONT_FAMILY}';\n"
             "  font-style: normal;\n"
             "  font-weight: 200 800;\n"
+            f"  src: url(../kite/{name}) format('woff2');\n"
+            f"  unicode-range: {unicode_range};\n"
+            "}\n"
+        )
+    for name, (_, unicode_range) in zip(SERIF_FILES, FONT_FILES):
+        path = kite / "node_modules/@fontsource/instrument-serif/files" / name
+        if not path.is_file():
+            raise WebUIError(f"{path} is missing; run npm ci first")
+        shutil.copyfile(path, target / name)
+        listed.append(f'"kite/{name}"')
+        faces.append(
+            "@font-face {\n"
+            f"  font-family: '{SERIF_FAMILY}';\n"
+            "  font-style: normal;\n"
+            "  font-weight: 400;\n"
             f"  src: url(../kite/{name}) format('woff2');\n"
             f"  unicode-range: {unicode_range};\n"
             "}\n"

@@ -1,0 +1,9 @@
+html:root {
+  --min-sidebar-width: 272px;
+  --side-bar-width: 272px;
+  --sidebar-width: 272px;
+}
+
+@media (min-width: 1024px) {
+  html:root { --kite-side-width: 272px; }
+}

@@ -53,6 +53,17 @@ kite_files=(
   skia/ext/font_utils.cc
   ui/gfx/platform_font_skia.cc
   ui/gfx/render_text_harfbuzz.cc
+  ui/compositor/layer.cc
+  ui/views/bubble/bubble_frame_view.cc
+  ui/views/controls/menu/menu_controller.cc
+  ui/views/controls/menu/menu_host.cc
+  ui/views/controls/menu/menu_item_view.cc
+  ui/views/controls/menu/menu_scroll_view_container.cc
+  ui/views/kite_glass.cc
+  ui/views/widget/desktop_aura/desktop_native_widget_aura.cc
+  components/omnibox/browser/autocomplete_input.cc
+  components/page_info/page_info.cc
+  components/url_formatter/url_fixer.cc
   chrome/browser/browser_features.cc
   chrome/browser/about_flags.cc
   chrome/browser/browser_process_impl.cc
@@ -65,10 +76,13 @@ kite_files=(
   chrome/browser/kite/containers.cc
   chrome/browser/kite/farbling_key.cc
   chrome/browser/kite/helper_process.cc
+  chrome/browser/kite/kite_card.cc
   chrome/browser/kite/kite_menu.cc
+  chrome/browser/kite/kite_menu_rows.cc
   chrome/browser/kite/kite_panel.cc
   chrome/browser/kite/kite_popover.cc
   chrome/browser/kite/link_cleaner.cc
+  chrome/browser/kite/page_motion.cc
   chrome/browser/kite/page_translator.cc
   chrome/browser/kite/password_lock.cc
   chrome/browser/kite/secret_box.cc
@@ -108,14 +122,20 @@ kite_files=(
   chrome/browser/ui/tabs/tab_strip_prefs.cc
   chrome/browser/ui/tabs/tab_style.cc
   chrome/browser/ui/toolbar/app_menu_model.cc
+  chrome/browser/ui/views/external_protocol_dialog.cc
   chrome/browser/ui/views/frame/browser_view.cc
   chrome/browser/ui/views/frame/horizontal_tab_strip_region_view.cc
   chrome/browser/ui/views/frame/layout/browser_view_tabbed_layout_impl.cc
   chrome/browser/ui/views/frame/vertical_tab_strip_region_view.cc
   chrome/browser/ui/views/sharing_hub/screenshot/screenshot_captured_bubble.cc
+  chrome/browser/ui/views/status_bubble_views.cc
   chrome/browser/ui/views/side_panel/side_panel_toolbar_pinning_controller.cc
   chrome/browser/ui/views/tabs/common/horizontal_tab_style_views.cc
   chrome/browser/ui/views/toolbar/toolbar_view.cc
+  chrome/browser/ui/views/toolbar/app_menu.cc
+  chrome/browser/ui/views/web_apps/web_app_detailed_install_dialog.cc
+  chrome/browser/ui/views/web_apps/web_app_diy_install_dialog.cc
+  chrome/browser/ui/views/web_apps/web_app_simple_install_dialog.cc
   chrome/browser/ui/webui/chrome_web_ui_configs.cc
   chrome/browser/ui/webui/kite/kite_containers_handler.cc
   chrome/browser/ui/webui/kite/kite_downloads_handler.cc
@@ -158,6 +178,19 @@ kite_files=(
   third_party/blink/renderer/modules/webaudio/offline_audio_context.cc
   third_party/blink/renderer/modules/webgl/webgl_rendering_context_base.cc
   third_party/blink/renderer/platform/kite/kite_farbling.cc
+  chrome/browser/background/extensions/background_mode_manager.cc
+  chrome/browser/kite/element_blocker.cc
+  chrome/browser/ui/chrome_pages.cc
+  chrome/browser/ui/content_settings/content_setting_image_model.cc
+  chrome/browser/ui/toasts/toast_view.cc
+  chrome/browser/ui/views/download/bubble/download_toolbar_ui_controller.cc
+  chrome/browser/ui/views/infobars/confirm_infobar.cc
+  chrome/browser/ui/views/infobars/infobar_container_view.cc
+  chrome/browser/ui/views/infobars/infobar_view.cc
+  chrome/browser/ui/views/location_bar/cookie_controls/cookie_controls_page_action_controller.cc
+  chrome/browser/ui/views/location_bar/location_bar_view.cc
+  chrome/browser/ui/views/page_info/page_info_bubble_view.cc
+  ui/views/controls/menu/menu_config.cc
 )
 checked=out/Default/.kite-files-compiled
 if [ ! -f "${checked}" ]; then

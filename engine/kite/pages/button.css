@@ -1,0 +1,18 @@
+:host {
+  --cr-button-border-color: var(--kite-line, var(--cr-fallback-color-tonal-outline));
+  --cr-button-text-color: var(--kite-accent, var(--color-button-foreground, var(--cr-fallback-color-primary)));
+  font-weight: 600;
+  padding: 8px 18px;
+  transition: background 160ms cubic-bezier(0.2, 0, 0, 1), transform 160ms cubic-bezier(0.2, 0, 0, 1);
+}
+
+:host(:hover:not(.action-button, .tonal-button, .floating-button)) {
+  background: var(--kite-accent-soft, var(--cr-hover-background-color));
+}
+
+:host(.action-button) {
+  --cr-button-background-color: var(--kite-accent, var(--color-button-background-prominent, var(--cr-fallback-color-primary)));
+  --cr-button-text-color: var(--kite-canvas, var(--color-button-foreground-prominent, var(--cr-fallback-color-on-primary)));
+}
+
+:host(:active) { transform: scale(0.97); }

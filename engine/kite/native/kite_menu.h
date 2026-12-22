@@ -22,9 +22,7 @@ void AddSpaceItems(ui::SimpleMenuModel* menu,
                    Submenus& submenus,
                    BrowserWindowInterface* browser);
 
-void AddViewItems(ui::SimpleMenuModel* menu,
-                  Submenus& submenus,
-                  BrowserWindowInterface* browser);
+void AddViewItems(ui::SimpleMenuModel* menu);
 
 void AddToolItems(ui::SimpleMenuModel* menu);
 

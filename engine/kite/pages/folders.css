@@ -1,0 +1,15 @@
+.cr-nav-menu-item.cr-nav-menu-item {
+  border-radius: 12px;
+  color: var(--kite-text, var(--cr-primary-text-color));
+  margin-block-end: 2px;
+  margin-inline: 14px;
+  padding: 0;
+}
+
+.cr-nav-menu-item.cr-nav-menu-item:hover { background: var(--kite-hover, var(--cr-hover-background-color)); }
+
+.cr-nav-menu-item.cr-nav-menu-item[selected] {
+  --iron-icon-fill-color: var(--kite-accent, var(--cr-link-color));
+  background: var(--kite-accent-soft, var(--cr-hover-background-color));
+  color: var(--kite-text, var(--cr-primary-text-color));
+}

@@ -1,0 +1,112 @@
+html:root {
+  --kite-side-width: 0px;
+  --cr-tree-row-border-radius: 10px;
+  --cr-tree-row-selected-color: var(--kite-accent-soft);
+  color-scheme: light dark;
+}
+
+html:root body {
+  font: 400 14px/1.45 'Kite Sans', system-ui, sans-serif;
+}
+
+#tabbox {
+  --tabs-background-color: transparent;
+  --tabs-border-color: transparent;
+  --tabs-hover-text-color: var(--kite-text);
+  --tabs-unselected-text-color: var(--kite-quiet);
+}
+
+#tabbox > div[slot='tab'] {
+  border: 0;
+  border-radius: 999px;
+  font-weight: 600;
+  margin: 0 4px 12px 0;
+  padding: 8px 18px;
+  transition: background 160ms cubic-bezier(0.2, 0, 0, 1), color 160ms cubic-bezier(0.2, 0, 0, 1);
+}
+
+#tabbox > div[slot='tab'][selected] {
+  background: var(--kite-accent-soft);
+  color: var(--kite-accent);
+  font-weight: 600;
+  margin-bottom: 12px;
+}
+
+#general h3,
+#details h3 {
+  color: var(--kite-text);
+  font-size: 15px;
+  font-weight: 600;
+  margin: 18px 0 8px;
+}
+
+.groups {
+  background: var(--kite-surface);
+  border-radius: 20px;
+  box-shadow: inset 0 0 0 1px var(--kite-line);
+  box-sizing: border-box;
+  margin-bottom: 14px;
+  padding: 0 18px 16px;
+  width: 100%;
+}
+
+.groups > div > div {
+  color: var(--kite-text);
+  line-height: 24px;
+  padding-inline-start: 0;
+}
+
+.groups > div > .attribute {
+  color: var(--kite-quiet);
+  padding-inline-end: 18px;
+}
+
+.hashvalue {
+  font-family: ui-monospace, 'Cascadia Mono', Consolas, monospace;
+  font-size: 12px;
+}
+
+.section-contents {
+  background: var(--kite-surface);
+  border: 1px solid var(--kite-line);
+  border-radius: 16px;
+  color: var(--kite-text);
+  padding: 6px;
+  scrollbar-width: thin;
+}
+
+#cert-field-value {
+  font-family: ui-monospace, 'Cascadia Mono', Consolas, monospace;
+  font-size: 12px;
+  padding: 10px 14px;
+}
+
+#export {
+  background: var(--kite-accent);
+  border: 0;
+  border-radius: 999px;
+  color: var(--kite-canvas);
+  font: 600 14px/1 'Kite Sans', system-ui, sans-serif;
+  margin-top: 4px;
+  padding: 12px 20px;
+  transition: transform 160ms cubic-bezier(0.2, 0, 0, 1);
+}
+
+#export:active { transform: scale(0.97); }
+
+@media (prefers-reduced-motion: no-preference) {
+  div[slot='panel'][selected] { animation: kite-rise 320ms cubic-bezier(0.05, 0.7, 0.1, 1); }
+}
+
+@keyframes kite-rise {
+  from {
+    filter: blur(8px);
+    opacity: 0;
+    transform: translateY(10px);
+  }
+}
+
+@media (forced-colors: active) {
+  .groups,
+  .section-contents { border: 1px solid CanvasText; }
+}

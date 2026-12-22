@@ -1,0 +1,24 @@
+dialog {
+  background-image: none;
+  box-shadow: 0 0 0 1px var(--kite-line, transparent), 0 32px 80px -24px rgb(7 11 28 / 0.55);
+}
+
+dialog::backdrop {
+  backdrop-filter: blur(6px);
+  background-color: rgb(7 11 28 / 0.35);
+}
+
+@media (prefers-reduced-motion: no-preference) {
+  dialog[open] { animation: kite-rise 400ms cubic-bezier(0.34, 1.25, 0.64, 1); }
+  dialog[open]::backdrop { animation: kite-fade 240ms; }
+}
+
+@keyframes kite-rise {
+  from {
+    filter: blur(12px);
+    opacity: 0;
+    transform: translateY(16px) scale(0.94);
+  }
+}
+
+@keyframes kite-fade { from { opacity: 0; } }

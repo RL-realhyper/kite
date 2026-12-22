@@ -1,0 +1,27 @@
+:host {
+  --cr-toggle-bar-width: 42px;
+  --cr-toggle-checked-bar-color: var(--kite-accent, var(--color-toggle-button-track-on, var(--cr-fallback-color-primary)));
+  --cr-toggle-checked-button-color: var(--kite-surface-strong, var(--color-toggle-button-thumb-on, var(--cr-fallback-color-on-primary)));
+  --cr-toggle-knob-diameter: 18px;
+  --cr-toggle-unchecked-bar-color: var(--kite-hover, var(--color-toggle-button-track-off, var(--cr-fallback-color-surface-variant)));
+  --cr-toggle-unchecked-button-color: var(--kite-text, var(--color-toggle-button-thumb-off, var(--cr-fallback-color-outline)));
+}
+
+:host(:not([disabled], [checked])) { --cr-toggle-bar-border-color: var(--kite-line, var(--cr-toggle-unchecked-button-color)); }
+
+:host(:active),
+:host([checked]:active),
+:host([checked]) { --cr-toggle-knob-diameter: 18px; }
+
+:host([checked]:active) #knob,
+:host([checked]:hover) #knob { --cr-toggle-checked-button-color: var(--kite-surface-strong, var(--cr-fallback-color-on-primary)); }
+
+#bar {
+  height: 24px;
+  transition: background-color 240ms cubic-bezier(0.2, 0, 0, 1);
+}
+
+#knob {
+  --cr-toggle-knob-center-edge-distance_: 12px;
+  transition: transform 240ms cubic-bezier(0.34, 1.4, 0.64, 1), background-color 160ms;
+}

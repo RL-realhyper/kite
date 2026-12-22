@@ -9,13 +9,20 @@ FONT_URL = (
     "8b11abe44fd77de37dc0b451d782c2b21335d684/ofl/plusjakartasans/PlusJakartaSans%5Bwght%5D.ttf"
 )
 FONT_SHA256 = "89b3fb38aa0d275d7a731d0d817a4f1622b316b4d7fbdedcf02ee9099ff68bc8"
+SERIF_URL = (
+    "https://raw.githubusercontent.com/google/fonts/"
+    "8b11abe44fd77de37dc0b451d782c2b21335d684/ofl/instrumentserif/InstrumentSerif-Regular.ttf"
+)
+SERIF_SHA256 = "498efd461f6ddfcb7a111bf9a565709d2085d48201d501ead960d93e84ffbb88"
 FONT_DATA = "skia/ext/kite_font_data.h"
 TRIES = 5
 
 DECLARED = "// Returns a font using DefaultTypeface()\n"
 DECLARE = """inline constexpr char kKiteFontName[] = "Kite Sans";
+inline constexpr char kKiteSerifName[] = "Kite Serif";
 SK_API base::span<const uint8_t> KiteFontData();
 SK_API sk_sp<SkTypeface> KiteTypeface(int weight);
+SK_API sk_sp<SkTypeface> KiteSerifTypeface();
 
 """
 DEFINED = "SkFont DefaultFont() {\n"
@@ -52,13 +59,31 @@ sk_sp<SkTypeface> KiteTypeface(int weight) {
 #endif
 }
 
+sk_sp<SkTypeface> KiteSerifTypeface() {
+#if defined(SK_TYPEFACE_FACTORY_FONTATIONS)
+  static const base::NoDestructor<sk_sp<SkTypeface>> face(
+      SkTypeface_Make_Fontations(
+          SkMemoryStream::MakeDirect(kKiteSerifData, sizeof(kKiteSerifData)),
+          SkFontArguments()));
+  return *face;
+#else
+  return nullptr;
+#endif
+}
+
 """
 
 SKIA_FACE = """  sk_sp<SkTypeface> typeface;
   {
     TRACE_EVENT1(TRACE_DISABLED_BY_DEFAULT("fonts"),
 """
-SKIA_KITE_FACE = """  if (*family == skia::kKiteFontName) {
+SKIA_KITE_FACE = """  if (*family == skia::kKiteSerifName) {
+    if (sk_sp<SkTypeface> serif = skia::KiteSerifTypeface()) {
+      *out_success = true;
+      return serif;
+    }
+  }
+  if (*family == skia::kKiteFontName) {
     if (sk_sp<SkTypeface> kite = skia::KiteTypeface(font_weight)) {
       *out_success = true;
       return kite;
@@ -77,7 +102,12 @@ SKIA_USE_KITE = """#if BUILDFLAG(IS_WIN) || BUILDFLAG(IS_LINUX)
 
 """
 RUN_FACE = "  return skia::MakeTypefaceFromName(font.GetFontName().c_str(), skia_style);\n"
-RUN_KITE_FACE = """  if (font.GetFontName() == skia::kKiteFontName) {
+RUN_KITE_FACE = """  if (font.GetFontName() == skia::kKiteSerifName) {
+    if (sk_sp<SkTypeface> serif = skia::KiteSerifTypeface()) {
+      return serif;
+    }
+  }
+  if (font.GetFontName() == skia::kKiteFontName) {
     if (sk_sp<SkTypeface> kite = skia::KiteTypeface(skia_style.weight())) {
       return kite;
     }
@@ -133,28 +163,33 @@ MAC_IS_KITE = """  if (CTFontDescriptorIsSystemUIFont(descriptor.get()) ||
 """
 
 
-def fetch_font():
+def fetch_font(address, expected):
     for attempt in range(TRIES):
         try:
-            with urllib.request.urlopen(FONT_URL, timeout=60) as answer:
+            with urllib.request.urlopen(address, timeout=60) as answer:
                 data = answer.read()
             break
         except OSError as error:
             if attempt == TRIES - 1:
                 raise features.FeatureError(f"could not get the window's font: {error}") from error
             time.sleep(5 * (attempt + 1))
-    if hashlib.sha256(data).hexdigest() != FONT_SHA256:
+    if hashlib.sha256(data).hexdigest() != expected:
         raise features.FeatureError("the window's font is not the expected file")
     return data
 
 
-def write_font(src):
-    data = fetch_font()
+def array_of(name, data):
     rows = (",".join(map(str, data[start : start + 24])) for start in range(0, len(data), 24))
+    return f"inline constexpr uint8_t {name}[] = {{\n" + ",\n".join(rows) + "};\n"
+
+
+def write_font(src):
+    sans = array_of("kKiteFontData", fetch_font(FONT_URL, FONT_SHA256))
+    serif = array_of("kKiteSerifData", fetch_font(SERIF_URL, SERIF_SHA256))
     features.write(
         src / FONT_DATA,
         "#ifndef SKIA_EXT_KITE_FONT_DATA_H_\n#define SKIA_EXT_KITE_FONT_DATA_H_\n\n#include <stdint.h>\n\n"
-        "inline constexpr uint8_t kKiteFontData[] = {\n" + ",\n".join(rows) + "};\n\n#endif  // SKIA_EXT_KITE_FONT_DATA_H_\n",
+        + sans + "\n" + serif + "\n#endif  // SKIA_EXT_KITE_FONT_DATA_H_\n",
     )
 
 

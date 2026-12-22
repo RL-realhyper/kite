@@ -1,7 +1,12 @@
 import shutil
 
+import kite_address
+import kite_dialogs
 import kite_features as features
+import kite_glass
 import kite_icons
+import kite_messages
+import kite_pages
 
 TAB_STYLE = "chrome/browser/ui/views/tabs/common/horizontal_tab_style_views.cc"
 WINDOW_LAYOUT = "chrome/browser/ui/views/frame/layout/browser_view_tabbed_layout_impl.cc"
@@ -14,10 +19,15 @@ DRAWN_ICONS = {
     "kite_extensions": "extensions",
     "kite_file": "file",
     "kite_find": "find",
+    "kite_fullscreen": "fullscreen",
     "kite_history": "history",
     "kite_info": "info",
+    "kite_mark": "kite",
+    "kite_minus": "minus",
     "kite_new_tab": "tab-new",
     "kite_note": "note",
+    "kite_open_outside": "external-link",
+    "kite_plus": "plus",
     "kite_exit": "exit",
     "kite_printer": "printer",
     "kite_private": "private",
@@ -168,6 +178,23 @@ DOWNLOAD_BUBBLE_START = """void DownloadToolbarUIController::ShowBubble(
 """
 
 LOCATION_BAR = "chrome/browser/ui/views/location_bar/location_bar_view"
+BLOCKED_ICONS = "chrome/browser/ui/content_settings/content_setting_image_model.cc"
+BLOCKED_ICON_SHOWN = """bool ContentSettingBlockedImageModel::UpdateAndGetVisibility(
+    WebContents* web_contents) {
+  const ContentSettingsType type = content_type();
+"""
+ADS_ICON_LEFT_OUT = """  if (type == ContentSettingsType::ADS) {
+    return false;
+  }
+"""
+COOKIE_ICON = "chrome/browser/ui/views/location_bar/cookie_controls/cookie_controls_page_action_controller.cc"
+COOKIE_ICON_SHOWN = """  if (!ShouldShowIcon()) {
+    page_action_controller_->Hide(kActionShowCookieControls);
+    return;
+  }
+  page_action_controller_->Show(kActionShowCookieControls);
+"""
+COOKIE_ICON_LEFT_OUT = "  page_action_controller_->Hide(kActionShowCookieControls);\n  return;\n"
 LOCATION_MEMBER = "  const raw_ptr<BrowserWindowInterface> browser_;\n"
 LOCATION_FILLED = "  auto clear_all_button = views::CreateVectorImageButton(base::BindRepeating(\n"
 SHIELD_ADDED = """  if (browser_ &&
@@ -198,10 +225,16 @@ KITE_MENU_SIZES = """MenuConfig::MenuConfig() {
   InitPlatform();
   corner_radius = 20;
   auxiliary_corner_radius = 16;
-  item_corner_radius = 11;
+  item_corner_radius = 12;
   item_vertical_margin = 8;
   menu_horizontal_border_size = 6;
+  submenu_horizontal_overlap = -6;
+  separator_height = 11;
+  separator_horizontal_border_padding = 10;
   rounded_menu_vertical_border_size = 6;
+#if !BUILDFLAG(IS_MAC)
+  use_bubble_border = true;
+#endif
 }
 """
 
@@ -292,7 +325,7 @@ def add_buttons(src, kite):
         icons / "BUILD.gn", first, "".join(f'    "{name}.icon",\n' for name in names) + first
     )
     build = src / TOOLBAR / "BUILD.gn"
-    features.replace_once(build, '    "toolbar_view.cc",\n', '    "toolbar_view.cc",\n    "//chrome/browser/kite/containers.cc",\n    "//chrome/browser/kite/kite_panel.cc",\n    "//chrome/browser/kite/kite_popover.cc",\n    "//chrome/browser/kite/kite_menu.cc",\n    "//chrome/browser/kite/password_lock.cc",\n    "//chrome/browser/kite/tab_grouping.cc",\n    "//chrome/browser/kite/toolbar_buttons.cc",\n')
+    features.replace_once(build, '    "toolbar_view.cc",\n', '    "toolbar_view.cc",\n    "//chrome/browser/kite/containers.cc",\n    "//chrome/browser/kite/kite_panel.cc",\n    "//chrome/browser/kite/kite_popover.cc",\n    "//chrome/browser/kite/kite_card.cc",\n    "//chrome/browser/kite/kite_menu.cc",\n    "//chrome/browser/kite/kite_menu_rows.cc",\n    "//chrome/browser/kite/page_motion.cc",\n    "//chrome/browser/kite/password_lock.cc",\n    "//chrome/browser/kite/tab_grouping.cc",\n    "//chrome/browser/kite/toolbar_buttons.cc",\n')
     view = src / TOOLBAR / "toolbar_view.cc"
     features.add_include(view, "chrome/browser/ui/views/toolbar/toolbar_view.h", "chrome/browser/kite/toolbar_buttons.h")
     features.replace_once(view, EXTENSIONS_ADDED, BUTTONS + EXTENSIONS_ADDED)
@@ -350,8 +383,114 @@ def add_shield_to_address(src):
     features.replace_once(code, LOCATION_MINIMUM, LOCATION_MINIMUM + SHIELD_MINIMUM)
 
 
+def gather_blocking_in_shield(src):
+    features.replace_once(src / BLOCKED_ICONS, BLOCKED_ICON_SHOWN, BLOCKED_ICON_SHOWN + ADS_ICON_LEFT_OUT)
+    features.replace_once(src / COOKIE_ICON, COOKIE_ICON_SHOWN, COOKIE_ICON_LEFT_OUT)
+
+
+BROWSER_VIEW = "chrome/browser/ui/views/frame/browser_view.cc"
+PAGE_LEAVES = "    active_contents_view->SetWebContents(nullptr);\n"
+PAGE_ARRIVES = """      multi_contents_view_->GetActiveContentsView()->SetWebContents(
+          new_contents);
+    }
+"""
+MAC_ONLY = "\n  if (is_mac) {\n"
+MAC_MOTION = """    sources += [
+      "//chrome/browser/kite/page_motion.h",
+      "//chrome/browser/kite/page_motion_mac.mm",
+    ]
+    frameworks = [
+      "Cocoa.framework",
+      "QuartzCore.framework",
+    ]
+  }
+
+  if (is_mac) {
+"""
+
+
+def move_pages(src):
+    view = src / BROWSER_VIEW
+    features.add_include(view, "chrome/browser/ui/views/frame/browser_view.h", "chrome/browser/kite/page_motion.h")
+    features.replace_once(view, PAGE_LEAVES, "    kite::LeavePage(active_contents_view);\n" + PAGE_LEAVES)
+    features.replace_once(view, PAGE_ARRIVES, PAGE_ARRIVES + "    kite::ArrivePage(active_contents_view);\n")
+    build = src / TOOLBAR / "BUILD.gn"
+    text = features.read(build)
+    if "page_motion_mac.mm" in text:
+        return
+    at = text.index(MAC_ONLY, text.index('source_set("impl")')) + len(MAC_ONLY)
+    features.write(build, text[:at] + MAC_MOTION + text[at:])
+
+
+APP_MENU = "chrome/browser/ui/views/toolbar/app_menu.cc"
+APP_MENU_ZOOM = "      case AppMenuModel::kZoomMenuPlaceholder: {\n"
+APP_MENU_ROWS = """      case kite::kSidebarRow:
+        kite::AddSidebarSwitch(item, browser_);
+        break;
+
+      case IDC_KITE_VPN:
+        kite::AddVpnState(item);
+        break;
+
+"""
+APP_MENU_FILLED = """              std::max(0, (target_profile_row_height - icon_height) / 2));
+        }
+        break;
+    }
+  }
+}
+"""
+APP_MENU_WIDE = """              std::max(0, (target_profile_row_height - icon_height) / 2));
+        }
+        break;
+    }
+  }
+  if (parent->HasSubmenu()) {
+    parent->GetSubmenu()->set_minimum_preferred_width(kite::kMenuWidth);
+  }
+}
+"""
+APP_MENU_BUTTONS = [
+    ("    if (state == views::Button::STATE_DISABLED) {\n", "    if (state == views::Button::STATE_DISABLED ||\n        state == views::Button::STATE_NORMAL) {\n"),
+    ("      constexpr int kCircularButtonSize = 28;\n", "      constexpr int kCircularButtonSize = 30;\n"),
+    ("      menu_item.corner_radius = kCircularButtonSize / 2;\n", "      menu_item.corner_radius = kCircularButtonSize / 3;\n"),
+    ("      const gfx::Rect separator_bounds(gfx::Size(\n          MenuConfig::instance().separator_thickness, view->height()));\n", "      const gfx::Rect separator_bounds(\n          0, (view->height() - 20) / 2,\n          MenuConfig::instance().separator_thickness, 20);\n"),
+    ("        features::IsRoundedIconsEnabled() ? kRemoveIcon\n                                          : kZoomMinusMenuRefreshOldIcon);\n", "        kKiteMinusIcon);\n"),
+    ("        features::IsRoundedIconsEnabled() ? kAddIcon\n                                          : kZoomPlusMenuRefreshOldIcon);\n", "        kKitePlusIcon);\n"),
+    ("    const auto& fullscreen_icon = features::IsRoundedIconsEnabled()\n                                      ? kFullscreenIcon\n                                      : kFullscreenRefreshOldIcon;\n", "    const gfx::VectorIcon& fullscreen_icon = kKiteFullscreenIcon;\n"),
+]
+MINOR_TEXT = "    render_text->SetText(minor_text);\n    render_text->SetFontList(GetFontList());\n"
+SMALL_MINOR_TEXT = """    render_text->SetText(minor_text);
+    render_text->SetFontList(GetFontList().Derive(
+        -1, gfx::Font::NORMAL, gfx::Font::Weight::NORMAL));
+"""
+SHORTCUT = "  *text = accelerator.GetShortcutText();\n  return true;\n"
+SPACED_SHORTCUT = """  *text = accelerator.GetShortcutText();
+  for (size_t place = 1; place + 1 < text->size(); ++place) {
+    if ((*text)[place] == u'+') {
+      (*text)[place] = u' ';
+    }
+  }
+  return true;
+"""
+
+
 def round_menus(src):
-    features.replace_once(src / "ui/views/controls/menu/menu_config.cc", MENU_SIZES, KITE_MENU_SIZES)
+    config = src / "ui/views/controls/menu/menu_config.cc"
+    features.replace_once(config, MENU_SIZES, KITE_MENU_SIZES)
+    features.replace_once(config, SHORTCUT, SPACED_SHORTCUT)
+    features.replace_once(src / "ui/views/controls/menu/menu_item_view.cc", MINOR_TEXT, SMALL_MINOR_TEXT)
+
+
+def shape_main_menu(src):
+    menu = src / APP_MENU
+    features.add_include(menu, "chrome/browser/ui/views/toolbar/app_menu.h", "chrome/browser/kite/kite_menu_rows.h")
+    features.add_include(menu, "chrome/browser/kite/kite_menu_rows.h", "chrome/app/chrome_command_ids.h")
+    features.add_include(menu, "chrome/app/chrome_command_ids.h", "chrome/app/vector_icons/vector_icons.h")
+    features.replace_once(menu, APP_MENU_ZOOM, APP_MENU_ROWS + APP_MENU_ZOOM)
+    features.replace_once(menu, APP_MENU_FILLED, APP_MENU_WIDE)
+    for old, new in APP_MENU_BUTTONS:
+        features.replace_once(menu, old, new)
 
 
 def quiet_window(src):
@@ -384,8 +523,16 @@ def apply(src, kite):
     add_buttons(src, kite)
     add_strip_button(src)
     add_shield_to_address(src)
+    gather_blocking_in_shield(src)
+    kite_glass.apply(src, kite)
     round_menus(src)
+    shape_main_menu(src)
+    move_pages(src)
     use_kite_pages(src)
     quiet_window(src)
     paint_sky(src)
+    kite_dialogs.apply(src)
+    kite_messages.apply(src)
+    kite_address.apply(src)
+    kite_pages.apply(src, kite)
     kite_icons.apply(src, kite)

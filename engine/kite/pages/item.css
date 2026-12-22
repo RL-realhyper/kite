@@ -1,0 +1,6 @@
+#card {
+  border-radius: 24px;
+  transition: transform 240ms cubic-bezier(0.2, 0, 0, 1), box-shadow 240ms cubic-bezier(0.2, 0, 0, 1);
+}
+
+#card:hover { transform: translateY(-2px); }

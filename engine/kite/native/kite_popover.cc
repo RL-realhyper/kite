@@ -22,6 +22,7 @@
 #include "chrome/browser/ui/views/toolbar/toolbar_view.h"
 #include "chrome/browser/ui/webui/webui_embedding_context.h"
 #include "content/public/browser/web_contents.h"
+#include "third_party/skia/include/core/SkColor.h"
 #include "ui/base/mojom/dialog_button.mojom.h"
 #include "ui/color/color_id.h"
 #include "ui/color/color_provider.h"
@@ -30,7 +31,9 @@
 #include "ui/gfx/geometry/size.h"
 #include "ui/views/bubble/bubble_border.h"
 #include "ui/views/bubble/bubble_dialog_delegate_view.h"
+#include "ui/views/bubble/bubble_frame_view.h"
 #include "ui/views/controls/native/native_view_host.h"
+#include "ui/views/controls/webview/web_contents_set_background_color.h"
 #include "ui/views/controls/webview/webview.h"
 #include "ui/views/view.h"
 #include "ui/views/view_tracker.h"
@@ -46,6 +49,7 @@ constexpr int kFirstHeight = 380;
 constexpr int kLeastHeight = 80;
 constexpr int kMostHeight = 760;
 constexpr int kCorner = 26;
+constexpr int kAroundCard = 110;
 constexpr base::TimeDelta kSameClick = base::Milliseconds(350);
 
 struct Anchor {
@@ -96,9 +100,7 @@ class Popover {
     auto page = std::make_unique<views::WebView>(browser->GetProfile());
     webui::SetBrowserWindowInterface(page->GetWebContents(), browser);
     page->set_allow_accelerators_deprecated(true);
-    page->SetPreferredSize(gfx::Size(kWidth, HeightOf(name_)));
-    page->LoadInitialURL(
-        GURL(base::StrCat({"chrome://kite/panel#", name_})));
+    page->SetPreferredSize(gfx::Size(kWidth, Fitting(HeightOf(name_))));
     page_ = page.get();
     bubble_->SetContentsView(std::move(page));
     bubble_->SetInitiallyFocusedView(page_);
@@ -113,8 +115,16 @@ class Popover {
         bubble_.get(),
         base::BindOnce(&Popover::OnClosed, base::Unretained(this)));
     page_->holder()->SetNativeViewCornerRadii(gfx::RoundedCornersF(kCorner));
-    page_->GetWebContents()->SetPageBaseBackgroundColor(
-        widget_->GetColorProvider()->GetColor(ui::kColorSysBase));
+    const bool glass = bubble_->GetBubbleFrameView()->has_glass();
+    if (glass) {
+      views::WebContentsSetBackgroundColor::CreateForWebContentsWithColor(
+          page_->GetWebContents(), SK_ColorTRANSPARENT);
+    } else {
+      page_->GetWebContents()->SetPageBaseBackgroundColor(
+          widget_->GetColorProvider()->GetColor(ui::kColorSysBase));
+    }
+    page_->LoadInitialURL(GURL(base::StrCat(
+        {"chrome://kite/panel#", name_, glass ? "&glass" : ""})));
     widget_->Show();
     page_->RequestFocus();
   }
@@ -133,11 +143,20 @@ class Popover {
 
   const std::string& name() const { return name_; }
 
+  int Fitting(int height) const {
+    const BrowserView* window =
+        browser_ ? BrowserView::GetBrowserViewForBrowser(browser_.get())
+                 : nullptr;
+    const int room = window ? window->height() - kAroundCard : kMostHeight;
+    return std::clamp(height, kLeastHeight,
+                      std::clamp(room, kFirstHeight, kMostHeight));
+  }
+
   void Resize(int height) {
     if (closed_) {
       return;
     }
-    const int fitting = std::clamp(height, kLeastHeight, kMostHeight);
+    const int fitting = Fitting(height);
     if (fitting == page_->GetPreferredSize().height()) {
       return;
     }

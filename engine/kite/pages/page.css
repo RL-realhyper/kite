@@ -1,0 +1,89 @@
+html:root {
+  --kite-canvas: #fbfdff;
+  --kite-sky: #eaf3ff;
+  --kite-halo: #ffd98a38;
+  --kite-surface: #ffffffb8;
+  --kite-surface-strong: #fbfdff;
+  --kite-side: #ffffff80;
+  --kite-line: #0e1a331f;
+  --kite-rim: #ffffffcc;
+  --kite-text: #0e1a33;
+  --kite-quiet: #0e1a33b3;
+  --kite-accent: #1f57e0;
+  --kite-accent-soft: #2f6bff29;
+  --kite-hover: #e6e0ff80;
+  --kite-shadow: #2f6bff24;
+  --kite-side-width: 0px;
+
+  --md-background-color: var(--kite-canvas);
+  --md-toolbar-border: 1px solid var(--kite-line);
+  --cr-primary-text-color: var(--kite-text);
+  --cr-secondary-text-color: var(--kite-quiet);
+  --cr-title-text-color: var(--kite-text);
+  --cr-link-color: var(--kite-accent);
+  --cr-checked-color: var(--kite-accent);
+  --cr-focus-outline-color: var(--kite-accent);
+  --cr-card-background-color: var(--kite-surface);
+  --cr-card-border-radius: 24px;
+  --cr-card-shadow: 0 0 0 1px var(--kite-rim), 0 0 0 1px var(--kite-line), 0 16px 40px -28px var(--kite-shadow);
+  --cr-separator-color: var(--kite-line);
+  --cr-hover-background-color: var(--kite-hover);
+  --cr-menu-background-color: var(--kite-surface-strong);
+  --cr-menu-border-radius: 16px;
+  --cr-dialog-background-color: var(--kite-surface-strong);
+  --cr-dialog-border-radius: 28px;
+  --cr-toolbar-height: 68px;
+  --cr-toolbar-header-font-weight: 600;
+  --cr-toolbar-search-field-background: var(--kite-surface-strong);
+  --cr-toolbar-search-field-prompt-color: var(--kite-quiet);
+  --cr-toolbar-search-field-input-text-color: var(--kite-text);
+  --cr-toolbar-search-field-input-icon-color: var(--kite-quiet);
+  --cr-toolbar-search-field-icon-color: var(--kite-quiet);
+  --cr-button-height: 38px;
+  --cr-scrollable-border-color: transparent;
+  --cr-input-border-radius: 12px;
+  --separator-color: var(--kite-line);
+  --splitter-width: 14px;
+
+  background:
+      linear-gradient(90deg, var(--kite-side) var(--kite-side-width), transparent var(--kite-side-width)),
+      linear-gradient(90deg, transparent var(--kite-side-width), var(--kite-line) var(--kite-side-width), var(--kite-line) calc(var(--kite-side-width) + 1px), transparent calc(var(--kite-side-width) + 1px)),
+      radial-gradient(1200px 600px at 85% -10%, var(--kite-halo), transparent 70%),
+      linear-gradient(180deg, var(--kite-sky), var(--kite-canvas) 420px);
+  background-attachment: fixed;
+  background-color: var(--kite-canvas);
+}
+
+html:root[dir='rtl'] { --kite-side-width: 0px !important; }
+
+@media (prefers-color-scheme: dark) {
+  html:root {
+    --kite-canvas: var(--color-sys-surface-container-lowest, #070b1c);
+    --kite-sky: var(--color-sys-tonal-container, #3a3470);
+    --kite-halo: #f3a6c838;
+    --kite-surface: color-mix(in srgb, var(--color-sys-base, #141b3d) 72%, transparent);
+    --kite-surface-strong: var(--color-sys-base, #141b3d);
+    --kite-side: color-mix(in srgb, var(--color-sys-base, #141b3d) 50%, transparent);
+    --kite-line: #f5f7ff1f;
+    --kite-rim: #f5f7ff14;
+    --kite-text: #f5f7ff;
+    --kite-quiet: #f5f7ffb3;
+    --kite-accent: #6fb1ff;
+    --kite-accent-soft: #6fb1ff29;
+    --kite-hover: color-mix(in srgb, var(--color-sys-tonal-container, #3a3470) 50%, transparent);
+    --kite-shadow: #00000066;
+  }
+}
+
+html:root body {
+  background: none;
+  color: var(--kite-text);
+}
+
+html:root ::selection { background: var(--kite-accent-soft); }
+
+html:root::-webkit-scrollbar { width: 12px; }
+
+@media (forced-colors: active) {
+  html:root { background: Canvas; }
+}

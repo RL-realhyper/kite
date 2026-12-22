@@ -1,6 +1,7 @@
 import gzip
 import hashlib
 import json
+import re
 import shutil
 
 import textfiles
@@ -36,6 +37,8 @@ SHIELD_GRD = """<?xml version="1.0" encoding="UTF-8"?>
       <include name="IDR_KITE_SHIELD_PAGE_GENERIC" file="page-generic.txt" type="BINDATA" compress="false" />
       <include name="IDR_KITE_SHIELD_PAGE_SITES" file="page-sites.txt" type="BINDATA" compress="false" />
       <include name="IDR_KITE_SHIELD_PAGE_SCRIPT" file="page.js" type="BINDATA" compress="false" />
+      <include name="IDR_KITE_SHIELD_HIDE" file="hide.js" type="BINDATA" compress="false" />
+      <include name="IDR_KITE_SHIELD_PICKER" file="picker.js" type="BINDATA" compress="false" />
     </includes>
   </release>
 </grit>
@@ -48,7 +51,7 @@ SHIELD_RESOURCE_ID = """  "chrome/browser/resources/kite_shield/kite_shield_reso
 
 """
 
-PAGE_FILES = ("page-generic.txt", "page-sites.txt", "page.js")
+PAGE_FILES = ("hide.js", "page-generic.txt", "page-sites.txt", "page.js", "picker.js")
 AGENT_INITIALIZE = "  // in the constructor, so we need an Initialize() method.\n  void Initialize();\n"
 AGENT_IS_FILTERING_DECLARED = "\n  bool IsFilteringCurrentDocument() const;\n"
 AGENT_CONSTRUCT_FILTER = "void SubresourceFilterAgent::ConstructFilter(\n"
@@ -94,6 +97,8 @@ KITE_LOAD_FIRST_START = """  if (!initial_prefs_path.empty()) {
 NATIVE_FILES = {
     "farbling_key.cc": "chrome/browser/kite",
     "farbling_key.h": "chrome/browser/kite",
+    "element_blocker.cc": "chrome/browser/kite",
+    "element_blocker.h": "chrome/browser/kite",
     "link_cleaner.cc": "chrome/browser/kite",
     "link_cleaner.h": "chrome/browser/kite",
     "page_rules.cc": "chrome/renderer/kite",
@@ -120,10 +125,17 @@ NATIVE_FILES = {
     "vpn_service.cc": "chrome/browser/kite",
     "vpn_service.h": "chrome/browser/kite",
     "page_frame.h": "chrome/browser/kite",
+    "page_motion.cc": "chrome/browser/kite",
+    "page_motion.h": "chrome/browser/kite",
+    "page_motion_mac.mm": "chrome/browser/kite",
     "tab_grouping.cc": "chrome/browser/kite",
     "tab_grouping.h": "chrome/browser/kite",
+    "kite_card.cc": "chrome/browser/kite",
+    "kite_card.h": "chrome/browser/kite",
     "kite_menu.cc": "chrome/browser/kite",
     "kite_menu.h": "chrome/browser/kite",
+    "kite_menu_rows.cc": "chrome/browser/kite",
+    "kite_menu_rows.h": "chrome/browser/kite",
     "kite_popover.cc": "chrome/browser/kite",
     "kite_popover.h": "chrome/browser/kite",
     "toolbar_buttons.cc": "chrome/browser/kite",
@@ -253,6 +265,8 @@ KITE_TAB_SHOWN = """    UpdateFastResizeForContentViews(original_fast_resize);
     }
   } else if (tab_change_in_split_view) {
 """
+
+BLOCK_ELEMENT = ("IDC_KITE_BLOCK_ELEMENT", 40957)
 
 PAGES = [
     ("IDC_KITE_WORKSPACES", 40950),
@@ -464,7 +478,7 @@ MENU_PARTS = {
 }
 MENU_BEFORE_PROFILE = "  kite::AddSpaceItems(this, sub_menus_, browser_);\n\n"
 MENU_PROFILE_START = "#if !BUILDFLAG(IS_CHROMEOS)\n  if (kite::HasSeveralProfiles()) {\n"
-MENU_VIEW_ITEMS = "  kite::AddViewItems(this, sub_menus_, browser_);\n  AddSeparator(ui::NORMAL_SEPARATOR);\n\n"
+MENU_VIEW_ITEMS = "  kite::AddViewItems(this);\n  AddSeparator(ui::NORMAL_SEPARATOR);\n\n"
 MENU_ABOUT = """  AddItemWithStringIdAndVectorIcon(this, IDC_ABOUT, IDS_ABOUT,
                                    features::IsRoundedIconsEnabled()
                                        ? vector_icons::kInfoIcon
@@ -719,16 +733,20 @@ def add_site_identity(src):
     folder = src / "chrome/browser/subresource_filter"
     factory = folder / "chrome_content_subresource_filter_web_contents_helper_factory.cc"
     add_include(factory, "chrome/browser/browser_process.h", "chrome/browser/kite/site_identity.h")
+    add_include(factory, "chrome/browser/kite/site_identity.h", "chrome/browser/kite/element_blocker.h")
     replace_once(
         factory,
         "    content::WebContents* web_contents) {\n  subresource_filter::RulesetService* ruleset_service =\n",
         "    content::WebContents* web_contents) {\n  kite::SiteIdentity::CreateForWebContents(web_contents);\n"
+        "  kite::ElementBlocker::CreateForWebContents(web_contents);\n"
         "  subresource_filter::RulesetService* ruleset_service =\n",
     )
     replace_once(
         folder / "BUILD.gn",
         '    "chrome_content_subresource_filter_web_contents_helper_factory.cc",\n',
         '    "chrome_content_subresource_filter_web_contents_helper_factory.cc",\n'
+        '    "//chrome/browser/kite/element_blocker.cc",\n'
+        '    "//chrome/browser/kite/element_blocker.h",\n'
         '    "//chrome/browser/kite/site_identity.cc",\n'
         '    "//chrome/browser/kite/site_identity.h",\n',
     )
@@ -736,7 +754,11 @@ def add_site_identity(src):
         folder / "BUILD.gn",
         'source_set("subresource_filter") {\n',
         "  deps = [\n",
-        '    "//components/prefs",\n',
+        '    "//chrome/browser/resources/kite_shield:resources",\n'
+        '    "//chrome/common",\n'
+        '    "//components/prefs",\n'
+        '    "//ui/base",\n'
+        '    "//ui/gfx/geometry",\n',
     )
 
 
@@ -1086,10 +1108,11 @@ def add_vpn(src):
 def add_menu(src):
     ids = src / "chrome/app/chrome_command_ids.h"
     text = read(ids)
-    for name, number in PAGES:
+    commands = [*PAGES, BLOCK_ELEMENT]
+    for name, number in commands:
         if name not in text and str(number) in text:
             raise FeatureError(f"command id {number} is already used")
-    lines = "".join(f"#define {name} {number}\n" for name, number in PAGES)
+    lines = "".join(f"#define {name} {number}\n" for name, number in commands)
     replace_once(ids, "\n// Spell-check\n", "\n" + lines + "\n// Spell-check\n")
     arrange_menu(src / "chrome/browser/ui/toolbar/app_menu_model.cc")
     controller = src / "chrome/browser/ui/browser_command_controller.cc"
@@ -1102,6 +1125,70 @@ def add_menu(src):
     )
     downloads = "  command_updater_->UpdateCommandEnabled(IDC_SHOW_DOWNLOADS, true);\n"
     replace_once(controller, downloads, "  kite::EnablePanelCommands(command_updater_.get(), !guest_session);\n" + downloads)
+    add_block_element(src)
+
+
+PAGE_MENU = "chrome/browser/renderer_context_menu/render_view_context_menu.cc"
+
+INSPECT_SHOWN = """  menu_model_.AddItemWithStringId(IDC_CONTENT_CONTEXT_INSPECTELEMENT,
+                                  IDS_CONTENT_CONTEXT_INSPECTELEMENT);
+}
+"""
+
+BLOCK_SHOWN = """  if (kite::ElementBlocker::WorksOn(source_web_contents_)) {
+    menu_model_.AddItem(IDC_KITE_BLOCK_ELEMENT, u"Block this element");
+  }
+"""
+
+INSPECT_ENABLED = """    case IDC_CONTENT_CONTEXT_INSPECTELEMENT:
+    case IDC_CONTENT_CONTEXT_INSPECTBACKGROUNDPAGE:
+"""
+
+BLOCK_ENABLED = """    case IDC_KITE_BLOCK_ELEMENT:
+      return kite::ElementBlocker::WorksOn(source_web_contents_);
+
+"""
+
+INSPECT_RUN = """    case IDC_CONTENT_CONTEXT_INSPECTELEMENT:
+      ExecInspectElement();
+      break;
+"""
+
+BLOCK_RUN = """    case IDC_KITE_BLOCK_ELEMENT: {
+      const gfx::Size size = source_web_contents_->GetContainerBounds().size();
+      std::optional<gfx::PointF> place;
+      if (!size.IsEmpty()) {
+        place = gfx::PointF(static_cast<float>(params_.x) / size.width(),
+                            static_cast<float>(params_.y) / size.height());
+      }
+      kite::ElementBlocker::Start(source_web_contents_, place);
+      break;
+    }
+
+"""
+
+
+def add_block_element(src):
+    path = src / PAGE_MENU
+    text = read(path)
+    if "IDC_KITE_BLOCK_ELEMENT" in text:
+        return
+    counted = re.search(r"       // To add new items:\n(?:       //.*\n)+       \{kUmaMaxValueKey, (\d+)\}\}\);\n", text)
+    if not counted:
+        raise FeatureError(f"the list of counted menu items changed in {path}")
+    number = int(counted[1])
+    entry = f"       {{IDC_KITE_BLOCK_ELEMENT, {number}}},\n" + counted[0].replace(f", {number}", f", {number + 1}")
+    text = text.replace(counted[0], entry, 1)
+    for old, new in (
+        (INSPECT_SHOWN, BLOCK_SHOWN + INSPECT_SHOWN),
+        (INSPECT_ENABLED, BLOCK_ENABLED + INSPECT_ENABLED),
+        (INSPECT_RUN, BLOCK_RUN + INSPECT_RUN),
+    ):
+        if text.count(old) != 1:
+            raise FeatureError(f"the page menu changed in {path}: {old.strip()[:70]}")
+        text = text.replace(old, new)
+    write(path, text)
+    add_include(path, "chrome/browser/browser_process.h", "chrome/browser/kite/element_blocker.h")
 
 
 def arrange_menu(path):
@@ -1164,6 +1251,7 @@ def register_prefs(src):
         + '  registry->RegisterDictionaryPref("kite.blocked_days");\n'
         + '  registry->RegisterBooleanPref("kite.clean_links", true);\n'
         + '  registry->RegisterDictionaryPref("kite.fingerprinting_off_sites");\n'
+        + '  registry->RegisterDictionaryPref("kite.hidden_parts");\n'
         + '  registry->RegisterBooleanPref("kite.fingerprinting_protection", true);\n'
         + '  registry->RegisterBooleanPref("kite.group_tabs", true);\n'
         + '  registry->RegisterBooleanPref("kite.hide_tab_sidebar", false);\n'
@@ -1250,6 +1338,7 @@ def apply_android(src, kite):
         + '  registry->RegisterDictionaryPref("kite.workspaces");\n'
         + '  registry->RegisterBooleanPref("kite.clean_links", true);\n'
         + '  registry->RegisterDictionaryPref("kite.fingerprinting_off_sites");\n'
+        + '  registry->RegisterDictionaryPref("kite.hidden_parts");\n'
         + '  registry->RegisterBooleanPref("kite.fingerprinting_protection", true);\n',
     )
     add_android_helpers(src, kite)
@@ -1287,6 +1376,8 @@ def apply(src, kite):
     kite_font.apply(src)
     import kite_updates
     kite_updates.apply(src, kite)
+    import kite_background
+    kite_background.apply(src)
     import kite_look
     kite_look.apply(src, kite)
     import kite_translate

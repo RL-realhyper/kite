@@ -17,6 +17,7 @@
 #include "base/memory/weak_ptr.h"
 #include "base/strings/strcat.h"
 #include "base/strings/string_number_conversions.h"
+#include "base/task/sequenced_task_runner.h"
 #include "base/time/time.h"
 #include "base/timer/timer.h"
 #include "base/values.h"
@@ -30,9 +31,11 @@
 #include "chrome/browser/kite/vpn_service.h"
 #include "chrome/browser/profiles/profile.h"
 #include "chrome/browser/ui/browser_window/public/browser_window_interface.h"
+#include "chrome/browser/ui/color/chrome_color_mixers.h"
 #include "chrome/browser/ui/tabs/tab_strip_model.h"
 #include "chrome/browser/ui/tabs/tab_strip_model_observer.h"
 #include "chrome/browser/ui/views/toolbar/toolbar_button.h"
+#include "chrome/browser/ui/webui/kite/kite_prefs_handler.h"
 #include "chrome/browser/ui/webui/kite/kite_workspaces_handler.h"
 #include "chrome/common/pref_names.h"
 #include "components/download/content/public/all_download_item_notifier.h"
@@ -65,7 +68,9 @@
 #include "ui/gfx/skia_paint_util.h"
 #include "ui/gfx/text_constants.h"
 #include "ui/gfx/vector_icon_types.h"
+#include "ui/native_theme/native_theme.h"
 #include "ui/views/accessibility/view_accessibility.h"
+#include "ui/views/kite_glass.h"
 #include "ui/views/layout/box_layout.h"
 #include "ui/views/layout/flex_layout_types.h"
 #include "ui/views/layout/layout_types.h"
@@ -311,6 +316,38 @@ class KiteUnlockButton : public ToolbarButton {
 BEGIN_METADATA(KiteUnlockButton)
 END_METADATA
 
+class GlassSettings {
+ public:
+  explicit GlassSettings(BrowserWindowInterface* browser) {
+    prefs_.Init(browser->GetProfile()->GetPrefs());
+    prefs_.Add(kKiteUiPrefName,
+               base::BindRepeating(&GlassSettings::Use,
+                                   base::Unretained(this)));
+    Use();
+  }
+
+ private:
+  void Use() {
+    const base::DictValue& choices = prefs_.prefs()->GetDict(kKiteUiPrefName);
+    const std::string* motion = choices.FindString("appearance.motion");
+    const bool solid =
+        choices.FindBool("a11y.reduceTransparency").value_or(false) ||
+        choices.FindBool("a11y.forceHighContrast").value_or(false);
+    views::KiteGlass::SetAllowed(
+        !solid, !motion || (*motion != "reduced" && *motion != "off"));
+    const std::string* theme = choices.FindString("appearance.theme");
+    if (UseKiteOledColors(theme && *theme == "oled")) {
+      base::SequencedTaskRunner::GetCurrentDefault()->PostTask(
+          FROM_HERE, base::BindOnce([] {
+            ui::NativeTheme::GetInstanceForNativeUi()
+                ->NotifyOnNativeThemeUpdated();
+          }));
+    }
+  }
+
+  PrefChangeRegistrar prefs_;
+};
+
 class KiteVpnButton : public KitePageButton {
   METADATA_HEADER(KiteVpnButton, KitePageButton)
 
@@ -342,6 +379,7 @@ class KiteVpnButton : public KitePageButton {
   }
 
   bool connected_ = false;
+  GlassSettings glass_;
   base::CallbackListSubscription subscription_;
 };
 

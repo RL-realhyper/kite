@@ -21,7 +21,7 @@
 | udp-over-tcp (Mullvad) | Protocol reference for udp2tcp obfuscation | MIT OR Apache-2.0 | reference only, not included |
 | Plus Jakarta Sans | UI font (self-hosted) | SIL OFL 1.1 (LICENSES/PlusJakartaSans-OFL.txt) | included in the website, in Kite’s built-in pages and in the desktop browser’s window |
 | Bergamot translator and Firefox Translations models, by Mozilla and the Bergamot project (github.com/mozilla/translations) | Translates pages on the device: the engine (engine/translator/engine.js and engine.wasm.gz, v0.6.0) and the language files listed in engine/translator/models.json | MPL-2.0 (LICENSE) | the engine is included in the desktop builds; language files are separate downloads |
-| Instrument Serif | Display font (self-hosted) | SIL OFL 1.1 (LICENSES/InstrumentSerif-OFL.txt) | included in the website and in Kite’s built-in pages |
+| Instrument Serif | Display font (self-hosted) | SIL OFL 1.1 (LICENSES/InstrumentSerif-OFL.txt) | included in the website, in Kite’s built-in pages and in the desktop browser’s window |
 | Geist Mono | Monospace font (self-hosted) | SIL OFL 1.1 (LICENSES/GeistMono-OFL.txt) | included in the website and in Kite’s built-in pages |
 | GitHub mark, from Octicons (github.com/primer/octicons) | The icon on links to Kite’s GitHub page | MIT; the mark is a trademark of GitHub, Inc. and only used to link to GitHub | included in the website |
 | Vane “V” mark | Company logo in the website footer (assets/art/vane-mark.svg), redrawn as a vector from a free-to-use picture | Free to use, as stated by Vane Labs; original author and link to be added | included in the website; not covered by Kite’s MPL-2.0 licence |

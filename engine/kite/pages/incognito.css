@@ -1,0 +1,218 @@
+html:root {
+  --kite-top: var(--color-sys-surface-container-lowest, #070b1c);
+  --kite-middle: var(--color-sys-surface, #141b3d);
+  --kite-low: var(--color-sys-tonal-container, #3a3470);
+  --kite-glow: #f3a6c833;
+  --kite-glass: #ffffff0f;
+  --kite-rim: #f5f7ff24;
+  --kite-text: #f5f7ff;
+  --kite-quiet: #f5f7ffc7;
+  --kite-accent: #8cc4ff;
+  background:
+    radial-gradient(90vw 46vh at 50% 108%, var(--kite-glow), transparent 72%),
+    linear-gradient(180deg, var(--kite-top) 8%, var(--kite-middle) 58%, var(--kite-low));
+  background-attachment: fixed;
+  background-color: var(--kite-top);
+  scrollbar-color: #f5f7ff40 transparent;
+}
+
+html:root::before,
+html:root::after {
+  content: "";
+  inset: 0;
+  pointer-events: none;
+  position: fixed;
+  z-index: 0;
+}
+
+html:root::before {
+  background-image:
+    radial-gradient(1.4px 1.4px at 12% 18%, #fff, transparent),
+    radial-gradient(1px 1px at 22% 62%, #ffffffb3, transparent),
+    radial-gradient(1.6px 1.6px at 34% 28%, #cfe4ff, transparent),
+    radial-gradient(1px 1px at 47% 12%, #fff, transparent),
+    radial-gradient(1.2px 1.2px at 58% 44%, #ffffff99, transparent),
+    radial-gradient(1.5px 1.5px at 69% 20%, #ffe9c2, transparent),
+    radial-gradient(1px 1px at 81% 54%, #ffffffb3, transparent),
+    radial-gradient(1.3px 1.3px at 91% 14%, #fff, transparent);
+  background-size: 460px 380px;
+  mask-image: linear-gradient(180deg, #000, transparent 78%);
+  opacity: 72%;
+}
+
+html:root::after {
+  background-image:
+    radial-gradient(1.8px 1.8px at 18% 34%, #fff, transparent),
+    radial-gradient(1.4px 1.4px at 63% 16%, #cfe4ff, transparent),
+    radial-gradient(1.8px 1.8px at 84% 66%, #fff, transparent);
+  background-size: 620px 520px;
+  mask-image: linear-gradient(180deg, #000, transparent 70%);
+}
+
+html:root body {
+  color: var(--kite-text);
+}
+
+html:root .content {
+  color: var(--kite-text);
+  font-size: 14px;
+  line-height: 22px;
+  max-width: 660px;
+  position: relative;
+  z-index: 1;
+}
+
+html:root .icon {
+  background: radial-gradient(circle at 50% 24%, #8cc4ff4d, #ffffff14 70%);
+  border: 1px solid var(--kite-rim);
+  border-radius: 50%;
+  box-shadow: 0 18px 50px -20px #6fb1ff80, inset 0 1px 0 #ffffff33;
+  box-sizing: border-box;
+  height: 112px;
+  object-fit: contain;
+  width: 112px;
+}
+
+html:root h1 {
+  font-size: 30px;
+  font-weight: 600;
+  letter-spacing: -0.02em;
+  line-height: 38px;
+}
+
+html:root em {
+  color: var(--kite-text);
+  font-weight: 600;
+}
+
+html:root #subtitle {
+  color: var(--kite-quiet);
+  font-size: 15px;
+  line-height: 24px;
+  text-align: center;
+}
+
+html:root .bulletpoints,
+html:root #cookie-controls {
+  backdrop-filter: blur(18px);
+  background: var(--kite-glass);
+  border: 1px solid var(--kite-rim);
+  border-radius: 22px;
+  box-shadow: 0 20px 44px -30px #000, inset 0 1px 0 #ffffff1f;
+  box-sizing: border-box;
+}
+
+html:root #bulletpoints-wrapper {
+  gap: 14px;
+  margin-bottom: 14px;
+}
+
+html:root .bulletpoints {
+  color: var(--kite-text);
+  flex: 1 1 240px;
+  margin: 0;
+  padding: 18px 22px 20px;
+}
+
+html:root .bulletpoints ul {
+  color: var(--kite-quiet);
+  margin-top: 8px;
+}
+
+html:root .bulletpoints li {
+  padding: 2px 0;
+}
+
+html:root .bulletpoints li::marker {
+  color: var(--kite-accent);
+}
+
+html:root #cookie-controls {
+  color: var(--kite-quiet);
+  padding: 16px 22px 18px;
+}
+
+html:root #cookie-controls-description {
+  padding: 0;
+}
+
+html:root #cookie-controls-header svg {
+  fill: var(--kite-accent);
+  margin-inline-end: 10px;
+  margin-right: 0;
+}
+
+html:root .learn-more-button,
+html:root #cookie-controls-description a {
+  border-radius: 6px;
+  color: var(--kite-accent);
+  text-underline-offset: 3px;
+}
+
+html:root a:focus-visible {
+  outline: 2px solid var(--kite-accent);
+  outline-offset: 2px;
+}
+
+@media (max-width: 720px) {
+  html:root #subtitle {
+    text-align: start;
+  }
+}
+
+@media (prefers-reduced-motion: no-preference) {
+  html:root::after {
+    animation: kite-twinkle 5s ease-in-out infinite alternate;
+  }
+
+  html:root .icon,
+  html:root h1,
+  html:root #subtitle,
+  html:root #bulletpoints-wrapper,
+  html:root #cookie-controls {
+    animation: kite-rise 520ms cubic-bezier(0.22, 1, 0.36, 1) backwards;
+  }
+
+  html:root h1 {
+    animation-delay: 50ms;
+  }
+
+  html:root #subtitle {
+    animation-delay: 90ms;
+  }
+
+  html:root #bulletpoints-wrapper {
+    animation-delay: 140ms;
+  }
+
+  html:root #cookie-controls {
+    animation-delay: 190ms;
+  }
+}
+
+@media (prefers-reduced-transparency: reduce) {
+  html:root .bulletpoints,
+  html:root #cookie-controls {
+    backdrop-filter: none;
+    background: color-mix(in srgb, var(--kite-low) 35%, var(--kite-middle));
+  }
+}
+
+@media (forced-colors: active) {
+  html:root::before,
+  html:root::after {
+    display: none;
+  }
+}
+
+@keyframes kite-twinkle {
+  from { opacity: 90%; }
+  to { opacity: 25%; }
+}
+
+@keyframes kite-rise {
+  from {
+    opacity: 0%;
+    transform: translateY(14px);
+  }
+}

@@ -10,6 +10,7 @@ NAME = re.compile(r"\bChromium\b(?!\s+(?:Authors|OS\b|open[\s-]+source|[Pp]rojec
 STRING_TABLES = [
     "chrome/app/chromium_strings.grd",
     "components/components_chromium_strings.grd",
+    "components/components_strings.grd",
     "chrome/browser/ui/android/strings/android_chromium_strings.grd",
 ]
 TRANSLATION = re.compile(r'(<translation id=")(\d+)(">)(.*?)(</translation>)', re.S)

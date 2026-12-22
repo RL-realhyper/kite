@@ -36,8 +36,10 @@ export const changelog: ChangelogRelease[] = [
             date: '2026-12-22',
             changes: {
               Fixed: ['The visible colour edge beside the window buttons is gone when tabs are in the sidebar.'],
-              Changed: ['With tabs in the sidebar, the page has the same soft space and rounded corners as with tabs on top.'],
-              Added: ['Workspaces on Android: keep separate sets of tabs for work, travel or reading and switch between them from the menu. Tabs in the set you open load when you tap them, so switching stays quick.'],
+              Changed: [
+                'Private tabs have Kite’s night sky. The explanation of what private browsing does and does not hide is still there.','With tabs in the sidebar, the page has the same soft space and rounded corners as with tabs on top.'],
+              Added: [
+                'Pages fade in when they open, and switching tabs zooms in with a soft blur. Both follow your Motion setting.','Workspaces on Android: keep separate sets of tabs for work, travel or reading and switch between them from the menu. Tabs in the set you open load when you tap them, so switching stays quick.'],
             },
           },
           {
@@ -111,6 +113,7 @@ export const changelog: ChangelogRelease[] = [
             date: '2026-12-22',
             changes: {
               Changed: [
+                'The icons in the address bar are evenly spaced.',
                 'The main menu is shorter: the sidebar switch and page customization each have one place now.',
                 'The workspace button shows your workspace’s own colour and icon.',
               ],
@@ -185,7 +188,9 @@ export const changelog: ChangelogRelease[] = [
           {
             date: '2026-12-22',
             changes: {
-              Fixed: ['The dot between the tracker count and “stays on this device” has the same space on both sides.'],
+              Added: ['Photos: the home page can show a new wallpaper from Unsplash each day, with the photographer’s name. It is off until you choose it, because it loads the picture from the internet.'],
+              Fixed: [
+                'Make it yours changes the home page background in OLED mode too.','The dot between the tracker count and “stays on this device” has the same space on both sides.'],
             },
           },
           {
@@ -257,6 +262,9 @@ export const changelog: ChangelogRelease[] = [
                 'The tracker count in the toolbar now keeps counting while you use a page, instead of stopping once the page has loaded.',
                 'Sync notices when you move to another network and looks for your devices there, without a restart.'],
               Added: [
+                'Settings can send website lookups through a secure server of your choice: Mullvad, Quad9 or your own.',
+                'Kite Shield has its own switches for ads and trackers and for third-party cookies.',
+                'Block any element on a page: right-click it and choose Block this element, or start from Kite Shield. Kite keeps it hidden on that site, and you can show it again at any time.',
                 'You can turn fingerprint protection off for a single site in the Shield card, for the few sites that break with it.',
                 'Sync on Android: your phone and your computer share bookmarks, settings and open tabs over your own Wi‑Fi, with a private 12-word code and no account. It is still being compiled and has not run on a phone yet.','Kite for Android shows how many trackers and ads were blocked on the page you are on, in the address bar and next to Shield in the menu. It is still being compiled and has not run on a phone yet.'],
             },
@@ -405,6 +413,8 @@ export const changelog: ChangelogRelease[] = [
           {
             date: '2026-12-22',
             changes: {
+              Added: [
+                'More of Chromium’s options are in Kite’s settings: graphics acceleration, Energy Saver, warnings about slow tabs, tab previews, switching between recent tabs, page zoom, smallest text size, home page, quiet notification requests, PDF handling and the default printer.','Kite can keep running in the background after you close the last window, and start when you sign in to Windows. Both are off until you turn them on.'],
               Fixed: ['Pages are translated again: Kite was unpacking the on-device translator twice, so it never started.'],
               Changed: ['The “You and Google” settings section is now simply called Profile.'],
             },
@@ -528,7 +538,16 @@ export const changelog: ChangelogRelease[] = [
           {
             date: '2026-12-22',
             changes: {
-              Fixed: ['The screenshot tool covers the whole page again, and the area you mark is the area you get.'],
+              Changed: [
+                'Web pages have straight corners again. The small space around the page stays.',
+                'The cards for installing an app, opening another program and seeing that a Kite page is secure have been redrawn.',
+                'The messages that slide in at the top or bottom of the window look like the ones in the preview.',
+                'Inspect uses Kite’s colours, fonts and rounded tabs, in light and dark.',
+                'OLED mode has deeper blacks, clearer edges and its own calm night skies on the home page.',
+                'The password manager, history, bookmarks, downloads and other built-in pages use Kite’s design, in light, dark and OLED.',
+                'Right-click menus, drop-downs, dialogs and pop-up cards share one frosted glass look and open with a soft blur. Computers with transparency turned off get solid cards.','The main menu looks like the preview: soft glass, icons, a heading for your workspace and a quick VPN switch.'],
+              Fixed: [
+                'Kite’s own settings pages show kite:// in the address bar.','The screenshot tool covers the whole page again, and the area you mark is the area you get.'],
               Added: ['Android: the address bar and its buttons sit in one rounded floating bar at the bottom of the screen.'],
             },
           },
