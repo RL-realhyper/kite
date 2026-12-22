@@ -14,8 +14,8 @@
 You can already make a browser private. It takes an evening, six extensions and a forum thread from 2019. Kite is our attempt at skipping that evening: ads and trackers are blocked when you open it, nothing asks you to sign up, and the new tab has a sky that follows the time of day.
 
 <picture>
-  <source media="(prefers-color-scheme: dark)" srcset="assets/readme/new-tab-night.png">
-  <img src="assets/readme/new-tab-day.png" alt="Kite’s new tab page: a greeting, a search box, three shortcuts and a kite flying in the sky">
+  <source media="(prefers-color-scheme: dark)" srcset="assets/readme/window-night.webp">
+  <img src="assets/readme/window-day.webp" alt="Kite’s window: tabs, the address bar and a new tab page with a greeting, a search box, shortcuts and a kite flying in the sky">
 </picture>
 
 > [!IMPORTANT]
@@ -33,9 +33,47 @@ You can already make a browser private. It takes an evening, six extensions and 
 
 **It syncs without an account.** Two devices pair with a 12-word code and talk to each other directly. Everything is encrypted before it leaves a device, and there’s no server of ours in between.
 
-**It’s yours to rearrange.** Skies, themes, accent colours, workspaces, text sizes, and how much of it moves.
+**It’s yours to rearrange.** Skies, themes, accent colours, a true black mode for OLED screens, tabs on top or at the side, text sizes, and how much of it moves.
 
-The VPN, sync and YouTube blocking are written but haven’t been tested in a finished build yet.
+### And the rest
+
+**Tabs**
+- Workspaces keep separate sets of tabs, each with its own name, colour and icon.
+- Container tabs have their own cookies, so you can use two accounts on one site.
+- Tabs you open from the same page gather in a group. Tabs you haven’t used in a while go to sleep.
+- Kite opens with the tabs you had, also after a crash.
+
+**On a page**
+- Right-click any part of a page to hide it on that site for good, or until you want it back.
+- Take a screenshot of an area or the whole page, then copy the picture, copy its text or save it.
+- Keep notes beside the page, encrypted on your device.
+- When a site is gone, the error page can look for older copies on the Wayback Machine.
+- Pages can be translated on your own device, in 57 languages.
+
+**Your things**
+- Bring bookmarks, history and search engines from Chrome, Edge, Brave, Vivaldi, Opera or Chromium. Firefox and bookmark files work too.
+- Profiles keep work, home and other people apart.
+- Saved passwords are encrypted with AES-256, and a master password can lock them.
+- Extensions install from the Chrome Web Store. Older Manifest V2 extensions work from a file.
+- Downloads show their speed and time left, and can be paused.
+- Kite’s language, the languages you read and your spelling words are in one place in Settings, and all your settings can be saved to a file.
+
+### On Android
+
+The Android app has the same blocker, a home page with the live sky, the address bar at the bottom, workspaces, sync, the VPN and hiding parts of a page. Tablets get their tabs in a sidebar. It doesn’t have extensions, profiles, import or translation. It hasn’t run on a real phone yet.
+
+### What still needs work
+
+The VPN, sync and YouTube blocking are written but haven’t been tested in a finished build yet. In our last test on Linux, two things failed: pages weren’t translated, and links that open in a new tab left their container. [What works today](https://getkite.pages.dev/status/) has the full list for each system.
+
+### What it connects to
+
+Kite is written to contact only two places by itself:
+
+- **Our website**, once a day, to see if there’s a new version. New versions come from GitHub. You can turn this off.
+- **Your search engine**, for suggestions while you type in the address bar. No cookies are sent, private windows never ask, and one switch turns it off.
+
+Everything else starts with something you do: Mullvad when you sign in to the VPN, Google’s store when you use its extensions, Unsplash when you choose daily photos, the Wayback Machine when you ask for an older copy, and GitHub for the files of a language you translate. We haven’t measured this in a finished build yet.
 
 ### What it doesn’t do
 
@@ -52,15 +90,16 @@ Kite doesn’t keep a copy of Chromium. Building it takes Chromium’s source, p
 flowchart LR
   A[Chromium] --> B[ungoogled-chromium patches] --> C[Kite’s engine scripts] --> E[Kite]
   D[Kite’s pages] --> C
-  F[VPN and sync helpers] --> C
+  F[VPN, sync and update helpers] --> C
 ```
 
 | Folder | What’s in it |
 |---|---|
-| [`engine/`](engine) | Everything that turns Chromium into Kite: the C++ code, the scripts that add it, the blocker’s rules and the packaging for each system |
-| [`chromium-ui/`](chromium-ui) | Kite’s own pages: new tab, settings, welcome, Shield, VPN, sync, workspaces (TypeScript and Lit) |
+| [`engine/`](engine) | Everything that turns Chromium into Kite: the C++ and Android code, the scripts that add it, the blocker’s rules, the translator and the packaging for each system |
+| [`chromium-ui/`](chromium-ui) | Kite’s own pages: new tab, settings, welcome, What’s new, downloads, Shield, VPN, sync, workspaces (TypeScript and Lit) |
 | [`vpn-helper/`](vpn-helper) | Mullvad sign-in, the WireGuard tunnel and the local proxy (Go) |
 | [`sync-helper/`](sync-helper) | The 12-word code, encryption, merging and device-to-device transfer (Go) |
+| [`update-helper/`](update-helper) | Checks that a new version is really ours, then installs it (Go) |
 | [`website/`](website) | [getkite.pages.dev](https://getkite.pages.dev) (Astro) |
 | [`tokens/`](tokens) | Colours, type, spacing and motion, shared by the browser and the website |
 | [`motion/`](motion) | The live sky |
@@ -76,10 +115,11 @@ You need [Node.js](https://nodejs.org) 22 or newer. The pages and the website ru
 npm install
 npm run ui:dev      # Kite’s pages at http://localhost:5173
 npm run site:dev    # the website at http://localhost:4321
+npm run prototype   # builds the whole Kite window as web pages in prototype/
 npm test
 ```
 
-The two helpers need [Go](https://go.dev):
+The three helpers need [Go](https://go.dev):
 
 ```sh
 npm run helpers:build
