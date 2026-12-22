@@ -26,7 +26,9 @@ jobs:
         with:
           fetch-depth: 1
       - id: run
-        run: echo "id=$(grep -oE '^[0-9]+' engine/rebuild/try.txt | tail -n 1)" >> "$GITHUB_OUTPUT"
+        run: |
+          echo "id=$(grep -oE '^[0-9]+' engine/rebuild/try.txt | tail -n 1)" >> "$GITHUB_OUTPUT"
+          echo "keys=$(tail -n 1 engine/rebuild/try.txt | grep -oE 'trace [a-z0-9+]+$' | cut -d' ' -f2)" >> "$GITHUB_OUTPUT"
       - name: Get the finished files
         uses: actions/download-artifact@v4
         with:
@@ -54,25 +56,36 @@ jobs:
           Xvfb :9 -screen 0 1280x900x24 > /dev/null 2>&1 &
           sleep 2
           openbox > /dev/null 2>&1 &
+          echo "program=$(realpath "${program}")" >> "$GITHUB_OUTPUT"
+          [ -z "${{ steps.run.outputs.keys }}" ] || exit 0
           node tools/translator/pack.mjs "${RUNNER_TEMP}/languages" "${RUNNER_TEMP}/list" de-en
           KITE_LANGUAGE_FILES="${RUNNER_TEMP}/languages" node tools/try-browser.mjs "$(realpath "${program}")" shots
           if grep 'Kite stopped' shots/log.txt | grep -qv 'code 0,'; then echo "crashed=true" >> "$GITHUB_OUTPUT"; fi
-          echo "program=$(realpath "${program}")" >> "$GITHUB_OUTPUT"
       - name: Get the browser with its function names
-        if: ${{ steps.try.outputs.crashed == 'true' }}
+        if: ${{ steps.try.outputs.crashed == 'true' || steps.run.outputs.keys }}
         uses: actions/download-artifact@v4
         with:
           name: build-cache-x86_64
           path: cache
           run-id: ${{ steps.run.outputs.id }}
           github-token: ${{ github.token }}
-      - name: Find where Kite crashes
-        if: ${{ steps.try.outputs.crashed == 'true' }}
+      - name: Use the browser with its function names
+        if: ${{ steps.try.outputs.crashed == 'true' || steps.run.outputs.keys }}
         run: |
           zstd -dc cache/*.tar.zst | tar -xf - build/src/out/Default/chrome
           rm -rf cache
+          cp build/src/out/Default/chrome "${{ steps.try.outputs.program }}"
+      - name: Follow a shortcut through the browser
+        if: ${{ steps.run.outputs.keys }}
+        run: |
+          export DISPLAY=:9
+          pgrep Xvfb > /dev/null || { Xvfb :9 -screen 0 1280x900x24 > /dev/null 2>&1 & sleep 2; }
+          pgrep openbox > /dev/null || { openbox > /dev/null 2>&1 & sleep 1; }
+          bash tools/trace-shortcut.sh "${{ steps.try.outputs.program }}" "${{ steps.run.outputs.keys }}" shots
+      - name: Find where Kite crashes
+        if: ${{ steps.try.outputs.crashed == 'true' }}
+        run: |
           program="${{ steps.try.outputs.program }}"
-          cp build/src/out/Default/chrome "${program}"
           export DISPLAY=:9
           pgrep Xvfb > /dev/null || { Xvfb :9 -screen 0 1280x900x24 > /dev/null 2>&1 & sleep 2; }
           timeout 180 gdb -q -batch -ex "handle SIGPIPE nostop noprint" -ex "set follow-fork-mode parent" -ex run -ex "bt 40" --args "${program}" --no-sandbox --user-data-dir="$(mktemp -d)" --disable-gpu --no-first-run > gdb.txt 2>&1 || true
