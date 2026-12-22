@@ -10,7 +10,7 @@
   --font-mono: 'Geist Mono Variable', ui-monospace, monospace;
   --page: min(1200px, calc(100vw - 48px));
   --head-top: 170px;
-  --head-sky: linear-gradient(180deg, var(--kite-theme-bg-sky-top), var(--kite-theme-bg-canvas));
+  --head-sky: radial-gradient(52% 78% at 88% 4%, color-mix(in srgb, var(--kite-color-day-blush) 88%, transparent), transparent 72%), radial-gradient(90% 100% at 40% 0%, color-mix(in srgb, var(--kite-color-day-azure) 52%, transparent), transparent 82%), linear-gradient(180deg, var(--kite-theme-bg-sky-top), var(--kite-theme-bg-canvas) 92%);
   --ease-spring: cubic-bezier(0.34, 1.56, 0.64, 1);
   color-scheme: light;
   font-family: var(--font-ui);
@@ -74,7 +74,6 @@ a.glass:hover, .glass.card:hover { transform: translateY(-4px); background: colo
 .badge { display: grid; place-items: center; width: 48px; height: 48px; border-radius: 16px; background: var(--kite-theme-accent-lavender); color: var(--kite-theme-accent-default); }
 .badge svg { width: 24px; height: 24px; }
 
-.prose { max-width: 760px; }
 .prose h2 { font: 400 clamp(30px, 3vw, 38px)/1.15 var(--font-display); margin: 60px 0 14px; }
 .prose h3 { font: 600 19px/1.4 var(--font-ui); margin: 28px 0 8px; }
 .prose p, .prose li { color: var(--kite-theme-text-secondary); font-size: 17px; }

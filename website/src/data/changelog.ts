@@ -798,6 +798,7 @@ export const changelog: ChangelogRelease[] = [
             changes: {
               Added: ['A code signing policy says what’s signed, by whom, and what isn’t signed yet. The verification guide shows how to check Kite’s signature.'],
               Changed: [
+                'Privacy, security, about and the help pages now line their text up under the title and use the full width of the page. The light theme’s header has the same glow as the dark one.',
                 'The features page lists hiding parts of a page, screenshots, profiles, languages, daily photos and older copies of lost pages.',
                 '“What works today” now marks things that failed one of our checks and says what went wrong. It includes the results of 22 December.',
                 'Links to the website have a new preview in chats and on social media: a picture of Kite’s real window, a clearer title and a light blue edge.','The download page no longer shows a picture of the Windows installer.'],

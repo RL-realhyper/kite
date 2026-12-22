@@ -22,8 +22,5 @@ const { title, lede, description, eyebrow } = Astro.props;
   .head .lede { max-width: 36em; margin: 24px 0 0; }
   .kind { margin: 0 0 10px; font: italic 400 26px/1.2 var(--font-display); }
   .text { padding: 0 0 clamp(72px, 10vw, 128px); }
-  .text .wrap { display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 760px) minmax(0, 0.4fr); }
-  .text .prose { grid-column: 2; }
   .text .prose > :global(:first-child) { margin-top: 0; }
-  @media (max-width: 1000px) { .text .wrap { display: block; } }
 </style>
