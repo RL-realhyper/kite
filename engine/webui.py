@@ -10,6 +10,7 @@ import kite_features
 from textfiles import read, write
 
 PAGES = ["downloads.html", "files.html", "newtab.html", "panel.html", "passwords.html", "scratchpad.html", "settings.html", "shield.html", "sync.html", "translator.html", "vpn.html", "welcome.html", "whats-new.html", "workspaces.html"]
+ANDROID_PAGES = ["workspaces.html"]
 PREFIX = "kite_webui"
 
 BUILD_GN = """import("//tools/grit/grit_rule.gni")
@@ -98,37 +99,60 @@ def replace_once(path, old, new):
     write(path, text.replace(old, new, 1))
 
 
-def copy_pages(src, kite):
+def linked_assets(dist, pages):
+    names = {path.name: path for path in (dist / "assets").iterdir()}
+    found = set()
+    waiting = [dist / page for page in pages]
+    while waiting:
+        path = waiting.pop()
+        if path.suffix not in (".html", ".js", ".css"):
+            continue
+        text = read(path)
+        for name, asset in names.items():
+            if name not in found and name in text:
+                found.add(name)
+                waiting.append(asset)
+    return sorted(found)
+
+
+def copy_pages(src, kite, pages=PAGES, host="kite_ui.cc", translator=True):
     dist = kite / "chromium-ui/dist-webui"
-    for page in PAGES:
+    for page in pages:
         if not (dist / page).is_file():
             raise WebUIError(f"{dist / page} is missing; build the browser pages first (npm run ui:build)")
-    served = re.findall(r"IDR_KITE_WEBUI_(\w+)_HTML", read(kite / "engine/kite/webui/kite_ui.cc"))
-    unlisted = {name.lower().replace("_", "-") + ".html" for name in served} - set(PAGES)
+    served = re.findall(r"IDR_KITE_WEBUI_(\w+)_HTML", read(kite / "engine/kite/webui" / host))
+    unlisted = {name.lower().replace("_", "-") + ".html" for name in served} - set(pages)
     if unlisted:
-        raise WebUIError(f"kite_ui.cc serves pages that are not in PAGES: {', '.join(sorted(unlisted))}")
+        raise WebUIError(f"{host} serves pages that are not in PAGES: {', '.join(sorted(unlisted))}")
     target = src / "chrome/browser/resources/kite"
     if target.exists():
         shutil.rmtree(target)
     (target / "dist").mkdir(parents=True)
-    for page in PAGES:
+    for page in pages:
         shutil.copyfile(dist / page, target / "dist" / page)
-    shutil.copytree(dist / "assets", target / "dist/assets")
-    shutil.copytree(dist / "translator", target / "dist/translator")
-    for name in ("engine.js", "engine.wasm.gz"):
-        shutil.copyfile(kite / "engine/translator" / name, target / "dist/translator" / name)
+    (target / "dist/assets").mkdir()
+    for name in linked_assets(dist, pages):
+        shutil.copyfile(dist / "assets" / name, target / "dist/assets" / name)
+    if translator:
+        shutil.copytree(dist / "translator", target / "dist/translator")
+        for name in ("engine.js", "engine.wasm.gz"):
+            shutil.copyfile(kite / "engine/translator" / name, target / "dist/translator" / name)
     files = sorted(p.relative_to(target / "dist").as_posix() for p in (target / "dist").rglob("*") if p.is_file())
     listing = "\n".join(f'    "{name}",' for name in files)
     write(target / "BUILD.gn", BUILD_GN.format(prefix=PREFIX, files=listing))
     return len(files)
 
 
-def register_resources(src):
+def reserve_resource_ids(src):
     replace_once(
         src / "tools/gritsettings/resource_ids.spec",
         '  # END "everything else" section.',
         RESOURCE_IDS + '  # END "everything else" section.',
     )
+
+
+def register_resources(src):
+    reserve_resource_ids(src)
     paks = src / "chrome/chrome_paks.gni"
     replace_once(
         paks,
@@ -198,6 +222,40 @@ body {
     color: #f5f7ff;
   }
 }
+"""
+
+ANDROID_HOST_FILES = [
+    "kite_prefs_handler.cc",
+    "kite_prefs_handler.h",
+    "kite_ui.h",
+    "kite_ui_android.cc",
+    "kite_workspaces_handler.cc",
+    "kite_workspaces_handler.h",
+]
+
+ANDROID_HOST_DEPS = [
+    "//base",
+    "//chrome/browser:browser_process",
+    "//chrome/browser/android:tabs_public",
+    "//chrome/browser/profiles:profile",
+    "//chrome/browser/resources/kite:resources",
+    "//chrome/browser/search_engines",
+    "//chrome/browser/tab_list",
+    "//chrome/browser/ui/browser_window",
+    "//components/prefs",
+    "//components/search_engines",
+    "//components/subresource_filter/content/browser",
+    "//components/tabs:public",
+    "//services/network/public/mojom",
+    "//url",
+]
+
+ANDROID_PAK = """      sources += [ "$root_gen_dir/chrome/guest_view_shared_resources.pak" ]
+      deps += [ "//chrome/browser/resources/guest_view_shared:resources" ]
+"""
+
+ANDROID_KITE_PAK = f"""{ANDROID_PAK}      sources += [ "$root_gen_dir/chrome/{PREFIX}_resources.pak" ]
+      deps += [ "//chrome/browser/resources/kite:resources" ]
 """
 
 KITE_HOST_FILES = [
@@ -348,6 +406,53 @@ def add_kite_host(src, kite):
         '  TRACE_EVENT0("browser", "chrome::RegisterProfilePrefs");\n'
         '  registry->RegisterDictionaryPref("kite.ui");\n',
     )
+
+
+def host_target():
+    sources = "".join(f'    "{name}",\n' for name in ANDROID_HOST_FILES)
+    deps = "".join(f'    "{name}",\n' for name in ANDROID_HOST_DEPS)
+    return (
+        "assert(is_android)\n\n"
+        'static_library("kite") {\n'
+        f"  sources = [\n{sources}  ]\n\n"
+        '  public_deps = [\n    "//content/public/browser",\n    "//content/public/common",\n    "//ui/webui",\n  ]\n\n'
+        f"  deps = [\n{deps}  ]\n"
+        "}\n"
+    )
+
+
+def apply_android(src, kite):
+    count = copy_pages(src, kite, ANDROID_PAGES, "kite_ui_android.cc", translator=False)
+    reserve_resource_ids(src)
+    folder = src / "chrome/browser/ui/webui/kite"
+    folder.mkdir(parents=True, exist_ok=True)
+    for name in ANDROID_HOST_FILES:
+        shutil.copyfile(kite / "engine/kite/webui" / name, folder / name)
+    write(folder / "BUILD.gn", host_target())
+    webui = src / "chrome/browser/ui/webui"
+    for path, old, new in (
+        (
+            webui / "BUILD.gn",
+            '      "//chrome/browser/ui/webui/chrome_finds_internals",\n',
+            '      "//chrome/browser/ui/webui/chrome_finds_internals",\n'
+            '      "//chrome/browser/ui/webui/kite",\n',
+        ),
+        (
+            webui / "chrome_web_ui_configs.cc",
+            '#include "chrome/browser/ui/webui/feed_internals/feed_internals_ui.h"\n',
+            '#include "chrome/browser/ui/webui/feed_internals/feed_internals_ui.h"\n'
+            '#include "chrome/browser/ui/webui/kite/kite_ui.h"\n',
+        ),
+        (
+            webui / "chrome_web_ui_configs.cc",
+            "  map.AddWebUIConfig(std::make_unique<FeedInternalsUIConfig>());\n",
+            "  map.AddWebUIConfig(std::make_unique<FeedInternalsUIConfig>());\n"
+            "  map.AddWebUIConfig(std::make_unique<KiteUIConfig>());\n",
+        ),
+    ):
+        replace_once(path, old, new)
+    replace_once(src / "chrome/chrome_paks.gni", ANDROID_PAK, ANDROID_KITE_PAK)
+    return count
 
 
 FONT_FOLDER = "ui/webui/resources/kite"

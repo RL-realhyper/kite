@@ -229,7 +229,8 @@ def brand_android(src, kite, channel):
     try:
         android_kite.apply(src, kite)
         print(f"Shield on Android with {kite_features.apply_android(src, kite)} rules, clean links and fingerprinting protection")
-    except (android_kite.AndroidKiteError, kite_features.FeatureError) as error:
+        print(f"Kite pages on Android: {webui.apply_android(src, kite)} files")
+    except (android_kite.AndroidKiteError, kite_features.FeatureError, webui.WebUIError) as error:
         fail(str(error))
 
 

@@ -33,6 +33,7 @@ HOME_LAYOUT = "chrome/android/java/res/layout/new_tab_page_layout.xml"
 KITE_RESOURCES = [
     "drawable/kite_flying.xml",
     "drawable/kite_shield.xml",
+    "drawable/kite_workspaces.xml",
     "font/kite_display.ttf",
     "values-night/kite_colors.xml",
     "values/kite_colors.xml",
@@ -122,6 +123,26 @@ DYNAMIC_COLOURS = """            if (!maybeApplyCustomizedColors()) {
             }
 """
 
+RECENT_TABS_ITEM = """        if (mHistoryItemBuilder.shouldShowRecentTabsItem()) {
+            modelList.add(mHistoryItemBuilder.buildRecentTabsItem(shouldShowIconBeforeItem));
+        }
+
+"""
+
+WORKSPACES_ITEM = """    private ListItem buildWorkspacesItem() {
+        return new ListItem(
+                AppMenuHandler.AppMenuItemType.STANDARD,
+                AppMenuItemUtils.buildModelForStandardMenuItem(
+                        mContext,
+                        getAppMenuItemTheme(),
+                        R.id.kite_workspaces_id,
+                        R.string.kite_workspaces,
+                        shouldShowIconBeforeItem() ? R.drawable.kite_workspaces : Resources.ID_NULL,
+                        isMenuIconAtStart()));
+    }
+
+"""
+
 MENU_EDITS = {
     f"{MENU_JAVA}/AppMenuHandlerImpl.java": [
         (SHOW_MENU, KITE_SHOW_MENU),
@@ -166,6 +187,11 @@ MENU_EDITS = {
             "        mUpdateMenuItemVisible = shouldShowUpdateMenuItem();\n",
         ),
         (
+            RECENT_TABS_ITEM,
+            RECENT_TABS_ITEM + "        if (!isIncognitoShowing()) modelList.add(buildWorkspacesItem());\n\n",
+        ),
+        ("    private ListItem buildHomepageItem() {\n", WORKSPACES_ITEM + "    private ListItem buildHomepageItem() {\n"),
+        (
             "    private void populatePageModeMenu(MVCListAdapter.ModelList modelList) {\n",
             "    @Override\n    public boolean isKiteTile(int id) {\n"
             "        return id == R.id.new_tab_menu_id\n"
@@ -183,6 +209,10 @@ MENU_EDITS = {
     f"{CHROME_JAVA}/app/ChromeActivity.java": [
         (
             "        if (id == R.id.reload_menu_id) {\n",
+            "        if (id == R.id.kite_workspaces_id) {\n"
+            "            getCurrentTabCreator()\n"
+            '                    .launchUrl("chrome://kite/workspaces", TabLaunchType.FROM_CHROME_UI);\n'
+            "            return true;\n        }\n\n"
             "        if (id == R.id.kite_shield_id) {\n"
             "            org.chromium.chrome.browser.kite.KiteShield.toggle(currentTab);\n"
             "            return true;\n        }\n\n"
@@ -355,6 +385,14 @@ KITE_FEED_COLOUR = """    private void setBackgroundColor(@ColorInt int backgrou
 """
 
 JAVA_EDITS = {
+    f"{CHROME_JAVA}/tabmodel/ChromeTabCreator.java": [
+        (
+            "                    || type == TabLaunchType.FROM_SYNC_BACKGROUND\n                    || disableRenderer) {\n",
+            "                    || type == TabLaunchType.FROM_SYNC_BACKGROUND\n"
+            "                    || type == TabLaunchType.FROM_TAB_LIST_INTERFACE_BACKGROUND\n"
+            "                    || disableRenderer) {\n",
+        ),
+    ],
     f"{CHROME_JAVA}/ntp/NewTabPage.java": [
         (
             "    public static boolean isInSingleUrlBarMode(boolean isLff) {\n        return !isLff;\n",

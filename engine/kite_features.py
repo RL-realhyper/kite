@@ -1085,6 +1085,8 @@ def apply_android(src, kite):
         PROFILE_PREFS
         + '  registry->RegisterDictionaryPref("kite.blocked_days");\n'
         + '  registry->RegisterStringPref("kite.blocked_days_text", std::string());\n'
+        + '  registry->RegisterDictionaryPref("kite.ui");\n'
+        + '  registry->RegisterDictionaryPref("kite.workspaces");\n'
         + '  registry->RegisterBooleanPref("kite.clean_links", true);\n'
         + '  registry->RegisterBooleanPref("kite.fingerprinting_protection", true);\n',
     )

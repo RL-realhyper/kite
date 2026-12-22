@@ -29,6 +29,7 @@ class WorkspacesPage extends KitePage {
     .pick[aria-pressed='true'] { background: var(--kite-theme-bg-surface-sunken); color: var(--kite-theme-accent-default); }
     .end { display: flex; gap: 10px; margin-top: 18px; }
     .new { margin-top: 22px; }
+    @media (pointer: coarse) { .swatch { width: 36px; height: 36px; } .pick { width: 44px; height: 44px; } }
   `];
   spaces: Spaces | null = null;
   editing: Space | null = null;

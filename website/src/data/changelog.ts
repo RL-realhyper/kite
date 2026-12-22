@@ -33,6 +33,12 @@ export const changelog: ChangelogRelease[] = [
         icon: 'tab',
         days: [
           {
+            date: '2026-12-22',
+            changes: {
+              Added: ['Workspaces on Android: keep separate sets of tabs for work, travel or reading and switch between them from the menu. Tabs in the set you open load when you tap them, so switching stays quick.'],
+            },
+          },
+          {
             date: '2026-12-21',
             changes: {
               Changed: ['The Workspaces button shows the name of the workspace you are in.'],
@@ -556,6 +562,7 @@ export const changelog: ChangelogRelease[] = [
                 'The Android app’s new tracker count was listed in the wrong part of the build',
                 'The Mac builds stopped on the weekly blocked count, because Mac uses a slightly older engine; the count now works on both','Clear leftover Finder flags from every file in the Mac app before it is signed, so macOS accepts the app after you copy it.'],
               Changed: [
+                'The Android build now makes Kite’s own pages first, so the phone app can show the same pages as the computer version.',
                 'A Mac build that reuses an earlier one now lists every error at once instead of stopping at the first','All six desktop versions are being built again with the new cards, the browser import and the new installers'],
             },
           },

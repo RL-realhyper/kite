@@ -1,9 +1,11 @@
 <?xml version="1.0" encoding="utf-8"?>
 <resources>
     <item type="id" name="kite_shield_id" />
+    <item type="id" name="kite_workspaces_id" />
     <string name="kite_shield">Shield</string>
     <string name="kite_shield_on">On for this site</string>
     <string name="kite_shield_off">Off for this site</string>
+    <string name="kite_workspaces">Workspaces</string>
     <plurals name="kite_blocked">
         <item quantity="one">%1$s tracker blocked this week</item>
         <item quantity="other">%1$s trackers blocked this week</item>

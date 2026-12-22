@@ -11,6 +11,7 @@ on:
       - engine/kite/native/**
       - engine/kite/webui/**
       - engine/kite_features.py
+      - engine/brand.py
       - engine/webui.py
       - .github/workflows/android-check.yml
 

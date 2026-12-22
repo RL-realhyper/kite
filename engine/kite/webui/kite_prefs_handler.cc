@@ -10,16 +10,20 @@
 
 #include "base/functional/bind.h"
 #include "base/json/json_writer.h"
+#include "build/build_config.h"
 #include "chrome/browser/browser_process.h"
 #include "chrome/browser/profiles/profile.h"
 #include "chrome/browser/search_engines/template_url_service_factory.h"
-#include "chrome/browser/themes/theme_service.h"
-#include "chrome/browser/themes/theme_service_factory.h"
 #include "components/prefs/pref_service.h"
 #include "components/search_engines/template_url.h"
 #include "components/search_engines/template_url_service.h"
 #include "components/subresource_filter/content/browser/kite_blocked_count.h"
 #include "content/public/browser/web_ui.h"
+
+#if !BUILDFLAG(IS_ANDROID)
+#include "chrome/browser/themes/theme_service.h"
+#include "chrome/browser/themes/theme_service_factory.h"
+#endif
 
 namespace {
 
@@ -86,6 +90,24 @@ constexpr auto kIntegerRules = std::to_array<IntegerRule>({
 
 bool IsNativePref(std::string_view name) {
   return std::ranges::find(kNativePrefs, name) != kNativePrefs.end();
+}
+
+bool ChangedTheme(Profile* profile,
+                  const std::string& name,
+                  const base::Value& value) {
+#if !BUILDFLAG(IS_ANDROID)
+  ThemeService* theme = ThemeServiceFactory::GetForProfile(profile);
+  if (theme && name == "browser.theme.color_scheme2") {
+    theme->SetBrowserColorScheme(
+        static_cast<ThemeService::BrowserColorScheme>(value.GetInt()));
+    return true;
+  }
+  if (theme && name == "browser.theme.user_color2") {
+    theme->SetUserColor(static_cast<SkColor>(value.GetInt()));
+    return true;
+  }
+#endif
+  return false;
 }
 
 bool AcceptsInteger(std::string_view name, int value) {
@@ -251,13 +273,7 @@ void KitePrefsHandler::HandleSetPref(const base::ListValue& args) {
     return;
   }
   const std::string& name = args[1].GetString();
-  ThemeService* theme = ThemeServiceFactory::GetForProfile(profile());
-  if (theme && name == "browser.theme.color_scheme2") {
-    theme->SetBrowserColorScheme(
-        static_cast<ThemeService::BrowserColorScheme>(args[2].GetInt()));
-  } else if (theme && name == "browser.theme.user_color2") {
-    theme->SetUserColor(static_cast<SkColor>(args[2].GetInt()));
-  } else {
+  if (!ChangedTheme(profile(), name, args[2])) {
     ServiceFor(name)->Set(name, args[2].Clone());
   }
   ResolveJavascriptCallback(args[0], base::Value(true));

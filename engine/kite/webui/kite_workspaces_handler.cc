@@ -12,17 +12,25 @@
 #include "base/strings/utf_string_conversions.h"
 #include "base/task/single_thread_task_runner.h"
 #include "base/uuid.h"
+#include "build/build_config.h"
 #include "chrome/browser/profiles/profile.h"
-#include "chrome/browser/ui/browser_tabstrip.h"
 #include "chrome/browser/ui/browser_window/public/browser_window_interface.h"
-#include "chrome/browser/ui/tabs/tab_enums.h"
-#include "chrome/browser/ui/tabs/tab_strip_model.h"
-#include "chrome/browser/ui/webui/webui_embedding_context.h"
 #include "components/prefs/pref_service.h"
 #include "components/prefs/scoped_user_pref_update.h"
 #include "content/public/browser/web_contents.h"
 #include "content/public/browser/web_ui.h"
 #include "url/gurl.h"
+
+#if BUILDFLAG(IS_ANDROID)
+#include "chrome/browser/android/tab_android.h"
+#include "chrome/browser/tab_list/tab_list_interface.h"
+#include "components/tabs/public/tab_interface.h"
+#else
+#include "chrome/browser/ui/browser_tabstrip.h"
+#include "chrome/browser/ui/tabs/tab_enums.h"
+#include "chrome/browser/ui/tabs/tab_strip_model.h"
+#include "chrome/browser/ui/webui/webui_embedding_context.h"
+#endif
 
 namespace {
 
@@ -114,23 +122,95 @@ bool IsWorthSaving(const GURL& url) {
          url.SchemeIs("chrome-extension");
 }
 
-base::ListValue OpenTabs(TabStripModel* strip) {
-  base::ListValue tabs;
-  for (int i = 0; i < strip->count() && tabs.size() < kMaxTabs; ++i) {
-    const GURL url = strip->GetWebContentsAt(i)->GetVisibleURL();
-    if (!IsWorthSaving(url)) {
-      continue;
-    }
-    base::DictValue tab;
-    tab.Set("url", url.spec());
-    tab.Set("pinned", strip->IsTabPinned(i));
-    tabs.Append(std::move(tab));
+GURL SavedAddress(const base::Value& tab) {
+  const std::string* spec =
+      tab.is_dict() ? tab.GetDict().FindString("url") : nullptr;
+  const GURL url(spec ? *spec : std::string());
+  return url.is_valid() && IsWorthSaving(url) ? url : GURL();
+}
+
+void SaveTab(base::ListValue& saved, const GURL& url, bool pinned) {
+  if (!IsWorthSaving(url) || saved.size() >= kMaxTabs) {
+    return;
   }
-  return tabs;
+  base::DictValue tab;
+  tab.Set("url", url.spec());
+  tab.Set("pinned", pinned);
+  saved.Append(std::move(tab));
+}
+
+#if BUILDFLAG(IS_ANDROID)
+BrowserWindowInterface* WindowShowing(content::WebContents* contents) {
+  tabs::TabInterface* tab = tabs::TabInterface::MaybeGetFromContents(contents);
+  return tab ? tab->GetBrowserWindowInterface() : nullptr;
+}
+
+base::ListValue OpenTabs(BrowserWindowInterface* window) {
+  base::ListValue saved;
+  TabListInterface* list = TabListInterface::From(window);
+  if (!list) {
+    return saved;
+  }
+  for (tabs::TabInterface* open : list->GetAllTabs()) {
+    const TabAndroid* tab = TabAndroid::FromTabHandle(open->GetHandle());
+    if (tab) {
+      SaveTab(saved, tab->GetURL(), tab->IsPinned());
+    }
+  }
+  return saved;
 }
 
 void ReplaceTabs(base::WeakPtr<BrowserWindowInterface> window,
-                 base::ListValue tabs) {
+                 base::ListValue saved) {
+  TabListInterface* list =
+      window ? TabListInterface::From(window.get()) : nullptr;
+  if (!list) {
+    return;
+  }
+  std::vector<tabs::TabHandle> previous;
+  for (tabs::TabInterface* open : list->GetAllTabs()) {
+    previous.push_back(open->GetHandle());
+  }
+  bool opened = false;
+  for (const base::Value& tab : saved) {
+    const GURL url = SavedAddress(tab);
+    if (url.is_empty()) {
+      continue;
+    }
+    tabs::TabInterface* added =
+        list->OpenTab(url, list->GetTabCount(), !opened);
+    if (!added) {
+      continue;
+    }
+    opened = true;
+    if (tab.GetDict().FindBool("pinned").value_or(false)) {
+      list->PinTab(added->GetHandle());
+    }
+  }
+  if (!opened && !list->OpenTab(GURL(), list->GetTabCount(), true)) {
+    return;
+  }
+  for (const tabs::TabHandle& tab : previous) {
+    list->CloseTab(tab);
+  }
+}
+#else
+BrowserWindowInterface* WindowShowing(content::WebContents* contents) {
+  return webui::GetBrowserWindowInterface(contents);
+}
+
+base::ListValue OpenTabs(BrowserWindowInterface* window) {
+  base::ListValue saved;
+  TabStripModel* strip = window->GetTabStripModel();
+  for (int i = 0; i < strip->count(); ++i) {
+    SaveTab(saved, strip->GetWebContentsAt(i)->GetVisibleURL(),
+            strip->IsTabPinned(i));
+  }
+  return saved;
+}
+
+void ReplaceTabs(base::WeakPtr<BrowserWindowInterface> window,
+                 base::ListValue saved) {
   if (!window) {
     return;
   }
@@ -140,11 +220,9 @@ void ReplaceTabs(base::WeakPtr<BrowserWindowInterface> window,
     previous.push_back(strip->GetWebContentsAt(i)->GetWeakPtr());
   }
   bool opened = false;
-  for (const base::Value& tab : tabs) {
-    const std::string* spec =
-        tab.is_dict() ? tab.GetDict().FindString("url") : nullptr;
-    const GURL url(spec ? *spec : std::string());
-    if (!url.is_valid() || !IsWorthSaving(url)) {
+  for (const base::Value& tab : saved) {
+    const GURL url = SavedAddress(tab);
+    if (url.is_empty()) {
       continue;
     }
     chrome::AddTabAt(window.get(), url, -1, !opened, std::nullopt,
@@ -164,6 +242,7 @@ void ReplaceTabs(base::WeakPtr<BrowserWindowInterface> window,
     }
   }
 }
+#endif
 
 bool IsToken(const std::string& value) {
   return !value.empty() && value.size() <= kMaxTokenLength &&
@@ -207,7 +286,7 @@ Profile* KiteWorkspacesHandler::profile() {
 
 BrowserWindowInterface* KiteWorkspacesHandler::window() {
   BrowserWindowInterface* window =
-      webui::GetBrowserWindowInterface(web_ui()->GetWebContents());
+      WindowShowing(web_ui()->GetWebContents());
   return window && window->GetType() == BrowserWindowInterface::TYPE_NORMAL &&
                  !profile()->IsOffTheRecord()
              ? window
@@ -260,7 +339,7 @@ base::DictValue KiteWorkspacesHandler::Snapshot() {
       }
       const base::ListValue* tabs = source.FindList("tabs");
       const size_t count = *id == current
-                               ? OpenTabs(browser->GetTabStripModel()).size()
+                               ? OpenTabs(browser).size()
                            : tabs ? tabs->size()
                                   : 0;
       entry.Set("count", static_cast<int>(count));
@@ -364,7 +443,7 @@ void KiteWorkspacesHandler::HandleSwitch(const base::ListValue& args) {
       RejectJavascriptCallback(args[0], base::Value("in use"));
       return;
     }
-    base::ListValue open = OpenTabs(browser->GetTabStripModel());
+    base::ListValue open = OpenTabs(browser);
     if (!open.empty()) {
       base::DictValue* leaving = FindWorkspace(items, current);
       if (!leaving && items.size() < kMaxWorkspaces) {

@@ -33,6 +33,11 @@ depot_tools() {
   [ -f "${dir}/python3_bin_reldir.txt" ] || "${dir}/ensure_bootstrap"
 }
 
+build_pages() {
+  echo "== Kite: pages"
+  (cd "${kite}" && npm ci --no-audit --no-fund && npm run ui:build)
+}
+
 free_disk() {
   sudo rm -rf /usr/local/lib/android /usr/local/.ghcup /usr/lib/jvm /usr/lib/google-cloud-sdk /usr/lib/dotnet /usr/share/swift /opt/hostedtoolcache /usr/local/share/powershell /usr/local/share/chromium /usr/local/lib/node_modules
   sudo docker image prune --all --force >/dev/null 2>&1 || true
@@ -190,6 +195,10 @@ check() {
     chrome/browser/kite/farbling_key.cc
     chrome/browser/kite/link_cleaner.cc
     chrome/browser/prefs/browser_prefs.cc
+    chrome/browser/ui/webui/chrome_web_ui_configs.cc
+    chrome/browser/ui/webui/kite/kite_prefs_handler.cc
+    chrome/browser/ui/webui/kite/kite_ui_android.cc
+    chrome/browser/ui/webui/kite/kite_workspaces_handler.cc
     chrome/renderer/chrome_content_renderer_client.cc
     chrome/renderer/kite/page_rules.cc
     chrome/renderer/kite/page_shield.cc
@@ -255,6 +264,7 @@ collect() {
 
 case "${step}" in
   prepare)
+    build_pages
     free_disk
     depot_tools
     fetch
