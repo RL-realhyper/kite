@@ -225,6 +225,12 @@ export const changelog: ChangelogRelease[] = [
         icon: 'shield-check',
         days: [
           {
+            date: '2026-12-22',
+            changes: {
+              Added: ['Kite for Android shows how many trackers and ads were blocked on the page you are on, in the address bar and next to Shield in the menu. It is still being compiled and has not run on a phone yet.'],
+            },
+          },
+          {
             date: '2026-12-21',
             changes: {
               Added: ['Android: a Shield button in the menu turns protection on or off for the site you are on.'],

@@ -185,6 +185,8 @@ check() {
     chrome/browser/browser_process_impl.cc
     chrome/browser/chrome_content_browser_client.cc
     chrome/browser/flags/android/chrome_feature_list.cc
+    chrome/browser/chrome_browser_main.cc
+    chrome/browser/kite/android_bridge.cc
     chrome/browser/kite/farbling_key.cc
     chrome/browser/kite/link_cleaner.cc
     chrome/browser/prefs/browser_prefs.cc

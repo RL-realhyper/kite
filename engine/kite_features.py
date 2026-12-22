@@ -794,11 +794,7 @@ def add_helpers(src, kite):
 def add_sync(src):
     main = src / "chrome/browser/chrome_browser_main.cc"
     add_include(main, "chrome/browser/browser_process.h", "chrome/browser/kite/sync_service.h")
-    opened = (
-        "void ChromeBrowserMainParts::PostProfileInit(Profile* profile,\n"
-        "                                             bool is_initial_profile) {\n"
-    )
-    replace_once(main, opened, opened + "  kite::SyncService::For(profile);\n")
+    replace_once(main, PROFILE_READY, PROFILE_READY + "  kite::SyncService::For(profile);\n")
     prefs = src / "chrome/browser/prefs/browser_prefs.cc"
     add_include(prefs, "chrome/browser/browser_process_impl.h", "chrome/browser/kite/sync_service.h")
     line = '  registry->RegisterDictionaryPref("kite.workspaces");\n'
@@ -1041,6 +1037,13 @@ ADS_MESSAGE = """#if BUILDFLAG(IS_ANDROID)
 
 """
 
+ANDROID_FILES = ("android_bridge.cc", "android_bridge.h")
+
+PROFILE_READY = (
+    "void ChromeBrowserMainParts::PostProfileInit(Profile* profile,\n"
+    "                                             bool is_initial_profile) {\n"
+)
+
 PROFILE_PREFS = '  TRACE_EVENT0("browser", "chrome::RegisterProfilePrefs");\n'
 
 
@@ -1054,6 +1057,19 @@ def quiet_shield_on_android(src):
     write(path, text.replace(ADS_MESSAGE, "", 1))
 
 
+def add_android_bridge(src, kite):
+    folder = src / "chrome/browser/kite"
+    folder.mkdir(parents=True, exist_ok=True)
+    for name in ANDROID_FILES:
+        shutil.copyfile(kite / "engine/kite/android/native" / name, folder / name)
+    protos = '    public_deps += [\n      "//chrome/browser/auxiliary_search/proto",\n'
+    sources = "".join(f'      "//chrome/browser/kite/{name}",\n' for name in ANDROID_FILES)
+    replace_once(src / "chrome/browser/BUILD.gn", protos, f"    sources += [\n{sources}    ]\n{protos}")
+    main = src / "chrome/browser/chrome_browser_main.cc"
+    add_include(main, "chrome/browser/browser_process.h", "chrome/browser/kite/android_bridge.h")
+    replace_once(main, PROFILE_READY, PROFILE_READY + "  kite::StartAndroidBridge();\n")
+
+
 def apply_android(src, kite):
     copy_native_files(src, kite, {"farbling_key", "kite_blocked_count", "kite_page_activation_throttle", "link_cleaner", "page_rules", "page_shield"})
     rules = add_shield(src, kite, android=True)
@@ -1062,6 +1078,7 @@ def apply_android(src, kite):
     use_kite_icon(src, kite)
     add_farbling(src, kite)
     add_link_cleaning(src, android=True)
+    add_android_bridge(src, kite)
     replace_once(
         src / "chrome/browser/prefs/browser_prefs.cc",
         PROFILE_PREFS,

@@ -6,6 +6,7 @@
 #include <string>
 #include <utility>
 
+#include "base/no_destructor.h"
 #include "base/strings/strcat.h"
 #include "base/strings/string_number_conversions.h"
 #include "base/time/time.h"
@@ -26,6 +27,11 @@ constexpr int kMostPerDay = 9999999;
 constexpr int kDaysKept = 7;
 constexpr char kDays[] = "kite.blocked_days";
 constexpr char kDaysText[] = "kite.blocked_days_text";
+
+base::RepeatingClosureList& ChangeCallbacks() {
+  static base::NoDestructor<base::RepeatingClosureList> callbacks;
+  return *callbacks;
+}
 
 int Today() {
   return (base::Time::Now() - base::Time::UnixEpoch()).InDays();
@@ -81,7 +87,7 @@ void KiteBlockedCount::Add(content::Page& page, int blocked) {
   AddToToday(contents->GetBrowserContext(), std::min(blocked, kMost));
   KiteBlockedCount* counter = For(contents);
   counter->count_ = std::min(kMost, counter->count_ + std::min(blocked, kMost));
-  counter->callbacks_.Notify();
+  counter->Changed();
 }
 
 int KiteBlockedCount::ThisWeek(PrefService* prefs) {
@@ -94,6 +100,11 @@ int KiteBlockedCount::ThisWeek(PrefService* prefs) {
   return static_cast<int>(sum);
 }
 
+base::CallbackListSubscription KiteBlockedCount::AddChangeCallback(
+    base::RepeatingClosure callback) {
+  return ChangeCallbacks().Add(std::move(callback));
+}
+
 base::CallbackListSubscription KiteBlockedCount::AddCallback(
     base::RepeatingClosure callback) {
   return callbacks_.Add(std::move(callback));
@@ -101,7 +112,12 @@ base::CallbackListSubscription KiteBlockedCount::AddCallback(
 
 void KiteBlockedCount::PrimaryPageChanged(content::Page& page) {
   count_ = 0;
+  Changed();
+}
+
+void KiteBlockedCount::Changed() {
   callbacks_.Notify();
+  ChangeCallbacks().Notify();
 }
 
 WEB_CONTENTS_USER_DATA_KEY_IMPL(KiteBlockedCount);

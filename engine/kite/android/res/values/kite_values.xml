@@ -8,4 +8,8 @@
         <item quantity="one">%1$s tracker blocked this week</item>
         <item quantity="other">%1$s trackers blocked this week</item>
     </plurals>
+    <plurals name="kite_blocked_here">
+        <item quantity="one">%1$s blocked on this page</item>
+        <item quantity="other">%1$s blocked on this page</item>
+    </plurals>
 </resources>

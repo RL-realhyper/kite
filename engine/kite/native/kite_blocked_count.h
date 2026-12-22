@@ -26,6 +26,9 @@ class KiteBlockedCount : public content::WebContentsUserData<KiteBlockedCount>,
   static void Add(content::Page& page, int blocked);
   static int ThisWeek(PrefService* prefs);
 
+  static base::CallbackListSubscription AddChangeCallback(
+      base::RepeatingClosure callback);
+
   int count() const { return count_; }
   base::CallbackListSubscription AddCallback(base::RepeatingClosure callback);
 
@@ -35,6 +38,7 @@ class KiteBlockedCount : public content::WebContentsUserData<KiteBlockedCount>,
   explicit KiteBlockedCount(content::WebContents* contents);
 
   void PrimaryPageChanged(content::Page& page) override;
+  void Changed();
 
   int count_ = 0;
   base::RepeatingClosureList callbacks_;

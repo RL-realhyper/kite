@@ -1,0 +1,27 @@
+package org.chromium.chrome.browser.kite;
+
+import org.jni_zero.CalledByNative;
+import org.jni_zero.NativeMethods;
+
+import org.chromium.build.annotations.NullMarked;
+import org.chromium.build.annotations.Nullable;
+import org.chromium.content_public.browser.WebContents;
+
+@NullMarked
+public class KiteBridge {
+    private KiteBridge() {}
+
+    public static int blockedOnPage(@Nullable WebContents contents) {
+        return contents == null ? 0 : KiteBridgeJni.get().blockedOnPage(contents);
+    }
+
+    @CalledByNative
+    private static void onBlockedChanged() {
+        KiteShield.onBlockedChanged();
+    }
+
+    @NativeMethods
+    interface Natives {
+        int blockedOnPage(WebContents contents);
+    }
+}

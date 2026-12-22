@@ -46,11 +46,16 @@ WIDGET_RES = "components/browser_ui/widget/android/java/res"
 UI_RES = "ui/android/java/res"
 FONT_FAMILY = '        <item name="android:fontFamily">%s</item>\n'
 
+OMNIBOX = "chrome/browser/ui/android/omnibox"
+OMNIBOX_JAVA = f"{OMNIBOX}/java/src/org/chromium/chrome/browser/omnibox"
+
 KITE_JAVA = {
     "KiteBlockedLine.java": f"{CHROME_JAVA}/ntp",
+    "KiteBridge.java": f"{CHROME_JAVA}/kite",
     "KiteHomeHeader.java": f"{CHROME_JAVA}/ntp",
     "KiteMenuSheet.java": MENU_JAVA,
     "KiteShield.java": f"{CHROME_JAVA}/kite",
+    "KiteShieldBadge.java": OMNIBOX_JAVA,
     "KiteSky.java": f"{CHROME_JAVA}/ntp",
     "KiteWelcome.java": f"{CHROME_JAVA}/ntp",
 }
@@ -186,6 +191,80 @@ MENU_EDITS = {
     ],
     f"{CHROME_JAVA}/ChromeBaseAppCompatActivity.java": [
         (DYNAMIC_COLOURS, "            maybeApplyCustomizedColors();\n"),
+    ],
+}
+
+BADGE = """    <org.chromium.chrome.browser.omnibox.KiteShieldBadge
+        android:id="@+id/kite_shield_badge"
+        android:layout_width="wrap_content"
+        android:layout_height="?attr/locationBarActionButtonHeight"
+        app:layout_constraintTop_toTopOf="parent"
+        app:layout_constraintBottom_toBottomOf="parent"
+        app:layout_constraintEnd_toStartOf="@id/install_button"/>
+
+"""
+
+BADGE_EDITS = {
+    f"{OMNIBOX}/java/res/layout/url_action_container.xml": [
+        (
+            '        app:layout_constraintBottom_toBottomOf="parent"\n'
+            '        app:layout_constraintEnd_toStartOf="@id/install_button"/>\n\n',
+            '        app:layout_constraintBottom_toBottomOf="parent"\n'
+            '        app:layout_constraintEnd_toStartOf="@+id/kite_shield_badge"/>\n\n' + BADGE,
+        ),
+        (
+            '"omnibox_chip_container,fusebox_activation_chip,composeplate_button,install_button,delete_button,mic_button,margin_spacer"',
+            '"omnibox_chip_container,kite_shield_badge,fusebox_activation_chip,composeplate_button,install_button,delete_button,mic_button,margin_spacer"',
+        ),
+        (
+            '"omnibox_chip_container,fusebox_activation_chip,composeplate_button,install_button,delete_button,margin_spacer"',
+            '"omnibox_chip_container,kite_shield_badge,fusebox_activation_chip,composeplate_button,install_button,delete_button,margin_spacer"',
+        ),
+    ],
+    f"{OMNIBOX}/BUILD.gn": [
+        (
+            '    "java/src/org/chromium/chrome/browser/omnibox/KeyboardHideHelper.java",\n',
+            '    "java/src/org/chromium/chrome/browser/omnibox/KeyboardHideHelper.java",\n'
+            '    "java/src/org/chromium/chrome/browser/omnibox/KiteShieldBadge.java",\n',
+        ),
+    ],
+    f"{OMNIBOX_JAVA}/LocationBarLayout.java": [
+        (
+            "    protected final View mFocusThief;\n",
+            "    protected final View mFocusThief;\n    protected final @Nullable KiteShieldBadge mShieldBadge;\n",
+        ),
+        (
+            "        mFocusThief = findViewById(R.id.focus_thief);\n",
+            "        mFocusThief = findViewById(R.id.focus_thief);\n"
+            "        mShieldBadge = findViewById(R.id.kite_shield_badge);\n",
+        ),
+        (
+            "        mLocationBarDataProvider = locationBarDataProvider;\n",
+            "        mLocationBarDataProvider = locationBarDataProvider;\n"
+            "        if (mShieldBadge != null) mShieldBadge.follow(locationBarDataProvider);\n",
+        ),
+        (
+            "    void destroy() {\n",
+            "    void destroy() {\n        if (mShieldBadge != null) mShieldBadge.stopFollowing();\n",
+        ),
+    ],
+    f"{OMNIBOX_JAVA}/LocationBarPhone.java": [
+        (
+            "            int buttonSpace = Math.max(backButtonWidth, optButtonWidth);\n",
+            "            int badgeWidth =\n"
+            "                    mShieldBadge != null\n"
+            "                            ? getMeasuredWidthWithMargins(mShieldBadge, heightMeasureSpec)\n"
+            "                            : 0;\n"
+            "            int buttonSpace =\n"
+            "                    Math.max(backButtonWidth, Math.max(optButtonWidth, badgeWidth));\n",
+        ),
+    ],
+    "chrome/android/BUILD.gn": [
+        (
+            '      "java/src/org/chromium/chrome/browser/announcement/AnnouncementNotificationManager.java",\n',
+            '      "java/src/org/chromium/chrome/browser/announcement/AnnouncementNotificationManager.java",\n'
+            '      "java/src/org/chromium/chrome/browser/kite/KiteBridge.java",\n',
+        ),
     ],
 }
 
@@ -326,6 +405,7 @@ JAVA_EDITS = {
     "chrome/android/chrome_java_sources.gni": [
         (
             '  "java/src/org/chromium/chrome/browser/ntp/NativePageRootFrameLayout.java",\n',
+            '  "java/src/org/chromium/chrome/browser/kite/KiteBridge.java",\n'
             '  "java/src/org/chromium/chrome/browser/kite/KiteShield.java",\n'
             '  "java/src/org/chromium/chrome/browser/ntp/KiteBlockedLine.java",\n'
             '  "java/src/org/chromium/chrome/browser/ntp/KiteHomeHeader.java",\n'
@@ -448,7 +528,7 @@ def redesign(src, kite):
         shutil.copyfile(own / "ui/font" / name, fonts / name)
     if not (fonts / "kite_ui_variable.ttf").is_file():
         (fonts / "kite_ui_variable.ttf").write_bytes(fetch_font())
-    for name, edits in (JAVA_EDITS | MENU_EDITS | SHAPE_EDITS | FONT_EDITS).items():
+    for name, edits in (JAVA_EDITS | MENU_EDITS | BADGE_EDITS | SHAPE_EDITS | FONT_EDITS).items():
         for old, new in edits:
             replace_once(src / name, old, new)
 
