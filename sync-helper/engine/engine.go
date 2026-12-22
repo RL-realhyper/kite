@@ -429,6 +429,7 @@ func (e *Engine) startNearby(ctx context.Context) {
 		return
 	}
 	e.port = uint16(listener.Addr().(*net.TCPAddr).Port)
+	here := link.Here()
 	silence := link.Listen(e.keys.Tag, e.heard)
 	limit := make(chan struct{}, 4)
 	e.done.Add(2)
@@ -463,6 +464,11 @@ func (e *Engine) startNearby(ctx context.Context) {
 			e.mu.Lock()
 			keys, sender, version, port := e.keys, e.sender, e.version, e.port
 			e.mu.Unlock()
+			if now := link.Here(); now != here {
+				here = now
+				silence()
+				silence = link.Listen(keys.Tag, e.heard)
+			}
 			link.Announce(keys.Tag, sender, version, port)
 			select {
 			case <-ctx.Done():

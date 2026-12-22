@@ -128,3 +128,28 @@ func TestOnlyNearbyAddresses(t *testing.T) {
 		}
 	}
 }
+
+func TestUsableNetworks(t *testing.T) {
+	all := []net.Interface{
+		{Name: "home", Flags: net.FlagUp | net.FlagMulticast},
+		{Name: "asleep", Flags: net.FlagMulticast},
+		{Name: "tunnel", Flags: net.FlagUp | net.FlagMulticast | net.FlagPointToPoint},
+	}
+	kept := usable(all)
+	if len(kept) != 1 || kept[0].Name != "home" {
+		t.Fatalf("kept %v", kept)
+	}
+}
+
+func TestSystemChoice(t *testing.T) {
+	socket, err := net.ListenMulticastUDP("udp4", systemChoice[0], group)
+	if err != nil {
+		t.Skip("this computer has no network")
+	}
+	defer socket.Close()
+	for _, address := range ownAddresses(systemChoice[0]) {
+		if address.To4() == nil || address.IsUnspecified() {
+			t.Fatalf("own address %v", address)
+		}
+	}
+}

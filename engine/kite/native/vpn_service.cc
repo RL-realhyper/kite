@@ -3,7 +3,6 @@
 #include <utility>
 #include <vector>
 
-#include "base/base64.h"
 #include "base/functional/bind.h"
 #include "base/functional/callback_helpers.h"
 #include "base/functional/function_ref.h"
@@ -11,7 +10,6 @@
 #include "base/json/json_writer.h"
 #include "base/strings/string_util.h"
 #include "base/time/time.h"
-#include "build/build_config.h"
 #include "chrome/browser/browser_process.h"
 #include "chrome/browser/kite/vpn_route.h"
 #include "chrome/browser/net/stub_resolver_config_reader.h"
@@ -20,8 +18,6 @@
 #include "chrome/browser/profiles/profile_manager.h"
 #include "chrome/browser/renderer_preferences_util.h"
 #include "chrome/browser/ui/tab_contents/tab_contents_iterator.h"
-#include "components/os_crypt/async/browser/os_crypt_async.h"
-#include "components/os_crypt/async/common/encryptor.h"
 #include "components/prefs/pref_registry_simple.h"
 #include "components/prefs/pref_service.h"
 #include "components/tabs/public/tab_interface.h"
@@ -151,23 +147,16 @@ void VpnService::Start() {
   if (VpnIsOn()) {
     state_ = "connecting";
   }
-  g_browser_process->os_crypt_async()->GetInstance(base::BindOnce(
-      &VpnService::OnEncryptorReady, weak_factory_.GetWeakPtr()));
+  secrets_.Prepare(base::BindOnce(&VpnService::OnSecretsReady,
+                                  weak_factory_.GetWeakPtr()));
 }
 
-void VpnService::OnEncryptorReady(
-    scoped_refptr<os_crypt_async::Encryptor> encryptor) {
-  encryptor_ = std::move(encryptor);
+void VpnService::OnSecretsReady() {
   loaded_ = true;
-  std::string sealed;
-  std::string opened;
-  if (base::Base64Decode(LocalState()->GetString(kSecretPrefName), &sealed) &&
-      !sealed.empty() && encryptor_ &&
-      encryptor_->DecryptString(sealed, &opened)) {
-    credentials_ = base::JSONReader::ReadDict(opened, base::JSON_PARSE_RFC);
-#if BUILDFLAG(IS_LINUX)
-    sealed_ = !sealed.starts_with("v10");
-#endif
+  if (const std::optional<std::string> opened =
+          secrets_.Open(LocalState()->GetString(kSecretPrefName))) {
+    credentials_ = base::JSONReader::ReadDict(*opened, base::JSON_PARSE_RFC);
+    sealed_ = secrets_.strong();
   }
   if (VpnIsOn()) {
     if (credentials_) {
@@ -182,18 +171,13 @@ void VpnService::OnEncryptorReady(
 
 void VpnService::SaveCredentials(const base::DictValue& credentials) {
   credentials_ = credentials.Clone();
-  std::optional<std::string> opened = base::WriteJson(credentials);
-  std::string sealed;
-  if (!opened || !encryptor_ || !encryptor_->EncryptString(*opened, &sealed)) {
-    sealed_ = false;
-    return;
+  const std::optional<std::string> opened = base::WriteJson(credentials);
+  const std::optional<std::string> locked =
+      opened ? secrets_.Lock(*opened) : std::nullopt;
+  sealed_ = locked && secrets_.strong();
+  if (locked) {
+    LocalState()->SetString(kSecretPrefName, *locked);
   }
-#if BUILDFLAG(IS_LINUX)
-  sealed_ = !sealed.starts_with("v10");
-#else
-  sealed_ = true;
-#endif
-  LocalState()->SetString(kSecretPrefName, base::Base64Encode(sealed));
 }
 
 void VpnService::ForgetCredentials() {

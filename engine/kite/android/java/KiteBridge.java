@@ -1,6 +1,7 @@
 package org.chromium.chrome.browser.kite;
 
 import org.jni_zero.CalledByNative;
+import org.jni_zero.JniType;
 import org.jni_zero.NativeMethods;
 
 import org.chromium.build.annotations.NullMarked;
@@ -18,6 +19,21 @@ public class KiteBridge {
     @CalledByNative
     private static void onBlockedChanged() {
         KiteShield.onBlockedChanged();
+    }
+
+    @CalledByNative
+    private static @JniType("std::string") String lock(@JniType("std::string") String opened) {
+        return KiteVault.lock(opened);
+    }
+
+    @CalledByNative
+    private static @JniType("std::string") String open(@JniType("std::string") String locked) {
+        return KiteVault.open(locked);
+    }
+
+    @CalledByNative
+    private static void lookNearby(boolean wanted) {
+        KiteNearby.look(wanted);
     }
 
     @NativeMethods

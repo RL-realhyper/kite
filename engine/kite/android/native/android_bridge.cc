@@ -3,6 +3,7 @@
 #include <jni.h>
 
 #include "base/android/jni_android.h"
+#include "base/android/jni_string.h"
 #include "base/callback_list.h"
 #include "base/functional/bind.h"
 #include "base/location.h"
@@ -48,6 +49,18 @@ class BlockedNotice {
 
 void StartAndroidBridge() {
   static base::NoDestructor<BlockedNotice> notice;
+}
+
+std::string LockInKeystore(const std::string& opened) {
+  return Java_KiteBridge_lock(base::android::AttachCurrentThread(), opened);
+}
+
+std::string OpenFromKeystore(const std::string& locked) {
+  return Java_KiteBridge_open(base::android::AttachCurrentThread(), locked);
+}
+
+void SetLookingNearby(bool wanted) {
+  Java_KiteBridge_lookNearby(base::android::AttachCurrentThread(), wanted);
 }
 
 }  // namespace kite

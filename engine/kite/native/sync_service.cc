@@ -6,7 +6,6 @@
 #include <utility>
 
 #include "base/auto_reset.h"
-#include "base/base64.h"
 #include "base/files/file_path.h"
 #include "base/functional/bind.h"
 #include "base/functional/callback_helpers.h"
@@ -17,20 +16,23 @@
 #include "base/time/time.h"
 #include "build/build_config.h"
 #include "chrome/browser/bookmarks/bookmark_model_factory.h"
-#include "chrome/browser/browser_process.h"
 #include "chrome/browser/kite/sync_bookmarks.h"
-#include "chrome/browser/themes/theme_service.h"
-#include "chrome/browser/themes/theme_service_factory.h"
 #include "chrome/browser/ui/tab_contents/tab_contents_iterator.h"
-#include "components/os_crypt/async/browser/os_crypt_async.h"
-#include "components/os_crypt/async/common/encryptor.h"
 #include "components/prefs/pref_registry_simple.h"
 #include "components/prefs/pref_service.h"
 #include "components/tabs/public/tab_interface.h"
 #include "content/public/browser/web_contents.h"
+#include "url/gurl.h"
+
+#if BUILDFLAG(IS_ANDROID)
+#include "base/system/sys_info.h"
+#include "chrome/browser/kite/android_bridge.h"
+#else
+#include "chrome/browser/themes/theme_service.h"
+#include "chrome/browser/themes/theme_service_factory.h"
 #include "net/base/network_interfaces.h"
 #include "third_party/skia/include/core/SkColor.h"
-#include "url/gurl.h"
+#endif
 
 namespace kite {
 
@@ -67,8 +69,52 @@ constexpr char kSystemName[] =
     "Windows";
 #elif BUILDFLAG(IS_MAC)
     "macOS";
+#elif BUILDFLAG(IS_ANDROID)
+    "Android";
 #else
     "Linux";
+#endif
+
+#if BUILDFLAG(IS_ANDROID)
+constexpr bool kSharesFolders = false;
+
+std::string DeviceName() {
+  return base::SysInfo::HardwareModelName();
+}
+
+void LookNearby(bool wanted) {
+  SetLookingNearby(wanted);
+}
+
+bool ChangedTheme(Profile* profile,
+                  std::string_view name,
+                  const base::Value& value) {
+  return false;
+}
+#else
+constexpr bool kSharesFolders = true;
+
+std::string DeviceName() {
+  return net::GetHostName();
+}
+
+void LookNearby(bool wanted) {}
+
+bool ChangedTheme(Profile* profile,
+                  std::string_view name,
+                  const base::Value& value) {
+  ThemeService* theme = ThemeServiceFactory::GetForProfile(profile);
+  if (theme && name == kSchemePref) {
+    theme->SetBrowserColorScheme(
+        static_cast<ThemeService::BrowserColorScheme>(value.GetInt()));
+    return true;
+  }
+  if (theme && name == kColorPref) {
+    theme->SetUserColor(static_cast<SkColor>(value.GetInt()));
+    return true;
+  }
+  return false;
+}
 #endif
 
 bool IsAcceptable(std::string_view name, const base::Value& value) {
@@ -113,8 +159,8 @@ void SyncService::RegisterPrefs(PrefRegistrySimple* registry) {
 
 SyncService::SyncService(Profile* profile) : profile_(profile) {
   profile_observation_.Observe(profile);
-  g_browser_process->os_crypt_async()->GetInstance(base::BindOnce(
-      &SyncService::OnEncryptorReady, weak_factory_.GetWeakPtr()));
+  secrets_.Prepare(base::BindOnce(&SyncService::OnSecretsReady,
+                                  weak_factory_.GetWeakPtr()));
 }
 
 SyncService::~SyncService() = default;
@@ -135,17 +181,12 @@ void SyncService::OnProfileWillBeDestroyed(Profile* profile) {
   profile_ = nullptr;
 }
 
-void SyncService::OnEncryptorReady(
-    scoped_refptr<os_crypt_async::Encryptor> encryptor) {
-  encryptor_ = std::move(encryptor);
+void SyncService::OnSecretsReady() {
   ready_ = true;
-  std::string sealed;
-  std::string opened;
-  if (base::Base64Decode(prefs()->GetString(kSecretPref), &sealed) &&
-      !sealed.empty() && encryptor_ &&
-      encryptor_->DecryptString(sealed, &opened)) {
+  if (const std::optional<std::string> opened =
+          secrets_.Open(prefs()->GetString(kSecretPref))) {
     std::optional<base::DictValue> saved =
-        base::JSONReader::ReadDict(opened, base::JSON_PARSE_RFC);
+        base::JSONReader::ReadDict(*opened, base::JSON_PARSE_RFC);
     const std::string* code = saved ? saved->FindString("code") : nullptr;
     const std::string* device = saved ? saved->FindString("device") : nullptr;
     if (code && device) {
@@ -163,12 +204,13 @@ bool SyncService::SaveCode() {
   saved.Set("code", code_);
   saved.Set("device", device_);
   saved.Set("first", first_);
-  std::optional<std::string> opened = base::WriteJson(saved);
-  std::string sealed;
-  if (!opened || !encryptor_ || !encryptor_->EncryptString(*opened, &sealed)) {
+  const std::optional<std::string> opened = base::WriteJson(saved);
+  const std::optional<std::string> locked =
+      opened ? secrets_.Lock(*opened) : std::nullopt;
+  if (!locked) {
     return false;
   }
-  prefs()->SetString(kSecretPref, base::Base64Encode(sealed));
+  prefs()->SetString(kSecretPref, *locked);
   prefs()->CommitPendingWrite();
   return true;
 }
@@ -253,7 +295,7 @@ void SyncService::Begin() {
   base::DictValue setup;
   setup.Set("code", code_);
   setup.Set("device", device_);
-  setup.Set("name", net::GetHostName());
+  setup.Set("name", DeviceName());
   setup.Set("system", kSystemName);
   setup.Set("joined", first_);
   setup.Set("store", profile_->GetPath()
@@ -261,7 +303,9 @@ void SyncService::Begin() {
                          .AppendASCII("store")
                          .AsUTF8Unsafe());
   setup.Set("folder", folder ? *folder : std::string());
-  setup.Set("nearby", options.FindBool("nearby").value_or(true));
+  const bool nearby = options.FindBool("nearby").value_or(true);
+  setup.Set("nearby", nearby);
+  LookNearby(nearby);
   base::DictValue details;
   details.Set("setup", std::move(setup));
   begun_ = false;
@@ -300,6 +344,7 @@ void SyncService::Watch() {
 }
 
 void SyncService::End() {
+  LookNearby(false);
   begun_ = false;
   later_.Stop();
   restart_.Stop();
@@ -410,7 +455,6 @@ void SyncService::Apply(const base::DictValue& changes) {
                                changes.FindDict("order"));
     }
     const base::DictValue* settings = changes.FindDict("settings");
-    ThemeService* theme = ThemeServiceFactory::GetForProfile(profile_);
     for (const char* name : kSyncedPrefs) {
       const base::Value* value = settings ? settings->Find(name) : nullptr;
       const PrefService::Preference* pref = prefs()->FindPreference(name);
@@ -419,12 +463,7 @@ void SyncService::Apply(const base::DictValue& changes) {
           !IsAcceptable(name, *value) || *pref->GetValue() == *value) {
         continue;
       }
-      if (theme && name == std::string_view(kSchemePref)) {
-        theme->SetBrowserColorScheme(
-            static_cast<ThemeService::BrowserColorScheme>(value->GetInt()));
-      } else if (theme && name == std::string_view(kColorPref)) {
-        theme->SetUserColor(static_cast<SkColor>(value->GetInt()));
-      } else {
+      if (!ChangedTheme(profile_, name, *value)) {
         prefs()->Set(name, *value);
       }
       changed = true;
@@ -489,6 +528,7 @@ base::DictValue SyncService::Snapshot() const {
   result.Set("waiting", waiting_);
   result.Set("problem", problem_);
   result.Set("synced", synced_);
+  result.Set("folders", kSharesFolders);
   result.Set("devices", devices_.Clone());
   result.Set("options", prefs()->GetDict(kOptionsPref).Clone());
   return result;

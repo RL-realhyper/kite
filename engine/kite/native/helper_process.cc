@@ -35,6 +35,13 @@
 #include "base/files/scoped_file.h"
 #endif
 
+#if BUILDFLAG(IS_ANDROID)
+#include <dlfcn.h>
+
+#include "base/strings/strcat.h"
+#include "base/strings/string_util.h"
+#endif
+
 #if BUILDFLAG(IS_MAC)
 #include "base/apple/bundle_locations.h"
 #endif
@@ -52,19 +59,35 @@ namespace {
 constexpr size_t kReadSize = 16 * 1024;
 constexpr size_t kMaxLine = 64 * 1024 * 1024;
 
-base::FilePath HelperPath(const std::string& name) {
+#if BUILDFLAG(IS_ANDROID)
+base::CommandLine HelperCommand(const std::string& name) {
+  Dl_info library = {};
+  dladdr(reinterpret_cast<const void*>(&HelperCommand), &library);
+  std::string short_name;
+  base::RemoveChars(name, "-", &short_name);
+  base::CommandLine command(base::FilePath("/system/bin/linker64"));
+  command.AppendArgPath(
+      base::FilePath(library.dli_fname ? library.dli_fname : "")
+          .DirName()
+          .Append(base::StrCat({"lib", short_name, ".so"})));
+  return command;
+}
+#else
+base::CommandLine HelperCommand(const std::string& name) {
 #if BUILDFLAG(IS_MAC)
-  return base::apple::FrameworkBundlePath().Append("Helpers").Append(name);
+  return base::CommandLine(
+      base::apple::FrameworkBundlePath().Append("Helpers").Append(name));
 #else
   base::FilePath folder;
   base::PathService::Get(base::DIR_MODULE, &folder);
 #if BUILDFLAG(IS_WIN)
-  return folder.AppendASCII(name + ".exe");
+  return base::CommandLine(folder.AppendASCII(name + ".exe"));
 #else
-  return folder.Append(name);
+  return base::CommandLine(folder.Append(name));
 #endif
 #endif
 }
+#endif
 
 #if BUILDFLAG(IS_WIN)
 bool MakePipe(base::win::ScopedHandle* theirs,
@@ -114,8 +137,7 @@ std::unique_ptr<HelperProcess::Launched> Launch(const std::string& name) {
   launched->input = base::File(std::move(our_input));
   launched->output = base::File(std::move(our_output));
 #endif
-  launched->process =
-      base::LaunchProcess(base::CommandLine(HelperPath(name)), options);
+  launched->process = base::LaunchProcess(HelperCommand(name), options);
   return launched;
 }
 

@@ -7,18 +7,14 @@
 
 #include "base/callback_list.h"
 #include "base/functional/callback.h"
-#include "base/memory/scoped_refptr.h"
 #include "base/memory/weak_ptr.h"
 #include "base/no_destructor.h"
 #include "base/timer/timer.h"
 #include "base/values.h"
 #include "chrome/browser/kite/helper_process.h"
+#include "chrome/browser/kite/secret_box.h"
 
 class PrefRegistrySimple;
-
-namespace os_crypt_async {
-class Encryptor;
-}
 
 namespace kite {
 
@@ -47,7 +43,7 @@ class VpnService {
   VpnService();
   ~VpnService();
 
-  void OnEncryptorReady(scoped_refptr<os_crypt_async::Encryptor> encryptor);
+  void OnSecretsReady();
   void SaveCredentials(const base::DictValue& credentials);
   void ForgetCredentials();
   void Command(const std::string& name, base::DictValue details, Reply reply);
@@ -62,7 +58,7 @@ class VpnService {
   void Changed();
 
   std::unique_ptr<HelperProcess> helper_;
-  scoped_refptr<os_crypt_async::Encryptor> encryptor_;
+  SecretBox secrets_;
   std::optional<base::DictValue> credentials_;
   bool loaded_ = false;
   bool sealed_ = true;

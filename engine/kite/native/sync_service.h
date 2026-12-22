@@ -7,13 +7,13 @@
 #include "base/callback_list.h"
 #include "base/functional/callback.h"
 #include "base/memory/raw_ptr.h"
-#include "base/memory/scoped_refptr.h"
 #include "base/memory/weak_ptr.h"
 #include "base/scoped_observation.h"
 #include "base/supports_user_data.h"
 #include "base/timer/timer.h"
 #include "base/values.h"
 #include "chrome/browser/kite/helper_process.h"
+#include "chrome/browser/kite/secret_box.h"
 #include "chrome/browser/profiles/profile.h"
 #include "chrome/browser/profiles/profile_observer.h"
 #include "components/bookmarks/browser/base_bookmark_model_observer.h"
@@ -21,10 +21,6 @@
 #include "components/prefs/pref_change_registrar.h"
 
 class PrefRegistrySimple;
-
-namespace os_crypt_async {
-class Encryptor;
-}
 
 namespace kite {
 
@@ -60,7 +56,7 @@ class SyncService : public base::SupportsUserData::Data,
  private:
   PrefService* prefs() const;
   bool Wants(const std::string& kind) const;
-  void OnEncryptorReady(scoped_refptr<os_crypt_async::Encryptor> encryptor);
+  void OnSecretsReady();
   void Ask(const std::string& command, base::DictValue details, Reply reply);
   void OnCode(bool created,
               Reply reply,
@@ -82,7 +78,7 @@ class SyncService : public base::SupportsUserData::Data,
 
   raw_ptr<Profile> profile_;
   std::unique_ptr<HelperProcess> helper_;
-  scoped_refptr<os_crypt_async::Encryptor> encryptor_;
+  SecretBox secrets_;
   std::string code_;
   std::string device_;
   bool first_ = false;

@@ -131,9 +131,9 @@ class SyncPage extends KitePage {
         <h2>How your devices reach each other</h2>
         <div class="list">
           <div class="row"><span class="grow">On the same network<p>Directly, for example over your home Wi‑Fi.</p></span><kite-switch label="Sync on the same network" ?checked=${options.nearby} @change=${(event: CustomEvent) => this.set({ nearby: Boolean(event.detail) })}></kite-switch></div>
-          <div class="row"><span class="grow">Through a shared folder<p>${options.folder || 'Pick a folder that another app already keeps the same on your devices. It only ever holds encrypted files.'}</p></span>
+          ${sync.folders === false ? nothing : html`<div class="row"><span class="grow">Through a shared folder<p>${options.folder || 'Pick a folder that another app already keeps the same on your devices. It only ever holds encrypted files.'}</p></span>
             ${options.folder ? html`<kite-button tone="ghost" @click=${() => this.set({ folder: '' })}>Stop using</kite-button>` : nothing}
-            <kite-button @click=${() => this.send('kiteSyncChooseFolder')}>${options.folder ? 'Change' : 'Choose'}</kite-button></div>
+            <kite-button @click=${() => this.send('kiteSyncChooseFolder')}>${options.folder ? 'Change' : 'Choose'}</kite-button></div>`}
         </div>
       </section>
       <section class="card">

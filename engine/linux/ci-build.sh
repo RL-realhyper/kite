@@ -71,6 +71,7 @@ kite_files=(
   chrome/browser/kite/link_cleaner.cc
   chrome/browser/kite/page_translator.cc
   chrome/browser/kite/password_lock.cc
+  chrome/browser/kite/secret_box.cc
   chrome/browser/kite/site_identity.cc
   chrome/browser/importer/external_process_importer_client.cc
   chrome/browser/importer/importer_list.cc

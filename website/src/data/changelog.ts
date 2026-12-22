@@ -233,7 +233,9 @@ export const changelog: ChangelogRelease[] = [
           {
             date: '2026-12-22',
             changes: {
-              Added: ['Kite for Android shows how many trackers and ads were blocked on the page you are on, in the address bar and next to Shield in the menu. It is still being compiled and has not run on a phone yet.'],
+              Changed: ['Sync notices when you move to another network and looks for your devices there, without a restart.'],
+              Added: [
+                'Sync on Android: your phone and your computer share bookmarks, settings and open tabs over your own Wi‑Fi, with a private 12-word code and no account. It is still being compiled and has not run on a phone yet.','Kite for Android shows how many trackers and ads were blocked on the page you are on, in the address bar and next to Shield in the menu. It is still being compiled and has not run on a phone yet.'],
             },
           },
           {
@@ -302,6 +304,13 @@ export const changelog: ChangelogRelease[] = [
         summary: 'The VPN panel for your own Mullvad account.',
         icon: 'vpn',
         days: [
+          {
+            date: '2026-12-22',
+            changes: {
+              Fixed: ['Long labels on the VPN page no longer break in the middle of a word on narrow screens.'],
+              Added: ['The VPN on Android: Kite’s own traffic goes through your Mullvad account, and pages wait if the connection drops. It is still being compiled and has not run on a phone yet.'],
+            },
+          },
           {
             date: '2026-12-17',
             changes: {

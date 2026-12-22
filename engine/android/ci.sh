@@ -38,6 +38,11 @@ build_pages() {
   (cd "${kite}" && npm ci --no-audit --no-fund && npm run ui:build)
 }
 
+build_helpers() {
+  echo "== Kite: sync and VPN helpers"
+  (cd "${kite}" && npm run helpers:build -- android)
+}
+
 free_disk() {
   sudo rm -rf /usr/local/lib/android /usr/local/.ghcup /usr/lib/jvm /usr/lib/google-cloud-sdk /usr/lib/dotnet /usr/share/swift /opt/hostedtoolcache /usr/local/share/powershell /usr/local/share/chromium /usr/local/lib/node_modules
   sudo docker image prune --all --force >/dev/null 2>&1 || true
@@ -193,11 +198,23 @@ check() {
     chrome/browser/chrome_browser_main.cc
     chrome/browser/kite/android_bridge.cc
     chrome/browser/kite/farbling_key.cc
+    chrome/browser/kite/helper_process.cc
     chrome/browser/kite/link_cleaner.cc
+    chrome/browser/kite/secret_box.cc
+    chrome/browser/kite/sync_bookmarks.cc
+    chrome/browser/kite/sync_service.cc
+    chrome/browser/kite/vpn_route.cc
+    chrome/browser/kite/vpn_service.cc
+    chrome/browser/net/proxy_config_monitor.cc
+    chrome/browser/net/stub_resolver_config_reader.cc
+    chrome/browser/net/system_network_context_manager.cc
+    chrome/browser/renderer_preferences_util.cc
     chrome/browser/prefs/browser_prefs.cc
     chrome/browser/ui/webui/chrome_web_ui_configs.cc
     chrome/browser/ui/webui/kite/kite_prefs_handler.cc
+    chrome/browser/ui/webui/kite/kite_sync_handler.cc
     chrome/browser/ui/webui/kite/kite_ui_android.cc
+    chrome/browser/ui/webui/kite/kite_vpn_handler.cc
     chrome/browser/ui/webui/kite/kite_workspaces_handler.cc
     chrome/renderer/chrome_content_renderer_client.cc
     chrome/renderer/kite/page_rules.cc
@@ -212,7 +229,7 @@ check() {
     third_party/blink/renderer/core/frame/kite_farbling_seed.cc
     third_party/blink/renderer/platform/kite/kite_farbling.cc
   )
-  local targets=(chrome/android:chrome_java chrome/android:chrome_app_java_resources)
+  local targets=(chrome/android:chrome_java chrome/android:chrome_app_java_resources chrome/browser/kite/helpers)
   local file object
   for file in "${files[@]}"; do
     object="$(gn outputs "${out}" "//${file}" | grep -E '(^|/)obj/.*\.o$' | grep -v 'android_clang_arm/' | head -1 || true)"
@@ -265,6 +282,7 @@ collect() {
 case "${step}" in
   prepare)
     build_pages
+    build_helpers
     free_disk
     depot_tools
     fetch

@@ -6,6 +6,7 @@ on:
     branches: [main]
     paths:
       - sync-helper/**
+      - tools/build-helpers.mjs
       - .github/workflows/sync-check.yml
 
 permissions:
@@ -61,6 +62,10 @@ jobs:
             GOOS="${target%/*}" GOARCH="${target#*/}" CGO_ENABLED=0 go build -trimpath -ldflags='-s -w' -o "${RUNNER_TEMP}/helper" .
             echo "${target} $(du -h "${RUNNER_TEMP}/helper" | cut -f1)"
           done 2>&1 | tee -a "${RUNNER_TEMP}/sync.log"
+      - name: Build for Android
+        if: matrix.os == 'ubuntu-latest'
+        working-directory: .
+        run: node tools/build-helpers.mjs android 2>&1 | tee -a "${RUNNER_TEMP}/sync.log"
       - name: Report
         if: always()
         run: |

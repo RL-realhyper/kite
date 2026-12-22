@@ -20,6 +20,7 @@ class VpnPage extends KitePage {
     .sky { height: 280px; margin-top: 24px; border-radius: 28px; }
     .choice { display: flex; align-items: center; flex-wrap: wrap; gap: 10px 14px; padding: 12px 0; border-top: 1px solid var(--kite-theme-border-subtle); font-size: 14.5px; }
     .choice:first-of-type { margin-top: 12px; }
+    .choice .grow { min-width: 120px; }
     .fine { margin-top: 18px; font-size: 13px; }
     a { color: var(--kite-theme-text-link); }
   `];
@@ -146,7 +147,7 @@ class VpnPage extends KitePage {
     const { vpn } = this;
     return html`
       <h1>VPN</h1>
-      <p>Sends Kite’s traffic through your own Mullvad account. Other apps on this computer aren’t covered.</p>
+      <p>Sends Kite’s traffic through your own Mullvad account. Other apps on this device aren’t covered.</p>
       ${this.problem ? html`<p class="warn" role="alert">${this.problem}</p>` : nothing}
       ${!vpn?.ready ? nothing : vpn.signedIn ? this.renderVpn(vpn) : html`
         ${this.renderScene(vpn)}

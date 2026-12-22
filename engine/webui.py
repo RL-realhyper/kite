@@ -10,7 +10,7 @@ import kite_features
 from textfiles import read, write
 
 PAGES = ["downloads.html", "files.html", "newtab.html", "panel.html", "passwords.html", "scratchpad.html", "settings.html", "shield.html", "sync.html", "translator.html", "vpn.html", "welcome.html", "whats-new.html", "workspaces.html"]
-ANDROID_PAGES = ["workspaces.html"]
+ANDROID_PAGES = ["sync.html", "vpn.html", "workspaces.html"]
 PREFIX = "kite_webui"
 
 BUILD_GN = """import("//tools/grit/grit_rule.gni")
@@ -227,8 +227,12 @@ body {
 ANDROID_HOST_FILES = [
     "kite_prefs_handler.cc",
     "kite_prefs_handler.h",
+    "kite_sync_handler.cc",
+    "kite_sync_handler.h",
     "kite_ui.h",
     "kite_ui_android.cc",
+    "kite_vpn_handler.cc",
+    "kite_vpn_handler.h",
     "kite_workspaces_handler.cc",
     "kite_workspaces_handler.h",
 ]
@@ -247,6 +251,7 @@ ANDROID_HOST_DEPS = [
     "//components/subresource_filter/content/browser",
     "//components/tabs:public",
     "//services/network/public/mojom",
+    "//ui/shell_dialogs",
     "//url",
 ]
 
@@ -322,6 +327,7 @@ def add_kite_host(src, kite):
         '    "//chrome/browser/ui/webui/kite/kite_start_handler.h",\n'
         '    "//chrome/browser/ui/webui/kite/kite_vpn_handler.h",\n'
         '    "//chrome/browser/kite/helper_process.h",\n'
+        '    "//chrome/browser/kite/secret_box.h",\n'
         '    "//chrome/browser/kite/sync_bookmarks.h",\n'
         '    "//chrome/browser/kite/sync_service.h",\n'
         '    "//chrome/browser/ui/webui/kite/kite_sync_handler.h",\n'
@@ -347,6 +353,7 @@ def add_kite_host(src, kite):
         '    "//chrome/browser/ui/webui/kite/kite_start_handler.cc",\n'
         '    "//chrome/browser/ui/webui/kite/kite_vpn_handler.cc",\n'
         '    "//chrome/browser/kite/helper_process.cc",\n'
+        '    "//chrome/browser/kite/secret_box.cc",\n'
         '    "//chrome/browser/kite/sync_bookmarks.cc",\n'
         '    "//chrome/browser/kite/sync_service.cc",\n'
         '    "//chrome/browser/ui/webui/kite/kite_sync_handler.cc",\n'

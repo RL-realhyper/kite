@@ -33,6 +33,8 @@ HOME_LAYOUT = "chrome/android/java/res/layout/new_tab_page_layout.xml"
 KITE_RESOURCES = [
     "drawable/kite_flying.xml",
     "drawable/kite_shield.xml",
+    "drawable/kite_sync.xml",
+    "drawable/kite_vpn.xml",
     "drawable/kite_workspaces.xml",
     "font/kite_display.ttf",
     "values-night/kite_colors.xml",
@@ -55,9 +57,12 @@ KITE_JAVA = {
     "KiteBridge.java": f"{CHROME_JAVA}/kite",
     "KiteHomeHeader.java": f"{CHROME_JAVA}/ntp",
     "KiteMenuSheet.java": MENU_JAVA,
+    "KiteNearby.java": f"{CHROME_JAVA}/kite",
+    "KitePages.java": f"{CHROME_JAVA}/kite",
     "KiteShield.java": f"{CHROME_JAVA}/kite",
     "KiteShieldBadge.java": OMNIBOX_JAVA,
     "KiteSky.java": f"{CHROME_JAVA}/ntp",
+    "KiteVault.java": f"{CHROME_JAVA}/kite",
     "KiteWelcome.java": f"{CHROME_JAVA}/ntp",
 }
 
@@ -129,15 +134,27 @@ RECENT_TABS_ITEM = """        if (mHistoryItemBuilder.shouldShowRecentTabsItem()
 
 """
 
-WORKSPACES_ITEM = """    private ListItem buildWorkspacesItem() {
+KITE_PAGE_ITEMS = """    private void addKitePages(MVCListAdapter.ModelList modelList) {
+        modelList.add(
+                buildKitePageItem(
+                        R.id.kite_workspaces_id,
+                        R.string.kite_workspaces,
+                        R.drawable.kite_workspaces));
+        modelList.add(
+                buildKitePageItem(R.id.kite_sync_id, R.string.kite_sync, R.drawable.kite_sync));
+        modelList.add(
+                buildKitePageItem(R.id.kite_vpn_id, R.string.kite_vpn, R.drawable.kite_vpn));
+    }
+
+    private ListItem buildKitePageItem(int id, int title, int icon) {
         return new ListItem(
                 AppMenuHandler.AppMenuItemType.STANDARD,
                 AppMenuItemUtils.buildModelForStandardMenuItem(
                         mContext,
                         getAppMenuItemTheme(),
-                        R.id.kite_workspaces_id,
-                        R.string.kite_workspaces,
-                        shouldShowIconBeforeItem() ? R.drawable.kite_workspaces : Resources.ID_NULL,
+                        id,
+                        title,
+                        shouldShowIconBeforeItem() ? icon : Resources.ID_NULL,
                         isMenuIconAtStart()));
     }
 
@@ -188,9 +205,9 @@ MENU_EDITS = {
         ),
         (
             RECENT_TABS_ITEM,
-            RECENT_TABS_ITEM + "        if (!isIncognitoShowing()) modelList.add(buildWorkspacesItem());\n\n",
+            RECENT_TABS_ITEM + "        if (!isIncognitoShowing()) addKitePages(modelList);\n\n",
         ),
-        ("    private ListItem buildHomepageItem() {\n", WORKSPACES_ITEM + "    private ListItem buildHomepageItem() {\n"),
+        ("    private ListItem buildHomepageItem() {\n", KITE_PAGE_ITEMS + "    private ListItem buildHomepageItem() {\n"),
         (
             "    private void populatePageModeMenu(MVCListAdapter.ModelList modelList) {\n",
             "    @Override\n    public boolean isKiteTile(int id) {\n"
@@ -209,9 +226,7 @@ MENU_EDITS = {
     f"{CHROME_JAVA}/app/ChromeActivity.java": [
         (
             "        if (id == R.id.reload_menu_id) {\n",
-            "        if (id == R.id.kite_workspaces_id) {\n"
-            "            getCurrentTabCreator()\n"
-            '                    .launchUrl("chrome://kite/workspaces", TabLaunchType.FROM_CHROME_UI);\n'
+            "        if (org.chromium.chrome.browser.kite.KitePages.open(id, getCurrentTabCreator())) {\n"
             "            return true;\n        }\n\n"
             "        if (id == R.id.kite_shield_id) {\n"
             "            org.chromium.chrome.browser.kite.KiteShield.toggle(currentTab);\n"
@@ -444,7 +459,10 @@ JAVA_EDITS = {
         (
             '  "java/src/org/chromium/chrome/browser/ntp/NativePageRootFrameLayout.java",\n',
             '  "java/src/org/chromium/chrome/browser/kite/KiteBridge.java",\n'
+            '  "java/src/org/chromium/chrome/browser/kite/KiteNearby.java",\n'
+            '  "java/src/org/chromium/chrome/browser/kite/KitePages.java",\n'
             '  "java/src/org/chromium/chrome/browser/kite/KiteShield.java",\n'
+            '  "java/src/org/chromium/chrome/browser/kite/KiteVault.java",\n'
             '  "java/src/org/chromium/chrome/browser/ntp/KiteBlockedLine.java",\n'
             '  "java/src/org/chromium/chrome/browser/ntp/KiteHomeHeader.java",\n'
             '  "java/src/org/chromium/chrome/browser/ntp/KiteSky.java",\n'

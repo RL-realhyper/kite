@@ -105,6 +105,8 @@ NATIVE_FILES = {
     "tab_zoom.h": "chrome/browser/kite",
     "helper_process.cc": "chrome/browser/kite",
     "helper_process.h": "chrome/browser/kite",
+    "secret_box.cc": "chrome/browser/kite",
+    "secret_box.h": "chrome/browser/kite",
     "sync_bookmarks.cc": "chrome/browser/kite",
     "sync_bookmarks.h": "chrome/browser/kite",
     "sync_service.cc": "chrome/browser/kite",
@@ -284,6 +286,35 @@ HELPER_SYSTEMS = {
     "mac-x64": "",
     "mac-arm64": "",
 }
+
+ANDROID_HELPERS_GN = """copy("helpers") {
+  sources = [
+    "bin/android-${target_cpu}/libkitesync.so",
+    "bin/android-${target_cpu}/libkitevpn.so",
+  ]
+  outputs = [ "$root_out_dir/{{source_file_part}}" ]
+}
+"""
+
+ANDROID_HELPERS = {"sync-helper": "libkitesync.so", "vpn-helper": "libkitevpn.so"}
+
+ANDROID_PROCESSORS = ("arm64", "x64")
+
+CRASH_HELPER = """      loadable_modules += [ "$root_out_dir/libcrashpad_handler_trampoline.so" ]
+"""
+
+ANDROID_PACKED_HELPERS = """      deps += [ "//chrome/browser/kite/helpers" ]
+      loadable_modules += [
+        "$root_out_dir/libkitesync.so",
+        "$root_out_dir/libkitevpn.so",
+      ]
+"""
+
+WIFI_PERMISSION = """    <uses-permission-sdk-23 android:name="android.permission.ACCESS_WIFI_STATE" />
+"""
+
+LISTEN_PERMISSION = """    <uses-permission android:name="android.permission.CHANGE_WIFI_MULTICAST_STATE" />
+"""
 
 PROXY_CHANGED = """  for (const auto& proxy_config_client : proxy_config_client_set_) {
     switch (availability) {
@@ -748,18 +779,34 @@ def add_link_cleaning(src, android=False):
     )
 
 
+def copy_helper(built, target):
+    if not built.is_file():
+        raise FeatureError(f"missing {built}; run npm run helpers:build")
+    target.parent.mkdir(parents=True, exist_ok=True)
+    shutil.copyfile(built, target)
+    target.chmod(0o755)
+
+
+def add_android_helpers(src, kite):
+    folder = src / "chrome/browser/kite/helpers"
+    write(folder / "BUILD.gn", ANDROID_HELPERS_GN)
+    for source, name in ANDROID_HELPERS.items():
+        for processor in ANDROID_PROCESSORS:
+            system = f"android-{processor}"
+            copy_helper(kite / source / "dist" / system / name, folder / "bin" / system / name)
+    package = src / "chrome/android/chrome_public_apk_tmpl.gni"
+    replace_once(package, CRASH_HELPER, CRASH_HELPER + ANDROID_PACKED_HELPERS)
+    manifest = src / "chrome/android/java/AndroidManifest.xml"
+    replace_once(manifest, WIFI_PERMISSION, WIFI_PERMISSION + LISTEN_PERMISSION)
+
+
 def add_helpers(src, kite):
     folder = src / "chrome/browser/kite/helpers"
     write(folder / "BUILD.gn", HELPERS_GN)
     for source, name in HELPERS.items():
         for system, suffix in HELPER_SYSTEMS.items():
-            built = kite / source / "dist" / system / (name + suffix)
-            if not built.is_file():
-                raise FeatureError(f"missing {built}; run npm run helpers:build")
-            target = folder / "bin" / system / (name + suffix)
-            target.parent.mkdir(parents=True, exist_ok=True)
-            shutil.copyfile(built, target)
-            target.chmod(0o755)
+            file = name + suffix
+            copy_helper(kite / source / "dist" / system / file, folder / "bin" / system / file)
     chrome = src / "chrome/BUILD.gn"
     target = '"//chrome/browser/kite/helpers"'
     if target not in read(chrome):
@@ -1039,9 +1086,16 @@ ADS_MESSAGE = """#if BUILDFLAG(IS_ANDROID)
 
 ANDROID_FILES = ("android_bridge.cc", "android_bridge.h")
 
+ANDROID_SERVICES = ("helper_process", "secret_box", "sync_bookmarks", "sync_service", "vpn_service")
+
 PROFILE_READY = (
     "void ChromeBrowserMainParts::PostProfileInit(Profile* profile,\n"
     "                                             bool is_initial_profile) {\n"
+)
+
+BROWSER_STARTED = (
+    "void ChromeBrowserMainParts::PostBrowserStart() {\n"
+    '  TRACE_EVENT0("startup", "ChromeBrowserMainParts::PostBrowserStart");\n'
 )
 
 PROFILE_PREFS = '  TRACE_EVENT0("browser", "chrome::RegisterProfilePrefs");\n'
@@ -1063,15 +1117,17 @@ def add_android_bridge(src, kite):
     for name in ANDROID_FILES:
         shutil.copyfile(kite / "engine/kite/android/native" / name, folder / name)
     first = '      "incognito/android/incognito_utils_android.h",\n'
-    sources = "".join(f'      "kite/{name}",\n' for name in ANDROID_FILES)
+    services = [f"{name}.{kind}" for name in ANDROID_SERVICES for kind in ("cc", "h")]
+    sources = "".join(f'      "kite/{name}",\n' for name in [*ANDROID_FILES, *services])
     replace_once(src / "chrome/browser/BUILD.gn", first, first + sources)
     main = src / "chrome/browser/chrome_browser_main.cc"
     add_include(main, "chrome/browser/browser_process.h", "chrome/browser/kite/android_bridge.h")
-    replace_once(main, PROFILE_READY, PROFILE_READY + "  kite::StartAndroidBridge();\n")
+    replace_once(main, BROWSER_STARTED, BROWSER_STARTED + "  kite::StartAndroidBridge();\n")
 
 
 def apply_android(src, kite):
-    copy_native_files(src, kite, {"farbling_key", "kite_blocked_count", "kite_page_activation_throttle", "link_cleaner", "page_rules", "page_shield"})
+    shared = {"farbling_key", "kite_blocked_count", "kite_page_activation_throttle", "link_cleaner", "page_rules", "page_shield", "vpn_route"}
+    copy_native_files(src, kite, shared.union(ANDROID_SERVICES))
     rules = add_shield(src, kite, android=True)
     quiet_shield_on_android(src)
     add_search_engines(src, kite)
@@ -1090,6 +1146,9 @@ def apply_android(src, kite):
         + '  registry->RegisterBooleanPref("kite.clean_links", true);\n'
         + '  registry->RegisterBooleanPref("kite.fingerprinting_protection", true);\n',
     )
+    add_android_helpers(src, kite)
+    add_sync(src)
+    add_vpn(src)
     return rules
 
 

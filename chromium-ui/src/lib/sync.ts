@@ -11,6 +11,7 @@ export interface SyncSnapshot {
   waiting: boolean;
   problem: string;
   synced: number;
+  folders?: boolean;
   devices: SyncDevice[];
   options: SyncOptions;
 }

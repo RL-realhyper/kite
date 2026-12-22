@@ -1126,7 +1126,7 @@
   "Seen {0} minutes ago": "Vor {0} Minuten gesehen",
   "Send Kite’s traffic through your own Mullvad account.": "Leite den Datenverkehr von Kite über dein eigenes Mullvad-Konto.",
   "Sends Global Privacy Control, which is legally binding in some places.": "Sendet „Global Privacy Control“, das an manchen Orten rechtlich bindend ist.",
-  "Sends Kite’s traffic through your own Mullvad account. Other apps on this computer aren’t covered.": "Leitet den Datenverkehr von Kite über dein eigenes Mullvad-Konto weiter. Andere Anwendungen auf diesem Computer werden dadurch nicht geschützt.",
+  "Sends Kite’s traffic through your own Mullvad account. Other apps on this device aren’t covered.": "Leitet den Datenverkehr von Kite über dein eigenes Mullvad-Konto weiter. Andere Anwendungen auf diesem Gerät werden dadurch nicht geschützt.",
   "Serif": "Serifenschrift",
   "Settings": "Einstellungen",
   "Settings and look": "Einstellungen und Design",
