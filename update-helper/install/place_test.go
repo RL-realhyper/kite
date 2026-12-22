@@ -5,7 +5,7 @@ import "testing"
 func TestFindsHowKiteWasInstalled(t *testing.T) {
 	none := func(string) string { return "" }
 	local := func(name string) string {
-		return map[string]string{"LOCALAPPDATA": `C:\Users\me\AppData\Local`, "APPIMAGE": "/home/me/Kite.AppImage"}[name]
+		return map[string]string{"ProgramFiles": `C:\Program Files`, "APPIMAGE": "/home/me/Kite.AppImage"}[name]
 	}
 	nowhere := func(string) bool { return false }
 	has := func(wanted string) func(string) bool { return func(path string) bool { return path == wanted } }
@@ -18,6 +18,8 @@ func TestFindsHowKiteWasInstalled(t *testing.T) {
 	}{
 		{"installer", "windows", `C:\Users\me\AppData\Local\Kite Beta\Application\159.0.8154.58\kite-update.exe`, local, nowhere, "setup", `C:\Users\me\AppData\Local\Kite Beta\Application\chrome.exe`, true},
 		{"msi", "windows", `C:\Program Files\Kite Beta\Application\159.0.8154.58\kite-update.exe`, local, nowhere, "manual", "", false},
+		{"moved", "windows", `D:\Apps\Kite Beta\Application\159.0.8154.58\kite-update.exe`, local, nowhere, "setup", `D:\Apps\Kite Beta\Application\chrome.exe`, true},
+		{"network", "windows", `\\nas\Kite Beta\Application\159.0.8154.58\kite-update.exe`, local, nowhere, "manual", "", false},
 		{"zip", "windows", `D:\kite\kite-update.exe`, local, nowhere, "manual", "", false},
 		{"mac", "darwin", "/Applications/Kite Beta.app/Contents/Frameworks/Kite.framework/Helpers/kite-update", none, nowhere, "dmg", "/Applications/Kite Beta.app", true},
 		{"from the disk image", "darwin", "/Volumes/Kite Beta/Kite Beta.app/Contents/kite-update", none, nowhere, "manual", "", false},

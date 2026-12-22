@@ -68,6 +68,7 @@ constexpr auto kNativePrefs = std::to_array<std::string_view>({
     "kite.group_tabs",
     "kite.hide_tab_sidebar",
     "kite.open_at_sign_in",
+    "kite.restore_after_crash",
     "kite.translate_automatically",
     "kite.updates.install",
     "kite.updates.tell",

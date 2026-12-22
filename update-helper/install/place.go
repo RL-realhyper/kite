@@ -53,8 +53,7 @@ func find(system, self string, env func(string) string, exists func(string) bool
 
 func onWindows(self string, env func(string) string) Place {
 	parts := strings.Split(self, `\`)
-	home := env("LOCALAPPDATA")
-	if len(parts) < 4 || home == "" || !strings.HasPrefix(strings.ToLower(self), strings.ToLower(home+`\`)) {
+	if len(parts) < 4 || len(parts[0]) != 2 || parts[0][1] != ':' || forEveryone(self, env) {
 		return Place{Kind: "manual"}
 	}
 	folder := parts[:len(parts)-2]
@@ -63,6 +62,16 @@ func onWindows(self string, env func(string) string) Place {
 	}
 	program := strings.Join(folder, `\`) + `\chrome.exe`
 	return Place{Kind: "setup", Target: program, Program: program, Automatic: true}
+}
+
+func forEveryone(self string, env func(string) string) bool {
+	for _, name := range []string{"ProgramFiles", "ProgramFiles(x86)", "ProgramW6432"} {
+		folder := env(name)
+		if folder != "" && strings.HasPrefix(strings.ToLower(self), strings.ToLower(folder+`\`)) {
+			return true
+		}
+	}
+	return false
 }
 
 func onMac(self string) Place {

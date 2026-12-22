@@ -1,5 +1,5 @@
 using System;
-using System.IO;
+using System.Linq;
 using System.Reflection;
 using System.Threading;
 using System.Windows;
@@ -15,16 +15,12 @@ namespace KiteSetup
         {
             return (T)Attribute.GetCustomAttribute(Assembly.GetExecutingAssembly(), typeof(T));
         }
-
-        internal static string InstalledProgram()
-        {
-            string program = Path.Combine(Environment.GetFolderPath(Environment.SpecialFolder.LocalApplicationData), Name, "Application", "chrome.exe");
-            return File.Exists(program) ? program : null;
-        }
     }
 
     internal static class Program
     {
+        private const string MoveOption = "--move-to=";
+
         private static string ArgumentsAsTyped()
         {
             string line = Environment.CommandLine.TrimStart();
@@ -39,7 +35,11 @@ namespace KiteSetup
             string arguments = ArgumentsAsTyped();
             if (arguments.Length > 0)
             {
-                Outcome outcome = payload.Install(arguments, delegate { });
+                string place = Environment.GetCommandLineArgs().FirstOrDefault(argument => argument.StartsWith(MoveOption));
+                Installed kite = place == null ? null : Installed.Find();
+                Outcome outcome = kite == null
+                    ? payload.Install(arguments, delegate { })
+                    : kite.MoveTo(Installed.HomeIn(place.Substring(MoveOption.Length)), payload, delegate { });
                 return outcome.Worked ? 0 : outcome.Code;
             }
             bool first;

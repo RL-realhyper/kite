@@ -37,8 +37,10 @@ export const changelog: ChangelogRelease[] = [
             changes: {
               Fixed: ['The visible colour edge beside the window buttons is gone when tabs are in the sidebar.'],
               Changed: [
+                'Kite opens with the tabs you had when you closed it. You can choose the new tab page or your own pages instead in Settings.',
                 'Private tabs have Kite’s night sky. The explanation of what private browsing does and does not hide is still there.','With tabs in the sidebar, the page has the same soft space and rounded corners as with tabs on top.'],
               Added: [
+                'After an unexpected close, your tabs come back by themselves instead of asking first. A setting turns this off, and Kite asks again if it closes a second time within a minute.',
                 'Pages fade in when they open, and switching tabs zooms in with a soft blur. Both follow your Motion setting.','Workspaces on Android: keep separate sets of tabs for work, travel or reading and switch between them from the menu. Tabs in the set you open load when you tap them, so switching stays quick.'],
             },
           },
@@ -112,6 +114,8 @@ export const changelog: ChangelogRelease[] = [
           {
             date: '2026-12-22',
             changes: {
+              Added: [
+                'Kite’s own screenshot tool: drag to choose an area or take the whole page, then copy the text, copy the picture or save it. It opens with Ctrl+Shift+S, from the menu or with a right-click on the page.','Your search engine suggests searches in the address bar as you type, with up to six at a time. No cookies are sent with them, private windows never ask, and one switch in Settings turns them off.'],
               Changed: [
                 'The icons in the address bar are evenly spaced.',
                 'The main menu is shorter: the sidebar switch and page customization each have one place now.',
@@ -629,10 +633,13 @@ export const changelog: ChangelogRelease[] = [
           {
             date: '2026-12-22',
             changes: {
+              Added: ['When Kite is already installed, the Windows installer lets you update it, repair it, move it to another folder or uninstall it.'],
               Fixed: [
+                'The Windows installer closes Kite before it updates it and brings your tabs back afterwards, so an open Kite no longer stops the update.',
                 'The Android app’s new tracker count was listed in the wrong part of the build',
                 'The Mac builds stopped on the weekly blocked count, because Mac uses a slightly older engine; the count now works on both','Clear leftover Finder flags from every file in the Mac app before it is signed, so macOS accepts the app after you copy it.'],
               Changed: [
+                'Updates on Windows also work when Kite is installed in a folder you chose.',
                 'The Android build now makes Kite’s own pages first, so the phone app can show the same pages as the computer version.',
                 'A Mac build that reuses an earlier one now lists every error at once instead of stopping at the first','All six desktop versions are being built again with the new cards, the browser import and the new installers'],
             },

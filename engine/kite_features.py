@@ -39,6 +39,7 @@ SHIELD_GRD = """<?xml version="1.0" encoding="UTF-8"?>
       <include name="IDR_KITE_SHIELD_PAGE_SCRIPT" file="page.js" type="BINDATA" compress="false" />
       <include name="IDR_KITE_SHIELD_HIDE" file="hide.js" type="BINDATA" compress="false" />
       <include name="IDR_KITE_SHIELD_PICKER" file="picker.js" type="BINDATA" compress="false" />
+      <include name="IDR_KITE_SHIELD_CAPTURE" file="capture.js" type="BINDATA" compress="false" />
     </includes>
   </release>
 </grit>
@@ -51,7 +52,7 @@ SHIELD_RESOURCE_ID = """  "chrome/browser/resources/kite_shield/kite_shield_reso
 
 """
 
-PAGE_FILES = ("hide.js", "page-generic.txt", "page-sites.txt", "page.js", "picker.js")
+PAGE_FILES = ("capture.js", "hide.js", "page-generic.txt", "page-sites.txt", "page.js", "picker.js")
 AGENT_INITIALIZE = "  // in the constructor, so we need an Initialize() method.\n  void Initialize();\n"
 AGENT_IS_FILTERING_DECLARED = "\n  bool IsFilteringCurrentDocument() const;\n"
 AGENT_CONSTRUCT_FILTER = "void SubresourceFilterAgent::ConstructFilter(\n"
@@ -105,6 +106,8 @@ NATIVE_FILES = {
     "page_rules.h": "chrome/renderer/kite",
     "page_shield.cc": "chrome/renderer/kite",
     "page_shield.h": "chrome/renderer/kite",
+    "screenshot_tool.cc": "chrome/browser/kite",
+    "screenshot_tool.h": "chrome/browser/kite",
     "site_identity.cc": "chrome/browser/kite",
     "site_identity.h": "chrome/browser/kite",
     "tab_zoom.h": "chrome/browser/kite",
@@ -150,6 +153,8 @@ NATIVE_FILES = {
     "password_lock.cc": "chrome/browser/kite",
     "password_lock.h": "chrome/browser/kite",
     "containers.cc": "chrome/browser/kite",
+    "crash_restore.cc": "chrome/browser/kite",
+    "crash_restore.h": "chrome/browser/kite",
     "containers.h": "chrome/browser/kite",
     "kite_panel.cc": "chrome/browser/kite",
     "kite_panel.h": "chrome/browser/kite",
@@ -747,6 +752,8 @@ def add_site_identity(src):
         '    "chrome_content_subresource_filter_web_contents_helper_factory.cc",\n'
         '    "//chrome/browser/kite/element_blocker.cc",\n'
         '    "//chrome/browser/kite/element_blocker.h",\n'
+        '    "//chrome/browser/kite/screenshot_tool.cc",\n'
+        '    "//chrome/browser/kite/screenshot_tool.h",\n'
         '    "//chrome/browser/kite/site_identity.cc",\n'
         '    "//chrome/browser/kite/site_identity.h",\n',
     )
@@ -756,8 +763,11 @@ def add_site_identity(src):
         "  deps = [\n",
         '    "//chrome/browser/resources/kite_shield:resources",\n'
         '    "//chrome/common",\n'
+        '    "//components/download/public/common:public",\n'
         '    "//components/prefs",\n'
+        '    "//components/viz/common",\n'
         '    "//ui/base",\n'
+        '    "//ui/base/clipboard",\n'
         '    "//ui/gfx/geometry",\n',
     )
 
@@ -1135,7 +1145,13 @@ INSPECT_SHOWN = """  menu_model_.AddItemWithStringId(IDC_CONTENT_CONTEXT_INSPECT
 }
 """
 
-BLOCK_SHOWN = """  if (kite::ElementBlocker::WorksOn(source_web_contents_)) {
+BLOCK_SHOWN = """  if (params_.media_type ==
+          blink::mojom::ContextMenuDataMediaType::kNone &&
+      params_.link_url.is_empty() && params_.selection_text.empty() &&
+      !params_.is_editable) {
+    menu_model_.AddItem(IDC_SHARING_HUB_SCREENSHOT, u"Take a screenshot");
+  }
+  if (kite::ElementBlocker::WorksOn(source_web_contents_)) {
     menu_model_.AddItem(IDC_KITE_BLOCK_ELEMENT, u"Block this element");
   }
 """
@@ -1144,7 +1160,10 @@ INSPECT_ENABLED = """    case IDC_CONTENT_CONTEXT_INSPECTELEMENT:
     case IDC_CONTENT_CONTEXT_INSPECTBACKGROUNDPAGE:
 """
 
-BLOCK_ENABLED = """    case IDC_KITE_BLOCK_ELEMENT:
+BLOCK_ENABLED = """    case IDC_SHARING_HUB_SCREENSHOT:
+      return true;
+
+    case IDC_KITE_BLOCK_ELEMENT:
       return kite::ElementBlocker::WorksOn(source_web_contents_);
 
 """
@@ -1154,7 +1173,11 @@ INSPECT_RUN = """    case IDC_CONTENT_CONTEXT_INSPECTELEMENT:
       break;
 """
 
-BLOCK_RUN = """    case IDC_KITE_BLOCK_ELEMENT: {
+BLOCK_RUN = """    case IDC_SHARING_HUB_SCREENSHOT:
+      kite::ScreenshotTool::Start(source_web_contents_);
+      break;
+
+    case IDC_KITE_BLOCK_ELEMENT: {
       const gfx::Size size = source_web_contents_->GetContainerBounds().size();
       std::optional<gfx::PointF> place;
       if (!size.IsEmpty()) {
@@ -1177,7 +1200,11 @@ def add_block_element(src):
     if not counted:
         raise FeatureError(f"the list of counted menu items changed in {path}")
     number = int(counted[1])
-    entry = f"       {{IDC_KITE_BLOCK_ELEMENT, {number}}},\n" + counted[0].replace(f", {number}", f", {number + 1}")
+    entry = (
+        f"       {{IDC_KITE_BLOCK_ELEMENT, {number}}},\n"
+        f"       {{IDC_SHARING_HUB_SCREENSHOT, {number + 1}}},\n"
+        + counted[0].replace(f", {number}", f", {number + 2}")
+    )
     text = text.replace(counted[0], entry, 1)
     for old, new in (
         (INSPECT_SHOWN, BLOCK_SHOWN + INSPECT_SHOWN),
@@ -1189,6 +1216,7 @@ def add_block_element(src):
         text = text.replace(old, new)
     write(path, text)
     add_include(path, "chrome/browser/browser_process.h", "chrome/browser/kite/element_blocker.h")
+    add_include(path, "chrome/browser/kite/element_blocker.h", "chrome/browser/kite/screenshot_tool.h")
 
 
 def arrange_menu(path):
@@ -1237,6 +1265,44 @@ def arrange_menu(path):
     write(path, text)
 
 
+ASK_TO_RESTORE = """    ShowBubbleImpl(browser, uma_opted_in_already, offer_uma_optin);
+    return;
+"""
+
+
+def restore_after_crash(src):
+    path = src / "chrome/browser/ui/views/session_crashed_bubble_view.cc"
+    replace_once(path, ASK_TO_RESTORE, "    if (kite::RestoreAfterCrash(browser)) {\n      return;\n    }\n" + ASK_TO_RESTORE)
+    add_include(path, "build/build_config.h", "chrome/browser/kite/crash_restore.h")
+    startup = src / "chrome/browser/prefs/session_startup_pref.cc"
+    replace_once(startup, "  if (features::kSetDefaultToContinueSession.Get()) {\n", "  if (true) {\n")
+
+
+INSTALLED_FOLDER = """  base::FilePath install_path =
+      GetCurrentInstallPathFromRegistry(system_install);
+  if (!install_path.empty())
+    return install_path;
+
+  install_path = GetInstallationDirFromPrefs(prefs, system_install);
+"""
+CHOSEN_FOLDER = """  const base::FilePath chosen_path =
+      base::CommandLine::ForCurrentProcess()->GetSwitchValuePath("kite-folder");
+  if (!system_install && chosen_path.IsAbsolute() &&
+      !chosen_path.ReferencesParent() &&
+      chosen_path != chosen_path.DirName()) {
+    return chosen_path;
+  }
+
+"""
+
+
+def choose_install_folder(src):
+    path = src / "chrome/installer/util/helper.cc"
+    replace_once(path, INSTALLED_FOLDER, CHOSEN_FOLDER + INSTALLED_FOLDER)
+    add_include(path, "base/check.h", "base/command_line.h")
+    replace_once(src / "chrome/installer/setup/install_worker.cc", "                                         InstallUtil::GetPublisherName(), true);\n", '                                         L"Vane Labs", true);\n')
+
+
 def register_prefs(src):
     add_include(
         src / "chrome/browser/prefs/browser_prefs.cc",
@@ -1255,6 +1321,8 @@ def register_prefs(src):
         + '  registry->RegisterBooleanPref("kite.fingerprinting_protection", true);\n'
         + '  registry->RegisterBooleanPref("kite.group_tabs", true);\n'
         + '  registry->RegisterBooleanPref("kite.hide_tab_sidebar", false);\n'
+        + '  registry->RegisterBooleanPref("kite.restore_after_crash", true);\n'
+        + '  registry->RegisterTimePref("kite.restored_after_crash_at", base::Time());\n'
         + '  registry->RegisterBooleanPref("kite.updates.install", true);\n'
         + '  registry->RegisterBooleanPref("kite.updates.tell", true);\n'
         + '  registry->RegisterListPref("kite.containers", kite::DefaultContainers());\n'
@@ -1341,6 +1409,8 @@ def apply_android(src, kite):
         + '  registry->RegisterDictionaryPref("kite.hidden_parts");\n'
         + '  registry->RegisterBooleanPref("kite.fingerprinting_protection", true);\n',
     )
+    import kite_suggestions
+    kite_suggestions.apply(src)
     add_android_helpers(src, kite)
     add_sync(src)
     add_vpn(src)
@@ -1364,6 +1434,8 @@ def apply(src, kite):
     save_downloads_without_asking(src)
     name_profile_settings(src)
     register_prefs(src)
+    restore_after_crash(src)
+    choose_install_folder(src)
     add_sync(src)
     add_importing(src)
     import kite_panel
@@ -1378,6 +1450,8 @@ def apply(src, kite):
     kite_updates.apply(src, kite)
     import kite_background
     kite_background.apply(src)
+    import kite_suggestions
+    kite_suggestions.apply(src)
     import kite_look
     kite_look.apply(src, kite)
     import kite_translate

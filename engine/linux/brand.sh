@@ -67,7 +67,7 @@ PY
 
 branding="${src}/chrome/app/theme/chromium/BRANDING"
 [ -f "${branding}" ] || fail "missing chrome/app/theme/chromium/BRANDING"
-set_branding_key "${branding}" COMPANY_FULLNAME "The Kite Authors"
+set_branding_key "${branding}" COMPANY_FULLNAME "Vane Labs"
 set_branding_key "${branding}" COMPANY_SHORTNAME "Kite"
 set_branding_key "${branding}" PRODUCT_FULLNAME "${product}"
 set_branding_key "${branding}" PRODUCT_SHORTNAME "${product}"

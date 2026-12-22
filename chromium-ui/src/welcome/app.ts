@@ -83,6 +83,7 @@ export class WelcomeApp extends LitElement {
     label.choice:hover { transform: translateY(-1px); }
     label.choice[data-on] { box-shadow: 0 0 0 2px var(--kite-theme-accent-default); }
     label.choice input { accent-color: var(--kite-theme-accent-default); width: 18px; height: 18px; margin: 0; }
+    label.choice.also { background: none; }
     .name { font-weight: 600; }
     .note { font-size: 13px; color: var(--kite-theme-text-secondary); }
     .actions { display: flex; gap: 10px; justify-content: space-between; align-items: center; flex-wrap: wrap; }
@@ -172,7 +173,11 @@ export class WelcomeApp extends LitElement {
               <input type="radio" name="engine" .checked=${engine.value === current} @change=${() => this.pick(engine.value)} />
               <span><div class="name">${engine.label}</div>${engine.note ? html`<div class="note">${engine.note}</div>` : nothing}</span>
             </label>`)}
-          </div>`;
+          </div>
+          <label class="choice also">
+            <input type="checkbox" .checked=${this.prefs['search.suggestions'] !== false} @change=${(e: Event) => bridge().setPref('search.suggestions', (e.target as HTMLInputElement).checked)} />
+            <span><div class="name">Suggest searches as I type</div><div class="note">Your search engine sees what you type while you type it, without cookies. Never in private windows.</div></span>
+          </label>`;
       }
     }
   }

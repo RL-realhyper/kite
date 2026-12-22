@@ -101,7 +101,7 @@ def copy(source, target):
 def set_branding(src, product, bundle_id):
     path = src / "chrome/app/theme/chromium/BRANDING"
     values = {
-        "COMPANY_FULLNAME": "The Kite Authors",
+        "COMPANY_FULLNAME": "Vane Labs",
         "COMPANY_SHORTNAME": "Kite",
         "PRODUCT_FULLNAME": product,
         "PRODUCT_SHORTNAME": product,

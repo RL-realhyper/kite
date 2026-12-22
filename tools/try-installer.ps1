@@ -68,6 +68,71 @@ function Test-Setup {
   $results['A quiet update works'] = $finished -and $quiet.ExitCode -eq 0
 }
 
+function Get-Shortcuts([string]$Program) {
+  $shell = New-Object -ComObject WScript.Shell
+  @(Get-ChildItem ([Environment]::GetFolderPath('Programs')), ([Environment]::GetFolderPath('DesktopDirectory')) -Recurse -Filter *.lnk -ErrorAction SilentlyContinue |
+    Where-Object { $shell.CreateShortcut($_.FullName).TargetPath -eq $Program }).Count
+}
+
+function Test-Changes {
+  $folder = Join-Path $env:LOCALAPPDATA "$Product\Application"
+  $program = Join-Path $folder 'chrome.exe'
+  $data = Join-Path $env:LOCALAPPDATA "$Product\User Data"
+
+  $lost = Get-ChildItem $folder -Recurse -Filter sv.pak | Select-Object -First 1
+  Remove-Item $lost.FullName
+  Start-Process $program | Out-Null
+  Start-Sleep 12
+  $window = Start-Process $Setup -PassThru
+  $repair = Wait-Button $window.Id 'Repair' 40
+  Start-Sleep 1
+  Save-Screen 'windows-setup-4-installed'
+  $results['Setup offers Repair, Change location and Uninstall'] = [bool]$repair -and [bool](Find-Button $window.Id 'Change location') -and [bool](Find-Button $window.Id 'Uninstall') -and [bool](Find-Button $window.Id 'Update')
+  if (-not $repair) { return }
+  Press-Button $repair
+  Start-Sleep -Milliseconds 1500
+  Save-Screen 'windows-setup-5-repairing'
+  $open = Wait-Button $window.Id 'Open Kite' 240
+  $results['Repair closes Kite and puts its files back'] = [bool]$open -and (Test-Path $lost.FullName)
+  Stop-Process -Id $window.Id -Force
+  Start-Sleep 2
+
+  $place = Join-Path $env:SystemDrive 'Moved apps'
+  New-Item -ItemType Directory -Force $place | Out-Null
+  $move = Start-Process $Setup -ArgumentList "`"--move-to=$place`"" -PassThru
+  $finished = $move.WaitForExit(240000)
+  $moved = Join-Path $place "$Product\Application\chrome.exe"
+  $results['Kite moves to another folder'] = $finished -and $move.ExitCode -eq 0 -and (Test-Path $moved) -and -not (Test-Path $folder)
+  $results['Bookmarks and settings stay after moving'] = Test-Path (Join-Path $data 'Local State')
+  $results['Shortcuts follow Kite to its new folder'] = (Get-Shortcuts $moved) -gt 0 -and (Get-Shortcuts $program) -eq 0
+  if (-not (Test-Path $moved)) { return }
+  Start-Process $moved | Out-Null
+  Start-Sleep 15
+  Save-Screen 'windows-kite-moved'
+  $results['Kite starts from its new folder'] = [bool](Get-Process chrome -ErrorAction SilentlyContinue | Where-Object { $_.Path -eq $moved -and $_.MainWindowHandle -ne 0 })
+  $again = Start-Process $Setup -ArgumentList '--do-not-launch-chrome' -PassThru
+  $finished = $again.WaitForExit(240000)
+  Get-Process chrome -ErrorAction SilentlyContinue | Where-Object { $_.Path -eq $moved } | Stop-Process -Force
+  Start-Sleep 2
+  $results['Updates stay in the new folder'] = $finished -and -not (Test-Path $program)
+
+  $window = Start-Process $Setup -PassThru
+  $uninstall = Wait-Button $window.Id 'Uninstall' 40
+  if (-not $uninstall) { $results['Setup uninstalls Kite'] = $false; return }
+  Press-Button $uninstall
+  $keep = Wait-Button $window.Id 'Keep Kite' 10
+  Start-Sleep 1
+  Save-Screen 'windows-setup-6-uninstall'
+  Press-Button (Find-Button $window.Id 'Uninstall')
+  $until = (Get-Date).AddSeconds(120)
+  while ((Test-Path $moved) -and (Get-Date) -lt $until) { Start-Sleep 1 }
+  Start-Sleep 3
+  Save-Screen 'windows-setup-7-goodbye'
+  $results['Setup uninstalls Kite'] = [bool]$keep -and -not (Test-Path $moved) -and (Get-Shortcuts $moved) -eq 0
+  $results['Uninstalling keeps your data unless you ask'] = Test-Path (Join-Path $data 'Local State')
+  Stop-Process -Id $window.Id -Force -ErrorAction SilentlyContinue
+}
+
 function Test-Msi {
   $window = Start-Process msiexec.exe -ArgumentList '/i', "`"$Msi`"" -PassThru
   Start-Sleep 12
@@ -82,7 +147,7 @@ function Test-Msi {
   $results['The MSI uninstalls cleanly'] = $gone.ExitCode -eq 0 -and -not (Test-Path (Join-Path $env:ProgramFiles "$Product\chrome.exe"))
 }
 
-foreach ($test in 'Test-Setup', 'Test-Msi') {
+foreach ($test in 'Test-Setup', 'Test-Changes', 'Test-Msi') {
   try { & $test } catch { $results["$test ran"] = $false; Write-Output "::warning title=$test::$_" }
 }
 $results | ConvertTo-Json | Set-Content -Encoding utf8 (Join-Path $Shots 'windows.json')

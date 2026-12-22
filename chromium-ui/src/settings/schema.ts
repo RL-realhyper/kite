@@ -240,8 +240,7 @@ export const CATEGORIES: Category[] = [
       { title: 'Search engine', rows: [
         { kind: 'select', key: 'search.engine', label: 'Search engine', options: [o('duckduckgo', 'DuckDuckGo'), o('brave', 'Brave Search'), o('startpage', 'Startpage'), o('mojeek', 'Mojeek'), o('google', 'Google')] },
         { kind: 'select', key: 'search.privateEngine', label: 'In private windows', options: [o('duckduckgo', 'DuckDuckGo'), o('startpage', 'Startpage'), o('mojeek', 'Mojeek'), o('same', 'Same as normal windows')] },
-        { kind: 'toggle', key: 'search.suggestions', label: 'Show suggestions as you type' },
-        { kind: 'toggle', key: 'search.suggestionsLocalOnly', label: 'Only suggest from my history and bookmarks', description: 'Nothing you type is sent to the search engine until you press Enter.', requires: 'search.suggestions' },
+        { kind: 'toggle', key: 'search.suggestions', label: 'Show search suggestions as you type', description: 'Your search engine sees what you type in the address bar while you type it, without cookies. Never in private windows. When this is off, Kite only suggests from your own history and bookmarks.', keywords: 'autocomplete address bar' },
         { kind: 'link', label: 'Manage search engines and site search', action: 'search-engines' },
       ] },
     ],

@@ -5,7 +5,7 @@ from pathlib import Path
 
 sys.path.insert(0, str(Path(__file__).resolve().parent))
 
-from kite_font import fetch_font
+from kite_font import FONT_SHA256, FONT_URL, fetch_font
 from textfiles import read, write
 
 PALETTE_FILE = "ui/android/java/res/values/color_palette.xml"
@@ -646,7 +646,7 @@ def redesign(src, kite):
     for name in ("kite_ui.xml", "kite_ui_medium.xml"):
         shutil.copyfile(own / "ui/font" / name, fonts / name)
     if not (fonts / "kite_ui_variable.ttf").is_file():
-        (fonts / "kite_ui_variable.ttf").write_bytes(fetch_font())
+        (fonts / "kite_ui_variable.ttf").write_bytes(fetch_font(FONT_URL, FONT_SHA256))
     for name, edits in (JAVA_EDITS | MENU_EDITS | BADGE_EDITS | FLOATING_BAR_EDITS | SHAPE_EDITS | FONT_EDITS).items():
         for old, new in edits:
             replace_once(src / name, old, new)

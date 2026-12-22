@@ -118,6 +118,7 @@ const accent: NativeMapping = {
 
 export const NATIVE_PREFS: Record<string, NativeMapping> = {
   'startup.mode': table('session.restore_on_startup', { restore: 1, pages: 4, ntp: 5 }),
+  'startup.restoreAfterCrash': flag('kite.restore_after_crash'),
   'appearance.theme': table('browser.theme.color_scheme2', { auto: 0, day: 1, twilight: 2 }),
   'appearance.accent': accent,
   'profile.color': accent,

@@ -37,7 +37,7 @@ using System.Reflection;
   & (Join-Path $framework 'csc.exe') /nologo /target:winexe /optimize+ /warnaserror+ /platform:anycpu /codepage:65001 `
     "/out:$window" "/win32icon:$Icon" "/win32manifest:$(Join-Path $here 'app.manifest')" "/resource:$resources,KiteSetup.g.resources" `
     "/lib:$(Join-Path $framework 'WPF')" /reference:PresentationFramework.dll /reference:PresentationCore.dll /reference:WindowsBase.dll /reference:System.Xaml.dll /reference:UIAutomationTypes.dll /reference:UIAutomationProvider.dll `
-    $about (Join-Path $here 'Program.cs') (Join-Path $here 'Payload.cs') (Join-Path $here 'SetupWindow.cs')
+    $about (Join-Path $here 'Program.cs') (Join-Path $here 'Payload.cs') (Join-Path $here 'Installed.cs') (Join-Path $here 'FolderPicker.cs') (Join-Path $here 'SetupWindow.cs')
   if ($LASTEXITCODE -ne 0) { throw 'The setup window did not compile.' }
 
   $hash = (Get-FileHash -Algorithm SHA256 $Installer).Hash

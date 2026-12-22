@@ -115,7 +115,6 @@ export const DEFAULT_PREFS: Prefs = {
 
   'search.engine': 'duckduckgo',
   'search.suggestions': true,
-  'search.suggestionsLocalOnly': true,
   'search.privateEngine': 'duckduckgo',
 
   'extensions.webStore': true,

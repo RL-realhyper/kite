@@ -16,6 +16,7 @@ import './file-preview';
 import './error-page';
 import { BOOKMARKS_KEY, BookmarkStore } from '../lib/bookmarks';
 import { errorFor, type LoadError } from '../lib/load-errors';
+import { suggestionsFor, type Suggestion } from '../lib/suggestions';
 import { LocalFiles, fileNameOf } from '../lib/local-files';
 import { GROUP_COLORS } from './model';
 import type { Extension } from '../lib/extensions';
@@ -51,11 +52,13 @@ const ARTICLES: Record<string, string[]> = {
 };
 
 export class KiteBrowser extends LitElement {
-  static properties = { context: { state: true }, ask: { state: true }, prefs: { state: true }, tick: { state: true }, panel: { state: true }, editing: { state: true }, vpn: { state: true }, crashNotice: { state: true }, newVersion: { state: true }, shooting: { state: true }, wipe: { state: true }, toast: { state: true }, zoomTick: { state: true }, exts: { state: true }, padOpen: { state: true }, downloads: { state: true }, dropping: { state: true } };
+  static properties = { context: { state: true }, ask: { state: true }, prefs: { state: true }, tick: { state: true }, panel: { state: true }, editing: { state: true }, typed: { state: true }, picked: { state: true }, vpn: { state: true }, crashNotice: { state: true }, newVersion: { state: true }, shooting: { state: true }, wipe: { state: true }, toast: { state: true }, zoomTick: { state: true }, exts: { state: true }, padOpen: { state: true }, downloads: { state: true }, dropping: { state: true } };
   zoomTick = 0;
   exts: Extension[] = [];
   padOpen = false;
   downloads: DownloadItem[] = [];
+  typed = '';
+  picked = 0;
   dropping = false;
   context: { x: number; y: number; items: ContextEntry[] } | null = null;
   ask: { kind: AskKind; host: string; name: string } | null = null;
@@ -111,6 +114,22 @@ export class KiteBrowser extends LitElement {
       background: var(--kite-theme-bg-surface-sunken); box-shadow: inset 0 0 0 1px var(--kite-theme-border-subtle); transition: box-shadow var(--kite-motion-duration-base), background var(--kite-motion-duration-base); }
     .omni.focused { background: var(--kite-theme-bg-surface-strong); box-shadow: inset 0 0 0 1.5px color-mix(in srgb, var(--kite-theme-focus-ring) 65%, transparent); }
     .omni > kite-icon { color: var(--kite-theme-text-secondary); flex: none; }
+    .omni { position: relative; }
+    .omni.open { border-radius: 22px 22px 0 0; box-shadow: 0 18px 44px -18px var(--kite-theme-shadow-color); }
+    .picks { position: absolute; z-index: 30; left: 0; right: 0; top: 100%; margin: 0; padding: 2px 8px 10px; list-style: none; border-radius: 0 0 22px 22px; background: var(--kite-theme-bg-surface-strong);
+      box-shadow: 0 26px 44px -18px var(--kite-theme-shadow-color); clip-path: inset(0 -60px -80px -60px); animation: picks var(--kite-motion-duration-base) var(--kite-motion-easing-emphasized); }
+    :host-context([data-theme='oled']) .picks { border-bottom: 1px solid var(--kite-theme-border-luminous); }
+    @keyframes picks { from { opacity: 0; transform: translateY(-6px); filter: blur(6px); } }
+    :host-context([data-motion='off']) .picks, :host-context([data-motion='reduced']) .picks { animation: none; }
+    .picks li { display: flex; align-items: center; gap: 12px; height: 38px; padding: 0 12px 0 8px; border-radius: 14px; cursor: pointer; font: 400 14px/1.4 var(--kite-font-family-ui); white-space: nowrap; }
+    .picks li:hover { background: color-mix(in srgb, var(--kite-theme-accent-default) 9%, transparent); }
+    .picks li[aria-selected='true'] { background: color-mix(in srgb, var(--kite-theme-accent-default) 18%, transparent); }
+    .picks kite-icon { flex: none; color: var(--kite-theme-text-secondary); }
+    .picks li[aria-selected='true'] kite-icon { color: var(--kite-theme-accent-default); }
+    .picks .what { min-width: 0; overflow: hidden; text-overflow: ellipsis; }
+    .picks b { font-weight: 700; }
+    .picks .why { min-width: 0; overflow: hidden; text-overflow: ellipsis; color: var(--kite-theme-text-secondary); }
+    .picks .why::before { content: '– '; }
     .url { flex: 1; min-width: 0; display: flex; overflow: hidden; white-space: nowrap; font: 400 14px/1.5 var(--kite-font-family-ui); cursor: text; }
     .url > span { padding-block: 0.4em; text-box: trim-both cap alphabetic; }
     .url .host { color: var(--kite-theme-text-primary); }
@@ -537,22 +556,65 @@ export class KiteBrowser extends LitElement {
     return html`<span class="ctr" style="--c:${CONTAINER_COLORS[c.color]}" title="This tab is in the ${c.name} container. Its cookies and site data are kept apart from your other tabs."><kite-icon name=${c.icon} size="14"></kite-icon><span>${c.name}</span></span>`;
   }
 
+  private get suggestions(): Suggestion[] {
+    if (!this.editing || !this.typed) return [];
+    const open = this.isPrivate ? [] : [...this.model.tabs, ...this.bookmarks.links()];
+    return suggestionsFor(this.typed, {
+      engine: String(this.prefs['search.engine'] ?? 'duckduckgo'),
+      asksEngine: !this.isPrivate && this.prefs['search.suggestions'] !== false,
+      pages: open.flatMap(({ title, url }) => (url ? [{ title, url }] : [])),
+    });
+  }
+
+  private stopEditing() {
+    this.editing = false;
+    this.typed = '';
+    this.picked = 0;
+  }
+
+  private addressKey(event: KeyboardEvent, list: Suggestion[]) {
+    const box = event.target as HTMLInputElement;
+    if (event.key === 'Escape') { event.stopPropagation(); this.stopEditing(); return; }
+    if (event.key === 'Enter') {
+      const words = box.value.trim();
+      this.stopEditing();
+      if (words) this.go(words);
+      return;
+    }
+    if (!list.length || (event.key !== 'ArrowDown' && event.key !== 'ArrowUp')) return;
+    event.preventDefault();
+    this.picked = (this.picked + (event.key === 'ArrowDown' ? 1 : -1) + list.length) % list.length;
+    box.value = list[this.picked].go;
+  }
+
+  private renderSuggestions(list: Suggestion[]) {
+    if (!list.length) return nothing;
+    return html`<ul class="picks" id="picks" role="listbox" aria-label="Suggestions">${list.map((item, index) => html`<li id="pick-${index}" role="option" aria-selected=${String(index === this.picked)}
+      @pointerdown=${(e: Event) => e.preventDefault()} @click=${(e: Event) => { e.stopPropagation(); this.stopEditing(); this.go(item.go); }}>
+      <kite-icon name=${item.kind === 'search' ? 'search' : 'globe'} size="16"></kite-icon>
+      <span class="what">${item.start}${item.rest ? html`<b>${item.rest}</b>` : nothing}</span>${item.note ? html`<span class="why">${item.note}</span>` : nothing}</li>`)}</ul>`;
+  }
+
   private renderOmnibox(tab: Tab) {
+    const list = this.suggestions;
     const internal = tab.url.startsWith('kite://');
     const host = hostOf(tab.url);
     const path = internal ? '' : tab.url.replace(/^https?:\/\/[^/]+/, '');
     const saved = this.bookmarks.has(tab.url);
     const field = this.editing
       ? html`<input aria-label="Address" .value=${tab.url === 'kite://newtab' ? '' : tab.url} placeholder="Search or enter address"
-          @focus=${(e: FocusEvent) => (e.target as HTMLInputElement).select()} @blur=${() => (this.editing = false)}
-          @keydown=${(e: KeyboardEvent) => { if (e.key === 'Enter') { const v = (e.target as HTMLInputElement).value.trim(); if (v) this.go(v); this.editing = false; } }} />`
+          role="combobox" aria-autocomplete="list" aria-expanded=${String(list.length > 0)} aria-controls="picks" aria-activedescendant=${list.length ? `pick-${this.picked}` : nothing}
+          @focus=${(e: FocusEvent) => (e.target as HTMLInputElement).select()} @blur=${() => this.stopEditing()}
+          @input=${(e: Event) => { this.typed = (e.target as HTMLInputElement).value; this.picked = 0; }}
+          @keydown=${(e: KeyboardEvent) => this.addressKey(e, list)} />`
       : html`<span class="url">${tab.url === 'kite://newtab' ? html`<span class="ph">Search or enter address</span>` : internal ? html`<span class="host">${tab.url}</span>` : html`<span class="host">${host}</span><span class="path">${path === '/' ? '' : path}</span>`}</span>`;
-    return html`<div class="omni ${this.editing ? 'focused' : ''}" @contextmenu=${(e: MouseEvent) => this.openContext(e, this.addressItems(tab))} @click=${() => { if (!this.editing) this.editing = true; }}>
+    return html`<div class="omni ${this.editing ? 'focused' : ''} ${list.length ? 'open' : ''}" @contextmenu=${(e: MouseEvent) => this.openContext(e, this.addressItems(tab))} @click=${() => { if (!this.editing) this.editing = true; }}>
       ${this.renderContainerChip(tab)}${this.editing || internal ? html`<kite-icon name=${this.editing ? 'search' : 'kite'} size="16"></kite-icon>` : html`<button class="lock" data-panel="site" aria-label="About ${host}" title="About this site" aria-expanded=${String(this.panel === 'site')} @click=${(e: Event) => { e.stopPropagation(); this.panel = this.panel === 'site' ? null : 'site'; }}><kite-icon name="lock" size="16"></kite-icon></button>`}
       ${field}
       <span class="tail">${internal ? nothing : html`<button class="star" aria-label="Install ${host} as an app" title="Install as an app" @pointerdown=${(e: Event) => e.preventDefault()} @click=${(e: Event) => { e.stopPropagation(); this.askTo('install', tab); }}><kite-icon name="tab-new" size="18"></kite-icon></button>`}
       <button class="shield" data-panel="shield" aria-label="Shield: ${tab.blocked} blocked" @pointerdown=${(e: Event) => e.preventDefault()} @click=${(e: Event) => { e.stopPropagation(); this.editing = false; this.panel = this.panel === 'shield' ? null : 'shield'; }}><kite-icon name="shield-check" size="16"></kite-icon><span class="n">${tab.blocked}</span></button>
       <button class="star" aria-label=${saved ? 'Remove bookmark' : 'Bookmark this page'} aria-pressed=${String(saved)} @pointerdown=${(e: Event) => e.preventDefault()} @click=${(e: Event) => { e.stopPropagation(); this.toggleBookmark(tab); }}><kite-icon name="bookmark-add" size="18"></kite-icon></button></span>
+      ${this.renderSuggestions(list)}
     </div>`;
   }
 

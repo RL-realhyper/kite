@@ -2,15 +2,13 @@ import kite_features as features
 
 ENTRY_IDS = "chrome/browser/ui/side_panel/side_panel_entry_id.h"
 PINNING = "chrome/browser/ui/views/side_panel/side_panel_toolbar_pinning_controller.cc"
-SCREENSHOT = "chrome/browser/ui/views/sharing_hub/screenshot/screenshot_captured_bubble.cc"
-SCREENSHOT_AREA = "chrome/browser/image_editor/screenshot_flow.cc"
+COMMANDS = "chrome/browser/ui/browser_commands.cc"
 
-AREA_IN_WINDOW = "  const gfx::Rect bounds = native_window->bounds();\n"
-AREA_IN_PAGE = "  const gfx::Rect bounds(native_window->bounds().size());\n"
-AREA_USES = (
-    "  // Capture mouse down and drag events on our window.\n",
-    "#endif\n  screen_capture_layer_->SetBounds(bounds);\n",
-)
+CAPTURE = """  sharing_hub::ScreenshotCapturedBubbleController* controller =
+      sharing_hub::ScreenshotCapturedBubbleController::Get(web_contents);
+  controller->Capture(browser);
+"""
+KITE_CAPTURE = "  kite::ScreenshotTool::Start(web_contents);\n"
 
 LAST_ENTRY = '  V(kSidePanelDev, std::nullopt, "SidePanelDev")'
 KITE_ENTRY = '  V(kKite, std::nullopt, "Kite")                                              \\\n'
@@ -57,11 +55,9 @@ def add_screenshots(src):
         "BASE_FEATURE(kDesktopScreenshots, base::FEATURE_DISABLED_BY_DEFAULT);",
         "BASE_FEATURE(kDesktopScreenshots, base::FEATURE_ENABLED_BY_DEFAULT);",
     )
-    for use in AREA_USES:
-        features.replace_once(src / SCREENSHOT_AREA, AREA_IN_WINDOW + use, AREA_IN_PAGE + use)
-    bubble = src / SCREENSHOT
-    features.replace_once(bubble, 'return u"chrome_screenshot.png";', 'return u"kite_screenshot.png";')
-    features.replace_once(bubble, '{"chrome_screenshot_",', '{"kite_screenshot_",')
+    commands = src / COMMANDS
+    features.replace_once(commands, CAPTURE, KITE_CAPTURE)
+    features.add_include(commands, "chrome/browser/feedback/show_feedback_page.h", "chrome/browser/kite/screenshot_tool.h")
 
 
 def add_shortcuts(src):

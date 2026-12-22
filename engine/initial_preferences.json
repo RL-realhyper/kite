@@ -57,7 +57,7 @@
   },
   "https_only_mode_enabled": true,
   "search": {
-    "suggest_enabled": false
+    "suggest_enabled": true
   },
   "net": {
     "network_prediction_options": 2

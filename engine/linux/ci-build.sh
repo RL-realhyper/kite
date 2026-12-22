@@ -87,7 +87,6 @@ kite_files=(
   chrome/browser/kite/password_lock.cc
   chrome/browser/kite/secret_box.cc
   chrome/browser/kite/site_identity.cc
-  chrome/browser/image_editor/screenshot_flow.cc
   chrome/browser/importer/external_process_importer_client.cc
   chrome/browser/importer/importer_list.cc
   chrome/browser/importer/importer_uma.cc
@@ -127,7 +126,6 @@ kite_files=(
   chrome/browser/ui/views/frame/horizontal_tab_strip_region_view.cc
   chrome/browser/ui/views/frame/layout/browser_view_tabbed_layout_impl.cc
   chrome/browser/ui/views/frame/vertical_tab_strip_region_view.cc
-  chrome/browser/ui/views/sharing_hub/screenshot/screenshot_captured_bubble.cc
   chrome/browser/ui/views/status_bubble_views.cc
   chrome/browser/ui/views/side_panel/side_panel_toolbar_pinning_controller.cc
   chrome/browser/ui/views/tabs/common/horizontal_tab_style_views.cc
@@ -180,6 +178,14 @@ kite_files=(
   third_party/blink/renderer/platform/kite/kite_farbling.cc
   chrome/browser/background/extensions/background_mode_manager.cc
   chrome/browser/kite/element_blocker.cc
+  chrome/browser/kite/crash_restore.cc
+  chrome/browser/kite/screenshot_tool.cc
+  chrome/browser/prefs/session_startup_pref.cc
+  chrome/browser/ui/views/session_crashed_bubble_view.cc
+  components/omnibox/browser/remote_suggestions_service.cc
+  components/omnibox/browser/omnibox_field_trial.cc
+  chrome/browser/profiles/profile.cc
+  chrome/browser/ui/browser_commands.cc
   chrome/browser/ui/chrome_pages.cc
   chrome/browser/ui/content_settings/content_setting_image_model.cc
   chrome/browser/ui/toasts/toast_view.cc

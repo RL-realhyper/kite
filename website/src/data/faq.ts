@@ -6,7 +6,7 @@ export const mainQuestions: Question[] = [
   { q: 'Is Kite free?', a: 'Yes. Kite is free, and there are no ads, accounts or paid extras in it. The only thing you might pay for is your own Mullvad account if you want to use the VPN, and you pay Mullvad directly.' },
   { q: 'Does Kite have a VPN?', a: 'It’s written, but it isn’t in a build you can download yet. It works with your own Mullvad account and covers everything Kite loads, not your other apps. <a href="/vpn/">More about the VPN</a>.' },
   { q: 'Does Kite block YouTube ads?', a: 'Yes, that’s the plan. It’s written and it worked in our tests on the real site, but it isn’t in a build you can download yet. YouTube changes often, so an ad may slip through now and then until Kite is updated.' },
-  { q: 'Which search engine does Kite use?', a: 'DuckDuckGo to start with. You can switch to another one in Settings.' },
+  { q: 'Which search engine does Kite use?', a: 'DuckDuckGo to start with. It also suggests searches as you type. You can switch to another engine or turn suggestions off in Settings.' },
   { q: 'Does Kite send anything about me anywhere?', a: 'No. There are no usage stats, crash reports or daily pings. <a href="/privacy/">Privacy</a> explains what Kite protects you from and what it can’t.' },
   { q: 'Who makes Kite?', a: 'Vane Labs. Kite is open source under the Mozilla Public License 2.0, so anyone can <a href="/source/">read the code</a>.' },
   { q: 'Does Kite work on phones and tablets?', a: 'An Android version is being built. There won’t be one for iPhone or iPad, because Apple’s rules don’t leave a free way to bring Kite there.' },

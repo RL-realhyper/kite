@@ -325,7 +325,7 @@ def add_buttons(src, kite):
         icons / "BUILD.gn", first, "".join(f'    "{name}.icon",\n' for name in names) + first
     )
     build = src / TOOLBAR / "BUILD.gn"
-    features.replace_once(build, '    "toolbar_view.cc",\n', '    "toolbar_view.cc",\n    "//chrome/browser/kite/containers.cc",\n    "//chrome/browser/kite/kite_panel.cc",\n    "//chrome/browser/kite/kite_popover.cc",\n    "//chrome/browser/kite/kite_card.cc",\n    "//chrome/browser/kite/kite_menu.cc",\n    "//chrome/browser/kite/kite_menu_rows.cc",\n    "//chrome/browser/kite/page_motion.cc",\n    "//chrome/browser/kite/password_lock.cc",\n    "//chrome/browser/kite/tab_grouping.cc",\n    "//chrome/browser/kite/toolbar_buttons.cc",\n')
+    features.replace_once(build, '    "toolbar_view.cc",\n', '    "toolbar_view.cc",\n    "//chrome/browser/kite/containers.cc",\n    "//chrome/browser/kite/crash_restore.cc",\n    "//chrome/browser/kite/kite_panel.cc",\n    "//chrome/browser/kite/kite_popover.cc",\n    "//chrome/browser/kite/kite_card.cc",\n    "//chrome/browser/kite/kite_menu.cc",\n    "//chrome/browser/kite/kite_menu_rows.cc",\n    "//chrome/browser/kite/page_motion.cc",\n    "//chrome/browser/kite/password_lock.cc",\n    "//chrome/browser/kite/tab_grouping.cc",\n    "//chrome/browser/kite/toolbar_buttons.cc",\n')
     view = src / TOOLBAR / "toolbar_view.cc"
     features.add_include(view, "chrome/browser/ui/views/toolbar/toolbar_view.h", "chrome/browser/kite/toolbar_buttons.h")
     features.replace_once(view, EXTENSIONS_ADDED, BUTTONS + EXTENSIONS_ADDED)
