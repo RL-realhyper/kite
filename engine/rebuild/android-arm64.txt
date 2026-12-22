@@ -5,3 +5,4 @@
 2026-12-18 Without the patches that assume no Safe Browsing
 2026-12-22 Workspaces, sync and the VPN in the app
 2026-12-22 Full-window pages, Kite pages design, older copies and Chromium 159.0.8154.112
+2026-12-22 Night colours for the private space, Kite pages design and Chromium 159.0.8154.112

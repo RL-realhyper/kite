@@ -550,6 +550,8 @@ export const changelog: ChangelogRelease[] = [
             date: '2026-12-22',
             changes: {
               Changed: [
+                'The Android app’s light and dark surfaces use Kite’s own colours on every phone.',
+                'In the Android app, the space for private tabs has Kite’s night colours instead of grey, and it stays separate from your normal tabs.',
                 'Android: messages and notices are rounder, like the rest of Kite.',
                 'Android: private tabs have Kite’s night sky, with the same explanation as before.',
                 'Web pages have straight corners again. The small space around the page stays.',

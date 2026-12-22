@@ -25,6 +25,22 @@ SEEDS = {
 PHOTO = re.compile(r"file: '([\w-]+)', page: '[\w-]+', by: '([^'\"]+)'")
 ENTRY = re.compile(r'(<color name="baseline_(primary|secondary|tertiary|neutral_variant|neutral)_(\d+)(?:_alpha_(\d+))?"[^>]*>)#([0-9A-Fa-f]{6}|[0-9A-Fa-f]{8})(</color>)')
 
+SURFACES = {
+    "surface_light": "#FBFDFF",
+    "surface_container_low_light": "#F5F9FF",
+    "surface_container_light": "#EEF5FF",
+    "surface_container_high_light": "#E4EFFF",
+    "surface_container_highest_light": "#D8E7FD",
+    "surface_dim_light": "#CADDF6",
+    "surface_dark": "#070B1C",
+    "surface_container_low_dark": "#0C1129",
+    "surface_container_dark": "#121939",
+    "surface_container_high_dark": "#182149",
+    "surface_container_highest_dark": "#202B5A",
+    "surface_bright_dark": "#27336A",
+    "surface_tint_dark": "#9CC4FF",
+}
+
 
 CHROME_JAVA = "chrome/android/java/src/org/chromium/chrome/browser"
 FLAGS_JAVA = "chrome/browser/flags/android/java/src/org/chromium/chrome/browser/flags/ChromeFeatureList.java"
@@ -812,6 +828,15 @@ def recolour(text):
     return ENTRY.sub(replace, text), count
 
 
+def recolour_surfaces(text):
+    for name, colour in SURFACES.items():
+        entry = re.compile(rf'(<color name="gm3_baseline_{name}">)#[0-9A-Fa-f]{{6}}(</color>)')
+        text, count = entry.subn(rf"\g<1>{colour}\g<2>", text)
+        if count != 1:
+            raise AndroidKiteError(f"{PALETTE_FILE} changed; {name} was found {count} times")
+    return text
+
+
 def replace_once(path, old, new):
     text = read(path)
     if new in text:
@@ -861,7 +886,7 @@ def apply(src, kite):
         text, count = recolour(text)
         if count < 30:
             raise AndroidKiteError(f"{PALETTE_FILE} changed; only {count} baseline colours found")
-        text = text.replace("<resources", "<!-- kite -->\n<resources", 1)
+        text = recolour_surfaces(text).replace("<resources", "<!-- kite -->\n<resources", 1)
         write(palette, text)
     address = src / ADDRESS_BAR_FILE
     java = read(address)
