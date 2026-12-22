@@ -7,3 +7,4 @@
 2026-12-17 Translator compile fix, only what changed, continue 49976651829
 2026-12-18 Toolbar buttons wait for the window's colours, only what changed, continue 50164721626
 2026-12-18 Translation, page padding and panel logging, continue 50202173462
+2026-12-22 New cards, browser import and new installers, only what changed, continue 50249276067

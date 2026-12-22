@@ -544,6 +544,12 @@ export const changelog: ChangelogRelease[] = [
         icon: 'tools',
         days: [
           {
+            date: '2026-12-22',
+            changes: {
+              Changed: ['All six desktop versions are being built again with the new cards, the browser import and the new installers'],
+            },
+          },
+          {
             date: '2026-12-21',
             changes: {
               Fixed: ['The new cards and the browser import compile again: one Chromium function had a different name, and one header was missing', 'The Windows MSI packages failed because an unpacking tool was missing on the build machine.'],
