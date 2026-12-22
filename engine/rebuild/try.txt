@@ -16,3 +16,4 @@
 50944093766 2026-12-22 trace ctrl+shift+e
 50970346544 2026-12-22 Workspace button, translation and shortcut fixes
 50970346544 2026-12-22 Why translation does not start
+50970346544 2026-12-22 Translate a page that is really in front
