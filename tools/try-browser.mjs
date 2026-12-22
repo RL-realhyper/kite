@@ -97,6 +97,7 @@ async function openPage(url, wait = 3500) {
   throw new Error('no window');
 }
 
+const READ_PAGE = `(()=>{const read=(root)=>[...root.childNodes].map(n=>n.nodeType===3?n.textContent:n.nodeType===1&&!['STYLE','SCRIPT'].includes(n.tagName)?(n.shadowRoot?read(n.shadowRoot)+' ':'')+read(n):'').join(' ');return read(document.body).replace(/\\s+/g,' ').trim()})()`;
 const useLock = `window.ask=(name,...args)=>new Promise((done)=>{const id='kite-test-'+Math.random();const old=window.cr.webUIResponse;window.cr.webUIResponse=(key,ok,value)=>key===id?done(value):old(key,ok,value);chrome.send(name,[id,...args])})`;
 const readPasswords = `(async()=>{const list=await chrome.passwordsPrivate.getSavedPasswordList();const entries=list.filter(e=>e.username?.startsWith('cloud'));const plain=[];for(const e of entries)plain.push(await chrome.passwordsPrivate.requestPlaintextPassword(e.id,'VIEW').catch(x=>'no: '+x.message));return JSON.stringify(entries.map((e,i)=>e.username+'='+plain[i]).sort())})()`;
 const savePassword = (name, password) => `chrome.passwordsPrivate.addPassword({url:'https://${name}.example/',username:'${name}',password:'${password}',note:'a note',useAccountStore:false}).then(()=>'saved',e=>'error '+e.message)`;
@@ -135,13 +136,15 @@ try {
   if (open.length) {
     await sleep(4000);
     await screen('1-first-start');
+    await sleep(6000);
+    await screen('1-first-start-later');
     open = await pages();
     check('The welcome opens on the first start', open.some(({ url }) => url.includes('kite/welcome')), open.map(({ url }) => url).join(' '));
     check('Nothing else opens next to the welcome', open.length === 1, open.map(({ url }) => url).join(' '));
     const tab = await connect(open[0]);
     await click(1246, 121);
     await sleep(1000);
-    const readPage = `(()=>{const read=(root)=>[...root.childNodes].map(n=>n.nodeType===3?n.textContent:n.nodeType===1&&!['STYLE','SCRIPT'].includes(n.tagName)?(n.shadowRoot?read(n.shadowRoot)+' ':'')+read(n):'').join(' ');return read(document.body).replace(/\\s+/g,' ').trim()})()`;
+    const readPage = READ_PAGE;
     await step('DuckDuckGo is the search engine', async () => {
       await tab.go('chrome://settings/searchEngines', 4000);
       const text = String(await tab.run(readPage));
@@ -184,28 +187,37 @@ try {
     await step('The scratchpad opens beside the page', async () => {
       await tab.go('http://news.localhost:8099/');
       await tab.run(`Promise.all([1,2,3].map(n=>new Promise(d=>{const s=document.createElement('script');s.src='https://securepubads.g.doubleclick.net/tag/js/gpt.js?'+n;s.onload=s.onerror=d;document.head.append(s)})))`);
-      await press('ctrl+shift+e');
-      await sleep(3500);
-      const [found] = await panels();
-      await screen('13-scratchpad');
-      check('The scratchpad opens beside the page', Boolean(found), found?.url);
-      if (!found) {
-        notes.push(`After the shortcut: ${(await targets()).join(' , ')}`);
-        notes.push(`The program has the panel's log lines: ${await programHas('Kite panel: toggle')}`);
+      const ways = [
+        ['shortcut', () => press('ctrl+shift+e')],
+        ['button', () => click(163, 20)],
+        ['menu', async () => { await press('alt+f'); await sleep(1200); await press('l'); await sleep(900); await screen('13-menu-tools'); await press('s'); }],
+      ];
+      const opened = [];
+      for (const [way, open] of ways) {
+        await open();
+        await sleep(3000);
+        const [found] = await panels();
+        await screen(`13-scratchpad-${way}`);
+        if (found) opened.push(way);
+        else notes.push(`Scratchpad by ${way}: ${(await targets()).join(' , ')}`);
+        if (found) await open();
+        await press('Escape');
+        await sleep(1500);
       }
-      await press('ctrl+shift+e');
-      await sleep(1500);
+      check('The scratchpad opens beside the page', opened.length === ways.length, `opened by ${opened.join(' ') || 'nothing'}`);
       check('The scratchpad closes again', (await panels()).length === 0);
     });
     await step('Cards open under their buttons', async () => {
       await tab.run(`(()=>{const a=document.createElement('a');a.href=URL.createObjectURL(new Blob(['a cloud'.repeat(4000)]));a.download='cloud-atlas.txt';document.body.append(a);a.click()})()`);
       await sleep(3000);
       await screen('14-after-download');
-      await press('Escape');
+      await press('Return');
+      await sleep(1500);
+      await tab.run(`Promise.all([4,5].map(n=>new Promise(d=>{const s=document.createElement('script');s.src='https://securepubads.g.doubleclick.net/tag/js/gpt.js?'+n;s.onload=s.onerror=d;document.head.append(s)})))`);
+      await sleep(1500);
       const seen = new Map();
-      const places = [];
+      const places = [[95, 20]];
       for (let x = 1264; x >= 940; x -= 15) places.push([x, 65]);
-      for (let x = 20; x <= 150; x += 15) places.push([x, 20]);
       for (const [x, y] of places) {
         await click(x, y);
         await sleep(900);
@@ -215,7 +227,7 @@ try {
           await sleep(900);
           await screen(`14-card-${name}`);
           const view = await connect(card);
-          seen.set(name, String(await view.run(`document.querySelector('kite-panel').renderRoot.querySelector('main').innerText`)).replace(/\s+/g, ' '));
+          seen.set(name, String(await view.run(READ_PAGE)));
           view.close();
         }
         await press('Escape');
