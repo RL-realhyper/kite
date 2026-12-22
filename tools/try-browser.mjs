@@ -1,7 +1,7 @@
 import { spawn } from 'node:child_process';
-import { cpSync, createReadStream, existsSync, mkdirSync, mkdtempSync, readFileSync, writeFileSync } from 'node:fs';
+import { cpSync, createReadStream, existsSync, mkdirSync, mkdtempSync, readFileSync, readdirSync, writeFileSync } from 'node:fs';
 import { createServer } from 'node:http';
-import { tmpdir } from 'node:os';
+import { homedir, tmpdir } from 'node:os';
 import { join } from 'node:path';
 import { writeSampleProfiles } from './sample-profiles.mjs';
 
@@ -64,6 +64,16 @@ const targets = async () => (await (await fetch(`http://127.0.0.1:${PORT}/json`)
 function click(x, y) {
   return new Promise((done) => spawn('xdotool', ['mousemove', String(x), String(y), 'sleep', '0.3', 'mousedown', '1', 'sleep', '0.1', 'mouseup', '1'], { stdio: 'ignore' }).on('close', done).on('error', done));
 }
+
+function drag(fromX, fromY, toX, toY) {
+  const steps = [0.25, 0.5, 0.75, 1].flatMap((part) => ['mousemove', String(Math.round(fromX + (toX - fromX) * part)), String(Math.round(fromY + (toY - fromY) * part)), 'sleep', '0.1']);
+  return new Promise((done) => spawn('xdotool', ['mousemove', String(fromX), String(fromY), 'sleep', '0.3', 'mousedown', '1', 'sleep', '0.1', ...steps, 'mouseup', '1'], { stdio: 'ignore' }).on('close', done).on('error', done));
+}
+
+const savedScreenshots = () => {
+  const folder = join(homedir(), 'Downloads');
+  return existsSync(folder) ? readdirSync(folder).filter((name) => /^Screenshot .*\.png$/.test(name)) : [];
+};
 
 async function programHas(words) {
   let tail = '';
@@ -321,11 +331,17 @@ try {
     });
     await step('The screenshot tool starts', async () => {
       await press('ctrl+shift+s');
-      await sleep(2000);
+      await sleep(1500);
       await screen('16-screenshot-tool');
-      await press('Escape');
-      await sleep(500);
-      check('The screenshot tool starts', true);
+      await drag(300, 250, 900, 550);
+      await sleep(1200);
+      await screen('16b-screenshot-chosen');
+      await click(662, 588);
+      await sleep(1500);
+      await screen('16c-screenshot-saved');
+      await sleep(2500);
+      const saved = savedScreenshots();
+      check('The screenshot tool saves a picture', saved.length === 1, saved.join());
     });
     await step('The Chrome Web Store can install', async () => {
       await tab.go('https://chromewebstore.google.com/detail/ublock-origin-lite/ddkjiahejlhfcafbddmgiahcphecmpfh', 7000);
@@ -396,6 +412,22 @@ try {
     });
     tab.close();
     await step('The master password locks saved passwords', tryMasterPassword);
+    await step('Kite remembers its pages', async () => {
+      const page = 'http://news.localhost:8099/german';
+      const again = async (signal, wait) => {
+        child.kill(signal);
+        await sleep(4000);
+        child = start();
+        await sleep(wait);
+        return (await targets()).filter((target) => target.startsWith('page ')).join(' , ');
+      };
+      (await openPage(page, 5000)).close();
+      const closed = await again('SIGTERM', 7000);
+      check('Closed pages come back at the next start', closed.includes(page), closed);
+      const crashed = await again('SIGKILL', 9000);
+      await screen('19-tabs-back');
+      check('Pages come back after an unexpected close', crashed.includes(page), crashed);
+    });
   }
 } catch (error) {
   check('The test finished', false, error.message);
