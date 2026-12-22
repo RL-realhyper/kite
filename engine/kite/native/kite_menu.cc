@@ -181,6 +181,11 @@ bool HasSeveralProfiles() {
   return manager && manager->GetNumberOfProfiles() > 1;
 }
 
+bool IsMenuCommand(int command_id) {
+  return command_id == kContainersMenu || command_id == kSidebarMenu ||
+         IsPanelCommand(command_id);
+}
+
 void AddSpaceItems(ui::SimpleMenuModel* menu,
                    Submenus& submenus,
                    BrowserWindowInterface* browser) {

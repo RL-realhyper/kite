@@ -255,23 +255,36 @@ bool IsToken(const std::string& value) {
 
 namespace kite {
 
-std::u16string WorkspaceName(BrowserWindowInterface* window) {
+WorkspaceLook::WorkspaceLook()
+    : name(u"Personal"), color("sky"), icon("home") {}
+WorkspaceLook::WorkspaceLook(const WorkspaceLook&) = default;
+WorkspaceLook::~WorkspaceLook() = default;
+
+WorkspaceLook LookOfWorkspace(BrowserWindowInterface* window) {
+  WorkspaceLook look;
   const base::DictValue& store =
       window->GetProfile()->GetPrefs()->GetDict(kKiteWorkspacesPrefName);
   const base::ListValue* items = store.FindList("items");
   if (!items || items->empty()) {
-    return u"Personal";
+    return look;
   }
   const std::string current = CurrentWorkspace(window, store);
   for (const base::Value& item : *items) {
     const base::DictValue* found = item.GetIfDict();
     const std::string* id = found ? found->FindString("id") : nullptr;
-    const std::string* name = found ? found->FindString("name") : nullptr;
-    if (id && name && *id == current && !name->empty()) {
-      return base::UTF8ToUTF16(*name);
+    if (!id || *id != current) {
+      continue;
     }
+    const std::string* name = found->FindString("name");
+    const std::string* color = found->FindString("color");
+    const std::string* icon = found->FindString("icon");
+    look.name = name && !name->empty() ? base::UTF8ToUTF16(*name) : u"Unnamed";
+    look.color = color ? *color : look.color;
+    look.icon = icon ? *icon : look.icon;
+    return look;
   }
-  return u"Workspaces";
+  look.name = u"Workspaces";
+  return look;
 }
 
 }  // namespace kite

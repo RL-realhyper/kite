@@ -6,7 +6,7 @@ import { USER_AGENT_PRESETS } from '../lib/user-agent';
 import { KitePage } from './page';
 
 interface SiteState { site: string; blocked: number; shield: boolean; protected: boolean }
-interface SiteRules { scripts: boolean; cookies: 'default' | 'all' | 'none'; forget: boolean; identity: string; custom: boolean }
+interface SiteRules { scripts: boolean; fingerprint: boolean; cookies: 'default' | 'all' | 'none'; forget: boolean; identity: string; custom: boolean }
 
 const COOKIE_CHOICES = [{ value: 'default', label: 'Cross-site' }, { value: 'all', label: 'All' }, { value: 'none', label: 'None' }];
 
@@ -80,6 +80,8 @@ class ShieldPopover extends KitePage {
     return html`<div class="controls" id="controls">
       ${this.control('code', 'Block scripts', 'Stops all JavaScript here. Most sites need it to work.',
         html`<kite-switch label="Block scripts" ?checked=${rules.scripts} @change=${(event: CustomEvent) => this.rule('scripts', event.detail ? 'block' : 'default')}></kite-switch>`)}
+      ${this.control('fingerprint', 'Fingerprint protection', 'Gives this site slightly different details each time you start Kite. Reopen the site after a change.',
+        html`<kite-switch label="Fingerprint protection" ?checked=${rules.fingerprint} @change=${(event: CustomEvent) => this.rule('fingerprint', event.detail ? 'default' : 'off')}></kite-switch>`)}
       ${this.control('cookie', 'Block cookies', 'Cross-site stops other sites following you here. All may sign you out.',
         html`<kite-segmented label="Block cookies" .value=${rules.cookies} .options=${COOKIE_CHOICES} @change=${(event: CustomEvent) => this.rule('cookies', String(event.detail))}></kite-segmented>`)}
       ${this.control('broom', 'Forget this site when Kite closes', 'Deletes its cookies and saved data when you quit Kite.',

@@ -10,6 +10,7 @@ class CommandLine;
 namespace kite {
 
 inline constexpr char kFarblingPrefName[] = "kite.fingerprinting_protection";
+inline constexpr char kFarblingOffPrefName[] = "kite.fingerprinting_off_sites";
 
 void AddFarblingSwitches(Profile* profile, base::CommandLine* command_line);
 

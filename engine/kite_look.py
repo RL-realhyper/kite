@@ -23,6 +23,13 @@ DRAWN_ICONS = {
     "kite_private": "private",
     "kite_settings": "settings",
     "kite_sidebar": "sidebar",
+    "kite_space_browser": "browser",
+    "kite_space_camera": "camera",
+    "kite_space_globe": "globe",
+    "kite_space_home": "home",
+    "kite_space_reader": "reader",
+    "kite_space_sparkle": "sparkle",
+    "kite_space_stars": "stars",
     "kite_sync": "cloud",
     "kite_tools": "command",
     "kite_trash": "trash",
@@ -68,7 +75,8 @@ SIZES = [
 LAYOUT_STATE = "  WindowState window_state;\n  TabStripType tab_strip_type;\n"
 FRAME_STATE = """
   bool has_page_frame() const {
-    return tab_strip_type == TabStripType::kHorizontal &&
+    return (tab_strip_type == TabStripType::kHorizontal ||
+            tab_strip_type == TabStripType::kVertical) &&
            (window_state == WindowState::kNormal ||
             window_state == WindowState::kMaximized) &&
            !horizontal_layout.has_side_panel() &&
@@ -82,8 +90,11 @@ FRAMED_BACKGROUND_SHOWN = """    const bool main_background_visibility =
 """
 PAGE_PLACED = "  int content_left = params.visual_client_area.x();\n"
 FRAMED_PAGE_PLACED = """  if (layout_data_->has_page_frame()) {
-    params.Inset(kite::PageInsets(layout_data_->window_state ==
-                                  WindowState::kMaximized));
+    const gfx::Insets page_insets = kite::PageInsets(
+        layout_data_->window_state == WindowState::kMaximized);
+    params.Inset(page_insets);
+    unclipped_contents_region.Inset(
+        gfx::Insets::TLBR(0, page_insets.left(), 0, page_insets.right()));
   }
 """
 CORNERS_SET = """    views().multi_contents_view->SetBackgroundRadii(content_corners);
@@ -197,7 +208,9 @@ KITE_MENU_SIZES = """MenuConfig::MenuConfig() {
 SKY = """void ToolbarView::OnPaintBackground(gfx::Canvas* canvas) {
   AccessiblePaneView::OnPaintBackground(canvas);
   if (display_mode_ != DisplayMode::kNormal || !GetColorProvider() ||
-      GetThemeProvider()->HasCustomImage(IDR_THEME_TOOLBAR)) {
+      GetThemeProvider()->HasCustomImage(IDR_THEME_TOOLBAR) ||
+      browser_->GetProfile()->GetPrefs()->GetBoolean(
+          prefs::kVerticalTabsEnabled)) {
     return;
   }
   const bool active = !GetWidget() || GetWidget()->ShouldPaintAsActive();

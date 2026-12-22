@@ -174,6 +174,75 @@ BLOCKED_COUNTED = """  if (page_) {
   }
 """
 
+FILTER_REPORTS = """void WebDocumentSubresourceFilterImpl::ReportDisallowedLoad() {
+"""
+EVERY_BLOCK_REPORTED = """  if (on_blocked_) {
+    on_blocked_.Run();
+  }
+"""
+FILTER_POINTER = """  base::WeakPtr<WebDocumentSubresourceFilterImpl> AsWeakPtr() {
+"""
+ON_BLOCKED_SET = """  void set_on_blocked(base::RepeatingClosure on_blocked) {
+    on_blocked_ = std::move(on_blocked);
+  }
+
+"""
+FILTER_FIRST_BLOCK = "  base::OnceClosure first_disallowed_load_callback_;\n  base::WeakPtrFactory<WebDocumentSubresourceFilterImpl> weak_ptr_factory_{\n"
+ON_BLOCKED_KEPT = "  base::RepeatingClosure on_blocked_;\n"
+AGENT_FILTER_KEPT = """  filter_for_last_created_document_ = filter->AsWeakPtr();
+"""
+AGENT_WATCHES_FILTER = """  blocked_sent_ = 0;
+  filter->set_on_blocked(base::BindRepeating(
+      &SubresourceFilterAgent::OnBlocked, weak_ptr_factory_.GetWeakPtr()));
+"""
+AGENT_SENDS_ALL = """  const auto& statistics =
+      filter_for_last_created_document_->filter().statistics();
+  SendDocumentLoadStatistics(statistics);
+}
+"""
+AGENT_SENDS_REST = """  blocked_timer_.Stop();
+  const auto& statistics =
+      filter_for_last_created_document_->filter().statistics();
+  mojom::DocumentLoadStatisticsPtr rest = statistics.Clone();
+  rest->num_loads_disallowed -= blocked_sent_;
+  blocked_sent_ = statistics.num_loads_disallowed;
+  SendDocumentLoadStatistics(*rest);
+}
+
+void SubresourceFilterAgent::OnBlocked() {
+  if (!blocked_timer_.IsRunning()) {
+    blocked_timer_.Start(FROM_HERE, base::Milliseconds(400), this,
+                         &SubresourceFilterAgent::SendBlocked);
+  }
+}
+
+void SubresourceFilterAgent::SendBlocked() {
+  if (!filter_for_last_created_document_) {
+    return;
+  }
+  const int32_t all = filter_for_last_created_document_->filter()
+                          .statistics()
+                          .num_loads_disallowed;
+  mojom::DocumentLoadStatistics blocked;
+  blocked.num_loads_disallowed = all - blocked_sent_;
+  blocked_sent_ = all;
+  if (blocked.num_loads_disallowed > 0) {
+    SendDocumentLoadStatistics(blocked);
+  }
+}
+"""
+AGENT_HOST = "  mojom::SubresourceFilterHost* GetSubresourceFilterHost();\n"
+AGENT_BLOCKED_DECLARED = """  void OnBlocked();
+  void SendBlocked();
+
+"""
+AGENT_BLOCKED_FIELDS_BEFORE = """  base::WeakPtr<WebDocumentSubresourceFilterImpl>
+      filter_for_last_created_document_;
+"""
+AGENT_BLOCKED_FIELDS = """  base::OneShotTimer blocked_timer_;
+  int32_t blocked_sent_ = 0;
+"""
+
 TAB_SHOWN = """    UpdateFastResizeForContentViews(original_fast_resize);
   } else if (tab_change_in_split_view) {
 """
@@ -404,6 +473,8 @@ MENU_ABOUT = """  AddItemWithStringIdAndVectorIcon(this, IDC_ABOUT, IDS_ABOUT,
 #endif
 """
 MENU_TOOLS = "void ToolsMenuModel::Build(BrowserWindowInterface* browser) {\n"
+MENU_TOOLS_DROPPED = "  if (auto* controller = tabs::VerticalTabStripStateController::From(browser)) {\n    if (controller->ShouldDisplayVerticalTabs()) {\n"
+MENU_TOOLS_KEPT = "  AddSeparator(ui::NORMAL_SEPARATOR);\n\n  AddItemWithStringIdAndVectorIcon(\n      this, IDC_SHOW_READING_MODE,"
 MENU_BUILT = "  uma_action_recorded_ = false;\n}\n\nvoid AppMenuModel::CreateCutCopyPasteMenu() {\n"
 MENU_ENABLED = "    default:\n      return chrome::IsCommandEnabled(browser_, command_id);\n"
 MENU_RUN = "    default:\n      chrome::ExecuteCommand(browser_, command_id);\n      break;\n"
@@ -540,6 +611,7 @@ def add_page_shield(src):
     agent = src / "components/subresource_filter/content/renderer/subresource_filter_agent"
     replace_once(agent.with_suffix(".h"), AGENT_INITIALIZE, AGENT_INITIALIZE + AGENT_IS_FILTERING_DECLARED)
     replace_once(agent.with_suffix(".cc"), AGENT_CONSTRUCT_FILTER, AGENT_IS_FILTERING + AGENT_CONSTRUCT_FILTER)
+    add_live_blocked_count(agent)
     client = src / "chrome/renderer/chrome_content_renderer_client.cc"
     add_include(client, "chrome/renderer/google_accounts_private_api_extension.h", "chrome/renderer/kite/page_shield.h")
     replace_once(client, AGENT_CREATED, AGENT_CREATED + "    new kite::PageShield(render_frame);\n")
@@ -554,6 +626,37 @@ def add_page_shield(src):
     )
     dependency = '    "//components/subresource_filter/content/renderer",\n'
     replace_once(build, dependency, '    "//chrome/browser/resources/kite_shield:resources",\n' + dependency)
+
+
+def add_live_blocked_count(agent):
+    header, source = agent.with_suffix(".h"), agent.with_suffix(".cc")
+    document = agent.with_name("web_document_subresource_filter_impl")
+    replace_once(document.with_suffix(".cc"), FILTER_REPORTS, FILTER_REPORTS + EVERY_BLOCK_REPORTED)
+    replace_once(document.with_suffix(".h"), FILTER_POINTER, ON_BLOCKED_SET + FILTER_POINTER)
+    replace_once(document.with_suffix(".h"), FILTER_FIRST_BLOCK, ON_BLOCKED_KEPT + FILTER_FIRST_BLOCK)
+    add_include(header, "base/memory/weak_ptr.h", "base/timer/timer.h")
+    replace_once(header, AGENT_HOST, AGENT_BLOCKED_DECLARED + AGENT_HOST)
+    replace_once(header, AGENT_BLOCKED_FIELDS_BEFORE, AGENT_BLOCKED_FIELDS_BEFORE + AGENT_BLOCKED_FIELDS)
+    add_include(source, "base/functional/bind.h", "base/location.h")
+    replace_once(source, AGENT_FILTER_KEPT, AGENT_FILTER_KEPT + AGENT_WATCHES_FILTER)
+    replace_once(source, AGENT_SENDS_ALL, AGENT_SENDS_REST)
+
+
+def name_profile_settings(src):
+    head = """    <message name="IDS_SETTINGS_PEOPLE" desc="Name of the settings page which manages the user's relationship to Google.">\n"""
+    replace_once(
+        src / "chrome/app/settings_strings.grdp",
+        head + "      You and Google\n",
+        head + "      Profile\n",
+    )
+
+
+def save_downloads_without_asking(src):
+    replace_once(
+        src / "chrome/browser/download/download_prefs.cc",
+        "      prefs::kPromptForDownload,\n      true,\n",
+        "      prefs::kPromptForDownload,\n      false,\n",
+    )
 
 
 def add_search_engines(src, kite):
@@ -1005,7 +1108,7 @@ def arrange_menu(path):
     text = read(path)
     if "kite::DressMenu(this);" in text:
         return
-    for part in (*MENU_PARTS.values(), MENU_ABOUT, MENU_TOOLS, MENU_BUILT, MENU_ENABLED, MENU_RUN):
+    for part in (*MENU_PARTS.values(), MENU_ABOUT, MENU_TOOLS, MENU_TOOLS_DROPPED, MENU_TOOLS_KEPT, MENU_BUILT, MENU_ENABLED, MENU_RUN):
         if text.count(part) != 1:
             raise FeatureError(f"the app menu changed: {part.strip()[:80]}")
     places = [text.index(part) for part in MENU_PARTS.values()]
@@ -1013,7 +1116,7 @@ def arrange_menu(path):
         raise FeatureError("the app menu is in a different order")
     start, profile, passwords, history, downloads, bookmarks, groups = places
     people = text[profile:passwords].replace("#if !BUILDFLAG(IS_CHROMEOS)\n", MENU_PROFILE_START, 1)
-    people = people.replace("  AddSeparator(ui::SPACING_SEPARATOR);\n#endif", "  }\n  AddSeparator(ui::SPACING_SEPARATOR);\n#endif", 1)
+    people = people.replace("  AddSeparator(ui::SPACING_SEPARATOR);\n#endif", "  }\n  AddSeparator(ui::NORMAL_SEPARATOR);\n#endif", 1)
     text = (
         text[:profile]
         + MENU_BEFORE_PROFILE
@@ -1026,10 +1129,11 @@ def arrange_menu(path):
     )
     text = text.replace(MENU_ABOUT, "  kite::AddHelpItems(this, sub_menus_, browser_);\n#endif\n#endif\n")
     text = text.replace(MENU_TOOLS, MENU_TOOLS + "  kite::AddToolItems(this);\n")
+    text = text[: text.index(MENU_TOOLS_DROPPED)] + text[text.index(MENU_TOOLS_KEPT) :]
     text = text.replace(MENU_BUILT, "  kite::DressMenu(this);\n" + MENU_BUILT)
     text = text.replace(
         MENU_ENABLED,
-        "    default:\n      return kite::IsPanelCommand(command_id) ||\n"
+        "    default:\n      return kite::IsMenuCommand(command_id) ||\n"
         "             chrome::IsCommandEnabled(browser_, command_id);\n",
     )
     text = text.replace(
@@ -1059,6 +1163,7 @@ def register_prefs(src):
         line
         + '  registry->RegisterDictionaryPref("kite.blocked_days");\n'
         + '  registry->RegisterBooleanPref("kite.clean_links", true);\n'
+        + '  registry->RegisterDictionaryPref("kite.fingerprinting_off_sites");\n'
         + '  registry->RegisterBooleanPref("kite.fingerprinting_protection", true);\n'
         + '  registry->RegisterBooleanPref("kite.group_tabs", true);\n'
         + '  registry->RegisterBooleanPref("kite.hide_tab_sidebar", false);\n'
@@ -1144,6 +1249,7 @@ def apply_android(src, kite):
         + '  registry->RegisterDictionaryPref("kite.ui");\n'
         + '  registry->RegisterDictionaryPref("kite.workspaces");\n'
         + '  registry->RegisterBooleanPref("kite.clean_links", true);\n'
+        + '  registry->RegisterDictionaryPref("kite.fingerprinting_off_sites");\n'
         + '  registry->RegisterBooleanPref("kite.fingerprinting_protection", true);\n',
     )
     add_android_helpers(src, kite)
@@ -1166,6 +1272,8 @@ def apply(src, kite):
     add_farbling(src, kite)
     add_link_cleaning(src)
     add_menu(src)
+    save_downloads_without_asking(src)
+    name_profile_settings(src)
     register_prefs(src)
     add_sync(src)
     add_importing(src)

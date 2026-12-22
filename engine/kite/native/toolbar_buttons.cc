@@ -5,6 +5,7 @@
 #include <optional>
 #include <set>
 #include <string>
+#include <string_view>
 #include <utility>
 #include <vector>
 
@@ -46,11 +47,23 @@
 #include "ui/accessibility/ax_enums.mojom.h"
 #include "ui/base/metadata/metadata_header_macros.h"
 #include "ui/base/metadata/metadata_impl_macros.h"
+#include "ui/base/models/image_model.h"
 #include "ui/color/color_id.h"
 #include "ui/color/color_provider.h"
 #include "ui/gfx/canvas.h"
+#include "ui/gfx/color_utils.h"
+#include "ui/gfx/font.h"
+#include "ui/gfx/font_list.h"
 #include "ui/gfx/geometry/insets.h"
+#include "ui/gfx/geometry/point.h"
+#include "ui/gfx/geometry/rect.h"
 #include "ui/gfx/geometry/rect_f.h"
+#include "ui/gfx/geometry/size.h"
+#include "ui/gfx/geometry/vector2d.h"
+#include "ui/gfx/image/canvas_image_source.h"
+#include "ui/gfx/paint_vector_icon.h"
+#include "ui/gfx/skia_paint_util.h"
+#include "ui/gfx/text_constants.h"
 #include "ui/gfx/vector_icon_types.h"
 #include "ui/views/accessibility/view_accessibility.h"
 #include "ui/views/layout/box_layout.h"
@@ -69,6 +82,12 @@ constexpr int kBetweenButtons = 2;
 constexpr base::TimeDelta kNoteTime = base::Seconds(6);
 constexpr float kBarWidth = 18.0f;
 constexpr float kBarHeight = 3.0f;
+constexpr int kTileSize = 24;
+constexpr int kTileCorner = 8;
+constexpr int kTileIconSize = 14;
+constexpr int kChipCorner = 11;
+constexpr int kChipSpacing = 8;
+constexpr int kWidestChip = 170;
 
 void OpenPanel(BrowserWindowInterface* browser, const std::string& view) {
   TogglePanel(browser, view);
@@ -329,6 +348,71 @@ class KiteVpnButton : public KitePageButton {
 BEGIN_METADATA(KiteVpnButton)
 END_METADATA
 
+SkColor WorkspaceColor(std::string_view name) {
+  constexpr std::pair<std::string_view, SkColor> kColors[] = {
+      {"lavender", SkColorSetRGB(0x7C, 0x5C, 0xFF)},
+      {"rose", SkColorSetRGB(0xE0, 0x57, 0x9B)},
+      {"gold", SkColorSetRGB(0xE8, 0xA3, 0x3A)},
+      {"mint", SkColorSetRGB(0x2D, 0xA3, 0x7A)},
+      {"slate", SkColorSetRGB(0x5B, 0x6B, 0x8C)},
+  };
+  for (const auto& [color_name, color] : kColors) {
+    if (color_name == name) {
+      return color;
+    }
+  }
+  return SkColorSetRGB(0x4A, 0x8B, 0xFF);
+}
+
+const gfx::VectorIcon& WorkspaceIcon(std::string_view name) {
+  if (name == "browser") {
+    return kKiteSpaceBrowserIcon;
+  }
+  if (name == "reader") {
+    return kKiteSpaceReaderIcon;
+  }
+  if (name == "sparkle") {
+    return kKiteSpaceSparkleIcon;
+  }
+  if (name == "cloud") {
+    return kKiteSyncIcon;
+  }
+  if (name == "stars") {
+    return kKiteSpaceStarsIcon;
+  }
+  if (name == "camera") {
+    return kKiteSpaceCameraIcon;
+  }
+  if (name == "globe") {
+    return kKiteSpaceGlobeIcon;
+  }
+  return kKiteSpaceHomeIcon;
+}
+
+class WorkspaceTile : public gfx::CanvasImageSource {
+ public:
+  WorkspaceTile(SkColor color, const gfx::VectorIcon& icon)
+      : gfx::CanvasImageSource(gfx::Size(kTileSize, kTileSize)),
+        color_(color),
+        icon_(icon) {}
+
+  void Draw(gfx::Canvas* canvas) override {
+    cc::PaintFlags fill;
+    fill.setAntiAlias(true);
+    fill.setShader(gfx::CreateGradientShader(
+        gfx::Point(), gfx::Point(0, kTileSize),
+        color_utils::AlphaBlend(color_, SK_ColorWHITE, 0.78f), color_));
+    canvas->DrawRoundRect(gfx::Rect(size()), kTileCorner, fill);
+    constexpr int kAround = (kTileSize - kTileIconSize) / 2;
+    canvas->Translate(gfx::Vector2d(kAround, kAround));
+    gfx::PaintVectorIcon(canvas, *icon_, kTileIconSize, SK_ColorWHITE);
+  }
+
+ private:
+  const SkColor color_;
+  const raw_ref<const gfx::VectorIcon> icon_;
+};
+
 class KiteWorkspaceChip : public KitePageButton {
   METADATA_HEADER(KiteWorkspaceChip, KitePageButton)
 
@@ -339,24 +423,47 @@ class KiteWorkspaceChip : public KitePageButton {
                        kKiteWorkspacesIcon,
                        u"Workspaces"),
         browser_(browser) {
+    SetHorizontalAlignment(gfx::ALIGN_LEFT);
+    SetImageLabelSpacing(kChipSpacing);
+    SetMaxSize(gfx::Size(kWidestChip, 0));
+    label()->SetFontList(
+        label()->font_list().DeriveWithWeight(gfx::Font::Weight::SEMIBOLD));
+    SetLayoutInsets(gfx::Insets::TLBR(5, 5, 5, 7));
     prefs_.Init(browser->GetProfile()->GetPrefs());
     prefs_.Add(kKiteWorkspacesPrefName,
-               base::BindRepeating(&KiteWorkspaceChip::ShowName,
+               base::BindRepeating(&KiteWorkspaceChip::ShowWorkspace,
                                    base::Unretained(this)));
   }
 
   void OnThemeChanged() override {
     KitePageButton::OnThemeChanged();
-    ShowName();
+    ShowWorkspace();
   }
 
+  void UpdateIcon() override {
+    const WorkspaceLook look = LookOfWorkspace(browser_);
+    const ui::ImageModel tile = ui::ImageModel::FromImageSkia(
+        gfx::CanvasImageSource::MakeImageSkia<WorkspaceTile>(
+            WorkspaceColor(look.color), WorkspaceIcon(look.icon)));
+    for (ButtonState state :
+         {STATE_NORMAL, STATE_HOVERED, STATE_PRESSED, STATE_DISABLED}) {
+      SetImageModel(state, tile);
+    }
+  }
+
+ protected:
+  bool ShouldPaintBorder() const override { return false; }
+
+  int GetRoundedCornerRadius() const override { return kChipCorner; }
+
  private:
-  void ShowName() {
+  void ShowWorkspace() {
     if (!GetColorProvider()) {
       return;
     }
-    const std::u16string name = WorkspaceName(browser_);
-    SetHighlight(name, std::nullopt);
+    UpdateIcon();
+    const std::u16string name = LookOfWorkspace(browser_).name;
+    SetText(name);
     SetLabelFor(base::StrCat({u"Workspace: ", name}));
   }
 

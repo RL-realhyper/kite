@@ -73,6 +73,7 @@ kite_files=(
   chrome/browser/kite/password_lock.cc
   chrome/browser/kite/secret_box.cc
   chrome/browser/kite/site_identity.cc
+  chrome/browser/image_editor/screenshot_flow.cc
   chrome/browser/importer/external_process_importer_client.cc
   chrome/browser/importer/importer_list.cc
   chrome/browser/importer/importer_uma.cc
@@ -92,6 +93,7 @@ kite_files=(
   chrome/browser/renderer_preferences_util.cc
   chrome/browser/sessions/session_service_base.cc
   chrome/browser/sharing_hub/sharing_hub_features.cc
+  chrome/browser/download/download_prefs.cc
   chrome/browser/subresource_filter/chrome_content_subresource_filter_web_contents_helper_factory.cc
   chrome/browser/ui/accelerator_table.cc
   chrome/browser/ui/browser_command_controller.cc
@@ -137,6 +139,7 @@ kite_files=(
   components/subresource_filter/content/browser/kite_blocked_count.cc
   components/subresource_filter/content/browser/kite_page_activation_throttle.cc
   components/subresource_filter/content/renderer/subresource_filter_agent.cc
+  components/subresource_filter/content/renderer/web_document_subresource_filter_impl.cc
   components/translate/core/browser/translate_manager.cc
   components/translate/core/browser/translate_prefs.cc
   components/translate/core/browser/translate_script.cc

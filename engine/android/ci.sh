@@ -220,6 +220,7 @@ check() {
     chrome/renderer/kite/page_rules.cc
     chrome/renderer/kite/page_shield.cc
     components/subresource_filter/content/renderer/subresource_filter_agent.cc
+    components/subresource_filter/content/renderer/web_document_subresource_filter_impl.cc
     components/search_engines/search_engines_switches.cc
     components/search_engines/template_url_prepopulate_data.cc
     components/subresource_filter/content/browser/content_subresource_filter_throttle_manager.cc

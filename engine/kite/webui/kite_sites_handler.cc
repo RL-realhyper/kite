@@ -7,6 +7,7 @@
 
 #include "base/functional/bind.h"
 #include "chrome/browser/content_settings/host_content_settings_map_factory.h"
+#include "chrome/browser/kite/farbling_key.h"
 #include "chrome/browser/kite/site_identity.h"
 #include "chrome/browser/profiles/profile.h"
 #include "components/content_settings/core/browser/host_content_settings_map.h"
@@ -206,17 +207,34 @@ base::DictValue KiteSitesHandler::Rules(const std::string& host,
       profile()->GetPrefs()->GetDict(kite::kSiteIdentityPrefName).FindDict(host);
   const std::string* preset =
       identity ? identity->FindString("preset") : nullptr;
+  const bool traceable =
+      profile()->GetPrefs()->GetDict(kite::kFarblingOffPrefName).contains(host);
   base::DictValue rules;
   rules.Set("scripts", scripts);
+  rules.Set("fingerprint", !traceable);
   rules.Set("cookies", cookies == CONTENT_SETTING_BLOCK ? "all"
                        : open                           ? "none"
                                                         : "default");
   rules.Set("forget", cookies == CONTENT_SETTING_SESSION_ONLY);
   rules.Set("identity", preset ? *preset : "default");
-  rules.Set("custom", scripts || open || preset ||
+  rules.Set("custom", scripts || open || preset || traceable ||
                           cookies == CONTENT_SETTING_BLOCK ||
                           cookies == CONTENT_SETTING_SESSION_ONLY);
   return rules;
+}
+
+bool KiteSitesHandler::SetFingerprinting(const std::string& host, bool off) {
+  ScopedDictPrefUpdate update(profile()->GetPrefs(),
+                              kite::kFarblingOffPrefName);
+  if (!off) {
+    update->Remove(host);
+    return true;
+  }
+  if (update->size() >= kMaxRules && !update->contains(host)) {
+    return false;
+  }
+  update->Set(host, true);
+  return true;
 }
 
 void KiteSitesHandler::HandleGetRules(const base::ListValue& args) {
@@ -261,7 +279,13 @@ void KiteSitesHandler::HandleSetRule(const base::ListValue& args) {
     set(ContentSettingsType::COOKIES, choice == "on"
                                           ? CONTENT_SETTING_SESSION_ONLY
                                           : CONTENT_SETTING_DEFAULT);
+  } else if (rule == "fingerprint") {
+    if (!SetFingerprinting(args[1].GetString(), choice == "off")) {
+      RejectJavascriptCallback(args[0], base::Value("refused"));
+      return;
+    }
   } else if (rule == "all") {
+    SetFingerprinting(args[1].GetString(), false);
     AcceptOtherSites(*site, false);
     set(ContentSettingsType::JAVASCRIPT, CONTENT_SETTING_DEFAULT);
     set(ContentSettingsType::COOKIES, CONTENT_SETTING_DEFAULT);

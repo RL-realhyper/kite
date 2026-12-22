@@ -13,7 +13,17 @@ inline constexpr char kKiteWorkspacesPrefName[] = "kite.workspaces";
 
 namespace kite {
 
-std::u16string WorkspaceName(BrowserWindowInterface* window);
+struct WorkspaceLook {
+  WorkspaceLook();
+  WorkspaceLook(const WorkspaceLook&);
+  ~WorkspaceLook();
+
+  std::u16string name;
+  std::string color;
+  std::string icon;
+};
+
+WorkspaceLook LookOfWorkspace(BrowserWindowInterface* window);
 
 }  // namespace kite
 

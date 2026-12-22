@@ -23,6 +23,8 @@ function answerAsk({ ask, bytes, problem }) {
 
 async function unpack(address) {
   const packed = await fetchThroughPage(address);
+  const [first, second] = new Uint8Array(packed);
+  if (first !== 0x1f || second !== 0x8b) return new Uint8Array(packed);
   return new Uint8Array(await new Response(new Response(packed).body.pipeThrough(new DecompressionStream('gzip'))).arrayBuffer());
 }
 

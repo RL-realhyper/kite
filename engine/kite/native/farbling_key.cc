@@ -9,6 +9,7 @@
 #include "base/strings/string_util.h"
 #include "base/supports_user_data.h"
 #include "base/unguessable_token.h"
+#include "base/values.h"
 #include "chrome/browser/content_settings/host_content_settings_map_factory.h"
 #include "chrome/browser/profiles/profile.h"
 #include "components/content_settings/core/browser/host_content_settings_map.h"
@@ -55,6 +56,12 @@ void AddFarblingSwitches(Profile* profile, base::CommandLine* command_line) {
     const std::string host = rule.primary_pattern.GetHost();
     if (!host.empty() && rule.GetContentSetting() == CONTENT_SETTING_ALLOW &&
         skipped.size() < kMostSkippedSites) {
+      skipped.push_back(host);
+    }
+  }
+  for (const auto [host, off] :
+       profile->GetPrefs()->GetDict(kFarblingOffPrefName)) {
+    if (skipped.size() < kMostSkippedSites) {
       skipped.push_back(host);
     }
   }

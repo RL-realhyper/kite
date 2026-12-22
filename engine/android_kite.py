@@ -51,10 +51,13 @@ FONT_FAMILY = '        <item name="android:fontFamily">%s</item>\n'
 
 OMNIBOX = "chrome/browser/ui/android/omnibox"
 OMNIBOX_JAVA = f"{OMNIBOX}/java/src/org/chromium/chrome/browser/omnibox"
+TOOLBAR = "chrome/browser/ui/android/toolbar"
+TOOLBAR_JAVA = f"{TOOLBAR}/java/src/org/chromium/chrome/browser/toolbar/top"
 
 KITE_JAVA = {
     "KiteBlockedLine.java": f"{CHROME_JAVA}/ntp",
     "KiteBridge.java": f"{CHROME_JAVA}/kite",
+    "KiteFloatingBar.java": TOOLBAR_JAVA,
     "KiteHomeHeader.java": f"{CHROME_JAVA}/ntp",
     "KiteMenuSheet.java": MENU_JAVA,
     "KiteNearby.java": f"{CHROME_JAVA}/kite",
@@ -309,6 +312,66 @@ BADGE_EDITS = {
             '      "java/src/org/chromium/chrome/browser/announcement/AnnouncementNotificationManager.java",\n',
             '      "java/src/org/chromium/chrome/browser/announcement/AnnouncementNotificationManager.java",\n'
             '      "java/src/org/chromium/chrome/browser/kite/KiteBridge.java",\n',
+        ),
+    ],
+}
+
+FLOATING_BAR_EDITS = {
+    f"{TOOLBAR}/BUILD.gn": [
+        (
+            '    "java/src/org/chromium/chrome/browser/toolbar/top/ToolbarPhone.java",\n',
+            '    "java/src/org/chromium/chrome/browser/toolbar/top/KiteFloatingBar.java",\n'
+            '    "java/src/org/chromium/chrome/browser/toolbar/top/ToolbarPhone.java",\n',
+        ),
+    ],
+    f"{TOOLBAR_JAVA}/ToolbarPhone.java": [
+        (
+            "    protected ColorDrawable mToolbarBackground;\n",
+            "    protected ColorDrawable mToolbarBackground;\n"
+            "    private final KiteFloatingBar mFloatingBar = new KiteFloatingBar(getContext());\n",
+        ),
+        (
+            "    @Override\n    protected void dispatchDraw(Canvas canvas) {\n",
+            """    private boolean isFloatingBarShown() {
+        return mLocationBarBackground != null
+                && !isInTabSwitcherMode()
+                && !isLocationBarShownInNtp()
+                && mVisualState != VisualState.NEW_TAB_NORMAL;
+    }
+
+    private void drawFloatingBar(Canvas canvas) {
+        mFloatingBar.draw(
+                canvas,
+                getWidth(),
+                getHeight(),
+                mToolbarBackground.getColor(),
+                1f - mUrlExpansionFraction);
+    }
+
+    @Override
+    protected void dispatchDraw(Canvas canvas) {
+""",
+        ),
+        (
+            "            drawWithoutBackground(canvas);\n        } else {\n            super.dispatchDraw(canvas);\n",
+            "            drawWithoutBackground(canvas);\n        } else {\n"
+            "            if (isFloatingBarShown()) drawFloatingBar(canvas);\n"
+            "            super.dispatchDraw(canvas);\n",
+        ),
+        (
+            "        canvas.clipRect(mBackgroundOverlayBounds);\n\n        if (mHomeButton.getVisibility() != GONE) {\n",
+            """        canvas.clipRect(mBackgroundOverlayBounds);
+
+        if (isFloatingBarShown()) {
+            drawFloatingBar(canvas);
+            if (!ChromeFeatureList.sToolbarPhoneAnimationRefactor.isEnabled()) {
+                mLocationBarBackground.setBounds(mLocationBarBackgroundBounds);
+                mLocationBarBackground.draw(canvas);
+            }
+        }
+
+        if (mHomeButton.getVisibility() != GONE) {
+""",
         ),
     ],
 }
@@ -584,7 +647,7 @@ def redesign(src, kite):
         shutil.copyfile(own / "ui/font" / name, fonts / name)
     if not (fonts / "kite_ui_variable.ttf").is_file():
         (fonts / "kite_ui_variable.ttf").write_bytes(fetch_font())
-    for name, edits in (JAVA_EDITS | MENU_EDITS | BADGE_EDITS | SHAPE_EDITS | FONT_EDITS).items():
+    for name, edits in (JAVA_EDITS | MENU_EDITS | BADGE_EDITS | FLOATING_BAR_EDITS | SHAPE_EDITS | FONT_EDITS).items():
         for old, new in edits:
             replace_once(src / name, old, new)
 

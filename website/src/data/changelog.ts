@@ -35,6 +35,8 @@ export const changelog: ChangelogRelease[] = [
           {
             date: '2026-12-22',
             changes: {
+              Fixed: ['The visible colour edge beside the window buttons is gone when tabs are in the sidebar.'],
+              Changed: ['With tabs in the sidebar, the page has the same soft space and rounded corners as with tabs on top.'],
               Added: ['Workspaces on Android: keep separate sets of tabs for work, travel or reading and switch between them from the menu. Tabs in the set you open load when you tap them, so switching stays quick.'],
             },
           },
@@ -105,6 +107,17 @@ export const changelog: ChangelogRelease[] = [
         summary: 'The toolbar, the main menu, zoom and keyboard shortcuts.',
         icon: 'search',
         days: [
+          {
+            date: '2026-12-22',
+            changes: {
+              Changed: [
+                'The main menu is shorter: the sidebar switch and page customization each have one place now.',
+                'The workspace button shows your workspace’s own colour and icon.',
+              ],
+              Fixed: [
+                'Ctrl+Shift+E opens the notes panel.','“New container tab” and “Sidebar” in the main menu can be clicked again.'],
+            },
+          },
           {
             date: '2026-12-21',
             changes: {
@@ -233,8 +246,11 @@ export const changelog: ChangelogRelease[] = [
           {
             date: '2026-12-22',
             changes: {
-              Changed: ['Sync notices when you move to another network and looks for your devices there, without a restart.'],
+              Changed: [
+                'The tracker count in the toolbar now keeps counting while you use a page, instead of stopping once the page has loaded.',
+                'Sync notices when you move to another network and looks for your devices there, without a restart.'],
               Added: [
+                'You can turn fingerprint protection off for a single site in the Shield card, for the few sites that break with it.',
                 'Sync on Android: your phone and your computer share bookmarks, settings and open tabs over your own Wi‑Fi, with a private 12-word code and no account. It is still being compiled and has not run on a phone yet.','Kite for Android shows how many trackers and ads were blocked on the page you are on, in the address bar and next to Shield in the menu. It is still being compiled and has not run on a phone yet.'],
             },
           },
@@ -380,6 +396,13 @@ export const changelog: ChangelogRelease[] = [
         icon: 'settings',
         days: [
           {
+            date: '2026-12-22',
+            changes: {
+              Fixed: ['Pages are translated again: Kite was unpacking the on-device translator twice, so it never started.'],
+              Changed: ['The “You and Google” settings section is now simply called Profile.'],
+            },
+          },
+          {
             date: '2026-12-21',
             changes: {
               Changed: ['The menu opens Kite’s own Settings, with every section from the preview and links to the pages that still belong to Chromium.'],
@@ -468,6 +491,12 @@ export const changelog: ChangelogRelease[] = [
         icon: 'downloads',
         days: [
           {
+            date: '2026-12-22',
+            changes: {
+              Changed: ['Downloads save straight to your Downloads folder instead of asking where to save each file. You can turn the question back on in Settings.'],
+            },
+          },
+          {
             date: '2026-12-21',
             changes: {
               Changed: ['The Downloads page in the real browser is now the one from the preview, with search, filters and live MB/s.'],
@@ -489,6 +518,13 @@ export const changelog: ChangelogRelease[] = [
         summary: 'The design system, themes, the kite mark and app icons.',
         icon: 'sparkle',
         days: [
+          {
+            date: '2026-12-22',
+            changes: {
+              Fixed: ['The screenshot tool covers the whole page again, and the area you mark is the area you get.'],
+              Added: ['Android: the address bar and its buttons sit in one rounded floating bar at the bottom of the screen.'],
+            },
+          },
           {
             date: '2026-12-21',
             changes: {

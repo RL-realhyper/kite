@@ -291,7 +291,7 @@ try {
       const address = 'http://news.localhost:8099/';
       await tab.go(address);
       await tab.run(`document.cookie='who=main;path=/'`);
-      await press('ctrl+shift+e');
+      await click(163, 20);
       await sleep(3000);
       const [shown] = await panels();
       if (!shown) throw new Error('the panel did not open');

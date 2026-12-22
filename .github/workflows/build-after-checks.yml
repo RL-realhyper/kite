@@ -1,0 +1,29 @@
+name: Build after the checks
+
+on:
+  workflow_run:
+    workflows:
+      - Engine check
+      - Android check
+    types: [completed]
+
+permissions:
+  actions: write
+
+jobs:
+  start:
+    if: github.event.workflow_run.conclusion == 'success' && contains(github.event.workflow_run.head_commit.message, 'Build every version')
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+    steps:
+      - name: Start the builds
+        env:
+          GH_TOKEN: ${{ github.token }}
+          GH_REPO: ${{ github.repository }}
+          NAME: ${{ github.event.workflow_run.name }}
+        run: |
+          case "${NAME}" in
+            "Android check") builds="android-arm64" ;;
+            *) builds="linux-x64 windows-x64 windows-arm64 linux-arm64 macos-arm64 macos-x64" ;;
+          esac
+          for build in ${builds}; do gh workflow run "beta-${build}.yml" --ref main; done
