@@ -18,6 +18,11 @@ const check = (name, passed, detail = '') => {
   console.log(`${passed ? 'passed' : 'FAILED'}: ${name}${detail ? ` (${detail})` : ''}`);
 };
 
+process.on('uncaughtException', (error) => {
+  console.log(`::error title=The update test stopped::${String(error.message).split(/\r?\n/)[0]} (after ${results.length} checks)`);
+  process.exit(1);
+});
+
 const powershell = (script) => execFileSync('powershell', ['-NoProfile', '-Command', script], { encoding: 'utf8' }).trim();
 
 const running = () => JSON.parse(powershell(`ConvertTo-Json -Compress @(Get-CimInstance Win32_Process -Filter "Name='chrome.exe'" | Where-Object { $_.ExecutablePath -eq '${program}' } | Select-Object ProcessId, CommandLine)`) || '[]')
@@ -33,9 +38,9 @@ async function until(test, seconds) {
 
 function helper() {
   const version = readdirSync(application).find((name) => /^\d+\.\d+\.\d+\.\d+$/.test(name));
-  const process = spawn(join(application, version, 'kite-update.exe'), { stdio: ['pipe', 'pipe', 'inherit'] });
+  const program = spawn(join(application, version, 'kite-update.exe'), { stdio: ['pipe', 'pipe', 'inherit'] });
   const waiting = new Map();
-  createInterface({ input: process.stdout }).on('line', (line) => {
+  createInterface({ input: program.stdout }).on('line', (line) => {
     const reply = JSON.parse(line);
     waiting.get(reply.id)?.(reply);
   });
@@ -43,9 +48,9 @@ function helper() {
   const ask = (command, details) => new Promise((resolve) => {
     last += 1;
     waiting.set(last, resolve);
-    process.stdin.write(`${JSON.stringify({ id: last, command, ...details })}\n`);
+    program.stdin.write(`${JSON.stringify({ id: last, command, ...details })}\n`);
   });
-  return { ask, close: () => process.stdin.end() };
+  return { ask, close: () => program.stdin.end() };
 }
 
 function offer() {

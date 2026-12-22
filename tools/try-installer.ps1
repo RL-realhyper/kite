@@ -78,6 +78,8 @@ function Test-Msi {
   $quiet = Start-Process msiexec.exe -ArgumentList '/i', "`"$Msi`"", '/qn', '/norestart', '/l*v', "`"$log`"" -PassThru -Wait
   $results['The MSI installs Kite'] = $quiet.ExitCode -eq 0 -and (Test-Path (Join-Path $env:ProgramFiles "$Product\chrome.exe"))
   if ($quiet.ExitCode -eq 0) { Remove-Item $log }
+  $gone = Start-Process msiexec.exe -ArgumentList '/x', "`"$Msi`"", '/qn', '/norestart' -PassThru -Wait
+  $results['The MSI uninstalls cleanly'] = $gone.ExitCode -eq 0 -and -not (Test-Path (Join-Path $env:ProgramFiles "$Product\chrome.exe"))
 }
 
 foreach ($test in 'Test-Setup', 'Test-Msi') {
