@@ -127,6 +127,7 @@ export const DEFAULT_PREFS: Prefs = {
   'languages.ui': 'en-US',
   'languages.spellcheck': true,
   'languages.spellcheckLanguages': ['en-US'],
+  'languages.words': ['Kite', 'Vane'],
   'languages.translate': false,
   'languages.translateAuto': false,
   'languages.translateTarget': 'en',

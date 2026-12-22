@@ -190,7 +190,7 @@ export const KITE_PAGE_PREFS = new Set([
   'system.whatsNew', 'profile.name', 'privacy.secureDnsCustom',
 ]);
 
-export const KITE_WIDGETS = new Set(['kite-import-card', 'kite-profile-color', 'kite-theme-picker', 'kite-accent-picker', 'kite-sky-picker', 'kite-about-card']);
+export const KITE_WIDGETS = new Set(['kite-import-card', 'kite-profile-color', 'kite-profile-list', 'kite-ui-language', 'kite-language-list', 'kite-spellcheck-langs', 'kite-spelling-words', 'kite-theme-picker', 'kite-accent-picker', 'kite-sky-picker', 'kite-about-card']);
 
 const ENGINE_KEYWORDS: Record<string, string> = {
   'duckduckgo.com': 'duckduckgo',

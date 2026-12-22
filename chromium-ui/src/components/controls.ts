@@ -78,7 +78,7 @@ export class KiteButton extends LitElement {
     :host([tone='primary']) button:hover { box-shadow: 0 0 24px -4px var(--kite-ui-accent); }
     :host([tone='ghost']) button { background: transparent; box-shadow: none; color: var(--kite-theme-text-link); padding-inline: 10px; }
     :host([tone='ghost']) button:hover { background: color-mix(in srgb, var(--kite-theme-accent-lavender) 60%, transparent); }
-    :host([tone='danger']) button { color: #B42343; }
+    :host([tone='danger']) button { color: color-mix(in srgb, #D92B4B 72%, var(--kite-theme-text-primary)); }
     :host([disabled]) button { opacity: 0.5; cursor: not-allowed; }
   `];
   render() {

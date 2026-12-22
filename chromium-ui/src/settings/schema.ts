@@ -1,6 +1,6 @@
 import type { ChoiceOption } from '../components/controls';
 
-export type Platform = 'win' | 'mac' | 'linux';
+import type { Platform } from '../lib/platform';
 
 interface Base {
   label?: string;
@@ -35,14 +35,25 @@ export const CATEGORIES: Category[] = [
     id: 'start', title: 'Get started', icon: 'kite',
     sections: [
       { title: 'Bring your stuff', rows: [{ kind: 'widget', widget: 'kite-import-card', keywords: 'import bookmarks chrome edge brave firefox file folder html history' }] },
-      { title: 'You', rows: [
-        { kind: 'text', key: 'profile.name', label: 'Profile name', placeholder: 'Me' },
-        { kind: 'widget', widget: 'kite-profile-color', label: 'Profile colour' },
+      { title: 'Your browser', rows: [
+        { kind: 'link', icon: 'profile', label: 'Profiles', description: 'Keep work, home and other people apart, each with their own bookmarks, history and passwords.', action: 'profiles' },
         { kind: 'button', label: 'Make Kite your default browser', description: 'Your system asks you to confirm. Kite never changes this on its own.', action: 'default-browser', button: 'Make default' },
       ] },
       { title: 'When Kite starts', rows: [
         { kind: 'radio', key: 'startup.mode', options: [o('ntp', 'Open the new tab page'), o('restore', 'Continue where you left off', 'Your tabs and tab groups come back exactly as they were.'), o('pages', 'Open specific pages')] },
         { kind: 'toggle', key: 'startup.restoreAfterCrash', label: 'Bring back tabs after an unexpected close', description: 'If Kite or your computer shuts down suddenly, your windows, tabs and groups are restored next time.' },
+      ] },
+    ],
+  },
+  {
+    id: 'profiles', title: 'Profiles', icon: 'profile',
+    sections: [
+      { title: 'This profile', rows: [
+        { kind: 'text', key: 'profile.name', label: 'Name', placeholder: 'Me', keywords: 'profile name person user' },
+        { kind: 'widget', widget: 'kite-profile-color', label: 'Colour', description: 'Kite’s buttons and highlights take this colour too, so you can tell windows apart.', keywords: 'profile colour color' },
+      ] },
+      { title: 'All profiles', rows: [
+        { kind: 'widget', widget: 'kite-profile-list', keywords: 'profiles new add create switch person people user account work home remove delete' },
       ] },
     ],
   },
@@ -262,13 +273,13 @@ export const CATEGORIES: Category[] = [
     id: 'languages', title: 'Languages', icon: 'globe',
     sections: [
       { title: 'Languages', rows: [
-        { kind: 'select', key: 'languages.ui', label: 'Kite’s language', options: LANGS },
+        { kind: 'widget', widget: 'kite-ui-language', label: 'Kite’s language', keywords: 'display language translate menus' },
         { kind: 'widget', widget: 'kite-language-list', label: 'Languages you read', keywords: 'preferred languages accept-language' },
       ] },
       { title: 'Spell check', rows: [
         { kind: 'toggle', key: 'languages.spellcheck', label: 'Check spelling as I type', description: 'Dictionaries are stored on your device. Nothing you type is sent anywhere.' },
         { kind: 'widget', widget: 'kite-spellcheck-langs', requires: 'languages.spellcheck' },
-        { kind: 'link', label: 'Custom words', action: 'custom-dictionary' },
+        { kind: 'widget', widget: 'kite-spelling-words', label: 'Your words', description: 'Names and words Kite never marks as mistakes.', requires: 'languages.spellcheck', keywords: 'custom dictionary words' },
       ] },
       { title: 'Translation', rows: [
         { kind: 'toggle', key: 'languages.translate', label: 'Offer to translate pages', description: 'Pages are translated on this device, so nobody sees what you read. Kite downloads the files for a language the first time you use it, about 15 to 40 MB each.' },

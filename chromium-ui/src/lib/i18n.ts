@@ -37,6 +37,8 @@ if (language !== 'en') {
   }
 }
 
+export const translatedInto = (): Iterable<string> => ids.keys();
+
 const templates = new WeakMap<TemplateStringsArray, { strings: TemplateStringsArray; spots: Spot[] }>();
 
 export function html(strings: TemplateStringsArray, ...values: unknown[]): TemplateResult<1> {

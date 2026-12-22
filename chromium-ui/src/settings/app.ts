@@ -9,18 +9,12 @@ import type { PrefValue, Prefs } from '../lib/prefs';
 import { readSetup } from '../lib/setup';
 import { applyAppearance, watchSystemAppearance } from '../lib/theme';
 import { focusRing } from '../components/controls';
-import { CATEGORIES, type Category, type Platform, type Row, type Section } from './schema';
+import { currentPlatform } from '../lib/platform';
+import { CATEGORIES, type Category, type Row, type Section } from './schema';
 import type { ClearDataDialog, ImportDialog } from './dialogs';
 import { isLocked, liveCategories } from './live';
 
 const SOURCE_CODE = 'https://github.com/RL-realhyper/kite';
-
-function currentPlatform(): Platform {
-  const ua = navigator.userAgent;
-  if (ua.includes('Windows')) return 'win';
-  if (ua.includes('Mac')) return 'mac';
-  return 'linux';
-}
 
 function rowText(row: Row): string {
   const options = 'options' in row ? row.options.map((x) => x.label).join(' ') : '';
@@ -113,7 +107,7 @@ export class SettingsApp extends LitElement {
     bridge().onPrefsChanged((p) => { this.prefs = p; applyAppearance(p); });
     applyAppearance(this.prefs);
     watchSystemAppearance(() => applyAppearance(this.prefs));
-    const fromHash = () => { const id = location.hash.slice(1); if (this.categories.some((c) => c.id === id)) this.page = id; };
+    const fromHash = () => { const id = location.hash.slice(1).split('/')[0]; if (this.categories.some((c) => c.id === id)) this.page = id; };
     window.addEventListener('hashchange', fromHash);
     fromHash();
     this.addEventListener('pref-change', (e: Event) => { const { key, value } = (e as CustomEvent).detail; this.setPref(key, value); });
@@ -167,6 +161,7 @@ export class SettingsApp extends LitElement {
         this.notify(state?.isDefault ? 'Kite is your default browser' : 'Your system will ask you to confirm');
         break;
       }
+      case 'profiles': location.hash = 'profiles'; break;
       case 'open-whats-new': if (!openInBrowser('kite://whats-new')) location.href = 'whats-new.html'; break;
       case 'open-source': openTab(SOURCE_CODE); break;
       case 'open-licenses': openTab(insideKite ? 'chrome://credits' : `${SOURCE_CODE}/blob/main/THIRD_PARTY_NOTICES.md`); break;

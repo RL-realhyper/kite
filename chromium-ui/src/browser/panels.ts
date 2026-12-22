@@ -5,6 +5,8 @@ import { bridge } from '../lib/bridge';
 import type { BlockedItem, SiteShield } from '../lib/site-shield';
 import { CONTAINER_COLORS, type Container } from '../lib/containers';
 import type { Extension } from '../lib/extensions';
+import { initial, type Profiles } from '../lib/profile-list';
+import { onProfiles, readProfiles } from '../lib/profiles';
 import { USER_AGENT_PRESETS, UserAgentStore } from '../lib/user-agent';
 
 export const panelBase = [focusRing, css`
@@ -320,7 +322,8 @@ const SUBMENUS: Record<string, MenuEntry[]> = {
 };
 
 export class MainMenu extends LitElement {
-  static properties = { containers: { attribute: false }, zoom: { type: Number }, sidebar: { type: String }, vpn: { type: String }, closed: { attribute: false }, open: { state: true }, openTop: { state: true } };
+  static properties = { profiles: { state: true }, containers: { attribute: false }, zoom: { type: Number }, sidebar: { type: String }, vpn: { type: String }, closed: { attribute: false }, open: { state: true }, openTop: { state: true } };
+  profiles: Profiles = { items: [], canAdd: true };
   containers: Container[] = [];
   zoom = 1;
   sidebar: SidebarMode = 'off';
@@ -330,7 +333,21 @@ export class MainMenu extends LitElement {
   openTop = 0;
   private hoverTimer = 0;
 
+  private stopWatching?: () => void;
+
+  connectedCallback() {
+    super.connectedCallback();
+    readProfiles().then((profiles) => (this.profiles = profiles)).catch(() => undefined);
+    this.stopWatching = onProfiles((profiles) => (this.profiles = profiles));
+  }
+
+  disconnectedCallback() {
+    super.disconnectedCallback();
+    this.stopWatching?.();
+  }
+
   static styles = [...panelBase, css`
+    .face { display: grid; place-items: center; flex: none; width: 20px; height: 20px; border-radius: 50%; font: 600 11px/1 var(--kite-font-family-ui); color: #FFFFFF; }
     :host { width: 320px; padding: 6px; border-radius: 22px; }
     .item { all: unset; box-sizing: border-box; display: flex; align-items: center; gap: 12px; width: 100%; height: 34px; padding: 0 12px; border-radius: 11px; cursor: pointer; font: 400 14px/1 var(--kite-font-family-ui); white-space: nowrap; }
     .item:hover, .item:focus-visible, .item[aria-expanded='true'] { background: color-mix(in srgb, var(--kite-theme-accent-lavender) 70%, transparent); }
@@ -355,7 +372,7 @@ export class MainMenu extends LitElement {
     @keyframes slide { from { opacity: 0; transform: translateX(6px) scale(0.96); filter: blur(8px); } }
     .heading { padding: 10px 12px 6px; font: 600 11px/1 var(--kite-font-family-ui); letter-spacing: 0.06em; text-transform: uppercase; color: var(--kite-theme-text-secondary); }
     .empty { padding: 4px 12px 10px; font-size: 13px; color: var(--kite-theme-text-secondary); }
-    .title { overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+    .title { overflow: hidden; line-height: 1.4; text-overflow: ellipsis; white-space: nowrap; }
   `];
 
   private emit(action: string) {
@@ -413,6 +430,12 @@ export class MainMenu extends LitElement {
 
   private renderSub() {
     if (!this.open) return nothing;
+    if (this.open === 'profiles') {
+      return html`<div class="sub" role="menu" style="top:${this.openTop}px" @pointerenter=${() => clearTimeout(this.hoverTimer)} @keydown=${this.onKey}>
+        ${this.profiles.items.map((profile) => html`<button class="item" role="menuitem" @click=${() => this.emit('kite://settings#profiles')}><b class="face" style="background:${profile.color}" aria-hidden="true">${initial(profile.name)}</b><span class="title">${profile.name}</span>${profile.here ? html`<span class="end">This window</span>` : nothing}</button>`)}
+        <hr />${this.item({ icon: 'plus', label: 'New profile', action: 'kite://settings#profiles/new' })}${this.item({ icon: 'settings', label: 'Manage profiles', action: 'kite://settings#profiles' })}
+      </div>`;
+    }
     if (this.open === 'containers') {
       return html`<div class="sub" role="menu" style="top:${this.openTop}px" @pointerenter=${() => clearTimeout(this.hoverTimer)} @keydown=${this.onKey}>
         ${this.containers.map((c) => html`<button class="item" role="menuitem" @click=${() => this.emit(`container-tab:${c.id}`)}><kite-icon name=${c.icon} size="18" style="color:${CONTAINER_COLORS[c.color]}"></kite-icon><span class="title">${c.name}</span></button>`)}
@@ -439,6 +462,7 @@ export class MainMenu extends LitElement {
       <button class="item" role="menuitem" @pointerenter=${this.plain} @click=${() => this.emit('private')}><kite-icon name="private" size="18"></kite-icon>New private window<span class="end">Ctrl Shift N</span></button>
       ${this.containers.length ? this.parent('containers', 'tab-new', 'New container tab') : nothing}
       <button class="item" role="menuitem" @pointerenter=${this.plain} @click=${() => this.emit('workspaces')}><kite-icon name="layers" size="18"></kite-icon>Workspaces</button>
+      ${this.parent('profiles', 'profile', 'Profiles')}
       <hr />
       <button class="item" role="menuitem" @pointerenter=${this.plain} @click=${() => this.emit('vpn')}><kite-icon name="vpn" size="18"></kite-icon>VPN<span class="end"><span class="state ${this.vpn === 'on' ? 'on' : ''}">${vpnLabel}</span></span></button>
       <hr />

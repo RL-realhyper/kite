@@ -4,7 +4,7 @@ import type { Category, Row, Section } from './schema';
 
 type Native = NonNullable<ReturnType<typeof nativeSettings>>;
 
-const WORKING_ACTIONS = new Set(['open-whats-new', 'export-settings', 'import-settings', 'default-browser']);
+const WORKING_ACTIONS = new Set(['open-whats-new', 'export-settings', 'import-settings', 'default-browser', 'profiles']);
 
 const door = (icon: string, label: string, action: string, description?: string): Row => ({ kind: 'link', icon, label, action: `chrome:${action}`, description });
 
@@ -34,15 +34,12 @@ const DOORS: Record<string, Section> = {
   performance: { title: 'Sites that stay awake', rows: [
     door('bolt', 'Always keep these sites active', 'settings/performance', 'Choose sites that Memory Saver never puts to sleep.'),
   ] },
-  languages: { title: 'More languages', rows: [
-    door('globe', 'Language list', 'settings/languages', 'Choose the languages you read and the ones Kite checks spelling in.'),
-  ] },
   tabs: { title: 'Sets of tabs', rows: [
     door('layers', 'Workspaces', 'kite/workspaces', 'Keep separate sets of tabs and switch between them.'),
     door('note', 'Scratchpad', 'kite/scratchpad', 'Notes that stay encrypted on this device.'),
   ] },
   system: { title: 'More from the browser', rows: [
-    door('settings', 'All browser settings', 'settings', 'Every Chromium setting, including site permissions, passwords and profiles.'),
+    door('settings', 'All browser settings', 'settings', 'Every Chromium setting, including site permissions and passwords.'),
     door('globe', 'Proxy', 'settings/system', 'Opens your computer’s proxy settings from Chromium’s system page.'),
     door('info', 'Version and engine details', 'version'),
   ] },

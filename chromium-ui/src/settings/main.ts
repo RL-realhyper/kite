@@ -1,6 +1,8 @@
 import '../styles/base.css';
 import '../components/controls';
 import './widgets';
+import './languages';
+import './profiles';
 import './dialogs';
 import './app';
 import '../tools/vpn';

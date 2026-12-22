@@ -168,16 +168,19 @@ const OLED_PREVIEWS: Record<string, string> = {
   plain: '#000',
 };
 
+export const skyPreview = (value: string, oled: boolean): string => (oled && OLED_PREVIEWS[value]) || (SKIES.find((sky) => sky.value === value) ?? SKIES[0]).bg;
+
 export class SkyPicker extends PrefWidget {
+  static properties = { ...PrefWidget.properties, skip: { attribute: false } };
+  skip: string[] = [];
   static styles = [widgetStyles, css`
     .preview { display: grid; place-items: center; box-sizing: border-box; box-shadow: inset 0 0 0 1px var(--kite-theme-border-subtle); }
     .preview kite-icon { color: var(--kite-theme-text-secondary); }
   `];
-  private preview(value: string, bg: string) { return (this.get('appearance.theme') === 'oled' && OLED_PREVIEWS[value]) || bg; }
   render() {
-    return html`<div class="grid">${SKIES.map((s) => html`
+    return html`<div class="grid">${SKIES.filter((s) => !this.skip.includes(s.value)).map((s) => html`
       <button class="tile" aria-pressed=${String(this.get('ntp.sky') === s.value)} @click=${() => this.set('ntp.sky', s.value)}>
-        <div class="preview" style="background:${this.preview(s.value, s.bg)}">${s.icon ? html`<kite-icon name=${s.icon} size="22"></kite-icon>` : nothing}</div><span class="name">${s.name}</span>
+        <div class="preview" style="background:${skyPreview(s.value, this.get('appearance.theme') === 'oled')}">${s.icon ? html`<kite-icon name=${s.icon} size="22"></kite-icon>` : nothing}</div><span class="name">${s.name}</span>
       </button>`)}</div>
       ${this.get('ntp.sky') === 'photos' ? html`<p class="muted">A new photo every day from unsplash.com, free for everyone to use. While this is on, Unsplash can see your internet address when a photo loads. Kite sends no cookies.</p>` : nothing}
       ${this.get('ntp.sky') === 'image' ? html`<p class="muted">Your image is copied into your Kite profile and never leaves this computer.</p>` : nothing}`;
@@ -443,34 +446,6 @@ const LANGUAGE_NAMES: Record<string, string> = { 'en-US': 'English (United State
 const localNames = language === 'en' ? null : new Intl.DisplayNames([language], { type: 'language' });
 const langName = (code: string) => localNames?.of(code) ?? LANGUAGE_NAMES[code] ?? code;
 
-export class LanguageList extends PrefWidget {
-  static styles = widgetStyles;
-  private move(i: number, d: number) {
-    const list = [...this.list('languages.preferred')];
-    [list[i], list[i + d]] = [list[i + d], list[i]];
-    this.set('languages.preferred', list);
-  }
-  render() {
-    const list = this.list('languages.preferred');
-    const addable = Object.keys(LANGUAGE_NAMES).filter((c) => !list.includes(c));
-    return html`<p class="muted">Sites show content in the first language they support. With fingerprinting protection on, sites only see your top language.</p>
-      ${list.map((code, i) => html`<div class="row"><span class="mono">${i + 1}.</span><span class="grow label">${langName(code)}</span>
-        <button class="icon-btn" aria-label="Move up" ?disabled=${i === 0} @click=${() => this.move(i, -1)}><kite-icon name="chevron-down" size="16" style="transform:rotate(180deg)"></kite-icon></button>
-        <button class="icon-btn" aria-label="Move down" ?disabled=${i === list.length - 1} @click=${() => this.move(i, 1)}><kite-icon name="chevron-down" size="16"></kite-icon></button>
-        <button class="icon-btn" aria-label=${t('Remove {0}', langName(code))} ?disabled=${list.length === 1} @click=${() => this.set('languages.preferred', list.filter((c) => c !== code))}><kite-icon name="close" size="16"></kite-icon></button></div>`)}
-      <div class="actions"><kite-select label="Add a language" .options=${[{ value: '', label: 'Add a language…' }, ...addable.map((c) => ({ value: c, label: langName(c) }))]} value="" @change=${(e: CustomEvent) => e.detail && this.set('languages.preferred', [...list, e.detail])}></kite-select></div>`;
-  }
-}
-
-export class SpellcheckLangs extends PrefWidget {
-  static styles = widgetStyles;
-  render() {
-    const on = this.list('languages.spellcheckLanguages');
-    return html`${this.list('languages.preferred').map((code) => html`<div class="row"><span class="grow label">${langName(code)}</span>
-      <kite-switch label=${langName(code)} ?checked=${on.includes(code)} @change=${(e: CustomEvent) => this.set('languages.spellcheckLanguages', e.detail ? [...on, code] : on.filter((c) => c !== code))}></kite-switch></div>`)}`;
-  }
-}
-
 export class TranslateLists extends PrefWidget {
   static styles = widgetStyles;
   private chips(key: string, title: string) {
@@ -593,7 +568,7 @@ const widgets: Record<string, CustomElementConstructor> = {
   'kite-import-card': ImportCard, 'kite-profile-color': ProfileColor, 'kite-theme-picker': ThemePicker, 'kite-accent-picker': AccentPicker,
   'kite-sky-picker': SkyPicker, 'kite-toolbar-editor': ToolbarEditor, 'kite-filter-lists': FilterLists, 'kite-encryption-card': EncryptionCard,
   'kite-no-data-card': NoDataCard, 'kite-password-list': PasswordList, 'kite-vault-status': VaultStatusCard, 'kite-vpn-account': VpnAccount, 'kite-vpn-note': VpnNote,
-  'kite-sync-panel': SyncPanel, 'kite-sync-types': SyncTypes, 'kite-language-list': LanguageList, 'kite-spellcheck-langs': SpellcheckLangs,
+  'kite-sync-panel': SyncPanel, 'kite-sync-types': SyncTypes,
   'kite-translate-lists': TranslateLists, 'kite-download-location': DownloadLocation, 'kite-about-card': AboutCard, 'kite-containers': ContainersManager,
 };
 for (const [tag, ctor] of Object.entries(widgets)) customElements.define(tag, ctor);
