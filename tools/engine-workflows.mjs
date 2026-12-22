@@ -499,7 +499,12 @@ ${start}
 ${checkMacGo}
       - name: Compile
         id: build
-        run: ./github_build.sh ${arch} 2>&1 | tee -a "\${RUNNER_TEMP}/engine.log"
+        run: |
+${alone ? `          if tail -n 1 kite/engine/rebuild/macos-${archName(arch)}.txt | grep -q 'continue '; then
+            sed -i '' 's/ninja -C/ninja -k 0 -C/' github_build.sh
+            grep -q 'ninja -k 0 -C' github_build.sh
+          fi
+` : ''}          ./github_build.sh ${arch} 2>&1 | tee -a "\${RUNNER_TEMP}/engine.log"
       - name: Report progress
         run: |
           progress="$(grep -o '\\[[0-9]*/[0-9]*\\]' "\${RUNNER_TEMP}/engine.log" | tail -1 || true)"

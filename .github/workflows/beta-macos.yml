@@ -145,7 +145,8 @@ jobs:
           done
       - name: Compile
         id: build
-        run: ./github_build.sh arm64 2>&1 | tee -a "${RUNNER_TEMP}/engine.log"
+        run: |
+          ./github_build.sh arm64 2>&1 | tee -a "${RUNNER_TEMP}/engine.log"
       - name: Report progress
         run: |
           progress="$(grep -o '\[[0-9]*/[0-9]*\]' "${RUNNER_TEMP}/engine.log" | tail -1 || true)"
@@ -232,7 +233,8 @@ jobs:
           done
       - name: Compile
         id: build
-        run: ./github_build.sh arm64 2>&1 | tee -a "${RUNNER_TEMP}/engine.log"
+        run: |
+          ./github_build.sh arm64 2>&1 | tee -a "${RUNNER_TEMP}/engine.log"
       - name: Report progress
         run: |
           progress="$(grep -o '\[[0-9]*/[0-9]*\]' "${RUNNER_TEMP}/engine.log" | tail -1 || true)"
@@ -319,7 +321,8 @@ jobs:
           done
       - name: Compile
         id: build
-        run: ./github_build.sh arm64 2>&1 | tee -a "${RUNNER_TEMP}/engine.log"
+        run: |
+          ./github_build.sh arm64 2>&1 | tee -a "${RUNNER_TEMP}/engine.log"
       - name: Report progress
         run: |
           progress="$(grep -o '\[[0-9]*/[0-9]*\]' "${RUNNER_TEMP}/engine.log" | tail -1 || true)"
@@ -406,7 +409,8 @@ jobs:
           done
       - name: Compile
         id: build
-        run: ./github_build.sh arm64 2>&1 | tee -a "${RUNNER_TEMP}/engine.log"
+        run: |
+          ./github_build.sh arm64 2>&1 | tee -a "${RUNNER_TEMP}/engine.log"
       - name: Report progress
         run: |
           progress="$(grep -o '\[[0-9]*/[0-9]*\]' "${RUNNER_TEMP}/engine.log" | tail -1 || true)"
@@ -493,7 +497,8 @@ jobs:
           done
       - name: Compile
         id: build
-        run: ./github_build.sh arm64 2>&1 | tee -a "${RUNNER_TEMP}/engine.log"
+        run: |
+          ./github_build.sh arm64 2>&1 | tee -a "${RUNNER_TEMP}/engine.log"
       - name: Report progress
         run: |
           progress="$(grep -o '\[[0-9]*/[0-9]*\]' "${RUNNER_TEMP}/engine.log" | tail -1 || true)"
@@ -580,7 +585,8 @@ jobs:
           done
       - name: Compile
         id: build
-        run: ./github_build.sh arm64 2>&1 | tee -a "${RUNNER_TEMP}/engine.log"
+        run: |
+          ./github_build.sh arm64 2>&1 | tee -a "${RUNNER_TEMP}/engine.log"
       - name: Report progress
         run: |
           progress="$(grep -o '\[[0-9]*/[0-9]*\]' "${RUNNER_TEMP}/engine.log" | tail -1 || true)"
@@ -667,7 +673,8 @@ jobs:
           done
       - name: Compile
         id: build
-        run: ./github_build.sh arm64 2>&1 | tee -a "${RUNNER_TEMP}/engine.log"
+        run: |
+          ./github_build.sh arm64 2>&1 | tee -a "${RUNNER_TEMP}/engine.log"
       - name: Report progress
         run: |
           progress="$(grep -o '\[[0-9]*/[0-9]*\]' "${RUNNER_TEMP}/engine.log" | tail -1 || true)"
@@ -754,7 +761,8 @@ jobs:
           done
       - name: Compile
         id: build
-        run: ./github_build.sh arm64 2>&1 | tee -a "${RUNNER_TEMP}/engine.log"
+        run: |
+          ./github_build.sh arm64 2>&1 | tee -a "${RUNNER_TEMP}/engine.log"
       - name: Report progress
         run: |
           progress="$(grep -o '\[[0-9]*/[0-9]*\]' "${RUNNER_TEMP}/engine.log" | tail -1 || true)"
@@ -841,7 +849,8 @@ jobs:
           done
       - name: Compile
         id: build
-        run: ./github_build.sh arm64 2>&1 | tee -a "${RUNNER_TEMP}/engine.log"
+        run: |
+          ./github_build.sh arm64 2>&1 | tee -a "${RUNNER_TEMP}/engine.log"
       - name: Report progress
         run: |
           progress="$(grep -o '\[[0-9]*/[0-9]*\]' "${RUNNER_TEMP}/engine.log" | tail -1 || true)"
@@ -928,7 +937,8 @@ jobs:
           done
       - name: Compile
         id: build
-        run: ./github_build.sh arm64 2>&1 | tee -a "${RUNNER_TEMP}/engine.log"
+        run: |
+          ./github_build.sh arm64 2>&1 | tee -a "${RUNNER_TEMP}/engine.log"
       - name: Report progress
         run: |
           progress="$(grep -o '\[[0-9]*/[0-9]*\]' "${RUNNER_TEMP}/engine.log" | tail -1 || true)"
@@ -1015,7 +1025,8 @@ jobs:
           done
       - name: Compile
         id: build
-        run: ./github_build.sh arm64 2>&1 | tee -a "${RUNNER_TEMP}/engine.log"
+        run: |
+          ./github_build.sh arm64 2>&1 | tee -a "${RUNNER_TEMP}/engine.log"
       - name: Report progress
         run: |
           progress="$(grep -o '\[[0-9]*/[0-9]*\]' "${RUNNER_TEMP}/engine.log" | tail -1 || true)"
@@ -1102,7 +1113,8 @@ jobs:
           done
       - name: Compile
         id: build
-        run: ./github_build.sh arm64 2>&1 | tee -a "${RUNNER_TEMP}/engine.log"
+        run: |
+          ./github_build.sh arm64 2>&1 | tee -a "${RUNNER_TEMP}/engine.log"
       - name: Report progress
         run: |
           progress="$(grep -o '\[[0-9]*/[0-9]*\]' "${RUNNER_TEMP}/engine.log" | tail -1 || true)"
@@ -1189,7 +1201,8 @@ jobs:
           done
       - name: Compile
         id: build
-        run: ./github_build.sh arm64 2>&1 | tee -a "${RUNNER_TEMP}/engine.log"
+        run: |
+          ./github_build.sh arm64 2>&1 | tee -a "${RUNNER_TEMP}/engine.log"
       - name: Report progress
         run: |
           progress="$(grep -o '\[[0-9]*/[0-9]*\]' "${RUNNER_TEMP}/engine.log" | tail -1 || true)"
@@ -1276,7 +1289,8 @@ jobs:
           done
       - name: Compile
         id: build
-        run: ./github_build.sh arm64 2>&1 | tee -a "${RUNNER_TEMP}/engine.log"
+        run: |
+          ./github_build.sh arm64 2>&1 | tee -a "${RUNNER_TEMP}/engine.log"
       - name: Report progress
         run: |
           progress="$(grep -o '\[[0-9]*/[0-9]*\]' "${RUNNER_TEMP}/engine.log" | tail -1 || true)"
@@ -1363,7 +1377,8 @@ jobs:
           done
       - name: Compile
         id: build
-        run: ./github_build.sh arm64 2>&1 | tee -a "${RUNNER_TEMP}/engine.log"
+        run: |
+          ./github_build.sh arm64 2>&1 | tee -a "${RUNNER_TEMP}/engine.log"
       - name: Report progress
         run: |
           progress="$(grep -o '\[[0-9]*/[0-9]*\]' "${RUNNER_TEMP}/engine.log" | tail -1 || true)"
@@ -1450,7 +1465,8 @@ jobs:
           done
       - name: Compile
         id: build
-        run: ./github_build.sh arm64 2>&1 | tee -a "${RUNNER_TEMP}/engine.log"
+        run: |
+          ./github_build.sh arm64 2>&1 | tee -a "${RUNNER_TEMP}/engine.log"
       - name: Report progress
         run: |
           progress="$(grep -o '\[[0-9]*/[0-9]*\]' "${RUNNER_TEMP}/engine.log" | tail -1 || true)"
@@ -1537,7 +1553,8 @@ jobs:
           done
       - name: Compile
         id: build
-        run: ./github_build.sh arm64 2>&1 | tee -a "${RUNNER_TEMP}/engine.log"
+        run: |
+          ./github_build.sh arm64 2>&1 | tee -a "${RUNNER_TEMP}/engine.log"
       - name: Report progress
         run: |
           progress="$(grep -o '\[[0-9]*/[0-9]*\]' "${RUNNER_TEMP}/engine.log" | tail -1 || true)"
@@ -1624,7 +1641,8 @@ jobs:
           done
       - name: Compile
         id: build
-        run: ./github_build.sh arm64 2>&1 | tee -a "${RUNNER_TEMP}/engine.log"
+        run: |
+          ./github_build.sh arm64 2>&1 | tee -a "${RUNNER_TEMP}/engine.log"
       - name: Report progress
         run: |
           progress="$(grep -o '\[[0-9]*/[0-9]*\]' "${RUNNER_TEMP}/engine.log" | tail -1 || true)"
@@ -1711,7 +1729,8 @@ jobs:
           done
       - name: Compile
         id: build
-        run: ./github_build.sh arm64 2>&1 | tee -a "${RUNNER_TEMP}/engine.log"
+        run: |
+          ./github_build.sh arm64 2>&1 | tee -a "${RUNNER_TEMP}/engine.log"
       - name: Report progress
         run: |
           progress="$(grep -o '\[[0-9]*/[0-9]*\]' "${RUNNER_TEMP}/engine.log" | tail -1 || true)"
@@ -1798,7 +1817,8 @@ jobs:
           done
       - name: Compile
         id: build
-        run: ./github_build.sh arm64 2>&1 | tee -a "${RUNNER_TEMP}/engine.log"
+        run: |
+          ./github_build.sh arm64 2>&1 | tee -a "${RUNNER_TEMP}/engine.log"
       - name: Report progress
         run: |
           progress="$(grep -o '\[[0-9]*/[0-9]*\]' "${RUNNER_TEMP}/engine.log" | tail -1 || true)"
@@ -1885,7 +1905,8 @@ jobs:
           done
       - name: Compile
         id: build
-        run: ./github_build.sh arm64 2>&1 | tee -a "${RUNNER_TEMP}/engine.log"
+        run: |
+          ./github_build.sh arm64 2>&1 | tee -a "${RUNNER_TEMP}/engine.log"
       - name: Report progress
         run: |
           progress="$(grep -o '\[[0-9]*/[0-9]*\]' "${RUNNER_TEMP}/engine.log" | tail -1 || true)"
@@ -1972,7 +1993,8 @@ jobs:
           done
       - name: Compile
         id: build
-        run: ./github_build.sh arm64 2>&1 | tee -a "${RUNNER_TEMP}/engine.log"
+        run: |
+          ./github_build.sh arm64 2>&1 | tee -a "${RUNNER_TEMP}/engine.log"
       - name: Report progress
         run: |
           progress="$(grep -o '\[[0-9]*/[0-9]*\]' "${RUNNER_TEMP}/engine.log" | tail -1 || true)"
@@ -2059,7 +2081,8 @@ jobs:
           done
       - name: Compile
         id: build
-        run: ./github_build.sh arm64 2>&1 | tee -a "${RUNNER_TEMP}/engine.log"
+        run: |
+          ./github_build.sh arm64 2>&1 | tee -a "${RUNNER_TEMP}/engine.log"
       - name: Report progress
         run: |
           progress="$(grep -o '\[[0-9]*/[0-9]*\]' "${RUNNER_TEMP}/engine.log" | tail -1 || true)"
@@ -2144,7 +2167,8 @@ jobs:
           done
       - name: Compile
         id: build
-        run: ./github_build.sh arm64 2>&1 | tee -a "${RUNNER_TEMP}/engine.log"
+        run: |
+          ./github_build.sh arm64 2>&1 | tee -a "${RUNNER_TEMP}/engine.log"
       - name: Report progress
         run: |
           progress="$(grep -o '\[[0-9]*/[0-9]*\]' "${RUNNER_TEMP}/engine.log" | tail -1 || true)"
@@ -2292,7 +2316,8 @@ jobs:
           done
       - name: Compile
         id: build
-        run: ./github_build.sh x86_64 2>&1 | tee -a "${RUNNER_TEMP}/engine.log"
+        run: |
+          ./github_build.sh x86_64 2>&1 | tee -a "${RUNNER_TEMP}/engine.log"
       - name: Report progress
         run: |
           progress="$(grep -o '\[[0-9]*/[0-9]*\]' "${RUNNER_TEMP}/engine.log" | tail -1 || true)"
@@ -2379,7 +2404,8 @@ jobs:
           done
       - name: Compile
         id: build
-        run: ./github_build.sh x86_64 2>&1 | tee -a "${RUNNER_TEMP}/engine.log"
+        run: |
+          ./github_build.sh x86_64 2>&1 | tee -a "${RUNNER_TEMP}/engine.log"
       - name: Report progress
         run: |
           progress="$(grep -o '\[[0-9]*/[0-9]*\]' "${RUNNER_TEMP}/engine.log" | tail -1 || true)"
@@ -2466,7 +2492,8 @@ jobs:
           done
       - name: Compile
         id: build
-        run: ./github_build.sh x86_64 2>&1 | tee -a "${RUNNER_TEMP}/engine.log"
+        run: |
+          ./github_build.sh x86_64 2>&1 | tee -a "${RUNNER_TEMP}/engine.log"
       - name: Report progress
         run: |
           progress="$(grep -o '\[[0-9]*/[0-9]*\]' "${RUNNER_TEMP}/engine.log" | tail -1 || true)"
@@ -2553,7 +2580,8 @@ jobs:
           done
       - name: Compile
         id: build
-        run: ./github_build.sh x86_64 2>&1 | tee -a "${RUNNER_TEMP}/engine.log"
+        run: |
+          ./github_build.sh x86_64 2>&1 | tee -a "${RUNNER_TEMP}/engine.log"
       - name: Report progress
         run: |
           progress="$(grep -o '\[[0-9]*/[0-9]*\]' "${RUNNER_TEMP}/engine.log" | tail -1 || true)"
@@ -2640,7 +2668,8 @@ jobs:
           done
       - name: Compile
         id: build
-        run: ./github_build.sh x86_64 2>&1 | tee -a "${RUNNER_TEMP}/engine.log"
+        run: |
+          ./github_build.sh x86_64 2>&1 | tee -a "${RUNNER_TEMP}/engine.log"
       - name: Report progress
         run: |
           progress="$(grep -o '\[[0-9]*/[0-9]*\]' "${RUNNER_TEMP}/engine.log" | tail -1 || true)"
@@ -2727,7 +2756,8 @@ jobs:
           done
       - name: Compile
         id: build
-        run: ./github_build.sh x86_64 2>&1 | tee -a "${RUNNER_TEMP}/engine.log"
+        run: |
+          ./github_build.sh x86_64 2>&1 | tee -a "${RUNNER_TEMP}/engine.log"
       - name: Report progress
         run: |
           progress="$(grep -o '\[[0-9]*/[0-9]*\]' "${RUNNER_TEMP}/engine.log" | tail -1 || true)"
@@ -2814,7 +2844,8 @@ jobs:
           done
       - name: Compile
         id: build
-        run: ./github_build.sh x86_64 2>&1 | tee -a "${RUNNER_TEMP}/engine.log"
+        run: |
+          ./github_build.sh x86_64 2>&1 | tee -a "${RUNNER_TEMP}/engine.log"
       - name: Report progress
         run: |
           progress="$(grep -o '\[[0-9]*/[0-9]*\]' "${RUNNER_TEMP}/engine.log" | tail -1 || true)"
@@ -2901,7 +2932,8 @@ jobs:
           done
       - name: Compile
         id: build
-        run: ./github_build.sh x86_64 2>&1 | tee -a "${RUNNER_TEMP}/engine.log"
+        run: |
+          ./github_build.sh x86_64 2>&1 | tee -a "${RUNNER_TEMP}/engine.log"
       - name: Report progress
         run: |
           progress="$(grep -o '\[[0-9]*/[0-9]*\]' "${RUNNER_TEMP}/engine.log" | tail -1 || true)"
@@ -2988,7 +3020,8 @@ jobs:
           done
       - name: Compile
         id: build
-        run: ./github_build.sh x86_64 2>&1 | tee -a "${RUNNER_TEMP}/engine.log"
+        run: |
+          ./github_build.sh x86_64 2>&1 | tee -a "${RUNNER_TEMP}/engine.log"
       - name: Report progress
         run: |
           progress="$(grep -o '\[[0-9]*/[0-9]*\]' "${RUNNER_TEMP}/engine.log" | tail -1 || true)"
@@ -3075,7 +3108,8 @@ jobs:
           done
       - name: Compile
         id: build
-        run: ./github_build.sh x86_64 2>&1 | tee -a "${RUNNER_TEMP}/engine.log"
+        run: |
+          ./github_build.sh x86_64 2>&1 | tee -a "${RUNNER_TEMP}/engine.log"
       - name: Report progress
         run: |
           progress="$(grep -o '\[[0-9]*/[0-9]*\]' "${RUNNER_TEMP}/engine.log" | tail -1 || true)"
@@ -3162,7 +3196,8 @@ jobs:
           done
       - name: Compile
         id: build
-        run: ./github_build.sh x86_64 2>&1 | tee -a "${RUNNER_TEMP}/engine.log"
+        run: |
+          ./github_build.sh x86_64 2>&1 | tee -a "${RUNNER_TEMP}/engine.log"
       - name: Report progress
         run: |
           progress="$(grep -o '\[[0-9]*/[0-9]*\]' "${RUNNER_TEMP}/engine.log" | tail -1 || true)"
@@ -3249,7 +3284,8 @@ jobs:
           done
       - name: Compile
         id: build
-        run: ./github_build.sh x86_64 2>&1 | tee -a "${RUNNER_TEMP}/engine.log"
+        run: |
+          ./github_build.sh x86_64 2>&1 | tee -a "${RUNNER_TEMP}/engine.log"
       - name: Report progress
         run: |
           progress="$(grep -o '\[[0-9]*/[0-9]*\]' "${RUNNER_TEMP}/engine.log" | tail -1 || true)"
@@ -3336,7 +3372,8 @@ jobs:
           done
       - name: Compile
         id: build
-        run: ./github_build.sh x86_64 2>&1 | tee -a "${RUNNER_TEMP}/engine.log"
+        run: |
+          ./github_build.sh x86_64 2>&1 | tee -a "${RUNNER_TEMP}/engine.log"
       - name: Report progress
         run: |
           progress="$(grep -o '\[[0-9]*/[0-9]*\]' "${RUNNER_TEMP}/engine.log" | tail -1 || true)"
@@ -3423,7 +3460,8 @@ jobs:
           done
       - name: Compile
         id: build
-        run: ./github_build.sh x86_64 2>&1 | tee -a "${RUNNER_TEMP}/engine.log"
+        run: |
+          ./github_build.sh x86_64 2>&1 | tee -a "${RUNNER_TEMP}/engine.log"
       - name: Report progress
         run: |
           progress="$(grep -o '\[[0-9]*/[0-9]*\]' "${RUNNER_TEMP}/engine.log" | tail -1 || true)"
@@ -3510,7 +3548,8 @@ jobs:
           done
       - name: Compile
         id: build
-        run: ./github_build.sh x86_64 2>&1 | tee -a "${RUNNER_TEMP}/engine.log"
+        run: |
+          ./github_build.sh x86_64 2>&1 | tee -a "${RUNNER_TEMP}/engine.log"
       - name: Report progress
         run: |
           progress="$(grep -o '\[[0-9]*/[0-9]*\]' "${RUNNER_TEMP}/engine.log" | tail -1 || true)"
@@ -3597,7 +3636,8 @@ jobs:
           done
       - name: Compile
         id: build
-        run: ./github_build.sh x86_64 2>&1 | tee -a "${RUNNER_TEMP}/engine.log"
+        run: |
+          ./github_build.sh x86_64 2>&1 | tee -a "${RUNNER_TEMP}/engine.log"
       - name: Report progress
         run: |
           progress="$(grep -o '\[[0-9]*/[0-9]*\]' "${RUNNER_TEMP}/engine.log" | tail -1 || true)"
@@ -3684,7 +3724,8 @@ jobs:
           done
       - name: Compile
         id: build
-        run: ./github_build.sh x86_64 2>&1 | tee -a "${RUNNER_TEMP}/engine.log"
+        run: |
+          ./github_build.sh x86_64 2>&1 | tee -a "${RUNNER_TEMP}/engine.log"
       - name: Report progress
         run: |
           progress="$(grep -o '\[[0-9]*/[0-9]*\]' "${RUNNER_TEMP}/engine.log" | tail -1 || true)"
@@ -3771,7 +3812,8 @@ jobs:
           done
       - name: Compile
         id: build
-        run: ./github_build.sh x86_64 2>&1 | tee -a "${RUNNER_TEMP}/engine.log"
+        run: |
+          ./github_build.sh x86_64 2>&1 | tee -a "${RUNNER_TEMP}/engine.log"
       - name: Report progress
         run: |
           progress="$(grep -o '\[[0-9]*/[0-9]*\]' "${RUNNER_TEMP}/engine.log" | tail -1 || true)"
@@ -3858,7 +3900,8 @@ jobs:
           done
       - name: Compile
         id: build
-        run: ./github_build.sh x86_64 2>&1 | tee -a "${RUNNER_TEMP}/engine.log"
+        run: |
+          ./github_build.sh x86_64 2>&1 | tee -a "${RUNNER_TEMP}/engine.log"
       - name: Report progress
         run: |
           progress="$(grep -o '\[[0-9]*/[0-9]*\]' "${RUNNER_TEMP}/engine.log" | tail -1 || true)"
@@ -3945,7 +3988,8 @@ jobs:
           done
       - name: Compile
         id: build
-        run: ./github_build.sh x86_64 2>&1 | tee -a "${RUNNER_TEMP}/engine.log"
+        run: |
+          ./github_build.sh x86_64 2>&1 | tee -a "${RUNNER_TEMP}/engine.log"
       - name: Report progress
         run: |
           progress="$(grep -o '\[[0-9]*/[0-9]*\]' "${RUNNER_TEMP}/engine.log" | tail -1 || true)"
@@ -4032,7 +4076,8 @@ jobs:
           done
       - name: Compile
         id: build
-        run: ./github_build.sh x86_64 2>&1 | tee -a "${RUNNER_TEMP}/engine.log"
+        run: |
+          ./github_build.sh x86_64 2>&1 | tee -a "${RUNNER_TEMP}/engine.log"
       - name: Report progress
         run: |
           progress="$(grep -o '\[[0-9]*/[0-9]*\]' "${RUNNER_TEMP}/engine.log" | tail -1 || true)"
@@ -4119,7 +4164,8 @@ jobs:
           done
       - name: Compile
         id: build
-        run: ./github_build.sh x86_64 2>&1 | tee -a "${RUNNER_TEMP}/engine.log"
+        run: |
+          ./github_build.sh x86_64 2>&1 | tee -a "${RUNNER_TEMP}/engine.log"
       - name: Report progress
         run: |
           progress="$(grep -o '\[[0-9]*/[0-9]*\]' "${RUNNER_TEMP}/engine.log" | tail -1 || true)"
@@ -4206,7 +4252,8 @@ jobs:
           done
       - name: Compile
         id: build
-        run: ./github_build.sh x86_64 2>&1 | tee -a "${RUNNER_TEMP}/engine.log"
+        run: |
+          ./github_build.sh x86_64 2>&1 | tee -a "${RUNNER_TEMP}/engine.log"
       - name: Report progress
         run: |
           progress="$(grep -o '\[[0-9]*/[0-9]*\]' "${RUNNER_TEMP}/engine.log" | tail -1 || true)"
@@ -4291,7 +4338,8 @@ jobs:
           done
       - name: Compile
         id: build
-        run: ./github_build.sh x86_64 2>&1 | tee -a "${RUNNER_TEMP}/engine.log"
+        run: |
+          ./github_build.sh x86_64 2>&1 | tee -a "${RUNNER_TEMP}/engine.log"
       - name: Report progress
         run: |
           progress="$(grep -o '\[[0-9]*/[0-9]*\]' "${RUNNER_TEMP}/engine.log" | tail -1 || true)"

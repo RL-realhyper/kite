@@ -552,8 +552,11 @@ export const changelog: ChangelogRelease[] = [
           {
             date: '2026-12-22',
             changes: {
-              Fixed: ['Clear leftover Finder flags from every file in the Mac app before it is signed, so macOS accepts the app after you copy it.'],
-              Changed: ['All six desktop versions are being built again with the new cards, the browser import and the new installers'],
+              Fixed: [
+                'The Android app’s new tracker count was listed in the wrong part of the build',
+                'The Mac builds stopped on the weekly blocked count, because Mac uses a slightly older engine; the count now works on both','Clear leftover Finder flags from every file in the Mac app before it is signed, so macOS accepts the app after you copy it.'],
+              Changed: [
+                'A Mac build that reuses an earlier one now lists every error at once instead of stopping at the first','All six desktop versions are being built again with the new cards, the browser import and the new installers'],
             },
           },
           {

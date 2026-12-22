@@ -1062,9 +1062,9 @@ def add_android_bridge(src, kite):
     folder.mkdir(parents=True, exist_ok=True)
     for name in ANDROID_FILES:
         shutil.copyfile(kite / "engine/kite/android/native" / name, folder / name)
-    protos = '    public_deps += [\n      "//chrome/browser/auxiliary_search/proto",\n'
-    sources = "".join(f'      "//chrome/browser/kite/{name}",\n' for name in ANDROID_FILES)
-    replace_once(src / "chrome/browser/BUILD.gn", protos, f"    sources += [\n{sources}    ]\n{protos}")
+    first = '      "incognito/android/incognito_utils_android.h",\n'
+    sources = "".join(f'      "kite/{name}",\n' for name in ANDROID_FILES)
+    replace_once(src / "chrome/browser/BUILD.gn", first, first + sources)
     main = src / "chrome/browser/chrome_browser_main.cc"
     add_include(main, "chrome/browser/browser_process.h", "chrome/browser/kite/android_bridge.h")
     replace_once(main, PROFILE_READY, PROFILE_READY + "  kite::StartAndroidBridge();\n")

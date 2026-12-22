@@ -5,6 +5,7 @@
 #include <algorithm>
 #include <string>
 #include <utility>
+#include <vector>
 
 #include "base/no_destructor.h"
 #include "base/strings/strcat.h"
@@ -49,7 +50,15 @@ void AddToToday(content::BrowserContext* context, int blocked) {
     return;
   }
   ScopedDictPrefUpdate days(prefs, kDays);
-  days->EraseIf([](const auto& day) { return !IsRecent(day.first); });
+  std::vector<std::string> old_days;
+  for (const auto [day, count] : *days) {
+    if (!IsRecent(day)) {
+      old_days.push_back(day);
+    }
+  }
+  for (const std::string& day : old_days) {
+    days->Remove(day);
+  }
   const std::string today = base::NumberToString(Today());
   days->Set(today,
             std::min(kMostPerDay, days->FindInt(today).value_or(0) + blocked));
