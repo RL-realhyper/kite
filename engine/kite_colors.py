@@ -89,21 +89,49 @@ SURFACES = {
         "ui::kColorMenuBackground": "pearl",
         "ui::kColorMenuSelectionBackground": ("mist", "sky", 0.45),
         "ui::kColorMenuSeparator": ("pearl", "sky", 0.55),
-        "ui::kColorMenuIcon": "deep-sky-ink",
+        "ui::kColorMenuIcon": ("slate-navy", "pearl", 0.25),
         "kColorBookmarkBarBackground": ("mist", "sky", 0.12),
         "kColorBookmarkBarForeground": "slate-navy",
+        "kColorInfoBarBackground": ("pearl", "halo-gold", 0.45),
+        "kColorInfoBarForeground": "slate-navy",
+        "kColorInfoBarButtonIcon": ("slate-navy", "pearl", 0.2),
+        "ui::kColorInfoBarIcon": ("slate-navy", "pearl", 0.1),
+        "ui::kColorToastBackgroundProminent": "pearl",
+        "ui::kColorToastForeground": "slate-navy",
+        "ui::kColorToastButton": "deep-sky-ink",
     },
     "dark": {
         "ui::kColorMenuBackground": ("dusk-indigo", "violet-haze", 0.3),
         "ui::kColorMenuSelectionBackground": ("dusk-indigo", "violet-haze", 0.9),
         "ui::kColorMenuSeparator": ("dusk-indigo", "violet-haze", 0.8),
-        "ui::kColorMenuIcon": "azure",
+        "ui::kColorMenuIcon": ("star-white", "dusk-indigo", 0.3),
         "kColorBookmarkBarBackground": ("midnight", "dusk-indigo", 0.55),
         "kColorBookmarkBarForeground": "star-white",
+        "kColorInfoBarBackground": ("dusk-indigo", "rose-glow", 0.45),
+        "kColorInfoBarForeground": "star-white",
+        "kColorInfoBarButtonIcon": ("star-white", "dusk-indigo", 0.15),
+        "ui::kColorInfoBarIcon": ("star-white", "dusk-indigo", 0.05),
+        "ui::kColorToastBackgroundProminent": "dusk-indigo",
+        "ui::kColorToastForeground": "star-white",
+        "ui::kColorToastButton": "azure",
     },
 }
 
 TOOLBAR = {"light": ("mist", "sky", 0.12), "dark": ("midnight", "dusk-indigo", 0.55)}
+
+OLED_STANDS_IN = {
+    "midnight": ("bg", "canvas"),
+    "dusk-indigo": ("bg", "surface-strong"),
+    "violet-haze": ("accent", "lavender"),
+    "star-white": ("text", "primary"),
+    "azure": ("accent", "default"),
+    "rose-glow": ("accent", "halo"),
+}
+
+OLED = DARK | {
+    "kColorSysHeader": ("midnight", "azure", 0.07),
+    "kColorSysHeaderInactive": ("midnight", "azure", 0.035),
+}
 
 TEXT_PAIRS = [
     ("kColorSysOnSurface", "kColorSysBase"),
@@ -136,9 +164,27 @@ INCLUDES = [
 ]
 
 MIXER_FILE = "chrome/browser/ui/color/chrome_color_mixers.cc"
+MIXER_HEADER = "chrome/browser/ui/color/chrome_color_mixers.h"
+MIXERS_DECLARED = "// Adds all chrome/-side color mixers to `provider`.\n"
+OLED_SWITCH = """bool g_oled = false;
+
+"""
+OLED_SWITCH_DEFINED = """bool UseKiteOledColors(bool oled) {
+  return std::exchange(g_oled, oled) != oled;
+}
+
+"""
+HEADER_INCLUDED = '#include "chrome/browser/ui/color/chrome_color_mixers.h"\n'
 INCLUDE_ANCHOR = '#include "ui/color/color_provider_utils.h"\n'
 FUNCTION_ANCHOR = "}  // namespace\n\nvoid AddChromeColorMixers("
 CALL_ANCHOR = "  AddNativeChromeColorMixer(provider, key);\n"
+THEME_FILE = "chrome/browser/themes/theme_service.cc"
+PRIVATE_COLOR = """  if (is_isolated) {
+    key.user_color = std::nullopt;
+"""
+PRIVATE_SOURCE = """  if (is_incognito) {
+    key.user_color_source = ui::ColorProviderKey::UserColorSource::kGrayscale;
+"""
 
 
 class ColorError(Exception):
@@ -157,6 +203,17 @@ def load_palette(kite):
                 raise ColorError(f"color.{mode}.{name} must be an opaque #RRGGBB colour")
             palette[name] = tuple(int(value[i:i + 2], 16) for i in (0, 2, 4))
     return palette
+
+
+def oled_palette(kite, palette):
+    theme = json.loads(read(kite / "tokens/themes/oled.tokens.json"))["theme"]
+    changed = dict(palette)
+    for name, (group, token) in OLED_STANDS_IN.items():
+        value = theme[group][token]["$value"].lstrip("#")
+        if len(value) != 6:
+            raise ColorError(f"the OLED {group}.{token} must be an opaque #RRGGBB colour")
+        changed[name] = tuple(int(value[i:i + 2], 16) for i in (0, 2, 4))
+    return changed
 
 
 def resolve(spec, palette):
@@ -210,20 +267,25 @@ def surface_colors(mode, palette, text_color, indent):
         (text_color, scheme["ui::kColorMenuSelectionBackground"], 4.5),
         (scheme["ui::kColorMenuIcon"], scheme["ui::kColorMenuBackground"], 3),
         (scheme["kColorBookmarkBarForeground"], scheme["kColorBookmarkBarBackground"], 4.5),
+        (scheme["kColorInfoBarForeground"], scheme["kColorInfoBarBackground"], 4.5),
+        (scheme["kColorInfoBarButtonIcon"], scheme["kColorInfoBarBackground"], 3),
+        (scheme["ui::kColorToastForeground"], scheme["ui::kColorToastBackgroundProminent"], 4.5),
+        (scheme["ui::kColorToastButton"], scheme["ui::kColorToastBackgroundProminent"], 4.5),
     ]
     for text, background, least in pairs:
         if contrast(text, background) < least:
-            raise ColorError(f"a {mode} menu or bookmarks bar colour is below WCAG AA")
+            raise ColorError(f"a {mode} menu, bookmarks bar or message colour is below WCAG AA")
     return "".join(
         f"{indent}mixer[{name}] = {{SkColorSetRGB(0x{r:02X}, 0x{g:02X}, 0x{b:02X})}};\n"
         for name, (r, g, b) in scheme.items()
     )
 
 
-def mixer_function(light, dark, accent, toolbar, surfaces):
+def mixer_function(light, dark, oled, accent, toolbar, surfaces):
     r, g, b = accent
     return (
-        "bool UsesKitePalette(const ui::ColorProviderKey& key) {\n"
+        OLED_SWITCH
+        + "bool UsesKitePalette(const ui::ColorProviderKey& key) {\n"
         "  if (key.custom_theme || key.app_controller ||\n"
         "      key.forced_colors != ui::ColorProviderKey::ForcedColors::kNone ||\n"
         "      key.contrast_mode != ui::ColorProviderKey::ContrastMode::kNormal ||\n"
@@ -242,6 +304,12 @@ def mixer_function(light, dark, accent, toolbar, surfaces):
         "    return;\n"
         "  }\n"
         "  ui::ColorMixer& mixer = provider->AddMixer();\n"
+        "  if (key.color_mode == ui::ColorProviderKey::ColorMode::kDark && g_oled) {\n"
+        + toolbar_color(toolbar["oled"], "    ")
+        + cpp_assignments(oled, "    ")
+        + surfaces["oled"]
+        + "    return;\n"
+        "  }\n"
         "  if (key.color_mode == ui::ColorProviderKey::ColorMode::kDark) {\n"
         + toolbar_color(toolbar["dark"], "    ")
         + cpp_assignments(dark, "    ")
@@ -256,30 +324,58 @@ def mixer_function(light, dark, accent, toolbar, surfaces):
     )
 
 
+def color_private_windows(src):
+    path = src / THEME_FILE
+    text = read(path)
+    changes = (
+        (PRIVATE_COLOR, PRIVATE_COLOR.replace("(is_isolated)", "(is_incognito || is_isolated)")),
+        (PRIVATE_SOURCE, PRIVATE_SOURCE.replace("kGrayscale", "kBaseline")),
+    )
+    for theirs, ours in changes:
+        if ours in text:
+            continue
+        if text.count(theirs) != 1:
+            raise ColorError(f"{THEME_FILE} changed; private windows would stay grey")
+        text = text.replace(theirs, ours, 1)
+    write(path, text)
+
+
 def apply(src, kite):
+    color_private_windows(src)
     palette = load_palette(kite)
     toolbar = {mode: resolve(spec, palette) for mode, spec in TOOLBAR.items()}
     light = build_scheme(LIGHT, palette)
     dark = build_scheme(DARK, palette)
+    black = oled_palette(kite, palette)
+    oled = build_scheme(OLED, black)
+    toolbar["oled"] = resolve("midnight", black)
     surfaces = {
         "light": surface_colors("light", palette, light["kColorSysOnSurface"], "  "),
         "dark": surface_colors("dark", palette, dark["kColorSysOnSurface"], "    "),
+        "oled": surface_colors("dark", black, oled["kColorSysOnSurface"], "    "),
     }
     path = src / MIXER_FILE
     text = read(path)
     if "AddKiteColorMixer" in text:
         return len(light)
-    for anchor in (INCLUDE_ANCHOR, FUNCTION_ANCHOR, CALL_ANCHOR):
+    for anchor in (HEADER_INCLUDED, INCLUDE_ANCHOR, FUNCTION_ANCHOR, CALL_ANCHOR):
         if text.count(anchor) != 1:
             raise ColorError(f"{MIXER_FILE} changed; could not find: {anchor.strip()[:60]}")
     text = text.replace(INCLUDE_ANCHOR, INCLUDE_ANCHOR + "".join(INCLUDES), 1)
     text = text.replace(
         FUNCTION_ANCHOR,
-        mixer_function(light, dark, palette[ACCENT], toolbar, surfaces) + FUNCTION_ANCHOR,
+        mixer_function(light, dark, oled, palette[ACCENT], toolbar, surfaces)
+        + FUNCTION_ANCHOR.replace("void AddChrome", OLED_SWITCH_DEFINED + "void AddChrome"),
         1,
     )
+    text = text.replace(HEADER_INCLUDED, HEADER_INCLUDED + "\n#include <utility>\n", 1)
     text = text.replace(CALL_ANCHOR, CALL_ANCHOR + "  AddKiteColorMixer(provider, key);\n", 1)
     write(path, text)
+    header = src / MIXER_HEADER
+    text = read(header)
+    if text.count(MIXERS_DECLARED) != 1:
+        raise ColorError(f"{MIXER_HEADER} changed; could not find where the mixers are declared")
+    write(header, text.replace(MIXERS_DECLARED, "bool UseKiteOledColors(bool oled);\n\n" + MIXERS_DECLARED, 1))
     return len(light)
 
 
@@ -292,7 +388,7 @@ def main():
     except ColorError as error:
         print(f"::error title=Kite colours::{error}")
         return 1
-    print(f"Kite colours added: {count} for day and twilight")
+    print(f"Kite colours added: {count} for day, twilight and OLED")
     return 0
 
 

@@ -270,9 +270,9 @@ export const themes = {
     "bg": {
       "canvas": "#000000",
       "sky-top": "#000000",
-      "sky-bottom": "#05060D",
-      "surface": "#0B0D16",
-      "surface-strong": "#10131F",
+      "sky-bottom": "#04060F",
+      "surface": "#070910",
+      "surface-strong": "#0C0F1B",
       "surface-sunken": "#000000"
     },
     "text": {
@@ -284,14 +284,14 @@ export const themes = {
     "accent": {
       "default": "#6FB1FF",
       "strong": "#6FB1FF",
-      "soft": "#141833",
+      "soft": "#0F2242",
       "halo": "#C98AA8",
       "blush": "#C98AA8",
-      "lavender": "#161A33"
+      "lavender": "#1A2142"
     },
     "border": {
-      "luminous": "#FFFFFF1A",
-      "subtle": "#FFFFFF14"
+      "luminous": "#A9C8FF33",
+      "subtle": "#A9C8FF1F"
     },
     "focus": {
       "ring": "#6FB1FF"

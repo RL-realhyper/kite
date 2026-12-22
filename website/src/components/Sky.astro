@@ -30,7 +30,7 @@ const { height = '100vh' } = Astro.props;
 </style>
 
 <script>
-  import { SKIES, startSky, type SkyHandle } from '../../../motion/sky';
+  import { OLED_SKIES, SKIES, startSky, type SkyHandle } from '../../../motion/sky';
 
   let active: SkyHandle | null = null;
 
@@ -41,7 +41,7 @@ const { height = '100vh' } = Astro.props;
     const canvas = root?.querySelector<HTMLCanvasElement>('canvas.gl');
     if (!root || !canvas) return;
     active = startSky(canvas, {
-      palette: () => ({ twilight: SKIES.night, oled: SKIES.oled }[document.documentElement.dataset.theme ?? ''] ?? SKIES.day),
+      palette: () => ({ twilight: SKIES.night, oled: OLED_SKIES.night }[document.documentElement.dataset.theme ?? ''] ?? SKIES.day),
       climb: () => Math.min(1, Math.max(0, scrollY / Math.max(1, root.offsetHeight - innerHeight * 0.4))),
     });
     if (active) root.classList.add('live');

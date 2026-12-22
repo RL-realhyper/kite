@@ -172,6 +172,11 @@
       "sha256": "91b81d2d18797f2ef3bd2f832966f0a1fa012e8909ff70a39c1060b8f2d94c97"
     },
     {
+      "id": "image",
+      "file": "image.svg",
+      "sha256": "315b04f147df00cf7847f3309bcf3b49398c2c081de99f4f4fa87f74673c247c"
+    },
+    {
       "id": "info",
       "file": "info.svg",
       "sha256": "ab93f8325b27fab965dd0afdababd5af3caab26de3bababf5f4951bdc1830e93"

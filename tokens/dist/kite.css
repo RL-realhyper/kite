@@ -160,9 +160,9 @@
 [data-theme="oled"] {
   --kite-theme-bg-canvas: #000000;
   --kite-theme-bg-sky-top: #000000;
-  --kite-theme-bg-sky-bottom: #05060D;
-  --kite-theme-bg-surface: #0B0D16;
-  --kite-theme-bg-surface-strong: #10131F;
+  --kite-theme-bg-sky-bottom: #04060F;
+  --kite-theme-bg-surface: #070910;
+  --kite-theme-bg-surface-strong: #0C0F1B;
   --kite-theme-bg-surface-sunken: #000000;
   --kite-theme-text-primary: #E4E7F2;
   --kite-theme-text-secondary: #9AA1B8;
@@ -170,12 +170,12 @@
   --kite-theme-text-link: #6FB1FF;
   --kite-theme-accent-default: #6FB1FF;
   --kite-theme-accent-strong: #6FB1FF;
-  --kite-theme-accent-soft: #141833;
+  --kite-theme-accent-soft: #0F2242;
   --kite-theme-accent-halo: #C98AA8;
   --kite-theme-accent-blush: #C98AA8;
-  --kite-theme-accent-lavender: #161A33;
-  --kite-theme-border-luminous: #FFFFFF1A;
-  --kite-theme-border-subtle: #FFFFFF14;
+  --kite-theme-accent-lavender: #1A2142;
+  --kite-theme-border-luminous: #A9C8FF33;
+  --kite-theme-border-subtle: #A9C8FF1F;
   --kite-theme-focus-ring: #6FB1FF;
   --kite-theme-shadow-color: #00000000;
 }

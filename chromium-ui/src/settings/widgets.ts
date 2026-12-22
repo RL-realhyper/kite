@@ -6,6 +6,7 @@ import type { PrefValue, Prefs } from '../lib/prefs';
 import { isDarkTheme } from '../lib/theme';
 import { accentSet } from '../lib/color';
 import { focusRing } from '../components/controls';
+import { OLED_SKIES, type SkyPalette } from '../../../motion/sky';
 import chromiumVersion from '../../../CHROMIUM_VERSION?raw';
 import { CHANNEL_NAMES, currentChannel } from '../lib/channel';
 import { installedVersion, type UpdateInfo } from '../lib/updates';
@@ -138,25 +139,47 @@ export class AccentPicker extends PrefWidget {
   }
 }
 
-const SKIES = [
+const PHOTO_PREVIEW = `url("data:image/svg+xml,${encodeURIComponent(`<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 160 90" preserveAspectRatio="xMidYMid slice"><defs><linearGradient id="s" x2="0" y2="1"><stop stop-color="#2B3C6E"/><stop offset=".55" stop-color="#C98FA8"/><stop offset="1" stop-color="#FFD0A6"/></linearGradient></defs><path fill="url(#s)" d="M0 0h160v90H0z"/><circle cx="112" cy="42" r="8" fill="#FFF1DC"/><path fill="#6E6A97" d="M0 66l26-20 18 13 30-30 26 26 20-14 40 26v23H0z"/><path fill="#33365F" d="M0 78l34-19 26 14 34-18 30 16 36-12v31H0z"/><path fill="#151A38" d="M0 86l48-12 40 9 44-10 28 7v10H0z"/></svg>`)}") center / cover`;
+
+const SKIES: Array<{ value: string; name: string; bg: string; icon?: string }> = [
   { value: 'clock', name: 'Sky clock', bg: 'linear-gradient(90deg,#FFD98A,#BFDDFF 35%,#3A3470 70%,#070B1C)' },
   { value: 'dawn', name: 'Dawn', bg: 'linear-gradient(180deg,#CFC6FF,#FFE3EC 70%,#FFE8C2)' },
   { value: 'golden', name: 'Golden hour', bg: 'linear-gradient(180deg,#9FCBFF,#FFE3EC 65%,#FFD98A)' },
   { value: 'twilight', name: 'Twilight', bg: 'linear-gradient(180deg,#141B3D,#3A3470 70%,#F3A6C8)' },
   { value: 'stars', name: 'Starry night', bg: 'radial-gradient(1px 1px at 20% 30%,#fff,transparent),radial-gradient(1px 1px at 70% 20%,#fff,transparent),radial-gradient(1.5px 1.5px at 45% 60%,#fff,transparent),linear-gradient(180deg,#070B1C,#141B3D)' },
   { value: 'aurora', name: 'Aurora', bg: 'linear-gradient(160deg,#070B1C 20%,#1F6E6A 50%,#7C5CFF 75%,#070B1C)' },
-  { value: 'image', name: 'Your image', bg: 'repeating-linear-gradient(45deg,var(--kite-theme-bg-surface-sunken) 0 10px,transparent 10px 20px)' },
+  { value: 'photos', name: 'Photos', bg: PHOTO_PREVIEW },
+  { value: 'image', name: 'Your image', bg: 'var(--kite-theme-bg-surface-sunken)', icon: 'image' },
   { value: 'solid', name: 'Solid colour', bg: 'var(--kite-ui-accent)' },
   { value: 'plain', name: 'Plain', bg: 'var(--kite-theme-bg-canvas)' },
 ];
 
+const STARS = 'radial-gradient(1px 1px at 18% 26%,#fff,transparent),radial-gradient(1px 1px at 70% 18%,#fff,transparent),radial-gradient(1.5px 1.5px at 44% 48%,#cfd9ff,transparent),radial-gradient(1px 1px at 86% 52%,#fff,transparent)';
+const shade = (color: number[], strength = 1) => `rgb(${color.map((v) => Math.round(v * 255)).join(' ')} / ${strength})`;
+const onBlack = (sky: SkyPalette) => `${STARS},radial-gradient(110% 70% at 50% 112%,${shade(sky.glow, 0.85)},${shade(sky.low)} 48%,transparent 82%),#000`;
+const OLED_PREVIEWS: Record<string, string> = {
+  clock: `${STARS},linear-gradient(#000 38%,transparent),linear-gradient(90deg,${shade(OLED_SKIES.dawn.glow)},${shade(OLED_SKIES.day.glow)} 35%,${shade(OLED_SKIES.twilight.glow)} 70%,${shade(OLED_SKIES.night.low)})`,
+  dawn: onBlack(OLED_SKIES.dawn),
+  golden: onBlack(OLED_SKIES.golden),
+  twilight: onBlack(OLED_SKIES.twilight),
+  stars: `${STARS},radial-gradient(1px 1px at 30% 72%,#fff,transparent),radial-gradient(1px 1px at 60% 80%,#cfd9ff,transparent),#000`,
+  aurora: `${STARS},linear-gradient(160deg,transparent 22%,rgb(47 169 142 / 0.8) 48%,rgb(124 92 255 / 0.7) 66%,transparent 86%),#000`,
+  solid: 'radial-gradient(110% 80% at 50% 112%,var(--kite-ui-accent),transparent 80%),#000',
+  plain: '#000',
+};
+
 export class SkyPicker extends PrefWidget {
-  static styles = widgetStyles;
+  static styles = [widgetStyles, css`
+    .preview { display: grid; place-items: center; box-sizing: border-box; box-shadow: inset 0 0 0 1px var(--kite-theme-border-subtle); }
+    .preview kite-icon { color: var(--kite-theme-text-secondary); }
+  `];
+  private preview(value: string, bg: string) { return (this.get('appearance.theme') === 'oled' && OLED_PREVIEWS[value]) || bg; }
   render() {
     return html`<div class="grid">${SKIES.map((s) => html`
       <button class="tile" aria-pressed=${String(this.get('ntp.sky') === s.value)} @click=${() => this.set('ntp.sky', s.value)}>
-        <div class="preview" style="background:${s.bg}"></div><span class="name">${s.name}</span>
+        <div class="preview" style="background:${this.preview(s.value, s.bg)}">${s.icon ? html`<kite-icon name=${s.icon} size="22"></kite-icon>` : nothing}</div><span class="name">${s.name}</span>
       </button>`)}</div>
+      ${this.get('ntp.sky') === 'photos' ? html`<p class="muted">A new photo every day from unsplash.com, free for everyone to use. While this is on, Unsplash can see your internet address when a photo loads. Kite sends no cookies.</p>` : nothing}
       ${this.get('ntp.sky') === 'image' ? html`<p class="muted">Your image is copied into your Kite profile and never leaves this computer.</p>` : nothing}`;
   }
 }

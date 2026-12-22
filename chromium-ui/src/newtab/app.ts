@@ -7,7 +7,8 @@ import { applyAppearance } from '../lib/theme';
 import { focusRing } from '../components/controls';
 import '../components/update-note';
 import { demo } from '../lib/runtime';
-import { SKIES, cssGradient, isDark, paletteFor, startSky, type SkyHandle } from '../../../motion/sky';
+import { loadPhoto, photoOfTheDay, photoPage, type Photo } from '../lib/photos';
+import { cssGradient, isDark, paletteFor, startSky, type SkyHandle } from '../../../motion/sky';
 
 const ENGINES = [
   { value: 'duckduckgo', label: 'DuckDuckGo' }, { value: 'brave', label: 'Brave Search' }, { value: 'startpage', label: 'Startpage' },
@@ -26,7 +27,7 @@ function greeting(hour: number) {
 export class NewTabApp extends LitElement {
   static properties = {
     prefs: { state: true }, shortcuts: { state: true }, blocked: { state: true }, now: { state: true }, customizing: { state: true },
-    adding: { state: true }, engineMenu: { state: true }, toast: { state: true }, live: { state: true }, flock: { state: true },
+    adding: { state: true }, engineMenu: { state: true }, toast: { state: true }, live: { state: true }, flock: { state: true }, photo: { state: true },
   };
   prefs: Prefs = {};
   shortcuts: Shortcut[] = [];
@@ -38,6 +39,8 @@ export class NewTabApp extends LitElement {
   toast = '';
   live = false;
   flock = 0;
+  photo: { info: Photo; address: string } | null = null;
+  private unreachable: Photo | null = null;
   private sky: SkyHandle | null = null;
   private skyName = '';
   private timers: number[] = [];
@@ -49,6 +52,15 @@ export class NewTabApp extends LitElement {
     :host { position: fixed; inset: 0; overflow: hidden; display: block; color: var(--kite-theme-text-primary); font-family: var(--kite-font-family-ui); }
     .backdrop, canvas { position: absolute; inset: 0; width: 100%; height: 100%; }
     .backdrop { background-size: cover; background-position: center; transition: background 1.2s; }
+    .photo { position: absolute; inset: 0; background-size: cover; background-position: center; animation: arrive 1.1s var(--kite-motion-easing-standard); }
+    .shade { position: absolute; inset: 0; background: linear-gradient(rgb(7 11 28 / 0.42), rgb(7 11 28 / 0.3) 45%, rgb(7 11 28 / 0.56)); }
+    .shade.oled { background: linear-gradient(#000 0, rgb(0 0 0 / 0.52) 26%, rgb(0 0 0 / 0.46) 64%, #000 100%); }
+    @keyframes arrive { from { opacity: 0; transform: scale(1.04); filter: blur(14px); } }
+    .credit { position: absolute; left: 50%; bottom: 24px; transform: translateX(-50%); display: inline-flex; align-items: center; gap: 4px; height: 40px; padding: 0 4px 0 16px; border-radius: 999px; white-space: nowrap; font: 500 13px/1 var(--kite-font-family-ui); color: var(--kite-theme-text-secondary); }
+    .credit a { color: var(--kite-theme-text-primary); text-decoration: none; }
+    .credit a:hover { text-decoration: underline; }
+    .credit .next { display: grid; place-items: center; width: 32px; height: 32px; padding: 0; border: none; border-radius: 50%; background: none; color: inherit; cursor: pointer; }
+    .credit .next:hover { background: var(--kite-theme-bg-surface-strong); color: var(--kite-theme-text-primary); }
     canvas { opacity: 0; transition: opacity 1s; }
     canvas.live { opacity: 1; }
     .glass { background: var(--kite-theme-bg-surface); backdrop-filter: blur(24px) saturate(1.2); box-shadow: inset 0 0 0 1px var(--kite-theme-border-luminous); }
@@ -92,6 +104,7 @@ export class NewTabApp extends LitElement {
       .tiles { gap: 12px; }
       .chip { left: 50%; transform: translateX(-50%); white-space: nowrap; }
       .chip .local { display: none; }
+      .credit { bottom: 76px; }
     }
     .corner { position: absolute; right: 24px; bottom: 24px; }
     .update { position: absolute; z-index: 3; left: 50%; top: 20px; width: min(560px, calc(100% - 32px)); transform: translateX(-50%); }
@@ -164,7 +177,7 @@ export class NewTabApp extends LitElement {
 
   private followClock = () => {
     this.now = new Date();
-    if (this.skyName === 'clock') this.applyLook();
+    if (this.skyName === 'clock' || this.skyName === 'photos') this.applyLook();
     clearTimeout(this.clockTimer);
     this.clockTimer = window.setTimeout(this.followClock, 60_050 - (this.now.getTime() % 60_000));
   };
@@ -176,28 +189,62 @@ export class NewTabApp extends LitElement {
   private applyLook() {
     applyAppearance(this.prefs);
     const name = this.skyPref;
-    const live = !['image', 'solid', 'plain'].includes(name);
+    const live = !['image', 'photos', 'solid', 'plain'].includes(name);
     this.oled = document.documentElement.dataset.theme === 'oled';
-    if (live && !this.oled) document.documentElement.dataset.theme = isDark(paletteFor(name, this.now)) ? 'twilight' : 'day';
+    if (name === 'photos') this.showPhoto(); else this.photo = null;
+    if (!this.oled && (live || name === 'photos')) document.documentElement.dataset.theme = this.photo || isDark(paletteFor(name === 'photos' ? 'clock' : name, this.now)) ? 'twilight' : 'day';
     if (name !== this.skyName) {
       this.skyName = name;
       this.sky?.stop();
       this.sky = null;
       this.updateComplete.then(() => {
         const canvas = this.renderRoot.querySelector<HTMLCanvasElement>('canvas');
-        if (live && canvas) this.sky = startSky(canvas, { palette: () => (this.oled ? SKIES.oled : paletteFor(this.skyPref, new Date())) });
+        if (live && canvas) this.sky = startSky(canvas, { palette: () => paletteFor(this.skyPref, new Date(), this.oled) });
         this.live = !!this.sky;
       });
     }
     this.requestUpdate();
   }
 
+  private showPhoto() {
+    const info = photoOfTheDay(this.now, Number(this.prefs['ntp.photoStep'] ?? 0));
+    if (this.photo?.info === info || (this.unreachable === info && !navigator.onLine)) return;
+    this.photo = { info, address: '' };
+    loadPhoto(info).then(
+      (address) => { if (this.photo?.info === info) this.photo = { info, address }; },
+      () => {
+        if (this.photo?.info !== info) return;
+        this.unreachable = info;
+        this.photo = null;
+        if (!this.oled) document.documentElement.dataset.theme = isDark(paletteFor('clock', this.now)) ? 'twilight' : 'day';
+      },
+    );
+  }
+
+  private nextPhoto() { this.set('ntp.photoStep', Number(this.prefs['ntp.photoStep'] ?? 0) + 1); }
+
+  private renderPhoto() {
+    const name = this.skyPref;
+    const shade = html`<div class="shade ${this.oled ? 'oled' : ''}"></div>`;
+    if (name === 'image' && this.oled) return shade;
+    if (name !== 'photos' || !this.photo) return nothing;
+    return html`${this.photo.address ? html`<div class="photo" style="background-image:url('${this.photo.address}')"></div>` : nothing}${shade}`;
+  }
+
+  private renderCredit() {
+    if (!this.photo?.address) return nothing;
+    const page = photoPage(this.photo.info);
+    return html`<div class="credit glass"><span>${t('Photo by {0}', this.photo.info.by)} · <a href=${page} @click=${(e: Event) => { e.preventDefault(); bridge().navigate(page); }}>Unsplash</a></span>
+      <button class="next" aria-label="Next photo" title="Next photo" @click=${() => this.nextPhoto()}><kite-icon name="forward" size="16"></kite-icon></button></div>`;
+  }
+
   private backdrop(): string {
     const name = this.skyPref;
-    if (name === 'image') { const img = localStorage.getItem(IMAGE_KEY); return img ? `url("${img}") center / cover` : cssGradient(paletteFor('day')); }
-    if (name === 'solid') return 'var(--kite-ui-accent)';
+    if (name === 'photos') return this.photo ? `linear-gradient(${this.photo.info.high}, ${this.photo.info.low})` : cssGradient(paletteFor('clock', this.now, this.oled));
+    if (name === 'image') { const img = localStorage.getItem(IMAGE_KEY); return img ? `url("${img}") center / cover` : cssGradient(paletteFor('day', this.now, this.oled)); }
+    if (name === 'solid') return this.oled ? 'radial-gradient(120% 78% at 50% 108%, color-mix(in srgb, var(--kite-ui-accent) 62%, #000), color-mix(in srgb, var(--kite-ui-accent) 18%, #000) 45%, #000 78%)' : 'var(--kite-ui-accent)';
     if (name === 'plain') return 'var(--kite-theme-bg-canvas)';
-    return cssGradient(paletteFor(name, this.now));
+    return cssGradient(paletteFor(name, this.now, this.oled));
   }
 
   updated() {
@@ -268,6 +315,11 @@ export class NewTabApp extends LitElement {
     this.adding = false;
   }
 
+  private chooseSky(key: string, value: PrefValue) {
+    if (value === 'image' && !localStorage.getItem(IMAGE_KEY)) { this.pickImage(); return; }
+    this.set(key, value);
+  }
+
   private pickImage() {
     const input = Object.assign(document.createElement('input'), { type: 'file', accept: 'image/*' });
     input.onchange = () => {
@@ -329,9 +381,9 @@ export class NewTabApp extends LitElement {
     return html`<aside role="dialog" aria-label="Customize new tab">
       <kite-button class="close" tone="ghost" icon="close" aria-label="Close" @click=${() => (this.customizing = false)}></kite-button>
       <h2>Make it yours</h2>
-      <p class="note">Everything stays on this computer.</p>
+      <p class="note">Your choices stay on this computer.</p>
       <h3>Sky</h3>
-      <kite-sky-picker .prefs=${p} @pref-change=${(e: CustomEvent) => this.set(e.detail.key, e.detail.value)}></kite-sky-picker>
+      <kite-sky-picker .prefs=${p} @pref-change=${(e: CustomEvent) => this.chooseSky(e.detail.key, e.detail.value)}></kite-sky-picker>
       <div class="opt"><span>Your own image</span><kite-button @click=${() => this.pickImage()}>Choose image</kite-button></div>
       <h3>On the page</h3>
       ${toggle('ntp.greeting', 'Greeting')}
@@ -352,6 +404,7 @@ export class NewTabApp extends LitElement {
     const when = `${this.now.toLocaleDateString([], { weekday: 'long', day: 'numeric', month: 'long' })} · ${this.now.toLocaleTimeString([], { hour: 'numeric', minute: '2-digit' })}`;
     return html`
       <div class="backdrop" style="background:${this.backdrop()}"></div>
+      ${this.renderPhoto()}
       <canvas class=${this.live ? 'live' : ''} aria-hidden="true"></canvas>
       ${p['ntp.kite'] ? this.renderKite() : nothing}
       <main class="center ${p['ntp.searchPosition'] === 'top' ? 'top' : ''}">
@@ -377,6 +430,7 @@ export class NewTabApp extends LitElement {
       </main>
       ${demo ? nothing : html`<div class="update"><kite-update-note></kite-update-note></div>`}
       ${p['ntp.stats'] && this.blocked !== null ? html`<div class="chip glass"><kite-icon name="shield-check" size="16"></kite-icon><span>${t('{0} trackers blocked this week', this.blocked.toLocaleString())} <span class="local">· stays on this device</span></span></div>` : nothing}
+      ${this.renderCredit()}
       ${demo ? nothing : html`<div class="corner"><button class="round glass" aria-label="Customize new tab" title="Customize" @click=${() => (this.customizing = !this.customizing)}><kite-icon name="settings" size="18"></kite-icon></button></div>`}
       ${this.customizing ? this.renderCustomize() : nothing}
       ${this.adding ? this.renderAddDialog() : nothing}
