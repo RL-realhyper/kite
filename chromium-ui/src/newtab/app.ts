@@ -1,11 +1,12 @@
 import { LitElement, css, nothing } from 'lit';
 import { html, t } from '../lib/i18n';
-import { CHANNEL_KITES, currentChannel } from '../lib/channel';
 import { bridge, type Shortcut } from '../lib/bridge';
+import { greeting } from '../lib/greeting';
 import type { PrefValue, Prefs } from '../lib/prefs';
 import { applyAppearance } from '../lib/theme';
 import { focusRing } from '../components/controls';
 import '../components/update-note';
+import { kiteDrawing } from '../components/kite-drawing';
 import { demo } from '../lib/runtime';
 import { loadPhoto, photoOfTheDay, photoPage, type Photo } from '../lib/photos';
 import { cssGradient, isDark, paletteFor, startSky, type SkyHandle } from '../../../motion/sky';
@@ -16,13 +17,6 @@ const ENGINES = [
 ];
 const KONAMI = ['ArrowUp', 'ArrowUp', 'ArrowDown', 'ArrowDown', 'ArrowLeft', 'ArrowRight', 'ArrowLeft', 'ArrowRight', 'b', 'a'];
 const IMAGE_KEY = 'kite.ntp.image';
-
-function greeting(hour: number) {
-  if (hour < 5) return t('Good night');
-  if (hour < 12) return t('Good morning');
-  if (hour < 18) return t('Good afternoon');
-  return t('Good evening');
-}
 
 export class NewTabApp extends LitElement {
   static properties = {
@@ -337,18 +331,9 @@ export class NewTabApp extends LitElement {
   }
 
   private renderKite() {
-    const k = CHANNEL_KITES[currentChannel()];
     return html`<div class="kite-layer" aria-hidden="true">
       <svg class="string"><path class="line" d=""></path></svg>
-      <svg class="kite" viewBox="14 4 36 58">
-        <defs>
-          <linearGradient id="kl" x1="17" y1="5" x2="32" y2="43" gradientUnits="userSpaceOnUse"><stop offset="0" stop-color=${k.leftTop}/><stop offset="1" stop-color=${k.leftBottom}/></linearGradient>
-          <linearGradient id="kr" x1="47" y1="5" x2="32" y2="43" gradientUnits="userSpaceOnUse"><stop offset="0" stop-color=${k.rightTop}/><stop offset="1" stop-color=${k.rightBottom}/></linearGradient>
-        </defs>
-        <path d="M31.2 5.6L17 19 31.2 42.2z" fill="url(#kl)"/><path d="M32.8 5.6L47 19 32.8 42.2z" fill="url(#kr)"/>
-        <g class="tail"><path d="M32 43c1.2 5-5.2 5.6-3.6 10.2 1.2 3.4 5.6 3.4 5.6 7.8" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round"/>
-          <path d="M26.4 49.2l3.2 1.6-3.2 1.6z" fill="#FFD98A"/><path d="M32.8 49.2l-3.2 1.6 3.2 1.6z" fill="#FFD98A"/><path d="M30.6 56.2l3.2 1.6-3.2 1.6z" fill="#FFD98A"/><path d="M37 56.2l-3.2 1.6 3.2 1.6z" fill="#FFD98A"/></g>
-      </svg>
+      ${kiteDrawing()}
     </div>`;
   }
 
