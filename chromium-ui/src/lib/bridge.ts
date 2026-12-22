@@ -10,8 +10,8 @@ import { checkPassword, type BreachResult } from './breach';
 import { t } from './words';
 import { SiteShieldStore, sampleBlocked, type BlockedItem, type SiteShield } from './site-shield';
 import {
-  NATIVE_PREFS, addNativeListener, engineName, hasNativeSettings, sendMessage, sendWithPromise,
-  type NativeEntry, type NativeSnapshot, type SearchEngine,
+  DNS_ADDRESS, DNS_MODE, NATIVE_PREFS, addNativeListener, engineName, hasNativeSettings, secureDnsAddress, secureDnsChoice,
+  sendMessage, sendWithPromise, type NativeEntry, type NativeSnapshot, type SearchEngine,
 } from './native-prefs';
 
 export type ImportItem = 'bookmarks' | 'history' | 'searchEngines' | 'passwords';
@@ -496,6 +496,9 @@ class NativeBridge extends LocalBridge {
       const value = mapping.fromNative(entry.value);
       if (value !== undefined) prefs[key] = value;
     }
+    if (this.native[DNS_MODE]) {
+      prefs['privacy.secureDns'] = secureDnsChoice(this.native[DNS_MODE].value, this.native[DNS_ADDRESS]?.value, this.kite['privacy.secureDns']);
+    }
     const engine = this.engines.find((e) => e.isDefault);
     if (engine) prefs['search.engine'] = engineName(engine);
     if (this.profileName) prefs['profile.name'] = this.profileName;
@@ -540,7 +543,8 @@ class NativeBridge extends LocalBridge {
       if (engine) this.engines = await sendWithPromise<SearchEngine[]>('kiteSetSearchEngine', engine.id);
       return;
     }
-    const mapping = NATIVE_PREFS[key];
+    const secureDns = key.startsWith('privacy.secureDns') ? this.prefs : undefined;
+    const mapping = key === 'privacy.secureDns' ? undefined : NATIVE_PREFS[key];
     if (mapping) {
       const nativeValue = key === 'appearance.theme' && value === 'oled' ? 2 : mapping.toNative(value);
       if (nativeValue !== undefined && this.native[mapping.pref]?.editable) {
@@ -550,7 +554,21 @@ class NativeBridge extends LocalBridge {
     }
     this.kite = { ...this.kite, [key]: value };
     await sendWithPromise('kiteSetKitePrefs', this.kite).catch(() => undefined);
+    if (secureDns) await this.applySecureDns(secureDns);
   }
+
+  private async setNative(pref: string, value: boolean | number | string) {
+    if (!this.native[pref]?.editable) return false;
+    return sendWithPromise('kiteSetPref', pref, value).then(() => true, () => false);
+  }
+
+  private async applySecureDns({ 'privacy.secureDns': choice, 'privacy.secureDnsCustom': custom }: Prefs) {
+    const address = secureDnsAddress(String(choice), custom);
+    await this.setNative(DNS_MODE, 'automatic');
+    if (address && await this.setNative(DNS_ADDRESS, address)) await this.setNative(DNS_MODE, 'secure');
+  }
+
+  restart() { sendMessage('kiteRestart'); }
 
   override async resetPrefs(prefix?: string) {
     await this.ready.catch(() => undefined);

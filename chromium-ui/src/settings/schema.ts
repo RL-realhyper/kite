@@ -7,6 +7,7 @@ interface Base {
   description?: string;
   platforms?: Platform[];
   requires?: string;
+  restart?: boolean;
   keywords?: string;
 }
 
@@ -59,11 +60,16 @@ export const CATEGORIES: Category[] = [
         { kind: 'toggle', key: 'appearance.compactAddressBar', label: 'Compact address bar' },
         { kind: 'select', key: 'appearance.showBookmarksBar', label: 'Bookmarks bar', options: [o('always', 'Always show'), o('ntp', 'Only on the new tab page'), o('never', 'Never')] },
         { kind: 'toggle', key: 'appearance.showHomeButton', label: 'Show home button' },
+        { kind: 'segmented', key: 'appearance.homePage', label: 'The home button opens', requires: 'appearance.showHomeButton', options: [o('ntp', 'New tab'), o('page', 'A website')] },
+        { kind: 'text', key: 'appearance.homeAddress', label: 'Home page address', placeholder: 'example.com', requires: 'appearance.homePage=page', keywords: 'homepage start page' },
+        { kind: 'toggle', key: 'appearance.systemTitleBar', label: 'Use the system title bar and borders', platforms: ['linux'] },
+        { kind: 'toggle', key: 'appearance.fullscreenToolbar', label: 'Keep the toolbar visible in full screen', platforms: ['mac'] },
         { kind: 'widget', widget: 'kite-toolbar-editor', label: 'Toolbar buttons', keywords: 'toolbar customize buttons' },
       ] },
       { title: 'Text', rows: [
         { kind: 'select', key: 'appearance.fontStandard', label: 'Page font', options: [o('Plus Jakarta Sans', 'Plus Jakarta Sans'), o('system-ui', 'System font'), o('Georgia', 'Serif'), o('Atkinson Hyperlegible', 'Atkinson Hyperlegible')] },
         { kind: 'slider', key: 'appearance.fontSize', label: 'Font size', min: 12, max: 24, step: 1, unit: 'px' },
+        { kind: 'slider', key: 'appearance.minFontSize', label: 'Smallest font size', description: 'Text on pages never gets smaller than this.', min: 0, max: 24, step: 1, unit: 'px' },
         { kind: 'slider', key: 'appearance.pageZoom', label: 'Default page zoom', min: 50, max: 200, step: 10, unit: '%' },
       ] },
       { title: 'Motion and sound', rows: [
@@ -105,6 +111,8 @@ export const CATEGORIES: Category[] = [
         { kind: 'select', key: 'tabs.newTabPosition', label: 'Open new tabs', options: [o('after-current', 'Next to the current tab'), o('end', 'At the end')] },
         { kind: 'toggle', key: 'tabs.doubleClickToClose', label: 'Double-click a tab to close it' },
         { kind: 'toggle', key: 'tabs.scrollToSwitch', label: 'Scroll over the tab strip to switch tabs' },
+        { kind: 'toggle', key: 'tabs.recentFirst', label: 'Ctrl+Tab goes to the tab you used last', description: 'Turn this off to move through tabs from left to right.' },
+        { kind: 'toggle', key: 'tabs.splitByDragging', label: 'Drag a link to the side of the window to open it side by side' },
       ] },
       { title: 'Tab groups', rows: [
         { kind: 'toggle', key: 'tabs.groups.autoGroup', label: 'Group related tabs automatically', description: 'Tabs you open from the same page start a group together. Name it, colour it, or drag tabs out any time.' },
@@ -163,10 +171,11 @@ export const CATEGORIES: Category[] = [
         { kind: 'toggle', key: 'privacy.languageFingerprint', label: 'Hide my exact language preferences from sites' },
         { kind: 'toggle', key: 'privacy.blockRecall', label: 'Block Windows Recall from capturing Kite', platforms: ['win'] },
         { kind: 'toggle', key: 'privacy.preload', label: 'Preload pages for faster browsing', description: 'Off by default: preloading can contact sites you never visit.' },
+        { kind: 'toggle', key: 'privacy.paymentCheck', label: 'Let sites check if you have a saved payment method', description: 'They only learn yes or no, never the card itself.' },
       ] },
       { title: 'Connection', rows: [
-        { kind: 'select', key: 'privacy.secureDns', label: 'Secure DNS', options: [o('mullvad', 'Mullvad DNS'), o('quad9', 'Quad9'), o('custom', 'Custom'), o('system', 'Use my system’s DNS')] },
-        { kind: 'text', key: 'privacy.secureDnsCustom', label: 'Custom DNS-over-HTTPS address', placeholder: 'https://dns.example/dns-query' },
+        { kind: 'select', key: 'privacy.secureDns', label: 'Secure DNS', description: 'Encrypts the list of sites you look up. If the server you choose can’t be reached, pages won’t load until you switch back.', options: [o('mullvad', 'Mullvad DNS'), o('quad9', 'Quad9'), o('custom', 'Custom'), o('system', 'Use my system’s DNS')] },
+        { kind: 'text', key: 'privacy.secureDnsCustom', label: 'Custom DNS-over-HTTPS address', placeholder: 'https://dns.example/dns-query', requires: 'privacy.secureDns=custom' },
         { kind: 'select', key: 'privacy.webrtcPolicy', label: 'WebRTC IP handling', description: 'Controls whether video-call features can reveal your IP address.', options: [o('disable_non_proxied_udp', 'Never reveal my IP (recommended)'), o('default_public_interface_only', 'Public address only'), o('default', 'Default')] },
       ] },
       { title: 'Security', rows: [
@@ -280,6 +289,8 @@ export const CATEGORIES: Category[] = [
         { kind: 'toggle', key: 'downloads.showBubble', label: 'Show download progress in the toolbar' },
         { kind: 'toggle', key: 'downloads.showSpeed', label: 'Show download speed (MB/s)' },
         { kind: 'toggle', key: 'downloads.parallel', label: 'Download large files over several connections', description: 'Usually faster on quick connections.' },
+        { kind: 'toggle', key: 'downloads.showWhenDone', label: 'Show downloads when they finish' },
+        { kind: 'toggle', key: 'downloads.savePdf', label: 'Download PDF files instead of opening them in Kite' },
         { kind: 'toggle', key: 'downloads.blockInsecure', label: 'Block downloads that aren’t secure' },
       ] },
     ],
@@ -331,6 +342,7 @@ export const CATEGORIES: Category[] = [
         { kind: 'select', key: 'performance.energySaver', label: 'Energy Saver', description: 'Limits background activity and visual effects to make your battery last longer.', options: [o('battery-low', 'When battery is low'), o('unplugged', 'Whenever unplugged'), o('off', 'Off')] },
         { kind: 'toggle', key: 'performance.backgroundThrottle', label: 'Slow down background tabs' },
         { kind: 'toggle', key: 'performance.efficiencyBadge', label: 'Show how much memory each tab uses on hover' },
+        { kind: 'toggle', key: 'performance.slowTabs', label: 'Tell me when a tab slows my computer down', description: 'Kite suggests which tabs to put to sleep.' },
       ] },
     ],
   },
@@ -338,13 +350,15 @@ export const CATEGORIES: Category[] = [
     id: 'system', title: 'System', icon: 'settings',
     sections: [
       { title: 'System', rows: [
-        { kind: 'toggle', key: 'performance.gpu', label: 'Use graphics acceleration when available' },
-        { kind: 'toggle', key: 'system.startupBoost', label: 'Start Kite faster', description: 'Keeps a small part of Kite ready after you sign in to your computer.' },
-        { kind: 'toggle', key: 'system.background', label: 'Keep running in the background when closed' },
+        { kind: 'toggle', key: 'performance.gpu', label: 'Use graphics acceleration when available', description: 'Turn this off only if pages flicker or look wrong.', restart: true, keywords: 'hardware acceleration gpu' },
+        { kind: 'toggle', key: 'system.background', label: 'Keep Kite running in the background', description: 'Kite stays in your system tray after you close the last window, so notifications and sync keep working and it opens right away. Choose Exit in the tray menu to close it completely.', platforms: ['win', 'linux'], keywords: 'tray close background' },
+        { kind: 'toggle', key: 'system.startupBoost', label: 'Start Kite when I sign in to my computer', description: 'It waits in the tray without opening a window.', platforms: ['win'], requires: 'system.background', keywords: 'startup boost autostart' },
+        { kind: 'toggle', key: 'system.confirmQuit', label: 'Ask before quitting with ⌘Q', platforms: ['mac'] },
         { kind: 'toggle', key: 'system.fullscreenReminder', label: 'Show “press Esc to exit” in full screen' },
         { kind: 'toggle', key: 'system.mediaKeys', label: 'Control media with keyboard media keys' },
         { kind: 'select', key: 'system.notifications', label: 'Site notifications', options: [o('quiet', 'Quiet: no pop-ups, just a badge'), o('ask', 'Ask each site'), o('block', 'Block all')] },
         { kind: 'toggle', key: 'system.drm', label: 'Play protected content (DRM)', description: 'Some streaming services need this. Kite downloads the decryption module only when you turn it on.' },
+        { kind: 'toggle', key: 'system.defaultPrinter', label: 'Print with my computer’s default printer', description: 'Instead of the printer you used last.' },
         { kind: 'link', label: 'Your computer’s proxy settings', action: 'open-proxy', external: true },
         { kind: 'link', label: 'Keyboard shortcuts', action: 'shortcuts' },
       ] },

@@ -28,6 +28,12 @@ const DOORS: Record<string, Section> = {
     door('downloads', 'All downloads', 'kite/downloads', 'Everything you downloaded, with speed and progress.'),
     door('file', 'Look inside a file', 'kite/files', 'Preview text, tables, images and more without uploading anything.'),
   ] },
+  a11y: { title: 'More accessibility', rows: [
+    door('eye', 'All accessibility options', 'settings/accessibility', 'Captions, keyboard and reading options from Chromium.'),
+  ] },
+  performance: { title: 'Sites that stay awake', rows: [
+    door('bolt', 'Always keep these sites active', 'settings/performance', 'Choose sites that Memory Saver never puts to sleep.'),
+  ] },
   languages: { title: 'More languages', rows: [
     door('globe', 'Language list', 'settings/languages', 'Choose the languages you read and the ones Kite checks spelling in.'),
   ] },
@@ -37,6 +43,7 @@ const DOORS: Record<string, Section> = {
   ] },
   system: { title: 'More from the browser', rows: [
     door('settings', 'All browser settings', 'settings', 'Every Chromium setting, including site permissions, passwords and profiles.'),
+    door('globe', 'Proxy', 'settings/system', 'Opens your computer’s proxy settings from Chromium’s system page.'),
     door('info', 'Version and engine details', 'version'),
   ] },
 };

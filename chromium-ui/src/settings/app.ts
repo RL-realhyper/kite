@@ -25,12 +25,13 @@ function rowText(row: Row): string {
 }
 
 export class SettingsApp extends LitElement {
-  static properties = { prefs: { state: true }, categories: { state: true }, page: { state: true }, query: { state: true }, toast: { state: true }, navOpen: { state: true } };
+  static properties = { prefs: { state: true }, categories: { state: true }, page: { state: true }, query: { state: true }, toast: { state: true }, waiting: { state: true }, navOpen: { state: true } };
   prefs: Prefs = {};
   categories: Category[] = CATEGORIES;
   page = 'start';
   query = '';
   toast = '';
+  waiting = new Set<string>();
   navOpen = false;
   private platform = currentPlatform();
   private toastTimer?: number;
@@ -79,6 +80,7 @@ export class SettingsApp extends LitElement {
     .text { flex: 1; min-width: 0; }
     .label { font: 500 15px/1.4 var(--kite-font-family-ui); }
     .desc { margin-top: 2px; font: 400 13px/1.5 var(--kite-font-family-ui); color: var(--kite-theme-text-secondary); }
+    .restart { display: flex; flex-wrap: wrap; align-items: center; gap: 12px; margin-top: 10px; font: 500 13px/1.5 var(--kite-font-family-ui); color: var(--kite-theme-text-primary); }
     .crumb { font: 600 12px/1 var(--kite-font-family-ui); letter-spacing: 0.06em; text-transform: uppercase; color: var(--kite-ui-accent); margin-bottom: 6px; }
     input.field { width: 260px; padding: 9px 14px; border-radius: var(--kite-radius-control); border: 1px solid var(--kite-theme-border-subtle); background: var(--kite-theme-bg-surface-sunken); color: var(--kite-theme-text-primary); font: 400 14px/1.3 var(--kite-font-family-ui); }
     .sites { display: flex; flex-direction: column; gap: 8px; }
@@ -171,7 +173,11 @@ export class SettingsApp extends LitElement {
 
   private control(row: Row): TemplateResult | typeof nothing {
     const v = 'key' in row ? this.prefs[row.key] : undefined;
-    const set = (value: PrefValue) => 'key' in row && this.setPref(row.key, value);
+    const set = (value: PrefValue) => {
+      if (!('key' in row)) return;
+      if (row.restart && nativeSettings()) this.waitForRestart(row.key);
+      this.setPref(row.key, value);
+    };
     switch (row.kind) {
       case 'toggle': return html`<kite-switch label=${row.label} ?checked=${Boolean(v)} @change=${(e: CustomEvent) => set(e.detail)}></kite-switch>`;
       case 'select': return html`<kite-select label=${row.label} .value=${String(v)} .options=${row.options} @change=${(e: CustomEvent) => set(e.detail)}></kite-select>`;
@@ -199,12 +205,29 @@ export class SettingsApp extends LitElement {
         <form class="site" @submit=${add}><input class="field" placeholder="example.com" aria-label="Add a site" /><kite-button tone="secondary" @click=${(e: Event) => (e.currentTarget as HTMLElement).closest('form')!.requestSubmit()}>Add</kite-button></form></div>`;
   }
 
+  private meets(requires?: string): boolean {
+    if (!requires) return true;
+    const [key, value] = requires.split('=');
+    return value === undefined ? Boolean(this.prefs[key]) : String(this.prefs[key]) === value;
+  }
+
+  private waitForRestart(key: string) {
+    const waiting = new Set(this.waiting);
+    if (!waiting.delete(key)) waiting.add(key);
+    this.waiting = waiting;
+  }
+
+  private restartNote(row: Row) {
+    if (!row.restart || !('key' in row) || !this.waiting.has(row.key)) return nothing;
+    return html`<div class="restart"><span>Restart Kite to finish this change.</span><kite-button tone="secondary" @click=${() => nativeSettings()?.restart()}>Restart now</kite-button></div>`;
+  }
+
   private renderRow(row: Row, crumb?: string) {
     if (row.platforms && !row.platforms.includes(this.platform)) return nothing;
     const native = nativeSettings();
-    const disabled = (row.requires ? !this.prefs[row.requires] : false) || (native ? isLocked(row, native) : false);
+    const disabled = !this.meets(row.requires) || (native ? isLocked(row, native) : false);
     const cls = (extra: string) => `row ${extra} ${disabled ? 'disabled' : ''}`;
-    const head = (row.label || crumb) ? html`<div class="text">${crumb ? html`<div class="crumb">${crumb}</div>` : nothing}${row.label ? html`<div class="label">${row.label}</div>` : nothing}${row.description ? html`<div class="desc">${row.description}</div>` : nothing}</div>` : nothing;
+    const head = (row.label || crumb) ? html`<div class="text">${crumb ? html`<div class="crumb">${crumb}</div>` : nothing}${row.label ? html`<div class="label">${row.label}</div>` : nothing}${row.description ? html`<div class="desc">${row.description}</div>` : nothing}${this.restartNote(row)}</div>` : nothing;
     if (row.kind === 'widget') {
       const tag = unsafeStatic(row.widget);
       return html`<div class=${cls('stack')}>${head}${staticHtml`<${tag} .prefs=${this.prefs}></${tag}>`}</div>`;

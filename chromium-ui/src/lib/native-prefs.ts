@@ -33,6 +33,12 @@ const flag = (pref: string): NativeMapping => ({
   fromNative: (value) => (typeof value === 'boolean' ? value : undefined),
 });
 
+const inverse = (pref: string): NativeMapping => ({
+  pref,
+  toNative: (value) => !value,
+  fromNative: (value) => (typeof value === 'boolean' ? !value : undefined),
+});
+
 const table = (pref: string, values: Record<string, NativeValue>): NativeMapping => ({
   pref,
   choices: Object.keys(values),
@@ -51,6 +57,46 @@ const number = (pref: string, min: number, max: number): NativeMapping => ({
   toNative: (value) => Math.min(max, Math.max(min, Math.round(Number(value)))),
   fromNative: (value) => (typeof value === 'number' ? value : undefined),
 });
+
+export const SECURE_DNS: Record<string, string> = {
+  mullvad: 'https://dns.mullvad.net/dns-query',
+  quad9: 'https://dns.quad9.net/dns-query',
+};
+
+export const DNS_MODE = 'dns_over_https.mode';
+export const DNS_ADDRESS = 'dns_over_https.templates';
+
+export function secureDnsAddress(choice: string, custom: PrefValue | undefined): string {
+  if (choice !== 'custom') return SECURE_DNS[choice] ?? '';
+  const text = String(custom ?? '').trim();
+  return !text || /^https:\/\//i.test(text) ? text : `https://${text}`;
+}
+
+export function webAddress(value: PrefValue): string | undefined {
+  const text = String(value ?? '').trim();
+  if (!text) return '';
+  try {
+    const url = new URL(/^https?:\/\//i.test(text) ? text : `https://${text}`);
+    return url.hostname.includes('.') || url.hostname === 'localhost' ? url.href : undefined;
+  } catch { return undefined; }
+}
+
+const website = (pref: string): NativeMapping => ({
+  pref,
+  toNative: webAddress,
+  fromNative: (value) => (typeof value === 'string' && /^https?:/.test(value) ? value : ''),
+});
+
+export function secureDnsChoice(mode: NativeValue | undefined, address: NativeValue | undefined, chosen: PrefValue | undefined): string {
+  if (mode !== 'secure') return chosen === 'custom' ? 'custom' : 'system';
+  return Object.keys(SECURE_DNS).find((name) => SECURE_DNS[name] === address) ?? 'custom';
+}
+
+const secureDns: NativeMapping = {
+  pref: DNS_MODE,
+  toNative: (value) => (value === 'system' ? 'automatic' : 'secure'),
+  fromNative: (value) => (value === 'secure' ? 'secure' : 'system'),
+};
 
 const OPAQUE = 0xff000000;
 
@@ -78,9 +124,18 @@ export const NATIVE_PREFS: Record<string, NativeMapping> = {
   'appearance.showHomeButton': flag('browser.show_home_button'),
   'appearance.showBookmarksBar': table('bookmark_bar.show_on_all_tabs', { always: true, ntp: false }),
   'appearance.fontSize': number('webkit.webprefs.default_font_size', 9, 72),
+  'appearance.minFontSize': number('webkit.webprefs.minimum_font_size', 0, 24),
+  'appearance.pageZoom': number('page.zoom', 25, 500),
+  'appearance.homePage': table('homepage_is_newtabpage', { ntp: true, page: false }),
+  'appearance.homeAddress': website('homepage'),
+  'appearance.systemTitleBar': inverse('browser.custom_chrome_frame'),
+  'appearance.fullscreenToolbar': flag('browser.show_fullscreen_toolbar'),
   'tabs.layout': table('vertical_tabs.enabled', { horizontal: false, vertical: true }),
   'tabs.openOnHover': flag('vertical_tabs.expand_on_hover'),
   'tabs.autohide': flag('kite.hide_tab_sidebar'),
+  'tabs.hoverPreview': flag('browser.hovercard.image_previews_enabled'),
+  'tabs.recentFirst': flag('browser.ctrl_tab_mru'),
+  'tabs.splitByDragging': flag('browser.split_view_drag_and_drop_enabled'),
   'tabs.groups.autoGroup': flag('kite.group_tabs'),
   'system.updatesCheck': flag('kite.updates.tell'),
   'system.updatesAuto': flag('kite.updates.install'),
@@ -96,6 +151,8 @@ export const NATIVE_PREFS: Record<string, NativeMapping> = {
     default_public_and_private_interfaces: 'default_public_and_private_interfaces',
     default: 'default',
   }),
+  'privacy.secureDns': secureDns,
+  'privacy.paymentCheck': flag('payments.can_make_payment_enabled'),
   'passwords.offerToSave': flag('credentials_enable_service'),
   'passwords.autoSignIn': flag('credentials_enable_autosignin'),
   'autofill.addresses': flag('autofill.profile_enabled'),
@@ -105,15 +162,31 @@ export const NATIVE_PREFS: Record<string, NativeMapping> = {
   'languages.translateAuto': flag('kite.translate_automatically'),
   'languages.spellcheck': flag('browser.enable_spellchecking'),
   'downloads.askWhere': flag('download.prompt_for_download'),
+  'downloads.showWhenDone': flag('download_bubble.partial_view_enabled'),
+  'downloads.savePdf': flag('plugins.always_open_pdf_externally'),
   'a11y.focusHighlight': flag('settings.a11y.focus_highlight'),
   'a11y.caretBrowsing': flag('settings.a11y.caretbrowsing.enabled'),
+  'a11y.swipe': flag('settings.a11y.overscroll_history_navigation'),
+  'a11y.copyConfirmations': switchOf('settings.toast.alert_level', 0, 1),
+  'a11y.tabToLinks': flag('webkit.webprefs.tabs_to_links'),
   'performance.memorySaver': switchOf('performance_tuning.high_efficiency_mode.state', 2, 0),
+  'performance.memorySaverMode': table('performance_tuning.high_efficiency_mode.aggressiveness', { smart: 1, gentle: 0, aggressive: 2 }),
+  'performance.showSleepingTabs': flag('performance_tuning.discard_ring_treatment.enabled'),
+  'performance.energySaver': table('performance_tuning.battery_saver_mode.state', { 'battery-low': 1, unplugged: 2, off: 0 }),
+  'performance.efficiencyBadge': flag('browser.hovercard.memory_usage_enabled'),
+  'performance.slowTabs': flag('performance_tuning.intervention_notification.enabled'),
+  'performance.gpu': flag('hardware_acceleration_mode.enabled'),
+  'system.background': flag('background_mode.enabled'),
+  'system.startupBoost': flag('kite.open_at_sign_in'),
+  'system.confirmQuit': flag('browser.confirm_to_quit'),
+  'system.notifications': table('profile.content_settings.enable_quiet_permission_ui.notifications', { quiet: true, ask: false }),
+  'system.defaultPrinter': flag('printing.use_system_default_printer'),
 };
 
 export const KITE_PAGE_PREFS = new Set([
   'ntp.greeting', 'ntp.name', 'ntp.clock', 'ntp.shortcuts', 'ntp.kite', 'ntp.searchPosition',
   'a11y.reduceTransparency', 'a11y.forceHighContrast', 'a11y.readableFont', 'a11y.underlineLinks',
-  'system.whatsNew', 'profile.name',
+  'system.whatsNew', 'profile.name', 'privacy.secureDnsCustom',
 ]);
 
 export const KITE_WIDGETS = new Set(['kite-import-card', 'kite-profile-color', 'kite-theme-picker', 'kite-accent-picker', 'kite-sky-picker', 'kite-about-card']);
