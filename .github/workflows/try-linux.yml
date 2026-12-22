@@ -56,7 +56,7 @@ jobs:
           openbox > /dev/null 2>&1 &
           node tools/translator/pack.mjs "${RUNNER_TEMP}/languages" "${RUNNER_TEMP}/list" de-en
           KITE_LANGUAGE_FILES="${RUNNER_TEMP}/languages" node tools/try-browser.mjs "$(realpath "${program}")" shots
-          if grep -q 'Kite stopped' shots/log.txt; then echo "crashed=true" >> "$GITHUB_OUTPUT"; fi
+          if grep 'Kite stopped' shots/log.txt | grep -qv 'code 0,'; then echo "crashed=true" >> "$GITHUB_OUTPUT"; fi
           echo "program=$(realpath "${program}")" >> "$GITHUB_OUTPUT"
       - name: Get the browser with its function names
         if: ${{ steps.try.outputs.crashed == 'true' }}

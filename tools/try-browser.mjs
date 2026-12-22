@@ -1,5 +1,5 @@
 import { spawn } from 'node:child_process';
-import { cpSync, createReadStream, existsSync, mkdirSync, mkdtempSync, writeFileSync } from 'node:fs';
+import { cpSync, createReadStream, existsSync, mkdirSync, mkdtempSync, readFileSync, writeFileSync } from 'node:fs';
 import { createServer } from 'node:http';
 import { tmpdir } from 'node:os';
 import { join } from 'node:path';
@@ -82,6 +82,30 @@ function check(name, ok, detail = '') {
 
 async function step(name, action) {
   try { await action(); } catch (error) { check(name, false, error.message); }
+}
+
+const TRANSLATOR_PROBE = `(async()=>{
+  const said=[];
+  const get=(address)=>new Promise((done)=>{const request=new XMLHttpRequest();request.open('GET',address);request.responseType='arraybuffer';request.onload=()=>{said.push(address+' '+request.status+' '+(request.response?.byteLength??0));done(request.response)};request.onerror=()=>{said.push(address+' failed');done(null)};request.send()});
+  const worker=new Worker('/translator/worker.js');
+  const answer=new Promise((done)=>{
+    worker.onerror=(event)=>done('stopped: '+event.message);
+    worker.onmessage=async({data})=>{if(!('ask' in data))return done(JSON.stringify(data));const bytes=await get(data.address);worker.postMessage(bytes?{ask:data.ask,bytes}:{ask:data.ask,problem:'missing'})};
+    setTimeout(()=>done('no answer'),25000);
+  });
+  worker.postMessage({id:1,steps:[{from:'de',to:'en',name:'MODEL'}],texts:['Das Wetter ist heute schön.']});
+  return said.concat(await answer).join(' | ');
+})()`;
+
+async function askTranslator() {
+  const model = JSON.parse(readFileSync(new URL('../engine/translator/models.json', import.meta.url), 'utf8')).find(({ from, to }) => from === 'de' && to === 'en');
+  const all = await (await fetch(`http://127.0.0.1:${PORT}/json`)).json();
+  const found = all.find(({ url }) => url.startsWith('chrome://kite/translator'));
+  if (!found) return 'its page is not open';
+  const page = await connect(found);
+  const answer = await page.run(TRANSLATOR_PROBE.replace('MODEL', model.name));
+  page.close();
+  return answer;
 }
 
 async function openPage(url, wait = 3500) {
@@ -190,14 +214,19 @@ try {
       const ways = [
         ['shortcut', () => press('ctrl+shift+e')],
         ['button', () => click(163, 20)],
-        ['menu', async () => { await press('alt+f'); await sleep(1200); await press('l'); await sleep(900); await screen('13-menu-tools'); await press('s'); }],
+        ['shortcut from the address bar', async () => { await press('ctrl+l'); await sleep(500); await press('ctrl+shift+e'); }],
+        ['menu', async () => { await press('alt+f'); await sleep(1200); await press('l'); await sleep(900); await press('s'); await sleep(300); await press('Return'); }],
       ];
+      await tab.run(`window.keysSeen=[];for(const type of ['keydown','keyup'])addEventListener(type,e=>keysSeen.push([type,e.key,e.code,e.keyCode,e.isComposing].join(' ')),true)`);
       const opened = [];
       for (const [way, open] of ways) {
+        await tab.run('keysSeen.length=0');
         await open();
-        await sleep(3000);
+        const moments = [];
+        for (let i = 0; i < 12; i++) { moments.push((await panels()).length); await sleep(250); }
+        notes.push(`Scratchpad by ${way}: open ${moments.join('')}, keys the page saw: ${await tab.run('keysSeen.join(", ")')}`);
         const [found] = await panels();
-        await screen(`13-scratchpad-${way}`);
+        await screen(`13-scratchpad-${way.replaceAll(' ', '-')}`);
         if (found) opened.push(way);
         else notes.push(`Scratchpad by ${way}: ${(await targets()).join(' , ')}`);
         if (found) await open();
@@ -357,6 +386,7 @@ try {
       check('Pages are translated on the device', translated, english);
       if (!translated) {
         notes.push(`Pages open while translating: ${(await targets()).join(' , ')}`);
+        notes.push(`Translator alone: ${await askTranslator()}`);
         await tab.go('chrome://translate-internals/', 3000);
         notes.push(`Translate internals: ${String(await tab.run(readPage)).slice(0, 6000)}`);
       }
