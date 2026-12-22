@@ -30,7 +30,7 @@ fi
 
 sign() { codesign --sign - --force "$@"; }
 
-xattr -cs "${app}"
+xattr -crs "${app}"
 
 for binary in chrome_crashpad_handler kite-sync kite-update kite-vpn app_mode_loader web_app_shortcut_copier; do
   if [[ -f "${helpers}/${binary}" ]]; then

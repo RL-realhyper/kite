@@ -546,6 +546,7 @@ export const changelog: ChangelogRelease[] = [
           {
             date: '2026-12-22',
             changes: {
+              Fixed: ['Clear leftover Finder flags from every file in the Mac app before it is signed, so macOS accepts the app after you copy it.'],
               Changed: ['All six desktop versions are being built again with the new cards, the browser import and the new installers'],
             },
           },

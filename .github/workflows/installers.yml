@@ -146,7 +146,8 @@ jobs:
             rm -rf "${RUNNER_TEMP}/app" && mkdir "${RUNNER_TEMP}/app"
             ditto "${RUNNER_TEMP}/old/${product}.app" "${RUNNER_TEMP}/app/${product}.app"
             hdiutil detach -quiet "${RUNNER_TEMP}/old"
-            xattr -cs "${RUNNER_TEMP}/app/${product}.app"
+            find "${RUNNER_TEMP}/app" -exec xattr -ds com.apple.FinderInfo {} + 2> /dev/null || true
+            find "${RUNNER_TEMP}/app" -exec xattr -ds com.apple.ResourceFork {} + 2> /dev/null || true
             codesign --verify --deep --strict "${RUNNER_TEMP}/app/${product}.app" 2>&1 | tee "${RUNNER_TEMP}/engine.log"
             bash kite/engine/macos/disk.sh "${RUNNER_TEMP}/app/${product}.app" "${product}" "kite/packaging/icons/${icon}.icns" "made/$(basename "${image}")" 2>&1 | tee "${RUNNER_TEMP}/engine.log"
           done
