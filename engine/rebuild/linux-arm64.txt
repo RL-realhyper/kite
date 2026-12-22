@@ -8,3 +8,4 @@
 2026-12-18 Master password, translation and the crash fix, only what changed, continue 50123751790
 2026-12-18 Again with less disk use, continue 50123751790
 2026-12-22 New cards, browser import and new installers, only what changed, continue 50244838149
+2026-12-22 Start fresh with the new workspace button, translation and shortcut fixes

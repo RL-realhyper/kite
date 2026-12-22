@@ -14,3 +14,4 @@
 50944093766 2026-12-22 Find out how the notes panel can be opened
 50944093766 2026-12-22 See which keys reach the page and test the translator
 50944093766 2026-12-22 trace ctrl+shift+e
+50970346544 2026-12-22 Workspace button, translation and shortcut fixes
