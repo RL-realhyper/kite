@@ -367,6 +367,11 @@
       "sha256": "bb0fe63d6e32de8f90b5c7bb4557060aa9df5625f15338cf85f9c4b7536b1674"
     },
     {
+      "id": "translate",
+      "file": "translate.svg",
+      "sha256": "7b828ae925b9b01f3ce6a826fdacfac94483c769b89ee211e1b4914b9070be8b"
+    },
+    {
       "id": "trash",
       "file": "trash.svg",
       "sha256": "138db69060816270bbe387b4ead94dfa7cd4694b98e9fc449cd50b1495965e7a"

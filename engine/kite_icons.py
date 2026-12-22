@@ -20,6 +20,7 @@ ICONS = {
     "bookmark-add": ["components/omnibox/browser/vector_icons/star_chrome_refresh_old"],
     "lock": ["components/omnibox/browser/vector_icons/secure_page_info_chrome_refresh_old"],
     "chevron-down": ["chrome/app/vector_icons/tab_search_tab_strip_old"],
+    "translate": ["components/vector_icons/g_translate", "chrome/app/vector_icons/g_translate"],
 }
 
 COMMANDS = {

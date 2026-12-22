@@ -353,7 +353,8 @@ class KiteVpnButton : public KitePageButton {
 
  public:
   explicit KiteVpnButton(BrowserWindowInterface* browser)
-      : KitePageButton(browser, "vpn", kKiteVpnIcon, u"VPN") {
+      : KitePageButton(browser, "vpn", kKiteVpnIcon, u"VPN"),
+        glass_(browser) {
     subscription_ = VpnService::Get().AddCallback(base::BindRepeating(
         &KiteVpnButton::OnVpnChanged, base::Unretained(this)));
     OnVpnChanged();

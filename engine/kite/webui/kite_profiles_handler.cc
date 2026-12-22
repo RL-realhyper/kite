@@ -55,7 +55,7 @@ std::string ColorOf(const ProfileAttributesEntry& entry) {
 void Welcome(BrowserWindowInterface* window) {
   if (window) {
     window->OpenGURL(GURL(kWelcomePage),
-                     ui::mojom::WindowOpenDisposition::CURRENT_TAB);
+                     ui::mojom::WindowOpenDisposition::kCurrentTab);
   }
 }
 

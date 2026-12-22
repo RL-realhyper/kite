@@ -573,6 +573,7 @@ export const changelog: ChangelogRelease[] = [
                 'The password manager, history, bookmarks, downloads and other built-in pages use Kite’s design, in light, dark and OLED.',
                 'Right-click menus, drop-downs, dialogs and pop-up cards share one frosted glass look and open with a soft blur. Computers with transparency turned off get solid cards.','The main menu looks like the preview: soft glass, icons, a heading for your workspace and a quick VPN switch.'],
               Fixed: [
+                'Translating a page shows Kite’s own icon. Until now the button and the message used Google Translate’s logo.',
                 'Warnings and tables on kite:// pages are readable in light and dark mode.',
                 'Kite’s own settings pages show kite:// in the address bar.','The screenshot tool covers the whole page again, and the area you mark is the area you get.'],
               Added: [
