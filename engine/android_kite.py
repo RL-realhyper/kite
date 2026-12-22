@@ -49,6 +49,8 @@ HOME_LAYOUT = "chrome/android/java/res/layout/new_tab_page_layout.xml"
 
 KITE_RESOURCES = [
     "drawable/kite_block.xml",
+    "drawable/kite_camera.xml",
+    "drawable/kite_containers.xml",
     "drawable/kite_flying.xml",
     "drawable/kite_shield.xml",
     "drawable/kite_sync.xml",
@@ -59,6 +61,8 @@ KITE_RESOURCES = [
     "values/kite_colors.xml",
     "values/kite_values.xml",
 ]
+
+TRANSLATE_DRAWING = "java/res/drawable/message_translate_compact.xml"
 
 MENU = "chrome/browser/ui/android/appmenu"
 MENU_JAVA = f"{MENU}/internal/java/src/org/chromium/chrome/browser/ui/appmenu"
@@ -85,6 +89,7 @@ KITE_JAVA = {
     "KiteMenuSheet.java": MENU_JAVA,
     "KiteNearby.java": f"{CHROME_JAVA}/kite",
     "KitePages.java": f"{CHROME_JAVA}/kite",
+    "KiteSettings.java": f"{CHROME_JAVA}/kite",
     "KiteShield.java": f"{CHROME_JAVA}/kite",
     "KiteShieldBadge.java": OMNIBOX_JAVA,
     "KiteSky.java": f"{CHROME_JAVA}/ntp",
@@ -167,6 +172,11 @@ KITE_PAGE_ITEMS = """    private void addKitePages(MVCListAdapter.ModelList mode
                         R.string.kite_workspaces,
                         R.drawable.kite_workspaces));
         modelList.add(
+                buildKitePageItem(
+                        R.id.kite_containers_id,
+                        R.string.kite_containers,
+                        R.drawable.kite_containers));
+        modelList.add(
                 buildKitePageItem(R.id.kite_sync_id, R.string.kite_sync, R.drawable.kite_sync));
         modelList.add(
                 buildKitePageItem(R.id.kite_vpn_id, R.string.kite_vpn, R.drawable.kite_vpn));
@@ -175,6 +185,11 @@ KITE_PAGE_ITEMS = """    private void addKitePages(MVCListAdapter.ModelList mode
     private ListItem buildBlockElementItem() {
         return buildKitePageItem(
                 R.id.kite_block_element_id, R.string.kite_block_element, R.drawable.kite_block);
+    }
+
+    private ListItem buildScreenshotItem() {
+        return buildKitePageItem(
+                R.id.kite_screenshot_id, R.string.kite_screenshot, R.drawable.kite_camera);
     }
 
     private ListItem buildKitePageItem(int id, int title, int icon) {
@@ -238,7 +253,9 @@ MENU_EDITS = {
             RECENT_TABS_ITEM,
             RECENT_TABS_ITEM
             + "        if (!isIncognitoShowing()) addKitePages(modelList);\n"
-            + "        if (KiteShield.protects(currentTab)) modelList.add(buildBlockElementItem());\n\n",
+            + "        if (KiteShield.protects(currentTab)) {\n"
+            + "            modelList.add(buildScreenshotItem());\n"
+            + "            modelList.add(buildBlockElementItem());\n        }\n\n",
         ),
         ("    private ListItem buildHomepageItem() {\n", KITE_PAGE_ITEMS + "    private ListItem buildHomepageItem() {\n"),
         (
@@ -689,10 +706,54 @@ KITE_FEED_COLOUR = """    private void setBackgroundColor(@ColorInt int backgrou
 JAVA_EDITS = {
     f"{CHROME_JAVA}/tabmodel/ChromeTabCreator.java": [
         (
+            "            } else if ((!openInForeground && SysUtils.isLowEndDevice())\n"
             "                    || type == TabLaunchType.FROM_SYNC_BACKGROUND\n                    || disableRenderer) {\n",
-            "                    || type == TabLaunchType.FROM_SYNC_BACKGROUND\n"
-            "                    || type == TabLaunchType.FROM_TAB_LIST_INTERFACE_BACKGROUND\n"
-            "                    || disableRenderer) {\n",
+            "            } else if (inContainer == null\n"
+            "                    && ((!openInForeground && SysUtils.isLowEndDevice())\n"
+            "                            || type == TabLaunchType.FROM_SYNC_BACKGROUND\n"
+            "                            || type == TabLaunchType.FROM_TAB_LIST_INTERFACE_BACKGROUND\n"
+            "                            || disableRenderer)) {\n",
+        ),
+        (
+            "            } else if (WarmupManager.getInstance()\n                    .hasSpareTab(getProfile(), /* targetsNetwork= */ false)) {\n",
+            "            } else if (inContainer == null\n                    && WarmupManager.getInstance()\n"
+            "                            .hasSpareTab(getProfile(), /* targetsNetwork= */ false)) {\n",
+        ),
+        (
+            "            @TabCreationState int creationState = TabCreationState.LIVE_IN_FOREGROUND;\n            if (isReparenting) {\n",
+            "            @TabCreationState int creationState = TabCreationState.LIVE_IN_FOREGROUND;\n"
+            "            WebContents inContainer =\n"
+            "                    isReparenting || asyncParams != null || mIncognito\n"
+            "                            ? null\n"
+            "                            : KiteBridge.contentsForLink(parent, url, !openInForeground);\n"
+            "            if (isReparenting) {\n",
+        ),
+        (
+            "                                .setInitiallyHidden(!openInForeground)\n"
+            "                                .build();\n                if (copyHistory && parent != null) {\n",
+            "                                .setInitiallyHidden(!openInForeground)\n"
+            "                                .setWebContents(inContainer)\n"
+            "                                .build();\n                if (copyHistory && parent != null) {\n",
+        ),
+        (
+            "import org.chromium.chrome.browser.incognito.IncognitoUtils;\n",
+            "import org.chromium.chrome.browser.incognito.IncognitoUtils;\n"
+            "import org.chromium.chrome.browser.kite.KiteBridge;\n",
+        ),
+    ],
+    f"{CHROME_JAVA}/tab/TabImpl.java": [
+        (
+            "        try (TraceEvent e = TraceEvent.scoped(\"Tab.loadUrl\")) {\n",
+            "        try (TraceEvent e = TraceEvent.scoped(\"Tab.loadUrl\")) {\n"
+            "            if (KitePages.leaveContainer(this, params.getUrl())) {\n"
+            "                return new LoadUrlResult(\n"
+            "                        TabLoadStatus.DEFAULT_PAGE_LOAD, /* navigationHandle= */ null);\n"
+            "            }\n",
+        ),
+        (
+            "import org.chromium.chrome.browser.flags.ChromeFeatureList;\n",
+            "import org.chromium.chrome.browser.flags.ChromeFeatureList;\n"
+            "import org.chromium.chrome.browser.kite.KitePages;\n",
         ),
     ],
     f"{CHROME_JAVA}/ntp/NewTabPage.java": [
@@ -748,6 +809,7 @@ JAVA_EDITS = {
             '  "java/src/org/chromium/chrome/browser/kite/KiteBridge.java",\n'
             '  "java/src/org/chromium/chrome/browser/kite/KiteNearby.java",\n'
             '  "java/src/org/chromium/chrome/browser/kite/KitePages.java",\n'
+            '  "java/src/org/chromium/chrome/browser/kite/KiteSettings.java",\n'
             '  "java/src/org/chromium/chrome/browser/kite/KiteShield.java",\n'
             '  "java/src/org/chromium/chrome/browser/kite/KiteVault.java",\n'
             '  "java/src/org/chromium/chrome/browser/ntp/KiteBlockedLine.java",\n'
@@ -898,7 +960,24 @@ def redesign(src, kite):
             replace_once(src / name, old, new)
 
 
+def use_translate_drawing(src, kite):
+    own = kite / "engine/kite/android/ui/drawable"
+    shutil.copyfile(own / "ic_translate.xml", src / "chrome/android/java/res/drawable/ic_translate.xml")
+    folder = src / "components/translate/content/android"
+    text = read(folder / "BUILD.gn")
+    listed = re.findall(r'    "(java/res/drawable-\w+/message_translate_compact\.png)",\n', text)
+    if not listed:
+        if TRANSLATE_DRAWING in text:
+            return
+        raise AndroidKiteError("the translate message has no drawing to replace")
+    text = re.sub(r'(    "java/res/drawable-\w+/message_translate_compact\.png",\n)+', f'    "{TRANSLATE_DRAWING}",\n', text)
+    write(folder / "BUILD.gn", text)
+    (folder / "java/res/drawable").mkdir(parents=True, exist_ok=True)
+    shutil.copyfile(own / "message_translate_compact.xml", folder / TRANSLATE_DRAWING)
+
+
 def apply(src, kite):
+    use_translate_drawing(src, kite)
     palette = src / PALETTE_FILE
     text = read(palette)
     if "<!-- kite -->" not in text:

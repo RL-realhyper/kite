@@ -10,9 +10,11 @@ on:
       - engine/kite/android/**
       - engine/kite/native/**
       - engine/kite/webui/**
+      - engine/kite_containers.py
       - engine/kite_errors.py
       - engine/kite_features.py
       - engine/kite_internals.py
+      - engine/kite_translate.py
       - engine/kite_version_page.py
       - engine/brand.py
       - engine/webui.py

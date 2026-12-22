@@ -3,12 +3,20 @@
 
 #include <string>
 
+namespace content {
+class WebContents;
+}
+
 namespace kite {
 
 void StartAndroidBridge();
 std::string LockInKeystore(const std::string& opened);
 std::string OpenFromKeystore(const std::string& locked);
 void SetLookingNearby(bool wanted);
+void OpenAndroidSettings(content::WebContents* contents,
+                         const std::string& screen);
+bool IsDefaultBrowser();
+void ChooseDefaultBrowser(content::WebContents* contents);
 
 }  // namespace kite
 

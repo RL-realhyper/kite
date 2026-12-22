@@ -53,14 +53,14 @@ You can already make a browser private. It takes an evening, six extensions and 
 **Your things**
 - Bring bookmarks, history and search engines from Chrome, Edge, Brave, Vivaldi, Opera or Chromium. Firefox and bookmark files work too.
 - Profiles keep work, home and other people apart.
-- Saved passwords are encrypted with AES-256, and a master password can lock them.
+- Saved passwords are encrypted with AES-256, and you can lock them with a password of your own.
 - Extensions install from the Chrome Web Store. Older Manifest V2 extensions work from a file.
 - Downloads show their speed and time left, and can be paused.
 - Kite’s language, the languages you read and your spelling words are in one place in Settings, and all your settings can be saved to a file.
 
 ### On Android
 
-The Android app has the same blocker, a home page with the live sky, the address bar at the bottom, workspaces, sync, the VPN and hiding parts of a page. Tablets get their tabs in a sidebar. It doesn’t have extensions, profiles, import or translation. It hasn’t run on a real phone yet.
+The Android app has the same blocker, a home page with the live sky, the address bar at the bottom, workspaces, container tabs, page translation, a screenshot tool, Kite’s own settings, sync, the VPN and hiding parts of a page. Tablets get their tabs in a sidebar. Bookmarks come over with a bookmark file, because Android doesn’t let one app read another’s data. It doesn’t have extensions or profiles. It hasn’t run on a real phone yet.
 
 ### What still needs work
 

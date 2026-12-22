@@ -6,7 +6,9 @@ import org.jni_zero.NativeMethods;
 
 import org.chromium.build.annotations.NullMarked;
 import org.chromium.build.annotations.Nullable;
+import org.chromium.chrome.browser.tab.Tab;
 import org.chromium.content_public.browser.WebContents;
+import org.chromium.url.GURL;
 
 @NullMarked
 public class KiteBridge {
@@ -18,6 +20,46 @@ public class KiteBridge {
 
     public static void blockElement(@Nullable WebContents contents) {
         if (contents != null) KiteBridgeJni.get().blockElement(contents);
+    }
+
+    static void takeScreenshot(@Nullable WebContents contents) {
+        if (contents != null) KiteBridgeJni.get().takeScreenshot(contents);
+    }
+
+    static void rememberPage(@Nullable WebContents contents) {
+        if (contents != null) KiteBridgeJni.get().rememberPage(contents);
+    }
+
+    static String containerName(@Nullable WebContents contents) {
+        return contents == null ? "" : KiteBridgeJni.get().containerName(contents);
+    }
+
+    static int containerColor(@Nullable WebContents contents) {
+        return contents == null ? 0 : KiteBridgeJni.get().containerColor(contents);
+    }
+
+    public static @Nullable WebContents contentsForLink(
+            @Nullable Tab parent, GURL link, boolean hidden) {
+        WebContents source = parent == null ? null : parent.getWebContents();
+        return source == null
+                ? null
+                : KiteBridgeJni.get().contentsForLink(source, link.getSpec(), hidden);
+    }
+
+    @CalledByNative
+    private static void openSettings(
+            WebContents contents, @JniType("std::string") String screen) {
+        KiteSettings.open(contents, screen);
+    }
+
+    @CalledByNative
+    private static boolean isDefaultBrowser() {
+        return KiteSettings.isDefaultBrowser();
+    }
+
+    @CalledByNative
+    private static void chooseDefaultBrowser(WebContents contents) {
+        KiteSettings.chooseDefaultBrowser(contents);
     }
 
     @CalledByNative
@@ -45,5 +87,17 @@ public class KiteBridge {
         int blockedOnPage(WebContents contents);
 
         void blockElement(WebContents contents);
+
+        void takeScreenshot(WebContents contents);
+
+        void rememberPage(WebContents contents);
+
+        @JniType("std::u16string")
+        String containerName(WebContents contents);
+
+        int containerColor(WebContents contents);
+
+        @Nullable WebContents contentsForLink(
+                WebContents source, @JniType("std::string") String link, boolean hidden);
     }
 }

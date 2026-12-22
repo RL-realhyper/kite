@@ -41,8 +41,22 @@ public class KiteShield {
                 }
 
                 @Override
-                public String describe(int blocked) {
-                    return blockedHere(ContextUtils.getApplicationContext(), blocked);
+                public String containerOf(Tab tab) {
+                    return KiteBridge.containerName(tab.getWebContents());
+                }
+
+                @Override
+                public int containerColor(Tab tab) {
+                    return KiteBridge.containerColor(tab.getWebContents());
+                }
+
+                @Override
+                public String describe(String container, int blocked) {
+                    Context context = ContextUtils.getApplicationContext();
+                    String count = blockedHere(context, blocked);
+                    return container.isEmpty()
+                            ? count
+                            : context.getString(R.string.kite_in_container, container, count);
                 }
 
                 @Override

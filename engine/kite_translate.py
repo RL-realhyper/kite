@@ -179,7 +179,13 @@ def keep_languages(src, languages):
     features.replace_once(path, LIST_MADE, LIST_CUT)
 
 
-def translate_here(src):
+STARTED = {
+    False: ("chrome/browser/kite/update_service.h", "  kite::UpdateService::Get().Start();\n"),
+    True: ("chrome/browser/kite/android_bridge.h", "  kite::StartAndroidBridge();\n"),
+}
+
+
+def translate_here(src, android):
     features.replace_once(src / CORE / "translate_manager.cc", FETCH_SCRIPT, TRANSLATE_HERE)
     header = src / f"{DRIVER}.h"
     features.replace_once(header, DRIVER_PUBLIC, DRIVER_KITE + DRIVER_PUBLIC)
@@ -189,14 +195,14 @@ def translate_here(src):
     features.replace_once(code, TRANSLATE_PAGE, KITE_DRIVER + TRANSLATE_PAGE + TRANSLATE_WITH_KITE)
     features.replace_once(code, REVERT_PAGE, REVERT_PAGE + REVERT_WITH_KITE)
     main = src / "chrome/browser/chrome_browser_main.cc"
-    features.add_include(main, "chrome/browser/kite/update_service.h", "chrome/browser/kite/page_translator.h")
-    started = "  kite::UpdateService::Get().Start();\n"
+    neighbour, started = STARTED[android]
+    features.add_include(main, neighbour, "chrome/browser/kite/page_translator.h")
     features.replace_once(main, started, started + "  kite::PageTranslator::Install();\n")
 
 
-def apply(src, kite):
+def apply(src, kite, android=False):
     keep_languages(src, write_models(src, kite))
-    translate_here(src)
+    translate_here(src, android)
     manager = src / CORE / "translate_manager.cc"
     text = features.read(manager).replace(SWITCH_NEEDED, KEY_NEEDED.split("    //")[0])
     if KEY_NEEDED not in text:
@@ -216,6 +222,8 @@ def apply(src, kite):
         PREFS_REGISTERED,
         PREFS_REGISTERED + '  registry->RegisterBooleanPref("kite.translate_automatically", false);\n',
     )
+    if android:
+        return
     menu = src / "chrome/browser/renderer_context_menu/render_view_context_menu.cc"
     features.replace_once(menu, MENU_SWITCH, MENU_CHOICE)
     features.replace_once(menu, PREFS_INCLUDED, PREF_NAMES_INCLUDED + PREFS_INCLUDED)

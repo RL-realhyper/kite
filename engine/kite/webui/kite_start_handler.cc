@@ -2,14 +2,13 @@
 
 #include <stdint.h>
 
+#include <optional>
 #include <utility>
 
 #include "base/functional/bind.h"
-#include "base/location.h"
 #include "base/memory/scoped_refptr.h"
 #include "base/strings/string_util.h"
 #include "base/strings/utf_string_conversions.h"
-#include "base/uuid.h"
 #include "chrome/browser/bookmarks/bookmark_model_factory.h"
 #include "chrome/browser/browser_process.h"
 #include "chrome/browser/importer/external_process_importer_host.h"
@@ -20,19 +19,15 @@
 #include "chrome/browser/profiles/profile_attributes_storage.h"
 #include "chrome/browser/profiles/profile_manager.h"
 #include "chrome/browser/profiles/profiles_state.h"
+#include "chrome/browser/ui/webui/kite/kite_bookmark_import.h"
 #include "components/bookmarks/browser/bookmark_model.h"
-#include "components/bookmarks/browser/bookmark_node.h"
 #include "components/bookmarks/browser/url_and_title.h"
-#include "components/bookmarks/common/bookmark_metrics.h"
 #include "components/user_data_importer/common/importer_data_types.h"
 #include "content/public/browser/web_ui.h"
-#include "url/gurl.h"
 
 namespace {
 
 constexpr size_t kLongestName = 80;
-constexpr int kDeepest = 32;
-constexpr int kMostBookmarks = 100000;
 
 constexpr std::pair<user_data_importer::ImportItem, const char*> kItems[] = {
     {user_data_importer::FAVORITES, "bookmarks"},
@@ -64,59 +59,6 @@ base::ListValue NamesOf(uint16_t items) {
     }
   }
   return names;
-}
-
-bool MayImport(const GURL& address) {
-  return address.is_valid() &&
-         (address.SchemeIsHTTPOrHTTPS() || address.SchemeIsFile() ||
-          address.SchemeIs("ftp") || address.SchemeIs("javascript"));
-}
-
-struct Added {
-  int bookmarks = 0;
-  int folders = 0;
-  int skipped = 0;
-};
-
-void AddNodes(bookmarks::BookmarkModel* model,
-              const bookmarks::BookmarkNode* parent,
-              const base::ListValue& nodes,
-              int depth,
-              Added& added) {
-  if (depth > kDeepest) {
-    return;
-  }
-  for (const base::Value& value : nodes) {
-    const base::DictValue* node = value.GetIfDict();
-    if (!node || added.bookmarks >= kMostBookmarks) {
-      continue;
-    }
-    const std::string* title = node->FindString("title");
-    const std::u16string label = title ? base::UTF8ToUTF16(*title) : u"";
-    if (const base::ListValue* children = node->FindList("children")) {
-      const bookmarks::BookmarkNode* folder =
-          model->AddFolder(parent, parent->children().size(), label);
-      AddNodes(model, folder, *children, depth + 1, added);
-      if (folder->children().empty()) {
-        model->Remove(folder, bookmarks::metrics::BookmarkEditSource::kUser,
-                      FROM_HERE);
-      } else {
-        ++added.folders;
-      }
-      continue;
-    }
-    const std::string* link = node->FindString("url");
-    const GURL address(link ? *link : std::string());
-    if (!MayImport(address)) {
-      continue;
-    }
-    if (model->IsBookmarked(address)) {
-      ++added.skipped;
-      continue;
-    }
-    model->AddURL(parent, parent->children().size(), label, address);
-    ++added.bookmarks;
-  }
 }
 
 bookmarks::BookmarkModel* ModelFor(content::WebUI* web_ui) {
@@ -315,44 +257,19 @@ void KiteStartHandler::HandleAdd(const base::ListValue& args) {
     return;
   }
   AllowJavascript();
-  base::DictValue answer;
-  bookmarks::BookmarkModel* model = ModelFor(web_ui());
-  if (!model) {
-    RejectJavascriptCallback(args[0], answer);
-    return;
-  }
-  const bookmarks::BookmarkNode* bar = model->bookmark_bar_node();
-  const bookmarks::BookmarkNode* folder =
-      model->AddFolder(bar, bar->children().size(),
-                       base::UTF8ToUTF16(args[1].GetString()));
-  Added added;
-  AddNodes(model, folder, args[2].GetList(), 0, added);
-  if (folder->children().empty()) {
-    model->Remove(folder, bookmarks::metrics::BookmarkEditSource::kUser,
-                  FROM_HERE);
+  const std::optional<base::DictValue> answer =
+      kite::AddImportedBookmarks(ModelFor(web_ui()), args[1].GetString(),
+                                 args[2].GetList());
+  if (answer) {
+    ResolveJavascriptCallback(args[0], *answer);
   } else {
-    answer.Set("id", folder->uuid().AsLowercaseString());
+    RejectJavascriptCallback(args[0], base::Value());
   }
-  answer.Set("bookmarks", added.bookmarks);
-  answer.Set("folders", added.folders);
-  answer.Set("skipped", added.skipped);
-  ResolveJavascriptCallback(args[0], answer);
 }
 
 void KiteStartHandler::HandleUndo(const base::ListValue& args) {
   if (args.empty() || !args[0].is_string()) {
     return;
   }
-  const base::Uuid id = base::Uuid::ParseLowercase(args[0].GetString());
-  bookmarks::BookmarkModel* model = ModelFor(web_ui());
-  if (!model || !id.is_valid()) {
-    return;
-  }
-  const bookmarks::BookmarkNode* folder = model->GetNodeByUuid(
-      id, bookmarks::BookmarkModel::NodeTypeForUuidLookup::
-              kLocalOrSyncableNodes);
-  if (folder && folder->is_folder() && !model->is_permanent_node(folder)) {
-    model->Remove(folder, bookmarks::metrics::BookmarkEditSource::kUser,
-                  FROM_HERE);
-  }
+  kite::RemoveImportedBookmarks(ModelFor(web_ui()), args[0].GetString());
 }

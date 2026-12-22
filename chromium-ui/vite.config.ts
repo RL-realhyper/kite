@@ -34,6 +34,7 @@ export default defineConfig(({ mode }) => {
         input: demo ? { newtab: page('newtab') } : {
           index: page('index'),
           settings: page('settings'),
+          containers: page('containers'),
           downloads: page('downloads'),
           newtab: page('newtab'),
           browser: page('browser'),

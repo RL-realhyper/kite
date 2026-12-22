@@ -3,11 +3,13 @@
 
 #include <cstdint>
 #include <map>
+#include <memory>
 #include <string>
 
 #include "base/memory/scoped_refptr.h"
 #include "base/time/time.h"
 #include "base/values.h"
+#include "build/build_config.h"
 #include "third_party/skia/include/core/SkColor.h"
 
 class BrowserWindowInterface;
@@ -35,17 +37,31 @@ scoped_refptr<content::SiteInstance> ContainerSiteInstance(
     Profile* profile,
     const std::string& id,
     const GURL& url);
-scoped_refptr<content::SiteInstance> SiteInstanceForLink(
-    const NavigateParams& params,
-    const GURL& url);
 scoped_refptr<content::SiteInstance> SiteInstanceForRestoredTab(
     Profile* profile,
     const std::map<std::string, std::string>& extra_data);
 
+#if BUILDFLAG(IS_ANDROID)
+std::unique_ptr<content::WebContents> ContentsForLink(
+    content::WebContents* source,
+    const GURL& url,
+    bool hidden);
+void RememberContainer(content::WebContents* contents,
+                       std::map<std::string, std::string>& extra_data);
+void RememberPage(content::WebContents* page);
+content::WebContents* RememberedPage();
+void OpenInContainer(content::WebContents* page,
+                     const std::string& id,
+                     const GURL& url);
+#else
+scoped_refptr<content::SiteInstance> SiteInstanceForLink(
+    const NavigateParams& params,
+    const GURL& url);
 void LeaveContainerForBrowserPages(NavigateParams& params);
 void OpenInContainer(BrowserWindowInterface* browser,
                      const std::string& id,
                      const GURL& url);
+#endif
 
 void ClearContainers(Profile* profile,
                      uint64_t remove_mask,

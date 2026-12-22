@@ -115,7 +115,7 @@
     start = null;
     area = null;
     draw();
-    showBar('Screenshot', make('span', { className: 'hint', textContent: 'Drag to choose an area' }), button('page', 'Whole page', wholePage), button('close', 'Cancel', close));
+    showBar('Screenshot', make('span', { className: 'hint', textContent: look?.phone ? 'Drag over an area' : 'Drag to choose an area' }), button('page', 'Whole page', wholePage), button('close', 'Cancel', close));
   };
 
   const offer = () => {
@@ -203,12 +203,17 @@
 
   const nextFrame = () => new Promise((resolve) => requestAnimationFrame(resolve));
   let using = '';
+  const shares = () => {
+    const { offsetLeft, offsetTop, width } = visualViewport;
+    const [x, y, wide, tall] = look?.phone ? [offsetLeft, offsetTop, width, width] : [0, 0, innerWidth, innerHeight];
+    return { left: (area.left - x) / wide, top: (area.top - y) / tall, right: (area.right - x) / wide, bottom: (area.bottom - y) / tall };
+  };
   const picture = async (use) => {
     if (using) return;
     using = use;
     host.style.setProperty('display', 'none', 'important');
     for (let frames = 0; frames < 3; frames += 1) await nextFrame();
-    answers.push({ picture: use, left: area.left / innerWidth, top: area.top / innerHeight, right: area.right / innerWidth, bottom: area.bottom / innerHeight });
+    answers.push({ picture: use, ...shares() });
   };
   const finish = (worked) => {
     if (!open || !using) return;

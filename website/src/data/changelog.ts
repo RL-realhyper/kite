@@ -119,6 +119,8 @@ export const changelog: ChangelogRelease[] = [
             date: '2026-12-22',
             changes: {
               Added: [
+                'The screenshot tool on Android. Drag over an area, or take the whole page.',
+                'Page translation on Android. It runs on your device, like on computers.',
                 'Kite’s own screenshot tool: drag to choose an area or take the whole page, then copy the text, copy the picture or save it. It opens with Ctrl+Shift+S, from the menu or with a right-click on the page.','Your search engine suggests searches in the address bar as you type, with up to six at a time. No cookies are sent with them, private windows never ask, and one switch in Settings turns them off.'],
               Changed: [
                 'The icons in the address bar are evenly spaced.',
@@ -273,6 +275,7 @@ export const changelog: ChangelogRelease[] = [
                 'The tracker count in the toolbar now keeps counting while you use a page, instead of stopping once the page has loaded.',
                 'Sync notices when you move to another network and looks for your devices there, without a restart.'],
               Added: [
+                'Container tabs on Android: keep two accounts on the same site apart. The address bar shows which container a tab is in.',
                 'When a site can’t be found, the error page can look for older copies of it on the Wayback Machine. The address is only sent if you choose that.',
                 'Blocking an element also offers to show everything you hid on that site again.',
                 'Android: block an element. Pick it in the menu, tap any part of a page and it stays hidden on that site.',
@@ -299,7 +302,7 @@ export const changelog: ChangelogRelease[] = [
                 'On Android, Safe Browsing stays in the app but starts switched off and can’t reach Google.',
                 'Pages are translated on your own device now, in 57 languages. Google Translate is gone from Kite.','Shield’s filter lists are up to date as of 17 December.'],
               Added: [
-                'Lock your saved passwords with a master password. Kite asks once, and new passwords can still be saved while they’re locked.',
+                'Lock your saved passwords with a password of your own. Kite asks once, and new passwords can still be saved while they’re locked.',
                 'See how many ads and trackers Shield stopped on a page, and turn it off for one site with a switch.',
                 'Kite can now bring over bookmarks with their folders, history, your own search engines and bookmark icons from Chrome, Edge, Brave, Vivaldi, Opera and Chromium, and it lists each of their profiles by name. Everything is read on your device, and the other browser isn’t changed. It comes with the next test builds.',
                 'Shield hides the empty boxes that blocked ads leave behind, with more than 30,000 rules from EasyList.','Shield takes ads out of YouTube videos. It worked on every video we tried on the real site, and goes into the next builds.'],
@@ -336,7 +339,7 @@ export const changelog: ChangelogRelease[] = [
             changes: {
               Added: [
                 'Shield panel with a per-site switch, a counter that ticks up, and one-click repair for broken sites.',
-                'AES-256 encryption for saved passwords, cards, addresses and cookies, with an optional master password and a system sign-in lock.',
+                'AES-256 encryption for saved passwords, cards, addresses and cookies, with an optional lock of your own and a system sign-in lock.',
                 'Sync between your devices without an account, using a private 12-word code and end-to-end AES-256 encryption.',
                 'Delete browsing data for any time range, including cached files, with the amount of space it frees.',
               ],
@@ -429,6 +432,8 @@ export const changelog: ChangelogRelease[] = [
             date: '2026-12-22',
             changes: {
               Added: [
+                'Bookmark files can be imported on Android, with undo.',
+                'Kite’s own Settings page on Android, with the parts that apply to phones and tablets. The rest opens Android’s own settings.',
                 'Languages have their own place in Kite’s Settings: Kite’s language, the languages you read in your order, spelling languages and your own words. They no longer open Chromium’s page.',
                 'Profiles: keep work, home and other people apart, each with their own bookmarks, history, passwords, extensions and settings. Create, open, switch and remove them in Settings or from the menu.',
                 'Android: the welcome steps let you turn search suggestions off before you start.',
@@ -664,7 +669,7 @@ export const changelog: ChangelogRelease[] = [
               Security: ['Kite moves to Chromium 159.0.8154.112 on every system, with nearly a thousand fixes since the last version. macOS catches up from version 158.'],
               Added: [
                 'The Windows installer test now also repairs, moves and uninstalls Kite. 9 of 11 checks passed. Moving Kite to another folder failed, and we’ll test it again with the next builds.',
-                'The latest finished Linux build passed 48 of 50 checks in a real window, including the cards, downloads, import and the master password. Links inside container tabs still failed. Page translation failed only because our test kept the page in a hidden tab; with the page in front, it works.',
+                'The latest finished Linux build passed 48 of 50 checks in a real window, including the cards, downloads, import and the password lock. Links inside container tabs still failed. Page translation failed only because our test kept the page in a hidden tab; with the page in front, it works.',
                 'The checksum list of every release gets a signature made with Kite’s own key, and Android apps get Kite’s own Android signature.','When Kite is already installed, the Windows installer lets you update it, repair it, move it to another folder or uninstall it.'],
               Fixed: [
                 'The page that lists all of Kite’s addresses stopped the desktop and Android builds. It now passes Chromium’s own checks for its pages, and every version is being built again.',

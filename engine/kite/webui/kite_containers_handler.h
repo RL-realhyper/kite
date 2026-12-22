@@ -4,7 +4,6 @@
 #include "base/values.h"
 #include "content/public/browser/web_ui_message_handler.h"
 
-class BrowserWindowInterface;
 class Profile;
 
 class KiteContainersHandler : public content::WebUIMessageHandler {
@@ -20,7 +19,6 @@ class KiteContainersHandler : public content::WebUIMessageHandler {
 
  private:
   Profile* profile();
-  BrowserWindowInterface* window();
   base::DictValue Snapshot();
 
   void HandleGet(const base::ListValue& args);

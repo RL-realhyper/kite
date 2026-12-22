@@ -12,7 +12,7 @@ import kite_internals
 from textfiles import read, write
 
 PAGES = ["downloads.html", "files.html", "newtab.html", "panel.html", "passwords.html", "scratchpad.html", "settings.html", "shield.html", "sync.html", "translator.html", "vpn.html", "welcome.html", "whats-new.html", "workspaces.html"]
-ANDROID_PAGES = ["sync.html", "vpn.html", "workspaces.html"]
+ANDROID_PAGES = ["containers.html", "settings.html", "sync.html", "translator.html", "vpn.html", "whats-new.html", "workspaces.html"]
 PREFIX = "kite_webui"
 
 BUILD_GN = """import("//tools/grit/grit_rule.gni")
@@ -124,7 +124,7 @@ def linked_assets(dist, pages):
     return sorted(found)
 
 
-def copy_pages(src, kite, pages=PAGES, host="kite_ui.cc", translator=True):
+def copy_pages(src, kite, pages=PAGES, host="kite_ui.cc"):
     dist = kite / "chromium-ui/dist-webui"
     for page in pages:
         if not (dist / page).is_file():
@@ -142,10 +142,9 @@ def copy_pages(src, kite, pages=PAGES, host="kite_ui.cc", translator=True):
     (target / "dist/assets").mkdir()
     for name in linked_assets(dist, pages):
         shutil.copyfile(dist / "assets" / name, target / "dist/assets" / name)
-    if translator:
-        shutil.copytree(dist / "translator", target / "dist/translator")
-        for name in ("engine.js", "engine.wasm.gz"):
-            shutil.copyfile(kite / "engine/translator" / name, target / "dist/translator" / name)
+    shutil.copytree(dist / "translator", target / "dist/translator")
+    for name in ("engine.js", "engine.wasm.gz"):
+        shutil.copyfile(kite / "engine/translator" / name, target / "dist/translator" / name)
     files = sorted(p.relative_to(target / "dist").as_posix() for p in (target / "dist").rglob("*") if p.is_file())
     listing = "\n".join(f'    "{name}",' for name in files)
     write(target / "BUILD.gn", BUILD_GN.format(prefix=PREFIX, files=listing))
@@ -215,10 +214,18 @@ def serve_on_new_tab_page(src):
 
 
 ANDROID_HOST_FILES = [
+    "kite_android_handler.cc",
+    "kite_android_handler.h",
+    "kite_bookmark_import.cc",
+    "kite_bookmark_import.h",
+    "kite_containers_handler.cc",
+    "kite_containers_handler.h",
     "kite_prefs_handler.cc",
     "kite_prefs_handler.h",
     "kite_sync_handler.cc",
     "kite_sync_handler.h",
+    "kite_translator_handler.cc",
+    "kite_translator_handler.h",
     "kite_ui.h",
     "kite_ui_android.cc",
     "kite_vpn_handler.cc",
@@ -231,11 +238,13 @@ ANDROID_HOST_DEPS = [
     "//base",
     "//chrome/browser:browser_process",
     "//chrome/browser/android:tabs_public",
+    "//chrome/browser/bookmarks",
     "//chrome/browser/profiles:profile",
     "//chrome/browser/resources/kite:resources",
     "//chrome/browser/search_engines",
     "//chrome/browser/tab_list",
     "//chrome/browser/ui/browser_window",
+    "//components/bookmarks/browser",
     "//components/prefs",
     "//components/search_engines",
     "//components/subresource_filter/content/browser",
@@ -254,6 +263,8 @@ ANDROID_KITE_PAK = f"""{ANDROID_PAK}      sources += [ "$root_gen_dir/chrome/{PR
 """
 
 KITE_HOST_FILES = [
+    "kite_bookmark_import.cc",
+    "kite_bookmark_import.h",
     "kite_languages_handler.cc",
     "kite_languages_handler.h",
     "kite_profiles_handler.cc",
@@ -312,6 +323,7 @@ def add_kite_host(src, kite):
         ntp / "BUILD.gn",
         '    "new_tab_page_third_party_ui.h",\n  ]\n',
         '    "new_tab_page_third_party_ui.h",\n'
+        '    "//chrome/browser/ui/webui/kite/kite_bookmark_import.h",\n'
         '    "//chrome/browser/ui/webui/kite/kite_containers_handler.h",\n'
         '    "//chrome/browser/ui/webui/kite/kite_downloads_handler.h",\n'
         '    "//chrome/browser/ui/webui/kite/kite_languages_handler.h",\n'
@@ -340,6 +352,7 @@ def add_kite_host(src, kite):
         ntp / "BUILD.gn",
         '    "new_tab_page_third_party_ui.cc",\n  ]\n',
         '    "new_tab_page_third_party_ui.cc",\n'
+        '    "//chrome/browser/ui/webui/kite/kite_bookmark_import.cc",\n'
         '    "//chrome/browser/ui/webui/kite/kite_containers_handler.cc",\n'
         '    "//chrome/browser/ui/webui/kite/kite_downloads_handler.cc",\n'
         '    "//chrome/browser/ui/webui/kite/kite_languages_handler.cc",\n'
@@ -431,7 +444,7 @@ def host_target():
 
 
 def apply_android(src, kite):
-    count = copy_pages(src, kite, ANDROID_PAGES, "kite_ui_android.cc", translator=False)
+    count = copy_pages(src, kite, ANDROID_PAGES, "kite_ui_android.cc")
     reserve_resource_ids(src)
     folder = src / "chrome/browser/ui/webui/kite"
     folder.mkdir(parents=True, exist_ok=True)

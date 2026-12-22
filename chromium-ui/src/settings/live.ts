@@ -1,5 +1,7 @@
 import type { nativeSettings } from '../lib/bridge';
 import { KITE_PAGE_PREFS, KITE_WIDGETS, NATIVE_PREFS, engineName } from '../lib/native-prefs';
+import { currentPlatform } from '../lib/platform';
+import { androidCategories } from './android';
 import type { Category, Row, Section } from './schema';
 
 type Native = NonNullable<ReturnType<typeof nativeSettings>>;
@@ -18,7 +20,7 @@ const DOORS: Record<string, Section> = {
   ] },
   passwords: { title: 'Your passwords', rows: [
     door('key', 'Saved passwords', 'password-manager/passwords', 'See, change and export what Kite remembers.'),
-    door('lock', 'Master password', 'kite/passwords', 'Lock your saved passwords with a password only you know.'),
+    door('lock', 'Password saving', 'kite/passwords', 'Kite saves your passwords encrypted. You can also lock them with a password only you know.'),
   ] },
   extensions: { title: 'Extensions', rows: [
     door('extensions', 'Your extensions', 'extensions', 'Turn them on or off, choose where they run, and add new ones.'),
@@ -47,7 +49,7 @@ const DOORS: Record<string, Section> = {
 
 const LIVE_PAGES: Record<string, string> = { vpn: 'kite-vpn-page', sync: 'kite-sync-page' };
 
-function liveRow(row: Row, native: Native): Row | null {
+export function liveRow(row: Row, native: Native): Row | null {
   if (row.kind === 'widget') return KITE_WIDGETS.has(row.widget) ? row : null;
   if (row.kind === 'link' || row.kind === 'button') return WORKING_ACTIONS.has(row.action) ? row : null;
   if (!('key' in row)) return null;
@@ -77,6 +79,7 @@ function liveSections(category: Category, native: Native): Section[] {
 }
 
 export function liveCategories(categories: Category[], native: Native): Category[] {
+  if (currentPlatform() === 'android') return androidCategories(categories, native, liveRow);
   return categories.map((category) => ({ ...category, sections: liveSections(category, native) })).filter((category) => category.sections.length > 0);
 }
 

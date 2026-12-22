@@ -8,17 +8,27 @@
 #include "base/functional/bind.h"
 #include "base/strings/string_util.h"
 #include "base/uuid.h"
+#include "build/build_config.h"
 #include "chrome/browser/kite/containers.h"
 #include "chrome/browser/profiles/profile.h"
-#include "chrome/browser/ui/browser_window/public/browser_window_interface.h"
-#include "chrome/browser/ui/tabs/tab_enums.h"
-#include "chrome/browser/ui/tabs/tab_strip_model.h"
-#include "chrome/browser/ui/webui/webui_embedding_context.h"
 #include "components/prefs/pref_service.h"
 #include "components/prefs/scoped_user_pref_update.h"
 #include "content/public/browser/web_contents.h"
 #include "content/public/browser/web_ui.h"
 #include "url/gurl.h"
+
+#if BUILDFLAG(IS_ANDROID)
+#include "base/location.h"
+#include "base/memory/weak_ptr.h"
+#include "base/task/sequenced_task_runner.h"
+#include "chrome/browser/ui/android/tab_model/tab_model.h"
+#include "chrome/browser/ui/android/tab_model/tab_model_list.h"
+#else
+#include "chrome/browser/ui/browser_window/public/browser_window_interface.h"
+#include "chrome/browser/ui/tabs/tab_enums.h"
+#include "chrome/browser/ui/tabs/tab_strip_model.h"
+#include "chrome/browser/ui/webui/webui_embedding_context.h"
+#endif
 
 namespace {
 
@@ -43,6 +53,75 @@ base::DictValue* Find(base::ListValue& list, const std::string& id) {
   return nullptr;
 }
 
+#if BUILDFLAG(IS_ANDROID)
+TabModel* WindowOf(content::WebUI* web_ui) {
+  TabModel* tabs =
+      TabModelList::GetTabModelForWebContents(web_ui->GetWebContents());
+  return tabs && !tabs->IsOffTheRecord() ? tabs : nullptr;
+}
+
+content::WebContents* PageIn(TabModel* tabs) {
+  return tabs ? kite::RememberedPage() : nullptr;
+}
+
+void CloseTabsIn(TabModel* tabs, const std::string& id) {
+  for (int i = tabs->GetTabCount() - 1; i >= 0; --i) {
+    if (kite::ContainerOf(tabs->GetWebContentsAt(i)) == id) {
+      tabs->CloseTabAt(i);
+    }
+  }
+}
+
+void OpenFrom(content::WebUI* web_ui,
+              TabModel* tabs,
+              const std::string& id,
+              const GURL& address) {
+  if (!address.SchemeIsHTTPOrHTTPS()) {
+    return;
+  }
+  content::WebContents* chooser = web_ui->GetWebContents();
+  kite::OpenInContainer(chooser, id, address);
+  base::SequencedTaskRunner::GetCurrentDefault()->PostTask(
+      FROM_HERE, base::BindOnce(
+                     [](base::WeakPtr<content::WebContents> page) {
+                       if (page) {
+                         page->ClosePage();
+                       }
+                     },
+                     chooser->GetWeakPtr()));
+}
+#else
+BrowserWindowInterface* WindowOf(content::WebUI* web_ui) {
+  BrowserWindowInterface* window =
+      webui::GetBrowserWindowInterface(web_ui->GetWebContents());
+  return window && window->GetType() == BrowserWindowInterface::TYPE_NORMAL &&
+                 !Profile::FromWebUI(web_ui)->IsOffTheRecord()
+             ? window
+             : nullptr;
+}
+
+content::WebContents* PageIn(BrowserWindowInterface* window) {
+  return window ? window->GetTabStripModel()->GetActiveWebContents() : nullptr;
+}
+
+void CloseTabsIn(BrowserWindowInterface* window, const std::string& id) {
+  TabStripModel* strip = window->GetTabStripModel();
+  for (int i = strip->count() - 1; i >= 0; --i) {
+    if (strip->count() > 1 &&
+        kite::ContainerOf(strip->GetWebContentsAt(i)) == id) {
+      strip->CloseWebContentsAt(i, TabCloseTypes::CLOSE_NONE);
+    }
+  }
+}
+
+void OpenFrom(content::WebUI* web_ui,
+              BrowserWindowInterface* window,
+              const std::string& id,
+              const GURL& address) {
+  kite::OpenInContainer(window, id, address);
+}
+#endif
+
 }  // namespace
 
 KiteContainersHandler::KiteContainersHandler() = default;
@@ -51,15 +130,6 @@ KiteContainersHandler::~KiteContainersHandler() = default;
 
 Profile* KiteContainersHandler::profile() {
   return Profile::FromWebUI(web_ui());
-}
-
-BrowserWindowInterface* KiteContainersHandler::window() {
-  BrowserWindowInterface* window =
-      webui::GetBrowserWindowInterface(web_ui()->GetWebContents());
-  return window && window->GetType() == BrowserWindowInterface::TYPE_NORMAL &&
-                 !profile()->IsOffTheRecord()
-             ? window
-             : nullptr;
 }
 
 void KiteContainersHandler::RegisterMessages() {
@@ -83,11 +153,10 @@ void KiteContainersHandler::RegisterMessages() {
 
 base::DictValue KiteContainersHandler::Snapshot() {
   base::DictValue result;
-  BrowserWindowInterface* browser = window();
-  content::WebContents* page =
-      browser ? browser->GetTabStripModel()->GetActiveWebContents() : nullptr;
+  auto* window = WindowOf(web_ui());
+  content::WebContents* page = PageIn(window);
   const GURL address = page ? page->GetLastCommittedURL() : GURL();
-  result.Set("available", browser != nullptr);
+  result.Set("available", window != nullptr);
   result.Set("current", kite::ContainerOf(page));
   result.Set("site",
              address.SchemeIsHTTPOrHTTPS() ? address.GetHost() : std::string());
@@ -111,7 +180,8 @@ void KiteContainersHandler::HandleSave(const base::ListValue& args) {
   }
   AllowJavascript();
   if (args.size() != 4 || !args[1].is_string() || !args[2].is_string() ||
-      !args[3].is_string() || !window() || args[2].GetString().empty() ||
+      !args[3].is_string() || !WindowOf(web_ui()) ||
+      args[2].GetString().empty() ||
       args[2].GetString().size() > kMaxNameLength ||
       !IsColor(args[3].GetString())) {
     RejectJavascriptCallback(args[0], base::Value("refused"));
@@ -145,20 +215,14 @@ void KiteContainersHandler::HandleRemove(const base::ListValue& args) {
     return;
   }
   AllowJavascript();
-  BrowserWindowInterface* browser = window();
-  if (!browser || args.size() != 2 || !args[1].is_string() ||
+  auto* window = WindowOf(web_ui());
+  if (!window || args.size() != 2 || !args[1].is_string() ||
       !kite::IsContainerId(args[1].GetString())) {
     RejectJavascriptCallback(args[0], base::Value("refused"));
     return;
   }
   const std::string id = args[1].GetString();
-  TabStripModel* strip = browser->GetTabStripModel();
-  for (int i = strip->count() - 1; i >= 0; --i) {
-    if (strip->count() > 1 &&
-        kite::ContainerOf(strip->GetWebContentsAt(i)) == id) {
-      strip->CloseWebContentsAt(i, TabCloseTypes::CLOSE_NONE);
-    }
-  }
+  CloseTabsIn(window, id);
   {
     ScopedListPrefUpdate list(profile()->GetPrefs(),
                               kite::kContainersPrefName);
@@ -173,16 +237,15 @@ void KiteContainersHandler::HandleRemove(const base::ListValue& args) {
 }
 
 void KiteContainersHandler::HandleOpen(const base::ListValue& args) {
-  BrowserWindowInterface* browser = window();
-  if (!browser || args.size() != 2 || !args[0].is_string() ||
+  auto* window = WindowOf(web_ui());
+  if (!window || args.size() != 2 || !args[0].is_string() ||
       !args[1].is_string()) {
     return;
   }
   GURL address(args[1].GetString());
   if (args[1].GetString().empty()) {
-    content::WebContents* page =
-        browser->GetTabStripModel()->GetActiveWebContents();
+    content::WebContents* page = PageIn(window);
     address = page ? page->GetLastCommittedURL() : GURL();
   }
-  kite::OpenInContainer(browser, args[0].GetString(), address);
+  OpenFrom(web_ui(), window, args[0].GetString(), address);
 }

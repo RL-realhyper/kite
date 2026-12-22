@@ -6,6 +6,7 @@ import type { PrefValue, Prefs } from '../lib/prefs';
 import { isDarkTheme } from '../lib/theme';
 import { accentSet } from '../lib/color';
 import { focusRing } from '../components/controls';
+import { currentPlatform } from '../lib/platform';
 import { OLED_SKIES, type SkyPalette } from '../../../motion/sky';
 import chromiumVersion from '../../../CHROMIUM_VERSION?raw';
 import { CHANNEL_NAMES, currentChannel } from '../lib/channel';
@@ -78,7 +79,11 @@ export class ImportCard extends PrefWidget {
   sources: ImportSource[] | null = null;
   static styles = widgetStyles;
   connectedCallback() { super.connectedCallback(); bridge().detectImportSources().then((s) => (this.sources = s)); }
+  private renderFileTile() {
+    return html`<button class="tile" @click=${() => this.action('import-pick', 'file')}><span class="badge"><kite-icon name="bookmarks" size="20"></kite-icon></span><span class="name">From a file</span><span class="sub">bookmarks.html or Bookmarks</span></button>`;
+  }
   render() {
+    if (currentPlatform() === 'android') return html`<p class="muted">Save your bookmarks to a file in your old browser, then choose that file here. Android keeps apps apart, so Kite can’t read other browsers itself. Everything stays on this phone.</p><div class="grid">${this.renderFileTile()}</div>`;
     return html`
       <p class="muted">Move your bookmarks, history and search engines over. Everything stays on this computer.</p>
       <div class="grid">
@@ -87,7 +92,7 @@ export class ImportCard extends PrefWidget {
             <span class="badge"><kite-icon name="browser" size="20"></kite-icon></span>
             <span class="name">${s.name}</span><span class="sub">${s.profile}</span>
           </button>`)}
-        <button class="tile" @click=${() => this.action('import-pick', 'file')}><span class="badge"><kite-icon name="bookmarks" size="20"></kite-icon></span><span class="name">From a file</span><span class="sub">bookmarks.html or Bookmarks</span></button>
+        ${this.renderFileTile()}
         <button class="tile" @click=${() => this.action('import-pick', 'folder')}><span class="badge"><kite-icon name="downloads" size="20"></kite-icon></span><span class="name">From a folder</span><span class="sub">Any browser profile folder</span></button>
       </div>`;
   }

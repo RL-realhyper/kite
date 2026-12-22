@@ -5,6 +5,7 @@ import { keyed } from 'lit/directives/keyed.js';
 import { bridge, nativeSettings } from '../lib/bridge';
 import { openInBrowser, openTab } from '../lib/embed';
 import { insideKite } from '../lib/runtime';
+import { sendMessage } from '../lib/native-prefs';
 import type { PrefValue, Prefs } from '../lib/prefs';
 import { readSetup } from '../lib/setup';
 import { applyAppearance, watchSystemAppearance } from '../lib/theme';
@@ -167,7 +168,8 @@ export class SettingsApp extends LitElement {
       case 'open-licenses': openTab(insideKite ? 'chrome://credits' : `${SOURCE_CODE}/blob/main/THIRD_PARTY_NOTICES.md`); break;
       case 'open-mullvad': openTab('https://mullvad.net/account/create'); break;
       default:
-        if (name.startsWith('chrome:')) location.assign(`chrome://${name.slice(7)}`);
+        if (name.startsWith('android:')) sendMessage('kiteOpenAndroidSettings', name.slice(8));
+        else if (name.startsWith('chrome:')) location.assign(`chrome://${name.slice(7)}`);
         else this.notify('This preview can’t open that page. It works in Kite itself.');
     }
   }

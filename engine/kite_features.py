@@ -565,7 +565,9 @@ def add_shield(src, kite, android=False):
     for name in PAGE_FILES:
         shutil.copyfile(kite / "engine/shield" / name, folder / name)
     entry = '  # END "everything else" section.' if android else KITE_RESOURCE_ID
-    replace_once(src / "tools/gritsettings/resource_ids.spec", entry, SHIELD_RESOURCE_ID + entry)
+    reserved = src / "tools/gritsettings/resource_ids.spec"
+    if SHIELD_RESOURCE_ID not in read(reserved):
+        replace_once(reserved, entry, SHIELD_RESOURCE_ID + entry)
     paks = src / "chrome/chrome_paks.gni"
     pak = (
         '      "$root_gen_dir/chrome/common_resources.pak",\n'
@@ -748,7 +750,9 @@ def add_android_element_blocker(src):
     replace_once(
         folder / "BUILD.gn",
         first,
-        first + '    "//chrome/browser/kite/element_blocker.cc",\n    "//chrome/browser/kite/element_blocker.h",\n',
+        first
+        + '    "//chrome/browser/kite/element_blocker.cc",\n    "//chrome/browser/kite/element_blocker.h",\n'
+        + '    "//chrome/browser/kite/screenshot_tool.cc",\n    "//chrome/browser/kite/screenshot_tool.h",\n',
     )
     add_after(
         folder / "BUILD.gn",
@@ -756,8 +760,11 @@ def add_android_element_blocker(src):
         "  deps = [\n",
         '    "//chrome/browser/resources/kite_shield:resources",\n'
         '    "//chrome/common",\n'
+        '    "//components/download/public/common:public",\n'
         '    "//components/prefs",\n'
+        '    "//components/viz/common",\n'
         '    "//ui/base",\n'
+        '    "//ui/base/clipboard",\n'
         '    "//ui/gfx/geometry",\n',
     )
 
@@ -1427,7 +1434,7 @@ ADS_MESSAGE = """#if BUILDFLAG(IS_ANDROID)
 
 ANDROID_FILES = ("android_bridge.cc", "android_bridge.h")
 
-ANDROID_SERVICES = ("helper_process", "secret_box", "sync_bookmarks", "sync_service", "vpn_service")
+ANDROID_SERVICES = ("containers", "helper_process", "page_translator", "secret_box", "sync_bookmarks", "sync_service", "translator_service", "vpn_service")
 
 PROFILE_READY = (
     "void ChromeBrowserMainParts::PostProfileInit(Profile* profile,\n"
@@ -1467,7 +1474,7 @@ def add_android_bridge(src, kite):
 
 
 def apply_android(src, kite):
-    shared = {"element_blocker", "farbling_key", "kite_blocked_count", "kite_page_activation_throttle", "link_cleaner", "page_rules", "page_shield", "vpn_route"}
+    shared = {"element_blocker", "farbling_key", "kite_blocked_count", "kite_page_activation_throttle", "link_cleaner", "page_rules", "page_shield", "screenshot_tool", "vpn_route"}
     copy_native_files(src, kite, shared.union(ANDROID_SERVICES))
     rules = add_shield(src, kite, android=True)
     quiet_shield_on_android(src)
@@ -1477,21 +1484,28 @@ def apply_android(src, kite):
     add_link_cleaning(src, android=True)
     add_android_bridge(src, kite)
     add_android_element_blocker(src)
+    preferences = src / "chrome/browser/prefs/browser_prefs.cc"
+    add_include(preferences, "chrome/browser/browser_process_impl.h", "chrome/browser/kite/containers.h")
     replace_once(
-        src / "chrome/browser/prefs/browser_prefs.cc",
+        preferences,
         PROFILE_PREFS,
         PROFILE_PREFS
+        + "  registry->RegisterListPref(kite::kContainersPrefName, kite::DefaultContainers());\n"
         + '  registry->RegisterDictionaryPref("kite.blocked_days");\n'
         + '  registry->RegisterStringPref("kite.blocked_days_text", std::string());\n'
         + '  registry->RegisterDictionaryPref("kite.ui");\n'
-        + '  registry->RegisterDictionaryPref("kite.workspaces");\n'
         + '  registry->RegisterBooleanPref("kite.clean_links", true);\n'
         + '  registry->RegisterDictionaryPref("kite.fingerprinting_off_sites");\n'
         + '  registry->RegisterDictionaryPref("kite.hidden_parts");\n'
-        + '  registry->RegisterBooleanPref("kite.fingerprinting_protection", true);\n',
+        + '  registry->RegisterBooleanPref("kite.fingerprinting_protection", true);\n'
+        + '  registry->RegisterDictionaryPref("kite.workspaces");\n',
     )
     import kite_suggestions
     kite_suggestions.apply(src)
+    import kite_containers
+    kite_containers.apply_android(src)
+    import kite_translate
+    kite_translate.apply(src, kite, android=True)
     add_android_helpers(src, kite)
     add_sync(src)
     add_vpn(src)

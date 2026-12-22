@@ -14,6 +14,7 @@
 #include "base/task/task_traits.h"
 #include "base/task/thread_pool.h"
 #include "base/time/time.h"
+#include "build/build_config.h"
 #include "chrome/browser/profiles/profile.h"
 #include "chrome/common/chrome_isolated_world_ids.h"
 #include "chrome/grit/kite_shield_resources.h"
@@ -35,6 +36,7 @@
 #include "ui/gfx/geometry/rect_conversions.h"
 #include "ui/gfx/geometry/rect_f.h"
 #include "ui/gfx/geometry/size.h"
+#include "ui/gfx/geometry/size_conversions.h"
 #include "url/gurl.h"
 
 namespace kite {
@@ -87,6 +89,29 @@ std::u16string FileName() {
       now.day_of_month, now.hour, now.minute, now.second));
 }
 
+gfx::Rect PartOf(content::RenderWidgetHostView* view,
+                 const base::DictValue& area) {
+  const gfx::Size page = view->GetViewBounds().size();
+#if BUILDFLAG(IS_ANDROID)
+  const float across = page.width() * view->GetDeviceScaleFactor();
+  const float down = across;
+  const gfx::Size whole =
+      gfx::ScaleToCeiledSize(page, view->GetDeviceScaleFactor());
+#else
+  const float across = page.width();
+  const float down = page.height();
+  const gfx::Size whole = page;
+#endif
+  const float left = area.FindDouble("left").value_or(0) * across;
+  const float top = area.FindDouble("top").value_or(0) * down;
+  const float right = area.FindDouble("right").value_or(0) * across;
+  const float bottom = area.FindDouble("bottom").value_or(0) * down;
+  gfx::Rect part =
+      gfx::ToNearestRect(gfx::RectF(left, top, right - left, bottom - top));
+  part.Intersect(gfx::Rect(whole));
+  return part;
+}
+
 std::string AddressOf(SkBitmap picture) {
   return webui::GetBitmapDataUrl(picture);
 }
@@ -117,6 +142,7 @@ void ScreenshotTool::Open() {
       base::StrCat({ui::ResourceBundle::GetSharedInstance()
                         .GetRawDataResource(IDR_KITE_SHIELD_CAPTURE),
                     "({oled:", UsesOled(web_contents()) ? "true" : "false",
+                    ",phone:", BUILDFLAG(IS_ANDROID) ? "true" : "false",
                     "})"}),
       base::NullCallback());
   asking_.Start(
@@ -156,14 +182,7 @@ void ScreenshotTool::TakePicture(bool save, const base::DictValue& area) {
     Finish(false);
     return;
   }
-  const gfx::Size page = view->GetViewBounds().size();
-  const float left = area.FindDouble("left").value_or(0) * page.width();
-  const float top = area.FindDouble("top").value_or(0) * page.height();
-  const float right = area.FindDouble("right").value_or(0) * page.width();
-  const float bottom = area.FindDouble("bottom").value_or(0) * page.height();
-  gfx::Rect part =
-      gfx::ToNearestRect(gfx::RectF(left, top, right - left, bottom - top));
-  part.Intersect(gfx::Rect(page));
+  const gfx::Rect part = PartOf(view, area);
   if (part.IsEmpty()) {
     Finish(false);
     return;

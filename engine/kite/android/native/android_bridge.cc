@@ -2,7 +2,9 @@
 
 #include <jni.h>
 
+#include <memory>
 #include <optional>
+#include <string>
 
 #include "base/android/jni_android.h"
 #include "base/android/jni_string.h"
@@ -12,9 +14,14 @@
 #include "base/no_destructor.h"
 #include "base/time/time.h"
 #include "base/timer/timer.h"
+#include "chrome/browser/kite/containers.h"
 #include "chrome/browser/kite/element_blocker.h"
+#include "chrome/browser/kite/screenshot_tool.h"
+#include "chrome/browser/profiles/profile.h"
 #include "components/subresource_filter/content/browser/kite_blocked_count.h"
 #include "content/public/browser/web_contents.h"
+#include "third_party/jni_zero/default_conversions.h"
+#include "url/gurl.h"
 
 #include "chrome/android/chrome_jni_headers/KiteBridge_jni.h"
 
@@ -66,6 +73,22 @@ void SetLookingNearby(bool wanted) {
   Java_KiteBridge_lookNearby(base::android::AttachCurrentThread(), wanted);
 }
 
+void OpenAndroidSettings(content::WebContents* contents,
+                         const std::string& screen) {
+  Java_KiteBridge_openSettings(base::android::AttachCurrentThread(),
+                               contents->GetJavaWebContents(), screen);
+}
+
+bool IsDefaultBrowser() {
+  return Java_KiteBridge_isDefaultBrowser(
+      base::android::AttachCurrentThread());
+}
+
+void ChooseDefaultBrowser(content::WebContents* contents) {
+  Java_KiteBridge_chooseDefaultBrowser(base::android::AttachCurrentThread(),
+                                       contents->GetJavaWebContents());
+}
+
 }  // namespace kite
 
 static int32_t JNI_KiteBridge_BlockedOnPage(
@@ -84,6 +107,52 @@ static void JNI_KiteBridge_BlockElement(
     const base::android::JavaRef<jobject>& contents) {
   kite::ElementBlocker::Start(
       content::WebContents::FromJavaWebContents(contents), std::nullopt);
+}
+
+static void JNI_KiteBridge_TakeScreenshot(
+    JNIEnv* env,
+    const base::android::JavaRef<jobject>& contents) {
+  kite::ScreenshotTool::Start(
+      content::WebContents::FromJavaWebContents(contents));
+}
+
+static void JNI_KiteBridge_RememberPage(
+    JNIEnv* env,
+    const base::android::JavaRef<jobject>& contents) {
+  kite::RememberPage(content::WebContents::FromJavaWebContents(contents));
+}
+
+static std::u16string JNI_KiteBridge_ContainerName(
+    JNIEnv* env,
+    const base::android::JavaRef<jobject>& contents) {
+  content::WebContents* page =
+      content::WebContents::FromJavaWebContents(contents);
+  const std::string id = kite::ContainerOf(page);
+  return id.empty()
+             ? std::u16string()
+             : kite::ContainerName(
+                   Profile::FromBrowserContext(page->GetBrowserContext()), id);
+}
+
+static int32_t JNI_KiteBridge_ContainerColor(
+    JNIEnv* env,
+    const base::android::JavaRef<jobject>& contents) {
+  content::WebContents* page =
+      content::WebContents::FromJavaWebContents(contents);
+  return page ? static_cast<int32_t>(kite::ContainerColor(
+                    Profile::FromBrowserContext(page->GetBrowserContext()),
+                    kite::ContainerOf(page)))
+              : 0;
+}
+
+static base::android::ScopedJavaLocalRef<jobject>
+JNI_KiteBridge_ContentsForLink(JNIEnv* env,
+                               const base::android::JavaRef<jobject>& source,
+                               const std::string& link,
+                               bool hidden) {
+  std::unique_ptr<content::WebContents> contents = kite::ContentsForLink(
+      content::WebContents::FromJavaWebContents(source), GURL(link), hidden);
+  return contents ? contents.release()->GetJavaWebContents() : nullptr;
 }
 
 DEFINE_JNI(KiteBridge)

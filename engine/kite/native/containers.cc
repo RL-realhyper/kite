@@ -11,10 +11,6 @@
 #include "base/strings/utf_string_conversions.h"
 #include "base/values.h"
 #include "chrome/browser/profiles/profile.h"
-#include "chrome/browser/ui/browser_window/public/browser_window_interface.h"
-#include "chrome/browser/ui/navigator/browser_navigator_params.h"
-#include "chrome/browser/ui/tabs/tab_enums.h"
-#include "chrome/browser/ui/tabs/tab_strip_model.h"
 #include "components/prefs/pref_service.h"
 #include "content/public/browser/browsing_data_remover.h"
 #include "content/public/browser/navigation_controller.h"
@@ -27,6 +23,18 @@
 #include "third_party/blink/public/common/storage_key/storage_key.h"
 #include "ui/base/page_transition_types.h"
 #include "url/gurl.h"
+
+#if BUILDFLAG(IS_ANDROID)
+#include "base/memory/weak_ptr.h"
+#include "base/no_destructor.h"
+#include "chrome/browser/ui/android/tab_model/tab_model.h"
+#include "chrome/browser/ui/android/tab_model/tab_model_list.h"
+#else
+#include "chrome/browser/ui/browser_window/public/browser_window_interface.h"
+#include "chrome/browser/ui/navigator/browser_navigator_params.h"
+#include "chrome/browser/ui/tabs/tab_enums.h"
+#include "chrome/browser/ui/tabs/tab_strip_model.h"
+#endif
 
 namespace kite {
 
@@ -69,11 +77,29 @@ const base::DictValue* FindContainer(Profile* profile, const std::string& id) {
   return nullptr;
 }
 
+bool MayOpenIn(Profile* profile, const std::string& id, const GURL& url) {
+  return !profile->IsOffTheRecord() && FindContainer(profile, id) &&
+         url.SchemeIsHTTPOrHTTPS();
+}
+
+void Load(content::WebContents* page, const GURL& url) {
+  page->GetController().LoadURL(url, content::Referrer(),
+                                ui::PAGE_TRANSITION_AUTO_TOPLEVEL,
+                                std::string());
+}
+
+#if BUILDFLAG(IS_ANDROID)
+base::WeakPtr<content::WebContents>& Remembered() {
+  static base::NoDestructor<base::WeakPtr<content::WebContents>> page;
+  return *page;
+}
+#else
 bool IsBrowserPage(const GURL& url) {
   return url.SchemeIs("chrome") || url.SchemeIs("chrome-untrusted") ||
          url.SchemeIs("chrome-extension") || url.SchemeIs("devtools") ||
          url.SchemeIs("view-source");
 }
+#endif
 
 }  // namespace
 
@@ -135,6 +161,70 @@ scoped_refptr<content::SiteInstance> ContainerSiteInstance(
       profile, url, PartitionOf(profile, id));
 }
 
+scoped_refptr<content::SiteInstance> SiteInstanceForRestoredTab(
+    Profile* profile,
+    const std::map<std::string, std::string>& extra_data) {
+  const auto found = extra_data.find(kContainerKey);
+  if (found == extra_data.end() || !IsContainerId(found->second) ||
+      profile->IsOffTheRecord()) {
+    return nullptr;
+  }
+  return ContainerSiteInstance(profile, found->second, GURL());
+}
+
+#if BUILDFLAG(IS_ANDROID)
+std::unique_ptr<content::WebContents> ContentsForLink(
+    content::WebContents* source,
+    const GURL& url,
+    bool hidden) {
+  const std::string id = ContainerOf(source);
+  if (id.empty() || !url.SchemeIsHTTPOrHTTPS()) {
+    return nullptr;
+  }
+  Profile* profile = Profile::FromBrowserContext(source->GetBrowserContext());
+  content::WebContents::CreateParams create(
+      profile, ContainerSiteInstance(profile, id, url));
+  create.initially_hidden = hidden;
+  return content::WebContents::Create(create);
+}
+
+void RememberContainer(content::WebContents* contents,
+                       std::map<std::string, std::string>& extra_data) {
+  const std::string container = ContainerOf(contents);
+  if (container.empty()) {
+    extra_data.erase(kContainerKey);
+  } else {
+    extra_data[kContainerKey] = container;
+  }
+}
+
+void RememberPage(content::WebContents* page) {
+  Remembered() = page ? page->GetWeakPtr() : nullptr;
+}
+
+content::WebContents* RememberedPage() {
+  return Remembered().get();
+}
+
+void OpenInContainer(content::WebContents* page,
+                     const std::string& id,
+                     const GURL& url) {
+  TabModel* tabs = TabModelList::GetTabModelForWebContents(page);
+  if (!tabs || !MayOpenIn(tabs->GetProfile(), id, url)) {
+    return;
+  }
+  std::unique_ptr<content::WebContents> contents =
+      content::WebContents::Create(content::WebContents::CreateParams(
+          tabs->GetProfile(),
+          ContainerSiteInstance(tabs->GetProfile(), id, url)));
+  content::WebContents* opened = contents.get();
+  if (tabs->CreateTab(nullptr, std::move(contents), TabModel::kInvalidIndex,
+                      TabModel::TabLaunchType::FROM_CHROME_UI,
+                      /*should_pin=*/false)) {
+    Load(opened, url);
+  }
+}
+#else
 scoped_refptr<content::SiteInstance> SiteInstanceForLink(
     const NavigateParams& params,
     const GURL& url) {
@@ -155,17 +245,6 @@ scoped_refptr<content::SiteInstance> SiteInstanceForLink(
   return id.empty() ? nullptr : ContainerSiteInstance(profile, id, url);
 }
 
-scoped_refptr<content::SiteInstance> SiteInstanceForRestoredTab(
-    Profile* profile,
-    const std::map<std::string, std::string>& extra_data) {
-  const auto found = extra_data.find(kContainerKey);
-  if (found == extra_data.end() || !IsContainerId(found->second) ||
-      profile->IsOffTheRecord()) {
-    return nullptr;
-  }
-  return ContainerSiteInstance(profile, found->second, GURL());
-}
-
 void LeaveContainerForBrowserPages(NavigateParams& params) {
   using Disposition = decltype(params.disposition);
   if (params.disposition == Disposition::kCurrentTab &&
@@ -180,22 +259,19 @@ void OpenInContainer(BrowserWindowInterface* browser,
                      const std::string& id,
                      const GURL& url) {
   Profile* profile = browser->GetProfile();
-  if (profile->IsOffTheRecord() || !FindContainer(profile, id) ||
-      !url.SchemeIsHTTPOrHTTPS()) {
+  if (!MayOpenIn(profile, id, url)) {
     return;
   }
-  content::WebContents::CreateParams create(
-      profile, ContainerSiteInstance(profile, id, url));
   std::unique_ptr<content::WebContents> contents =
-      content::WebContents::Create(create);
-  content::WebContents* page = contents.get();
+      content::WebContents::Create(content::WebContents::CreateParams(
+          profile, ContainerSiteInstance(profile, id, url)));
+  content::WebContents* opened = contents.get();
   browser->GetTabStripModel()->AddWebContents(
       std::move(contents), -1, ui::PAGE_TRANSITION_AUTO_TOPLEVEL,
       AddTabTypes::ADD_ACTIVE);
-  page->GetController().LoadURL(url, content::Referrer(),
-                                ui::PAGE_TRANSITION_AUTO_TOPLEVEL,
-                                std::string());
+  Load(opened, url);
 }
+#endif
 
 void ClearContainers(Profile* profile,
                      uint64_t remove_mask,

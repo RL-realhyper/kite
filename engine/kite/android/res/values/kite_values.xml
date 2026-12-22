@@ -1,12 +1,17 @@
 <?xml version="1.0" encoding="utf-8"?>
 <resources>
     <item type="id" name="kite_block_element_id" />
+    <item type="id" name="kite_containers_id" />
+    <item type="id" name="kite_screenshot_id" />
     <item type="id" name="kite_shield_id" />
     <item type="id" name="kite_sync_id" />
     <item type="id" name="kite_vpn_id" />
     <item type="id" name="kite_workspaces_id" />
     <string name="kite_block_element">Block an element</string>
+    <string name="kite_containers">Containers</string>
+    <string name="kite_in_container">In the %1$s container, %2$s</string>
     <string name="kite_photo_by">Photo by %1$s on Unsplash</string>
+    <string name="kite_screenshot">Screenshot</string>
     <string name="kite_shield">Shield</string>
     <string name="kite_shield_on">On for this site</string>
     <string name="kite_shield_off">Off for this site</string>

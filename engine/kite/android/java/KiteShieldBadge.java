@@ -7,6 +7,7 @@ import android.graphics.Typeface;
 import android.graphics.drawable.GradientDrawable;
 import android.graphics.drawable.InsetDrawable;
 import android.graphics.drawable.RippleDrawable;
+import android.text.TextUtils;
 import android.util.AttributeSet;
 import android.util.TypedValue;
 import android.view.Gravity;
@@ -28,7 +29,11 @@ public class KiteShieldBadge extends TextView
     public interface Source {
         int blockedOn(Tab tab);
 
-        String describe(int blocked);
+        String containerOf(Tab tab);
+
+        int containerColor(Tab tab);
+
+        String describe(String container, int blocked);
 
         void openMenu(View badge);
     }
@@ -57,7 +62,7 @@ public class KiteShieldBadge extends TextView
                 }
             };
     private @Nullable LocationBarDataProvider mPage;
-    private int mShown;
+    private int mRing;
 
     public KiteShieldBadge(Context context, AttributeSet attrs) {
         super(context, attrs);
@@ -67,6 +72,9 @@ public class KiteShieldBadge extends TextView
         setFontFeatureSettings("tnum");
         setIncludeFontPadding(false);
         setMinWidth(dp(38));
+        setMaxWidth(dp(150));
+        setSingleLine(true);
+        setEllipsize(TextUtils.TruncateAt.END);
         setPadding(dp(12), 0, dp(12), 0);
         setVisibility(GONE);
         setOnClickListener(
@@ -120,15 +128,37 @@ public class KiteShieldBadge extends TextView
 
     private void refresh() {
         Tab tab = mPage == null ? null : mPage.getTab();
-        int blocked = tab == null || sSource == null ? 0 : sSource.blockedOn(tab);
+        Source source = sSource;
         boolean typing = getRootView().findFocus() instanceof UrlBar;
-        if (blocked > 0 && blocked != mShown && sSource != null) {
-            mShown = blocked;
-            setText(blocked > MOST_SHOWN ? MOST_SHOWN + "+" : String.valueOf(blocked));
-            setContentDescription(sSource.describe(blocked));
+        if (tab == null || source == null || typing) {
+            show(false);
+            return;
         }
-        int visibility = blocked > 0 && !typing ? VISIBLE : GONE;
+        int blocked = source.blockedOn(tab);
+        String container = source.containerOf(tab);
+        String text = label(container, blocked);
+        if (!text.isEmpty() && !text.contentEquals(getText())) {
+            setText(text);
+            setContentDescription(source.describe(container, blocked));
+        }
+        int ring = container.isEmpty() ? 0 : source.containerColor(tab);
+        if (ring != mRing) {
+            mRing = ring;
+            paint();
+        }
+        show(!text.isEmpty());
+    }
+
+    private void show(boolean shown) {
+        int visibility = shown ? VISIBLE : GONE;
         if (getVisibility() != visibility) setVisibility(visibility);
+    }
+
+    private static String label(String container, int blocked) {
+        String count =
+                blocked == 0 ? "" : blocked > MOST_SHOWN ? MOST_SHOWN + "+" : String.valueOf(blocked);
+        if (container.isEmpty()) return count;
+        return count.isEmpty() ? container : count + "  " + container;
     }
 
     private void paint() {
@@ -140,6 +170,7 @@ public class KiteShieldBadge extends TextView
         GradientDrawable pill = new GradientDrawable();
         pill.setColor(onDark ? 0x336FB1FF : 0x262F6BFF);
         pill.setCornerRadius(dp(15));
+        if (mRing != 0) pill.setStroke(dp(2), mRing);
         setBackground(
                 new RippleDrawable(
                         ColorStateList.valueOf(onDark ? 0x40F5F7FF : 0x332F6BFF),
