@@ -7,7 +7,9 @@ export const site = {
   social: brand.social,
   vpnDisclaimer: brand.vpnDisclaimer,
   version: '0.1.0',
-  description: 'Kite is a private, calm, Chromium-based browser for Windows, macOS, Linux and Android. It blocks trackers, resists fingerprinting and lets you make it yours.',
+  description: 'Kite blocks ads and trackers from the moment you open it, needs no account and collects nothing about you. Free and open source, for Windows, macOS, Linux and Android.',
+  linkTitle: 'Kite: a private browser that’s nice to look at',
+  linkPicture: { path: '/og.png?v=2', width: 1200, height: 630, text: 'Kite’s window with a new tab open under the words “The browser that feels like flying”, and a blue kite beside it' },
 };
 
 export const nav = [

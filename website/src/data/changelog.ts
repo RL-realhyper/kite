@@ -284,7 +284,8 @@ export const changelog: ChangelogRelease[] = [
             date: '2026-12-21',
             changes: {
               Added: ['Android: a Shield button in the menu turns protection on or off for the site you are on.'],
-              Fixed: ['Android now builds without code for browser extensions in the download check, which it does not have.'],
+              Fixed: [
+                'Tabs that have no page yet no longer get in the way of the VPN and sync.','Android now builds without code for browser extensions in the download check, which it does not have.'],
             },
           },
           {
@@ -430,7 +431,8 @@ export const changelog: ChangelogRelease[] = [
                 'Android: the welcome steps let you turn search suggestions off before you start.',
                 'More of Chromium’s options are in Kite’s settings: graphics acceleration, Energy Saver, warnings about slow tabs, tab previews, switching between recent tabs, page zoom, smallest text size, home page, quiet notification requests, PDF handling and the default printer.','Kite can keep running in the background after you close the last window, and start when you sign in to Windows. Both are off until you turn them on.'],
               Fixed: [
-                'Source code and Open-source licences in Settings → About now open in Kite instead of saying that they open in Kite.','Pages are translated again: Kite was unpacking the on-device translator twice, so it never started.'],
+                'The colour you pick in the welcome is used on every step, not only on the page where you pick it.',
+                'Source code and Open-source licences in Settings → About now open in Kite instead of saying that they open in Kite.','Kite was unpacking the on-device translator twice, so it never started. That part is fixed, but in our last test the page still wasn’t translated.'],
               Changed: [
                 'The welcome page now sets up more with you: your name and colour, theme, new tab page, tabs on top or at the side, privacy choices and the default browser, with a small preview that changes as you choose.','The “You and Google” settings section is now simply called Profile.'],
             },
@@ -657,6 +659,8 @@ export const changelog: ChangelogRelease[] = [
             changes: {
               Security: ['Kite moves to Chromium 159.0.8154.112 on every system, with nearly a thousand fixes since the last version. macOS catches up from version 158.'],
               Added: [
+                'The Windows installer test now also repairs, moves and uninstalls Kite. 9 of 11 checks passed. Moving Kite to another folder failed, and we’ll test it again with the next builds.',
+                'The latest finished Linux build passed 48 of 50 checks in a real window, including the cards, downloads, import and the master password. Page translation and links inside container tabs still fail.',
                 'The checksum list of every release gets a signature made with Kite’s own key, and Android apps get Kite’s own Android signature.','When Kite is already installed, the Windows installer lets you update it, repair it, move it to another folder or uninstall it.'],
               Fixed: [
                 'The Linux version for Arm processors no longer runs out of space while it’s being built.',
@@ -664,6 +668,7 @@ export const changelog: ChangelogRelease[] = [
                 'The Android app’s new tracker count was listed in the wrong part of the build',
                 'The Mac builds stopped on the weekly blocked count, because Mac uses a slightly older engine; the count now works on both','Clear leftover Finder flags from every file in the Mac app before it is signed, so macOS accepts the app after you copy it.'],
               Changed: [
+                'The README covers everything Kite does now, what it connects to by itself, what still fails our checks, and the Android app.',
                 'The Windows installer has its own icon: an open package with the kite coming out.',
                 'Updates on Windows also work when Kite is installed in a folder you chose.',
                 'The Android build now makes Kite’s own pages first, so the phone app can show the same pages as the computer version.',
@@ -787,7 +792,10 @@ export const changelog: ChangelogRelease[] = [
             date: '2026-12-22',
             changes: {
               Added: ['A code signing policy says what’s signed, by whom, and what isn’t signed yet. The verification guide shows how to check Kite’s signature.'],
-              Changed: ['The download page no longer shows a picture of the Windows installer.'],
+              Changed: [
+                'The features page lists hiding parts of a page, screenshots, profiles, languages, daily photos and older copies of lost pages.',
+                '“What works today” now marks things that failed one of our checks and says what went wrong. It includes the results of 22 December.',
+                'Links to the website have a new preview in chats and on social media: a picture of Kite’s real window, a clearer title and a light blue edge.','The download page no longer shows a picture of the Windows installer.'],
             },
           },
           {
