@@ -188,12 +188,13 @@ void OpenInContainer(BrowserWindowInterface* browser,
       profile, ContainerSiteInstance(profile, id, url));
   std::unique_ptr<content::WebContents> contents =
       content::WebContents::Create(create);
-  contents->GetController().LoadURL(url, content::Referrer(),
-                                    ui::PAGE_TRANSITION_AUTO_TOPLEVEL,
-                                    std::string());
+  content::WebContents* page = contents.get();
   browser->GetTabStripModel()->AddWebContents(
       std::move(contents), -1, ui::PAGE_TRANSITION_AUTO_TOPLEVEL,
       AddTabTypes::ADD_ACTIVE);
+  page->GetController().LoadURL(url, content::Referrer(),
+                                ui::PAGE_TRANSITION_AUTO_TOPLEVEL,
+                                std::string());
 }
 
 void ClearContainers(Profile* profile,

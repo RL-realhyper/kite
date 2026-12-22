@@ -36,6 +36,7 @@ export const changelog: ChangelogRelease[] = [
             date: '2026-12-22',
             changes: {
               Fixed: [
+                '“Open here” on the Containers page now protects the site from its first second. Until now, ad and tracker blocking only started after you reloaded the page.',
                 'A link that opens in a new tab now stays in the container it came from. Before, some links opened outside it, without that container’s sign-ins.',
                 'The visible colour edge beside the window buttons is gone when tabs are in the sidebar.'],
               Changed: [
