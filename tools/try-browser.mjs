@@ -151,7 +151,7 @@ const useLock = `window.ask=(name,...args)=>new Promise((done)=>{const id='kite-
 const readPasswords = `(async()=>{const list=await chrome.passwordsPrivate.getSavedPasswordList();const entries=list.filter(e=>e.username?.startsWith('cloud'));const plain=[];for(const e of entries)plain.push(await chrome.passwordsPrivate.requestPlaintextPassword(e.id,'VIEW').catch(x=>'no: '+x.message));return JSON.stringify(entries.map((e,i)=>e.username+'='+plain[i]).sort())})()`;
 const savePassword = (name, password) => `chrome.passwordsPrivate.addPassword({url:'https://${name}.example/',username:'${name}',password:'${password}',note:'a note',useAccountStore:false}).then(()=>'saved',e=>'error '+e.message)`;
 
-async function tryMasterPassword() {
+async function tryPasswordLock() {
   const look = async () => { const page = await openPage('chrome://password-manager/passwords'); const found = await page.run(readPasswords); page.close(); return found; };
   const lock = async (...args) => { const page = await openPage('chrome://kite/passwords', 2500); await page.run(useLock); const done = await page.run(`ask('kiteRunPasswordLock',${args.map((arg) => JSON.stringify(arg)).join()})`); const now = await page.run(`ask('kiteGetPasswordLock').then(x=>x.state)`); page.close(); return `${done} ${now}`; };
   const keep = async (name, password) => { const page = await openPage('chrome://password-manager/passwords'); const saved = await page.run(savePassword(name, password)); page.close(); return saved; };
@@ -160,8 +160,8 @@ async function tryMasterPassword() {
   const expect = (name, found, wanted) => check(name, found === wanted, found);
   expect('A password can be saved', await keep('cloud1', 'first secret'), 'saved');
   expect('A saved password can be read', await look(), one);
-  expect('A master password can be set', await lock('set', 'calm sky 12', ''), 'true open');
-  expect('Passwords survive setting a master password', await look(), one);
+  expect('Saved passwords can be locked', await lock('set', 'calm sky 12', ''), 'true open');
+  expect('Passwords survive being locked', await look(), one);
   expect('Locking works', await lock('lock', '', ''), 'true locked');
   expect('Locked passwords cannot be read', await look(), '[]');
   expect('A password can be saved while locked', await keep('cloud2', 'second secret'), 'saved');
@@ -172,9 +172,9 @@ async function tryMasterPassword() {
   expect('Passwords are locked after a restart', await lock('unlock', 'wrong password', ''), 'false locked');
   expect('Nothing is deleted while locked', `${await look()} ${await lock('unlock', 'calm sky 12', '')}`, '[] true open');
   expect('Unlocking brings every password back', await look(), both);
-  expect('The master password can be changed', await lock('change', 'calm sky 12', 'new calm sky'), 'true open');
-  expect('The old master password stops working', `${await lock('lock', '', '')} ${await lock('unlock', 'calm sky 12', '')}`, 'true locked false locked');
-  expect('The master password can be turned off', await lock('remove', 'new calm sky', ''), 'true off');
+  expect('The password for the lock can be changed', await lock('change', 'calm sky 12', 'new calm sky'), 'true open');
+  expect('The old password stops working', `${await lock('lock', '', '')} ${await lock('unlock', 'calm sky 12', '')}`, 'true locked false locked');
+  expect('The lock can be turned off', await lock('remove', 'new calm sky', ''), 'true off');
   expect('Passwords survive turning it off', await look(), both);
 }
 
@@ -434,7 +434,7 @@ try {
       await tab.run(`ask('kiteSetPref','kite.translate_automatically',false)`);
     });
     tab.close();
-    await step('The master password locks saved passwords', tryMasterPassword);
+    await step('Password saving and its lock', tryPasswordLock);
     await step('Kite remembers its pages', async () => {
       const page = 'http://news.localhost:8099/german';
       const again = async (signal, wait) => {

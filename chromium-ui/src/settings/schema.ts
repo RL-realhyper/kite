@@ -171,7 +171,7 @@ export const CATEGORIES: Category[] = [
         { kind: 'link', label: 'Delete browsing data', description: 'History, cookies, cache and more.', action: 'clear-data', icon: 'trash', keywords: 'clear cache cookies history delete' },
         { kind: 'select', key: 'privacy.historyRetention', label: 'Keep history for', options: [o('1w', '1 week'), o('1m', '1 month'), o('3m', '3 months'), o('1y', '1 year'), o('forever', 'Forever'), o('never', 'Don’t keep history')] },
         { kind: 'toggle', key: 'privacy.clearOnExit', label: 'Delete cookies and cache when Kite closes' },
-        { kind: 'widget', widget: 'kite-encryption-card', keywords: 'aes encryption encrypted master password' },
+        { kind: 'widget', widget: 'kite-encryption-card', keywords: 'aes encryption encrypted password saving lock' },
         { kind: 'toggle', key: 'privacy.encryptHistory', label: 'Also encrypt history and bookmarks', description: 'Adds AES-256 encryption to everything in your profile. Startup takes a moment longer.' },
         { kind: 'toggle', key: 'privacy.masterLock', label: 'Lock Kite with your system sign-in', description: 'Uses Windows Hello, Touch ID or your system password.' },
         { kind: 'select', key: 'privacy.masterLockTimeout', label: 'Lock after', requires: 'privacy.masterLock', options: [o('1m', '1 minute away'), o('15m', '15 minutes away'), o('1h', '1 hour away'), o('restart', 'Only when Kite restarts')] },
@@ -208,7 +208,7 @@ export const CATEGORIES: Category[] = [
       { title: 'Passwords', rows: [
         { kind: 'toggle', key: 'passwords.offerToSave', label: 'Offer to save passwords' },
         { kind: 'toggle', key: 'passwords.autoSignIn', label: 'Sign in automatically' },
-        { kind: 'toggle', key: 'passwords.masterPassword', label: 'Protect passwords with a master password', description: 'Everything here is already locked to this device. A master password adds a second key that only you know.' },
+        { kind: 'toggle', key: 'passwords.masterPassword', label: 'Ask for a password before using saved ones', description: 'Everything here is already locked to this device. This adds a second key that only you know.' },
         { kind: 'toggle', key: 'passwords.checkReuse', label: 'Warn me about reused passwords' },
         { kind: 'toggle', key: 'passwords.breachCheck', label: 'Warn me about passwords found in data breaches', description: 'Checks your saved passwords against a list of 100,000 commonly leaked passwords that comes with Kite. Nothing leaves your device.' },
         { kind: 'toggle', key: 'passwords.breachOnline', label: 'Also check the full Have I Been Pwned database', requires: 'passwords.breachCheck', description: 'Kite sends only the first 5 characters of each password’s SHA-1 hash to api.pwnedpasswords.com and compares the answers on your device. Your passwords and their full hashes never leave Kite. Off by default because it contacts a third party.' },

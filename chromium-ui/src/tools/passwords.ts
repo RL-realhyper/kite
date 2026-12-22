@@ -62,7 +62,7 @@ class PasswordsPage extends KitePage {
     const fresh = this.value('fresh');
     if (size(fresh) < SHORTEST) { this.problem = t('Use at least 8 characters.'); return; }
     if (fresh !== this.value('again')) { this.problem = t('The two passwords aren’t the same.'); return; }
-    await (action === 'set' ? this.run('set', fresh, '', t('Your passwords now have their own lock.')) : this.run('change', this.value('current'), fresh, t('Your master password is changed.')));
+    await (action === 'set' ? this.run('set', fresh, '', t('Your passwords now have their own lock.')) : this.run('change', this.value('current'), fresh, t('Your password is changed.')));
   }
 
   private field(name: 'current' | 'fresh' | 'again', label: string) {
@@ -75,16 +75,16 @@ class PasswordsPage extends KitePage {
   }
 
   private renderOff() {
-    return html`<p>Your saved passwords are already encrypted for this device. A master password adds a second lock that only you can open, even if someone else uses your computer account.</p>
-      <section class="card"><h2>Choose a master password</h2>
-        ${this.form(() => this.pick('set'), t('Turn on'), html`${this.field('fresh', t('Master password'))}${this.field('again', t('Type it again'))}`)}</section>
+    return html`<p>Kite saves your passwords and encrypts them for this device. You can add a second lock that only you can open, even if someone else uses your computer account.</p>
+      <section class="card"><h2>Choose a password for the lock</h2>
+        ${this.form(() => this.pick('set'), t('Turn on'), html`${this.field('fresh', t('Password'))}${this.field('again', t('Type it again'))}`)}</section>
       <p class="fine">Write it down somewhere safe. Nobody can reset it, not even Kite: without it, your saved passwords are gone.</p>`;
   }
 
   private renderLocked() {
     return html`<p>${this.lock?.wanted ? t('This page has a sign-in. Unlock your passwords to fill it in.') : t('Kite asks once, and again after you close it.')}</p>
       <section class="card"><div class="row"><span class="badge"><kite-icon name="lock" size="22"></kite-icon></span><div class="grow"><h2>Your passwords are locked</h2></div></div>
-        ${this.form(() => this.run('unlock', this.value('current'), '', this.compact ? t('Unlocked. Reload the page to fill in your sign-in.') : t('Unlocked.')), t('Unlock'), this.field('current', t('Master password')))}</section>
+        ${this.form(() => this.run('unlock', this.value('current'), '', this.compact ? t('Unlocked. Reload the page to fill in your sign-in.') : t('Unlocked.')), t('Unlock'), this.field('current', t('Password')))}</section>
       <p class="fine">Forgot it? You can start again, but your saved passwords are deleted.</p>
       <div class="end"><kite-button tone="ghost" ?disabled=${this.busy} @click=${() => { if (this.erasing) this.run('erase'); else this.erasing = true; }}>${this.erasing ? 'Delete all saved passwords?' : 'Start again'}</kite-button>${this.erasing ? html`<kite-button tone="ghost" @click=${() => (this.erasing = false)}>Cancel</kite-button>` : nothing}</div>`;
   }
@@ -92,14 +92,14 @@ class PasswordsPage extends KitePage {
   private renderOpen() {
     return html`<p>Your passwords are unlocked until you close Kite.</p>
       <section class="card"><div class="row"><span class="badge"><kite-icon name="unlock" size="22"></kite-icon></span><div class="grow"><h2>Unlocked</h2></div><kite-button tone="secondary" ?disabled=${this.busy} @click=${() => this.run('lock')}>Lock now</kite-button></div>
-        ${this.asking === 'change' ? this.form(() => this.pick('change'), t('Change it'), html`${this.field('current', t('Current master password'))}${this.field('fresh', t('New master password'))}${this.field('again', t('Type it again'))}`, true)
-          : this.asking === 'remove' ? this.form(() => this.run('remove', this.value('current'), '', t('The master password is off.')), t('Turn off'), this.field('current', t('Master password')), true)
+        ${this.asking === 'change' ? this.form(() => this.pick('change'), t('Change it'), html`${this.field('current', t('Current password'))}${this.field('fresh', t('New password'))}${this.field('again', t('Type it again'))}`, true)
+          : this.asking === 'remove' ? this.form(() => this.run('remove', this.value('current'), '', t('The lock is off.')), t('Turn off'), this.field('current', t('Password')), true)
           : html`<div class="end"><kite-button tone="ghost" @click=${() => { this.asking = 'change'; this.done = ''; }}>Change password</kite-button><kite-button tone="ghost" @click=${() => { this.asking = 'remove'; this.done = ''; }}>Turn off</kite-button></div>`}</section>`;
   }
 
   render() {
     const state = this.lock?.state;
-    return html`<h1>Master password</h1>
+    return html`<h1>Password saving</h1>
       ${state === 'off' ? this.renderOff() : state === 'locked' ? this.renderLocked() : state === 'open' ? this.renderOpen() : html`<p>${this.problem || 'Loading…'}</p>`}
       ${state && this.problem ? html`<p class="warn" role="alert">${this.problem}</p>` : nothing}
       ${this.done ? html`<p class="good" role="status">${this.done}</p>` : nothing}
