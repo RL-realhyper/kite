@@ -22,6 +22,7 @@ SEEDS = {
     "neutral": ("#2F6BFF", 0.06),
     "neutral_variant": ("#2F6BFF", 0.12),
 }
+PHOTO = re.compile(r"file: '([\w-]+)', page: '[\w-]+', by: '([^'\"]+)'")
 ENTRY = re.compile(r'(<color name="baseline_(primary|secondary|tertiary|neutral_variant|neutral)_(\d+)(?:_alpha_(\d+))?"[^>]*>)#([0-9A-Fa-f]{6}|[0-9A-Fa-f]{8})(</color>)')
 
 
@@ -31,6 +32,7 @@ FEED_JAVA = "chrome/android/feed/core/java/src/org/chromium/chrome/browser/feed/
 HOME_LAYOUT = "chrome/android/java/res/layout/new_tab_page_layout.xml"
 
 KITE_RESOURCES = [
+    "drawable/kite_block.xml",
     "drawable/kite_flying.xml",
     "drawable/kite_shield.xml",
     "drawable/kite_sync.xml",
@@ -54,11 +56,16 @@ OMNIBOX_JAVA = f"{OMNIBOX}/java/src/org/chromium/chrome/browser/omnibox"
 TOOLBAR = "chrome/browser/ui/android/toolbar"
 TOOLBAR_JAVA = f"{TOOLBAR}/java/src/org/chromium/chrome/browser/toolbar/top"
 
+NIGHT_MODE = "chrome/browser/ui/android/night_mode"
+NIGHT_MODE_JAVA = f"{NIGHT_MODE}/java/src/org/chromium/chrome/browser/night_mode"
+
 KITE_JAVA = {
     "KiteBlockedLine.java": f"{CHROME_JAVA}/ntp",
     "KiteBridge.java": f"{CHROME_JAVA}/kite",
+    "KiteDailyPhoto.java": f"{CHROME_JAVA}/ntp",
     "KiteFloatingBar.java": TOOLBAR_JAVA,
     "KiteHomeHeader.java": f"{CHROME_JAVA}/ntp",
+    "KiteLook.java": NIGHT_MODE_JAVA,
     "KiteMenuSheet.java": MENU_JAVA,
     "KiteNearby.java": f"{CHROME_JAVA}/kite",
     "KitePages.java": f"{CHROME_JAVA}/kite",
@@ -149,6 +156,11 @@ KITE_PAGE_ITEMS = """    private void addKitePages(MVCListAdapter.ModelList mode
                 buildKitePageItem(R.id.kite_vpn_id, R.string.kite_vpn, R.drawable.kite_vpn));
     }
 
+    private ListItem buildBlockElementItem() {
+        return buildKitePageItem(
+                R.id.kite_block_element_id, R.string.kite_block_element, R.drawable.kite_block);
+    }
+
     private ListItem buildKitePageItem(int id, int title, int icon) {
         return new ListItem(
                 AppMenuHandler.AppMenuItemType.STANDARD,
@@ -208,7 +220,9 @@ MENU_EDITS = {
         ),
         (
             RECENT_TABS_ITEM,
-            RECENT_TABS_ITEM + "        if (!isIncognitoShowing()) addKitePages(modelList);\n\n",
+            RECENT_TABS_ITEM
+            + "        if (!isIncognitoShowing()) addKitePages(modelList);\n"
+            + "        if (KiteShield.protects(currentTab)) modelList.add(buildBlockElementItem());\n\n",
         ),
         ("    private ListItem buildHomepageItem() {\n", KITE_PAGE_ITEMS + "    private ListItem buildHomepageItem() {\n"),
         (
@@ -229,7 +243,7 @@ MENU_EDITS = {
     f"{CHROME_JAVA}/app/ChromeActivity.java": [
         (
             "        if (id == R.id.reload_menu_id) {\n",
-            "        if (org.chromium.chrome.browser.kite.KitePages.open(id, getCurrentTabCreator())) {\n"
+            "        if (org.chromium.chrome.browser.kite.KitePages.open(\n                id, currentTab, getCurrentTabCreator())) {\n"
             "            return true;\n        }\n\n"
             "        if (id == R.id.kite_shield_id) {\n"
             "            org.chromium.chrome.browser.kite.KiteShield.toggle(currentTab);\n"
@@ -239,6 +253,17 @@ MENU_EDITS = {
     ],
     f"{CHROME_JAVA}/ChromeBaseAppCompatActivity.java": [
         (DYNAMIC_COLOURS, "            maybeApplyCustomizedColors();\n"),
+        (
+            "    protected void applySingleThemeOverlay(int themeOverlay) {\n",
+            "    private void applyKiteTheme() {\n"
+            "        if (org.chromium.chrome.browser.night_mode.KiteLook.isOled()) {\n"
+            "            applySingleThemeOverlay(R.style.ThemeOverlay_Kite_Oled);\n        }\n    }\n\n"
+            "    protected void applySingleThemeOverlay(int themeOverlay) {\n",
+        ),
+        (
+            "        if (StyleUtils.shouldApplyDesktopDensity()) {\n",
+            "        applyKiteTheme();\n\n        if (StyleUtils.shouldApplyDesktopDensity()) {\n",
+        ),
     ],
 }
 
@@ -386,6 +411,12 @@ SHAPE_EDITS = {
             ("settings_item_rounded_corner_radius_default", 16, 22),
         )
     ],
+    "chrome/browser/ui/messages/android/java/res/values/dimens.xml": [
+        ('<dimen name="snackbar_rounded_corner_radius">16dp<', '<dimen name="snackbar_rounded_corner_radius">24dp<'),
+    ],
+    "components/messages/android/internal/java/res/values/dimens.xml": [
+        ('<dimen name="message_banner_radius">12dp<', '<dimen name="message_banner_radius">24dp<'),
+    ],
     f"{WIDGET_RES}/drawable/tile_view_icon_background_modern.xml": [
         ('  android:shape="oval">\n', '  android:shape="rectangle">\n  <corners android:radius="18dp"/>\n'),
     ],
@@ -419,6 +450,81 @@ FONT_EDITS = {
     ],
     "components/browser_ui/styles/android/java/res/values/styles.xml": [
         (FONT_FAMILY % "@font/accent_font", FONT_FAMILY % "@font/kite_title"),
+    ],
+}
+
+THEME_READY = """        if (ChromeFeatureList.isEnabled(
+                ChromeFeatureList.DARKEN_WEBSITES_CHECKBOX_IN_THEMES_SETTING)) {
+            WebContentsDarkModeMessageController"""
+
+KITE_THEME_READY = """        KiteLook.connectOled((ChromeSwitchPreference) findPreference(KiteLook.OLED));
+        KiteLook.connectDailyPhoto(
+                (ChromeSwitchPreference) findPreference(KiteLook.DAILY_PHOTO));
+
+"""
+
+KITE_THEME_CHOICES = """        android:key="ui_theme_pref" />
+    <org.chromium.components.browser_ui.settings.ChromeSwitchPreference
+        android:key="kite_oled"
+        android:title="@string/kite_oled"
+        android:summary="@string/kite_oled_summary"
+        android:persistent="false" />
+    <org.chromium.components.browser_ui.settings.ChromeSwitchPreference
+        android:key="kite_daily_photo"
+        android:title="@string/kite_daily_photo"
+        android:summary="@string/kite_daily_photo_summary"
+        android:persistent="false" />
+"""
+
+THEME_EDITS = {
+    f"{NIGHT_MODE}/java/res/xml/theme_preferences.xml": [
+        ('        android:key="ui_theme_pref" />\n', KITE_THEME_CHOICES),
+    ],
+    f"{NIGHT_MODE_JAVA}/settings/ThemeSettingsFragment.java": [
+        (THEME_READY, KITE_THEME_READY + THEME_READY),
+        (
+            "import org.chromium.chrome.browser.night_mode.NightModeUtils;\n",
+            "import org.chromium.chrome.browser.night_mode.KiteLook;\n"
+            "import org.chromium.chrome.browser.night_mode.NightModeUtils;\n",
+        ),
+        (
+            "import org.chromium.components.browser_ui.settings.CustomDividerFragment;\n",
+            "import org.chromium.components.browser_ui.settings.ChromeSwitchPreference;\n"
+            "import org.chromium.components.browser_ui.settings.CustomDividerFragment;\n",
+        ),
+    ],
+    f"{NIGHT_MODE}/BUILD.gn": [
+        (
+            '    "java/src/org/chromium/chrome/browser/night_mode/NightModeMetrics.java",\n',
+            '    "java/src/org/chromium/chrome/browser/night_mode/KiteLook.java",\n'
+            '    "java/src/org/chromium/chrome/browser/night_mode/NightModeMetrics.java",\n',
+        ),
+        (
+            '    "java/res/layout/radio_button_group_theme_preference.xml",\n',
+            '    "java/res/layout/radio_button_group_theme_preference.xml",\n'
+            '    "java/res/values/kite_look.xml",\n',
+        ),
+    ],
+}
+
+PRIVATE_TAB_EDITS = {
+    f"{CHROME_JAVA}/ntp/IncognitoNewTabPageView.java": [
+        (
+            "        @ColorInt int bgColor = getContext().getColor(R.color.ntp_bg_incognito);\n",
+            "        @ColorInt int bgColor = KiteSky.privateHorizon();\n"
+            "        setBackground(KiteSky.forPrivateTabs(getContext()));\n",
+        ),
+        (
+            "        mScrollView.setBackgroundColor(bgColor);\n",
+            "        mScrollView.setBackgroundColor(Color.TRANSPARENT);\n",
+        ),
+        ("import android.graphics.Canvas;\n", "import android.graphics.Canvas;\nimport android.graphics.Color;\n"),
+    ],
+    "chrome/android/java/res/values/colors.xml": [
+        (
+            '<color name="ntp_bg_incognito">@color/default_bg_color_dark<',
+            '<color name="ntp_bg_incognito">#FF070B1C<',
+        ),
     ],
 }
 
@@ -527,6 +633,7 @@ JAVA_EDITS = {
             '  "java/src/org/chromium/chrome/browser/kite/KiteShield.java",\n'
             '  "java/src/org/chromium/chrome/browser/kite/KiteVault.java",\n'
             '  "java/src/org/chromium/chrome/browser/ntp/KiteBlockedLine.java",\n'
+            '  "java/src/org/chromium/chrome/browser/ntp/KiteDailyPhoto.java",\n'
             '  "java/src/org/chromium/chrome/browser/ntp/KiteHomeHeader.java",\n'
             '  "java/src/org/chromium/chrome/browser/ntp/KiteSky.java",\n'
             '  "java/src/org/chromium/chrome/browser/ntp/KiteWelcome.java",\n'
@@ -631,6 +738,14 @@ def replace_once(path, old, new):
     write(path, text.replace(old, new, 1))
 
 
+def add_photos(java, kite):
+    photos = PHOTO.findall(read(kite / "chromium-ui/src/lib/photos.ts"))
+    if len(photos) < 10:
+        raise AndroidKiteError("photos.ts changed; review the home page photos")
+    rows = "".join(f'        {{"{file}", "{by}"}},\n' for file, by in photos)
+    replace_once(java, "PHOTOS = {};", "PHOTOS = {\n" + rows + "    };")
+
+
 def redesign(src, kite):
     own = kite / "engine/kite/android"
     for name, folder in KITE_JAVA.items():
@@ -640,6 +755,10 @@ def redesign(src, kite):
         target = src / "chrome/android/java/res" / name
         target.parent.mkdir(parents=True, exist_ok=True)
         shutil.copyfile(own / "res" / name, target)
+    look = src / NIGHT_MODE / "java/res/values/kite_look.xml"
+    look.parent.mkdir(parents=True, exist_ok=True)
+    shutil.copyfile(own / "ui/values/kite_look.xml", look)
+    add_photos(src / KITE_JAVA["KiteDailyPhoto.java"] / "KiteDailyPhoto.java", kite)
     fonts = src / UI_RES / "font"
     fonts.mkdir(parents=True, exist_ok=True)
     shutil.copyfile(own / "res/font/kite_display.ttf", fonts / "kite_title.ttf")
@@ -647,7 +766,7 @@ def redesign(src, kite):
         shutil.copyfile(own / "ui/font" / name, fonts / name)
     if not (fonts / "kite_ui_variable.ttf").is_file():
         (fonts / "kite_ui_variable.ttf").write_bytes(fetch_font(FONT_URL, FONT_SHA256))
-    for name, edits in (JAVA_EDITS | MENU_EDITS | BADGE_EDITS | FLOATING_BAR_EDITS | SHAPE_EDITS | FONT_EDITS).items():
+    for name, edits in (JAVA_EDITS | MENU_EDITS | BADGE_EDITS | FLOATING_BAR_EDITS | SHAPE_EDITS | FONT_EDITS | THEME_EDITS | PRIVATE_TAB_EDITS).items():
         for old, new in edits:
             replace_once(src / name, old, new)
 

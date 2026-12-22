@@ -6,4 +6,21 @@
     <color name="kite_welcome_card">#F5101735</color>
     <color name="kite_welcome_on_accent">#FF070B1C</color>
     <color name="kite_welcome_row">#FF18214A</color>
+    <style name="ThemeOverlay.Kite.Oled" parent="">
+        <item name="android:colorBackground">#FF000000</item>
+        <item name="colorSurface">#FF000000</item>
+        <item name="colorSurfaceDim">#FF000000</item>
+        <item name="colorSurfaceBright">#FF11152A</item>
+        <item name="colorSurfaceContainerLowest">#FF000000</item>
+        <item name="colorSurfaceContainerLow">#FF04060C</item>
+        <item name="colorSurfaceContainer">#FF070910</item>
+        <item name="colorSurfaceContainerHigh">#FF0A0D18</item>
+        <item name="colorSurfaceContainerHighest">#FF161B33</item>
+        <item name="colorOnSurface">#FFE4E7F2</item>
+        <item name="colorOnSurfaceVariant">#FF9AA1B8</item>
+        <item name="colorOutline">#FF3A4260</item>
+        <item name="colorOutlineVariant">#FF1D2238</item>
+        <item name="colorPrimary">#FF6FB1FF</item>
+        <item name="colorOnPrimary">#FF000000</item>
+    </style>
 </resources>

@@ -16,6 +16,10 @@ public class KiteBridge {
         return contents == null ? 0 : KiteBridgeJni.get().blockedOnPage(contents);
     }
 
+    public static void blockElement(@Nullable WebContents contents) {
+        if (contents != null) KiteBridgeJni.get().blockElement(contents);
+    }
+
     @CalledByNative
     private static void onBlockedChanged() {
         KiteShield.onBlockedChanged();
@@ -39,5 +43,7 @@ public class KiteBridge {
     @NativeMethods
     interface Natives {
         int blockedOnPage(WebContents contents);
+
+        void blockElement(WebContents contents);
     }
 }

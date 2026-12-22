@@ -192,7 +192,8 @@ export const changelog: ChangelogRelease[] = [
           {
             date: '2026-12-22',
             changes: {
-              Added: ['Photos: the home page can show a new wallpaper from Unsplash each day, with the photographer’s name. It is off until you choose it, because it loads the picture from the internet.'],
+              Added: [
+                'Android: the home page can show a new photo from Unsplash every day, with the photographer’s name. It is off until you turn it on.','Photos: the home page can show a new wallpaper from Unsplash each day, with the photographer’s name. It is off until you choose it, because it loads the picture from the internet.'],
               Fixed: [
                 'Make it yours changes the home page background in OLED mode too.','The dot between the tracker count and “stays on this device” has the same space on both sides.'],
             },
@@ -266,6 +267,8 @@ export const changelog: ChangelogRelease[] = [
                 'The tracker count in the toolbar now keeps counting while you use a page, instead of stopping once the page has loaded.',
                 'Sync notices when you move to another network and looks for your devices there, without a restart.'],
               Added: [
+                'Blocking an element also offers to show everything you hid on that site again.',
+                'Android: block an element. Pick it in the menu, tap any part of a page and it stays hidden on that site.',
                 'Settings can send website lookups through a secure server of your choice: Mullvad, Quad9 or your own.',
                 'Kite Shield has its own switches for ads and trackers and for third-party cookies.',
                 'Block any element on a page: right-click it and choose Block this element, or start from Kite Shield. Kite keeps it hidden on that site, and you can show it again at any time.',
@@ -418,6 +421,7 @@ export const changelog: ChangelogRelease[] = [
             date: '2026-12-22',
             changes: {
               Added: [
+                'Android: the welcome steps let you turn search suggestions off before you start.',
                 'More of Chromium’s options are in Kite’s settings: graphics acceleration, Energy Saver, warnings about slow tabs, tab previews, switching between recent tabs, page zoom, smallest text size, home page, quiet notification requests, PDF handling and the default printer.','Kite can keep running in the background after you close the last window, and start when you sign in to Windows. Both are off until you turn them on.'],
               Fixed: ['Pages are translated again: Kite was unpacking the on-device translator twice, so it never started.'],
               Changed: ['The “You and Google” settings section is now simply called Profile.'],
@@ -543,6 +547,8 @@ export const changelog: ChangelogRelease[] = [
             date: '2026-12-22',
             changes: {
               Changed: [
+                'Android: messages and notices are rounder, like the rest of Kite.',
+                'Android: private tabs have Kite’s night sky, with the same explanation as before.',
                 'Web pages have straight corners again. The small space around the page stays.',
                 'The cards for installing an app, opening another program and seeing that a Kite page is secure have been redrawn.',
                 'The messages that slide in at the top or bottom of the window look like the ones in the preview.',
@@ -552,7 +558,8 @@ export const changelog: ChangelogRelease[] = [
                 'Right-click menus, drop-downs, dialogs and pop-up cards share one frosted glass look and open with a soft blur. Computers with transparency turned off get solid cards.','The main menu looks like the preview: soft glass, icons, a heading for your workspace and a quick VPN switch.'],
               Fixed: [
                 'Kite’s own settings pages show kite:// in the address bar.','The screenshot tool covers the whole page again, and the area you mark is the area you get.'],
-              Added: ['Android: the address bar and its buttons sit in one rounded floating bar at the bottom of the screen.'],
+              Added: [
+                'Android: a pure black dark theme for OLED screens, in Settings, Theme.','Android: the address bar and its buttons sit in one rounded floating bar at the bottom of the screen.'],
             },
           },
           {

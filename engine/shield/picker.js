@@ -1,4 +1,4 @@
-((place) => {
+((place, hiddenBefore = 0) => {
   const KINDS = { img: 'Picture', picture: 'Picture', svg: 'Drawing', video: 'Video', audio: 'Sound player', iframe: 'Embedded page', a: 'Link', button: 'Button', form: 'Form', input: 'Text box', nav: 'Menu', header: 'Top bar', footer: 'Bottom bar', aside: 'Side box', dialog: 'Pop-up', table: 'Table', p: 'Text', h1: 'Heading', h2: 'Heading', h3: 'Heading', ul: 'List', ol: 'List', li: 'List item' };
   const STYLE = `
     :host { all: initial; position: fixed; inset: 0; width: 100vw; height: 100vh; max-width: none; max-height: none; margin: 0; padding: 0; border: 0; background: none; overflow: hidden; z-index: 2147483647;
@@ -23,6 +23,7 @@
     label { display: flex; align-items: center; gap: 8px; font-size: 13px; font-weight: 600; cursor: pointer; }
     input { width: 16px; height: 16px; margin: 0; accent-color: var(--accent); }
     [hidden] { display: none !important; }
+    @media (pointer: coarse) { .bar { bottom: calc(20px + env(safe-area-inset-bottom)); width: calc(100vw - 24px); max-width: 480px; } .words, label { max-width: none; flex: 1 1 100%; } .group { flex: 1; justify-content: flex-end; } button { height: 44px; padding: 0 16px; font-size: 14px; } }
     @keyframes arrive { from { opacity: 0; transform: translate(-50%, 14px) scale(.98); filter: blur(6px); } }
     @media (prefers-reduced-motion: reduce) { *, .bar { animation: none; transition: none; } }
     @media (prefers-reduced-transparency: reduce) { .bar { backdrop-filter: none; } :host { --card: Canvas; } }`;
@@ -30,6 +31,7 @@
   globalThis.kitePicker?.close();
 
   const answers = [];
+  const touch = matchMedia('(pointer: coarse)').matches;
   const calm = matchMedia('(prefers-reduced-motion: reduce)').matches;
   const host = document.createElement('kite-picker');
   const root = host.attachShadow({ mode: 'closed' });
@@ -61,8 +63,9 @@
   const alikeLabel = make('label', {}, alike, alikeText);
   const block = button('Block it', () => hide(), 'main');
   const undo = button('Undo', () => bringBack());
+  const showAll = button('', () => bringAllBack());
   const cancel = button('Cancel', () => close());
-  const bar = make('div', { className: 'bar', role: 'dialog', ariaLabel: 'Block an element' }, make('div', { className: 'words', ariaLive: 'polite' }, title, hint), alikeLabel, make('div', { className: 'group' }, less, more, undo, cancel, block));
+  const bar = make('div', { className: 'bar', role: 'dialog', ariaLabel: 'Block an element' }, make('div', { className: 'words', ariaLive: 'polite' }, title, hint), alikeLabel, make('div', { className: 'group' }, less, more, undo, showAll, cancel, block));
   root.append(cover, mark, bar);
 
   const steady = (name) => name.length > 1 && name.length < 48 && !/\d{3,}|^(css|sc|jsx|emotion|svelte)-|^_|(?=[a-z]*\d)[a-z0-9]{8,}/i.test(name);
@@ -118,11 +121,13 @@
     const twins = picking ? null : similar(chosen);
     for (const node of [more, less, block]) node.hidden = picking;
     undo.hidden = !picking || !last;
+    showAll.hidden = !picking || Boolean(last) || !hiddenBefore;
+    showAll.textContent = hiddenBefore === 1 ? 'Show the hidden one' : `Show ${hiddenBefore} hidden again`;
     alikeLabel.hidden = !twins;
     cancel.textContent = last ? 'Done' : 'Cancel';
     if (picking) {
       title.textContent = last ? 'Blocked' : 'Block an element';
-      hint.textContent = last ? `Kite keeps it hidden on ${location.hostname}. Click something else to block more.` : 'Point at anything on this page and click it.';
+      hint.textContent = last ? `Kite keeps it hidden on ${location.hostname}. ${touch ? 'Tap' : 'Click'} something else to block more.` : touch ? 'Tap anything on this page.' : 'Point at anything on this page and click it.';
       return;
     }
     const box = chosen.getBoundingClientRect();
@@ -174,6 +179,12 @@
     answers.push({ show: last });
     stopFading(fading);
     last = null;
+    show();
+  };
+
+  const bringAllBack = () => {
+    answers.push({ showAll: true });
+    hiddenBefore = 0;
     show();
   };
 

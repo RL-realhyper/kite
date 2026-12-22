@@ -1,0 +1,7 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="kite_oled">Pure black dark theme</string>
+    <string name="kite_oled_summary">Black instead of deep blue. Saves battery on OLED screens.</string>
+    <string name="kite_daily_photo">New photo every day</string>
+    <string name="kite_daily_photo_summary">Shows a photo from Unsplash behind your home page. Unsplash can see your IP address and that you asked for a photo.</string>
+</resources>

@@ -13,10 +13,14 @@ import android.graphics.Rect;
 import android.graphics.Shader;
 import android.graphics.drawable.Drawable;
 
+import org.chromium.chrome.browser.night_mode.KiteLook;
+
 public class KiteSky extends Drawable {
     private static final int[] DAY = {0xFF9FC9FF, 0xFFCFE4FF, 0xFFF1E9FF, 0xFFFFE3EC};
     private static final float[] DAY_STOPS = {0f, 0.42f, 0.74f, 1f};
     private static final int[] NIGHT = {0xFF070B1C, 0xFF141B3D, 0xFF3A3470, 0xFF6B4A7E};
+    private static final int[] PRIVATE = {0xFF070B1C, 0xFF0F1433, 0xFF1F1B4A, 0xFF322C66};
+    private static final int[] OLED = {0xFF000000, 0xFF000000, 0xFF04060E, 0xFF0B0F20};
     private static final float[] NIGHT_STOPS = {0f, 0.45f, 0.82f, 1f};
 
     private static final float[][] CLOUDS = {
@@ -30,6 +34,7 @@ public class KiteSky extends Drawable {
         {0.14f, 0.31f, 1.1f}, {0.40f, 0.36f, 0.9f}, {0.88f, 0.35f, 1.3f}, {0.63f, 0.41f, 0.8f},
     };
 
+    private final int[] mColours;
     private final boolean mNight;
     private final float mDensity;
     private final Paint mSkyPaint = new Paint();
@@ -37,12 +42,27 @@ public class KiteSky extends Drawable {
     private final Paint mStarPaint = new Paint(Paint.ANTI_ALIAS_FLAG);
 
     public KiteSky(Context context) {
-        mNight = isNight(context);
+        this(context, isNight(context), NIGHT);
+    }
+
+    private KiteSky(Context context, boolean night, int[] nightColours) {
+        boolean oled = night && KiteLook.isOled();
+        mNight = night;
+        mColours = oled ? OLED : night ? nightColours : DAY;
         mDensity = context.getResources().getDisplayMetrics().density;
-        int middle = mNight ? 0x24A9B8FF : 0xA6FFFFFF;
+        int middle = oled ? 0x12A9B8FF : night ? 0x24A9B8FF : 0xA6FFFFFF;
         mCloudPaint.setShader(
                 new RadialGradient(0f, 0f, 1f, middle, Color.TRANSPARENT, Shader.TileMode.CLAMP));
         mStarPaint.setColor(0xB3F5F7FF);
+    }
+
+    public static KiteSky forPrivateTabs(Context context) {
+        return new KiteSky(context, true, PRIVATE);
+    }
+
+    public static int privateHorizon() {
+        int[] colours = KiteLook.isOled() ? OLED : PRIVATE;
+        return colours[colours.length - 1];
     }
 
     public static boolean isNight(Context context) {
@@ -59,7 +79,7 @@ public class KiteSky extends Drawable {
                         bounds.top,
                         0f,
                         bounds.bottom,
-                        mNight ? NIGHT : DAY,
+                        mColours,
                         mNight ? NIGHT_STOPS : DAY_STOPS,
                         Shader.TileMode.CLAMP));
     }

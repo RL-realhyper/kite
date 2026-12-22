@@ -734,6 +734,34 @@ def add_first_start(src, kite):
     replace_once(path, LOAD_FIRST_START, KITE_LOAD_FIRST_START)
 
 
+def add_android_element_blocker(src):
+    folder = src / "chrome/browser/subresource_filter"
+    factory = folder / "chrome_content_subresource_filter_web_contents_helper_factory.cc"
+    add_include(factory, "chrome/browser/browser_process.h", "chrome/browser/kite/element_blocker.h")
+    replace_once(
+        factory,
+        "    content::WebContents* web_contents) {\n  subresource_filter::RulesetService* ruleset_service =\n",
+        "    content::WebContents* web_contents) {\n  kite::ElementBlocker::CreateForWebContents(web_contents);\n"
+        "  subresource_filter::RulesetService* ruleset_service =\n",
+    )
+    first = '    "chrome_content_subresource_filter_web_contents_helper_factory.cc",\n'
+    replace_once(
+        folder / "BUILD.gn",
+        first,
+        first + '    "//chrome/browser/kite/element_blocker.cc",\n    "//chrome/browser/kite/element_blocker.h",\n',
+    )
+    add_after(
+        folder / "BUILD.gn",
+        'source_set("subresource_filter") {\n',
+        "  deps = [\n",
+        '    "//chrome/browser/resources/kite_shield:resources",\n'
+        '    "//chrome/common",\n'
+        '    "//components/prefs",\n'
+        '    "//ui/base",\n'
+        '    "//ui/gfx/geometry",\n',
+    )
+
+
 def add_site_identity(src):
     folder = src / "chrome/browser/subresource_filter"
     factory = folder / "chrome_content_subresource_filter_web_contents_helper_factory.cc"
@@ -1387,7 +1415,7 @@ def add_android_bridge(src, kite):
 
 
 def apply_android(src, kite):
-    shared = {"farbling_key", "kite_blocked_count", "kite_page_activation_throttle", "link_cleaner", "page_rules", "page_shield", "vpn_route"}
+    shared = {"element_blocker", "farbling_key", "kite_blocked_count", "kite_page_activation_throttle", "link_cleaner", "page_rules", "page_shield", "vpn_route"}
     copy_native_files(src, kite, shared.union(ANDROID_SERVICES))
     rules = add_shield(src, kite, android=True)
     quiet_shield_on_android(src)
@@ -1396,6 +1424,7 @@ def apply_android(src, kite):
     add_farbling(src, kite)
     add_link_cleaning(src, android=True)
     add_android_bridge(src, kite)
+    add_android_element_blocker(src)
     replace_once(
         src / "chrome/browser/prefs/browser_prefs.cc",
         PROFILE_PREFS,

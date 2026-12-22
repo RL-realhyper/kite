@@ -3,6 +3,7 @@ package org.chromium.chrome.browser.kite;
 import org.chromium.build.annotations.NullMarked;
 import org.chromium.build.annotations.Nullable;
 import org.chromium.chrome.R;
+import org.chromium.chrome.browser.tab.Tab;
 import org.chromium.chrome.browser.tab.TabLaunchType;
 import org.chromium.chrome.browser.tabmodel.TabCreator;
 
@@ -12,7 +13,11 @@ public class KitePages {
 
     private KitePages() {}
 
-    public static boolean open(int menuItem, TabCreator tabs) {
+    public static boolean open(int menuItem, @Nullable Tab tab, TabCreator tabs) {
+        if (menuItem == R.id.kite_block_element_id) {
+            KiteBridge.blockElement(tab == null ? null : tab.getWebContents());
+            return true;
+        }
         String page = pageFor(menuItem);
         if (page == null) return false;
         tabs.launchUrl(ADDRESS + page, TabLaunchType.FROM_CHROME_UI);

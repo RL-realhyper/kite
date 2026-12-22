@@ -4,6 +4,8 @@ import android.animation.ObjectAnimator;
 import android.animation.PropertyValuesHolder;
 import android.animation.ValueAnimator;
 import android.content.Context;
+import android.graphics.Bitmap;
+import android.graphics.Color;
 import android.text.format.DateUtils;
 import android.util.AttributeSet;
 import android.util.TypedValue;
@@ -17,6 +19,9 @@ import android.widget.TextView;
 
 import org.chromium.base.ContextUtils;
 import org.chromium.chrome.R;
+import org.chromium.chrome.browser.ntp_customization.NtpCustomizationConfigManager;
+import org.chromium.chrome.browser.ntp_customization.NtpCustomizationConfigManager.HomepageStateListener;
+import org.chromium.chrome.browser.ntp_customization.theme.upload_image.BackgroundImageInfo;
 
 import java.util.Calendar;
 
@@ -29,6 +34,24 @@ public class KiteHomeHeader extends FrameLayout {
 
     private final TextView mDate;
     private final TextView mGreeting;
+    private final TextView mCredit;
+    private final HomepageStateListener mPictureListener =
+            new HomepageStateListener() {
+                @Override
+                public void onBackgroundImageChanged(
+                        Bitmap picture,
+                        BackgroundImageInfo info,
+                        boolean fromInitialization,
+                        int oldType,
+                        int newType) {
+                    recolour();
+                }
+
+                @Override
+                public void onBackgroundReset(int oldType) {
+                    recolour();
+                }
+            };
     private final ObjectAnimator mFlight;
     private KiteWelcome mWelcome;
 
@@ -42,20 +65,23 @@ public class KiteHomeHeader extends FrameLayout {
 
         mDate = new TextView(context);
         mDate.setTextSize(TypedValue.COMPLEX_UNIT_SP, 15);
-        mDate.setTextColor(context.getColor(R.color.kite_home_date));
 
         mGreeting = new TextView(context);
         mGreeting.setTextSize(TypedValue.COMPLEX_UNIT_SP, tablet ? 54 : 46);
         mGreeting.setTypeface(context.getResources().getFont(R.font.kite_display));
-        mGreeting.setTextColor(context.getColor(R.color.kite_home_text));
         mGreeting.setLineSpacing(0f, 0.92f);
         mGreeting.setAccessibilityHeading(true);
+
+        mCredit = new TextView(context);
+        mCredit.setTextSize(TypedValue.COMPLEX_UNIT_SP, 12);
+        mCredit.setPadding(0, dp(6), 0, 0);
 
         LinearLayout words = new LinearLayout(context);
         words.setOrientation(LinearLayout.VERTICAL);
         words.setGravity(tablet ? Gravity.CENTER_HORIZONTAL : Gravity.START);
         words.addView(mDate);
         words.addView(mGreeting);
+        words.addView(mCredit);
         LayoutParams wordsParams =
                 new LayoutParams(
                         LayoutParams.WRAP_CONTENT,
@@ -100,6 +126,26 @@ public class KiteHomeHeader extends FrameLayout {
         long now = System.currentTimeMillis();
         mDate.setText(DateUtils.formatDateTime(getContext(), now, DATE_FLAGS));
         mGreeting.setText(greetingAt(Calendar.getInstance().get(Calendar.HOUR_OF_DAY)));
+        recolour();
+    }
+
+    private void recolour() {
+        boolean picture = KiteDailyPhoto.isPictureShown();
+        String photographer = KiteDailyPhoto.photographer();
+        mCredit.setText(
+                photographer == null
+                        ? ""
+                        : getResources().getString(R.string.kite_photo_by, photographer));
+        mCredit.setVisibility(photographer == null ? GONE : VISIBLE);
+        colour(mGreeting, picture, R.color.kite_home_text);
+        colour(mDate, picture, R.color.kite_home_date);
+        colour(mCredit, picture, R.color.kite_home_date);
+    }
+
+    static void colour(TextView words, boolean onPicture, int plainColour) {
+        words.setTextColor(onPicture ? Color.WHITE : words.getContext().getColor(plainColour));
+        float blur = 6 * words.getResources().getDisplayMetrics().density;
+        words.setShadowLayer(onPicture ? blur : 0f, 0f, 0f, 0xB3070B1C);
     }
 
     @Override
@@ -107,6 +153,7 @@ public class KiteHomeHeader extends FrameLayout {
         super.onWindowVisibilityChanged(visibility);
         if (visibility == VISIBLE) {
             refresh();
+            KiteDailyPhoto.refresh(getContext());
             if (ValueAnimator.areAnimatorsEnabled() && !mFlight.isStarted()) mFlight.start();
             if (mWelcome == null) {
                 mWelcome = KiteWelcome.showIfNew(ContextUtils.activityFromContext(getContext()));
@@ -117,7 +164,15 @@ public class KiteHomeHeader extends FrameLayout {
     }
 
     @Override
+    protected void onAttachedToWindow() {
+        super.onAttachedToWindow();
+        NtpCustomizationConfigManager.getInstance()
+                .addListener(mPictureListener, getContext(), true);
+    }
+
+    @Override
     protected void onDetachedFromWindow() {
+        NtpCustomizationConfigManager.getInstance().removeListener(mPictureListener);
         if (mWelcome != null) mWelcome.dismiss();
         mWelcome = null;
         mFlight.cancel();

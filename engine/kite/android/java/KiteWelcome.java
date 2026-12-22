@@ -21,14 +21,18 @@ import android.widget.LinearLayout;
 import android.widget.RadioButton;
 import android.widget.RadioGroup;
 import android.widget.ScrollView;
+import android.widget.Switch;
 import android.widget.TextView;
 
 import org.chromium.base.ContextUtils;
 import org.chromium.chrome.R;
+import org.chromium.chrome.browser.preferences.Pref;
 import org.chromium.chrome.browser.profiles.ProfileManager;
 import org.chromium.chrome.browser.search_engines.TemplateUrlServiceFactory;
+import org.chromium.components.prefs.PrefService;
 import org.chromium.components.search_engines.TemplateUrl;
 import org.chromium.components.search_engines.TemplateUrlService;
+import org.chromium.components.user_prefs.UserPrefs;
 
 import java.util.List;
 
@@ -113,6 +117,7 @@ public class KiteWelcome extends Dialog {
             addTitle("Pick a search engine");
             addText("You can change this at any time in Settings.");
             addEngines();
+            addSuggestions();
         }
         addButtons();
         if (mCard.isAttachedToWindow()) {
@@ -210,6 +215,28 @@ public class KiteWelcome extends Dialog {
                     new RadioGroup.LayoutParams(
                             LayoutParams.MATCH_PARENT, LayoutParams.WRAP_CONTENT));
         }
+    }
+
+    private void addSuggestions() {
+        Switch choice = new Switch(getContext());
+        choice.setText(R.string.kite_suggestions);
+        choice.setTextSize(TypedValue.COMPLEX_UNIT_SP, 16);
+        choice.setTextColor(color(R.color.kite_home_text));
+        choice.setMinHeight(dp(52));
+        choice.setPadding(dp(10), 0, 0, 0);
+        choice.setThumbTintList(ColorStateList.valueOf(color(R.color.kite_welcome_accent)));
+        PrefService settings = UserPrefs.get(ProfileManager.getLastUsedRegularProfile());
+        choice.setChecked(settings.getBoolean(Pref.SEARCH_SUGGEST_ENABLED));
+        choice.setOnCheckedChangeListener(
+                (view, wanted) -> settings.setBoolean(Pref.SEARCH_SUGGEST_ENABLED, wanted));
+        LinearLayout.LayoutParams place =
+                new LinearLayout.LayoutParams(LayoutParams.MATCH_PARENT, LayoutParams.WRAP_CONTENT);
+        place.topMargin = dp(8);
+        mCard.addView(choice, place);
+        String words = getContext().getString(R.string.kite_suggestions_note);
+        TextView note = text(words, 14, R.color.kite_home_date);
+        note.setPadding(dp(10), 0, dp(10), 0);
+        mCard.addView(note);
     }
 
     private void addButtons() {

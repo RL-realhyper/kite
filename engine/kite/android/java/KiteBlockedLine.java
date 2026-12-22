@@ -18,7 +18,6 @@ public class KiteBlockedLine extends TextView {
     public KiteBlockedLine(Context context, AttributeSet attrs) {
         super(context, attrs);
         setTextSize(TypedValue.COMPLEX_UNIT_SP, 14);
-        setTextColor(context.getColor(R.color.kite_home_date));
         setGravity(Gravity.CENTER_VERTICAL);
         setPadding(dp(26), dp(8), dp(26), dp(24));
         setCompoundDrawablePadding(dp(8));
@@ -50,5 +49,6 @@ public class KiteBlockedLine extends TextView {
                                         amount,
                                         NumberFormat.getIntegerInstance().format(blocked)));
         setAlpha(amount == 0 ? 0f : 1f);
+        KiteHomeHeader.colour(this, KiteDailyPhoto.isPictureShown(), R.color.kite_home_date);
     }
 }

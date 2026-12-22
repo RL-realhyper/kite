@@ -47,6 +47,7 @@ class ElementBlocker : public content::WebContentsObserver,
   void Pick(std::optional<gfx::PointF> place);
   void AskPicker();
   void OnAnswer(std::string host, base::Value answer);
+  size_t HiddenHere();
   bool Remember(const std::string& host, const std::string& part);
   void HideParts();
 

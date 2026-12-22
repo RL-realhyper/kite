@@ -27,6 +27,7 @@ import android.widget.ScrollView;
 import android.widget.Switch;
 import android.widget.TextView;
 
+import org.chromium.base.ContextUtils;
 import org.chromium.base.supplier.LazyOneshotSupplier;
 import org.chromium.build.annotations.NullMarked;
 import org.chromium.build.annotations.Nullable;
@@ -48,6 +49,7 @@ import java.util.function.Supplier;
 @NullMarked
 @SuppressWarnings("deprecation")
 class KiteMenuSheet extends Dialog {
+    private static final String OLED = "kite_oled";
     private static final int PHONE_WIDTH_DP = 600;
     private static final int WIDEST_DP = 480;
     private static final int TILES_PER_ROW = 2;
@@ -91,8 +93,10 @@ class KiteMenuSheet extends Dialog {
         mQuietText = mNight ? 0xFFB9C2E3 : 0xFF4A5876;
         mAccent = mNight ? 0xFF6FB1FF : 0xFF2156E8;
         mOnAccent = mNight ? 0xFF070B1C : 0xFFFFFFFF;
-        mSurface = mNight ? 0xFF101735 : 0xFFE6EEFB;
-        mRaised = mNight ? 0xFF18214A : 0xFFFBFDFF;
+        boolean oled =
+                mNight && ContextUtils.getAppSharedPreferences().getBoolean(OLED, false);
+        mSurface = oled ? 0xFF070910 : mNight ? 0xFF101735 : 0xFFE6EEFB;
+        mRaised = oled ? 0xFF11152A : mNight ? 0xFF18214A : 0xFFFBFDFF;
         mLine = mNight ? 0x1FF5F7FF : 0x140E1A33;
         mChanges =
                 new ListObserver<Void>() {

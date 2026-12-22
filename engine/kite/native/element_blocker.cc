@@ -106,13 +106,20 @@ std::string ElementBlocker::Host() {
                                        : std::string();
 }
 
+size_t ElementBlocker::HiddenHere() {
+  const base::ListValue* parts =
+      prefs()->GetDict(kHiddenPartsPrefName).FindList(Host());
+  return parts ? parts->size() : 0;
+}
+
 void ElementBlocker::Pick(std::optional<gfx::PointF> place) {
   const std::string start =
       place ? base::StrCat({"{x:", base::NumberToString(place->x()),
                             ",y:", base::NumberToString(place->y()), "}"})
             : "null";
   Run(web_contents(),
-      base::StrCat({Script(IDR_KITE_SHIELD_PICKER), "(", start, ")"}),
+      base::StrCat({Script(IDR_KITE_SHIELD_PICKER), "(", start, ",",
+                    base::NumberToString(HiddenHere()), ")"}),
       base::NullCallback());
   asking_.Start(FROM_HERE, kAskEvery,
                 base::BindRepeating(&ElementBlocker::AskPicker,
@@ -141,6 +148,8 @@ void ElementBlocker::OnAnswer(std::string host, base::Value answer) {
     Remember(host, *part);
   } else if (const std::string* shown = said.FindString("show")) {
     ShowAgain(prefs(), host, *shown);
+  } else if (said.FindBool("showAll").value_or(false)) {
+    ShowAllAgain(prefs(), host);
   } else if (!said.FindBool("open").value_or(false)) {
     asking_.Stop();
   }
