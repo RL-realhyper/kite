@@ -264,7 +264,9 @@ export const changelog: ChangelogRelease[] = [
           {
             date: '2026-12-22',
             changes: {
+              Security: ['Every new profile starts with Kite’s private settings, the same as the first one.'],
               Changed: [
+                'The Android app no longer offers Google’s wallpaper collections, so choosing a look for your home page doesn’t contact Google.',
                 'The tracker count in the toolbar now keeps counting while you use a page, instead of stopping once the page has loaded.',
                 'Sync notices when you move to another network and looks for your devices there, without a restart.'],
               Added: [
@@ -423,11 +425,14 @@ export const changelog: ChangelogRelease[] = [
             date: '2026-12-22',
             changes: {
               Added: [
+                'Languages have their own place in Kite’s Settings: Kite’s language, the languages you read in your order, spelling languages and your own words. They no longer open Chromium’s page.',
+                'Profiles: keep work, home and other people apart, each with their own bookmarks, history, passwords, extensions and settings. Create, open, switch and remove them in Settings or from the menu.',
                 'Android: the welcome steps let you turn search suggestions off before you start.',
                 'More of Chromium’s options are in Kite’s settings: graphics acceleration, Energy Saver, warnings about slow tabs, tab previews, switching between recent tabs, page zoom, smallest text size, home page, quiet notification requests, PDF handling and the default printer.','Kite can keep running in the background after you close the last window, and start when you sign in to Windows. Both are off until you turn them on.'],
               Fixed: [
                 'Source code and Open-source licences in Settings → About now open in Kite instead of saying that they open in Kite.','Pages are translated again: Kite was unpacking the on-device translator twice, so it never started.'],
-              Changed: ['The “You and Google” settings section is now simply called Profile.'],
+              Changed: [
+                'The welcome page now sets up more with you: your name and colour, theme, new tab page, tabs on top or at the side, privacy choices and the default browser, with a small preview that changes as you choose.','The “You and Google” settings section is now simply called Profile.'],
             },
           },
           {
@@ -550,6 +555,8 @@ export const changelog: ChangelogRelease[] = [
             date: '2026-12-22',
             changes: {
               Changed: [
+                'The What’s new page is redesigned: a sky with the flying kite, cards for the best new things with a button to try them, and every change by day with search and filters. Changes for phones no longer show on a computer.',
+                'The version page (kite://version) shows Kite’s own logo and name instead of Chromium’s.',
                 'The Android app’s light and dark surfaces use Kite’s own colours on every phone.',
                 'In the Android app, the space for private tabs has Kite’s night colours instead of grey, and it stays separate from your normal tabs.',
                 'Android: messages and notices are rounder, like the rest of Kite.',
@@ -562,6 +569,7 @@ export const changelog: ChangelogRelease[] = [
                 'The password manager, history, bookmarks, downloads and other built-in pages use Kite’s design, in light, dark and OLED.',
                 'Right-click menus, drop-downs, dialogs and pop-up cards share one frosted glass look and open with a soft blur. Computers with transparency turned off get solid cards.','The main menu looks like the preview: soft glass, icons, a heading for your workspace and a quick VPN switch.'],
               Fixed: [
+                'Warnings and tables on kite:// pages are readable in light and dark mode.',
                 'Kite’s own settings pages show kite:// in the address bar.','The screenshot tool covers the whole page again, and the area you mark is the area you get.'],
               Added: [
                 'Every kite:// page has Kite’s design now, including the ones for developers, and the list of pages shows kite:// addresses.',

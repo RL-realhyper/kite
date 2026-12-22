@@ -8,3 +8,4 @@
 2026-12-22 New cards, browser import and new installers, only what changed, continue 50166088240
 2026-12-22 Weekly blocked count fix for the Mac engine, only what changed, continue 50166088240
 2026-12-22 Full-window pages, Kite pages design, older copies and Chromium 159.0.8154.112
+2026-12-22 Profiles, languages in Settings, a bigger welcome page, a new What's new page and Kite's own version page
