@@ -9,3 +9,4 @@
 2026-12-18 Again with less disk use, continue 50123751790
 2026-12-22 New cards, browser import and new installers, only what changed, continue 50244838149
 2026-12-22 Start fresh with the new workspace button, translation and shortcut fixes
+2026-12-22 Full-window pages, Kite pages design, older copies, Chromium 159.0.8154.112 and a smaller source tree

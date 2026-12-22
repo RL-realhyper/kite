@@ -100,8 +100,13 @@ runs:
           body="$(sed -e 's/%/%25/g' -e 's/\r//g' "${RUNNER_TEMP}/tail.log" | awk '{printf "%s%%0A", $0}')"
           echo "::error title=Engine step failed (last 80 lines)::${body}"
         else
-          echo "::error title=Engine step failed::No build log was written, so the failure happened before the build container started."
+          echo "::error title=Engine step failed::No build log was written, so the failure happened before the build container started. Free disk: $(df -h / | awk 'NR==2 {print $4}')"
         fi
+
+    - name: Leave out what only built the compiler
+      if: ${{ inputs.prepare-only == 'true' && env.ARCH == 'arm64' }}
+      shell: bash
+      run: bash kite/engine/linux/trim-arm64.sh build/src
 
     - name: Set the new source aside
       if: ${{ inputs.earlier != '' }}

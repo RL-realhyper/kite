@@ -649,6 +649,7 @@ export const changelog: ChangelogRelease[] = [
               Added: [
                 'The checksum list of every release gets a signature made with Kite’s own key, and Android apps get Kite’s own Android signature.','When Kite is already installed, the Windows installer lets you update it, repair it, move it to another folder or uninstall it.'],
               Fixed: [
+                'The Linux version for Arm processors no longer runs out of space while it’s being built.',
                 'The Windows installer closes Kite before it updates it and brings your tabs back afterwards, so an open Kite no longer stops the update.',
                 'The Android app’s new tracker count was listed in the wrong part of the build',
                 'The Mac builds stopped on the weekly blocked count, because Mac uses a slightly older engine; the count now works on both','Clear leftover Finder flags from every file in the Mac app before it is signed, so macOS accepts the app after you copy it.'],

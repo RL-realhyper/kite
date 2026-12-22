@@ -9,3 +9,4 @@
 2026-12-18 Skip broken links when collecting changes, continue 49976651833
 2026-12-18 With the startup crash fix and today's fixes, continue 50187970485
 2026-12-22 New cards, browser import and new installers, only what changed, continue 50187970485
+2026-12-22 Full-window pages, Kite pages design, older copies and Chromium 159.0.8154.112, only what changed, continue 50187970485

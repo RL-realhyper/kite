@@ -4,3 +4,4 @@
 2026-12-17 Keep Safe Browsing switched off and cut off from Google
 2026-12-18 Without the patches that assume no Safe Browsing
 2026-12-22 Workspaces, sync and the VPN in the app
+2026-12-22 Full-window pages, Kite pages design, older copies and Chromium 159.0.8154.112
