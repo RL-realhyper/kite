@@ -10,6 +10,8 @@ html:root {
   --kite-text: #0e1a33;
   --kite-quiet: #0e1a33b3;
   --kite-accent: #1f57e0;
+  --kite-alert: #b3261e;
+  --kite-warn: #7a5300;
   --kite-accent-soft: #2f6bff29;
   --kite-hover: #e6e0ff80;
   --kite-shadow: #2f6bff24;
@@ -58,6 +60,8 @@ html:root[dir='rtl'] { --kite-side-width: 0px !important; }
 
 @media (prefers-color-scheme: dark) {
   html:root {
+    --kite-alert: #ffb4ab;
+    --kite-warn: #ffd98a;
     --kite-canvas: var(--color-sys-surface-container-lowest, #070b1c);
     --kite-sky: var(--color-sys-tonal-container, #3a3470);
     --kite-halo: #f3a6c838;

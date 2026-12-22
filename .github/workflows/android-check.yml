@@ -13,6 +13,7 @@ on:
       - engine/kite_errors.py
       - engine/kite_features.py
       - engine/kite_internals.py
+      - engine/kite_version_page.py
       - engine/brand.py
       - engine/webui.py
       - .github/workflows/android-check.yml

@@ -89,13 +89,33 @@ html:root :is(.tab-header.selected > button, .selected > .custom-appearance) {
   padding: 32px clamp(20px, 4vw, 56px) 64px;
 }
 
-html:root :is(.tab-links, .url) { color: var(--kite-quiet); }
+html:root :is(.tab-links, .url, .device-serial, #tab-list a, #kite-look) { color: var(--kite-quiet); }
 
 html:root :is(a, .action, .link-button) { color: var(--kite-accent); }
 
 html:root :is(a.disabled, .engagement-bar) { color: var(--kite-quiet); }
 
-html:root :is(.recordEventsButton, .check-update, .dismissing) {
+html:root :is(.recordEventsButton, .check-update, .dismissing, #kite-look) {
   background: var(--kite-accent-soft);
   color: var(--kite-accent);
 }
+
+html:root .copy-button {
+  background: var(--kite-accent-soft);
+  border-radius: 10px;
+  color: var(--kite-accent);
+}
+
+html:root #outer:has(> #logo) { width: min(100% - 48px, 1040px); }
+
+html:root #logo ~ #inner tr { position: relative; }
+
+html:root #logo ~ #inner tr:not(:last-child)::after {
+  background: var(--kite-line);
+  content: '';
+  height: 1px;
+  inset: auto 0 0;
+  position: absolute;
+}
+
+html:root #logo ~ #inner td { border: 0; }

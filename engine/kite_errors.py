@@ -154,10 +154,6 @@ body.neterror {
     margin-inline-start: 186px;
   }
 
-  html:not(.offline):not([subframe]) #buttons {
-    margin-top: 28px;
-  }
-
   html:not(.offline):not([subframe]) #control-buttons,
   html:not(.offline):not([subframe]) #details-button {
     float: none;
@@ -166,6 +162,7 @@ body.neterror {
   html:not(.offline):not([subframe]) #buttons {
     display: flex;
     gap: 10px;
+    margin-top: 28px;
   }
 
   html:not(.offline):not([subframe]) #buttons::after {

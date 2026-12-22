@@ -1,4 +1,5 @@
 import kite_features as features
+import kite_version_page
 
 LOADER = "content/browser/webui/web_ui_url_loader_factory.cc"
 LOADER_FOLDER = "content/browser/webui"
@@ -122,3 +123,4 @@ def apply(src, kite, fonts):
     add_look_to_pages(src, kite)
     style_components(src, styles)
     show_kite_addresses(src)
+    kite_version_page.apply(src, kite)

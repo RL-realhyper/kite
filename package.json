@@ -20,6 +20,7 @@
     "test": "npm run test:tokens && npm run test:secrets && npm run test:assets && npm run test:ui",
     "assets:ingest": "node tools/assets/ingest-figma-export.mjs",
     "assets:app-icons": "node tools/assets/app-icons.mjs",
+    "assets:page-logos": "node tools/assets/page-logos.mjs",
     "secret-scan": "node tools/secret-scan.mjs --all",
     "ui:dev": "npm run dev -w chromium-ui",
     "ui:build": "npm run build -w chromium-ui",

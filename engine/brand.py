@@ -265,6 +265,7 @@ def main():
         suffix = "" if channel == "stable" else f".{channel}"
         set_branding(src, product, f"io.github.rl-realhyper.kite{suffix}")
         copy_product_logos(src, kite, channel)
+        os.environ["KITE_CHANNEL"] = channel
         try:
             for line in strings.rebrand_strings(src, product):
                 print(line)
@@ -278,7 +279,6 @@ def main():
             use_released_number(src)
             try:
                 print(f"Kite flags added: {kite_native.apply(src, kite)}")
-                os.environ["KITE_CHANNEL"] = channel
                 print(f"Kite pages built in: {webui.apply(src, kite)} files")
             except (kite_native.NativeError, webui.WebUIError) as error:
                 fail(str(error))

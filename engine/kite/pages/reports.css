@@ -110,7 +110,14 @@
 
 :is(h1, h2, h3, h4, th, #kite-look) { color: var(--kite-text); }
 
-:is(table, #kite-look) { border-color: var(--kite-line); }
+:is(table, #kite-look) {
+  background-color: transparent;
+  border-color: var(--kite-line);
+}
+
+:is(.warning, .feature-red, #disabledMode h2, #kite-look#kite-look) { color: var(--kite-alert); }
+
+:is(.feature-yellow, .log-type-fido, #kite-look) { color: var(--kite-warn); }
 
 :is(tbody, tr, td, #kite-look#kite-look) { background-color: transparent; }
 

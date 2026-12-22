@@ -575,6 +575,25 @@ KITE_THEME_CHOICES = """        android:key="ui_theme_pref" />
         android:persistent="false" />
 """
 
+NTP_THEME = "chrome/browser/ntp_customization/java/src/org/chromium/chrome/browser/ntp_customization/theme"
+
+LOCAL_THEME_EDITS = {
+    f"{NTP_THEME}/NtpThemeMediator.java": [
+        (
+            "        initTrailingIcon();\n        fetchAndSetThemeCollectionsLeadingIcon();\n    }\n",
+            "        initTrailingIcon();\n    }\n",
+        ),
+    ],
+    f"{NTP_THEME}/NtpThemeBottomSheetView.java": [
+        (
+            "        container.addView(mThemeCollectionsSection);\n",
+            "        container.addView(mThemeCollectionsSection);\n"
+            "        mThemeCollectionsSection.setVisibility(GONE);\n"
+            "        findViewById(R.id.learn_more_button).setVisibility(GONE);\n",
+        ),
+    ],
+}
+
 THEME_EDITS = {
     f"{NIGHT_MODE}/java/res/xml/theme_preferences.xml": [
         ('        android:key="ui_theme_pref" />\n', KITE_THEME_CHOICES),
@@ -874,7 +893,7 @@ def redesign(src, kite):
         shutil.copyfile(own / "ui/font" / name, fonts / name)
     if not (fonts / "kite_ui_variable.ttf").is_file():
         (fonts / "kite_ui_variable.ttf").write_bytes(fetch_font(FONT_URL, FONT_SHA256))
-    for name, edits in (JAVA_EDITS | MENU_EDITS | BADGE_EDITS | FLOATING_BAR_EDITS | SHAPE_EDITS | TABLET_EDITS | FONT_EDITS | THEME_EDITS | PRIVATE_TAB_EDITS).items():
+    for name, edits in (JAVA_EDITS | MENU_EDITS | BADGE_EDITS | FLOATING_BAR_EDITS | SHAPE_EDITS | TABLET_EDITS | FONT_EDITS | THEME_EDITS | LOCAL_THEME_EDITS | PRIVATE_TAB_EDITS).items():
         for old, new in edits:
             replace_once(src / name, old, new)
 
