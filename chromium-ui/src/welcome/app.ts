@@ -96,7 +96,7 @@ export class WelcomeApp extends LitElement {
     p { margin: 0; font-size: 15px; line-height: 1.55; color: var(--kite-theme-text-secondary); }
     ul { margin: 0; padding: 0; list-style: none; display: grid; gap: 10px; }
     li { display: flex; gap: 12px; align-items: flex-start; font-size: 15px; line-height: 1.45; }
-    li kite-icon { flex: none; color: var(--kite-theme-accent-default); }
+    li kite-icon { flex: none; color: var(--kite-ui-accent); }
     .choices { display: grid; gap: 10px; }
     h2 { margin: 0 0 -8px; font: 600 13px/1.3 var(--kite-font-family-ui); color: var(--kite-theme-text-secondary); }
     .me { display: flex; align-items: center; gap: 18px; }
@@ -110,8 +110,8 @@ export class WelcomeApp extends LitElement {
     .way { all: unset; box-sizing: border-box; display: grid; gap: 10px; padding: 14px; border-radius: 18px; cursor: pointer; background: var(--kite-theme-bg-surface-strong); box-shadow: 0 0 0 1px var(--kite-theme-border-subtle);
       transition: box-shadow var(--kite-motion-duration-fast), transform var(--kite-motion-duration-fast) var(--kite-motion-easing-standard); }
     .way:hover { transform: translateY(-2px); }
-    .way[aria-pressed='true'] { box-shadow: 0 0 0 2px var(--kite-theme-accent-default); }
-    .way kite-icon { color: var(--kite-theme-accent-default); }
+    .way[aria-pressed='true'] { box-shadow: 0 0 0 2px var(--kite-ui-accent); }
+    .way kite-icon { color: var(--kite-ui-accent); }
     .set { display: flex; align-items: center; gap: 16px; padding: 13px 16px; border-radius: 16px; background: var(--kite-theme-bg-surface-strong); box-shadow: 0 0 0 1px var(--kite-theme-border-subtle); }
     .set > :first-child { flex: 1; min-width: 0; }
     .sets { display: grid; gap: 10px; }
@@ -119,8 +119,8 @@ export class WelcomeApp extends LitElement {
       background: var(--kite-theme-bg-surface-strong); box-shadow: 0 0 0 1px var(--kite-theme-border-subtle);
       transition: box-shadow var(--kite-motion-duration-fast) var(--kite-motion-easing-standard), transform var(--kite-motion-duration-fast) var(--kite-motion-easing-standard); }
     label.choice:hover { transform: translateY(-1px); }
-    label.choice[data-on] { box-shadow: 0 0 0 2px var(--kite-theme-accent-default); }
-    label.choice input { accent-color: var(--kite-theme-accent-default); width: 18px; height: 18px; margin: 0; }
+    label.choice[data-on] { box-shadow: 0 0 0 2px var(--kite-ui-accent); }
+    label.choice input { accent-color: var(--kite-ui-accent); width: 18px; height: 18px; margin: 0; }
     label.choice.also { background: none; }
     .name { font-weight: 600; }
     .note { font-size: 13px; color: var(--kite-theme-text-secondary); }
@@ -128,7 +128,7 @@ export class WelcomeApp extends LitElement {
     .dots { display: flex; gap: 6px; }
     .dot { flex: none; width: 8px; height: 8px; border-radius: 999px; background: var(--kite-theme-border-subtle);
       transition: width 420ms var(--kite-motion-easing-emphasized), background-color 420ms var(--kite-motion-easing-standard); }
-    .dot[data-on] { width: 24px; background: var(--kite-theme-accent-default); }
+    .dot[data-on] { width: 24px; background: var(--kite-ui-accent); }
     .buttons { display: flex; gap: 10px; }
   `];
 
