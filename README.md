@@ -64,7 +64,7 @@ The Android app has the same blocker, a home page with the live sky, the address
 
 ### What still needs work
 
-The VPN, sync and YouTube blocking are written but haven’t been tested in a finished build yet. In our last test on Linux, two things failed: pages weren’t translated, and links that open in a new tab left their container. [What works today](https://getkite.pages.dev/status/) has the full list for each system.
+The VPN, sync and YouTube blocking are written but haven’t been tested in a finished build yet. In our last test on Linux, links that open in a new tab left their container; the fix is in the next build. Translating a page worked, but the language files aren’t online yet, so you can’t use it before they are. [What works today](https://getkite.pages.dev/status/) has the full list for each system.
 
 ### What it connects to
 

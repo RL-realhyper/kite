@@ -434,7 +434,7 @@ export const changelog: ChangelogRelease[] = [
                 'More of Chromium’s options are in Kite’s settings: graphics acceleration, Energy Saver, warnings about slow tabs, tab previews, switching between recent tabs, page zoom, smallest text size, home page, quiet notification requests, PDF handling and the default printer.','Kite can keep running in the background after you close the last window, and start when you sign in to Windows. Both are off until you turn them on.'],
               Fixed: [
                 'The colour you pick in the welcome is used on every step, not only on the page where you pick it.',
-                'Source code and Open-source licences in Settings → About now open in Kite instead of saying that they open in Kite.','Kite was unpacking the on-device translator twice, so it never started. That part is fixed, but in our last test the page still wasn’t translated.'],
+                'Source code and Open-source licences in Settings → About now open in Kite instead of saying that they open in Kite.','Kite was unpacking the on-device translator twice, so it never started. That part is fixed, and in our latest Linux test a German page was translated into English on the device.'],
               Changed: [
                 'The welcome page now sets up more with you: your name and colour, theme, new tab page, tabs on top or at the side, privacy choices and the default browser, with a small preview that changes as you choose.','The “You and Google” settings section is now simply called Profile.'],
             },
@@ -662,7 +662,7 @@ export const changelog: ChangelogRelease[] = [
               Security: ['Kite moves to Chromium 159.0.8154.112 on every system, with nearly a thousand fixes since the last version. macOS catches up from version 158.'],
               Added: [
                 'The Windows installer test now also repairs, moves and uninstalls Kite. 9 of 11 checks passed. Moving Kite to another folder failed, and we’ll test it again with the next builds.',
-                'The latest finished Linux build passed 48 of 50 checks in a real window, including the cards, downloads, import and the master password. Page translation and links inside container tabs still fail.',
+                'The latest finished Linux build passed 48 of 50 checks in a real window, including the cards, downloads, import and the master password. Links inside container tabs still failed. Page translation failed only because our test kept the page in a hidden tab; with the page in front, it works.',
                 'The checksum list of every release gets a signature made with Kite’s own key, and Android apps get Kite’s own Android signature.','When Kite is already installed, the Windows installer lets you update it, repair it, move it to another folder or uninstall it.'],
               Fixed: [
                 'The page that lists all of Kite’s addresses stopped the desktop and Android builds. It now passes Chromium’s own checks for its pages, and every version is being built again.',
