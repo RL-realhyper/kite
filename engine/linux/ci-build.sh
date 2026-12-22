@@ -82,6 +82,7 @@ kite_files=(
   chrome/browser/kite/kite_panel.cc
   chrome/browser/kite/kite_popover.cc
   chrome/browser/kite/link_cleaner.cc
+  chrome/browser/kite/new_profile.cc
   chrome/browser/kite/page_motion.cc
   chrome/browser/kite/page_translator.cc
   chrome/browser/kite/password_lock.cc
@@ -137,6 +138,8 @@ kite_files=(
   chrome/browser/ui/webui/chrome_web_ui_configs.cc
   chrome/browser/ui/webui/kite/kite_containers_handler.cc
   chrome/browser/ui/webui/kite/kite_downloads_handler.cc
+  chrome/browser/ui/webui/kite/kite_languages_handler.cc
+  chrome/browser/ui/webui/kite/kite_profiles_handler.cc
   chrome/browser/ui/webui/kite/kite_panel_handler.cc
   chrome/browser/ui/webui/kite/kite_password_handler.cc
   chrome/browser/ui/webui/kite/kite_translator_handler.cc
@@ -185,6 +188,9 @@ kite_files=(
   components/omnibox/browser/remote_suggestions_service.cc
   components/omnibox/browser/omnibox_field_trial.cc
   chrome/browser/profiles/profile.cc
+  chrome/browser/profiles/profile_manager.cc
+  chrome/browser/profiles/profiles_state.cc
+  chrome/browser/ui/views/profiles/profile_menu_view.cc
   chrome/browser/ui/browser_commands.cc
   chrome/browser/ui/chrome_pages.cc
   chrome/browser/ui/content_settings/content_setting_image_model.cc

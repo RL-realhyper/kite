@@ -154,6 +154,8 @@ NATIVE_FILES = {
     "containers.cc": "chrome/browser/kite",
     "crash_restore.cc": "chrome/browser/kite",
     "crash_restore.h": "chrome/browser/kite",
+    "new_profile.cc": "chrome/browser/kite",
+    "new_profile.h": "chrome/browser/kite",
     "containers.h": "chrome/browser/kite",
     "kite_panel.cc": "chrome/browser/kite",
     "kite_panel.h": "chrome/browser/kite",
@@ -481,7 +483,6 @@ MENU_PARTS = {
 """,
 }
 MENU_BEFORE_PROFILE = "  kite::AddSpaceItems(this, sub_menus_, browser_);\n\n"
-MENU_PROFILE_START = "#if !BUILDFLAG(IS_CHROMEOS)\n  if (kite::HasSeveralProfiles()) {\n"
 MENU_VIEW_ITEMS = "  kite::AddViewItems(this);\n  AddSeparator(ui::NORMAL_SEPARATOR);\n\n"
 MENU_ABOUT = """  AddItemWithStringIdAndVectorIcon(this, IDC_ABOUT, IDS_ABOUT,
                                    features::IsRoundedIconsEnabled()
@@ -1257,12 +1258,10 @@ def arrange_menu(path):
     if places != sorted(places):
         raise FeatureError("the app menu is in a different order")
     start, profile, passwords, history, downloads, bookmarks, groups = places
-    people = text[profile:passwords].replace("#if !BUILDFLAG(IS_CHROMEOS)\n", MENU_PROFILE_START, 1)
-    people = people.replace("  AddSeparator(ui::SPACING_SEPARATOR);\n#endif", "  }\n  AddSeparator(ui::NORMAL_SEPARATOR);\n#endif", 1)
     text = (
         text[:profile]
         + MENU_BEFORE_PROFILE
-        + people
+        + "  AddSeparator(ui::NORMAL_SEPARATOR);\n\n"
         + MENU_VIEW_ITEMS
         + text[passwords:downloads]
         + text[bookmarks:groups]
@@ -1290,6 +1289,60 @@ def arrange_menu(path):
     at = text.index(marker, text.index(first))
     text = text[:at] + '#include "chrome/browser/kite/kite_menu.h"\n#include "chrome/browser/kite/kite_panel.h"\n' + text[at:]
     write(path, text)
+
+
+PROFILE_READY_TO_USE = """  if (!profile->GetPrefs()->HasPrefPath(prefs::kSupervisedUserId)) {
+    profile->GetPrefs()->SetString(prefs::kSupervisedUserId,
+                                   supervised_user_id);
+  }
+"""
+PROFILE_PICKERS = {
+    "chrome/browser/ui/browser_command_controller.cc": {
+        "browser_": ("kAppMenuProfileSubMenuAddNewProfile", "kAppMenuProfileSubMenuManageProfiles"),
+    },
+    "chrome/browser/ui/views/profiles/profile_menu_view.cc": {
+        "&browser()": ("kProfileMenuAddNewProfile", "kProfileMenuManageProfiles"),
+    },
+}
+
+
+def add_profiles(src):
+    profiles = src / "chrome/browser/profiles"
+    manager = profiles / "profile_manager.cc"
+    replace_once(
+        manager,
+        PROFILE_READY_TO_USE,
+        PROFILE_READY_TO_USE + "#if !BUILDFLAG(IS_ANDROID)\n  kite::PrepareNewProfile(profile);\n#endif\n",
+    )
+    add_include(manager, "chrome/browser/buildflags.h", "chrome/browser/kite/new_profile.h")
+    replace_once(
+        profiles / "BUILD.gn",
+        '      "delete_profile_helper.cc",\n',
+        '      "delete_profile_helper.cc",\n      "//chrome/browser/kite/new_profile.cc",\n'
+        '      "//chrome/browser/kite/new_profile.h",\n',
+    )
+    replace_once(
+        profiles / "profiles_state.cc",
+        "  registry->RegisterBooleanPref(prefs::kBrowserShowProfilePickerOnStartup,\n                                true);\n",
+        "  registry->RegisterBooleanPref(prefs::kBrowserShowProfilePickerOnStartup,\n                                false);\n",
+    )
+    for path, pickers in PROFILE_PICKERS.items():
+        for browser, (add, manage) in pickers.items():
+            for entry, page in ((add, "profiles/new"), (manage, "profiles")):
+                text = read(src / path)
+                end = f"ProfilePicker::EntryPoint::{entry}));\n"
+                if text.count(end) != 1:
+                    if f'GURL("chrome://kite/settings#{page}")' in text:
+                        continue
+                    raise FeatureError(f"{path} opens the profile page in another way")
+                stop = text.index(end) + len(end)
+                start = text.rindex("ProfilePicker::Show(", 0, stop)
+                text = text[:start] + f'ShowSingletonTab({browser}, GURL("chrome://kite/settings#{page}"));\n' + text[stop:]
+                write(src / path, text)
+    menu = src / "chrome/browser/ui/views/profiles/profile_menu_view.cc"
+    add_include(menu, "chrome/browser/ui/profiles/profile_view_utils.h", "chrome/browser/ui/singleton_tabs.h")
+    add_include(menu, "chrome/browser/ui/singleton_tabs.h", "url/gurl.h")
+    add_include(src / "chrome/browser/ui/browser_command_controller.cc", "chrome/browser/ui/singleton_tabs.h", "url/gurl.h")
 
 
 ASK_TO_RESTORE = """    ShowBubbleImpl(browser, uma_opted_in_already, offer_uma_optin);
@@ -1463,6 +1516,7 @@ def apply(src, kite):
     name_profile_settings(src)
     register_prefs(src)
     restore_after_crash(src)
+    add_profiles(src)
     choose_install_folder(src)
     add_sync(src)
     add_importing(src)

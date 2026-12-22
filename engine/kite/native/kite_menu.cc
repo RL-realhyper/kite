@@ -6,6 +6,7 @@
 #include <utility>
 #include <vector>
 
+#include "base/files/file_path.h"
 #include "base/functional/bind.h"
 #include "base/functional/callback.h"
 #include "base/memory/weak_ptr.h"
@@ -17,9 +18,14 @@
 #include "chrome/browser/kite/kite_menu_rows.h"
 #include "chrome/browser/kite/kite_panel.h"
 #include "chrome/browser/profiles/profile.h"
+#include "chrome/browser/profiles/profile_attributes_entry.h"
+#include "chrome/browser/profiles/profile_attributes_storage.h"
 #include "chrome/browser/profiles/profile_manager.h"
+#include "chrome/browser/profiles/profile_window.h"
+#include "chrome/browser/profiles/profiles_state.h"
 #include "chrome/browser/search_engines/template_url_service_factory.h"
 #include "chrome/browser/ui/browser_window/public/browser_window_interface.h"
+#include "chrome/browser/ui/profiles/profile_colors_util.h"
 #include "chrome/browser/ui/singleton_tabs.h"
 #include "components/prefs/pref_service.h"
 #include "components/search_engines/template_url.h"
@@ -37,11 +43,18 @@ namespace {
 constexpr int kFirstAction = 40960;
 constexpr int kContainersMenu = 40955;
 constexpr int kMostContainers = 32;
+constexpr int kProfilesMenu = 40958;
+constexpr int kFirstProfile = 40910;
+constexpr size_t kMostProfiles = 32;
 constexpr char kWebsite[] = "https://getkite.pages.dev/";
 constexpr char kHelpPage[] = "https://github.com/RL-realhyper/kite/issues";
 constexpr char kAboutPage[] = "chrome://kite/settings#about";
 constexpr int kWebsiteItem = 40996;
 constexpr int kReportItem = 40997;
+constexpr int kNewProfileItem = 40998;
+constexpr int kProfileSettingsItem = 40999;
+constexpr char kNewProfilePage[] = "chrome://kite/settings#profiles/new";
+constexpr char kProfilesPage[] = "chrome://kite/settings#profiles";
 
 ui::ImageModel IconOf(const gfx::VectorIcon& icon) {
   return ui::ImageModel::FromVectorIcon(icon, ui::kColorMenuIcon,
@@ -112,6 +125,57 @@ class ContainersMenu : public ActionMenu {
   std::vector<std::string> ids_;
 };
 
+class ProfilesMenu : public ActionMenu {
+ public:
+  explicit ProfilesMenu(BrowserWindowInterface* browser) : ActionMenu(browser) {
+    const base::FilePath here = browser->GetProfile()->GetPath();
+    for (const ProfileAttributesEntry* entry :
+         g_browser_process->profile_manager()
+             ->GetProfileAttributesStorage()
+             .GetAllProfilesAttributesSortedByLocalProfileNameWithCheck()) {
+      if (entry->IsOmitted() || paths_.size() == kMostProfiles) {
+        continue;
+      }
+      const std::optional<ProfileThemeColors> colors =
+          entry->GetProfileThemeColorsIfSet();
+      const int command_id = kFirstProfile + static_cast<int>(paths_.size());
+      AddItemWithIcon(
+          command_id, entry->GetLocalProfileName(),
+          colors ? ui::ImageModel::FromVectorIcon(kKiteProfileIcon,
+                                                  colors->profile_color_seed,
+                                                  kDefaultIconSize)
+                 : IconOf(kKiteProfileIcon));
+      if (entry->GetPath() == here) {
+        SetMinorText(GetItemCount() - 1, u"This window");
+      }
+      paths_.push_back(entry->GetPath());
+    }
+    AddSeparator(ui::NORMAL_SEPARATOR);
+    if (profiles::IsProfileCreationAllowed()) {
+      AddItemWithIcon(kNewProfileItem, u"New profile",
+                      IconOf(kKitePlusIcon));
+    }
+    AddItemWithIcon(kProfileSettingsItem, u"Manage profiles",
+                    IconOf(kKiteSettingsIcon));
+  }
+
+ private:
+  void Run(BrowserWindowInterface* browser, int command_id) override {
+    if (command_id == kNewProfileItem || command_id == kProfileSettingsItem) {
+      ShowSingletonTab(browser, GURL(command_id == kNewProfileItem
+                                         ? kNewProfilePage
+                                         : kProfilesPage));
+      return;
+    }
+    const size_t index = static_cast<size_t>(command_id - kFirstProfile);
+    if (index < paths_.size()) {
+      profiles::SwitchToProfile(paths_[index], /*always_create=*/false);
+    }
+  }
+
+  std::vector<base::FilePath> paths_;
+};
+
 class HelpMenu : public ActionMenu {
  public:
   explicit HelpMenu(BrowserWindowInterface* browser) : ActionMenu(browser) {
@@ -136,14 +200,9 @@ struct Look {
 
 }  // namespace
 
-bool HasSeveralProfiles() {
-  ProfileManager* manager = g_browser_process->profile_manager();
-  return manager && manager->GetNumberOfProfiles() > 1;
-}
-
 bool IsMenuCommand(int command_id) {
-  return command_id == kContainersMenu || command_id == kSidebarRow ||
-         IsPanelCommand(command_id);
+  return command_id == kContainersMenu || command_id == kProfilesMenu ||
+         command_id == kSidebarRow || IsPanelCommand(command_id);
 }
 
 void AddSpaceItems(ui::SimpleMenuModel* menu,
@@ -157,6 +216,9 @@ void AddSpaceItems(ui::SimpleMenuModel* menu,
                            submenus.back().get(), IconOf(kKiteContainersIcon));
   menu->AddItemWithIcon(IDC_KITE_WORKSPACES, u"Workspaces",
                         IconOf(kKiteWorkspacesIcon));
+  submenus.push_back(std::make_unique<ProfilesMenu>(browser));
+  menu->AddSubMenuWithIcon(kProfilesMenu, u"Profiles", submenus.back().get(),
+                           IconOf(kKiteProfileIcon));
 }
 
 void AddViewItems(ui::SimpleMenuModel* menu) {

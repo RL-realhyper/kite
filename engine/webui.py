@@ -254,6 +254,10 @@ ANDROID_KITE_PAK = f"""{ANDROID_PAK}      sources += [ "$root_gen_dir/chrome/{PR
 """
 
 KITE_HOST_FILES = [
+    "kite_languages_handler.cc",
+    "kite_languages_handler.h",
+    "kite_profiles_handler.cc",
+    "kite_profiles_handler.h",
     "kite_translator_handler.cc",
     "kite_translator_handler.h",
     "kite_password_handler.cc",
@@ -310,6 +314,8 @@ def add_kite_host(src, kite):
         '    "new_tab_page_third_party_ui.h",\n'
         '    "//chrome/browser/ui/webui/kite/kite_containers_handler.h",\n'
         '    "//chrome/browser/ui/webui/kite/kite_downloads_handler.h",\n'
+        '    "//chrome/browser/ui/webui/kite/kite_languages_handler.h",\n'
+        '    "//chrome/browser/ui/webui/kite/kite_profiles_handler.h",\n'
         '    "//chrome/browser/ui/webui/kite/kite_panel_handler.h",\n'
         '    "//chrome/browser/ui/webui/kite/kite_password_handler.h",\n'
         '    "//chrome/browser/ui/webui/kite/kite_prefs_handler.h",\n'
@@ -336,6 +342,8 @@ def add_kite_host(src, kite):
         '    "new_tab_page_third_party_ui.cc",\n'
         '    "//chrome/browser/ui/webui/kite/kite_containers_handler.cc",\n'
         '    "//chrome/browser/ui/webui/kite/kite_downloads_handler.cc",\n'
+        '    "//chrome/browser/ui/webui/kite/kite_languages_handler.cc",\n'
+        '    "//chrome/browser/ui/webui/kite/kite_profiles_handler.cc",\n'
         '    "//chrome/browser/ui/webui/kite/kite_panel_handler.cc",\n'
         '    "//chrome/browser/ui/webui/kite/kite_password_handler.cc",\n'
         '    "//chrome/browser/ui/webui/kite/kite_prefs_handler.cc",\n'
@@ -366,6 +374,10 @@ def add_kite_host(src, kite):
         '    "//components/content_settings/core/common",\n'
         '    "//chrome/browser/bookmarks",\n'
         '    "//components/bookmarks/browser",\n'
+        '    "//chrome/browser/profiles:profile_manager",\n'
+        '    "//chrome/browser/spellchecker",\n'
+        '    "//components/language/core/browser",\n'
+        '    "//components/spellcheck/browser",\n'
         '    "//components/os_crypt/async/browser",\n'
         '    "//ui/shell_dialogs",\n'
         '    "//components/user_data_importer/common",\n'

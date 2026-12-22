@@ -31,6 +31,7 @@ DRAWN_ICONS = {
     "kite_exit": "exit",
     "kite_printer": "printer",
     "kite_private": "private",
+    "kite_profile": "profile",
     "kite_settings": "settings",
     "kite_sidebar": "sidebar",
     "kite_space_browser": "browser",

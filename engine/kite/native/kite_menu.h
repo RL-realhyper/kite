@@ -14,8 +14,6 @@ namespace kite {
 
 using Submenus = std::vector<std::unique_ptr<ui::SimpleMenuModel>>;
 
-bool HasSeveralProfiles();
-
 bool IsMenuCommand(int command_id);
 
 void AddSpaceItems(ui::SimpleMenuModel* menu,

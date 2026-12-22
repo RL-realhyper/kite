@@ -5,9 +5,11 @@
 #include "chrome/browser/profiles/profile.h"
 #include "chrome/browser/ui/webui/kite/kite_containers_handler.h"
 #include "chrome/browser/ui/webui/kite/kite_downloads_handler.h"
+#include "chrome/browser/ui/webui/kite/kite_languages_handler.h"
 #include "chrome/browser/ui/webui/kite/kite_panel_handler.h"
 #include "chrome/browser/ui/webui/kite/kite_password_handler.h"
 #include "chrome/browser/ui/webui/kite/kite_prefs_handler.h"
+#include "chrome/browser/ui/webui/kite/kite_profiles_handler.h"
 #include "chrome/browser/ui/webui/kite/kite_sites_handler.h"
 #include "chrome/browser/ui/webui/kite/kite_start_handler.h"
 #include "chrome/browser/ui/webui/kite/kite_sync_handler.h"
@@ -63,9 +65,11 @@ KiteUI::KiteUI(content::WebUI* web_ui) : content::WebUIController(web_ui) {
       network::mojom::CSPDirectiveName::ConnectSrc, "connect-src 'self';");
   web_ui->AddMessageHandler(std::make_unique<KiteContainersHandler>());
   web_ui->AddMessageHandler(std::make_unique<KiteDownloadsHandler>());
+  web_ui->AddMessageHandler(std::make_unique<KiteLanguagesHandler>());
   web_ui->AddMessageHandler(std::make_unique<KitePanelHandler>());
   web_ui->AddMessageHandler(std::make_unique<KitePasswordHandler>());
   web_ui->AddMessageHandler(std::make_unique<KitePrefsHandler>());
+  web_ui->AddMessageHandler(std::make_unique<KiteProfilesHandler>());
   web_ui->AddMessageHandler(std::make_unique<KiteSitesHandler>());
   web_ui->AddMessageHandler(std::make_unique<KiteStartHandler>());
   web_ui->AddMessageHandler(std::make_unique<KiteSyncHandler>());

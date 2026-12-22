@@ -277,6 +277,11 @@
       "sha256": "d374939929b78f0532020e4112c1c33d3b7a4bac7cb76d00463dea13526ec70a"
     },
     {
+      "id": "profile",
+      "file": "profile.svg",
+      "sha256": "558ebad47c89f1a86848625ac7658c6249bd596c3e3d7407801f01ffd2096bb0"
+    },
+    {
       "id": "reader",
       "file": "reader.svg",
       "sha256": "f266803ce3d6564232cacb1a9f700e964f344cce9d3ba9fffb7f8a48785cb422"
