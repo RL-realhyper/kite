@@ -3,3 +3,4 @@
 2026-12-17 List every missing symbol, continue 50151645477
 2026-12-17 Keep Safe Browsing switched off and cut off from Google
 2026-12-18 Without the patches that assume no Safe Browsing
+2026-12-22 Workspaces, sync and the VPN in the app
