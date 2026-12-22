@@ -43,6 +43,7 @@ class KitePanelHandler : public content::WebUIMessageHandler,
   void HandleReload(const base::ListValue& args);
   void HandleOpen(const base::ListValue& args);
   void HandleScreenshot(const base::ListValue& args);
+  void HandleBlockElement(const base::ListValue& args);
   void HandleHeight(const base::ListValue& args);
   void HandleClose(const base::ListValue& args);
 

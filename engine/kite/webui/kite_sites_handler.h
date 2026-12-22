@@ -33,9 +33,11 @@ class KiteSitesHandler : public content::WebUIMessageHandler {
   void HandleSetIdentity(const base::ListValue& args);
   void HandleGetRules(const base::ListValue& args);
   void HandleSetRule(const base::ListValue& args);
+  void HandleShowPart(const base::ListValue& args);
   ContentSetting OwnSetting(const GURL& site, ContentSettingsType type);
   bool AcceptsOtherSites(const GURL& site);
   void AcceptOtherSites(const GURL& site, bool accept);
+  bool BlocksOtherSitesByDefault();
   bool SetFingerprinting(const std::string& host, bool off);
   base::DictValue Rules(const std::string& host, const GURL& site);
 };

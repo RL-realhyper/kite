@@ -3,12 +3,25 @@ import { resolve } from 'node:path';
 
 process.env.VITE_KITE_SITE_URL ??= '';
 
+const PAGE_NAMES = ['document', 'location', 'CSS', 'CSSStyleSheet', 'innerWidth', 'innerHeight'];
+const PAGE_CALLS = ['matchMedia', 'addEventListener', 'removeEventListener'];
+
+const pageScripts = {
+  name: 'kite-page-scripts',
+  transform(code: string, id: string) {
+    if (!/engine\/shield\/(hide|picker)\.js$/.test(id)) return;
+    const calls = PAGE_CALLS.map((name) => `const ${name} = page.${name}.bind(page);`).join('');
+    return { code: `export default (page) => { const { ${PAGE_NAMES.join(', ')} } = page; ${calls} const globalThis = page; return ${code.trim()}; };`, map: null };
+  },
+};
+
 export default defineConfig(({ mode }) => {
   const demo = mode === 'demo';
   if (demo) process.env.VITE_KITE_DEMO = '1';
   const page = (name: string) => resolve(__dirname, `${name}.html`);
   return {
     base: './',
+    plugins: [pageScripts],
     publicDir: demo ? false : 'public',
     server: { port: 5173, strictPort: true, fs: { allow: [resolve(__dirname, '..')] } },
     build: {

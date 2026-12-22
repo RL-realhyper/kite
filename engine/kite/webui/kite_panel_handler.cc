@@ -1,5 +1,6 @@
 #include "chrome/browser/ui/webui/kite/kite_panel_handler.h"
 
+#include <optional>
 #include <string>
 #include <utility>
 
@@ -9,6 +10,7 @@
 #include "base/task/single_thread_task_runner.h"
 #include "chrome/app/chrome_command_ids.h"
 #include "chrome/browser/content_settings/host_content_settings_map_factory.h"
+#include "chrome/browser/kite/element_blocker.h"
 #include "chrome/browser/kite/kite_panel.h"
 #include "chrome/browser/kite/kite_popover.h"
 #include "chrome/browser/profiles/profile.h"
@@ -52,6 +54,10 @@ void KitePanelHandler::RegisterMessages() {
   web_ui()->RegisterMessageCallback(
       "kitePanelScreenshot",
       base::BindRepeating(&KitePanelHandler::HandleScreenshot,
+                          base::Unretained(this)));
+  web_ui()->RegisterMessageCallback(
+      "kitePanelBlockElement",
+      base::BindRepeating(&KitePanelHandler::HandleBlockElement,
                           base::Unretained(this)));
   web_ui()->RegisterMessageCallback(
       "kitePanelHeight", base::BindRepeating(&KitePanelHandler::HandleHeight,
@@ -175,6 +181,16 @@ void KitePanelHandler::HandleScreenshot(const base::ListValue& args) {
   if (BrowserWindowInterface* browser = window()) {
     chrome::ExecuteCommand(browser, IDC_SHARING_HUB_SCREENSHOT);
   }
+}
+
+void KitePanelHandler::HandleBlockElement(const base::ListValue& args) {
+  content::WebContents* page = web_contents();
+  if (!kite::ElementBlocker::WorksOn(page)) {
+    return;
+  }
+  kite::ElementBlocker::Start(page, std::nullopt);
+  page->Focus();
+  HandleClose(base::ListValue());
 }
 
 void KitePanelHandler::HandleHeight(const base::ListValue& args) {

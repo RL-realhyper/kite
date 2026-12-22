@@ -6,10 +6,13 @@
 #include <utility>
 
 #include "base/functional/bind.h"
+#include "chrome/browser/content_settings/cookie_settings_factory.h"
 #include "chrome/browser/content_settings/host_content_settings_map_factory.h"
+#include "chrome/browser/kite/element_blocker.h"
 #include "chrome/browser/kite/farbling_key.h"
 #include "chrome/browser/kite/site_identity.h"
 #include "chrome/browser/profiles/profile.h"
+#include "components/content_settings/core/browser/cookie_settings.h"
 #include "components/content_settings/core/browser/host_content_settings_map.h"
 #include "components/content_settings/core/common/content_settings.h"
 #include "components/content_settings/core/common/content_settings_pattern.h"
@@ -23,6 +26,8 @@ namespace {
 
 constexpr size_t kMaxRules = 500;
 constexpr size_t kMaxHostLength = 253;
+constexpr char kCookieModePrefName[] = "profile.cookie_controls_mode";
+constexpr int kBlockOtherSitesCookies = 1;
 
 std::optional<GURL> SiteFrom(const base::Value& value) {
   if (!value.is_string() || value.GetString().size() > kMaxHostLength) {
@@ -33,6 +38,14 @@ std::optional<GURL> SiteFrom(const base::Value& value) {
     return std::nullopt;
   }
   return url;
+}
+
+bool LetsOtherSitesIn(const ContentSettingPatternSource& rule,
+                      const GURL& site) {
+  return rule.primary_pattern == ContentSettingsPattern::Wildcard() &&
+         rule.secondary_pattern != ContentSettingsPattern::Wildcard() &&
+         rule.secondary_pattern.Matches(site) &&
+         rule.GetContentSetting() == CONTENT_SETTING_ALLOW;
 }
 
 }  // namespace
@@ -71,6 +84,9 @@ void KiteSitesHandler::RegisterMessages() {
   web_ui()->RegisterMessageCallback(
       "kiteSetSiteRule", base::BindRepeating(&KiteSitesHandler::HandleSetRule,
                                              base::Unretained(this)));
+  web_ui()->RegisterMessageCallback(
+      "kiteShowPart", base::BindRepeating(&KiteSitesHandler::HandleShowPart,
+                                          base::Unretained(this)));
 }
 
 base::DictValue KiteSitesHandler::Snapshot() {
@@ -90,6 +106,9 @@ base::DictValue KiteSitesHandler::Snapshot() {
   result.Set(
       "identities",
       profile()->GetPrefs()->GetDict(kite::kSiteIdentityPrefName).Clone());
+  result.Set(
+      "hidden",
+      profile()->GetPrefs()->GetDict(kite::kHiddenPartsPrefName).Clone());
   return result;
 }
 
@@ -177,23 +196,33 @@ ContentSetting KiteSitesHandler::OwnSetting(const GURL& site,
 }
 
 bool KiteSitesHandler::AcceptsOtherSites(const GURL& site) {
-  const ContentSettingsPattern pattern =
-      ContentSettingsPattern::FromURLNoWildcard(site);
   return std::ranges::any_of(
       settings()->GetSettingsForOneType(ContentSettingsType::COOKIES),
-      [&pattern](const ContentSettingPatternSource& rule) {
-        return rule.primary_pattern == ContentSettingsPattern::Wildcard() &&
-               rule.secondary_pattern == pattern &&
-               rule.GetContentSetting() == CONTENT_SETTING_ALLOW;
+      [&site](const ContentSettingPatternSource& rule) {
+        return LetsOtherSitesIn(rule, site);
       });
 }
 
 void KiteSitesHandler::AcceptOtherSites(const GURL& site, bool accept) {
-  settings()->SetContentSettingCustomScope(
-      ContentSettingsPattern::Wildcard(),
-      ContentSettingsPattern::FromURLNoWildcard(site),
-      ContentSettingsType::COOKIES,
-      accept ? CONTENT_SETTING_ALLOW : CONTENT_SETTING_DEFAULT);
+  for (const ContentSettingPatternSource& rule :
+       settings()->GetSettingsForOneType(ContentSettingsType::COOKIES)) {
+    if (LetsOtherSitesIn(rule, site)) {
+      settings()->SetContentSettingCustomScope(
+          rule.primary_pattern, rule.secondary_pattern,
+          ContentSettingsType::COOKIES, CONTENT_SETTING_DEFAULT);
+    }
+  }
+  if (accept) {
+    settings()->SetContentSettingCustomScope(
+        ContentSettingsPattern::Wildcard(),
+        ContentSettingsPattern::FromURLNoWildcard(site),
+        ContentSettingsType::COOKIES, CONTENT_SETTING_ALLOW);
+  }
+}
+
+bool KiteSitesHandler::BlocksOtherSitesByDefault() {
+  return CookieSettingsFactory::GetForProfile(profile())
+      ->ShouldBlockThirdPartyCookies();
 }
 
 base::DictValue KiteSitesHandler::Rules(const std::string& host,
@@ -209,12 +238,17 @@ base::DictValue KiteSitesHandler::Rules(const std::string& host,
       identity ? identity->FindString("preset") : nullptr;
   const bool traceable =
       profile()->GetPrefs()->GetDict(kite::kFarblingOffPrefName).contains(host);
+  const base::ListValue* hidden =
+      profile()->GetPrefs()->GetDict(kite::kHiddenPartsPrefName).FindList(host);
   base::DictValue rules;
+  rules.Set("hidden", hidden ? static_cast<int>(hidden->size()) : 0);
   rules.Set("scripts", scripts);
   rules.Set("fingerprint", !traceable);
   rules.Set("cookies", cookies == CONTENT_SETTING_BLOCK ? "all"
                        : open                           ? "none"
                                                         : "default");
+  rules.Set("thirdParty", cookies == CONTENT_SETTING_BLOCK ||
+                              (!open && BlocksOtherSitesByDefault()));
   rules.Set("forget", cookies == CONTENT_SETTING_SESSION_ONLY);
   rules.Set("identity", preset ? *preset : "default");
   rules.Set("custom", scripts || open || preset || traceable ||
@@ -271,8 +305,21 @@ void KiteSitesHandler::HandleSetRule(const base::ListValue& args) {
     set(ContentSettingsType::JAVASCRIPT, choice == "block"
                                              ? CONTENT_SETTING_BLOCK
                                              : CONTENT_SETTING_DEFAULT);
+  } else if (rule == "thirdParty") {
+    const bool allow = choice == "allow";
+    AcceptOtherSites(*site, allow);
+    if (allow && OwnSetting(*site, ContentSettingsType::COOKIES) ==
+                     CONTENT_SETTING_BLOCK) {
+      set(ContentSettingsType::COOKIES, CONTENT_SETTING_DEFAULT);
+    }
+    if (!allow && !BlocksOtherSitesByDefault()) {
+      profile()->GetPrefs()->SetInteger(kCookieModePrefName,
+                                        kBlockOtherSitesCookies);
+    }
   } else if (rule == "cookies") {
-    AcceptOtherSites(*site, choice == "none");
+    if (choice == "all") {
+      AcceptOtherSites(*site, false);
+    }
     set(ContentSettingsType::COOKIES,
         choice == "all" ? CONTENT_SETTING_BLOCK : CONTENT_SETTING_DEFAULT);
   } else if (rule == "forget") {
@@ -284,6 +331,9 @@ void KiteSitesHandler::HandleSetRule(const base::ListValue& args) {
       RejectJavascriptCallback(args[0], base::Value("refused"));
       return;
     }
+  } else if (rule == "hidden") {
+    kite::ElementBlocker::ShowAllAgain(profile()->GetPrefs(),
+                                       args[1].GetString());
   } else if (rule == "all") {
     SetFingerprinting(args[1].GetString(), false);
     AcceptOtherSites(*site, false);
@@ -297,4 +347,18 @@ void KiteSitesHandler::HandleSetRule(const base::ListValue& args) {
     return;
   }
   ResolveJavascriptCallback(args[0], Rules(args[1].GetString(), *site));
+}
+
+void KiteSitesHandler::HandleShowPart(const base::ListValue& args) {
+  if (args.empty() || !args[0].is_string()) {
+    return;
+  }
+  AllowJavascript();
+  if (args.size() != 3 || !SiteFrom(args[1]) || !args[2].is_string()) {
+    RejectJavascriptCallback(args[0], base::Value("refused"));
+    return;
+  }
+  kite::ElementBlocker::ShowAgain(profile()->GetPrefs(), args[1].GetString(),
+                                  args[2].GetString());
+  ResolveJavascriptCallback(args[0], Snapshot());
 }

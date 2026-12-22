@@ -17,19 +17,20 @@ const POPOVERS = ['shield', 'vpn', 'downloads', 'workspaces', 'containers', 'pas
 type View = (typeof POPOVERS)[number] | 'scratchpad';
 
 export const viewFrom = (hash: string): View => {
-  const name = hash.replace('#', '');
+  const name = hash.replace('#', '').split('&')[0];
   return name === 'scratchpad' ? name : POPOVERS.find((view) => view === name) ?? 'shield';
 };
 
 export const realAddress = (action: string) => action.replace(/^kite:\/\//, 'chrome://kite/');
 
 class KitePanel extends KitePage {
-  static properties = { view: { state: true }, docked: { type: Boolean, reflect: true } };
+  static properties = { view: { state: true }, docked: { type: Boolean, reflect: true }, glass: { type: Boolean, reflect: true } };
   static styles = [pageStyles, css`
     :host { max-width: none; margin: 0; padding: 0; background: linear-gradient(165deg, color-mix(in srgb, var(--kite-theme-accent-lavender) 55%, var(--kite-theme-bg-surface-strong)), var(--kite-theme-bg-surface-strong) 340px); min-height: 100vh; }
+    :host([glass]) { min-height: 0; background: transparent; }
     :host([docked]) { display: flex; flex-direction: column; height: 100vh; }
     main { animation: arrive var(--kite-motion-duration-base, 220ms) var(--kite-motion-easing-standard); }
-    @keyframes arrive { from { opacity: 0; transform: translateY(-6px); } }
+    @keyframes arrive { from { opacity: 0; transform: translateY(-6px); filter: blur(12px); } }
     header { display: flex; align-items: center; gap: 4px; flex: none; padding: 14px 12px 10px 24px; }
     h1 { flex: 1; margin: 0; font-size: 30px; }
     .act { all: unset; display: grid; place-items: center; width: 36px; height: 36px; border-radius: 50%; cursor: pointer; color: var(--kite-theme-text-secondary); }
@@ -43,9 +44,11 @@ class KitePanel extends KitePage {
   `];
   view: View = viewFrom(location.hash);
   docked = this.view === 'scratchpad';
+  glass = location.hash.endsWith('&glass');
   private size = new ResizeObserver(() => this.tellHeight());
 
   connectedCallback() {
+    if (this.glass) document.documentElement.style.background = 'transparent';
     addEventListener('click', this.openOutside, true);
     addEventListener('keydown', this.closeOnEscape);
     this.addEventListener('menu-action', this.open);

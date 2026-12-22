@@ -1,15 +1,15 @@
-import { nothing } from 'lit';
+import { css, nothing } from 'lit';
 import { html } from '../lib/i18n';
 import { sendWithPromise } from '../lib/native-prefs';
 import { siteName } from '../lib/sites';
 import { USER_AGENT_PRESETS, cleanUserAgent } from '../lib/user-agent';
 import { KitePage, pageStyles } from './page';
 
-interface Sites { shield: boolean; allowed: string[]; identities: Record<string, { preset: string; value: string }> }
+interface Sites { shield: boolean; allowed: string[]; identities: Record<string, { preset: string; value: string }>; hidden: Record<string, string[]> }
 
 class ShieldPage extends KitePage {
   static properties = { sites: { state: true }, preset: { state: true }, problem: { state: true } };
-  static styles = pageStyles;
+  static styles = [pageStyles, css`.part { font: 400 12.5px/1.5 var(--kite-font-family-mono); }`];
   sites: Sites | null = null;
   preset = 'firefox-windows';
   problem = '';
@@ -46,6 +46,7 @@ class ShieldPage extends KitePage {
   render() {
     const { sites } = this;
     if (!sites) return html`<h1>Shield</h1><p>${this.problem ? 'This page works inside Kite.' : 'Loading…'}</p>`;
+    const hidden = Object.entries(sites.hidden).sort(([a], [b]) => a.localeCompare(b));
     const identities = Object.entries(sites.identities).sort(([a], [b]) => a.localeCompare(b));
     const options = [...USER_AGENT_PRESETS.filter((item) => item.id !== 'default').map((item) => ({ value: item.id, label: item.label })), { value: 'custom', label: 'Custom' }];
     return html`
@@ -64,6 +65,11 @@ class ShieldPage extends KitePage {
           <input name="site" aria-label="Site to leave alone" placeholder="example.com" autocomplete="off" />
           <kite-button tone="secondary" icon="plus" @click=${(event: Event) => (event.currentTarget as HTMLElement).closest('form')?.requestSubmit()}>Add site</kite-button>
         </form>
+      </section>
+      <section class="card">
+        <h2>Blocked elements</h2>
+        <p>Right-click anything on a page and choose Block this element. Kite keeps it hidden on that site until you show it again here.</p>
+        ${hidden.length ? html`<div class="list">${hidden.flatMap(([host, parts]) => parts.map((part) => html`<div class="row"><span class="grow">${host}<p class="part">${part}</p></span><kite-button tone="ghost" @click=${() => this.send('kiteShowPart', host, part)}>Show again</kite-button></div>`))}</div>` : nothing}
       </section>
       <section class="card">
         <h2>Site identity</h2>
