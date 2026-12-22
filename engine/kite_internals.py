@@ -47,14 +47,14 @@ TEMPLATE_FILES = (
 TEMPLATE = "  return html`"
 
 LIST_CHANGES = (
-    ("app.html.ts", "export function getHtml(", "function inKite(url: string): string {\n  return url.replace('chrome://', 'kite://');\n}\n\nexport function getHtml("),
+    ("app.ts", "  private onHashChanged_(", "  protected inKite_(url: string): string {\n    return url.replace('chrome://', 'kite://');\n  }\n\n  private onHashChanged_("),
     ("app.html.ts", "<h2>List of Chrome URLs</h2>", "<h2>Kite pages</h2>"),
     ("app.html.ts", '<a href="#">chrome://chrome-urls</a>', '<a href="#">kite://chrome-urls</a>'),
     ("app.html.ts", "Internal Debugging Page URLs</h2>", "Pages for developers</h2>"),
     ("app.html.ts", "<span>Internal debugging pages are currently </span>", "<span>Pages for developers are currently </span>"),
     ("app.html.ts", "<h2>Command URLs for Debug</h2>", "<h2>Test commands</h2>"),
     ("app.html.ts", "The following URLs are for debugging purposes only.", "These addresses are only for testing."),
-    ("app.html.ts", "html`<li>${url}</li>`", "html`<li>${inKite(url)}</li>`"),
+    ("app.html.ts", "html`<li>${url}</li>`", "html`<li>${this.inKite_(url)}</li>`"),
     ("app.ts", "'Disable internal debugging pages'", "'Turn off pages for developers'"),
     ("app.ts", "'Enable internal debugging pages'", "'Turn on pages for developers'"),
     ("chrome_urls.html", "<title>Chrome URLs</title>", "<title>Kite pages</title>"),
@@ -73,9 +73,9 @@ def show_kite_addresses(src):
     page = src / ADDRESSES / "app.html.ts"
     text = features.read(page)
     for old in ('">${info.url}</a>', "html`<li>${info.url}</li>`"):
-        if old not in text and "inKite(info.url)" not in text:
+        if old not in text and "this.inKite_(info.url)" not in text:
             raise features.FeatureError(f"the list of built-in pages no longer has {old}")
-        text = text.replace(old, old.replace("info.url", "inKite(info.url)"))
+        text = text.replace(old, old.replace("info.url", "this.inKite_(info.url)"))
     features.write(page, text)
     for name, old, new in LIST_CHANGES:
         features.replace_once(src / ADDRESSES / name, old, new)

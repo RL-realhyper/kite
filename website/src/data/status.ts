@@ -41,7 +41,7 @@ export const groups: { title: string; rows: { label: string; note?: string; stat
     { label: 'Sync without an account', states: desktop('written', 'written', 'written') },
     { label: 'Chrome Web Store extensions', note: 'The store opens on Linux and is allowed to install. We haven’t installed an extension in a test yet.', states: desktop('written', 'written', 'none') },
     { label: 'Translating pages', note: 'On your device; the files for a language are downloaded once. In our last test on Linux the page stayed in its own language.', states: desktop('broken', 'written', 'none') },
-    { label: 'Container tabs', note: 'Containers keep their cookies apart. A link that opens in a new tab still leaves its container.', states: desktop('broken', 'written', 'planned') },
+    { label: 'Container tabs', note: 'Containers keep their cookies apart. In our last test a link that opened in a new tab left its container. The fix is in the next build and still has to be tested.', states: desktop('broken', 'written', 'planned') },
     { label: 'A master password for your saved logins', states: desktop('works', 'written', 'planned') },
     { label: 'Saving your settings to a file', states: desktop('written', 'written', 'planned') },
     { label: 'Automatic updates', states: desktop('written', 'written', 'planned') },

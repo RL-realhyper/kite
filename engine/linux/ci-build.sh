@@ -206,6 +206,7 @@ kite_files=(
   components/error_page/common/localized_error.cc
   chrome/browser/ui/webui/chrome_urls/chrome_urls_ui.cc
   content/browser/webui/web_ui_url_loader_factory.cc
+  content/browser/web_contents/web_contents_impl.cc
 )
 checked=out/Default/.kite-files-compiled
 if [ ! -f "${checked}" ]; then

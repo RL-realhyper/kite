@@ -53,6 +53,17 @@ CLEAR_CONTAINERS = """  if (filter_builder->MatchesAllOriginsAndDomains()) {
     kite::ClearContainers(profile_, remove_mask, delete_begin, delete_end);
   }
 """
+SEPARATE_WINDOW = """    } else {
+      site_instance = SiteInstance::Create(GetBrowserContext());
+    }
+  } else {
+    site_instance = source_site_instance;
+"""
+SEPARATE_WINDOW_IN_CONTAINER = """    } else if (base::StartsWith(partition_config.partition_domain(),
+                                "kite-container-")) {
+      site_instance = SiteInstance::CreateForFixedStoragePartition(
+          GetBrowserContext(), params.target_url, partition_config);
+"""
 HEADER = "chrome/browser/kite/containers.h"
 
 
@@ -74,3 +85,5 @@ def apply(src):
     remover = browser / "browsing_data/chrome_browsing_data_remover_delegate.cc"
     features.add_include(remover, "chrome/browser/browsing_data/chrome_browsing_data_remover_delegate.h", HEADER)
     features.replace_once(remover, CLEARING, CLEARING + CLEAR_CONTAINERS)
+    windows = src / "content/browser/web_contents/web_contents_impl.cc"
+    features.replace_once(windows, SEPARATE_WINDOW, SEPARATE_WINDOW_IN_CONTAINER + SEPARATE_WINDOW)

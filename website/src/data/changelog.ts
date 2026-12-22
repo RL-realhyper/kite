@@ -35,7 +35,9 @@ export const changelog: ChangelogRelease[] = [
           {
             date: '2026-12-22',
             changes: {
-              Fixed: ['The visible colour edge beside the window buttons is gone when tabs are in the sidebar.'],
+              Fixed: [
+                'A link that opens in a new tab now stays in the container it came from. Before, some links opened outside it, without that container’s sign-ins.',
+                'The visible colour edge beside the window buttons is gone when tabs are in the sidebar.'],
               Changed: [
                 'On computers, pages now fill the whole window, with no frame around them. On tablets they keep their rounded corners.',
                 'Kite opens with the tabs you had when you closed it. You can choose the new tab page or your own pages instead in Settings.',
@@ -663,6 +665,7 @@ export const changelog: ChangelogRelease[] = [
                 'The latest finished Linux build passed 48 of 50 checks in a real window, including the cards, downloads, import and the master password. Page translation and links inside container tabs still fail.',
                 'The checksum list of every release gets a signature made with Kite’s own key, and Android apps get Kite’s own Android signature.','When Kite is already installed, the Windows installer lets you update it, repair it, move it to another folder or uninstall it.'],
               Fixed: [
+                'The page that lists all of Kite’s addresses stopped the desktop and Android builds. It now passes Chromium’s own checks for its pages, and every version is being built again.',
                 'The Linux version for Arm processors no longer runs out of space while it’s being built.',
                 'The Windows installer closes Kite before it updates it and brings your tabs back afterwards, so an open Kite no longer stops the update.',
                 'The Android app’s new tracker count was listed in the wrong part of the build',
