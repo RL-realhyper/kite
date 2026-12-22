@@ -98,6 +98,15 @@ jobs:
           $product = @{ beta = 'Kite Beta'; nightly = 'Kite Nightly'; stable = 'Kite' }[$env:KITE_CHANNEL]
           powershell -NoProfile -ExecutionPolicy Bypass -File kite/tools/try-installer.ps1 -Setup $setup -Msi $msi -Product $product -Shots shots
           exit $LASTEXITCODE
+      - name: Update an installed Kite
+        shell: pwsh
+        env:
+          KITE_UPDATE_KEY: ${{ secrets.KITE_UPDATE_KEY }}
+        run: |
+          $setup = (Get-Item made/*-windows-x64-setup.exe).FullName
+          $product = @{ beta = 'Kite Beta'; nightly = 'Kite Nightly'; stable = 'Kite' }[$env:KITE_CHANNEL]
+          node kite/tools/try-update.mjs $setup $product shots/update.json
+          exit $LASTEXITCODE
       - name: Keep the pictures
         if: ${{ always() }}
         uses: actions/upload-artifact@v4
