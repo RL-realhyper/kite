@@ -115,7 +115,8 @@ export const changelog: ChangelogRelease[] = [
                 'The workspace button shows your workspace’s own colour and icon.',
               ],
               Fixed: [
-                'Ctrl+Shift+E opens the notes panel.','“New container tab” and “Sidebar” in the main menu can be clicked again.'],
+                'Ctrl+Shift+E opens the notes panel.',
+                '“New container tab” and “Sidebar” in the main menu can be clicked again.'],
             },
           },
           {
@@ -181,6 +182,12 @@ export const changelog: ChangelogRelease[] = [
         summary: 'The live sky, search, shortcuts and the Customize panel.',
         icon: 'cloud',
         days: [
+          {
+            date: '2026-12-22',
+            changes: {
+              Fixed: ['The dot between the tracker count and “stays on this device” has the same space on both sides.'],
+            },
+          },
           {
             date: '2026-12-21',
             changes: {
@@ -724,6 +731,12 @@ export const changelog: ChangelogRelease[] = [
         summary: 'The download page, docs, changelog and the rest of this site.',
         icon: 'globe',
         days: [
+          {
+            date: '2026-12-22',
+            changes: {
+              Changed: ['The download page no longer shows a picture of the Windows installer.'],
+            },
+          },
           {
             date: '2026-12-21',
             changes: {

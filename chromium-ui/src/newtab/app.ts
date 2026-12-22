@@ -376,7 +376,7 @@ export class NewTabApp extends LitElement {
           </nav>` : nothing}
       </main>
       ${demo ? nothing : html`<div class="update"><kite-update-note></kite-update-note></div>`}
-      ${p['ntp.stats'] && this.blocked !== null ? html`<div class="chip glass"><kite-icon name="shield-check" size="16"></kite-icon>${t('{0} trackers blocked this week', this.blocked.toLocaleString())}<span class="local"> · stays on this device</span></div>` : nothing}
+      ${p['ntp.stats'] && this.blocked !== null ? html`<div class="chip glass"><kite-icon name="shield-check" size="16"></kite-icon><span>${t('{0} trackers blocked this week', this.blocked.toLocaleString())} <span class="local">· stays on this device</span></span></div>` : nothing}
       ${demo ? nothing : html`<div class="corner"><button class="round glass" aria-label="Customize new tab" title="Customize" @click=${() => (this.customizing = !this.customizing)}><kite-icon name="settings" size="18"></kite-icon></button></div>`}
       ${this.customizing ? this.renderCustomize() : nothing}
       ${this.adding ? this.renderAddDialog() : nothing}

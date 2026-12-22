@@ -16,11 +16,7 @@ const mb = (b: number) => `${(b / 1048576).toFixed(0)} MB`;
     <a class="guide" href={guide}>Install guide<Icon name="chevron-right" size={16} /></a>
   </header>
   {id === 'windows' && (
-    <figure class="installer">
-      <img class="by-day" src="/shots/installer-day.webp" width="1254" height="804" loading="lazy" alt="Kite’s Windows installer: a kite in the sky and one Install button" />
-      <img class="by-night" src="/shots/installer-night.webp" width="1254" height="804" loading="lazy" alt="" aria-hidden="true" />
-      <figcaption class="muted">One window, one button. It checks that the download is complete before it installs anything.</figcaption>
-    </figure>
+    <p class="installer muted">One window, one button. It checks that the download is complete before it installs anything.</p>
   )}
   <ul class="rows" role="list">
     {installers[id].map((installer) => (
@@ -53,12 +49,7 @@ const mb = (b: number) => `${(b / 1048576).toFixed(0)} MB`;
   .yours { padding: 6px 12px; border-radius: 999px; font: 600 12.5px/1 var(--font-ui); background: var(--kite-theme-accent-lavender); color: var(--kite-theme-text-primary); }
   .guide { display: inline-flex; align-items: center; gap: 4px; font-size: 14px; font-weight: 600; text-decoration: none; }
   .guide:hover { text-decoration: underline; }
-  .installer { margin: 18px 0 6px; text-align: center; }
-  .installer img { width: min(100%, 560px); height: auto; margin-inline: auto; }
-  .installer figcaption { font-size: 14px; }
-  .by-day { display: block; }
-  .by-night, :global([data-dark]) .by-day { display: none; }
-  :global([data-dark]) .by-night { display: block; }
+  .installer { margin: 18px 0 0; font-size: 14px; }
   .rows { list-style: none; margin: 0; padding: 0; }
   .row { display: flex; align-items: center; gap: 20px; flex-wrap: wrap; padding: 18px 0; border-bottom: 1px solid var(--kite-theme-border-subtle); }
   .row:last-child { border-bottom: none; padding-bottom: 0; }
