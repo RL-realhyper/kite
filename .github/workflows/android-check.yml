@@ -8,6 +8,10 @@ on:
       - engine/android/**
       - engine/android_kite.py
       - engine/kite/android/**
+      - engine/kite/native/**
+      - engine/kite/webui/**
+      - engine/kite_features.py
+      - engine/webui.py
       - .github/workflows/android-check.yml
 
 permissions:
