@@ -1,4 +1,4 @@
-name: PR smoke
+name: CI
 
 on:
   push:
@@ -9,11 +9,11 @@ permissions:
   contents: read
 
 concurrency:
-  group: pr-smoke-${{ github.ref }}
+  group: ci-${{ github.ref }}
   cancel-in-progress: true
 
 jobs:
-  smoke:
+  test:
     runs-on: ubuntu-latest
     timeout-minutes: 15
     steps:
@@ -29,18 +29,18 @@ jobs:
       - name: Install
         run: npm ci
 
-      - name: Secret scan (all tracked files)
+      - name: Secret scan
         run: npm run secret-scan
 
-      - name: Tokens are up to date
+      - name: Tokens
         run: |
           npm run tokens
           git diff --exit-code -- tokens/dist
 
-      - name: Engine workflows are up to date
+      - name: Workflows
         run: npm run workflows:check
 
-      - name: Tests
+      - name: Test
         run: npm test
 
   gitleaks:

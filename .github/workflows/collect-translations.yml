@@ -16,14 +16,14 @@ concurrency:
 
 jobs:
   collect:
-    name: Put finished languages up for review
+    name: Collect
     runs-on: ubuntu-latest
     timeout-minutes: 15
     steps:
       - uses: actions/checkout@v4
         with:
           fetch-depth: 0
-      - name: Fetch the newest file of every language
+      - name: Download translations
         env:
           GH_TOKEN: ${{ github.token }}
         run: |
@@ -40,7 +40,7 @@ jobs:
           cache: npm
       - run: npm ci
       - run: node tools/i18n/translate.mjs merge "${RUNNER_TEMP}/earlier/i18n" "${RUNNER_TEMP}/fresh"
-      - name: Push them to the translations branch
+      - name: Push
         run: |
           git config user.name "github-actions[bot]"
           git config user.email "41898282+github-actions[bot]@users.noreply.github.com"

@@ -1,4 +1,4 @@
-name: Installers from finished builds
+name: Installers
 
 on:
   push:
@@ -20,7 +20,7 @@ defaults:
 
 jobs:
   pick:
-    name: Pick the finished builds
+    name: Pick builds
     runs-on: ubuntu-latest
     timeout-minutes: 5
     outputs:
@@ -57,40 +57,40 @@ jobs:
         with:
           path: kite
           persist-credentials: false
-      - name: Get the Intel build
+      - name: Download x64
         uses: actions/download-artifact@v4
         with:
           name: windows-raw-x64
           path: raw
           run-id: ${{ needs.pick.outputs.windows_intel }}
           github-token: ${{ github.token }}
-      - name: Get the Arm build
+      - name: Download arm64
         uses: actions/download-artifact@v4
         with:
           name: windows-raw-arm64
           path: raw
           run-id: ${{ needs.pick.outputs.windows_arm }}
           github-token: ${{ github.token }}
-      - name: Build the installers
+      - name: Build installers
         run: |
           version="$(bash kite/engine/version.sh "$KITE_CHANNEL" kite)"
           {
             bash kite/engine/windows/setup.sh raw made "$KITE_CHANNEL" "${version}" &&
             bash kite/engine/windows/msi.sh raw made "$KITE_CHANNEL" "${version}"
           } 2>&1 | tee "${RUNNER_TEMP}/engine.log"
-      - name: Report failure
+      - name: Show errors
         if: ${{ failure() }}
         run: |
           body="$(tail -n 40 "${RUNNER_TEMP}/engine.log" | cut -c1-300 | sed -e 's/%/%25/g' | awk '{printf "%s%%0A", $0}')"
           echo "::error title=Installers failed (last lines)::${body}"
-      - name: Keep the installers
+      - name: Upload installers
         uses: actions/upload-artifact@v4
         with:
           name: windows-installers
           path: made
           compression-level: 0
           retention-days: 14
-      - name: Install Kite the way a person would
+      - name: Test install
         shell: pwsh
         run: |
           $setup = (Get-Item made/*-windows-x64-setup.exe).FullName
@@ -98,7 +98,7 @@ jobs:
           $product = @{ beta = 'Kite Beta'; nightly = 'Kite Nightly'; stable = 'Kite' }[$env:KITE_CHANNEL]
           powershell -NoProfile -ExecutionPolicy Bypass -File kite/tools/try-installer.ps1 -Setup $setup -Msi $msi -Product $product -Shots shots
           exit $LASTEXITCODE
-      - name: Update an installed Kite
+      - name: Test update
         shell: pwsh
         env:
           KITE_UPDATE_KEY: ${{ secrets.KITE_UPDATE_KEY }}
@@ -107,7 +107,7 @@ jobs:
           $product = @{ beta = 'Kite Beta'; nightly = 'Kite Nightly'; stable = 'Kite' }[$env:KITE_CHANNEL]
           node kite/tools/try-update.mjs $setup $product shots/update.json
           exit $LASTEXITCODE
-      - name: Keep the pictures
+      - name: Upload screenshots
         if: ${{ always() }}
         uses: actions/upload-artifact@v4
         with:
@@ -128,21 +128,21 @@ jobs:
         with:
           path: kite
           persist-credentials: false
-      - name: Get the Intel build
+      - name: Download x64
         uses: actions/download-artifact@v4
         with:
           name: macos-raw-x86_64
           path: raw
           run-id: ${{ needs.pick.outputs.macos_intel }}
           github-token: ${{ github.token }}
-      - name: Get the Apple silicon build
+      - name: Download arm64
         uses: actions/download-artifact@v4
         with:
           name: macos-raw-arm64
           path: raw
           run-id: ${{ needs.pick.outputs.macos_arm }}
           github-token: ${{ github.token }}
-      - name: Build the disk images
+      - name: Build dmg
         run: |
           case "$KITE_CHANNEL" in
             beta) product="Kite Beta"; icon=beta/kite-beta ;;
@@ -161,19 +161,19 @@ jobs:
             bash kite/engine/macos/disk.sh "${RUNNER_TEMP}/app/${product}.app" "${product}" "kite/packaging/icons/${icon}.icns" "made/$(basename "${image}")" 2>&1 | tee "${RUNNER_TEMP}/engine.log"
           done
           ls -la raw made
-      - name: Report failure
+      - name: Show errors
         if: ${{ failure() }}
         run: |
           body="$(tail -n 40 "${RUNNER_TEMP}/engine.log" | cut -c1-300 | sed -e 's/%/%25/g' | awk '{printf "%s%%0A", $0}')"
           echo "::error title=Disk images failed (last lines)::${body}"
-      - name: Keep the disk images
+      - name: Upload dmg
         uses: actions/upload-artifact@v4
         with:
           name: macos-installers
           path: made
           compression-level: 0
           retention-days: 14
-      - name: Open the disk image and copy Kite out
+      - name: Test dmg
         run: |
           hdiutil attach "$(ls made/*arm64.dmg)"
           open /Volumes/Kite*
@@ -188,7 +188,7 @@ jobs:
             exit 1
           fi
           echo "::notice title=Passed::The disk image opens and the copied app is intact"
-      - name: Keep the pictures
+      - name: Upload screenshots
         if: ${{ always() }}
         uses: actions/upload-artifact@v4
         with:
@@ -197,7 +197,7 @@ jobs:
           if-no-files-found: ignore
 
   pictures:
-    name: Keep the pictures together
+    name: Screenshots
     runs-on: ubuntu-latest
     needs: [windows, macos]
     if: ${{ always() }}

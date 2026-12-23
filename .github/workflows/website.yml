@@ -31,11 +31,11 @@ jobs:
           node-version: 22
           cache: npm
       - run: npm ci
-      - name: Link the download buttons to the published files
+      - name: Update download links
         env:
           GITHUB_TOKEN: ${{ github.token }}
         run: node tools/release-files.mjs
-      - name: Sign the release list that Kite reads
+      - name: Sign release list
         env:
           KITE_UPDATE_KEY: ${{ secrets.KITE_UPDATE_KEY }}
         run: node tools/sign-releases.mjs
@@ -43,13 +43,13 @@ jobs:
         env:
           SITE_URL: ${{ vars.SITE_URL }}
         run: npm run site:build
-      - name: Check the Cloudflare key and create the site on the first run
+      - name: Check Cloudflare
         if: env.CLOUDFLARE_READY == 'true'
         env:
           CLOUDFLARE_API_TOKEN: ${{ secrets.CLOUDFLARE_API_TOKEN }}
           CLOUDFLARE_ACCOUNT_ID: ${{ secrets.CLOUDFLARE_ACCOUNT_ID }}
         run: node tools/pages-ready.mjs
-      - name: Deploy to Cloudflare Pages
+      - name: Deploy
         if: env.CLOUDFLARE_READY == 'true'
         uses: cloudflare/wrangler-action@9acf94ace14e7dc412b076f2c5c20b8ce93c79cd
         with:
@@ -57,6 +57,6 @@ jobs:
           accountId: ${{ secrets.CLOUDFLARE_ACCOUNT_ID }}
           workingDirectory: website
           command: pages deploy dist --project-name=getkite --branch=main
-      - name: Note when deploy is skipped
+      - name: Deploy skipped
         if: env.CLOUDFLARE_READY != 'true'
         run: echo "::notice::Built the website. Deploy skipped until the CLOUDFLARE_API_TOKEN and CLOUDFLARE_ACCOUNT_ID secrets are set."

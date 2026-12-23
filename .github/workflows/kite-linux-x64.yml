@@ -26,33 +26,33 @@ defaults:
 
 jobs:
   linux_x86_64_prepare:
-    name: Linux x64, prepare source
+    name: Linux x64, source
     runs-on: ubuntu-latest
     env:
       ARCH: x86_64
     timeout-minutes: 300
     steps:
-      - name: Check out the engine build scripts
+      - name: Checkout build scripts
         uses: actions/checkout@v4
         with:
           repository: ${{ env.UPSTREAM_REPO }}
           ref: ${{ env.UPSTREAM_REF }}
           submodules: true
           persist-credentials: false
-      - name: Check out Kite
+      - name: Checkout
         uses: actions/checkout@v4
         with:
           path: kite
           persist-credentials: false
-      - name: Layer Kite onto the engine
+      - name: Apply Kite
         run: bash kite/engine/linux/overlay.sh
-      - name: See whether an earlier build can be reused
+      - name: Look for older build
         id: earlier
         run: echo "run=$(tail -n 1 kite/engine/rebuild/linux-x64.txt | grep -oE 'continue [0-9]+' | cut -d ' ' -f 2)" >> "$GITHUB_OUTPUT"
       - uses: actions/setup-node@v4
         with:
           node-version: '22'
-      - name: Build Kite's pages
+      - name: Build pages
         working-directory: kite
         run: |
           npm ci --no-audit --no-fund
@@ -64,7 +64,7 @@ jobs:
           buildkitd-config-inline: |
             [registry."docker.io"]
               mirrors = ["mirror.gcr.io"]
-      - name: Build the builder image
+      - name: Docker image
         uses: docker/build-push-action@v5
         with:
           context: ./docker
@@ -73,13 +73,13 @@ jobs:
           outputs: type=docker,dest=/tmp/chromium-builder.tar
           cache-from: type=gha
           cache-to: type=gha,mode=max
-      - name: Upload the builder image
+      - name: Upload Docker image
         uses: actions/upload-artifact@v4
         with:
           name: docker-image-${{ env.ARCH }}
           path: /tmp/chromium-builder.tar
           retention-days: 3
-      - name: Fetch, patch, brand and configure
+      - name: Prepare source
         uses: ./kite/.github/actions/engine-linux
         with:
           prepare-only: "true"
@@ -95,19 +95,19 @@ jobs:
     outputs:
       status: ${{ steps.build.outputs.status }}
     steps:
-      - name: Check out the engine build scripts
+      - name: Checkout build scripts
         uses: actions/checkout@v4
         with:
           repository: ${{ env.UPSTREAM_REPO }}
           ref: ${{ env.UPSTREAM_REF }}
           submodules: true
           persist-credentials: false
-      - name: Check out Kite
+      - name: Checkout
         uses: actions/checkout@v4
         with:
           path: kite
           persist-credentials: false
-      - name: Layer Kite onto the engine
+      - name: Apply Kite
         run: bash kite/engine/linux/overlay.sh
       - name: Compile
         id: build
@@ -124,19 +124,19 @@ jobs:
     outputs:
       status: ${{ steps.build.outputs.status }}
     steps:
-      - name: Check out the engine build scripts
+      - name: Checkout build scripts
         uses: actions/checkout@v4
         with:
           repository: ${{ env.UPSTREAM_REPO }}
           ref: ${{ env.UPSTREAM_REF }}
           submodules: true
           persist-credentials: false
-      - name: Check out Kite
+      - name: Checkout
         uses: actions/checkout@v4
         with:
           path: kite
           persist-credentials: false
-      - name: Layer Kite onto the engine
+      - name: Apply Kite
         run: bash kite/engine/linux/overlay.sh
       - name: Compile
         id: build
@@ -153,19 +153,19 @@ jobs:
     outputs:
       status: ${{ steps.build.outputs.status }}
     steps:
-      - name: Check out the engine build scripts
+      - name: Checkout build scripts
         uses: actions/checkout@v4
         with:
           repository: ${{ env.UPSTREAM_REPO }}
           ref: ${{ env.UPSTREAM_REF }}
           submodules: true
           persist-credentials: false
-      - name: Check out Kite
+      - name: Checkout
         uses: actions/checkout@v4
         with:
           path: kite
           persist-credentials: false
-      - name: Layer Kite onto the engine
+      - name: Apply Kite
         run: bash kite/engine/linux/overlay.sh
       - name: Compile
         id: build
@@ -182,19 +182,19 @@ jobs:
     outputs:
       status: ${{ steps.build.outputs.status }}
     steps:
-      - name: Check out the engine build scripts
+      - name: Checkout build scripts
         uses: actions/checkout@v4
         with:
           repository: ${{ env.UPSTREAM_REPO }}
           ref: ${{ env.UPSTREAM_REF }}
           submodules: true
           persist-credentials: false
-      - name: Check out Kite
+      - name: Checkout
         uses: actions/checkout@v4
         with:
           path: kite
           persist-credentials: false
-      - name: Layer Kite onto the engine
+      - name: Apply Kite
         run: bash kite/engine/linux/overlay.sh
       - name: Compile
         id: build
@@ -211,19 +211,19 @@ jobs:
     outputs:
       status: ${{ steps.build.outputs.status }}
     steps:
-      - name: Check out the engine build scripts
+      - name: Checkout build scripts
         uses: actions/checkout@v4
         with:
           repository: ${{ env.UPSTREAM_REPO }}
           ref: ${{ env.UPSTREAM_REF }}
           submodules: true
           persist-credentials: false
-      - name: Check out Kite
+      - name: Checkout
         uses: actions/checkout@v4
         with:
           path: kite
           persist-credentials: false
-      - name: Layer Kite onto the engine
+      - name: Apply Kite
         run: bash kite/engine/linux/overlay.sh
       - name: Compile
         id: build
@@ -240,19 +240,19 @@ jobs:
     outputs:
       status: ${{ steps.build.outputs.status }}
     steps:
-      - name: Check out the engine build scripts
+      - name: Checkout build scripts
         uses: actions/checkout@v4
         with:
           repository: ${{ env.UPSTREAM_REPO }}
           ref: ${{ env.UPSTREAM_REF }}
           submodules: true
           persist-credentials: false
-      - name: Check out Kite
+      - name: Checkout
         uses: actions/checkout@v4
         with:
           path: kite
           persist-credentials: false
-      - name: Layer Kite onto the engine
+      - name: Apply Kite
         run: bash kite/engine/linux/overlay.sh
       - name: Compile
         id: build
@@ -269,19 +269,19 @@ jobs:
     outputs:
       status: ${{ steps.build.outputs.status }}
     steps:
-      - name: Check out the engine build scripts
+      - name: Checkout build scripts
         uses: actions/checkout@v4
         with:
           repository: ${{ env.UPSTREAM_REPO }}
           ref: ${{ env.UPSTREAM_REF }}
           submodules: true
           persist-credentials: false
-      - name: Check out Kite
+      - name: Checkout
         uses: actions/checkout@v4
         with:
           path: kite
           persist-credentials: false
-      - name: Layer Kite onto the engine
+      - name: Apply Kite
         run: bash kite/engine/linux/overlay.sh
       - name: Compile
         id: build
@@ -298,19 +298,19 @@ jobs:
     outputs:
       status: ${{ steps.build.outputs.status }}
     steps:
-      - name: Check out the engine build scripts
+      - name: Checkout build scripts
         uses: actions/checkout@v4
         with:
           repository: ${{ env.UPSTREAM_REPO }}
           ref: ${{ env.UPSTREAM_REF }}
           submodules: true
           persist-credentials: false
-      - name: Check out Kite
+      - name: Checkout
         uses: actions/checkout@v4
         with:
           path: kite
           persist-credentials: false
-      - name: Layer Kite onto the engine
+      - name: Apply Kite
         run: bash kite/engine/linux/overlay.sh
       - name: Compile
         id: build
@@ -327,19 +327,19 @@ jobs:
     outputs:
       status: ${{ steps.build.outputs.status }}
     steps:
-      - name: Check out the engine build scripts
+      - name: Checkout build scripts
         uses: actions/checkout@v4
         with:
           repository: ${{ env.UPSTREAM_REPO }}
           ref: ${{ env.UPSTREAM_REF }}
           submodules: true
           persist-credentials: false
-      - name: Check out Kite
+      - name: Checkout
         uses: actions/checkout@v4
         with:
           path: kite
           persist-credentials: false
-      - name: Layer Kite onto the engine
+      - name: Apply Kite
         run: bash kite/engine/linux/overlay.sh
       - name: Compile
         id: build
@@ -354,19 +354,19 @@ jobs:
     needs: linux_x86_64_build_09
     if: needs.linux_x86_64_build_09.outputs.status == 'running'
     steps:
-      - name: Check out the engine build scripts
+      - name: Checkout build scripts
         uses: actions/checkout@v4
         with:
           repository: ${{ env.UPSTREAM_REPO }}
           ref: ${{ env.UPSTREAM_REF }}
           submodules: true
           persist-credentials: false
-      - name: Check out Kite
+      - name: Checkout
         uses: actions/checkout@v4
         with:
           path: kite
           persist-credentials: false
-      - name: Layer Kite onto the engine
+      - name: Apply Kite
         run: bash kite/engine/linux/overlay.sh
       - name: Compile
         id: build
@@ -375,7 +375,7 @@ jobs:
           final: "true"
 
   linux_x86_64_package:
-    name: Linux x64, package AppImage and tarball
+    name: Linux x64, package
     runs-on: ubuntu-latest
     env:
       ARCH: x86_64
@@ -383,19 +383,19 @@ jobs:
     needs: [linux_x86_64_prepare, linux_x86_64_build_10]
     if: ${{ !cancelled() && !failure() && needs.linux_x86_64_prepare.result == 'success' && contains(fromJSON('["success", "skipped"]'), needs.linux_x86_64_build_10.result) }}
     steps:
-      - name: Check out the engine build scripts
+      - name: Checkout build scripts
         uses: actions/checkout@v4
         with:
           repository: ${{ env.UPSTREAM_REPO }}
           ref: ${{ env.UPSTREAM_REF }}
           submodules: true
           persist-credentials: false
-      - name: Check out Kite
+      - name: Checkout
         uses: actions/checkout@v4
         with:
           path: kite
           persist-credentials: false
-      - name: Layer Kite onto the engine
+      - name: Apply Kite
         run: bash kite/engine/linux/overlay.sh
       - uses: docker/setup-buildx-action@v3
         with:
@@ -403,19 +403,19 @@ jobs:
           buildkitd-config-inline: |
             [registry."docker.io"]
               mirrors = ["mirror.gcr.io"]
-      - name: Download build tree
+      - name: Download build
         uses: actions/download-artifact@v4
         with:
           name: build-cache-${{ env.ARCH }}
           path: .github/cache/
-      - name: Unpack build tree
+      - name: Unpack build
         run: bash ./.github/scripts/import-cache.sh
-      - name: Check the build finished
+      - name: Check build
         run: |
           test -x build/src/out/Default/chrome || { echo "::error title=No browser binary::The compile parts ended without producing chrome. The build needs more than 10 parts or a part failed."; exit 1; }
       - name: Package
         run: bash kite/engine/linux/package-ci.sh 2>&1 | tee "${RUNNER_TEMP}/engine.log"
-      - name: Report failure
+      - name: Show errors
         if: ${{ failure() }}
         run: |
           if [ -f "${RUNNER_TEMP}/engine.log" ]; then
@@ -424,7 +424,7 @@ jobs:
             body="$( { tr '\r' '\n' < "${RUNNER_TEMP}/engine.log" | grep -v -e '^[[:space:]]*$' -e 'Skipping non-existent path' | tail -n 25; echo "Last stage: $(grep '^== Kite: ' "${RUNNER_TEMP}/engine.log" | tail -1)"; echo "Free disk: $(df -h . | tail -1)"; } | cut -c1-300 | sed -e 's/%/%25/g' | awk '{printf "%s%%0A", $0}')"
             echo "::error title=Packaging failed (last lines)::${body}"
           fi
-      - name: Upload the packages
+      - name: Upload packages
         uses: actions/upload-artifact@v4
         with:
           name: linux-raw-${{ env.ARCH }}
@@ -436,7 +436,7 @@ jobs:
           retention-days: 14
 
   release:
-    name: Add to the draft release
+    name: Upload to draft release
     runs-on: ubuntu-latest
     timeout-minutes: 60
     needs: [linux_x86_64_package]
@@ -446,7 +446,7 @@ jobs:
       id-token: write
       attestations: write
     steps:
-      - name: Check out Kite
+      - name: Checkout
         uses: actions/checkout@v4
         with:
           path: kite
@@ -454,13 +454,13 @@ jobs:
       - name: Version
         id: meta
         run: echo "version=$(bash kite/engine/version.sh "$KITE_CHANNEL" kite)" >> "$GITHUB_OUTPUT"
-      - name: Download what finished
+      - name: Download builds
         uses: actions/download-artifact@v4
         with:
           pattern: linux-raw-*
           path: raw
           merge-multiple: true
-      - name: Name the files
+      - name: Rename files
         run: |
           if [ -z "$(ls -A raw 2>/dev/null)" ]; then
             echo "::error title=Nothing to publish::No Linux build finished in this run."
@@ -469,7 +469,7 @@ jobs:
           mkdir -p release
           cp raw/* release/
           bash kite/engine/linux/distro-packages.sh release "$KITE_CHANNEL" || echo "::warning title=Distro packages skipped::The .deb, .rpm and Flatpak packages could not be made in this run."
-      - name: Install the packages on Debian, Ubuntu, Fedora and openSUSE
+      - name: Test packages
         continue-on-error: true
         run: bash kite/engine/linux/try-packages.sh release
       - name: Checksums
@@ -477,19 +477,19 @@ jobs:
           cd release
           sha256sum * > SHA256SUMS-linux
           cat SHA256SUMS-linux
-      - name: Attest build provenance
+      - name: Attestation
         continue-on-error: true
         uses: actions/attest-build-provenance@v2
         with:
           subject-path: release/*
-      - name: Keep a copy with the run
+      - name: Upload artifact
         uses: actions/upload-artifact@v4
         with:
           name: kite-stable-${{ steps.meta.outputs.version }}-linux
           path: release/
           compression-level: 0
           retention-days: 30
-      - name: Add the files to the draft release
+      - name: Upload to draft release
         env:
           GH_TOKEN: ${{ github.token }}
           VERSION: ${{ steps.meta.outputs.version }}

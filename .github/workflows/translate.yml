@@ -33,7 +33,7 @@ env:
 
 jobs:
   languages:
-    name: Read the request
+    name: Read request
     runs-on: ubuntu-latest
     outputs:
       list: ${{ steps.read.outputs.list }}
@@ -61,7 +61,7 @@ jobs:
         with:
           persist-credentials: false
           fetch-depth: 0
-      - name: Continue from earlier translations
+      - name: Older translations
         env:
           GH_TOKEN: ${{ github.token }}
           LANGUAGE_ID: ${{ matrix.language }}
@@ -78,7 +78,7 @@ jobs:
       - run: node tools/i18n/translate.mjs merge "${RUNNER_TEMP}/earlier/i18n" "${RUNNER_TEMP}/latest"
       - name: Build the website
         run: npm run site:build
-      - name: Get the translation model
+      - name: Download model
         run: |
           curl -fsSL --retry 4 -o ollama-linux-amd64.tar.zst "https://github.com/ollama/ollama/releases/download/${OLLAMA_VERSION}/ollama-linux-amd64.tar.zst"
           echo "${OLLAMA_SHA256}  ollama-linux-amd64.tar.zst" | sha256sum -c -
@@ -90,9 +90,9 @@ jobs:
           for _ in $(seq 1 30); do curl -fs http://127.0.0.1:11434/api/version && break; sleep 1; done
           "${RUNNER_TEMP}/ollama/bin/ollama" pull "${MODEL}" > /dev/null 2>&1
           "${RUNNER_TEMP}/ollama/bin/ollama" list | grep -q "${MODEL_ID}" || { echo "::error::The model is not the expected one."; exit 1; }
-      - name: Translate what is new
+      - name: Translate
         run: node tools/i18n/translate.mjs "${{ matrix.language }}" "${{ inputs.minutes || 300 }}" website
-      - name: Keep the result
+      - name: Upload
         if: always()
         uses: actions/upload-artifact@v4
         with:
@@ -102,7 +102,7 @@ jobs:
           retention-days: 7
 
   collect:
-    name: Put the translations up for review
+    name: Push translations
     needs: translate
     if: always() && needs.translate.result != 'skipped' && needs.translate.result != 'cancelled'
     runs-on: ubuntu-latest
@@ -113,7 +113,7 @@ jobs:
         with:
           ref: main
           fetch-depth: 0
-      - name: Fetch the earlier translations
+      - name: Download translations
         run: |
           mkdir -p "${RUNNER_TEMP}/earlier"
           git archive origin/translations i18n 2>/dev/null | tar -x -C "${RUNNER_TEMP}/earlier" || echo "Starting fresh"
@@ -129,7 +129,7 @@ jobs:
       - run: npm ci
       - run: node tools/i18n/translate.mjs merge "${RUNNER_TEMP}/earlier/i18n" "${RUNNER_TEMP}/fresh"
       - run: node tools/i18n/translate.mjs ui
-      - name: Push them to the translations branch
+      - name: Push
         run: |
           git config user.name "github-actions[bot]"
           git config user.email "41898282+github-actions[bot]@users.noreply.github.com"

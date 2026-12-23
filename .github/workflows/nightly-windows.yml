@@ -24,7 +24,7 @@ defaults:
 
 jobs:
   changes:
-    name: Check for new code
+    name: Anything new?
     runs-on: ubuntu-latest
     timeout-minutes: 5
     permissions:
@@ -33,7 +33,7 @@ jobs:
     outputs:
       build: ${{ steps.check.outputs.build }}
     steps:
-      - name: Compare main with the last Nightly
+      - name: Compare with last nightly
         id: check
         env:
           GH_TOKEN: ${{ github.token }}
@@ -58,36 +58,36 @@ jobs:
     outputs:
       status: ${{ steps.build.outputs.status }}
     steps:
-      - name: Note the start time
+      - name: Start timer
         run: date +%s > "${RUNNER_TEMP}/job_start"
-      - name: Check out the engine build scripts
+      - name: Checkout build scripts
         uses: actions/checkout@v4
         with:
           repository: ${{ env.UPSTREAM_REPO }}
           ref: ${{ env.UPSTREAM_REF }}
           submodules: recursive
           persist-credentials: false
-      - name: Check out Kite
+      - name: Checkout
         uses: actions/checkout@v4
         with:
           path: kite
           persist-credentials: false
-      - name: Layer Kite onto the engine
+      - name: Apply Kite
         run: node kite/engine/overlay.mjs windows
       - uses: actions/setup-node@v4
         with:
           node-version: '22'
-      - name: Build Kite's pages
+      - name: Build pages
         working-directory: kite
         run: |
           npm ci --no-audit --no-fund
           npm run ui:build
           npm run helpers:build
-      - name: Prepare the build machine
+      - name: Setup
         uses: ./.github/actions/prepare
         with:
           python-version: "3.12"
-      - name: Fetch, patch, brand and compile
+      - name: Compile
         id: build
         working-directory: C:/ungoogled-chromium-windows
         run: |
@@ -108,7 +108,7 @@ jobs:
           else
             exit "${code}"
           fi
-      - name: Report failure
+      - name: Show errors
         if: ${{ failure() }}
         run: |
           if [ -f "${RUNNER_TEMP}/engine.log" ]; then
@@ -117,7 +117,7 @@ jobs:
             body="$( { tr '\r' '\n' < "${RUNNER_TEMP}/engine.log" | grep -v -e '^[[:space:]]*$' -e 'Skipping non-existent path' | tail -n 25; echo "Last stage: $(grep '^== Kite: ' "${RUNNER_TEMP}/engine.log" | tail -1)"; echo "Free disk: $(df -h . | tail -1)"; } | cut -c1-300 | sed -e 's/%/%25/g' | awk '{printf "%s%%0A", $0}')"
             echo "::error title=Windows x64 part 1 failed (last lines)::${body}"
           fi
-      - name: Save the build tree
+      - name: Pack build
         if: ${{ steps.build.outputs.status == 'running' }}
         run: |
           set +e
@@ -127,7 +127,7 @@ jobs:
           grep -iE "warning|cannot|error" "${RUNNER_TEMP}/7z.log" | head -20 || true
           echo "Archive: $(du -h C:/ungoogled-chromium-windows/artifacts.zip | cut -f1). Free disk: $(df -h . | tail -1 | awk '{print $4}')"
           [ "${code}" -le 1 ] || { echo "::error title=Could not save the build tree::7-Zip stopped with code ${code}."; tail -20 "${RUNNER_TEMP}/7z.log"; exit "${code}"; }
-      - name: Upload the build tree
+      - name: Upload build
         if: ${{ steps.build.outputs.status == 'running' }}
         uses: actions/upload-artifact@v4
         with:
@@ -136,7 +136,7 @@ jobs:
           overwrite: true
           compression-level: 0
           retention-days: 10
-      - name: Upload the installer and zip
+      - name: Upload installer and zip
         if: ${{ steps.build.outputs.status == 'completed' }}
         uses: actions/upload-artifact@v4
         with:
@@ -157,32 +157,32 @@ jobs:
     outputs:
       status: ${{ steps.build.outputs.status }}
     steps:
-      - name: Note the start time
+      - name: Start timer
         run: date +%s > "${RUNNER_TEMP}/job_start"
-      - name: Check out the engine build scripts
+      - name: Checkout build scripts
         uses: actions/checkout@v4
         with:
           repository: ${{ env.UPSTREAM_REPO }}
           ref: ${{ env.UPSTREAM_REF }}
           submodules: recursive
           persist-credentials: false
-      - name: Check out Kite
+      - name: Checkout
         uses: actions/checkout@v4
         with:
           path: kite
           persist-credentials: false
-      - name: Layer Kite onto the engine
+      - name: Apply Kite
         run: node kite/engine/overlay.mjs windows
-      - name: Prepare the build machine
+      - name: Setup
         uses: ./.github/actions/prepare
         with:
           python-version: "3.12"
-      - name: Download build tree
+      - name: Download build
         uses: actions/download-artifact@v4
         with:
           name: windows-build-x64
           path: C:/ungoogled-chromium-windows/build
-      - name: Unpack build tree
+      - name: Unpack build
         working-directory: C:/ungoogled-chromium-windows/build
         run: |
           7z x artifacts.zip -y > /dev/null
@@ -208,7 +208,7 @@ jobs:
           else
             exit "${code}"
           fi
-      - name: Report failure
+      - name: Show errors
         if: ${{ failure() }}
         run: |
           if [ -f "${RUNNER_TEMP}/engine.log" ]; then
@@ -217,7 +217,7 @@ jobs:
             body="$( { tr '\r' '\n' < "${RUNNER_TEMP}/engine.log" | grep -v -e '^[[:space:]]*$' -e 'Skipping non-existent path' | tail -n 25; echo "Last stage: $(grep '^== Kite: ' "${RUNNER_TEMP}/engine.log" | tail -1)"; echo "Free disk: $(df -h . | tail -1)"; } | cut -c1-300 | sed -e 's/%/%25/g' | awk '{printf "%s%%0A", $0}')"
             echo "::error title=Windows x64 part 2 failed (last lines)::${body}"
           fi
-      - name: Save the build tree
+      - name: Pack build
         if: ${{ steps.build.outputs.status == 'running' }}
         run: |
           set +e
@@ -227,7 +227,7 @@ jobs:
           grep -iE "warning|cannot|error" "${RUNNER_TEMP}/7z.log" | head -20 || true
           echo "Archive: $(du -h C:/ungoogled-chromium-windows/artifacts.zip | cut -f1). Free disk: $(df -h . | tail -1 | awk '{print $4}')"
           [ "${code}" -le 1 ] || { echo "::error title=Could not save the build tree::7-Zip stopped with code ${code}."; tail -20 "${RUNNER_TEMP}/7z.log"; exit "${code}"; }
-      - name: Upload the build tree
+      - name: Upload build
         if: ${{ steps.build.outputs.status == 'running' }}
         uses: actions/upload-artifact@v4
         with:
@@ -236,7 +236,7 @@ jobs:
           overwrite: true
           compression-level: 0
           retention-days: 10
-      - name: Upload the installer and zip
+      - name: Upload installer and zip
         if: ${{ steps.build.outputs.status == 'completed' }}
         uses: actions/upload-artifact@v4
         with:
@@ -257,32 +257,32 @@ jobs:
     outputs:
       status: ${{ steps.build.outputs.status }}
     steps:
-      - name: Note the start time
+      - name: Start timer
         run: date +%s > "${RUNNER_TEMP}/job_start"
-      - name: Check out the engine build scripts
+      - name: Checkout build scripts
         uses: actions/checkout@v4
         with:
           repository: ${{ env.UPSTREAM_REPO }}
           ref: ${{ env.UPSTREAM_REF }}
           submodules: recursive
           persist-credentials: false
-      - name: Check out Kite
+      - name: Checkout
         uses: actions/checkout@v4
         with:
           path: kite
           persist-credentials: false
-      - name: Layer Kite onto the engine
+      - name: Apply Kite
         run: node kite/engine/overlay.mjs windows
-      - name: Prepare the build machine
+      - name: Setup
         uses: ./.github/actions/prepare
         with:
           python-version: "3.12"
-      - name: Download build tree
+      - name: Download build
         uses: actions/download-artifact@v4
         with:
           name: windows-build-x64
           path: C:/ungoogled-chromium-windows/build
-      - name: Unpack build tree
+      - name: Unpack build
         working-directory: C:/ungoogled-chromium-windows/build
         run: |
           7z x artifacts.zip -y > /dev/null
@@ -308,7 +308,7 @@ jobs:
           else
             exit "${code}"
           fi
-      - name: Report failure
+      - name: Show errors
         if: ${{ failure() }}
         run: |
           if [ -f "${RUNNER_TEMP}/engine.log" ]; then
@@ -317,7 +317,7 @@ jobs:
             body="$( { tr '\r' '\n' < "${RUNNER_TEMP}/engine.log" | grep -v -e '^[[:space:]]*$' -e 'Skipping non-existent path' | tail -n 25; echo "Last stage: $(grep '^== Kite: ' "${RUNNER_TEMP}/engine.log" | tail -1)"; echo "Free disk: $(df -h . | tail -1)"; } | cut -c1-300 | sed -e 's/%/%25/g' | awk '{printf "%s%%0A", $0}')"
             echo "::error title=Windows x64 part 3 failed (last lines)::${body}"
           fi
-      - name: Save the build tree
+      - name: Pack build
         if: ${{ steps.build.outputs.status == 'running' }}
         run: |
           set +e
@@ -327,7 +327,7 @@ jobs:
           grep -iE "warning|cannot|error" "${RUNNER_TEMP}/7z.log" | head -20 || true
           echo "Archive: $(du -h C:/ungoogled-chromium-windows/artifacts.zip | cut -f1). Free disk: $(df -h . | tail -1 | awk '{print $4}')"
           [ "${code}" -le 1 ] || { echo "::error title=Could not save the build tree::7-Zip stopped with code ${code}."; tail -20 "${RUNNER_TEMP}/7z.log"; exit "${code}"; }
-      - name: Upload the build tree
+      - name: Upload build
         if: ${{ steps.build.outputs.status == 'running' }}
         uses: actions/upload-artifact@v4
         with:
@@ -336,7 +336,7 @@ jobs:
           overwrite: true
           compression-level: 0
           retention-days: 10
-      - name: Upload the installer and zip
+      - name: Upload installer and zip
         if: ${{ steps.build.outputs.status == 'completed' }}
         uses: actions/upload-artifact@v4
         with:
@@ -357,32 +357,32 @@ jobs:
     outputs:
       status: ${{ steps.build.outputs.status }}
     steps:
-      - name: Note the start time
+      - name: Start timer
         run: date +%s > "${RUNNER_TEMP}/job_start"
-      - name: Check out the engine build scripts
+      - name: Checkout build scripts
         uses: actions/checkout@v4
         with:
           repository: ${{ env.UPSTREAM_REPO }}
           ref: ${{ env.UPSTREAM_REF }}
           submodules: recursive
           persist-credentials: false
-      - name: Check out Kite
+      - name: Checkout
         uses: actions/checkout@v4
         with:
           path: kite
           persist-credentials: false
-      - name: Layer Kite onto the engine
+      - name: Apply Kite
         run: node kite/engine/overlay.mjs windows
-      - name: Prepare the build machine
+      - name: Setup
         uses: ./.github/actions/prepare
         with:
           python-version: "3.12"
-      - name: Download build tree
+      - name: Download build
         uses: actions/download-artifact@v4
         with:
           name: windows-build-x64
           path: C:/ungoogled-chromium-windows/build
-      - name: Unpack build tree
+      - name: Unpack build
         working-directory: C:/ungoogled-chromium-windows/build
         run: |
           7z x artifacts.zip -y > /dev/null
@@ -408,7 +408,7 @@ jobs:
           else
             exit "${code}"
           fi
-      - name: Report failure
+      - name: Show errors
         if: ${{ failure() }}
         run: |
           if [ -f "${RUNNER_TEMP}/engine.log" ]; then
@@ -417,7 +417,7 @@ jobs:
             body="$( { tr '\r' '\n' < "${RUNNER_TEMP}/engine.log" | grep -v -e '^[[:space:]]*$' -e 'Skipping non-existent path' | tail -n 25; echo "Last stage: $(grep '^== Kite: ' "${RUNNER_TEMP}/engine.log" | tail -1)"; echo "Free disk: $(df -h . | tail -1)"; } | cut -c1-300 | sed -e 's/%/%25/g' | awk '{printf "%s%%0A", $0}')"
             echo "::error title=Windows x64 part 4 failed (last lines)::${body}"
           fi
-      - name: Save the build tree
+      - name: Pack build
         if: ${{ steps.build.outputs.status == 'running' }}
         run: |
           set +e
@@ -427,7 +427,7 @@ jobs:
           grep -iE "warning|cannot|error" "${RUNNER_TEMP}/7z.log" | head -20 || true
           echo "Archive: $(du -h C:/ungoogled-chromium-windows/artifacts.zip | cut -f1). Free disk: $(df -h . | tail -1 | awk '{print $4}')"
           [ "${code}" -le 1 ] || { echo "::error title=Could not save the build tree::7-Zip stopped with code ${code}."; tail -20 "${RUNNER_TEMP}/7z.log"; exit "${code}"; }
-      - name: Upload the build tree
+      - name: Upload build
         if: ${{ steps.build.outputs.status == 'running' }}
         uses: actions/upload-artifact@v4
         with:
@@ -436,7 +436,7 @@ jobs:
           overwrite: true
           compression-level: 0
           retention-days: 10
-      - name: Upload the installer and zip
+      - name: Upload installer and zip
         if: ${{ steps.build.outputs.status == 'completed' }}
         uses: actions/upload-artifact@v4
         with:
@@ -457,32 +457,32 @@ jobs:
     outputs:
       status: ${{ steps.build.outputs.status }}
     steps:
-      - name: Note the start time
+      - name: Start timer
         run: date +%s > "${RUNNER_TEMP}/job_start"
-      - name: Check out the engine build scripts
+      - name: Checkout build scripts
         uses: actions/checkout@v4
         with:
           repository: ${{ env.UPSTREAM_REPO }}
           ref: ${{ env.UPSTREAM_REF }}
           submodules: recursive
           persist-credentials: false
-      - name: Check out Kite
+      - name: Checkout
         uses: actions/checkout@v4
         with:
           path: kite
           persist-credentials: false
-      - name: Layer Kite onto the engine
+      - name: Apply Kite
         run: node kite/engine/overlay.mjs windows
-      - name: Prepare the build machine
+      - name: Setup
         uses: ./.github/actions/prepare
         with:
           python-version: "3.12"
-      - name: Download build tree
+      - name: Download build
         uses: actions/download-artifact@v4
         with:
           name: windows-build-x64
           path: C:/ungoogled-chromium-windows/build
-      - name: Unpack build tree
+      - name: Unpack build
         working-directory: C:/ungoogled-chromium-windows/build
         run: |
           7z x artifacts.zip -y > /dev/null
@@ -508,7 +508,7 @@ jobs:
           else
             exit "${code}"
           fi
-      - name: Report failure
+      - name: Show errors
         if: ${{ failure() }}
         run: |
           if [ -f "${RUNNER_TEMP}/engine.log" ]; then
@@ -517,7 +517,7 @@ jobs:
             body="$( { tr '\r' '\n' < "${RUNNER_TEMP}/engine.log" | grep -v -e '^[[:space:]]*$' -e 'Skipping non-existent path' | tail -n 25; echo "Last stage: $(grep '^== Kite: ' "${RUNNER_TEMP}/engine.log" | tail -1)"; echo "Free disk: $(df -h . | tail -1)"; } | cut -c1-300 | sed -e 's/%/%25/g' | awk '{printf "%s%%0A", $0}')"
             echo "::error title=Windows x64 part 5 failed (last lines)::${body}"
           fi
-      - name: Save the build tree
+      - name: Pack build
         if: ${{ steps.build.outputs.status == 'running' }}
         run: |
           set +e
@@ -527,7 +527,7 @@ jobs:
           grep -iE "warning|cannot|error" "${RUNNER_TEMP}/7z.log" | head -20 || true
           echo "Archive: $(du -h C:/ungoogled-chromium-windows/artifacts.zip | cut -f1). Free disk: $(df -h . | tail -1 | awk '{print $4}')"
           [ "${code}" -le 1 ] || { echo "::error title=Could not save the build tree::7-Zip stopped with code ${code}."; tail -20 "${RUNNER_TEMP}/7z.log"; exit "${code}"; }
-      - name: Upload the build tree
+      - name: Upload build
         if: ${{ steps.build.outputs.status == 'running' }}
         uses: actions/upload-artifact@v4
         with:
@@ -536,7 +536,7 @@ jobs:
           overwrite: true
           compression-level: 0
           retention-days: 10
-      - name: Upload the installer and zip
+      - name: Upload installer and zip
         if: ${{ steps.build.outputs.status == 'completed' }}
         uses: actions/upload-artifact@v4
         with:
@@ -557,32 +557,32 @@ jobs:
     outputs:
       status: ${{ steps.build.outputs.status }}
     steps:
-      - name: Note the start time
+      - name: Start timer
         run: date +%s > "${RUNNER_TEMP}/job_start"
-      - name: Check out the engine build scripts
+      - name: Checkout build scripts
         uses: actions/checkout@v4
         with:
           repository: ${{ env.UPSTREAM_REPO }}
           ref: ${{ env.UPSTREAM_REF }}
           submodules: recursive
           persist-credentials: false
-      - name: Check out Kite
+      - name: Checkout
         uses: actions/checkout@v4
         with:
           path: kite
           persist-credentials: false
-      - name: Layer Kite onto the engine
+      - name: Apply Kite
         run: node kite/engine/overlay.mjs windows
-      - name: Prepare the build machine
+      - name: Setup
         uses: ./.github/actions/prepare
         with:
           python-version: "3.12"
-      - name: Download build tree
+      - name: Download build
         uses: actions/download-artifact@v4
         with:
           name: windows-build-x64
           path: C:/ungoogled-chromium-windows/build
-      - name: Unpack build tree
+      - name: Unpack build
         working-directory: C:/ungoogled-chromium-windows/build
         run: |
           7z x artifacts.zip -y > /dev/null
@@ -608,7 +608,7 @@ jobs:
           else
             exit "${code}"
           fi
-      - name: Report failure
+      - name: Show errors
         if: ${{ failure() }}
         run: |
           if [ -f "${RUNNER_TEMP}/engine.log" ]; then
@@ -617,7 +617,7 @@ jobs:
             body="$( { tr '\r' '\n' < "${RUNNER_TEMP}/engine.log" | grep -v -e '^[[:space:]]*$' -e 'Skipping non-existent path' | tail -n 25; echo "Last stage: $(grep '^== Kite: ' "${RUNNER_TEMP}/engine.log" | tail -1)"; echo "Free disk: $(df -h . | tail -1)"; } | cut -c1-300 | sed -e 's/%/%25/g' | awk '{printf "%s%%0A", $0}')"
             echo "::error title=Windows x64 part 6 failed (last lines)::${body}"
           fi
-      - name: Save the build tree
+      - name: Pack build
         if: ${{ steps.build.outputs.status == 'running' }}
         run: |
           set +e
@@ -627,7 +627,7 @@ jobs:
           grep -iE "warning|cannot|error" "${RUNNER_TEMP}/7z.log" | head -20 || true
           echo "Archive: $(du -h C:/ungoogled-chromium-windows/artifacts.zip | cut -f1). Free disk: $(df -h . | tail -1 | awk '{print $4}')"
           [ "${code}" -le 1 ] || { echo "::error title=Could not save the build tree::7-Zip stopped with code ${code}."; tail -20 "${RUNNER_TEMP}/7z.log"; exit "${code}"; }
-      - name: Upload the build tree
+      - name: Upload build
         if: ${{ steps.build.outputs.status == 'running' }}
         uses: actions/upload-artifact@v4
         with:
@@ -636,7 +636,7 @@ jobs:
           overwrite: true
           compression-level: 0
           retention-days: 10
-      - name: Upload the installer and zip
+      - name: Upload installer and zip
         if: ${{ steps.build.outputs.status == 'completed' }}
         uses: actions/upload-artifact@v4
         with:
@@ -657,32 +657,32 @@ jobs:
     outputs:
       status: ${{ steps.build.outputs.status }}
     steps:
-      - name: Note the start time
+      - name: Start timer
         run: date +%s > "${RUNNER_TEMP}/job_start"
-      - name: Check out the engine build scripts
+      - name: Checkout build scripts
         uses: actions/checkout@v4
         with:
           repository: ${{ env.UPSTREAM_REPO }}
           ref: ${{ env.UPSTREAM_REF }}
           submodules: recursive
           persist-credentials: false
-      - name: Check out Kite
+      - name: Checkout
         uses: actions/checkout@v4
         with:
           path: kite
           persist-credentials: false
-      - name: Layer Kite onto the engine
+      - name: Apply Kite
         run: node kite/engine/overlay.mjs windows
-      - name: Prepare the build machine
+      - name: Setup
         uses: ./.github/actions/prepare
         with:
           python-version: "3.12"
-      - name: Download build tree
+      - name: Download build
         uses: actions/download-artifact@v4
         with:
           name: windows-build-x64
           path: C:/ungoogled-chromium-windows/build
-      - name: Unpack build tree
+      - name: Unpack build
         working-directory: C:/ungoogled-chromium-windows/build
         run: |
           7z x artifacts.zip -y > /dev/null
@@ -708,7 +708,7 @@ jobs:
           else
             exit "${code}"
           fi
-      - name: Report failure
+      - name: Show errors
         if: ${{ failure() }}
         run: |
           if [ -f "${RUNNER_TEMP}/engine.log" ]; then
@@ -717,7 +717,7 @@ jobs:
             body="$( { tr '\r' '\n' < "${RUNNER_TEMP}/engine.log" | grep -v -e '^[[:space:]]*$' -e 'Skipping non-existent path' | tail -n 25; echo "Last stage: $(grep '^== Kite: ' "${RUNNER_TEMP}/engine.log" | tail -1)"; echo "Free disk: $(df -h . | tail -1)"; } | cut -c1-300 | sed -e 's/%/%25/g' | awk '{printf "%s%%0A", $0}')"
             echo "::error title=Windows x64 part 7 failed (last lines)::${body}"
           fi
-      - name: Save the build tree
+      - name: Pack build
         if: ${{ steps.build.outputs.status == 'running' }}
         run: |
           set +e
@@ -727,7 +727,7 @@ jobs:
           grep -iE "warning|cannot|error" "${RUNNER_TEMP}/7z.log" | head -20 || true
           echo "Archive: $(du -h C:/ungoogled-chromium-windows/artifacts.zip | cut -f1). Free disk: $(df -h . | tail -1 | awk '{print $4}')"
           [ "${code}" -le 1 ] || { echo "::error title=Could not save the build tree::7-Zip stopped with code ${code}."; tail -20 "${RUNNER_TEMP}/7z.log"; exit "${code}"; }
-      - name: Upload the build tree
+      - name: Upload build
         if: ${{ steps.build.outputs.status == 'running' }}
         uses: actions/upload-artifact@v4
         with:
@@ -736,7 +736,7 @@ jobs:
           overwrite: true
           compression-level: 0
           retention-days: 10
-      - name: Upload the installer and zip
+      - name: Upload installer and zip
         if: ${{ steps.build.outputs.status == 'completed' }}
         uses: actions/upload-artifact@v4
         with:
@@ -757,32 +757,32 @@ jobs:
     outputs:
       status: ${{ steps.build.outputs.status }}
     steps:
-      - name: Note the start time
+      - name: Start timer
         run: date +%s > "${RUNNER_TEMP}/job_start"
-      - name: Check out the engine build scripts
+      - name: Checkout build scripts
         uses: actions/checkout@v4
         with:
           repository: ${{ env.UPSTREAM_REPO }}
           ref: ${{ env.UPSTREAM_REF }}
           submodules: recursive
           persist-credentials: false
-      - name: Check out Kite
+      - name: Checkout
         uses: actions/checkout@v4
         with:
           path: kite
           persist-credentials: false
-      - name: Layer Kite onto the engine
+      - name: Apply Kite
         run: node kite/engine/overlay.mjs windows
-      - name: Prepare the build machine
+      - name: Setup
         uses: ./.github/actions/prepare
         with:
           python-version: "3.12"
-      - name: Download build tree
+      - name: Download build
         uses: actions/download-artifact@v4
         with:
           name: windows-build-x64
           path: C:/ungoogled-chromium-windows/build
-      - name: Unpack build tree
+      - name: Unpack build
         working-directory: C:/ungoogled-chromium-windows/build
         run: |
           7z x artifacts.zip -y > /dev/null
@@ -808,7 +808,7 @@ jobs:
           else
             exit "${code}"
           fi
-      - name: Report failure
+      - name: Show errors
         if: ${{ failure() }}
         run: |
           if [ -f "${RUNNER_TEMP}/engine.log" ]; then
@@ -817,7 +817,7 @@ jobs:
             body="$( { tr '\r' '\n' < "${RUNNER_TEMP}/engine.log" | grep -v -e '^[[:space:]]*$' -e 'Skipping non-existent path' | tail -n 25; echo "Last stage: $(grep '^== Kite: ' "${RUNNER_TEMP}/engine.log" | tail -1)"; echo "Free disk: $(df -h . | tail -1)"; } | cut -c1-300 | sed -e 's/%/%25/g' | awk '{printf "%s%%0A", $0}')"
             echo "::error title=Windows x64 part 8 failed (last lines)::${body}"
           fi
-      - name: Save the build tree
+      - name: Pack build
         if: ${{ steps.build.outputs.status == 'running' }}
         run: |
           set +e
@@ -827,7 +827,7 @@ jobs:
           grep -iE "warning|cannot|error" "${RUNNER_TEMP}/7z.log" | head -20 || true
           echo "Archive: $(du -h C:/ungoogled-chromium-windows/artifacts.zip | cut -f1). Free disk: $(df -h . | tail -1 | awk '{print $4}')"
           [ "${code}" -le 1 ] || { echo "::error title=Could not save the build tree::7-Zip stopped with code ${code}."; tail -20 "${RUNNER_TEMP}/7z.log"; exit "${code}"; }
-      - name: Upload the build tree
+      - name: Upload build
         if: ${{ steps.build.outputs.status == 'running' }}
         uses: actions/upload-artifact@v4
         with:
@@ -836,7 +836,7 @@ jobs:
           overwrite: true
           compression-level: 0
           retention-days: 10
-      - name: Upload the installer and zip
+      - name: Upload installer and zip
         if: ${{ steps.build.outputs.status == 'completed' }}
         uses: actions/upload-artifact@v4
         with:
@@ -857,32 +857,32 @@ jobs:
     outputs:
       status: ${{ steps.build.outputs.status }}
     steps:
-      - name: Note the start time
+      - name: Start timer
         run: date +%s > "${RUNNER_TEMP}/job_start"
-      - name: Check out the engine build scripts
+      - name: Checkout build scripts
         uses: actions/checkout@v4
         with:
           repository: ${{ env.UPSTREAM_REPO }}
           ref: ${{ env.UPSTREAM_REF }}
           submodules: recursive
           persist-credentials: false
-      - name: Check out Kite
+      - name: Checkout
         uses: actions/checkout@v4
         with:
           path: kite
           persist-credentials: false
-      - name: Layer Kite onto the engine
+      - name: Apply Kite
         run: node kite/engine/overlay.mjs windows
-      - name: Prepare the build machine
+      - name: Setup
         uses: ./.github/actions/prepare
         with:
           python-version: "3.12"
-      - name: Download build tree
+      - name: Download build
         uses: actions/download-artifact@v4
         with:
           name: windows-build-x64
           path: C:/ungoogled-chromium-windows/build
-      - name: Unpack build tree
+      - name: Unpack build
         working-directory: C:/ungoogled-chromium-windows/build
         run: |
           7z x artifacts.zip -y > /dev/null
@@ -908,7 +908,7 @@ jobs:
           else
             exit "${code}"
           fi
-      - name: Report failure
+      - name: Show errors
         if: ${{ failure() }}
         run: |
           if [ -f "${RUNNER_TEMP}/engine.log" ]; then
@@ -917,7 +917,7 @@ jobs:
             body="$( { tr '\r' '\n' < "${RUNNER_TEMP}/engine.log" | grep -v -e '^[[:space:]]*$' -e 'Skipping non-existent path' | tail -n 25; echo "Last stage: $(grep '^== Kite: ' "${RUNNER_TEMP}/engine.log" | tail -1)"; echo "Free disk: $(df -h . | tail -1)"; } | cut -c1-300 | sed -e 's/%/%25/g' | awk '{printf "%s%%0A", $0}')"
             echo "::error title=Windows x64 part 9 failed (last lines)::${body}"
           fi
-      - name: Save the build tree
+      - name: Pack build
         if: ${{ steps.build.outputs.status == 'running' }}
         run: |
           set +e
@@ -927,7 +927,7 @@ jobs:
           grep -iE "warning|cannot|error" "${RUNNER_TEMP}/7z.log" | head -20 || true
           echo "Archive: $(du -h C:/ungoogled-chromium-windows/artifacts.zip | cut -f1). Free disk: $(df -h . | tail -1 | awk '{print $4}')"
           [ "${code}" -le 1 ] || { echo "::error title=Could not save the build tree::7-Zip stopped with code ${code}."; tail -20 "${RUNNER_TEMP}/7z.log"; exit "${code}"; }
-      - name: Upload the build tree
+      - name: Upload build
         if: ${{ steps.build.outputs.status == 'running' }}
         uses: actions/upload-artifact@v4
         with:
@@ -936,7 +936,7 @@ jobs:
           overwrite: true
           compression-level: 0
           retention-days: 10
-      - name: Upload the installer and zip
+      - name: Upload installer and zip
         if: ${{ steps.build.outputs.status == 'completed' }}
         uses: actions/upload-artifact@v4
         with:
@@ -957,32 +957,32 @@ jobs:
     outputs:
       status: ${{ steps.build.outputs.status }}
     steps:
-      - name: Note the start time
+      - name: Start timer
         run: date +%s > "${RUNNER_TEMP}/job_start"
-      - name: Check out the engine build scripts
+      - name: Checkout build scripts
         uses: actions/checkout@v4
         with:
           repository: ${{ env.UPSTREAM_REPO }}
           ref: ${{ env.UPSTREAM_REF }}
           submodules: recursive
           persist-credentials: false
-      - name: Check out Kite
+      - name: Checkout
         uses: actions/checkout@v4
         with:
           path: kite
           persist-credentials: false
-      - name: Layer Kite onto the engine
+      - name: Apply Kite
         run: node kite/engine/overlay.mjs windows
-      - name: Prepare the build machine
+      - name: Setup
         uses: ./.github/actions/prepare
         with:
           python-version: "3.12"
-      - name: Download build tree
+      - name: Download build
         uses: actions/download-artifact@v4
         with:
           name: windows-build-x64
           path: C:/ungoogled-chromium-windows/build
-      - name: Unpack build tree
+      - name: Unpack build
         working-directory: C:/ungoogled-chromium-windows/build
         run: |
           7z x artifacts.zip -y > /dev/null
@@ -1008,7 +1008,7 @@ jobs:
           else
             exit "${code}"
           fi
-      - name: Report failure
+      - name: Show errors
         if: ${{ failure() }}
         run: |
           if [ -f "${RUNNER_TEMP}/engine.log" ]; then
@@ -1017,7 +1017,7 @@ jobs:
             body="$( { tr '\r' '\n' < "${RUNNER_TEMP}/engine.log" | grep -v -e '^[[:space:]]*$' -e 'Skipping non-existent path' | tail -n 25; echo "Last stage: $(grep '^== Kite: ' "${RUNNER_TEMP}/engine.log" | tail -1)"; echo "Free disk: $(df -h . | tail -1)"; } | cut -c1-300 | sed -e 's/%/%25/g' | awk '{printf "%s%%0A", $0}')"
             echo "::error title=Windows x64 part 10 failed (last lines)::${body}"
           fi
-      - name: Save the build tree
+      - name: Pack build
         if: ${{ steps.build.outputs.status == 'running' }}
         run: |
           set +e
@@ -1027,7 +1027,7 @@ jobs:
           grep -iE "warning|cannot|error" "${RUNNER_TEMP}/7z.log" | head -20 || true
           echo "Archive: $(du -h C:/ungoogled-chromium-windows/artifacts.zip | cut -f1). Free disk: $(df -h . | tail -1 | awk '{print $4}')"
           [ "${code}" -le 1 ] || { echo "::error title=Could not save the build tree::7-Zip stopped with code ${code}."; tail -20 "${RUNNER_TEMP}/7z.log"; exit "${code}"; }
-      - name: Upload the build tree
+      - name: Upload build
         if: ${{ steps.build.outputs.status == 'running' }}
         uses: actions/upload-artifact@v4
         with:
@@ -1036,7 +1036,7 @@ jobs:
           overwrite: true
           compression-level: 0
           retention-days: 10
-      - name: Upload the installer and zip
+      - name: Upload installer and zip
         if: ${{ steps.build.outputs.status == 'completed' }}
         uses: actions/upload-artifact@v4
         with:
@@ -1057,32 +1057,32 @@ jobs:
     outputs:
       status: ${{ steps.build.outputs.status }}
     steps:
-      - name: Note the start time
+      - name: Start timer
         run: date +%s > "${RUNNER_TEMP}/job_start"
-      - name: Check out the engine build scripts
+      - name: Checkout build scripts
         uses: actions/checkout@v4
         with:
           repository: ${{ env.UPSTREAM_REPO }}
           ref: ${{ env.UPSTREAM_REF }}
           submodules: recursive
           persist-credentials: false
-      - name: Check out Kite
+      - name: Checkout
         uses: actions/checkout@v4
         with:
           path: kite
           persist-credentials: false
-      - name: Layer Kite onto the engine
+      - name: Apply Kite
         run: node kite/engine/overlay.mjs windows
-      - name: Prepare the build machine
+      - name: Setup
         uses: ./.github/actions/prepare
         with:
           python-version: "3.12"
-      - name: Download build tree
+      - name: Download build
         uses: actions/download-artifact@v4
         with:
           name: windows-build-x64
           path: C:/ungoogled-chromium-windows/build
-      - name: Unpack build tree
+      - name: Unpack build
         working-directory: C:/ungoogled-chromium-windows/build
         run: |
           7z x artifacts.zip -y > /dev/null
@@ -1108,7 +1108,7 @@ jobs:
           else
             exit "${code}"
           fi
-      - name: Report failure
+      - name: Show errors
         if: ${{ failure() }}
         run: |
           if [ -f "${RUNNER_TEMP}/engine.log" ]; then
@@ -1117,7 +1117,7 @@ jobs:
             body="$( { tr '\r' '\n' < "${RUNNER_TEMP}/engine.log" | grep -v -e '^[[:space:]]*$' -e 'Skipping non-existent path' | tail -n 25; echo "Last stage: $(grep '^== Kite: ' "${RUNNER_TEMP}/engine.log" | tail -1)"; echo "Free disk: $(df -h . | tail -1)"; } | cut -c1-300 | sed -e 's/%/%25/g' | awk '{printf "%s%%0A", $0}')"
             echo "::error title=Windows x64 part 11 failed (last lines)::${body}"
           fi
-      - name: Save the build tree
+      - name: Pack build
         if: ${{ steps.build.outputs.status == 'running' }}
         run: |
           set +e
@@ -1127,7 +1127,7 @@ jobs:
           grep -iE "warning|cannot|error" "${RUNNER_TEMP}/7z.log" | head -20 || true
           echo "Archive: $(du -h C:/ungoogled-chromium-windows/artifacts.zip | cut -f1). Free disk: $(df -h . | tail -1 | awk '{print $4}')"
           [ "${code}" -le 1 ] || { echo "::error title=Could not save the build tree::7-Zip stopped with code ${code}."; tail -20 "${RUNNER_TEMP}/7z.log"; exit "${code}"; }
-      - name: Upload the build tree
+      - name: Upload build
         if: ${{ steps.build.outputs.status == 'running' }}
         uses: actions/upload-artifact@v4
         with:
@@ -1136,7 +1136,7 @@ jobs:
           overwrite: true
           compression-level: 0
           retention-days: 10
-      - name: Upload the installer and zip
+      - name: Upload installer and zip
         if: ${{ steps.build.outputs.status == 'completed' }}
         uses: actions/upload-artifact@v4
         with:
@@ -1157,32 +1157,32 @@ jobs:
     outputs:
       status: ${{ steps.build.outputs.status }}
     steps:
-      - name: Note the start time
+      - name: Start timer
         run: date +%s > "${RUNNER_TEMP}/job_start"
-      - name: Check out the engine build scripts
+      - name: Checkout build scripts
         uses: actions/checkout@v4
         with:
           repository: ${{ env.UPSTREAM_REPO }}
           ref: ${{ env.UPSTREAM_REF }}
           submodules: recursive
           persist-credentials: false
-      - name: Check out Kite
+      - name: Checkout
         uses: actions/checkout@v4
         with:
           path: kite
           persist-credentials: false
-      - name: Layer Kite onto the engine
+      - name: Apply Kite
         run: node kite/engine/overlay.mjs windows
-      - name: Prepare the build machine
+      - name: Setup
         uses: ./.github/actions/prepare
         with:
           python-version: "3.12"
-      - name: Download build tree
+      - name: Download build
         uses: actions/download-artifact@v4
         with:
           name: windows-build-x64
           path: C:/ungoogled-chromium-windows/build
-      - name: Unpack build tree
+      - name: Unpack build
         working-directory: C:/ungoogled-chromium-windows/build
         run: |
           7z x artifacts.zip -y > /dev/null
@@ -1208,7 +1208,7 @@ jobs:
           else
             exit "${code}"
           fi
-      - name: Report failure
+      - name: Show errors
         if: ${{ failure() }}
         run: |
           if [ -f "${RUNNER_TEMP}/engine.log" ]; then
@@ -1217,7 +1217,7 @@ jobs:
             body="$( { tr '\r' '\n' < "${RUNNER_TEMP}/engine.log" | grep -v -e '^[[:space:]]*$' -e 'Skipping non-existent path' | tail -n 25; echo "Last stage: $(grep '^== Kite: ' "${RUNNER_TEMP}/engine.log" | tail -1)"; echo "Free disk: $(df -h . | tail -1)"; } | cut -c1-300 | sed -e 's/%/%25/g' | awk '{printf "%s%%0A", $0}')"
             echo "::error title=Windows x64 part 12 failed (last lines)::${body}"
           fi
-      - name: Save the build tree
+      - name: Pack build
         if: ${{ steps.build.outputs.status == 'running' }}
         run: |
           set +e
@@ -1227,7 +1227,7 @@ jobs:
           grep -iE "warning|cannot|error" "${RUNNER_TEMP}/7z.log" | head -20 || true
           echo "Archive: $(du -h C:/ungoogled-chromium-windows/artifacts.zip | cut -f1). Free disk: $(df -h . | tail -1 | awk '{print $4}')"
           [ "${code}" -le 1 ] || { echo "::error title=Could not save the build tree::7-Zip stopped with code ${code}."; tail -20 "${RUNNER_TEMP}/7z.log"; exit "${code}"; }
-      - name: Upload the build tree
+      - name: Upload build
         if: ${{ steps.build.outputs.status == 'running' }}
         uses: actions/upload-artifact@v4
         with:
@@ -1236,7 +1236,7 @@ jobs:
           overwrite: true
           compression-level: 0
           retention-days: 10
-      - name: Upload the installer and zip
+      - name: Upload installer and zip
         if: ${{ steps.build.outputs.status == 'completed' }}
         uses: actions/upload-artifact@v4
         with:
@@ -1257,32 +1257,32 @@ jobs:
     outputs:
       status: ${{ steps.build.outputs.status }}
     steps:
-      - name: Note the start time
+      - name: Start timer
         run: date +%s > "${RUNNER_TEMP}/job_start"
-      - name: Check out the engine build scripts
+      - name: Checkout build scripts
         uses: actions/checkout@v4
         with:
           repository: ${{ env.UPSTREAM_REPO }}
           ref: ${{ env.UPSTREAM_REF }}
           submodules: recursive
           persist-credentials: false
-      - name: Check out Kite
+      - name: Checkout
         uses: actions/checkout@v4
         with:
           path: kite
           persist-credentials: false
-      - name: Layer Kite onto the engine
+      - name: Apply Kite
         run: node kite/engine/overlay.mjs windows
-      - name: Prepare the build machine
+      - name: Setup
         uses: ./.github/actions/prepare
         with:
           python-version: "3.12"
-      - name: Download build tree
+      - name: Download build
         uses: actions/download-artifact@v4
         with:
           name: windows-build-x64
           path: C:/ungoogled-chromium-windows/build
-      - name: Unpack build tree
+      - name: Unpack build
         working-directory: C:/ungoogled-chromium-windows/build
         run: |
           7z x artifacts.zip -y > /dev/null
@@ -1308,7 +1308,7 @@ jobs:
           else
             exit "${code}"
           fi
-      - name: Report failure
+      - name: Show errors
         if: ${{ failure() }}
         run: |
           if [ -f "${RUNNER_TEMP}/engine.log" ]; then
@@ -1317,7 +1317,7 @@ jobs:
             body="$( { tr '\r' '\n' < "${RUNNER_TEMP}/engine.log" | grep -v -e '^[[:space:]]*$' -e 'Skipping non-existent path' | tail -n 25; echo "Last stage: $(grep '^== Kite: ' "${RUNNER_TEMP}/engine.log" | tail -1)"; echo "Free disk: $(df -h . | tail -1)"; } | cut -c1-300 | sed -e 's/%/%25/g' | awk '{printf "%s%%0A", $0}')"
             echo "::error title=Windows x64 part 13 failed (last lines)::${body}"
           fi
-      - name: Save the build tree
+      - name: Pack build
         if: ${{ steps.build.outputs.status == 'running' }}
         run: |
           set +e
@@ -1327,7 +1327,7 @@ jobs:
           grep -iE "warning|cannot|error" "${RUNNER_TEMP}/7z.log" | head -20 || true
           echo "Archive: $(du -h C:/ungoogled-chromium-windows/artifacts.zip | cut -f1). Free disk: $(df -h . | tail -1 | awk '{print $4}')"
           [ "${code}" -le 1 ] || { echo "::error title=Could not save the build tree::7-Zip stopped with code ${code}."; tail -20 "${RUNNER_TEMP}/7z.log"; exit "${code}"; }
-      - name: Upload the build tree
+      - name: Upload build
         if: ${{ steps.build.outputs.status == 'running' }}
         uses: actions/upload-artifact@v4
         with:
@@ -1336,7 +1336,7 @@ jobs:
           overwrite: true
           compression-level: 0
           retention-days: 10
-      - name: Upload the installer and zip
+      - name: Upload installer and zip
         if: ${{ steps.build.outputs.status == 'completed' }}
         uses: actions/upload-artifact@v4
         with:
@@ -1357,32 +1357,32 @@ jobs:
     outputs:
       status: ${{ steps.build.outputs.status }}
     steps:
-      - name: Note the start time
+      - name: Start timer
         run: date +%s > "${RUNNER_TEMP}/job_start"
-      - name: Check out the engine build scripts
+      - name: Checkout build scripts
         uses: actions/checkout@v4
         with:
           repository: ${{ env.UPSTREAM_REPO }}
           ref: ${{ env.UPSTREAM_REF }}
           submodules: recursive
           persist-credentials: false
-      - name: Check out Kite
+      - name: Checkout
         uses: actions/checkout@v4
         with:
           path: kite
           persist-credentials: false
-      - name: Layer Kite onto the engine
+      - name: Apply Kite
         run: node kite/engine/overlay.mjs windows
-      - name: Prepare the build machine
+      - name: Setup
         uses: ./.github/actions/prepare
         with:
           python-version: "3.12"
-      - name: Download build tree
+      - name: Download build
         uses: actions/download-artifact@v4
         with:
           name: windows-build-x64
           path: C:/ungoogled-chromium-windows/build
-      - name: Unpack build tree
+      - name: Unpack build
         working-directory: C:/ungoogled-chromium-windows/build
         run: |
           7z x artifacts.zip -y > /dev/null
@@ -1408,7 +1408,7 @@ jobs:
           else
             exit "${code}"
           fi
-      - name: Report failure
+      - name: Show errors
         if: ${{ failure() }}
         run: |
           if [ -f "${RUNNER_TEMP}/engine.log" ]; then
@@ -1417,7 +1417,7 @@ jobs:
             body="$( { tr '\r' '\n' < "${RUNNER_TEMP}/engine.log" | grep -v -e '^[[:space:]]*$' -e 'Skipping non-existent path' | tail -n 25; echo "Last stage: $(grep '^== Kite: ' "${RUNNER_TEMP}/engine.log" | tail -1)"; echo "Free disk: $(df -h . | tail -1)"; } | cut -c1-300 | sed -e 's/%/%25/g' | awk '{printf "%s%%0A", $0}')"
             echo "::error title=Windows x64 part 14 failed (last lines)::${body}"
           fi
-      - name: Save the build tree
+      - name: Pack build
         if: ${{ steps.build.outputs.status == 'running' }}
         run: |
           set +e
@@ -1427,7 +1427,7 @@ jobs:
           grep -iE "warning|cannot|error" "${RUNNER_TEMP}/7z.log" | head -20 || true
           echo "Archive: $(du -h C:/ungoogled-chromium-windows/artifacts.zip | cut -f1). Free disk: $(df -h . | tail -1 | awk '{print $4}')"
           [ "${code}" -le 1 ] || { echo "::error title=Could not save the build tree::7-Zip stopped with code ${code}."; tail -20 "${RUNNER_TEMP}/7z.log"; exit "${code}"; }
-      - name: Upload the build tree
+      - name: Upload build
         if: ${{ steps.build.outputs.status == 'running' }}
         uses: actions/upload-artifact@v4
         with:
@@ -1436,7 +1436,7 @@ jobs:
           overwrite: true
           compression-level: 0
           retention-days: 10
-      - name: Upload the installer and zip
+      - name: Upload installer and zip
         if: ${{ steps.build.outputs.status == 'completed' }}
         uses: actions/upload-artifact@v4
         with:
@@ -1457,32 +1457,32 @@ jobs:
     outputs:
       status: ${{ steps.build.outputs.status }}
     steps:
-      - name: Note the start time
+      - name: Start timer
         run: date +%s > "${RUNNER_TEMP}/job_start"
-      - name: Check out the engine build scripts
+      - name: Checkout build scripts
         uses: actions/checkout@v4
         with:
           repository: ${{ env.UPSTREAM_REPO }}
           ref: ${{ env.UPSTREAM_REF }}
           submodules: recursive
           persist-credentials: false
-      - name: Check out Kite
+      - name: Checkout
         uses: actions/checkout@v4
         with:
           path: kite
           persist-credentials: false
-      - name: Layer Kite onto the engine
+      - name: Apply Kite
         run: node kite/engine/overlay.mjs windows
-      - name: Prepare the build machine
+      - name: Setup
         uses: ./.github/actions/prepare
         with:
           python-version: "3.12"
-      - name: Download build tree
+      - name: Download build
         uses: actions/download-artifact@v4
         with:
           name: windows-build-x64
           path: C:/ungoogled-chromium-windows/build
-      - name: Unpack build tree
+      - name: Unpack build
         working-directory: C:/ungoogled-chromium-windows/build
         run: |
           7z x artifacts.zip -y > /dev/null
@@ -1508,7 +1508,7 @@ jobs:
           else
             exit "${code}"
           fi
-      - name: Report failure
+      - name: Show errors
         if: ${{ failure() }}
         run: |
           if [ -f "${RUNNER_TEMP}/engine.log" ]; then
@@ -1517,7 +1517,7 @@ jobs:
             body="$( { tr '\r' '\n' < "${RUNNER_TEMP}/engine.log" | grep -v -e '^[[:space:]]*$' -e 'Skipping non-existent path' | tail -n 25; echo "Last stage: $(grep '^== Kite: ' "${RUNNER_TEMP}/engine.log" | tail -1)"; echo "Free disk: $(df -h . | tail -1)"; } | cut -c1-300 | sed -e 's/%/%25/g' | awk '{printf "%s%%0A", $0}')"
             echo "::error title=Windows x64 part 15 failed (last lines)::${body}"
           fi
-      - name: Save the build tree
+      - name: Pack build
         if: ${{ steps.build.outputs.status == 'running' }}
         run: |
           set +e
@@ -1527,7 +1527,7 @@ jobs:
           grep -iE "warning|cannot|error" "${RUNNER_TEMP}/7z.log" | head -20 || true
           echo "Archive: $(du -h C:/ungoogled-chromium-windows/artifacts.zip | cut -f1). Free disk: $(df -h . | tail -1 | awk '{print $4}')"
           [ "${code}" -le 1 ] || { echo "::error title=Could not save the build tree::7-Zip stopped with code ${code}."; tail -20 "${RUNNER_TEMP}/7z.log"; exit "${code}"; }
-      - name: Upload the build tree
+      - name: Upload build
         if: ${{ steps.build.outputs.status == 'running' }}
         uses: actions/upload-artifact@v4
         with:
@@ -1536,7 +1536,7 @@ jobs:
           overwrite: true
           compression-level: 0
           retention-days: 10
-      - name: Upload the installer and zip
+      - name: Upload installer and zip
         if: ${{ steps.build.outputs.status == 'completed' }}
         uses: actions/upload-artifact@v4
         with:
@@ -1555,32 +1555,32 @@ jobs:
     needs: windows_x64_15
     if: needs.windows_x64_15.outputs.status == 'running'
     steps:
-      - name: Note the start time
+      - name: Start timer
         run: date +%s > "${RUNNER_TEMP}/job_start"
-      - name: Check out the engine build scripts
+      - name: Checkout build scripts
         uses: actions/checkout@v4
         with:
           repository: ${{ env.UPSTREAM_REPO }}
           ref: ${{ env.UPSTREAM_REF }}
           submodules: recursive
           persist-credentials: false
-      - name: Check out Kite
+      - name: Checkout
         uses: actions/checkout@v4
         with:
           path: kite
           persist-credentials: false
-      - name: Layer Kite onto the engine
+      - name: Apply Kite
         run: node kite/engine/overlay.mjs windows
-      - name: Prepare the build machine
+      - name: Setup
         uses: ./.github/actions/prepare
         with:
           python-version: "3.12"
-      - name: Download build tree
+      - name: Download build
         uses: actions/download-artifact@v4
         with:
           name: windows-build-x64
           path: C:/ungoogled-chromium-windows/build
-      - name: Unpack build tree
+      - name: Unpack build
         working-directory: C:/ungoogled-chromium-windows/build
         run: |
           7z x artifacts.zip -y > /dev/null
@@ -1606,7 +1606,7 @@ jobs:
           else
             exit "${code}"
           fi
-      - name: Report failure
+      - name: Show errors
         if: ${{ failure() }}
         run: |
           if [ -f "${RUNNER_TEMP}/engine.log" ]; then
@@ -1615,7 +1615,7 @@ jobs:
             body="$( { tr '\r' '\n' < "${RUNNER_TEMP}/engine.log" | grep -v -e '^[[:space:]]*$' -e 'Skipping non-existent path' | tail -n 25; echo "Last stage: $(grep '^== Kite: ' "${RUNNER_TEMP}/engine.log" | tail -1)"; echo "Free disk: $(df -h . | tail -1)"; } | cut -c1-300 | sed -e 's/%/%25/g' | awk '{printf "%s%%0A", $0}')"
             echo "::error title=Windows x64 part 16 failed (last lines)::${body}"
           fi
-      - name: Upload the installer and zip
+      - name: Upload installer and zip
         if: ${{ success() }}
         uses: actions/upload-artifact@v4
         with:
@@ -1636,36 +1636,36 @@ jobs:
     outputs:
       status: ${{ steps.build.outputs.status }}
     steps:
-      - name: Note the start time
+      - name: Start timer
         run: date +%s > "${RUNNER_TEMP}/job_start"
-      - name: Check out the engine build scripts
+      - name: Checkout build scripts
         uses: actions/checkout@v4
         with:
           repository: ${{ env.UPSTREAM_REPO }}
           ref: ${{ env.UPSTREAM_REF }}
           submodules: recursive
           persist-credentials: false
-      - name: Check out Kite
+      - name: Checkout
         uses: actions/checkout@v4
         with:
           path: kite
           persist-credentials: false
-      - name: Layer Kite onto the engine
+      - name: Apply Kite
         run: node kite/engine/overlay.mjs windows
       - uses: actions/setup-node@v4
         with:
           node-version: '22'
-      - name: Build Kite's pages
+      - name: Build pages
         working-directory: kite
         run: |
           npm ci --no-audit --no-fund
           npm run ui:build
           npm run helpers:build
-      - name: Prepare the build machine
+      - name: Setup
         uses: ./.github/actions/prepare
         with:
           python-version: "3.12"
-      - name: Fetch, patch, brand and compile
+      - name: Compile
         id: build
         working-directory: C:/ungoogled-chromium-windows
         run: |
@@ -1686,7 +1686,7 @@ jobs:
           else
             exit "${code}"
           fi
-      - name: Report failure
+      - name: Show errors
         if: ${{ failure() }}
         run: |
           if [ -f "${RUNNER_TEMP}/engine.log" ]; then
@@ -1695,7 +1695,7 @@ jobs:
             body="$( { tr '\r' '\n' < "${RUNNER_TEMP}/engine.log" | grep -v -e '^[[:space:]]*$' -e 'Skipping non-existent path' | tail -n 25; echo "Last stage: $(grep '^== Kite: ' "${RUNNER_TEMP}/engine.log" | tail -1)"; echo "Free disk: $(df -h . | tail -1)"; } | cut -c1-300 | sed -e 's/%/%25/g' | awk '{printf "%s%%0A", $0}')"
             echo "::error title=Windows arm64 part 1 failed (last lines)::${body}"
           fi
-      - name: Save the build tree
+      - name: Pack build
         if: ${{ steps.build.outputs.status == 'running' }}
         run: |
           set +e
@@ -1705,7 +1705,7 @@ jobs:
           grep -iE "warning|cannot|error" "${RUNNER_TEMP}/7z.log" | head -20 || true
           echo "Archive: $(du -h C:/ungoogled-chromium-windows/artifacts.zip | cut -f1). Free disk: $(df -h . | tail -1 | awk '{print $4}')"
           [ "${code}" -le 1 ] || { echo "::error title=Could not save the build tree::7-Zip stopped with code ${code}."; tail -20 "${RUNNER_TEMP}/7z.log"; exit "${code}"; }
-      - name: Upload the build tree
+      - name: Upload build
         if: ${{ steps.build.outputs.status == 'running' }}
         uses: actions/upload-artifact@v4
         with:
@@ -1714,7 +1714,7 @@ jobs:
           overwrite: true
           compression-level: 0
           retention-days: 10
-      - name: Upload the installer and zip
+      - name: Upload installer and zip
         if: ${{ steps.build.outputs.status == 'completed' }}
         uses: actions/upload-artifact@v4
         with:
@@ -1735,32 +1735,32 @@ jobs:
     outputs:
       status: ${{ steps.build.outputs.status }}
     steps:
-      - name: Note the start time
+      - name: Start timer
         run: date +%s > "${RUNNER_TEMP}/job_start"
-      - name: Check out the engine build scripts
+      - name: Checkout build scripts
         uses: actions/checkout@v4
         with:
           repository: ${{ env.UPSTREAM_REPO }}
           ref: ${{ env.UPSTREAM_REF }}
           submodules: recursive
           persist-credentials: false
-      - name: Check out Kite
+      - name: Checkout
         uses: actions/checkout@v4
         with:
           path: kite
           persist-credentials: false
-      - name: Layer Kite onto the engine
+      - name: Apply Kite
         run: node kite/engine/overlay.mjs windows
-      - name: Prepare the build machine
+      - name: Setup
         uses: ./.github/actions/prepare
         with:
           python-version: "3.12"
-      - name: Download build tree
+      - name: Download build
         uses: actions/download-artifact@v4
         with:
           name: windows-build-arm64
           path: C:/ungoogled-chromium-windows/build
-      - name: Unpack build tree
+      - name: Unpack build
         working-directory: C:/ungoogled-chromium-windows/build
         run: |
           7z x artifacts.zip -y > /dev/null
@@ -1786,7 +1786,7 @@ jobs:
           else
             exit "${code}"
           fi
-      - name: Report failure
+      - name: Show errors
         if: ${{ failure() }}
         run: |
           if [ -f "${RUNNER_TEMP}/engine.log" ]; then
@@ -1795,7 +1795,7 @@ jobs:
             body="$( { tr '\r' '\n' < "${RUNNER_TEMP}/engine.log" | grep -v -e '^[[:space:]]*$' -e 'Skipping non-existent path' | tail -n 25; echo "Last stage: $(grep '^== Kite: ' "${RUNNER_TEMP}/engine.log" | tail -1)"; echo "Free disk: $(df -h . | tail -1)"; } | cut -c1-300 | sed -e 's/%/%25/g' | awk '{printf "%s%%0A", $0}')"
             echo "::error title=Windows arm64 part 2 failed (last lines)::${body}"
           fi
-      - name: Save the build tree
+      - name: Pack build
         if: ${{ steps.build.outputs.status == 'running' }}
         run: |
           set +e
@@ -1805,7 +1805,7 @@ jobs:
           grep -iE "warning|cannot|error" "${RUNNER_TEMP}/7z.log" | head -20 || true
           echo "Archive: $(du -h C:/ungoogled-chromium-windows/artifacts.zip | cut -f1). Free disk: $(df -h . | tail -1 | awk '{print $4}')"
           [ "${code}" -le 1 ] || { echo "::error title=Could not save the build tree::7-Zip stopped with code ${code}."; tail -20 "${RUNNER_TEMP}/7z.log"; exit "${code}"; }
-      - name: Upload the build tree
+      - name: Upload build
         if: ${{ steps.build.outputs.status == 'running' }}
         uses: actions/upload-artifact@v4
         with:
@@ -1814,7 +1814,7 @@ jobs:
           overwrite: true
           compression-level: 0
           retention-days: 10
-      - name: Upload the installer and zip
+      - name: Upload installer and zip
         if: ${{ steps.build.outputs.status == 'completed' }}
         uses: actions/upload-artifact@v4
         with:
@@ -1835,32 +1835,32 @@ jobs:
     outputs:
       status: ${{ steps.build.outputs.status }}
     steps:
-      - name: Note the start time
+      - name: Start timer
         run: date +%s > "${RUNNER_TEMP}/job_start"
-      - name: Check out the engine build scripts
+      - name: Checkout build scripts
         uses: actions/checkout@v4
         with:
           repository: ${{ env.UPSTREAM_REPO }}
           ref: ${{ env.UPSTREAM_REF }}
           submodules: recursive
           persist-credentials: false
-      - name: Check out Kite
+      - name: Checkout
         uses: actions/checkout@v4
         with:
           path: kite
           persist-credentials: false
-      - name: Layer Kite onto the engine
+      - name: Apply Kite
         run: node kite/engine/overlay.mjs windows
-      - name: Prepare the build machine
+      - name: Setup
         uses: ./.github/actions/prepare
         with:
           python-version: "3.12"
-      - name: Download build tree
+      - name: Download build
         uses: actions/download-artifact@v4
         with:
           name: windows-build-arm64
           path: C:/ungoogled-chromium-windows/build
-      - name: Unpack build tree
+      - name: Unpack build
         working-directory: C:/ungoogled-chromium-windows/build
         run: |
           7z x artifacts.zip -y > /dev/null
@@ -1886,7 +1886,7 @@ jobs:
           else
             exit "${code}"
           fi
-      - name: Report failure
+      - name: Show errors
         if: ${{ failure() }}
         run: |
           if [ -f "${RUNNER_TEMP}/engine.log" ]; then
@@ -1895,7 +1895,7 @@ jobs:
             body="$( { tr '\r' '\n' < "${RUNNER_TEMP}/engine.log" | grep -v -e '^[[:space:]]*$' -e 'Skipping non-existent path' | tail -n 25; echo "Last stage: $(grep '^== Kite: ' "${RUNNER_TEMP}/engine.log" | tail -1)"; echo "Free disk: $(df -h . | tail -1)"; } | cut -c1-300 | sed -e 's/%/%25/g' | awk '{printf "%s%%0A", $0}')"
             echo "::error title=Windows arm64 part 3 failed (last lines)::${body}"
           fi
-      - name: Save the build tree
+      - name: Pack build
         if: ${{ steps.build.outputs.status == 'running' }}
         run: |
           set +e
@@ -1905,7 +1905,7 @@ jobs:
           grep -iE "warning|cannot|error" "${RUNNER_TEMP}/7z.log" | head -20 || true
           echo "Archive: $(du -h C:/ungoogled-chromium-windows/artifacts.zip | cut -f1). Free disk: $(df -h . | tail -1 | awk '{print $4}')"
           [ "${code}" -le 1 ] || { echo "::error title=Could not save the build tree::7-Zip stopped with code ${code}."; tail -20 "${RUNNER_TEMP}/7z.log"; exit "${code}"; }
-      - name: Upload the build tree
+      - name: Upload build
         if: ${{ steps.build.outputs.status == 'running' }}
         uses: actions/upload-artifact@v4
         with:
@@ -1914,7 +1914,7 @@ jobs:
           overwrite: true
           compression-level: 0
           retention-days: 10
-      - name: Upload the installer and zip
+      - name: Upload installer and zip
         if: ${{ steps.build.outputs.status == 'completed' }}
         uses: actions/upload-artifact@v4
         with:
@@ -1935,32 +1935,32 @@ jobs:
     outputs:
       status: ${{ steps.build.outputs.status }}
     steps:
-      - name: Note the start time
+      - name: Start timer
         run: date +%s > "${RUNNER_TEMP}/job_start"
-      - name: Check out the engine build scripts
+      - name: Checkout build scripts
         uses: actions/checkout@v4
         with:
           repository: ${{ env.UPSTREAM_REPO }}
           ref: ${{ env.UPSTREAM_REF }}
           submodules: recursive
           persist-credentials: false
-      - name: Check out Kite
+      - name: Checkout
         uses: actions/checkout@v4
         with:
           path: kite
           persist-credentials: false
-      - name: Layer Kite onto the engine
+      - name: Apply Kite
         run: node kite/engine/overlay.mjs windows
-      - name: Prepare the build machine
+      - name: Setup
         uses: ./.github/actions/prepare
         with:
           python-version: "3.12"
-      - name: Download build tree
+      - name: Download build
         uses: actions/download-artifact@v4
         with:
           name: windows-build-arm64
           path: C:/ungoogled-chromium-windows/build
-      - name: Unpack build tree
+      - name: Unpack build
         working-directory: C:/ungoogled-chromium-windows/build
         run: |
           7z x artifacts.zip -y > /dev/null
@@ -1986,7 +1986,7 @@ jobs:
           else
             exit "${code}"
           fi
-      - name: Report failure
+      - name: Show errors
         if: ${{ failure() }}
         run: |
           if [ -f "${RUNNER_TEMP}/engine.log" ]; then
@@ -1995,7 +1995,7 @@ jobs:
             body="$( { tr '\r' '\n' < "${RUNNER_TEMP}/engine.log" | grep -v -e '^[[:space:]]*$' -e 'Skipping non-existent path' | tail -n 25; echo "Last stage: $(grep '^== Kite: ' "${RUNNER_TEMP}/engine.log" | tail -1)"; echo "Free disk: $(df -h . | tail -1)"; } | cut -c1-300 | sed -e 's/%/%25/g' | awk '{printf "%s%%0A", $0}')"
             echo "::error title=Windows arm64 part 4 failed (last lines)::${body}"
           fi
-      - name: Save the build tree
+      - name: Pack build
         if: ${{ steps.build.outputs.status == 'running' }}
         run: |
           set +e
@@ -2005,7 +2005,7 @@ jobs:
           grep -iE "warning|cannot|error" "${RUNNER_TEMP}/7z.log" | head -20 || true
           echo "Archive: $(du -h C:/ungoogled-chromium-windows/artifacts.zip | cut -f1). Free disk: $(df -h . | tail -1 | awk '{print $4}')"
           [ "${code}" -le 1 ] || { echo "::error title=Could not save the build tree::7-Zip stopped with code ${code}."; tail -20 "${RUNNER_TEMP}/7z.log"; exit "${code}"; }
-      - name: Upload the build tree
+      - name: Upload build
         if: ${{ steps.build.outputs.status == 'running' }}
         uses: actions/upload-artifact@v4
         with:
@@ -2014,7 +2014,7 @@ jobs:
           overwrite: true
           compression-level: 0
           retention-days: 10
-      - name: Upload the installer and zip
+      - name: Upload installer and zip
         if: ${{ steps.build.outputs.status == 'completed' }}
         uses: actions/upload-artifact@v4
         with:
@@ -2035,32 +2035,32 @@ jobs:
     outputs:
       status: ${{ steps.build.outputs.status }}
     steps:
-      - name: Note the start time
+      - name: Start timer
         run: date +%s > "${RUNNER_TEMP}/job_start"
-      - name: Check out the engine build scripts
+      - name: Checkout build scripts
         uses: actions/checkout@v4
         with:
           repository: ${{ env.UPSTREAM_REPO }}
           ref: ${{ env.UPSTREAM_REF }}
           submodules: recursive
           persist-credentials: false
-      - name: Check out Kite
+      - name: Checkout
         uses: actions/checkout@v4
         with:
           path: kite
           persist-credentials: false
-      - name: Layer Kite onto the engine
+      - name: Apply Kite
         run: node kite/engine/overlay.mjs windows
-      - name: Prepare the build machine
+      - name: Setup
         uses: ./.github/actions/prepare
         with:
           python-version: "3.12"
-      - name: Download build tree
+      - name: Download build
         uses: actions/download-artifact@v4
         with:
           name: windows-build-arm64
           path: C:/ungoogled-chromium-windows/build
-      - name: Unpack build tree
+      - name: Unpack build
         working-directory: C:/ungoogled-chromium-windows/build
         run: |
           7z x artifacts.zip -y > /dev/null
@@ -2086,7 +2086,7 @@ jobs:
           else
             exit "${code}"
           fi
-      - name: Report failure
+      - name: Show errors
         if: ${{ failure() }}
         run: |
           if [ -f "${RUNNER_TEMP}/engine.log" ]; then
@@ -2095,7 +2095,7 @@ jobs:
             body="$( { tr '\r' '\n' < "${RUNNER_TEMP}/engine.log" | grep -v -e '^[[:space:]]*$' -e 'Skipping non-existent path' | tail -n 25; echo "Last stage: $(grep '^== Kite: ' "${RUNNER_TEMP}/engine.log" | tail -1)"; echo "Free disk: $(df -h . | tail -1)"; } | cut -c1-300 | sed -e 's/%/%25/g' | awk '{printf "%s%%0A", $0}')"
             echo "::error title=Windows arm64 part 5 failed (last lines)::${body}"
           fi
-      - name: Save the build tree
+      - name: Pack build
         if: ${{ steps.build.outputs.status == 'running' }}
         run: |
           set +e
@@ -2105,7 +2105,7 @@ jobs:
           grep -iE "warning|cannot|error" "${RUNNER_TEMP}/7z.log" | head -20 || true
           echo "Archive: $(du -h C:/ungoogled-chromium-windows/artifacts.zip | cut -f1). Free disk: $(df -h . | tail -1 | awk '{print $4}')"
           [ "${code}" -le 1 ] || { echo "::error title=Could not save the build tree::7-Zip stopped with code ${code}."; tail -20 "${RUNNER_TEMP}/7z.log"; exit "${code}"; }
-      - name: Upload the build tree
+      - name: Upload build
         if: ${{ steps.build.outputs.status == 'running' }}
         uses: actions/upload-artifact@v4
         with:
@@ -2114,7 +2114,7 @@ jobs:
           overwrite: true
           compression-level: 0
           retention-days: 10
-      - name: Upload the installer and zip
+      - name: Upload installer and zip
         if: ${{ steps.build.outputs.status == 'completed' }}
         uses: actions/upload-artifact@v4
         with:
@@ -2135,32 +2135,32 @@ jobs:
     outputs:
       status: ${{ steps.build.outputs.status }}
     steps:
-      - name: Note the start time
+      - name: Start timer
         run: date +%s > "${RUNNER_TEMP}/job_start"
-      - name: Check out the engine build scripts
+      - name: Checkout build scripts
         uses: actions/checkout@v4
         with:
           repository: ${{ env.UPSTREAM_REPO }}
           ref: ${{ env.UPSTREAM_REF }}
           submodules: recursive
           persist-credentials: false
-      - name: Check out Kite
+      - name: Checkout
         uses: actions/checkout@v4
         with:
           path: kite
           persist-credentials: false
-      - name: Layer Kite onto the engine
+      - name: Apply Kite
         run: node kite/engine/overlay.mjs windows
-      - name: Prepare the build machine
+      - name: Setup
         uses: ./.github/actions/prepare
         with:
           python-version: "3.12"
-      - name: Download build tree
+      - name: Download build
         uses: actions/download-artifact@v4
         with:
           name: windows-build-arm64
           path: C:/ungoogled-chromium-windows/build
-      - name: Unpack build tree
+      - name: Unpack build
         working-directory: C:/ungoogled-chromium-windows/build
         run: |
           7z x artifacts.zip -y > /dev/null
@@ -2186,7 +2186,7 @@ jobs:
           else
             exit "${code}"
           fi
-      - name: Report failure
+      - name: Show errors
         if: ${{ failure() }}
         run: |
           if [ -f "${RUNNER_TEMP}/engine.log" ]; then
@@ -2195,7 +2195,7 @@ jobs:
             body="$( { tr '\r' '\n' < "${RUNNER_TEMP}/engine.log" | grep -v -e '^[[:space:]]*$' -e 'Skipping non-existent path' | tail -n 25; echo "Last stage: $(grep '^== Kite: ' "${RUNNER_TEMP}/engine.log" | tail -1)"; echo "Free disk: $(df -h . | tail -1)"; } | cut -c1-300 | sed -e 's/%/%25/g' | awk '{printf "%s%%0A", $0}')"
             echo "::error title=Windows arm64 part 6 failed (last lines)::${body}"
           fi
-      - name: Save the build tree
+      - name: Pack build
         if: ${{ steps.build.outputs.status == 'running' }}
         run: |
           set +e
@@ -2205,7 +2205,7 @@ jobs:
           grep -iE "warning|cannot|error" "${RUNNER_TEMP}/7z.log" | head -20 || true
           echo "Archive: $(du -h C:/ungoogled-chromium-windows/artifacts.zip | cut -f1). Free disk: $(df -h . | tail -1 | awk '{print $4}')"
           [ "${code}" -le 1 ] || { echo "::error title=Could not save the build tree::7-Zip stopped with code ${code}."; tail -20 "${RUNNER_TEMP}/7z.log"; exit "${code}"; }
-      - name: Upload the build tree
+      - name: Upload build
         if: ${{ steps.build.outputs.status == 'running' }}
         uses: actions/upload-artifact@v4
         with:
@@ -2214,7 +2214,7 @@ jobs:
           overwrite: true
           compression-level: 0
           retention-days: 10
-      - name: Upload the installer and zip
+      - name: Upload installer and zip
         if: ${{ steps.build.outputs.status == 'completed' }}
         uses: actions/upload-artifact@v4
         with:
@@ -2235,32 +2235,32 @@ jobs:
     outputs:
       status: ${{ steps.build.outputs.status }}
     steps:
-      - name: Note the start time
+      - name: Start timer
         run: date +%s > "${RUNNER_TEMP}/job_start"
-      - name: Check out the engine build scripts
+      - name: Checkout build scripts
         uses: actions/checkout@v4
         with:
           repository: ${{ env.UPSTREAM_REPO }}
           ref: ${{ env.UPSTREAM_REF }}
           submodules: recursive
           persist-credentials: false
-      - name: Check out Kite
+      - name: Checkout
         uses: actions/checkout@v4
         with:
           path: kite
           persist-credentials: false
-      - name: Layer Kite onto the engine
+      - name: Apply Kite
         run: node kite/engine/overlay.mjs windows
-      - name: Prepare the build machine
+      - name: Setup
         uses: ./.github/actions/prepare
         with:
           python-version: "3.12"
-      - name: Download build tree
+      - name: Download build
         uses: actions/download-artifact@v4
         with:
           name: windows-build-arm64
           path: C:/ungoogled-chromium-windows/build
-      - name: Unpack build tree
+      - name: Unpack build
         working-directory: C:/ungoogled-chromium-windows/build
         run: |
           7z x artifacts.zip -y > /dev/null
@@ -2286,7 +2286,7 @@ jobs:
           else
             exit "${code}"
           fi
-      - name: Report failure
+      - name: Show errors
         if: ${{ failure() }}
         run: |
           if [ -f "${RUNNER_TEMP}/engine.log" ]; then
@@ -2295,7 +2295,7 @@ jobs:
             body="$( { tr '\r' '\n' < "${RUNNER_TEMP}/engine.log" | grep -v -e '^[[:space:]]*$' -e 'Skipping non-existent path' | tail -n 25; echo "Last stage: $(grep '^== Kite: ' "${RUNNER_TEMP}/engine.log" | tail -1)"; echo "Free disk: $(df -h . | tail -1)"; } | cut -c1-300 | sed -e 's/%/%25/g' | awk '{printf "%s%%0A", $0}')"
             echo "::error title=Windows arm64 part 7 failed (last lines)::${body}"
           fi
-      - name: Save the build tree
+      - name: Pack build
         if: ${{ steps.build.outputs.status == 'running' }}
         run: |
           set +e
@@ -2305,7 +2305,7 @@ jobs:
           grep -iE "warning|cannot|error" "${RUNNER_TEMP}/7z.log" | head -20 || true
           echo "Archive: $(du -h C:/ungoogled-chromium-windows/artifacts.zip | cut -f1). Free disk: $(df -h . | tail -1 | awk '{print $4}')"
           [ "${code}" -le 1 ] || { echo "::error title=Could not save the build tree::7-Zip stopped with code ${code}."; tail -20 "${RUNNER_TEMP}/7z.log"; exit "${code}"; }
-      - name: Upload the build tree
+      - name: Upload build
         if: ${{ steps.build.outputs.status == 'running' }}
         uses: actions/upload-artifact@v4
         with:
@@ -2314,7 +2314,7 @@ jobs:
           overwrite: true
           compression-level: 0
           retention-days: 10
-      - name: Upload the installer and zip
+      - name: Upload installer and zip
         if: ${{ steps.build.outputs.status == 'completed' }}
         uses: actions/upload-artifact@v4
         with:
@@ -2335,32 +2335,32 @@ jobs:
     outputs:
       status: ${{ steps.build.outputs.status }}
     steps:
-      - name: Note the start time
+      - name: Start timer
         run: date +%s > "${RUNNER_TEMP}/job_start"
-      - name: Check out the engine build scripts
+      - name: Checkout build scripts
         uses: actions/checkout@v4
         with:
           repository: ${{ env.UPSTREAM_REPO }}
           ref: ${{ env.UPSTREAM_REF }}
           submodules: recursive
           persist-credentials: false
-      - name: Check out Kite
+      - name: Checkout
         uses: actions/checkout@v4
         with:
           path: kite
           persist-credentials: false
-      - name: Layer Kite onto the engine
+      - name: Apply Kite
         run: node kite/engine/overlay.mjs windows
-      - name: Prepare the build machine
+      - name: Setup
         uses: ./.github/actions/prepare
         with:
           python-version: "3.12"
-      - name: Download build tree
+      - name: Download build
         uses: actions/download-artifact@v4
         with:
           name: windows-build-arm64
           path: C:/ungoogled-chromium-windows/build
-      - name: Unpack build tree
+      - name: Unpack build
         working-directory: C:/ungoogled-chromium-windows/build
         run: |
           7z x artifacts.zip -y > /dev/null
@@ -2386,7 +2386,7 @@ jobs:
           else
             exit "${code}"
           fi
-      - name: Report failure
+      - name: Show errors
         if: ${{ failure() }}
         run: |
           if [ -f "${RUNNER_TEMP}/engine.log" ]; then
@@ -2395,7 +2395,7 @@ jobs:
             body="$( { tr '\r' '\n' < "${RUNNER_TEMP}/engine.log" | grep -v -e '^[[:space:]]*$' -e 'Skipping non-existent path' | tail -n 25; echo "Last stage: $(grep '^== Kite: ' "${RUNNER_TEMP}/engine.log" | tail -1)"; echo "Free disk: $(df -h . | tail -1)"; } | cut -c1-300 | sed -e 's/%/%25/g' | awk '{printf "%s%%0A", $0}')"
             echo "::error title=Windows arm64 part 8 failed (last lines)::${body}"
           fi
-      - name: Save the build tree
+      - name: Pack build
         if: ${{ steps.build.outputs.status == 'running' }}
         run: |
           set +e
@@ -2405,7 +2405,7 @@ jobs:
           grep -iE "warning|cannot|error" "${RUNNER_TEMP}/7z.log" | head -20 || true
           echo "Archive: $(du -h C:/ungoogled-chromium-windows/artifacts.zip | cut -f1). Free disk: $(df -h . | tail -1 | awk '{print $4}')"
           [ "${code}" -le 1 ] || { echo "::error title=Could not save the build tree::7-Zip stopped with code ${code}."; tail -20 "${RUNNER_TEMP}/7z.log"; exit "${code}"; }
-      - name: Upload the build tree
+      - name: Upload build
         if: ${{ steps.build.outputs.status == 'running' }}
         uses: actions/upload-artifact@v4
         with:
@@ -2414,7 +2414,7 @@ jobs:
           overwrite: true
           compression-level: 0
           retention-days: 10
-      - name: Upload the installer and zip
+      - name: Upload installer and zip
         if: ${{ steps.build.outputs.status == 'completed' }}
         uses: actions/upload-artifact@v4
         with:
@@ -2435,32 +2435,32 @@ jobs:
     outputs:
       status: ${{ steps.build.outputs.status }}
     steps:
-      - name: Note the start time
+      - name: Start timer
         run: date +%s > "${RUNNER_TEMP}/job_start"
-      - name: Check out the engine build scripts
+      - name: Checkout build scripts
         uses: actions/checkout@v4
         with:
           repository: ${{ env.UPSTREAM_REPO }}
           ref: ${{ env.UPSTREAM_REF }}
           submodules: recursive
           persist-credentials: false
-      - name: Check out Kite
+      - name: Checkout
         uses: actions/checkout@v4
         with:
           path: kite
           persist-credentials: false
-      - name: Layer Kite onto the engine
+      - name: Apply Kite
         run: node kite/engine/overlay.mjs windows
-      - name: Prepare the build machine
+      - name: Setup
         uses: ./.github/actions/prepare
         with:
           python-version: "3.12"
-      - name: Download build tree
+      - name: Download build
         uses: actions/download-artifact@v4
         with:
           name: windows-build-arm64
           path: C:/ungoogled-chromium-windows/build
-      - name: Unpack build tree
+      - name: Unpack build
         working-directory: C:/ungoogled-chromium-windows/build
         run: |
           7z x artifacts.zip -y > /dev/null
@@ -2486,7 +2486,7 @@ jobs:
           else
             exit "${code}"
           fi
-      - name: Report failure
+      - name: Show errors
         if: ${{ failure() }}
         run: |
           if [ -f "${RUNNER_TEMP}/engine.log" ]; then
@@ -2495,7 +2495,7 @@ jobs:
             body="$( { tr '\r' '\n' < "${RUNNER_TEMP}/engine.log" | grep -v -e '^[[:space:]]*$' -e 'Skipping non-existent path' | tail -n 25; echo "Last stage: $(grep '^== Kite: ' "${RUNNER_TEMP}/engine.log" | tail -1)"; echo "Free disk: $(df -h . | tail -1)"; } | cut -c1-300 | sed -e 's/%/%25/g' | awk '{printf "%s%%0A", $0}')"
             echo "::error title=Windows arm64 part 9 failed (last lines)::${body}"
           fi
-      - name: Save the build tree
+      - name: Pack build
         if: ${{ steps.build.outputs.status == 'running' }}
         run: |
           set +e
@@ -2505,7 +2505,7 @@ jobs:
           grep -iE "warning|cannot|error" "${RUNNER_TEMP}/7z.log" | head -20 || true
           echo "Archive: $(du -h C:/ungoogled-chromium-windows/artifacts.zip | cut -f1). Free disk: $(df -h . | tail -1 | awk '{print $4}')"
           [ "${code}" -le 1 ] || { echo "::error title=Could not save the build tree::7-Zip stopped with code ${code}."; tail -20 "${RUNNER_TEMP}/7z.log"; exit "${code}"; }
-      - name: Upload the build tree
+      - name: Upload build
         if: ${{ steps.build.outputs.status == 'running' }}
         uses: actions/upload-artifact@v4
         with:
@@ -2514,7 +2514,7 @@ jobs:
           overwrite: true
           compression-level: 0
           retention-days: 10
-      - name: Upload the installer and zip
+      - name: Upload installer and zip
         if: ${{ steps.build.outputs.status == 'completed' }}
         uses: actions/upload-artifact@v4
         with:
@@ -2535,32 +2535,32 @@ jobs:
     outputs:
       status: ${{ steps.build.outputs.status }}
     steps:
-      - name: Note the start time
+      - name: Start timer
         run: date +%s > "${RUNNER_TEMP}/job_start"
-      - name: Check out the engine build scripts
+      - name: Checkout build scripts
         uses: actions/checkout@v4
         with:
           repository: ${{ env.UPSTREAM_REPO }}
           ref: ${{ env.UPSTREAM_REF }}
           submodules: recursive
           persist-credentials: false
-      - name: Check out Kite
+      - name: Checkout
         uses: actions/checkout@v4
         with:
           path: kite
           persist-credentials: false
-      - name: Layer Kite onto the engine
+      - name: Apply Kite
         run: node kite/engine/overlay.mjs windows
-      - name: Prepare the build machine
+      - name: Setup
         uses: ./.github/actions/prepare
         with:
           python-version: "3.12"
-      - name: Download build tree
+      - name: Download build
         uses: actions/download-artifact@v4
         with:
           name: windows-build-arm64
           path: C:/ungoogled-chromium-windows/build
-      - name: Unpack build tree
+      - name: Unpack build
         working-directory: C:/ungoogled-chromium-windows/build
         run: |
           7z x artifacts.zip -y > /dev/null
@@ -2586,7 +2586,7 @@ jobs:
           else
             exit "${code}"
           fi
-      - name: Report failure
+      - name: Show errors
         if: ${{ failure() }}
         run: |
           if [ -f "${RUNNER_TEMP}/engine.log" ]; then
@@ -2595,7 +2595,7 @@ jobs:
             body="$( { tr '\r' '\n' < "${RUNNER_TEMP}/engine.log" | grep -v -e '^[[:space:]]*$' -e 'Skipping non-existent path' | tail -n 25; echo "Last stage: $(grep '^== Kite: ' "${RUNNER_TEMP}/engine.log" | tail -1)"; echo "Free disk: $(df -h . | tail -1)"; } | cut -c1-300 | sed -e 's/%/%25/g' | awk '{printf "%s%%0A", $0}')"
             echo "::error title=Windows arm64 part 10 failed (last lines)::${body}"
           fi
-      - name: Save the build tree
+      - name: Pack build
         if: ${{ steps.build.outputs.status == 'running' }}
         run: |
           set +e
@@ -2605,7 +2605,7 @@ jobs:
           grep -iE "warning|cannot|error" "${RUNNER_TEMP}/7z.log" | head -20 || true
           echo "Archive: $(du -h C:/ungoogled-chromium-windows/artifacts.zip | cut -f1). Free disk: $(df -h . | tail -1 | awk '{print $4}')"
           [ "${code}" -le 1 ] || { echo "::error title=Could not save the build tree::7-Zip stopped with code ${code}."; tail -20 "${RUNNER_TEMP}/7z.log"; exit "${code}"; }
-      - name: Upload the build tree
+      - name: Upload build
         if: ${{ steps.build.outputs.status == 'running' }}
         uses: actions/upload-artifact@v4
         with:
@@ -2614,7 +2614,7 @@ jobs:
           overwrite: true
           compression-level: 0
           retention-days: 10
-      - name: Upload the installer and zip
+      - name: Upload installer and zip
         if: ${{ steps.build.outputs.status == 'completed' }}
         uses: actions/upload-artifact@v4
         with:
@@ -2635,32 +2635,32 @@ jobs:
     outputs:
       status: ${{ steps.build.outputs.status }}
     steps:
-      - name: Note the start time
+      - name: Start timer
         run: date +%s > "${RUNNER_TEMP}/job_start"
-      - name: Check out the engine build scripts
+      - name: Checkout build scripts
         uses: actions/checkout@v4
         with:
           repository: ${{ env.UPSTREAM_REPO }}
           ref: ${{ env.UPSTREAM_REF }}
           submodules: recursive
           persist-credentials: false
-      - name: Check out Kite
+      - name: Checkout
         uses: actions/checkout@v4
         with:
           path: kite
           persist-credentials: false
-      - name: Layer Kite onto the engine
+      - name: Apply Kite
         run: node kite/engine/overlay.mjs windows
-      - name: Prepare the build machine
+      - name: Setup
         uses: ./.github/actions/prepare
         with:
           python-version: "3.12"
-      - name: Download build tree
+      - name: Download build
         uses: actions/download-artifact@v4
         with:
           name: windows-build-arm64
           path: C:/ungoogled-chromium-windows/build
-      - name: Unpack build tree
+      - name: Unpack build
         working-directory: C:/ungoogled-chromium-windows/build
         run: |
           7z x artifacts.zip -y > /dev/null
@@ -2686,7 +2686,7 @@ jobs:
           else
             exit "${code}"
           fi
-      - name: Report failure
+      - name: Show errors
         if: ${{ failure() }}
         run: |
           if [ -f "${RUNNER_TEMP}/engine.log" ]; then
@@ -2695,7 +2695,7 @@ jobs:
             body="$( { tr '\r' '\n' < "${RUNNER_TEMP}/engine.log" | grep -v -e '^[[:space:]]*$' -e 'Skipping non-existent path' | tail -n 25; echo "Last stage: $(grep '^== Kite: ' "${RUNNER_TEMP}/engine.log" | tail -1)"; echo "Free disk: $(df -h . | tail -1)"; } | cut -c1-300 | sed -e 's/%/%25/g' | awk '{printf "%s%%0A", $0}')"
             echo "::error title=Windows arm64 part 11 failed (last lines)::${body}"
           fi
-      - name: Save the build tree
+      - name: Pack build
         if: ${{ steps.build.outputs.status == 'running' }}
         run: |
           set +e
@@ -2705,7 +2705,7 @@ jobs:
           grep -iE "warning|cannot|error" "${RUNNER_TEMP}/7z.log" | head -20 || true
           echo "Archive: $(du -h C:/ungoogled-chromium-windows/artifacts.zip | cut -f1). Free disk: $(df -h . | tail -1 | awk '{print $4}')"
           [ "${code}" -le 1 ] || { echo "::error title=Could not save the build tree::7-Zip stopped with code ${code}."; tail -20 "${RUNNER_TEMP}/7z.log"; exit "${code}"; }
-      - name: Upload the build tree
+      - name: Upload build
         if: ${{ steps.build.outputs.status == 'running' }}
         uses: actions/upload-artifact@v4
         with:
@@ -2714,7 +2714,7 @@ jobs:
           overwrite: true
           compression-level: 0
           retention-days: 10
-      - name: Upload the installer and zip
+      - name: Upload installer and zip
         if: ${{ steps.build.outputs.status == 'completed' }}
         uses: actions/upload-artifact@v4
         with:
@@ -2735,32 +2735,32 @@ jobs:
     outputs:
       status: ${{ steps.build.outputs.status }}
     steps:
-      - name: Note the start time
+      - name: Start timer
         run: date +%s > "${RUNNER_TEMP}/job_start"
-      - name: Check out the engine build scripts
+      - name: Checkout build scripts
         uses: actions/checkout@v4
         with:
           repository: ${{ env.UPSTREAM_REPO }}
           ref: ${{ env.UPSTREAM_REF }}
           submodules: recursive
           persist-credentials: false
-      - name: Check out Kite
+      - name: Checkout
         uses: actions/checkout@v4
         with:
           path: kite
           persist-credentials: false
-      - name: Layer Kite onto the engine
+      - name: Apply Kite
         run: node kite/engine/overlay.mjs windows
-      - name: Prepare the build machine
+      - name: Setup
         uses: ./.github/actions/prepare
         with:
           python-version: "3.12"
-      - name: Download build tree
+      - name: Download build
         uses: actions/download-artifact@v4
         with:
           name: windows-build-arm64
           path: C:/ungoogled-chromium-windows/build
-      - name: Unpack build tree
+      - name: Unpack build
         working-directory: C:/ungoogled-chromium-windows/build
         run: |
           7z x artifacts.zip -y > /dev/null
@@ -2786,7 +2786,7 @@ jobs:
           else
             exit "${code}"
           fi
-      - name: Report failure
+      - name: Show errors
         if: ${{ failure() }}
         run: |
           if [ -f "${RUNNER_TEMP}/engine.log" ]; then
@@ -2795,7 +2795,7 @@ jobs:
             body="$( { tr '\r' '\n' < "${RUNNER_TEMP}/engine.log" | grep -v -e '^[[:space:]]*$' -e 'Skipping non-existent path' | tail -n 25; echo "Last stage: $(grep '^== Kite: ' "${RUNNER_TEMP}/engine.log" | tail -1)"; echo "Free disk: $(df -h . | tail -1)"; } | cut -c1-300 | sed -e 's/%/%25/g' | awk '{printf "%s%%0A", $0}')"
             echo "::error title=Windows arm64 part 12 failed (last lines)::${body}"
           fi
-      - name: Save the build tree
+      - name: Pack build
         if: ${{ steps.build.outputs.status == 'running' }}
         run: |
           set +e
@@ -2805,7 +2805,7 @@ jobs:
           grep -iE "warning|cannot|error" "${RUNNER_TEMP}/7z.log" | head -20 || true
           echo "Archive: $(du -h C:/ungoogled-chromium-windows/artifacts.zip | cut -f1). Free disk: $(df -h . | tail -1 | awk '{print $4}')"
           [ "${code}" -le 1 ] || { echo "::error title=Could not save the build tree::7-Zip stopped with code ${code}."; tail -20 "${RUNNER_TEMP}/7z.log"; exit "${code}"; }
-      - name: Upload the build tree
+      - name: Upload build
         if: ${{ steps.build.outputs.status == 'running' }}
         uses: actions/upload-artifact@v4
         with:
@@ -2814,7 +2814,7 @@ jobs:
           overwrite: true
           compression-level: 0
           retention-days: 10
-      - name: Upload the installer and zip
+      - name: Upload installer and zip
         if: ${{ steps.build.outputs.status == 'completed' }}
         uses: actions/upload-artifact@v4
         with:
@@ -2835,32 +2835,32 @@ jobs:
     outputs:
       status: ${{ steps.build.outputs.status }}
     steps:
-      - name: Note the start time
+      - name: Start timer
         run: date +%s > "${RUNNER_TEMP}/job_start"
-      - name: Check out the engine build scripts
+      - name: Checkout build scripts
         uses: actions/checkout@v4
         with:
           repository: ${{ env.UPSTREAM_REPO }}
           ref: ${{ env.UPSTREAM_REF }}
           submodules: recursive
           persist-credentials: false
-      - name: Check out Kite
+      - name: Checkout
         uses: actions/checkout@v4
         with:
           path: kite
           persist-credentials: false
-      - name: Layer Kite onto the engine
+      - name: Apply Kite
         run: node kite/engine/overlay.mjs windows
-      - name: Prepare the build machine
+      - name: Setup
         uses: ./.github/actions/prepare
         with:
           python-version: "3.12"
-      - name: Download build tree
+      - name: Download build
         uses: actions/download-artifact@v4
         with:
           name: windows-build-arm64
           path: C:/ungoogled-chromium-windows/build
-      - name: Unpack build tree
+      - name: Unpack build
         working-directory: C:/ungoogled-chromium-windows/build
         run: |
           7z x artifacts.zip -y > /dev/null
@@ -2886,7 +2886,7 @@ jobs:
           else
             exit "${code}"
           fi
-      - name: Report failure
+      - name: Show errors
         if: ${{ failure() }}
         run: |
           if [ -f "${RUNNER_TEMP}/engine.log" ]; then
@@ -2895,7 +2895,7 @@ jobs:
             body="$( { tr '\r' '\n' < "${RUNNER_TEMP}/engine.log" | grep -v -e '^[[:space:]]*$' -e 'Skipping non-existent path' | tail -n 25; echo "Last stage: $(grep '^== Kite: ' "${RUNNER_TEMP}/engine.log" | tail -1)"; echo "Free disk: $(df -h . | tail -1)"; } | cut -c1-300 | sed -e 's/%/%25/g' | awk '{printf "%s%%0A", $0}')"
             echo "::error title=Windows arm64 part 13 failed (last lines)::${body}"
           fi
-      - name: Save the build tree
+      - name: Pack build
         if: ${{ steps.build.outputs.status == 'running' }}
         run: |
           set +e
@@ -2905,7 +2905,7 @@ jobs:
           grep -iE "warning|cannot|error" "${RUNNER_TEMP}/7z.log" | head -20 || true
           echo "Archive: $(du -h C:/ungoogled-chromium-windows/artifacts.zip | cut -f1). Free disk: $(df -h . | tail -1 | awk '{print $4}')"
           [ "${code}" -le 1 ] || { echo "::error title=Could not save the build tree::7-Zip stopped with code ${code}."; tail -20 "${RUNNER_TEMP}/7z.log"; exit "${code}"; }
-      - name: Upload the build tree
+      - name: Upload build
         if: ${{ steps.build.outputs.status == 'running' }}
         uses: actions/upload-artifact@v4
         with:
@@ -2914,7 +2914,7 @@ jobs:
           overwrite: true
           compression-level: 0
           retention-days: 10
-      - name: Upload the installer and zip
+      - name: Upload installer and zip
         if: ${{ steps.build.outputs.status == 'completed' }}
         uses: actions/upload-artifact@v4
         with:
@@ -2935,32 +2935,32 @@ jobs:
     outputs:
       status: ${{ steps.build.outputs.status }}
     steps:
-      - name: Note the start time
+      - name: Start timer
         run: date +%s > "${RUNNER_TEMP}/job_start"
-      - name: Check out the engine build scripts
+      - name: Checkout build scripts
         uses: actions/checkout@v4
         with:
           repository: ${{ env.UPSTREAM_REPO }}
           ref: ${{ env.UPSTREAM_REF }}
           submodules: recursive
           persist-credentials: false
-      - name: Check out Kite
+      - name: Checkout
         uses: actions/checkout@v4
         with:
           path: kite
           persist-credentials: false
-      - name: Layer Kite onto the engine
+      - name: Apply Kite
         run: node kite/engine/overlay.mjs windows
-      - name: Prepare the build machine
+      - name: Setup
         uses: ./.github/actions/prepare
         with:
           python-version: "3.12"
-      - name: Download build tree
+      - name: Download build
         uses: actions/download-artifact@v4
         with:
           name: windows-build-arm64
           path: C:/ungoogled-chromium-windows/build
-      - name: Unpack build tree
+      - name: Unpack build
         working-directory: C:/ungoogled-chromium-windows/build
         run: |
           7z x artifacts.zip -y > /dev/null
@@ -2986,7 +2986,7 @@ jobs:
           else
             exit "${code}"
           fi
-      - name: Report failure
+      - name: Show errors
         if: ${{ failure() }}
         run: |
           if [ -f "${RUNNER_TEMP}/engine.log" ]; then
@@ -2995,7 +2995,7 @@ jobs:
             body="$( { tr '\r' '\n' < "${RUNNER_TEMP}/engine.log" | grep -v -e '^[[:space:]]*$' -e 'Skipping non-existent path' | tail -n 25; echo "Last stage: $(grep '^== Kite: ' "${RUNNER_TEMP}/engine.log" | tail -1)"; echo "Free disk: $(df -h . | tail -1)"; } | cut -c1-300 | sed -e 's/%/%25/g' | awk '{printf "%s%%0A", $0}')"
             echo "::error title=Windows arm64 part 14 failed (last lines)::${body}"
           fi
-      - name: Save the build tree
+      - name: Pack build
         if: ${{ steps.build.outputs.status == 'running' }}
         run: |
           set +e
@@ -3005,7 +3005,7 @@ jobs:
           grep -iE "warning|cannot|error" "${RUNNER_TEMP}/7z.log" | head -20 || true
           echo "Archive: $(du -h C:/ungoogled-chromium-windows/artifacts.zip | cut -f1). Free disk: $(df -h . | tail -1 | awk '{print $4}')"
           [ "${code}" -le 1 ] || { echo "::error title=Could not save the build tree::7-Zip stopped with code ${code}."; tail -20 "${RUNNER_TEMP}/7z.log"; exit "${code}"; }
-      - name: Upload the build tree
+      - name: Upload build
         if: ${{ steps.build.outputs.status == 'running' }}
         uses: actions/upload-artifact@v4
         with:
@@ -3014,7 +3014,7 @@ jobs:
           overwrite: true
           compression-level: 0
           retention-days: 10
-      - name: Upload the installer and zip
+      - name: Upload installer and zip
         if: ${{ steps.build.outputs.status == 'completed' }}
         uses: actions/upload-artifact@v4
         with:
@@ -3035,32 +3035,32 @@ jobs:
     outputs:
       status: ${{ steps.build.outputs.status }}
     steps:
-      - name: Note the start time
+      - name: Start timer
         run: date +%s > "${RUNNER_TEMP}/job_start"
-      - name: Check out the engine build scripts
+      - name: Checkout build scripts
         uses: actions/checkout@v4
         with:
           repository: ${{ env.UPSTREAM_REPO }}
           ref: ${{ env.UPSTREAM_REF }}
           submodules: recursive
           persist-credentials: false
-      - name: Check out Kite
+      - name: Checkout
         uses: actions/checkout@v4
         with:
           path: kite
           persist-credentials: false
-      - name: Layer Kite onto the engine
+      - name: Apply Kite
         run: node kite/engine/overlay.mjs windows
-      - name: Prepare the build machine
+      - name: Setup
         uses: ./.github/actions/prepare
         with:
           python-version: "3.12"
-      - name: Download build tree
+      - name: Download build
         uses: actions/download-artifact@v4
         with:
           name: windows-build-arm64
           path: C:/ungoogled-chromium-windows/build
-      - name: Unpack build tree
+      - name: Unpack build
         working-directory: C:/ungoogled-chromium-windows/build
         run: |
           7z x artifacts.zip -y > /dev/null
@@ -3086,7 +3086,7 @@ jobs:
           else
             exit "${code}"
           fi
-      - name: Report failure
+      - name: Show errors
         if: ${{ failure() }}
         run: |
           if [ -f "${RUNNER_TEMP}/engine.log" ]; then
@@ -3095,7 +3095,7 @@ jobs:
             body="$( { tr '\r' '\n' < "${RUNNER_TEMP}/engine.log" | grep -v -e '^[[:space:]]*$' -e 'Skipping non-existent path' | tail -n 25; echo "Last stage: $(grep '^== Kite: ' "${RUNNER_TEMP}/engine.log" | tail -1)"; echo "Free disk: $(df -h . | tail -1)"; } | cut -c1-300 | sed -e 's/%/%25/g' | awk '{printf "%s%%0A", $0}')"
             echo "::error title=Windows arm64 part 15 failed (last lines)::${body}"
           fi
-      - name: Save the build tree
+      - name: Pack build
         if: ${{ steps.build.outputs.status == 'running' }}
         run: |
           set +e
@@ -3105,7 +3105,7 @@ jobs:
           grep -iE "warning|cannot|error" "${RUNNER_TEMP}/7z.log" | head -20 || true
           echo "Archive: $(du -h C:/ungoogled-chromium-windows/artifacts.zip | cut -f1). Free disk: $(df -h . | tail -1 | awk '{print $4}')"
           [ "${code}" -le 1 ] || { echo "::error title=Could not save the build tree::7-Zip stopped with code ${code}."; tail -20 "${RUNNER_TEMP}/7z.log"; exit "${code}"; }
-      - name: Upload the build tree
+      - name: Upload build
         if: ${{ steps.build.outputs.status == 'running' }}
         uses: actions/upload-artifact@v4
         with:
@@ -3114,7 +3114,7 @@ jobs:
           overwrite: true
           compression-level: 0
           retention-days: 10
-      - name: Upload the installer and zip
+      - name: Upload installer and zip
         if: ${{ steps.build.outputs.status == 'completed' }}
         uses: actions/upload-artifact@v4
         with:
@@ -3133,32 +3133,32 @@ jobs:
     needs: windows_arm64_15
     if: needs.windows_arm64_15.outputs.status == 'running'
     steps:
-      - name: Note the start time
+      - name: Start timer
         run: date +%s > "${RUNNER_TEMP}/job_start"
-      - name: Check out the engine build scripts
+      - name: Checkout build scripts
         uses: actions/checkout@v4
         with:
           repository: ${{ env.UPSTREAM_REPO }}
           ref: ${{ env.UPSTREAM_REF }}
           submodules: recursive
           persist-credentials: false
-      - name: Check out Kite
+      - name: Checkout
         uses: actions/checkout@v4
         with:
           path: kite
           persist-credentials: false
-      - name: Layer Kite onto the engine
+      - name: Apply Kite
         run: node kite/engine/overlay.mjs windows
-      - name: Prepare the build machine
+      - name: Setup
         uses: ./.github/actions/prepare
         with:
           python-version: "3.12"
-      - name: Download build tree
+      - name: Download build
         uses: actions/download-artifact@v4
         with:
           name: windows-build-arm64
           path: C:/ungoogled-chromium-windows/build
-      - name: Unpack build tree
+      - name: Unpack build
         working-directory: C:/ungoogled-chromium-windows/build
         run: |
           7z x artifacts.zip -y > /dev/null
@@ -3184,7 +3184,7 @@ jobs:
           else
             exit "${code}"
           fi
-      - name: Report failure
+      - name: Show errors
         if: ${{ failure() }}
         run: |
           if [ -f "${RUNNER_TEMP}/engine.log" ]; then
@@ -3193,7 +3193,7 @@ jobs:
             body="$( { tr '\r' '\n' < "${RUNNER_TEMP}/engine.log" | grep -v -e '^[[:space:]]*$' -e 'Skipping non-existent path' | tail -n 25; echo "Last stage: $(grep '^== Kite: ' "${RUNNER_TEMP}/engine.log" | tail -1)"; echo "Free disk: $(df -h . | tail -1)"; } | cut -c1-300 | sed -e 's/%/%25/g' | awk '{printf "%s%%0A", $0}')"
             echo "::error title=Windows arm64 part 16 failed (last lines)::${body}"
           fi
-      - name: Upload the installer and zip
+      - name: Upload installer and zip
         if: ${{ success() }}
         uses: actions/upload-artifact@v4
         with:
@@ -3212,22 +3212,22 @@ jobs:
     needs: [windows_x64_16, windows_arm64_16]
     if: ${{ !cancelled() }}
     steps:
-      - name: Check out Kite
+      - name: Checkout
         uses: actions/checkout@v4
         with:
           path: kite
           persist-credentials: false
-      - name: Download what finished
+      - name: Download builds
         uses: actions/download-artifact@v4
         with:
           pattern: windows-raw-*
           path: raw
           merge-multiple: true
-      - name: Build the setup programs
+      - name: Build setup
         run: |
           version="$(bash kite/engine/version.sh "$KITE_CHANNEL" kite)"
           bash kite/engine/windows/setup.sh raw msi "$KITE_CHANNEL" "${version}" 2>&1 | tee "${RUNNER_TEMP}/engine.log"
-      - name: Build the MSI packages
+      - name: Build MSI
         if: ${{ !cancelled() }}
         run: |
           if ! ls raw/*_windows_*.zip >/dev/null 2>&1; then
@@ -3236,7 +3236,7 @@ jobs:
           fi
           version="$(bash kite/engine/version.sh "$KITE_CHANNEL" kite)"
           bash kite/engine/windows/msi.sh raw msi "$KITE_CHANNEL" "${version}" 2>&1 | tee "${RUNNER_TEMP}/engine.log"
-      - name: Report failure
+      - name: Show errors
         if: ${{ failure() }}
         run: |
           if [ -f "${RUNNER_TEMP}/engine.log" ]; then
@@ -3245,7 +3245,7 @@ jobs:
             body="$( { tr '\r' '\n' < "${RUNNER_TEMP}/engine.log" | grep -v -e '^[[:space:]]*$' -e 'Skipping non-existent path' | tail -n 25; echo "Last stage: $(grep '^== Kite: ' "${RUNNER_TEMP}/engine.log" | tail -1)"; echo "Free disk: $(df -h . | tail -1)"; } | cut -c1-300 | sed -e 's/%/%25/g' | awk '{printf "%s%%0A", $0}')"
             echo "::error title=MSI packaging failed (last lines)::${body}"
           fi
-      - name: Upload the installers
+      - name: Upload installers
         if: ${{ !cancelled() }}
         uses: actions/upload-artifact@v4
         with:
@@ -3258,7 +3258,7 @@ jobs:
           retention-days: 14
 
   release:
-    name: Add to the Nightly draft
+    name: Nightly draft
     runs-on: ubuntu-latest
     timeout-minutes: 60
     needs: [changes, windows_x64_16, windows_arm64_16, windows_msi]
@@ -3268,7 +3268,7 @@ jobs:
       id-token: write
       attestations: write
     steps:
-      - name: Check out Kite
+      - name: Checkout
         uses: actions/checkout@v4
         with:
           path: kite
@@ -3276,13 +3276,13 @@ jobs:
       - name: Version
         id: meta
         run: echo "version=$(bash kite/engine/version.sh "$KITE_CHANNEL" kite)" >> "$GITHUB_OUTPUT"
-      - name: Download what finished
+      - name: Download builds
         uses: actions/download-artifact@v4
         with:
           pattern: windows-raw-*
           path: raw
           merge-multiple: true
-      - name: Name the files
+      - name: Rename files
         run: |
           if [ -z "$(ls -A raw 2>/dev/null)" ]; then
             echo "::error title=Nothing to publish::No Windows build finished in this run."
@@ -3294,19 +3294,19 @@ jobs:
           cd release
           sha256sum * > SHA256SUMS-windows
           cat SHA256SUMS-windows
-      - name: Attest build provenance
+      - name: Attestation
         continue-on-error: true
         uses: actions/attest-build-provenance@v2
         with:
           subject-path: release/*
-      - name: Keep a copy with the run
+      - name: Upload artifact
         uses: actions/upload-artifact@v4
         with:
           name: kite-nightly-${{ steps.meta.outputs.version }}-windows
           path: release/
           compression-level: 0
           retention-days: 30
-      - name: Replace the Nightly draft
+      - name: Update nightly draft
         env:
           GH_TOKEN: ${{ github.token }}
           VERSION: ${{ steps.meta.outputs.version }}

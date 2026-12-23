@@ -1,4 +1,4 @@
-name: Linux packages for a release
+name: Linux packages
 
 on:
   workflow_dispatch:
@@ -30,7 +30,7 @@ defaults:
 
 jobs:
   packages:
-    name: Make .deb, .rpm and Flatpak
+    name: deb, rpm and Flatpak
     runs-on: ubuntu-latest
     timeout-minutes: 90
     permissions:
@@ -38,12 +38,12 @@ jobs:
       id-token: write
       attestations: write
     steps:
-      - name: Check out Kite
+      - name: Checkout
         uses: actions/checkout@v4
         with:
           path: kite
           persist-credentials: false
-      - name: Pick the release
+      - name: Pick release
         id: pick
         env:
           INPUT_TAG: ${{ inputs.tag }}
@@ -57,7 +57,7 @@ jobs:
           [ -n "${tag}" ] && [ -n "${channel}" ] || { echo "::error title=No release named::Put a line like v0.1.0-beta.1 beta in engine/rebuild/linux-packages.txt"; exit 1; }
           echo "tag=${tag}" >> "$GITHUB_OUTPUT"
           echo "channel=${channel}" >> "$GITHUB_OUTPUT"
-      - name: Download the Linux tarball
+      - name: Download tarball
         env:
           GH_TOKEN: ${{ github.token }}
           TAG: ${{ steps.pick.outputs.tag }}
@@ -66,26 +66,26 @@ jobs:
           gh release download "${TAG}" -R "${GITHUB_REPOSITORY}" -p "*_linux.tar.xz" -p "SHA256SUMS-linux" -D release
           (cd release && grep '_linux.tar.xz' SHA256SUMS-linux | sha256sum -c -)
           mv release/SHA256SUMS-linux old-sums
-      - name: Make the packages
+      - name: Build packages
         env:
           CHANNEL: ${{ steps.pick.outputs.channel }}
         run: bash kite/engine/linux/distro-packages.sh release "${CHANNEL}"
-      - name: Install the packages on Debian, Ubuntu, Fedora and openSUSE
+      - name: Test packages
         continue-on-error: true
         run: bash kite/engine/linux/try-packages.sh release
-      - name: Keep only the new files
+      - name: Clean up
         run: |
           rm release/*_linux.tar.xz
           cd release
           sha256sum * > ../new-sums
           { grep -vwF -f <(ls -1) ../old-sums || true; cat ../new-sums; } > SHA256SUMS-linux
           cat SHA256SUMS-linux
-      - name: Attest build provenance
+      - name: Attestation
         continue-on-error: true
         uses: actions/attest-build-provenance@v2
         with:
           subject-path: release/*
-      - name: Add the files to the release
+      - name: Upload to release
         env:
           GH_TOKEN: ${{ github.token }}
           TAG: ${{ steps.pick.outputs.tag }}

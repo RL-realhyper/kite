@@ -55,14 +55,14 @@ function triggers(channel, os, arch) {
   return `  workflow_dispatch:\n  push:\n    branches: [main]\n    paths:\n      - engine/rebuild/${os}-${archName(arch)}.txt`;
 }
 
-const checkoutKite = `      - name: Check out Kite
+const checkoutKite = `      - name: Checkout
         uses: actions/checkout@v4
         with:
           path: kite
           persist-credentials: false`;
 
 function checkoutEngine(submodules) {
-  return `      - name: Check out the engine build scripts
+  return `      - name: Checkout build scripts
         uses: actions/checkout@v4
         with:
           repository: \${{ env.UPSTREAM_REPO }}
@@ -72,7 +72,7 @@ function checkoutEngine(submodules) {
 ${checkoutKite}`;
 }
 
-const failureReport = (title) => `      - name: Report failure
+const failureReport = (title) => `      - name: Show errors
         if: \${{ failure() }}
         run: |
           if [ -f "\${RUNNER_TEMP}/engine.log" ]; then
@@ -84,7 +84,7 @@ const failureReport = (title) => `      - name: Report failure
 
 function changesJob(os) {
   return `  changes:
-    name: Check for new code
+    name: Anything new?
     runs-on: ubuntu-latest
     timeout-minutes: 5
     permissions:
@@ -93,7 +93,7 @@ function changesJob(os) {
     outputs:
       build: \${{ steps.check.outputs.build }}
     steps:
-      - name: Compare main with the last Nightly
+      - name: Compare with last nightly
         id: check
         env:
           GH_TOKEN: \${{ github.token }}
@@ -112,11 +112,11 @@ function changesJob(os) {
 `;
 }
 
-const setupMacGo = `      - name: Get Go
+const setupMacGo = `      - name: Install Go
         run: brew install go
 `;
 
-const checkMacGo = `      - name: Point the build at this machine's Go
+const checkMacGo = `      - name: Use local Go
         run: |
           shopt -s nullglob
           links=(build/src/third_party/dawn/tools/golang/*/bin)
@@ -129,7 +129,7 @@ const checkMacGo = `      - name: Point the build at this machine's Go
 const buildPages = `      - uses: actions/setup-node@v4
         with:
           node-version: '22'
-      - name: Build Kite's pages
+      - name: Build pages
         working-directory: kite
         run: |
           npm ci --no-audit --no-fund
@@ -141,7 +141,7 @@ function firstJobGate(gated) {
   return gated ? `    needs: changes\n    if: needs.changes.outputs.build == 'true'\n` : '';
 }
 
-const readEarlier = (os, arch) => `      - name: See whether an earlier build can be reused
+const readEarlier = (os, arch) => `      - name: Look for older build
         id: earlier
         run: echo "run=$(tail -n 1 kite/engine/rebuild/${os}-${archName(arch)}.txt | grep -oE 'continue [0-9]+' | cut -d ' ' -f 2)" >> "$GITHUB_OUTPUT"
 `;
@@ -167,10 +167,10 @@ function linuxJobs(arch, gated, alone) {
       ARCH: ${arch === 'aarch64' ? 'arm64' : arch}
 `;
   const checkout = `${checkoutEngine('true')}
-      - name: Layer Kite onto the engine
+      - name: Apply Kite
         run: bash kite/engine/linux/overlay.sh`;
   let jobs = `  ${id('prepare')}:
-    name: Linux ${label}, prepare source
+    name: Linux ${label}, source
     runs-on: ${runner}
 ${env}    timeout-minutes: 300
 ${firstJobGate(gated)}    steps:
@@ -181,7 +181,7 @@ ${alone ? readEarlier('linux', arch) : ''}${buildPages}      - uses: docker/setu
           buildkitd-config-inline: |
             [registry."docker.io"]
               mirrors = ["mirror.gcr.io"]
-      - name: Build the builder image
+      - name: Docker image
         uses: docker/build-push-action@v5
         with:
           context: ./docker
@@ -190,13 +190,13 @@ ${alone ? readEarlier('linux', arch) : ''}${buildPages}      - uses: docker/setu
           outputs: type=docker,dest=/tmp/chromium-builder.tar
           cache-from: type=gha
           cache-to: type=gha,mode=max
-      - name: Upload the builder image
+      - name: Upload Docker image
         uses: actions/upload-artifact@v4
         with:
           name: docker-image-\${{ env.ARCH }}
           path: /tmp/chromium-builder.tar
           retention-days: 3
-      - name: Fetch, patch, brand and configure
+      - name: Prepare source
         uses: ./kite/.github/actions/engine-linux
         with:
           prepare-only: "true"
@@ -222,7 +222,7 @@ ${last ? '        with:\n          final: "true"\n' : ''}`;
   const prepareId = id('prepare');
   jobs += `
   ${id('package')}:
-    name: Linux ${label}, package AppImage and tarball
+    name: Linux ${label}, package
     runs-on: ${runner}
 ${env}    timeout-minutes: 120
     needs: [${prepareId}, ${lastId}]
@@ -235,20 +235,20 @@ ${checkout}
           buildkitd-config-inline: |
             [registry."docker.io"]
               mirrors = ["mirror.gcr.io"]
-      - name: Download build tree
+      - name: Download build
         uses: actions/download-artifact@v4
         with:
           name: build-cache-\${{ env.ARCH }}
           path: .github/cache/
-      - name: Unpack build tree
+      - name: Unpack build
         run: bash ./.github/scripts/import-cache.sh
-      - name: Check the build finished
+      - name: Check build
         run: |
           test -x build/src/out/Default/chrome || { echo "::error title=No browser binary::The compile parts ended without producing chrome. The build needs more than ${parts} parts or a part failed."; exit 1; }
       - name: Package
         run: bash kite/engine/linux/package-ci.sh 2>&1 | tee "\${RUNNER_TEMP}/engine.log"
 ${failureReport('Packaging')}
-      - name: Upload the packages
+      - name: Upload packages
         uses: actions/upload-artifact@v4
         with:
           name: linux-raw-\${{ env.ARCH }}
@@ -269,30 +269,30 @@ function windowsChain(arch, gated, alone) {
   const swap = `windows_${arch}_swap`;
   let jobs = alone ? `
   ${swap}:
-    name: ${label}, find what changed
+    name: ${label}, source
     runs-on: windows-2022
     timeout-minutes: 240
     outputs:
       run: \${{ steps.earlier.outputs.run }}
     steps:
 ${checkoutEngine('recursive')}
-${readEarlier('windows', arch)}      - name: Layer Kite onto the engine
+${readEarlier('windows', arch)}      - name: Apply Kite
 ${ifEarlier}        run: node kite/engine/overlay.mjs windows
-${buildPages.replace(/^( {6}- .*\n)/gm, `$1${ifEarlier}`)}      - name: Prepare the build machine
+${buildPages.replace(/^( {6}- .*\n)/gm, `$1${ifEarlier}`)}      - name: Setup
 ${ifEarlier}        uses: ./.github/actions/prepare
         with:
           python-version: "3.12"
-      - name: Fetch, patch and brand the new source
+      - name: Prepare new source
 ${ifEarlier}        working-directory: C:/ungoogled-chromium-windows
         run: |
           python -m pip install --quiet httplib2==0.22.0 clang==21.1.7
           KITE_ONLY_SOURCE=1 python -u build.py --ci${flag} 2>&1 | tee "\${RUNNER_TEMP}/engine.log"
           exit "\${PIPESTATUS[0]}"
-      - name: Get the earlier build tree
-${ifEarlier}${fromEarlier(`windows-build-${arch}`, 'C:/ungoogled-chromium-windows/earlier')}      - name: Collect the source files that differ
+      - name: Download older build
+${ifEarlier}${fromEarlier(`windows-build-${arch}`, 'C:/ungoogled-chromium-windows/earlier')}      - name: Diff source
 ${ifEarlier}        run: python C:/ungoogled-chromium-windows/kite/engine/reuse/collect.py C:/ungoogled-chromium-windows/build/src C:/ungoogled-chromium-windows/earlier/artifacts.zip C:/ungoogled-chromium-windows/changes.zip
 ${failureReport(`${label} changes`)}
-      - name: Upload the changed source
+      - name: Upload changes
 ${ifEarlier}        uses: actions/upload-artifact@v4
         with:
           name: windows-changes-${arch}
@@ -306,13 +306,13 @@ ${ifEarlier}        uses: actions/upload-artifact@v4
     const last = part === parts;
     const head = part === 1 ? (alone ? `    needs: ${swap}\n` : firstJobGate(gated)) : `    needs: ${previous}\n    if: needs.${previous}.outputs.status == 'running'\n`;
     const ifSwapped = `        if: \${{ needs.${swap}.outputs.run != '' }}\n`;
-    const takeOver = alone ? `      - name: Get the earlier build tree
-${ifSwapped}${fromEarlier(`windows-build-${arch}`, 'C:/ungoogled-chromium-windows/build', `needs.${swap}.outputs.run`)}      - name: Get the changed source
+    const takeOver = alone ? `      - name: Download older build
+${ifSwapped}${fromEarlier(`windows-build-${arch}`, 'C:/ungoogled-chromium-windows/build', `needs.${swap}.outputs.run`)}      - name: Download changes
 ${ifSwapped}        uses: actions/download-artifact@v4
         with:
           name: windows-changes-${arch}
           path: C:/ungoogled-chromium-windows
-      - name: Swap in the changed source
+      - name: Apply changes
 ${ifSwapped}        working-directory: C:/ungoogled-chromium-windows/build
         run: |
           df -h . | tail -1
@@ -323,12 +323,12 @@ ${ifSwapped}        working-directory: C:/ungoogled-chromium-windows/build
           rm artifacts.zip
           python ../kite/engine/reuse/apply.py src ../changes.zip
 ` : '';
-    const resume = part === 1 ? takeOver : `      - name: Download build tree
+    const resume = part === 1 ? takeOver : `      - name: Download build
         uses: actions/download-artifact@v4
         with:
           name: windows-build-${arch}
           path: C:/ungoogled-chromium-windows/build
-      - name: Unpack build tree
+      - name: Unpack build
         working-directory: C:/ungoogled-chromium-windows/build
         run: |
           7z x artifacts.zip -y > /dev/null
@@ -340,16 +340,16 @@ ${ifSwapped}        working-directory: C:/ungoogled-chromium-windows/build
     runs-on: windows-2022
     timeout-minutes: 360
 ${head}${last ? '' : `    outputs:\n      status: \${{ steps.build.outputs.status }}\n`}    steps:
-      - name: Note the start time
+      - name: Start timer
         run: date +%s > "\${RUNNER_TEMP}/job_start"
 ${checkoutEngine('recursive')}
-      - name: Layer Kite onto the engine
+      - name: Apply Kite
         run: node kite/engine/overlay.mjs windows
-${part === 1 ? buildPages : ''}      - name: Prepare the build machine
+${part === 1 ? buildPages : ''}      - name: Setup
         uses: ./.github/actions/prepare
         with:
           python-version: "3.12"
-${resume}      - name: ${part === 1 ? 'Fetch, patch, brand and compile' : 'Compile'}
+${resume}      - name: Compile
         id: build
         working-directory: C:/ungoogled-chromium-windows
         run: |
@@ -372,7 +372,7 @@ ${last ? `            echo "::error title=${label} needs more parts::Still compi
             exit "\${code}"
           fi
 ${failureReport(`${label} part ${part}`)}
-${last ? '' : `      - name: Save the build tree
+${last ? '' : `      - name: Pack build
         if: \${{ steps.build.outputs.status == 'running' }}
         run: |
           set +e
@@ -382,7 +382,7 @@ ${last ? '' : `      - name: Save the build tree
           grep -iE "warning|cannot|error" "\${RUNNER_TEMP}/7z.log" | head -20 || true
           echo "Archive: $(du -h C:/ungoogled-chromium-windows/artifacts.zip | cut -f1). Free disk: $(df -h . | tail -1 | awk '{print $4}')"
           [ "\${code}" -le 1 ] || { echo "::error title=Could not save the build tree::7-Zip stopped with code \${code}."; tail -20 "\${RUNNER_TEMP}/7z.log"; exit "\${code}"; }
-      - name: Upload the build tree
+      - name: Upload build
         if: \${{ steps.build.outputs.status == 'running' }}
         uses: actions/upload-artifact@v4
         with:
@@ -391,7 +391,7 @@ ${last ? '' : `      - name: Save the build tree
           overwrite: true
           compression-level: 0
           retention-days: 10
-`}      - name: Upload the installer and zip
+`}      - name: Upload installer and zip
         if: \${{ ${last ? "success()" : "steps.build.outputs.status == 'completed'"} }}
         uses: actions/upload-artifact@v4
         with:
@@ -408,15 +408,15 @@ ${last ? '' : `      - name: Save the build tree
 }
 
 function macSetup() {
-  return `      - name: Note the start time
+  return `      - name: Start timer
         run: date +%s > ./epoch_job_start.txt
       - name: Free disk space
         run: sudo rm -rf "$ANDROID_HOME"
-      - name: Copy the build scripts to the root
+      - name: Copy build scripts
         run: cp -va ./.github/scripts/ ./
-      - name: Prepare Xcode
+      - name: Xcode
         run: ./github_prepare_xcode.sh
-      - name: Turn off Spotlight
+      - name: Disable Spotlight
         run: sudo mdutil -a -i off`;
 }
 
@@ -425,11 +425,11 @@ function macChain(arch, gated, alone) {
   const label = `macOS ${arch}`;
   const source = `macos_${arch}_source`;
   const checkout = `${checkoutEngine('true')}
-      - name: Layer Kite onto the engine
+      - name: Apply Kite
         run: node kite/engine/overlay.mjs macos`;
   let jobs = `
   ${source}:
-    name: ${label}, fetch, patch and brand
+    name: ${label}, source
     runs-on: ${runner}
     timeout-minutes: 360
 ${firstJobGate(gated)}    steps:
@@ -438,14 +438,14 @@ ${setupMacGo}${buildPages}${macSetup()}
       - uses: actions/setup-python@v5
         with:
           python-version: "3.13"
-      - name: Set up the toolchain
+      - name: Toolchain
         run: ./github_setup_env_toolchain.sh ${arch} 2>&1 | tee -a "\${RUNNER_TEMP}/engine.log"
-      - name: Fetch, patch and brand the source
+      - name: Prepare source
         run: ./github_fetch_resources.sh ${arch} 2>&1 | tee -a "\${RUNNER_TEMP}/engine.log"
-      - name: Pack the source
+      - name: Pack source
         run: ./github_pack_resources.sh 2>&1 | tee -a "\${RUNNER_TEMP}/engine.log"
 ${failureReport(`${label} source`)}
-      - name: Upload the source
+      - name: Upload source
         uses: actions/upload-artifact@v4
         with:
           name: macos-source-${arch}
@@ -459,20 +459,20 @@ ${failureReport(`${label} source`)}
     const last = part === parts;
     const condition = part === 1 ? '' : `    if: needs.${previous}.outputs.status == 'running'\n`;
     const start = part === 1
-      ? `      - name: Set up the toolchain
+      ? `      - name: Toolchain
         run: ./github_setup_env_toolchain.sh ${arch} 2>&1 | tee -a "\${RUNNER_TEMP}/engine.log"
-      - name: Download the source
+      - name: Download source
         uses: actions/download-artifact@v4
         with:
           name: macos-source-${arch}
-      - name: Unpack the source
+      - name: Unpack source
         run: ./github_unpack_resources.sh 2>&1 | tee -a "\${RUNNER_TEMP}/engine.log"
-${alone ? `${readEarlier('macos', arch)}      - name: Set the new source aside
+${alone ? `${readEarlier('macos', arch)}      - name: Move new source
 ${ifEarlier}        run: |
           mv build/src fresh
           rm -rf build
-      - name: Get the earlier build tree
-${ifEarlier}${fromEarlier(`macos-build-${arch}`, '.')}      - name: Swap in the changed source
+      - name: Download older build
+${ifEarlier}${fromEarlier(`macos-build-${arch}`, '.')}      - name: Apply changes
 ${ifEarlier}        run: |
           {
             ./github_unpack_archive.sh &&
@@ -481,13 +481,13 @@ ${ifEarlier}        run: |
           rm -rf fresh
 ` : ''}      - name: Configure
 ${alone ? "        if: ${{ steps.earlier.outputs.run == '' }}\n" : ''}        run: ./github_before_build.sh ${arch} 2>&1 | tee -a "\${RUNNER_TEMP}/engine.log"`
-      : `      - name: Download build tree
+      : `      - name: Download build
         uses: actions/download-artifact@v4
         with:
           name: macos-build-${arch}
-      - name: Set up the toolchain
+      - name: Toolchain
         run: ./github_setup_env_toolchain.sh ${arch} 2>&1 | tee -a "\${RUNNER_TEMP}/engine.log"
-      - name: Unpack build tree
+      - name: Unpack build
         run: ./github_unpack_archive.sh 2>&1 | tee -a "\${RUNNER_TEMP}/engine.log"`;
     jobs += `
   ${id}:
@@ -508,17 +508,17 @@ ${alone ? `          if tail -n 1 kite/engine/rebuild/macos-${archName(arch)}.tx
             grep -q 'ninja -k 0 -C' github_build.sh
           fi
 ` : ''}          ./github_build.sh ${arch} 2>&1 | tee -a "\${RUNNER_TEMP}/engine.log"
-      - name: Report progress
+      - name: Progress
         run: |
           progress="$(grep -o '\\[[0-9]*/[0-9]*\\]' "\${RUNNER_TEMP}/engine.log" | tail -1 || true)"
           echo "::notice title=${label} progress::Compiled \${progress:-nothing yet} in part ${part}. Free disk: $(df -h . | tail -1 | awk '{print $4}')"
-${last ? `      - name: Check the build finished
+${last ? `      - name: Check build
         run: |
           test -f "build_finished_${arch}.log" || { echo "::error title=${label} needs more parts::Still compiling after ${parts} parts."; exit 1; }
-` : ''}      - name: Sign, package or save the build
+` : ''}      - name: Package
         run: ./github_prepare_artifacts.sh ${arch} 2>&1 | tee -a "\${RUNNER_TEMP}/engine.log"
 ${failureReport(`${label} part ${part}`)}
-${last ? '' : `      - name: Upload the build tree
+${last ? '' : `      - name: Upload build
         if: \${{ steps.build.outputs.status == 'running' }}
         uses: actions/upload-artifact@v4
         with:
@@ -527,7 +527,7 @@ ${last ? '' : `      - name: Upload the build tree
           overwrite: true
           compression-level: 0
           retention-days: 10
-`}      - name: Upload the disk image
+`}      - name: Upload dmg
         if: \${{ steps.build.outputs.status == 'finished' }}
         uses: actions/upload-artifact@v4
         with:
@@ -544,7 +544,7 @@ ${last ? '' : `      - name: Upload the build tree
 function publishStep(channel, os) {
   const title = PLATFORMS[os].title;
   if (channel === 'nightly') {
-    return `      - name: Replace the Nightly draft
+    return `      - name: Update nightly draft
         env:
           GH_TOKEN: \${{ github.token }}
           VERSION: \${{ steps.meta.outputs.version }}
@@ -564,7 +564,7 @@ function publishStep(channel, os) {
           fi
           echo "::notice title=Kite Nightly for ${title} is ready::\${VERSION} is in the \${tag} draft. Only people with access to the repository can see it."`;
   }
-  return `      - name: Add the files to the draft release
+  return `      - name: Upload to draft release
         env:
           GH_TOKEN: \${{ github.token }}
           VERSION: \${{ steps.meta.outputs.version }}
@@ -596,10 +596,10 @@ function androidChain(arch, gated, alone) {
   const { parts } = PLATFORMS.android;
   const label = `Android ${arch}`;
   const env = `    env:\n      ARCH: ${arch}\n`;
-  const saveTree = (name) => `      - name: Pack the build tree
+  const saveTree = (name) => `      - name: Pack build
         if: \${{ ${name} }}
         run: bash kite/engine/android/ci.sh pack
-      - name: Upload the build tree
+      - name: Upload build
         if: \${{ ${name} }}
         uses: actions/upload-artifact@v4
         with:
@@ -611,21 +611,21 @@ function androidChain(arch, gated, alone) {
 `;
   const resume = `      - name: Free disk space
         run: bash kite/engine/android/ci.sh free
-      - name: Download the build tree
+      - name: Download build
         uses: actions/download-artifact@v4
         with:
           name: android-build-${arch}
           path: tree
-      - name: Unpack the build tree
+      - name: Unpack build
         run: bash kite/engine/android/ci.sh unpack
 `;
-  const continuing = alone ? `      - name: See whether an earlier build can go on
+  const continuing = alone ? `      - name: Look for older build
         id: earlier
         run: echo "run=$(tail -n 1 kite/engine/rebuild/android-${arch}.txt | grep -oE 'continue [0-9]+' | cut -d ' ' -f 2)" >> "$GITHUB_OUTPUT"
       - name: Free disk space
         if: \${{ steps.earlier.outputs.run != '' }}
         run: bash kite/engine/android/ci.sh free
-      - name: Get the earlier build tree
+      - name: Download older build
         if: \${{ steps.earlier.outputs.run != '' }}
         uses: actions/download-artifact@v4
         with:
@@ -633,7 +633,7 @@ function androidChain(arch, gated, alone) {
           path: tree
           run-id: \${{ steps.earlier.outputs.run }}
           github-token: \${{ github.token }}
-      - name: Hand it to this run
+      - name: Reuse older build
         if: \${{ steps.earlier.outputs.run != '' }}
         uses: actions/upload-artifact@v4
         with:
@@ -646,12 +646,12 @@ function androidChain(arch, gated, alone) {
   const fresh = alone ? "steps.earlier.outputs.run == ''" : '';
   let jobs = `
   android_${arch}_source:
-    name: ${label}, fetch, patch and brand
+    name: ${label}, source
     runs-on: ubuntu-latest
     timeout-minutes: 360
 ${alone ? '    permissions:\n      contents: read\n      actions: read\n' : ''}${env}${firstJobGate(gated)}    steps:
 ${checkoutKite}
-${continuing}      - name: Fetch Chromium for Android, apply the ungoogled-chromium patches and brand it
+${continuing}      - name: Prepare source
 ${alone ? `        if: \${{ ${fresh} }}\n` : ''}        run: bash kite/engine/android/ci.sh prepare 2>&1 | tee -a "\${RUNNER_TEMP}/engine.log"
 ${failureReport(`${label} source`)}
 ${saveTree(alone ? `success() && ${fresh}` : 'success()')}`;
@@ -672,12 +672,12 @@ ${resume}      - name: Compile
         id: build
         run: bash kite/engine/android/ci.sh compile ${last}
 ${failureReport(`${label} part ${part}`)}
-      - name: Collect the APK
+      - name: Find APK
         if: \${{ steps.build.outputs.status == 'completed' }}
         run: |
           export KITE_VERSION="$(bash kite/engine/version.sh "$KITE_CHANNEL" kite)"
           bash kite/engine/android/ci.sh collect
-      - name: Upload the APK
+      - name: Upload APK
         if: \${{ steps.build.outputs.status == 'completed' }}
         uses: actions/upload-artifact@v4
         with:
@@ -692,7 +692,7 @@ ${last ? '' : saveTree("!cancelled() && (steps.build.outputs.status == 'running'
 }
 
 function androidSignStep() {
-  return `      - name: Sign the APKs with Kite's key
+  return `      - name: Sign APKs
         id: sign
         env:
           KEYSTORE_B64: \${{ secrets.ANDROID_KEYSTORE_B64 }}
@@ -721,7 +721,7 @@ const signingReady = "vars.SIGNPATH_ORGANIZATION != ''";
 
 function signInstallersStep(channel) {
   if (channel === 'nightly') return '';
-  return `      - name: Hand the installers to the signing service
+  return `      - name: Upload for signing
         id: unsigned
         if: \${{ !cancelled() && ${signingReady} }}
         continue-on-error: true
@@ -734,7 +734,7 @@ function signInstallersStep(channel) {
           if-no-files-found: error
           compression-level: 0
           retention-days: 3
-      - name: Sign the installers after a person approves it
+      - name: Sign installers
         id: signed
         if: \${{ !cancelled() && steps.unsigned.outputs.artifact-id != '' }}
         continue-on-error: true
@@ -747,7 +747,7 @@ function signInstallersStep(channel) {
           github-artifact-id: \${{ steps.unsigned.outputs.artifact-id }}
           wait-for-completion-timeout-in-seconds: 18000
           output-artifact-directory: msi
-      - name: Check the signatures
+      - name: Check signatures
         if: \${{ !cancelled() && ${signingReady} }}
         shell: pwsh
         run: |
@@ -766,17 +766,17 @@ function msiJob(channel, ends) {
     if: \${{ !cancelled() }}
     steps:
 ${checkoutKite}
-      - name: Download what finished
+      - name: Download builds
         uses: actions/download-artifact@v4
         with:
           pattern: windows-raw-*
           path: raw
           merge-multiple: true
-      - name: Build the setup programs
+      - name: Build setup
         run: |
           version="$(bash kite/engine/version.sh "$KITE_CHANNEL" kite)"
           bash kite/engine/windows/setup.sh raw msi "$KITE_CHANNEL" "\${version}" 2>&1 | tee "\${RUNNER_TEMP}/engine.log"
-      - name: Build the MSI packages
+      - name: Build MSI
         if: \${{ !cancelled() }}
         run: |
           if ! ls raw/*_windows_*.zip >/dev/null 2>&1; then
@@ -786,7 +786,7 @@ ${checkoutKite}
           version="$(bash kite/engine/version.sh "$KITE_CHANNEL" kite)"
           bash kite/engine/windows/msi.sh raw msi "$KITE_CHANNEL" "\${version}" 2>&1 | tee "\${RUNNER_TEMP}/engine.log"
 ${failureReport('MSI packaging')}
-${signInstallersStep(channel)}      - name: Upload the installers
+${signInstallersStep(channel)}      - name: Upload installers
         if: \${{ !cancelled() }}
         uses: actions/upload-artifact@v4
         with:
@@ -809,7 +809,7 @@ function releaseJob(channel, os, ends, gated) {
       ? '          mkdir -p release\n          cp raw/* release/\n          bash kite/engine/linux/distro-packages.sh release "$KITE_CHANNEL" || echo "::warning title=Distro packages skipped::The .deb, .rpm and Flatpak packages could not be made in this run."'
       : '          mkdir -p release\n          cp raw/* release/';
   const tryPackages = os === 'linux'
-    ? `      - name: Install the packages on Debian, Ubuntu, Fedora and openSUSE
+    ? `      - name: Test packages
         continue-on-error: true
         run: bash kite/engine/linux/try-packages.sh release
 `
@@ -819,7 +819,7 @@ function releaseJob(channel, os, ends, gated) {
   const sign = os === 'android' ? androidSignStep() : '';
   return `
   release:
-    name: ${channel === 'nightly' ? 'Add to the Nightly draft' : 'Add to the draft release'}
+    name: ${channel === 'nightly' ? 'Nightly draft' : 'Upload to draft release'}
     runs-on: ubuntu-latest
     timeout-minutes: 60
     needs: [${needs.join(', ')}]
@@ -833,13 +833,13 @@ ${checkoutKite}
       - name: Version
         id: meta
         run: echo "version=$(bash kite/engine/version.sh "$KITE_CHANNEL" kite)" >> "$GITHUB_OUTPUT"
-      - name: Download what finished
+      - name: Download builds
         uses: actions/download-artifact@v4
         with:
           pattern: ${os}-raw-*
           path: raw
           merge-multiple: true
-      - name: Name the files
+      - name: Rename files
         run: |
           if [ -z "$(ls -A raw 2>/dev/null)" ]; then
             echo "::error title=Nothing to publish::No ${PLATFORMS[os].title} build finished in this run."
@@ -851,12 +851,12 @@ ${signed}        run: |
           cd release
           sha256sum * > SHA256SUMS-${os}
           cat SHA256SUMS-${os}
-      - name: Attest build provenance
+      - name: Attestation
 ${signed}        continue-on-error: true
         uses: actions/attest-build-provenance@v2
         with:
           subject-path: release/*
-      - name: Keep a copy with the run
+      - name: Upload artifact
 ${signed}        uses: actions/upload-artifact@v4
         with:
           name: kite-${channel}-\${{ steps.meta.outputs.version }}-${os}

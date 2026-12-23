@@ -1,4 +1,4 @@
-name: Retry lost builds
+name: Retry builds
 
 on:
   workflow_run:
@@ -23,7 +23,7 @@ jobs:
     runs-on: ubuntu-latest
     timeout-minutes: 10
     steps:
-      - name: Rerun the failed parts when GitHub lost the machine
+      - name: Retry
         env:
           GH_TOKEN: ${{ github.token }}
           REPO: ${{ github.repository }}

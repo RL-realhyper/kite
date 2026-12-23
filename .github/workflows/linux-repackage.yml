@@ -1,4 +1,4 @@
-name: Linux packages from a finished compile
+name: Linux repackage
 
 on:
   push:
@@ -24,7 +24,7 @@ defaults:
 
 jobs:
   package:
-    name: Package and add to the draft pre-release
+    name: Package
     runs-on: ubuntu-latest
     timeout-minutes: 150
     permissions:
@@ -33,19 +33,19 @@ jobs:
       id-token: write
       attestations: write
     steps:
-      - name: Check out the engine build scripts
+      - name: Checkout build scripts
         uses: actions/checkout@v4
         with:
           repository: ${{ env.UPSTREAM_REPO }}
           ref: ${{ env.UPSTREAM_REF }}
           submodules: true
           persist-credentials: false
-      - name: Check out Kite
+      - name: Checkout
         uses: actions/checkout@v4
         with:
           path: kite
           persist-credentials: false
-      - name: Pick the compile run
+      - name: Pick build
         id: pick
         run: |
           read -r run channel < <(grep -v "^#" kite/engine/rebuild/linux-repackage.txt | grep . | tail -1)
@@ -53,22 +53,22 @@ jobs:
           echo "run=${run}" >> "$GITHUB_OUTPUT"
           echo "channel=${channel}" >> "$GITHUB_OUTPUT"
           echo "KITE_CHANNEL=${channel}" >> "$GITHUB_ENV"
-      - name: Layer Kite onto the engine
+      - name: Apply Kite
         run: bash kite/engine/linux/overlay.sh
-      - name: Download the finished build tree
+      - name: Download build
         uses: actions/download-artifact@v4
         with:
           name: build-cache-${{ env.ARCH }}
           path: .github/cache/
           run-id: ${{ steps.pick.outputs.run }}
           github-token: ${{ github.token }}
-      - name: Unpack build tree
+      - name: Unpack build
         run: bash ./.github/scripts/import-cache.sh
-      - name: Check the build finished
+      - name: Check build
         run: test -x build/src/out/Default/chrome || { echo "::error title=No browser binary::Run ${{ steps.pick.outputs.run }} did not finish compiling."; exit 1; }
-      - name: Package AppImage and tarball
+      - name: Package
         run: bash kite/engine/linux/package-ci.sh 2>&1 | tee "${RUNNER_TEMP}/engine.log"
-      - name: Report failure
+      - name: Show errors
         if: ${{ failure() }}
         run: |
           if [ -f "${RUNNER_TEMP}/engine.log" ]; then
@@ -78,13 +78,13 @@ jobs:
       - name: Version
         id: meta
         run: echo "version=$(bash kite/engine/version.sh "$KITE_CHANNEL" kite)" >> "$GITHUB_OUTPUT"
-      - name: Collect the files
+      - name: Collect files
         run: |
           mkdir -p release
           cp build/release/*.AppImage build/release/*.tar.xz release/
           rm -rf build .github/cache
           bash kite/engine/linux/distro-packages.sh release "$KITE_CHANNEL" || echo "::warning title=Distro packages skipped::The .deb, .rpm and Flatpak packages could not be made in this run."
-      - name: Install the packages on Debian, Ubuntu, Fedora and openSUSE
+      - name: Test packages
         continue-on-error: true
         run: bash kite/engine/linux/try-packages.sh release
       - name: Checksums
@@ -92,12 +92,12 @@ jobs:
           cd release
           sha256sum * > SHA256SUMS-linux
           cat SHA256SUMS-linux
-      - name: Attest build provenance
+      - name: Attestation
         continue-on-error: true
         uses: actions/attest-build-provenance@v2
         with:
           subject-path: release/*
-      - name: Add the files to the draft pre-release
+      - name: Upload to draft release
         env:
           GH_TOKEN: ${{ github.token }}
           VERSION: ${{ steps.meta.outputs.version }}

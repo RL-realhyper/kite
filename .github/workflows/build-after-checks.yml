@@ -1,4 +1,4 @@
-name: Build after the checks
+name: Start builds
 
 on:
   workflow_run:
@@ -16,7 +16,7 @@ jobs:
     runs-on: ubuntu-latest
     timeout-minutes: 5
     steps:
-      - name: Start the builds
+      - name: Start
         env:
           GH_TOKEN: ${{ github.token }}
           GH_REPO: ${{ github.repository }}
