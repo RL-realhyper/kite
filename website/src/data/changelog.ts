@@ -685,6 +685,7 @@ export const changelog: ChangelogRelease[] = [
             date: '2026-12-23',
             changes: {
               Fixed: [
+                'The Android build no longer stops at the rounded page corners on tablets, and its check now covers that part.',
                 'The profile icon in the toolbar used a curve the engine cannot draw, which stopped the Linux builds. It looks the same and compiles now.',
                 'The “Update Kite” row in the Android menu has its own name now, so the app compiles again.','The Android app compiles again with password saving and the new translate icon.'],
               Added: [

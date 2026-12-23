@@ -11,3 +11,4 @@
 2026-12-23 The finished Kite 1.0.0
 2026-12-23 Kite 1.0.0 with the password fix
 2026-12-23 Kite 1.0.0 with the menu fix, continue 51221736424
+2026-12-23 Kite 1.0.0 with the tablet page fix, continue 51335278394

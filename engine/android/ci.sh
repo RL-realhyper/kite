@@ -197,6 +197,7 @@ check() {
     chrome/browser/flags/android/chrome_feature_list.cc
     chrome/browser/chrome_browser_main.cc
     chrome/browser/kite/android_bridge.cc
+    chrome/browser/android/compositor/scene_layer/static_tab_scene_layer.cc
     chrome/browser/kite/farbling_key.cc
     chrome/browser/kite/helper_process.cc
     chrome/browser/kite/keystore_key_provider.cc

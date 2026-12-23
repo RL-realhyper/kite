@@ -180,6 +180,21 @@ def own_name_for_update_row(src):
     return "gave Kite's update row in the menu its own name"
 
 
+TABLET_PAGE = "chrome/browser/android/compositor/scene_layer/static_tab_scene_layer.cc"
+TABLET_ROOT = "layer_->RootLayer().get(),"
+
+
+def tablet_page_root(src):
+    path = src / TABLET_PAGE
+    text = path.read_text(encoding="utf-8")
+    if TABLET_ROOT not in text:
+        return "not needed"
+    if text.count(TABLET_ROOT) != 1:
+        raise FixupError("static_tab_scene_layer.cc changed; review the rounded tablet page")
+    path.write_text(text.replace(TABLET_ROOT, "layer_->RootLayer(),", 1), encoding="utf-8")
+    return "the rounded tablet page asks for its root the way Chromium does"
+
+
 FIXUPS = [
     search_engine_suggestions,
     safe_browsing_off,
@@ -190,6 +205,7 @@ FIXUPS = [
     live_caption_off,
     extension_include_guarded,
     own_name_for_update_row,
+    tablet_page_root,
 ]
 
 

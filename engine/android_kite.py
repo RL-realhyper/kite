@@ -518,7 +518,7 @@ static bool LayerDraws(""",
         (
             "  content_layer_->layer()->SetIsDrawable(true);\n",
             """  content_layer_->layer()->SetIsDrawable(true);
-  RoundTabletPage(content_layer_->layer().get(), layer_->RootLayer().get(),
+  RoundTabletPage(content_layer_->layer().get(), layer_->RootLayer(),
                   tab_content_manager_->GetTab(id), x, y);
 """,
         ),
