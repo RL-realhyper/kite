@@ -1,6 +1,6 @@
-import { execFileSync, spawnSync } from 'node:child_process';
+import { execFileSync, spawn, spawnSync } from 'node:child_process';
 import { createServer } from 'node:http';
-import { mkdirSync, writeFileSync } from 'node:fs';
+import { createWriteStream, mkdirSync, readFileSync, writeFileSync } from 'node:fs';
 import { join } from 'node:path';
 
 const [app, folder] = process.argv.slice(2);
@@ -116,6 +116,9 @@ if (bar.bar < bar.hole) {
 }
 shell('settings put global animator_duration_scale 0');
 shell('logcat -c');
+const live = createWriteStream(join(folder, 'live.txt'));
+const watcher = spawn('adb', ['logcat', '-v', 'time', '*:I'], { stdio: ['ignore', 'pipe', 'ignore'] });
+watcher.stdout.pipe(live);
 
 await step('The app opens', async () => {
   shell(`monkey -p ${packageName} -c android.intent.category.LAUNCHER 1`);
@@ -177,15 +180,9 @@ for (const [name, item, expected] of [
   ['History', /^history$/i, /history/i],
   ['Downloads', /^downloads$/i, /download/i],
   ['Bookmarks', /^bookmarks$/i, /bookmark/i],
-  ['Shield', /^shield$/i, /shield|tracker/i],
   ['Delete browsing data', /^(delete browsing data|delete data)$/i, /delete|time/i],
-  ['A private tab', /^(new (incognito|private) tab|private tab)$/i, /private|incognito/i],
 ]) {
   await step(`${name} opens`, async () => {
-    if (name === 'Shield') {
-      shell(`am start -a android.intent.action.VIEW -d http://10.0.2.2:8099/ -p ${packageName}`);
-      await sleep(8000);
-    }
     await openMenu();
     const found = await pressInList(item);
     const list = await look(`6-${name.toLowerCase().replaceAll(' ', '-')}`);
@@ -194,6 +191,18 @@ for (const [name, item, expected] of [
     await back();
   });
 }
+await step('Shield can be switched off for a site', async () => {
+  shell(`am start -a android.intent.action.VIEW -d http://10.0.2.2:8099/ -p ${packageName}`);
+  await sleep(8000);
+  await openMenu();
+  const before = items().find(({ text }) => /^(on|off) for this site$/i.test(text))?.text;
+  await press(/^shield$/i, 5000);
+  await openMenu();
+  const after = items().find(({ text }) => /^(on|off) for this site$/i.test(text))?.text;
+  await look('6-shield');
+  check('Shield can be switched off for a site', before && after && before !== after, `${before} → ${after}`);
+  await press(/^shield$/i, 4000);
+});
 await step('Android settings open', async () => {
   adb('root');
   await sleep(4000);
@@ -268,15 +277,42 @@ await step('It works on a tablet', async () => {
   check('It works on a tablet', running() && list.length > 3, words(list));
 });
 
+await step('A private tab opens', async () => {
+  shell('wm size reset; wm density reset; settings put system user_rotation 0');
+  shell(`am force-stop ${packageName}`);
+  shell(`monkey -p ${packageName} -c android.intent.category.LAUNCHER 1`);
+  await sleep(9000);
+  await openMenu();
+  const found = await press(/^private tab$/i, 1500);
+  const states = [];
+  for (let turn = 0; turn < 6; turn++) {
+    states.push(phoneIsOn() ? 'on' : 'off');
+    await sleep(1000);
+  }
+  notes.push(`Phone after opening a private tab: ${states.join(' ')}`);
+  const list = items();
+  check('A private tab opens', found && running() && /private|incognito/i.test(words(list)), words(list));
+  clean('A private tab', list);
+  notes.push(`Phone before the picture: ${phoneIsOn() ? 'on' : 'off'}`);
+  await look('9-private-tab');
+  notes.push(`Phone after the picture: ${phoneIsOn() ? 'on' : 'off'}`);
+});
+
 notes.push(`Status bar at the end ${JSON.stringify(statusBar())}`);
-const crashes = shell('logcat -d -b crash').trim();
+watcher.kill();
+await sleep(1000);
+live.end();
+const lines = readFileSync(join(folder, 'live.txt'), 'utf8').split('\n');
+writeFileSync(join(folder, 'live.txt'), lines.slice(-2500).join('\n'));
+const crashes = shell('logcat -d -b crash').trim() || lines.filter((line) => /F\/DEBUG|E\/AndroidRuntime/.test(line)).join('\n');
 const broken = [...crashes.matchAll(/>>> (\S+) <<</g)].map(([, name]) => name).filter((name) => name.startsWith(packageName));
 check('The app itself never crashed', !broken.some((name) => !name.includes('sandboxed_process')) && !/FATAL EXCEPTION/.test(crashes), broken.join(' · '));
 check('No page crashed', !broken.some((name) => name.includes('sandboxed_process')), `${broken.length} crashes${/libndk_translation/.test(crashes) ? ', inside the test phone’s own Arm translator' : ''}`);
 writeFileSync(join(folder, 'crash.txt'), crashes);
-writeFileSync(join(folder, 'log.txt'), shell(`logcat -d -v brief *:W`).split('\n').filter((line) => /chromium|kite|AndroidRuntime|cr_/i.test(line)).slice(-400).join('\n'));
+writeFileSync(join(folder, 'log.txt'), lines.filter((line) => / [WEF]\//.test(line)).filter((line) => /chromium|kite|AndroidRuntime|cr_/i.test(line)).slice(-400).join('\n'));
 writeFileSync(join(folder, 'results.json'), JSON.stringify(results, null, 1));
 writeFileSync(join(folder, 'notes.txt'), notes.join('\n\n'));
 const report = results.map(({ name, ok, detail }) => `${ok ? 'OK' : 'NOT OK'} ${name}${ok ? '' : ` (${detail})`}`).join('\n');
 console.log(`::notice title=Trying Kite on a phone::${report.replace(/%/g, '%25').replace(/\n/g, '%0A')}`);
 server.close();
+process.exit(0);

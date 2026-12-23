@@ -5,3 +5,4 @@
 51426170988 2026-12-23 Test the new Android build
 51446088877 2026-12-23 New look, every screen
 51446088877 2026-12-24 Same app on a fresh phone
+51446088877 2026-12-24 Every screen, private tab last
