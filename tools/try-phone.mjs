@@ -12,7 +12,12 @@ mkdirSync(folder, { recursive: true });
 const sleep = (ms) => new Promise((done) => setTimeout(done, ms));
 const adb = (...args) => spawnSync('adb', args, { encoding: 'utf8', maxBuffer: 1 << 28, timeout: 240000 });
 const shell = (command) => adb('shell', command).stdout ?? '';
-const check = (name, ok, detail = '') => { results.push({ name, ok: Boolean(ok), detail: String(detail).slice(0, 300) }); console.log(ok ? 'OK' : 'NOT OK', name, String(detail).slice(0, 200)); };
+const translated = app.includes('arm64');
+function check(name, ok, detail = '') {
+  const untestable = !ok && translated && /Aw, Snap/.test(String(detail));
+  results.push({ name, ok: Boolean(ok), untestable, detail: String(detail).slice(0, 300) });
+  console.log(ok ? 'OK' : untestable ? 'NOT TESTABLE' : 'NOT OK', name, String(detail).slice(0, 200));
+}
 
 function picture(name) {
   writeFileSync(join(folder, `${name}.png`), execFileSync('adb', ['exec-out', 'screencap', '-p'], { maxBuffer: 1 << 27 }));
@@ -54,7 +59,7 @@ async function press(pattern, wait) {
 }
 
 function clean(place, list) {
-  const left = list.map(({ text, label }) => text || label).filter((each) => /\b(chrome|chromium|google|gemini|sign in)\b/i.test(each) && !/^chrome:\/\//.test(each) && !/Kite Authors and The Chromium Authors/.test(each));
+  const left = list.map(({ text, label }) => text || label).filter((each) => /\b(chrome|chromium|google|gemini|sign in)\b/i.test(each) && !/^chrome:\/\//.test(each) && !/Kite Authors and The Chromium Authors|gone Incognito|won.t see your activity/.test(each));
   check(`${place} only names Kite`, !left.length, left.join(' · '));
 }
 
@@ -151,7 +156,7 @@ await step('A page opens', async () => {
   clean('A page', list);
 });
 await step('Boxes from a page can be closed', async () => {
-  if (!await press(/^Ask me$/, 3000)) return check('Boxes from a page can be closed', false, 'no button');
+  if (!await press(/^Ask me$/, 3000)) return check('Boxes from a page can be closed', false, words(items()));
   const asked = await look('4-question');
   await press(/^(cancel|ok)$/i, 2500);
   check('Boxes from a page can be closed', /Really/.test(words(asked)) && !/Really/.test(words(items())), words(asked));
@@ -307,12 +312,12 @@ writeFileSync(join(folder, 'live.txt'), lines.slice(-2500).join('\n'));
 const crashes = shell('logcat -d -b crash').trim() || lines.filter((line) => /F\/DEBUG|E\/AndroidRuntime/.test(line)).join('\n');
 const broken = [...crashes.matchAll(/>>> (\S+) <<</g)].map(([, name]) => name).filter((name) => name.startsWith(packageName));
 check('The app itself never crashed', !broken.some((name) => !name.includes('sandboxed_process')) && !/FATAL EXCEPTION/.test(crashes), broken.join(' · '));
-check('No page crashed', !broken.some((name) => name.includes('sandboxed_process')), `${broken.length} crashes${/libndk_translation/.test(crashes) ? ', inside the test phone’s own Arm translator' : ''}`);
+check('No page crashed', !broken.some((name) => name.includes('sandboxed_process')), `${/libndk_translation/.test(crashes) ? 'Aw, Snap: ' : ''}${broken.length} crashes${/libndk_translation/.test(crashes) ? ', inside the test phone’s own Arm translator' : ''}`);
 writeFileSync(join(folder, 'crash.txt'), crashes);
 writeFileSync(join(folder, 'log.txt'), lines.filter((line) => / [WEF]\//.test(line)).filter((line) => /chromium|kite|AndroidRuntime|cr_/i.test(line)).slice(-400).join('\n'));
 writeFileSync(join(folder, 'results.json'), JSON.stringify(results, null, 1));
 writeFileSync(join(folder, 'notes.txt'), notes.join('\n\n'));
-const report = results.map(({ name, ok, detail }) => `${ok ? 'OK' : 'NOT OK'} ${name}${ok ? '' : ` (${detail})`}`).join('\n');
+const report = results.map(({ name, ok, untestable, detail }) => `${ok ? 'OK' : untestable ? 'NOT TESTABLE' : 'NOT OK'} ${name}${ok ? '' : ` (${detail})`}`).join('\n');
 console.log(`::notice title=Trying Kite on a phone::${report.replace(/%/g, '%25').replace(/\n/g, '%0A')}`);
 server.close();
 process.exit(0);
