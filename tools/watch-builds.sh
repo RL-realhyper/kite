@@ -3,14 +3,17 @@ set -uo pipefail
 
 list="${1:-engine/rebuild/switch.txt}"
 minutes="${WATCH_MINUTES:-340}"
-pause="${WATCH_PAUSE:-60}"
+pause="${WATCH_PAUSE:-100}"
 api="repos/${GH_REPO:?}/actions"
 stop=$((SECONDS + minutes * 60))
 done_already=" "
 
 newest_runs() {
-  gh api "${api}/runs?per_page=100" --jq '.workflow_runs[] | select(.path | startswith(".github/workflows/kite-")) | [(.path | ltrimstr(".github/workflows/kite-") | rtrimstr(".yml")), .id, .event, .status, (.conclusion // "none"), .run_attempt] | @tsv' > all.tsv || return 1
-  awk -F'\t' '!seen[$1]++' all.tsv > newest.tsv
+  local build
+  : > newest.tsv
+  for build in linux-x64 linux-arm64 windows-x64 windows-arm64 macos-arm64 macos-x64 android-arm64 android-x64; do
+    gh api "${api}/workflows/kite-${build}.yml/runs?per_page=1" --jq ".workflow_runs[] | [\"${build}\", .id, .event, .status, (.conclusion // \"none\"), .run_attempt] | @tsv" >> newest.tsv || return 1
+  done
 }
 
 part_saved() {
