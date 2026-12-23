@@ -11,6 +11,8 @@ import kite_pages
 TAB_STYLE = "chrome/browser/ui/views/tabs/common/horizontal_tab_style_views.cc"
 WINDOW_LAYOUT = "chrome/browser/ui/views/frame/layout/browser_view_tabbed_layout_impl.cc"
 TOOLBAR = "chrome/browser/ui/views/toolbar"
+TOOLTIP = "ui/views/corewm/tooltip_view_aura.cc"
+TOOLTIP_WINDOW = "ui/views/corewm/tooltip_aura.cc"
 ICONS = ("kite_key", "kite_shield", "kite_vpn", "kite_workspaces")
 DRAWN_ICONS = {
     "kite_bookmarks": "bookmarks",
@@ -446,6 +448,48 @@ SPACED_SHORTCUT = """  *text = accelerator.GetShortcutText();
 """
 
 
+TOOLTIP_EDITS = [
+    [
+        TOOLTIP,
+        '#include "ui/views/painter.h"\n',
+        '#include "ui/views/painter.h"\n#include "ui/views/widget/widget.h"\n',
+    ],
+    [
+        TOOLTIP,
+        "constexpr gfx::Insets kBorderInset = gfx::Insets::TLBR(4, 8, 5, 8);\n",
+        "constexpr gfx::Insets kBorderInset = gfx::Insets::TLBR(6, 11, 7, 11);\nconstexpr float kTooltipCorner = 10.0f;\n",
+    ],
+    [
+        TOOLTIP,
+        "  SetBackground(views::CreateSolidBackground(ui::kColorTooltipBackground));\n",
+        """  const float corner =
+      Widget::IsWindowCompositingSupported() ? kTooltipCorner : 0.0f;
+  SetBackground(views::CreateRoundedRectBackground(
+      ui::kColorTooltipBackground, corner, kTooltipBorderThickness));
+""",
+    ],
+    [
+        TOOLTIP,
+        """      views::CreateSolidBorder(kTooltipBorderThickness,
+                               ui::kColorTooltipForeground),
+""",
+        """      views::CreateRoundedRectBorder(kTooltipBorderThickness, corner,
+                                     ui::kColorSysDivider),
+""",
+    ],
+    [
+        TOOLTIP_WINDOW,
+        "#if BUILDFLAG(IS_WIN)\n  return false;\n#else\n",
+        "#if BUILDFLAG(IS_WIN)\n  return true;\n#else\n",
+    ],
+]
+
+
+def round_tooltips(src):
+    for path, old, new in TOOLTIP_EDITS:
+        features.replace_once(src / path, old, new)
+
+
 def round_menus(src):
     config = src / "ui/views/controls/menu/menu_config.cc"
     features.replace_once(config, MENU_SIZES, KITE_MENU_SIZES)
@@ -497,6 +541,7 @@ def apply(src, kite):
     gather_blocking_in_shield(src)
     kite_glass.apply(src, kite)
     round_menus(src)
+    round_tooltips(src)
     shape_main_menu(src)
     move_pages(src)
     use_kite_pages(src)

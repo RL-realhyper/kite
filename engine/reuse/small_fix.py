@@ -18,6 +18,8 @@ CODE = ["toolbar_buttons.cc"]
 EDITS = [
     [kite_features.RESTORE_NOTICE, kite_features.RESTORE_NOTICE_ON, kite_features.RESTORE_NOTICE_OFF],
     [kite_features.GEMINI, kite_features.GEMINI_ON, kite_features.GEMINI_OFF],
+    *kite_look.TOOLTIP_EDITS,
+    ["chrome/browser/resources/kite/dist/assets/*.css", "var(--kite-theme-accent-halo) 22%", "var(--kite-theme-accent-blush) 22%"],
 ]
 
 

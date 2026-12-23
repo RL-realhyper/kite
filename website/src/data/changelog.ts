@@ -608,7 +608,10 @@ export const changelog: ChangelogRelease[] = [
           {
             date: '2026-12-23',
             changes: {
+              Fixed: ['Kite’s light pages and cards no longer have a beige smudge in the top corner.'],
               Changed: [
+                'The container label beside the address bar now has an icon and a soft tint of the container’s colour.',
+                'Tooltips are now rounded and roomier, like the rest of Kite, instead of square with a black outline.',
                 'On Android phones, searching your tabs is now a button at the top instead of a box above them.',
                 'On Android, the tabs screen now has Kite’s look: a big title that counts your tabs, previews with the name underneath, a blue ring around the open tab, and a glass bar with Close all, New tab and Done.',
                 'The Android app says Kite everywhere it still said Chrome, and its tabs show the kite instead of Chromium’s logo.','The bars on Android now have real frosted glass, and the address bar has its own design when you keep it at the top.'],

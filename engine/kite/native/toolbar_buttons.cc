@@ -31,6 +31,7 @@
 #include "chrome/browser/kite/vpn_service.h"
 #include "chrome/browser/profiles/profile.h"
 #include "chrome/browser/ui/browser_window/public/browser_window_interface.h"
+#include "chrome/browser/ui/color/chrome_color_id.h"
 #include "chrome/browser/ui/color/chrome_color_mixers.h"
 #include "chrome/browser/ui/tabs/tab_strip_model.h"
 #include "chrome/browser/ui/tabs/tab_strip_model_observer.h"
@@ -93,6 +94,10 @@ constexpr int kTileIconSize = 14;
 constexpr int kChipCorner = 11;
 constexpr int kChipSpacing = 8;
 constexpr int kWidestChip = 170;
+constexpr int kContainerIconSize = 16;
+constexpr float kContainerTint = 0.18f;
+constexpr float kContainerEdge = 0.45f;
+constexpr float kContainerInk = 0.55f;
 
 void OpenPanel(BrowserWindowInterface* browser, const std::string& view) {
   TogglePanel(browser, view);
@@ -232,6 +237,7 @@ class KiteContainerButton : public ToolbarButton, public TabStripModelObserver {
             browser)),
         browser_(browser) {
     AnchorPopover(browser, "containers", this);
+    SetVectorIcon(kKiteContainersIcon);
     strip_ = browser->GetTabStripModel();
     strip_->AddObserver(this);
     Show(strip_->GetActiveWebContents());
@@ -270,9 +276,19 @@ class KiteContainerButton : public ToolbarButton, public TabStripModelObserver {
       return;
     }
     const std::u16string name = ContainerName(browser_->GetProfile(), id);
-    if (GetColorProvider()) {
-      color_ = ContainerColor(browser_->GetProfile(), id);
-      SetHighlight(name, color_);
+    if (const ui::ColorProvider* colors = GetColorProvider()) {
+      const SkColor own = ContainerColor(browser_->GetProfile(), id);
+      const SkColor tint = color_utils::AlphaBlend(
+          own, colors->GetColor(kColorToolbar), kContainerTint);
+      edge_ = color_utils::AlphaBlend(own, tint, kContainerEdge);
+      ink_ = color_utils::BlendForMinContrast(
+                 color_utils::AlphaBlend(
+                     own, colors->GetColor(kColorToolbarButtonText),
+                     kContainerInk),
+                 tint)
+                 .color;
+      SetHighlight(name, tint);
+      UpdateIcon();
     }
     const std::u16string label = base::StrCat({u"Container: ", name});
     SetTooltipText(label);
@@ -280,12 +296,23 @@ class KiteContainerButton : public ToolbarButton, public TabStripModelObserver {
   }
 
   std::optional<SkColor> GetHighlightTextColor() const override {
-    return color_utils::GetColorWithMaxContrast(color_);
+    return ink_;
   }
+
+  std::optional<SkColor> GetHighlightBorderColor() const override {
+    return edge_;
+  }
+
+  SkColor GetForegroundColor(ButtonState state) const override {
+    return ink_;
+  }
+
+  int GetIconSize() const override { return kContainerIconSize; }
 
   const raw_ptr<BrowserWindowInterface> browser_;
   raw_ptr<TabStripModel> strip_ = nullptr;
-  SkColor color_ = SK_ColorBLACK;
+  SkColor ink_ = SK_ColorBLACK;
+  SkColor edge_ = SK_ColorTRANSPARENT;
 };
 
 BEGIN_METADATA(KiteContainerButton)

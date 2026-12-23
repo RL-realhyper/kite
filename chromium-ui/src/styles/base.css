@@ -45,7 +45,7 @@ body { min-height: 100vh; }
 
 body {
   background:
-    radial-gradient(1200px 600px at 85% -10%, color-mix(in srgb, var(--kite-theme-accent-halo) 22%, transparent), transparent 70%),
+    radial-gradient(1200px 600px at 85% -10%, color-mix(in srgb, var(--kite-theme-accent-blush) 22%, transparent), transparent 70%),
     linear-gradient(180deg, var(--kite-theme-bg-sky-bottom), var(--kite-theme-bg-canvas) 420px);
   background-attachment: fixed;
   -webkit-font-smoothing: antialiased;
