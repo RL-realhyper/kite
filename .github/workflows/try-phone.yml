@@ -48,9 +48,13 @@ jobs:
           sudo udevadm trigger --name-match=kvm
           export PATH="${ANDROID_HOME}/cmdline-tools/latest/bin:${ANDROID_HOME}/platform-tools:${ANDROID_HOME}/emulator:${PATH}"
           image='system-images;android-30;google_apis;x86_64'
+          export ANDROID_AVD_HOME="${RUNNER_TEMP}/phones"
+          mkdir -p "${ANDROID_AVD_HOME}"
           sdkmanager --install emulator platform-tools "${image}" > /dev/null < /dev/null
           echo no | avdmanager create avd -n kite -k "${image}" -d pixel_5
           nohup emulator -avd kite -no-window -no-audio -no-boot-anim -no-snapshot -gpu swiftshader_indirect -memory 4096 -cores 4 -partition-size 8192 > emulator.log 2>&1 &
+          sleep 8
+          if ! pgrep -f 'avd kite' > /dev/null; then echo "::error title=The phone did not start::$(tail -c 900 emulator.log | tr '\n' ' ')"; exit 1; fi
           timeout 300 adb wait-for-device
           timeout 400 bash -c 'until [ "$(adb shell getprop sys.boot_completed | tr -d "\r")" = 1 ]; do sleep 3; done'
           adb shell settings put global window_animation_scale 0

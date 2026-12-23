@@ -702,6 +702,7 @@ export const changelog: ChangelogRelease[] = [
                 'A build that GitHub stops halfway can start again from the part that stopped.','Updates on Android. When a new version is out, “Update Kite” appears in the menu. Kite downloads it, checks that it is really from Kite and hands it to Android to install.'],
               Security: ['Only we can start Kite’s builds and checks on GitHub. Before, a pull request from anyone could start one.'],
               Changed: [
+                'The new Linux build for Arm passes all browser checks, with the container label and the restore bar fixed.',
                 'The first finished Linux build passed 45 of 50 browser checks. The other five were mistakes in the checks, and they are fixed too.',
                 'GitHub now watches the builds around the clock and starts one again when its machine disappears.',
                 'A build that stops on an error keeps what it already compiled, so a small fix no longer means starting over.',
