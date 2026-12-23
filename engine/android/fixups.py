@@ -203,6 +203,8 @@ def kite_look(src):
         return "comes with the look"
     try:
         android_kite.redesign(src, leftovers.KITE)
+        for source in (leftovers.KITE / "engine/kite/android/native").iterdir():
+            android_kite.copy_if_new(source, src / "chrome/browser/kite" / source.name)
     except android_kite.AndroidKiteError as error:
         raise FixupError(str(error)) from error
     return "home page, bar and menu are up to date"

@@ -48,6 +48,32 @@ FLAGS_JAVA = "chrome/browser/flags/android/java/src/org/chromium/chrome/browser/
 FEED_JAVA = "chrome/android/feed/core/java/src/org/chromium/chrome/browser/feed/FeedSurfaceCoordinator.java"
 HOME_LAYOUT = "chrome/android/java/res/layout/new_tab_page_layout.xml"
 
+MENU_DRAWINGS = [
+    "drawable/kite_bookmarks.xml",
+    "drawable/kite_desktop.xml",
+    "drawable/kite_downloads.xml",
+    "drawable/kite_find.xml",
+    "drawable/kite_forward.xml",
+    "drawable/kite_help.xml",
+    "drawable/kite_history.xml",
+    "drawable/kite_home.xml",
+    "drawable/kite_info.xml",
+    "drawable/kite_language.xml",
+    "drawable/kite_more.xml",
+    "drawable/kite_plus.xml",
+    "drawable/kite_print.xml",
+    "drawable/kite_private.xml",
+    "drawable/kite_reader.xml",
+    "drawable/kite_recent.xml",
+    "drawable/kite_reload.xml",
+    "drawable/kite_save.xml",
+    "drawable/kite_settings.xml",
+    "drawable/kite_share.xml",
+    "drawable/kite_trash.xml",
+    "drawable/kite_yours.xml",
+    "drawable/kite_zoom.xml",
+]
+
 KITE_RESOURCES = [
     "drawable/kite_block.xml",
     "drawable/kite_camera.xml",
@@ -90,6 +116,7 @@ KITE_JAVA = {
     "KiteGlass.java": f"{CHROME_JAVA}/ntp",
     "KiteHomeHeader.java": f"{CHROME_JAVA}/ntp",
     "KiteLook.java": NIGHT_MODE_JAVA,
+    "KiteMenuPlan.java": f"{CHROME_JAVA}/kite",
     "KiteMenuSheet.java": MENU_JAVA,
     "KiteNearby.java": f"{CHROME_JAVA}/kite",
     "KitePages.java": f"{CHROME_JAVA}/kite",
@@ -135,7 +162,7 @@ KITE_MENU = """    private boolean showKiteMenu() {
                 new KiteMenuSheet(
                         mContext,
                         mDelegate.getMenuItems(),
-                        mDelegate::isKiteTile,
+                        mDelegate.kiteMenuLook(),
                         this::chooseInKiteMenu);
         sheet.setOnDismissListener(
                 dialog -> {
@@ -186,6 +213,9 @@ KITE_PAGE_ITEMS = """    private void addKitePages(MVCListAdapter.ModelList mode
                 buildKitePageItem(R.id.kite_sync_id, R.string.kite_sync, R.drawable.kite_sync));
         modelList.add(
                 buildKitePageItem(R.id.kite_vpn_id, R.string.kite_vpn, R.drawable.kite_vpn));
+        modelList.add(
+                buildKitePageItem(
+                        R.id.kite_yours_id, R.string.kite_yours, R.drawable.kite_yours));
     }
 
     private ListItem buildKiteUpdateItem() {
@@ -249,15 +279,14 @@ MENU_EDITS = {
     f"{MENU}/java/src/org/chromium/chrome/browser/ui/appmenu/AppMenuPropertiesDelegate.java": [
         (
             "    boolean shouldKeepMenuBelowTopControls();\n",
-            "    boolean shouldKeepMenuBelowTopControls();\n\n"
-            "    default boolean isKiteTile(int id) {\n        return false;\n    }\n",
+            "    boolean shouldKeepMenuBelowTopControls();\n\n" + android_phone.MENU_LOOK,
         ),
     ],
     TABBED_MENU: [
         (
             "        mUpdateMenuItemVisible = shouldShowUpdateMenuItem();\n",
-            "        if (org.chromium.chrome.browser.kite.KiteBridge.hasUpdate()) {\n"
-            "            modelList.add(buildKiteUpdateItem());\n        }\n"
+            android_phone.UPDATE_ROW
+            + "            modelList.add(buildKiteUpdateItem());\n        }\n"
             "        if (KiteShield.protects(currentTab)) {\n"
             "            modelList.add(KiteShield.menuItem(mContext, assumeNonNull(currentTab)));\n        }\n\n"
             "        mUpdateMenuItemVisible = shouldShowUpdateMenuItem();\n",
@@ -271,15 +300,6 @@ MENU_EDITS = {
             + "            modelList.add(buildBlockElementItem());\n        }\n\n",
         ),
         ("    private ListItem buildHomepageItem() {\n", KITE_PAGE_ITEMS + "    private ListItem buildHomepageItem() {\n"),
-        (
-            "    private void populatePageModeMenu(MVCListAdapter.ModelList modelList) {\n",
-            "    @Override\n    public boolean isKiteTile(int id) {\n"
-            "        return id == R.id.new_tab_menu_id\n"
-            "                || id == R.id.new_incognito_tab_menu_id\n"
-            "                || id == R.id.kite_shield_id\n"
-            "                || id == R.id.quick_delete_menu_id;\n    }\n\n"
-            "    private void populatePageModeMenu(MVCListAdapter.ModelList modelList) {\n",
-        ),
         (
             "import org.chromium.chrome.browser.app.appmenu.AppMenuItemUtils;\n",
             "import org.chromium.chrome.browser.app.appmenu.AppMenuItemUtils;\n"
@@ -879,6 +899,7 @@ JAVA_EDITS = {
         (
             '  "java/src/org/chromium/chrome/browser/ntp/NativePageRootFrameLayout.java",\n',
             '  "java/src/org/chromium/chrome/browser/kite/KiteBridge.java",\n'
+            '  "java/src/org/chromium/chrome/browser/kite/KiteMenuPlan.java",\n'
             '  "java/src/org/chromium/chrome/browser/kite/KiteNearby.java",\n'
             '  "java/src/org/chromium/chrome/browser/kite/KitePages.java",\n'
             '  "java/src/org/chromium/chrome/browser/kite/KiteSettings.java",\n'
@@ -899,6 +920,10 @@ JAVA_EDITS = {
             '  "java/res/font/reader_mode_lexend.xml",\n',
             '  "java/res/font/reader_mode_lexend.xml",\n'
             + "".join(f'  "java/res/{name}",\n' for name in KITE_RESOURCES),
+        ),
+        (
+            '  "java/res/font/reader_mode_lexend.xml",\n',
+            "".join(f'  "java/res/{name}",\n' for name in MENU_DRAWINGS) + '  "java/res/font/reader_mode_lexend.xml",\n',
         ),
     ],
 }
@@ -1024,7 +1049,7 @@ def redesign(src, kite):
     for name, folder in KITE_JAVA.items():
         if name != "KiteDailyPhoto.java":
             copy_if_new(own / "java" / name, src / folder / name)
-    for name in KITE_RESOURCES:
+    for name in KITE_RESOURCES + MENU_DRAWINGS:
         copy_if_new(own / "res" / name, src / "chrome/android/java/res" / name)
     copy_if_new(own / "ui/values/kite_look.xml", src / NIGHT_MODE / "java/res/values/kite_look.xml")
     add_photos(own / "java/KiteDailyPhoto.java", src / KITE_JAVA["KiteDailyPhoto.java"] / "KiteDailyPhoto.java", kite)
@@ -1035,6 +1060,12 @@ def redesign(src, kite):
         copy_if_new(own / "ui/font" / name, fonts / name)
     if not (fonts / "kite_ui_variable.ttf").is_file():
         (fonts / "kite_ui_variable.ttf").write_bytes(fetch_font(FONT_URL, FONT_SHA256))
+    for name, edits in android_phone.UPGRADES.items():
+        text = read(src / name)
+        for old, new in edits:
+            if old in text:
+                text = text.replace(old, new)
+                write(src / name, text)
     for name, edits in (JAVA_EDITS | MENU_EDITS | BADGE_EDITS | FLOATING_BAR_EDITS | SHAPE_EDITS | TABLET_EDITS | FONT_EDITS | THEME_EDITS | LOCAL_THEME_EDITS | PRIVATE_TAB_EDITS).items():
         for old, new in edits:
             replace_once(src / name, old, new)

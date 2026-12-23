@@ -10,14 +10,17 @@ import android.graphics.Typeface;
 import android.graphics.drawable.Drawable;
 import android.graphics.drawable.GradientDrawable;
 import android.graphics.drawable.RippleDrawable;
+import android.os.Build;
 import android.os.Bundle;
 import android.text.TextUtils;
 import android.util.TypedValue;
 import android.view.Gravity;
+import android.view.MotionEvent;
 import android.view.View;
 import android.view.ViewGroup.LayoutParams;
 import android.view.Window;
 import android.view.WindowManager;
+import android.view.animation.AccelerateInterpolator;
 import android.view.animation.DecelerateInterpolator;
 import android.widget.Button;
 import android.widget.FrameLayout;
@@ -41,9 +44,10 @@ import org.chromium.ui.modelutil.PropertyModel.ReadableBooleanPropertyKey;
 import org.chromium.ui.modelutil.PropertyModel.ReadableObjectPropertyKey;
 
 import java.util.ArrayList;
+import java.util.LinkedHashMap;
 import java.util.List;
+import java.util.Map;
 import java.util.function.Consumer;
-import java.util.function.IntPredicate;
 import java.util.function.Supplier;
 
 @NullMarked
@@ -53,11 +57,18 @@ class KiteMenuSheet extends Dialog {
     private static final int PHONE_WIDTH_DP = 600;
     private static final int WIDEST_DP = 480;
     private static final int TILES_PER_ROW = 2;
+    private static final int MOST_TILES = 4;
+    private static final int FEWEST_QUICK_BUTTONS = 3;
+    private static final int FEW_ENOUGH_TO_SHOW = 5;
+    private static final int BLUR_DP = 26;
+    private static final int CLOSE_AFTER_DP = 90;
     private static final float TALLEST = 0.86f;
     private static final float FADED = 0.4f;
 
     private final ModelList mItems;
-    private final IntPredicate mIsTile;
+    private final AppMenuPropertiesDelegate.@Nullable KiteMenuLook mLook;
+    private final @Nullable Typeface mFont;
+    private final boolean mBlurred;
     private final Consumer<PropertyModel> mChoose;
     private final ListObserver<Void> mChanges;
     private final boolean mNight;
@@ -65,13 +76,19 @@ class KiteMenuSheet extends Dialog {
     private final int mQuietText;
     private final int mAccent;
     private final int mOnAccent;
-    private final int mSurface;
+    private final int[] mSurface;
     private final int mRaised;
     private final int mLine;
 
+    private final Map<Integer, ListItem> mById = new LinkedHashMap<>();
+
+    private @Nullable View mCard;
     private @Nullable LinearLayout mContent;
     private @Nullable ScrollView mScroll;
     private @Nullable PropertyModel mOpenedParent;
+    private boolean mShowsMore;
+    private boolean mClosing;
+    private float mPulledFrom;
 
     static boolean fits(Context context) {
         return context.getResources().getConfiguration().smallestScreenWidthDp < PHONE_WIDTH_DP;
@@ -80,11 +97,13 @@ class KiteMenuSheet extends Dialog {
     KiteMenuSheet(
             Context context,
             ModelList items,
-            IntPredicate isTile,
+            AppMenuPropertiesDelegate.@Nullable KiteMenuLook look,
             Consumer<PropertyModel> choose) {
         super(context, android.R.style.Theme_DeviceDefault_NoActionBar);
         mItems = items;
-        mIsTile = isTile;
+        mLook = look;
+        mFont = look == null ? null : context.getResources().getFont(look.font());
+        mBlurred = canBlur(context);
         mChoose = choose;
         int mode =
                 context.getResources().getConfiguration().uiMode & Configuration.UI_MODE_NIGHT_MASK;
@@ -95,8 +114,8 @@ class KiteMenuSheet extends Dialog {
         mOnAccent = mNight ? 0xFF070B1C : 0xFFFFFFFF;
         boolean oled =
                 mNight && ContextUtils.getAppSharedPreferences().getBoolean(OLED, false);
-        mSurface = oled ? 0xFF070910 : mNight ? 0xFF101735 : 0xFFE6EEFB;
-        mRaised = oled ? 0xFF11152A : mNight ? 0xFF18214A : 0xFFFBFDFF;
+        mSurface = surface(oled);
+        mRaised = oled ? 0x14FFFFFF : mNight ? 0x1AFFFFFF : 0x8FFFFFFF;
         mLine = mNight ? 0x1FF5F7FF : 0x140E1A33;
         mChanges =
                 new ListObserver<Void>() {
@@ -110,6 +129,26 @@ class KiteMenuSheet extends Dialog {
                         refresh();
                     }
                 };
+    }
+
+    private int[] surface(boolean oled) {
+        int[] colours =
+                oled
+                        ? new int[] {0xFF0A0D18, 0xFF070910}
+                        : mNight
+                                ? new int[] {0xFF1B2550, 0xFF141B3D, 0xFF2A2450}
+                                : new int[] {0xFFD3E4FB, 0xFFE4E8F7, 0xFFF3E8EF};
+        if (!mBlurred) return colours;
+        for (int i = 0; i < colours.length; i++) {
+            colours[i] = (colours[i] & 0x00FFFFFF) | (oled ? 0xEB000000 : 0xC7000000);
+        }
+        return colours;
+    }
+
+    private static boolean canBlur(Context context) {
+        if (Build.VERSION.SDK_INT < Build.VERSION_CODES.S) return false;
+        WindowManager windows = context.getSystemService(WindowManager.class);
+        return windows != null && windows.isCrossWindowBlurEnabled();
     }
 
     @Override
@@ -137,17 +176,17 @@ class KiteMenuSheet extends Dialog {
 
         View grab = new View(getContext());
         grab.setBackground(shape(mNight ? 0x4DF5F7FF : 0x330E1A33, 3));
-        LinearLayout.LayoutParams grabPlace = new LinearLayout.LayoutParams(dp(40), dp(4));
-        grabPlace.gravity = Gravity.CENTER_HORIZONTAL;
-        grabPlace.setMargins(0, dp(10), 0, dp(14));
+        FrameLayout grabArea = new FrameLayout(getContext());
+        grabArea.addView(grab, new FrameLayout.LayoutParams(dp(40), dp(4), Gravity.CENTER));
+        grabArea.setOnTouchListener((view, touch) -> pull(touch));
 
         LinearLayout card = new LinearLayout(getContext());
         card.setOrientation(LinearLayout.VERTICAL);
-        card.setBackground(outlined(mSurface, 30));
+        card.setBackground(outlined(mSurface, 36));
         card.setClipToOutline(true);
         card.setElevation(dp(12));
         card.setClickable(true);
-        card.addView(grab, grabPlace);
+        card.addView(grabArea, new LinearLayout.LayoutParams(LayoutParams.MATCH_PARENT, dp(28)));
         card.addView(scroll);
 
         int screen = getContext().getResources().getConfiguration().screenWidthDp;
@@ -159,7 +198,7 @@ class KiteMenuSheet extends Dialog {
         place.bottomMargin = dp(8);
         FrameLayout page = new FrameLayout(getContext());
         page.setClipChildren(false);
-        page.setOnClickListener(view -> dismiss());
+        page.setOnClickListener(view -> close());
         page.setOnApplyWindowInsetsListener(
                 (view, insets) -> {
                     view.setPadding(
@@ -171,7 +210,7 @@ class KiteMenuSheet extends Dialog {
                 });
         page.addView(card, place);
         setContentView(page);
-        setCanceledOnTouchOutside(true);
+        mCard = card;
         prepareWindow();
         refresh();
         mItems.addObserver(mChanges);
@@ -191,18 +230,55 @@ class KiteMenuSheet extends Dialog {
         window.setNavigationBarColor(Color.TRANSPARENT);
         window.setStatusBarColor(Color.TRANSPARENT);
         window.addFlags(WindowManager.LayoutParams.FLAG_DIM_BEHIND);
-        window.setDimAmount(mNight ? 0.55f : 0.32f);
+        window.setDimAmount(mNight ? 0.5f : 0.26f);
+        if (Build.VERSION.SDK_INT < Build.VERSION_CODES.S || !mBlurred) return;
+        window.addFlags(WindowManager.LayoutParams.FLAG_BLUR_BEHIND);
+        WindowManager.LayoutParams attributes = window.getAttributes();
+        attributes.setBlurBehindRadius(dp(BLUR_DP));
+        window.setAttributes(attributes);
+    }
+
+    private boolean pull(MotionEvent touch) {
+        View card = mCard;
+        if (card == null || mClosing) return false;
+        int action = touch.getActionMasked();
+        if (action == MotionEvent.ACTION_DOWN) {
+            card.animate().cancel();
+            mPulledFrom = touch.getRawY() - card.getTranslationY();
+        } else if (action == MotionEvent.ACTION_MOVE) {
+            card.setTranslationY(Math.max(0f, touch.getRawY() - mPulledFrom));
+        } else if (card.getTranslationY() > dp(CLOSE_AFTER_DP)) {
+            close();
+        } else {
+            card.animate().translationY(0f).alpha(1f).setDuration(180);
+        }
+        return true;
+    }
+
+    private void close() {
+        View card = mCard;
+        if (mClosing) return;
+        if (card == null || !ValueAnimator.areAnimatorsEnabled()) {
+            dismiss();
+            return;
+        }
+        mClosing = true;
+        card.animate()
+                .translationY(card.getHeight())
+                .setDuration(190)
+                .setInterpolator(new AccelerateInterpolator(1.4f))
+                .withEndAction(this::dismiss);
     }
 
     private void flyIn(View card) {
         if (!ValueAnimator.areAnimatorsEnabled()) return;
-        card.setTranslationY(dp(120));
+        card.setTranslationY(dp(220));
         card.setAlpha(0f);
         card.animate()
                 .translationY(0f)
                 .alpha(1f)
-                .setDuration(260)
-                .setInterpolator(new DecelerateInterpolator(2f));
+                .setDuration(320)
+                .setInterpolator(new DecelerateInterpolator(2.4f));
     }
 
     @Override
@@ -214,12 +290,27 @@ class KiteMenuSheet extends Dialog {
     @Override
     @SuppressWarnings("MissingSuperCall")
     public void onBackPressed() {
-        if (mOpenedParent == null) {
-            dismiss();
+        if (mOpenedParent != null) {
+            mOpenedParent = null;
+        } else if (mShowsMore) {
+            mShowsMore = false;
+        } else {
+            close();
             return;
         }
-        mOpenedParent = null;
         refresh();
+        slideIn(-24);
+    }
+
+    private void slideIn(int fromDp) {
+        if (mContent == null || !ValueAnimator.areAnimatorsEnabled()) return;
+        mContent.setAlpha(0f);
+        mContent.setTranslationX(dp(fromDp));
+        mContent.animate()
+                .alpha(1f)
+                .translationX(0f)
+                .setDuration(200)
+                .setInterpolator(new DecelerateInterpolator(2f));
     }
 
     private void refresh() {
@@ -230,53 +321,149 @@ class KiteMenuSheet extends Dialog {
             showSubmenu(mContent, mOpenedParent);
             return;
         }
+        List<ListItem> items = allItems();
+        List<ListItem> quick = pick(mLook == null ? new int[0] : mLook.quickButtons());
+        if (quick.size() < FEWEST_QUICK_BUTTONS) quick.clear();
+        List<ListItem> tiles = pick(mLook == null ? new int[0] : mLook.tiles());
+        if (tiles.size() > MOST_TILES) tiles.subList(MOST_TILES, tiles.size()).clear();
+        List<ListItem> rows = pick(mLook == null ? new int[0] : mLook.rows());
+        items.removeAll(quick);
+        items.removeAll(tiles);
+        items.removeAll(rows);
+        if (mShowsMore && mLook != null) {
+            addBackButton(mContent, mLook.more());
+            addRows(mContent, items);
+            return;
+        }
+        boolean hidesRest = !rows.isEmpty() && countWithText(items) > FEW_ENOUGH_TO_SHOW;
+        addQuickButtons(mContent, quick);
+        addTiles(mContent, tiles);
+        LinearLayout group = addRows(mContent, rows);
+        if (!hidesRest) {
+            addRows(mContent, items);
+        } else if (group != null && mLook != null) {
+            addLine(group);
+            group.addView(moreRow(mLook));
+        }
+    }
+
+    private List<ListItem> allItems() {
         List<ListItem> items = new ArrayList<>();
-        for (ListItem item : mItems) items.add(item);
-        addQuickButtons(mContent, items);
-        addTiles(mContent, items);
-        addRows(mContent, items);
+        mById.clear();
+        for (ListItem item : mItems) {
+            if (item.type != AppMenuItemType.BUTTON_ROW) remember(item);
+        }
+        for (ListItem item : mItems) {
+            ModelList icons = item.type == AppMenuItemType.BUTTON_ROW ? iconsOf(item.model) : null;
+            if (icons == null) {
+                items.add(item);
+                continue;
+            }
+            for (ListItem icon : icons) {
+                if (remember(icon)) items.add(icon);
+            }
+            items.add(new ListItem(AppMenuItemType.DIVIDER, item.model));
+        }
+        return items;
+    }
+
+    private boolean remember(ListItem item) {
+        if (item.type == AppMenuItemType.DIVIDER
+                || !item.model.containsKey(AppMenuItemProperties.MENU_ITEM_ID)) {
+            return false;
+        }
+        return mById.putIfAbsent(item.model.get(AppMenuItemProperties.MENU_ITEM_ID), item) == null;
+    }
+
+    private List<ListItem> pick(int[] ids) {
+        List<ListItem> picked = new ArrayList<>();
+        for (int id : ids) {
+            ListItem item = mById.get(id);
+            if (item != null) picked.add(item);
+        }
+        return picked;
+    }
+
+    private static boolean hasText(ListItem item) {
+        return item.type != AppMenuItemType.DIVIDER && !TextUtils.isEmpty(describe(item.model));
+    }
+
+    private static int countWithText(List<ListItem> items) {
+        int count = 0;
+        for (ListItem item : items) {
+            if (hasText(item)) count++;
+        }
+        return count;
+    }
+
+    private View moreRow(AppMenuPropertiesDelegate.KiteMenuLook look) {
+        ImageView icon = new ImageView(getContext());
+        icon.setImageTintList(ColorStateList.valueOf(mAccent));
+        icon.setImageDrawable(getContext().getDrawable(look.moreIcon()));
+        LinearLayout row = emptyRow(icon, look.more());
+        row.addView(chevron());
+        row.setOnClickListener(
+                view -> {
+                    mShowsMore = true;
+                    refresh();
+                    slideIn(24);
+                });
+        return row;
     }
 
     private void showSubmenu(LinearLayout content, PropertyModel parent) {
-        Button back = new Button(getContext(), null, 0);
-        back.setText("‹   " + textIn(parent, AppMenuItemProperties.TITLE));
-        back.setAllCaps(false);
-        back.setTextColor(mText);
-        back.setTextSize(TypedValue.COMPLEX_UNIT_SP, 18);
-        back.setTypeface(Typeface.create(back.getTypeface(), 600, false));
-        back.setGravity(Gravity.START | Gravity.CENTER_VERTICAL);
-        back.setPadding(dp(12), 0, dp(12), 0);
-        back.setBackground(pressable(Color.TRANSPARENT, 18));
-        back.setOnClickListener(view -> onBackPressed());
-        content.addView(back, new LinearLayout.LayoutParams(LayoutParams.MATCH_PARENT, dp(52)));
+        addBackButton(content, titleOf(parent));
         Supplier<List<ListItem>> provider =
                 parent.get(AppMenuItemWithSubmenuProperties.SUBMENU_PROVIDER);
         if (provider != null) addRows(content, provider.get());
     }
 
+    private void addBackButton(LinearLayout content, CharSequence title) {
+        Button back = new Button(getContext(), null, 0);
+        back.setText("‹   " + title);
+        back.setAllCaps(false);
+        back.setTextColor(mText);
+        back.setTextSize(TypedValue.COMPLEX_UNIT_SP, 18);
+        back.setTypeface(weight(600));
+        back.setGravity(Gravity.START | Gravity.CENTER_VERTICAL);
+        back.setPadding(dp(12), 0, dp(12), 0);
+        back.setBackground(pressable(Color.TRANSPARENT, 18));
+        back.setOnClickListener(view -> onBackPressed());
+        content.addView(back, new LinearLayout.LayoutParams(LayoutParams.MATCH_PARENT, dp(52)));
+    }
+
     private void addQuickButtons(LinearLayout content, List<ListItem> items) {
+        if (items.isEmpty()) return;
+        LinearLayout row = new LinearLayout(getContext());
         for (ListItem item : items) {
-            if (item.type != AppMenuItemType.BUTTON_ROW) continue;
-            ModelList icons = iconsOf(item.model);
-            if (icons == null) continue;
-            LinearLayout row = new LinearLayout(getContext());
-            for (ListItem icon : icons) {
-                LinearLayout.LayoutParams place =
-                        new LinearLayout.LayoutParams(0, LayoutParams.MATCH_PARENT, 1f);
-                place.setMarginStart(row.getChildCount() == 0 ? 0 : dp(8));
-                row.addView(quickButton(icon.model), place);
-            }
-            content.addView(row, new LinearLayout.LayoutParams(LayoutParams.MATCH_PARENT, dp(60)));
+            LinearLayout.LayoutParams place =
+                    new LinearLayout.LayoutParams(0, LayoutParams.MATCH_PARENT, 1f);
+            place.setMarginStart(row.getChildCount() == 0 ? 0 : dp(8));
+            row.addView(quickButton(item.model), place);
         }
+        LinearLayout.LayoutParams rowPlace =
+                new LinearLayout.LayoutParams(
+                        LayoutParams.MATCH_PARENT, LayoutParams.WRAP_CONTENT);
+        content.addView(row, rowPlace);
     }
 
     private View quickButton(PropertyModel model) {
-        boolean chosen = isSet(model, AppMenuItemProperties.CHECKED);
-        ImageView button = new ImageView(getContext());
-        button.setScaleType(ImageView.ScaleType.CENTER);
+        int colour = isSet(model, AppMenuItemProperties.CHECKED) ? mAccent : mText;
+        LinearLayout button = new LinearLayout(getContext());
+        button.setOrientation(LinearLayout.VERTICAL);
+        button.setGravity(Gravity.CENTER);
+        button.setMinimumHeight(dp(73));
+        button.setPadding(dp(4), dp(10), dp(4), dp(10));
         button.setBackground(pressable(mRaised, 20));
-        button.setContentDescription(describe(model));
-        showIcon(button, model, chosen ? mAccent : mText);
+        ImageView icon = new ImageView(getContext());
+        showIcon(icon, model, colour);
+        button.addView(icon, new LinearLayout.LayoutParams(dp(22), dp(22)));
+        TextView title = words(titleOf(model), 12, colour);
+        title.setTypeface(weight(500));
+        title.setMaxLines(1);
+        title.setEllipsize(TextUtils.TruncateAt.END);
+        title.setPadding(0, dp(7), 0, 0);
+        button.addView(title);
         makeClickable(button, model);
         return button;
     }
@@ -284,7 +471,6 @@ class KiteMenuSheet extends Dialog {
     private void addTiles(LinearLayout content, List<ListItem> items) {
         LinearLayout row = null;
         for (ListItem item : items) {
-            if (!isTile(item)) continue;
             if (row == null || row.getChildCount() == TILES_PER_ROW) {
                 row = new LinearLayout(getContext());
                 LinearLayout.LayoutParams rowPlace =
@@ -300,32 +486,31 @@ class KiteMenuSheet extends Dialog {
         }
     }
 
-    private boolean isTile(ListItem item) {
-        return item.type != AppMenuItemType.DIVIDER
-                && item.model.containsKey(AppMenuItemProperties.TITLE)
-                && mIsTile.test(item.model.get(AppMenuItemProperties.MENU_ITEM_ID));
-    }
-
     private View tile(PropertyModel model) {
         PropertyModel toggle = toggleOf(model);
-        boolean on = toggle != null && isSet(toggle, AppMenuItemProperties.CHECKED);
+        int id = model.get(AppMenuItemProperties.MENU_ITEM_ID);
+        boolean on =
+                toggle == null
+                        ? mLook != null && mLook.isOn(id)
+                        : isSet(toggle, AppMenuItemProperties.CHECKED);
         LinearLayout tile = new LinearLayout(getContext());
         tile.setOrientation(LinearLayout.VERTICAL);
-        tile.setMinimumHeight(dp(88));
+        tile.setMinimumHeight(dp(105));
         tile.setPadding(dp(16), dp(14), dp(16), dp(14));
-        tile.setBackground(pressable(on ? mAccent : mRaised, 24));
+        tile.setBackground(pressable(on ? mAccent : mRaised, 22));
 
         ImageView icon = new ImageView(getContext());
         showIcon(icon, model, on ? mOnAccent : mText);
         tile.addView(icon, new LinearLayout.LayoutParams(dp(24), dp(24)));
 
         TextView title =
-                words(textIn(model, AppMenuItemProperties.TITLE), 15, on ? mOnAccent : mText);
-        title.setTypeface(Typeface.create(title.getTypeface(), 600, false));
-        title.setPadding(0, dp(10), 0, 0);
+                words(titleOf(model), 15, on ? mOnAccent : mText);
+        title.setTypeface(weight(600));
+        title.setPadding(0, dp(14), 0, 0);
         tile.addView(title);
 
-        CharSequence note = toggle == null ? "" : textIn(model, AppMenuItemProperties.TITLE_CONDENSED);
+        CharSequence note =
+                toggle == null ? noteOf(id) : textIn(model, AppMenuItemProperties.TITLE_CONDENSED);
         if (!TextUtils.isEmpty(note)) {
             tile.addView(words(note, 13, on ? mOnAccent : mQuietText));
         }
@@ -333,71 +518,95 @@ class KiteMenuSheet extends Dialog {
         return tile;
     }
 
-    private void addRows(LinearLayout content, List<ListItem> items) {
+    private @Nullable LinearLayout addRows(LinearLayout content, List<ListItem> items) {
         LinearLayout group = null;
         for (ListItem item : items) {
             if (item.type == AppMenuItemType.DIVIDER) {
                 group = null;
                 continue;
             }
-            if (item.type == AppMenuItemType.BUTTON_ROW
-                    || !item.model.containsKey(AppMenuItemProperties.TITLE)
-                    || (mOpenedParent == null && isTile(item))) {
-                continue;
-            }
+            if (!hasText(item)) continue;
             if (group == null) {
                 group = new LinearLayout(getContext());
                 group.setOrientation(LinearLayout.VERTICAL);
-                group.setBackground(shape(mRaised, 24));
+                group.setBackground(shape(mRaised, 22));
                 group.setClipToOutline(true);
                 LinearLayout.LayoutParams place =
                         new LinearLayout.LayoutParams(
                                 LayoutParams.MATCH_PARENT, LayoutParams.WRAP_CONTENT);
-                place.topMargin = content.getChildCount() == 0 ? 0 : dp(8);
+                place.topMargin = content.getChildCount() == 0 ? 0 : dp(10);
                 content.addView(group, place);
             } else {
-                View line = new View(getContext());
-                line.setBackgroundColor(mLine);
-                LinearLayout.LayoutParams place =
-                        new LinearLayout.LayoutParams(LayoutParams.MATCH_PARENT, dp(1));
-                place.setMarginStart(dp(54));
-                group.addView(line, place);
+                addLine(group);
             }
             group.addView(row(item));
         }
+        return group;
+    }
+
+    private void addLine(LinearLayout group) {
+        View line = new View(getContext());
+        line.setBackgroundColor(mLine);
+        group.addView(line, new LinearLayout.LayoutParams(LayoutParams.MATCH_PARENT, dp(1)));
+    }
+
+    private LinearLayout emptyRow(ImageView icon, CharSequence text) {
+        LinearLayout row = new LinearLayout(getContext());
+        row.setGravity(Gravity.CENTER_VERTICAL);
+        row.setMinimumHeight(dp(54));
+        row.setPadding(dp(16), dp(6), dp(14), dp(6));
+        row.setBackground(pressable(Color.TRANSPARENT, 0));
+        LinearLayout.LayoutParams iconPlace = new LinearLayout.LayoutParams(dp(22), dp(22));
+        iconPlace.setMarginEnd(dp(14));
+        row.addView(icon, iconPlace);
+        TextView title = words(text, 15, mText);
+        title.setMaxLines(2);
+        title.setEllipsize(TextUtils.TruncateAt.END);
+        row.addView(title, new LinearLayout.LayoutParams(0, LayoutParams.WRAP_CONTENT, 1f));
+        return row;
+    }
+
+    private TextView chevron() {
+        TextView arrow = words("›", 22, mQuietText);
+        arrow.setImportantForAccessibility(View.IMPORTANT_FOR_ACCESSIBILITY_NO);
+        arrow.setPadding(dp(8), 0, 0, dp(3));
+        return arrow;
     }
 
     private View row(ListItem item) {
         PropertyModel model = item.model;
-        LinearLayout row = new LinearLayout(getContext());
-        row.setGravity(Gravity.CENTER_VERTICAL);
-        row.setMinimumHeight(dp(52));
-        row.setPadding(dp(16), dp(6), dp(12), dp(6));
-        row.setBackground(pressable(Color.TRANSPARENT, 0));
-
         ImageView icon = new ImageView(getContext());
         showIcon(icon, model, mAccent);
-        LinearLayout.LayoutParams iconPlace = new LinearLayout.LayoutParams(dp(22), dp(22));
-        iconPlace.setMarginEnd(dp(16));
-        row.addView(icon, iconPlace);
-
-        TextView title = words(textIn(model, AppMenuItemProperties.TITLE), 16, mText);
-        title.setMaxLines(2);
-        title.setEllipsize(TextUtils.TruncateAt.END);
-        row.addView(title, new LinearLayout.LayoutParams(0, LayoutParams.WRAP_CONTENT, 1f));
+        LinearLayout row = emptyRow(icon, titleOf(model));
 
         if (model.containsKey(AppMenuItemWithSubmenuProperties.SUBMENU_PROVIDER)) {
-            row.addView(words("›", 22, mQuietText));
+            row.addView(chevron());
             row.setOnClickListener(
                     view -> {
                         mOpenedParent = model;
                         refresh();
+                        slideIn(24);
                     });
             return row;
         }
-        addExtras(row, model);
+        if (isMainRow(model)) {
+            CharSequence note = noteOf(model.get(AppMenuItemProperties.MENU_ITEM_ID));
+            if (!TextUtils.isEmpty(note)) row.addView(words(note, 13, mAccent));
+            row.addView(chevron());
+        } else {
+            addExtras(row, model);
+        }
         makeClickable(row, model);
         return row;
+    }
+
+    private boolean isMainRow(PropertyModel model) {
+        if (mLook == null || !model.containsKey(AppMenuItemProperties.MENU_ITEM_ID)) return false;
+        int id = model.get(AppMenuItemProperties.MENU_ITEM_ID);
+        for (int row : mLook.rows()) {
+            if (row == id) return true;
+        }
+        return false;
     }
 
     private void addExtras(LinearLayout row, PropertyModel model) {
@@ -440,6 +649,11 @@ class KiteMenuSheet extends Dialog {
         if (!isSet(model, AppMenuItemProperties.ICON_NO_TINT)) {
             image.setImageTintList(ColorStateList.valueOf(color));
         }
+        int own = mLook == null ? 0 : mLook.icon(model.get(AppMenuItemProperties.MENU_ITEM_ID));
+        if (own != 0) {
+            image.setImageDrawable(getContext().getDrawable(own));
+            return;
+        }
         Drawable drawable = valueIn(model, AppMenuItemProperties.ICON);
         if (drawable != null) {
             image.setImageDrawable(drawable);
@@ -462,6 +676,27 @@ class KiteMenuSheet extends Dialog {
             if (isSet(icon.model, AppMenuItemProperties.CHECKABLE)) return icon.model;
         }
         return null;
+    }
+
+    private CharSequence titleOf(PropertyModel model) {
+        String own =
+                mLook == null
+                        ? null
+                        : mLook.title(
+                                model.get(AppMenuItemProperties.MENU_ITEM_ID),
+                                isSet(model, AppMenuItemProperties.CHECKED));
+        if (own != null) return own;
+        CharSequence title = textIn(model, AppMenuItemProperties.TITLE);
+        return TextUtils.isEmpty(title) ? describe(model) : title;
+    }
+
+    private CharSequence noteOf(int id) {
+        String note = mLook == null ? null : mLook.note(id);
+        return note == null ? "" : note;
+    }
+
+    private Typeface weight(int weight) {
+        return Typeface.create(mFont == null ? Typeface.DEFAULT : mFont, weight, false);
     }
 
     private static CharSequence describe(PropertyModel model) {
@@ -488,6 +723,7 @@ class KiteMenuSheet extends Dialog {
         view.setText(text);
         view.setTextSize(TypedValue.COMPLEX_UNIT_SP, size);
         view.setTextColor(color);
+        view.setTypeface(weight(400));
         return view;
     }
 
@@ -498,8 +734,10 @@ class KiteMenuSheet extends Dialog {
         return drawable;
     }
 
-    private GradientDrawable outlined(int color, int radius) {
-        GradientDrawable drawable = shape(color, radius);
+    private GradientDrawable outlined(int[] colours, int radius) {
+        GradientDrawable drawable =
+                new GradientDrawable(GradientDrawable.Orientation.TOP_BOTTOM, colours);
+        drawable.setCornerRadius(dp(radius));
         drawable.setStroke(dp(1), mNight ? 0x24F5F7FF : 0xB3FFFFFF);
         return drawable;
     }

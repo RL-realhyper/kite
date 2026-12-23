@@ -18,6 +18,7 @@
 #include "chrome/browser/kite/element_blocker.h"
 #include "chrome/browser/kite/screenshot_tool.h"
 #include "chrome/browser/kite/update_service.h"
+#include "chrome/browser/kite/vpn_route.h"
 #include "chrome/browser/profiles/profile.h"
 #include "components/subresource_filter/content/browser/kite_blocked_count.h"
 #include "content/public/browser/web_contents.h"
@@ -129,6 +130,10 @@ static void JNI_KiteBridge_RememberPage(
 
 static bool JNI_KiteBridge_HasUpdate(JNIEnv* env) {
   return kite::UpdateService::Get().IsOffering();
+}
+
+static bool JNI_KiteBridge_VpnIsOn(JNIEnv* env) {
+  return kite::VpnIsOn();
 }
 
 static void JNI_KiteBridge_OnInstallEnded(JNIEnv* env, bool worked) {

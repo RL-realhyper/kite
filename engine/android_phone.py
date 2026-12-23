@@ -206,3 +206,101 @@ EDITS = {
         ),
     ],
 }
+
+APP_MENU = "chrome/browser/ui/android/appmenu"
+MENU_JAVA = f"{APP_MENU}/java/src/org/chromium/chrome/browser/ui/appmenu"
+MENU_CODE = f"{APP_MENU}/internal/java/src/org/chromium/chrome/browser/ui/appmenu"
+
+OLD_TILES = """    default boolean isKiteTile(int id) {
+        return false;
+    }
+"""
+
+MENU_LOOK = """    default @Nullable KiteMenuLook kiteMenuLook() {
+        return null;
+    }
+
+    interface KiteMenuLook {
+        int[] quickButtons();
+
+        int[] tiles();
+
+        int[] rows();
+
+        int icon(int id);
+
+        int font();
+
+        String more();
+
+        int moreIcon();
+
+        @Nullable String title(int id, boolean chosen);
+
+        @Nullable String note(int id);
+
+        boolean isOn(int id);
+    }
+"""
+
+OLD_TILE_LIST = """    @Override
+    public boolean isKiteTile(int id) {
+        return id == R.id.new_tab_menu_id
+                || id == R.id.new_incognito_tab_menu_id
+                || id == R.id.kite_shield_id
+                || id == R.id.quick_delete_menu_id;
+    }
+
+"""
+
+UPDATE_ONLY_WHEN_READY = "        if (org.chromium.chrome.browser.kite.KiteBridge.hasUpdate()) {\n"
+UPDATE_ROW = """        if (!DeviceFormFactor.isNonMultiDisplayContextOnTablet(mContext)
+                || org.chromium.chrome.browser.kite.KiteBridge.hasUpdate()) {
+"""
+
+VPN_ITEM = """        modelList.add(
+                buildKitePageItem(R.id.kite_vpn_id, R.string.kite_vpn, R.drawable.kite_vpn));
+"""
+YOURS_ITEM = """        modelList.add(
+                buildKitePageItem(
+                        R.id.kite_yours_id, R.string.kite_yours, R.drawable.kite_yours));
+"""
+
+SETTINGS_TAP = "        if (id == R.id.preferences_id) {\n            if (shouldOpenSettingsInTab()) {\n"
+KITE_SETTINGS_TAP = """        if (id == R.id.preferences_id && !getCurrentTabModel().isIncognito()) {
+            org.chromium.chrome.browser.kite.KitePages.openSettings(getCurrentTabCreator());
+            return true;
+        }
+
+"""
+
+GET_BUNDLE = "    @Override\n    public void loadingStateChanged(boolean isLoading) {\n"
+KITE_LOOK = """    @Override
+    public @Nullable KiteMenuLook kiteMenuLook() {
+        return new org.chromium.chrome.browser.kite.KiteMenuPlan(mContext);
+    }
+
+"""
+
+UPGRADES = {
+    "chrome/android/chrome_java_sources.gni": [
+        (
+            '  "java/src/org/chromium/chrome/browser/kite/KiteBridge.java",\n  "java/src/org/chromium/chrome/browser/kite/KiteNearby.java",\n',
+            '  "java/src/org/chromium/chrome/browser/kite/KiteBridge.java",\n  "java/src/org/chromium/chrome/browser/kite/KiteMenuPlan.java",\n  "java/src/org/chromium/chrome/browser/kite/KiteNearby.java",\n',
+        ),
+    ],
+    f"{MENU_JAVA}/AppMenuPropertiesDelegate.java": [(OLD_TILES, MENU_LOOK)],
+    f"{MENU_CODE}/AppMenuHandlerImpl.java": [
+        ("                        mDelegate::isKiteTile,\n", "                        mDelegate.kiteMenuLook(),\n"),
+    ],
+    f"{HOME}/tabbed_mode/TabbedAppMenuPropertiesDelegate.java": [
+        (OLD_TILE_LIST, ""),
+        (UPDATE_ONLY_WHEN_READY, UPDATE_ROW),
+        (VPN_ITEM + "    }\n", VPN_ITEM + YOURS_ITEM + "    }\n"),
+    ],
+}
+
+EDITS |= {
+    f"{HOME}/app/ChromeActivity.java": [(SETTINGS_TAP, KITE_SETTINGS_TAP + SETTINGS_TAP)],
+    f"{HOME}/app/appmenu/AppMenuPropertiesDelegateImpl.java": [(GET_BUNDLE, KITE_LOOK + GET_BUNDLE)],
+}

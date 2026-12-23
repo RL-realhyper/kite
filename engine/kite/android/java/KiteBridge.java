@@ -34,6 +34,10 @@ public class KiteBridge {
         return KiteBridgeJni.get().hasUpdate();
     }
 
+    static boolean vpnIsOn() {
+        return KiteBridgeJni.get().vpnIsOn();
+    }
+
     static void onInstallEnded(boolean worked) {
         KiteBridgeJni.get().onInstallEnded(worked);
     }
@@ -106,6 +110,8 @@ public class KiteBridge {
         void rememberPage(WebContents contents);
 
         boolean hasUpdate();
+
+        boolean vpnIsOn();
 
         void onInstallEnded(boolean worked);
 

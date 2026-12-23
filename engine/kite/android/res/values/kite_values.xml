@@ -8,12 +8,26 @@
     <item type="id" name="kite_update_id" />
     <item type="id" name="kite_vpn_id" />
     <item type="id" name="kite_workspaces_id" />
+    <item type="id" name="kite_yours_id" />
     <string name="kite_block_element">Block an element</string>
     <string name="kite_containers">Containers</string>
     <string name="kite_continue">Continue reading · %1$s</string>
+    <string name="kite_delete">Delete data</string>
+    <string name="kite_delete_note">History and cookies</string>
+    <string name="kite_find">Find</string>
     <string name="kite_in_container">In the %1$s container, %2$s</string>
+    <string name="kite_more">More</string>
+    <string name="kite_new_tab_note">Start fresh</string>
+    <string name="kite_off">Off</string>
+    <string name="kite_on">On</string>
     <string name="kite_photo_by">Photo by %1$s on Unsplash</string>
+    <string name="kite_private">Private tab</string>
+    <string name="kite_private_note">Leaves no history</string>
+    <string name="kite_reload">Reload</string>
+    <string name="kite_save">Save</string>
+    <string name="kite_saved">Saved</string>
     <string name="kite_screenshot">Screenshot</string>
+    <string name="kite_share">Share</string>
     <string name="kite_shield">Shield</string>
     <string name="kite_shield_on">On for this site</string>
     <string name="kite_shield_off">Off for this site</string>
@@ -21,15 +35,17 @@
     <string name="kite_suggestions_note">What you type in the address bar goes to the search engine you picked. Never in private tabs.</string>
     <string name="kite_sync">Sync</string>
     <string name="kite_update">Update Kite</string>
+    <string name="kite_update_ready">Ready</string>
     <string name="kite_vpn">VPN</string>
     <string name="kite_workspaces">Workspaces</string>
+    <string name="kite_yours">Make it yours</string>
     <plurals name="kite_blocked">
         <item quantity="one">%1$s tracker blocked this week</item>
         <item quantity="other">%1$s trackers blocked this week</item>
     </plurals>
     <plurals name="kite_blocked_here">
-        <item quantity="one">%1$s blocked on this page</item>
-        <item quantity="other">%1$s blocked on this page</item>
+        <item quantity="one">%1$s blocked here</item>
+        <item quantity="other">%1$s blocked here</item>
     </plurals>
     <style name="ThemeOverlay.Kite.Oled" parent="" />
 </resources>

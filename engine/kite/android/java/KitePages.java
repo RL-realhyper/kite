@@ -36,11 +36,15 @@ public class KitePages {
             KiteBridge.takeScreenshot(contents);
             return true;
         }
-        String page = pageFor(menuItem, tab);
+        String page = pageFor(menuItem);
         if (page == null) return false;
         if (menuItem == R.id.kite_containers_id) KiteBridge.rememberPage(contents);
         tabs.launchUrl(ADDRESS + page, TabLaunchType.FROM_CHROME_UI);
         return true;
+    }
+
+    public static void openSettings(TabCreator tabs) {
+        tabs.launchUrl(ADDRESS + "settings", TabLaunchType.FROM_CHROME_UI);
     }
 
     public static boolean leaveContainer(Tab tab, String address) {
@@ -68,13 +72,12 @@ public class KitePages {
         return false;
     }
 
-    private static @Nullable String pageFor(int menuItem, @Nullable Tab tab) {
+    private static @Nullable String pageFor(int menuItem) {
         if (menuItem == R.id.kite_workspaces_id) return "workspaces";
         if (menuItem == R.id.kite_containers_id) return "containers";
         if (menuItem == R.id.kite_sync_id) return "sync";
         if (menuItem == R.id.kite_vpn_id) return "vpn";
         if (menuItem == R.id.kite_update_id) return "settings#about";
-        boolean hasNormalTab = tab != null && !tab.isIncognito();
-        return menuItem == R.id.preferences_id && hasNormalTab ? "settings" : null;
+        return menuItem == R.id.kite_yours_id ? "settings#appearance" : null;
     }
 }

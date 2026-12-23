@@ -22,7 +22,7 @@ const page = (icon: string, label: string, address: string, description?: string
 const DOORS: Record<string, Section> = {
   appearance: { title: 'On this phone', rows: [
     door('moon', 'Theme', 'theme', 'Light, dark or pure black.'),
-    door('home', 'Home page', 'homepage', 'What opens when you tap the home button.'),
+    door('home', 'Home page', 'homepage', 'What you see when you open Kite.'),
     door('settings', 'Address bar', 'address-bar', 'Keep it at the bottom or move it to the top.'),
     door('plus', 'Toolbar shortcut', 'toolbar-shortcut', 'Choose the button next to the address bar.'),
   ] },
