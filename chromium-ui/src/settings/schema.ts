@@ -9,6 +9,7 @@ interface Base {
   requires?: string;
   restart?: boolean;
   keywords?: string;
+  icon?: string;
 }
 
 export type Row =
@@ -18,7 +19,7 @@ export type Row =
   | (Base & { kind: 'radio'; key: string; options: ChoiceOption[] })
   | (Base & { kind: 'slider'; key: string; label: string; min: number; max: number; step: number; unit: string })
   | (Base & { kind: 'text'; key: string; label: string; placeholder: string })
-  | (Base & { kind: 'link'; label: string; action: string; external?: boolean; icon?: string })
+  | (Base & { kind: 'link'; label: string; action: string; external?: boolean })
   | (Base & { kind: 'button'; label: string; action: string; button: string; tone?: 'primary' | 'secondary' | 'danger' })
   | (Base & { kind: 'sites'; key: string; label: string; empty: string })
   | (Base & { kind: 'widget'; widget: string });

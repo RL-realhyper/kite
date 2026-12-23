@@ -23,7 +23,7 @@ const DOORS: Record<string, Section> = {
   appearance: { title: 'On this phone', rows: [
     door('moon', 'Theme', 'theme', 'Light, dark or pure black.'),
     door('home', 'Home page', 'homepage', 'What you see when you open Kite.'),
-    door('settings', 'Address bar', 'address-bar', 'Keep it at the bottom or move it to the top.'),
+    door('browser', 'Address bar', 'address-bar', 'Keep it at the bottom or move it to the top.'),
     door('plus', 'Toolbar shortcut', 'toolbar-shortcut', 'Choose the button next to the address bar.'),
   ] },
   tabs: { title: 'Tabs', rows: [
@@ -70,4 +70,24 @@ function sectionsFor(category: Category, native: Native, live: LiveRow): Section
 
 export function androidCategories(categories: Category[], native: Native, live: LiveRow): Category[] {
   return categories.map((category) => ({ ...category, sections: sectionsFor(category, native, live) })).filter((category) => category.sections.length > 0);
+}
+
+const withoutNote = ({ description: _, ...row }: Row): Row => row as Row;
+
+export function phoneHome(categories: Category[]): Section[] {
+  const open = (id: string, label?: string, icon?: string): Row[] => {
+    const found = categories.find((category) => category.id === id);
+    return found ? [{ kind: 'link', icon: icon ?? found.icon, label: label ?? found.title, action: `go:${id}` }] : [];
+  };
+  const search = categories.find(({ id }) => id === 'search')?.sections.flatMap(({ rows }) => rows) ?? [];
+  const engine = search.filter((row) => row.kind === 'select').slice(0, 1).map((row) => withoutNote({ ...row, icon: 'search' }));
+  const suggestions = search.filter((row) => row.kind === 'toggle').map((row): Row => ({ ...row, icon: 'sparkle' }));
+  const groups: Section[] = [
+    { title: 'Look', rows: DOORS.appearance.rows.map(withoutNote) },
+    { title: 'Privacy', rows: [...open('shield'), ...open('vpn'), ...open('privacy'), ...open('passwords', 'Passwords')] },
+    { title: 'Search', rows: [...engine, ...suggestions, ...open('languages')] },
+    { title: 'Browsing', rows: [...open('tabs', 'Tabs'), ...open('downloads'), ...open('a11y')] },
+    { title: 'Kite', rows: [...open('sync'), ...open('start', 'Bring your bookmarks', 'bookmarks'), ...open('appearance', 'Save or load your setup', 'folder'), ...open('system'), ...open('about')] },
+  ];
+  return groups.filter(({ rows }) => rows.length > 0);
 }

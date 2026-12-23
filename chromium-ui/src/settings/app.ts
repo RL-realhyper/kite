@@ -14,7 +14,10 @@ import { currentPlatform } from '../lib/platform';
 import { CATEGORIES, type Category, type Row, type Section } from './schema';
 import type { ClearDataDialog, ImportDialog } from './dialogs';
 import { isLocked, liveCategories } from './live';
+import { phoneHome } from './android';
 
+const PHONE = '(max-width: 600px)';
+const PHONE_HOME = 'phone-home';
 const SOURCE_CODE = 'https://github.com/RL-realhyper/kite';
 
 function rowText(row: Row): string {
@@ -23,7 +26,7 @@ function rowText(row: Row): string {
 }
 
 export class SettingsApp extends LitElement {
-  static properties = { prefs: { state: true }, categories: { state: true }, page: { state: true }, query: { state: true }, toast: { state: true }, waiting: { state: true }, navOpen: { state: true } };
+  static properties = { prefs: { state: true }, categories: { state: true }, page: { state: true }, query: { state: true }, toast: { state: true }, waiting: { state: true }, navOpen: { state: true }, phone: { type: Boolean, reflect: true }, searching: { state: true } };
   prefs: Prefs = {};
   categories: Category[] = CATEGORIES;
   page = 'start';
@@ -31,6 +34,8 @@ export class SettingsApp extends LitElement {
   toast = '';
   waiting = new Set<string>();
   navOpen = false;
+  phone = false;
+  searching = false;
   private platform = currentPlatform();
   private toastTimer?: number;
 
@@ -95,6 +100,25 @@ export class SettingsApp extends LitElement {
       .menu-btn { display: inline-flex; }
       .row { flex-wrap: wrap; }
     }
+    :host([phone]) { display: block; }
+    :host([phone]) main { padding: 10px 14px 72px; }
+    :host([phone]) .phone-top { display: flex; align-items: center; gap: 4px; min-height: 60px; margin-bottom: 14px; }
+    :host([phone]) h1 { flex: 1; min-width: 0; margin: 0; padding-left: 4px; font-size: 32px; overflow-wrap: anywhere; }
+    :host([phone]) .round { display: grid; place-items: center; flex: none; width: 48px; height: 48px; margin: 0; padding: 0; border: 0; border-radius: 50%; background: none; color: inherit; cursor: pointer;
+      transition: background var(--kite-motion-duration-fast), transform var(--kite-motion-duration-fast); }
+    :host([phone]) .round:active { background: color-mix(in srgb, var(--kite-ui-accent) 14%, transparent); transform: scale(0.94); }
+    :host([phone]) .search { margin-bottom: 18px; animation: lift var(--kite-motion-duration-base) var(--kite-motion-easing-emphasized); }
+    :host([phone]) .search input { min-width: 0; font-size: 16px; }
+    :host([phone]) .content, :host([phone]) .view { gap: 24px; }
+    :host([phone]) h2 { margin: 0 0 8px 6px; font-size: 13px; }
+    :host([phone]) .card { border-radius: 24px; }
+    :host([phone]) .row { gap: 14px; min-height: 52px; padding: 10px 16px; }
+    :host([phone]) .row.link, :host([phone]) .row.home { flex-wrap: nowrap; }
+    :host([phone]) .row > kite-icon:first-child { color: var(--kite-ui-accent); }
+    :host([phone]) .row.link:active { background: color-mix(in srgb, var(--kite-ui-accent) 10%, transparent); }
+    :host([phone]) .row.link > kite-icon:last-child { color: var(--kite-theme-text-secondary); }
+    :host([phone]) input.field { width: 100%; box-sizing: border-box; font-size: 16px; }
+    :host([phone]) .toast { width: max-content; max-width: calc(100vw - 48px); box-sizing: border-box; }
   `];
 
   async connectedCallback() {
@@ -108,11 +132,35 @@ export class SettingsApp extends LitElement {
     bridge().onPrefsChanged((p) => { this.prefs = p; applyAppearance(p); });
     applyAppearance(this.prefs);
     watchSystemAppearance(() => applyAppearance(this.prefs));
-    const fromHash = () => { const id = location.hash.slice(1).split('/')[0]; if (this.categories.some((c) => c.id === id)) this.page = id; };
-    window.addEventListener('hashchange', fromHash);
+    const fromHash = () => {
+      const id = location.hash.slice(1).split('/')[0];
+      if (this.categories.some((c) => c.id === id)) this.page = id;
+      else if (!id && this.phone) this.page = PHONE_HOME;
+    };
+    window.addEventListener('hashchange', () => { fromHash(); if (this.phone) this.leaveSearch(); });
+    const small = matchMedia(PHONE);
+    const fit = () => {
+      this.phone = this.platform === 'android' && small.matches;
+      if (this.phone && !location.hash) this.page = PHONE_HOME;
+      if (!this.phone && this.page === PHONE_HOME) this.page = this.categories[0].id;
+    };
+    small.addEventListener('change', fit);
+    fit();
     fromHash();
     this.addEventListener('pref-change', (e: Event) => { const { key, value } = (e as CustomEvent).detail; this.setPref(key, value); });
     this.addEventListener('settings-action', (e: Event) => { const { name, detail } = (e as CustomEvent).detail; this.runAction(name, detail); });
+  }
+
+  private leaveSearch() {
+    this.searching = false;
+    this.query = '';
+    scrollTo(0, 0);
+  }
+
+  private goBack() {
+    if (this.searching) this.leaveSearch();
+    else if (history.length > 1) history.back();
+    else location.hash = '';
   }
 
   private setPref(key: string, value: PrefValue) { bridge().setPref(key, value); }
@@ -169,6 +217,7 @@ export class SettingsApp extends LitElement {
       case 'open-mullvad': openTab('https://mullvad.net/account/create'); break;
       default:
         if (name.startsWith('android:')) sendMessage('kiteOpenAndroidSettings', name.slice(8));
+        else if (name.startsWith('go:')) location.hash = name.slice(3);
         else if (name.startsWith('chrome:')) location.assign(`chrome://${name.slice(7)}`);
         else this.notify('This preview can’t open that page. It works in Kite itself.');
     }
@@ -239,7 +288,7 @@ export class SettingsApp extends LitElement {
     if (row.kind === 'sites') return html`<div class=${cls('stack')}>${this.sites(row)}</div>`;
     if (row.kind === 'link') return html`<div class=${cls('link')} role="link" tabindex="0" @click=${() => this.runAction(row.action)} @keydown=${(e: KeyboardEvent) => e.key === 'Enter' && this.runAction(row.action)}>
       ${row.icon ? html`<kite-icon name=${row.icon} size="20"></kite-icon>` : nothing}${head}${this.control(row)}</div>`;
-    return html`<div class=${cls('')}>${head}${this.control(row)}</div>`;
+    return html`<div class=${cls(row.icon ? 'home' : '')}>${row.icon ? html`<kite-icon name=${row.icon} size="20"></kite-icon>` : nothing}${head}${this.control(row)}</div>`;
   }
 
   private renderSection(section: Section, crumb?: string) {
@@ -262,7 +311,33 @@ export class SettingsApp extends LitElement {
     return hits.length ? hits.map((h) => this.renderSection(h.section, h.category.title)) : html`<div class="none">${t('No settings match “{0}”.', this.query)}</div>`;
   }
 
-  render() {
+  private renderPhone() {
+    const category = this.categories.find((c) => c.id === this.page);
+    const sections = category ? category.sections : phoneHome(this.categories);
+    const canLeave = Boolean(category) || this.searching || history.length > 1;
+    return html`<main>
+      <div class="phone-top">
+        ${canLeave ? html`<button class="round" aria-label="Back" @click=${() => this.goBack()}><kite-icon name="back" size="22"></kite-icon></button>` : nothing}
+        <h1>${category?.title ?? 'Settings'}</h1>
+        ${category ? nothing : html`<button class="round" aria-label="Search settings" aria-expanded=${this.searching} @click=${() => this.toggleSearch()}><kite-icon name="search" size="20"></kite-icon></button>`}
+      </div>
+      ${this.searching ? this.renderSearchBox() : nothing}
+      <div class="content">${this.query.trim() ? this.renderSearch() : keyed(this.page, html`<div class="view">${sections.map((s) => this.renderSection(s))}</div>`)}</div>
+    </main>`;
+  }
+
+  private async toggleSearch() {
+    if (this.searching) return this.leaveSearch();
+    this.searching = true;
+    await this.updateComplete;
+    this.renderRoot.querySelector<HTMLInputElement>('.search input')?.focus();
+  }
+
+  private renderSearchBox() {
+    return html`<label class="search"><kite-icon name="search" size="18"></kite-icon><input type="search" placeholder="Search settings" aria-label="Search settings" .value=${this.query} @input=${(e: Event) => (this.query = (e.target as HTMLInputElement).value)} /></label>`;
+  }
+
+  private renderDesktop() {
     const category = this.categories.find((c) => c.id === this.page) ?? this.categories[0];
     const main = this.categories.filter((c) => c.id !== 'about');
     const dividers = new Set(['languages', 'performance']);
@@ -275,12 +350,16 @@ export class SettingsApp extends LitElement {
       <main>
         <div class="top">
           <kite-button class="menu-btn" tone="ghost" icon="menu" aria-label="Show sections" @click=${() => (this.navOpen = !this.navOpen)}></kite-button>
-          <label class="search"><kite-icon name="search" size="18"></kite-icon><input type="search" placeholder="Search settings" aria-label="Search settings" .value=${this.query} @input=${(e: Event) => (this.query = (e.target as HTMLInputElement).value)} /></label>
+          ${this.renderSearchBox()}
         </div>
         <div class="content">
           ${this.query.trim() ? this.renderSearch() : keyed(category.id, html`<div class="view"><h1>${category.title}</h1>${category.sections.map((s) => this.renderSection(s))}</div>`)}
         </div>
-      </main>
+      </main>`;
+  }
+
+  render() {
+    return html`${this.phone ? this.renderPhone() : this.renderDesktop()}
       <kite-clear-data-dialog></kite-clear-data-dialog>
       <kite-import-dialog></kite-import-dialog>
       ${this.toast ? html`<div class="toast" role="status">${this.toast}</div>` : nothing}`;

@@ -467,6 +467,7 @@ export const changelog: ChangelogRelease[] = [
             changes: {
               Fixed: ['Settings in the Android menu opens Kite’s own settings. It was still opening the old Chromium ones.'],
               Changed: [
+                'On Android phones, Kite’s settings are now one clear list grouped into Look, Privacy, Search, Browsing and Kite, with a search button at the top.',
                 'Settings on Android no longer has a Google section, a sign-in row or Developer options. The switch for search suggestions has its own row.','Help on Android opens Kite’s own help pages, and Kite doesn’t ask about notifications when it starts.'],
               Added: ['Password saving on Android. Kite offers to save your sign-ins and fills them in, and a new Passwords page lets you search, copy, change, add and delete them. You can bring passwords from another browser’s file and save yours to one.'],
             },
