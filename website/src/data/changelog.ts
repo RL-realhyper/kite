@@ -608,6 +608,8 @@ export const changelog: ChangelogRelease[] = [
             date: '2026-12-23',
             changes: {
               Changed: [
+                'On Android phones, searching your tabs is now a button at the top instead of a box above them.',
+                'On Android, the tabs screen now has Kite’s look: a big title that counts your tabs, previews with the name underneath, a blue ring around the open tab, and a glass bar with Close all, New tab and Done.',
                 'The Android app says Kite everywhere it still said Chrome, and its tabs show the kite instead of Chromium’s logo.','The bars on Android now have real frosted glass, and the address bar has its own design when you keep it at the top.'],
             },
           },

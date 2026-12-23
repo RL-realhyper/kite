@@ -107,6 +107,8 @@ TOOLBAR_JAVA = f"{TOOLBAR}/java/src/org/chromium/chrome/browser/toolbar/top"
 NIGHT_MODE = "chrome/browser/ui/android/night_mode"
 NIGHT_MODE_JAVA = f"{NIGHT_MODE}/java/src/org/chromium/chrome/browser/night_mode"
 
+HUB = "chrome/browser/hub/internal"
+HUB_JAVA = f"{HUB}/android/java/src/org/chromium/chrome/browser/hub"
 KITE_JAVA = {
     "KiteBlockedLine.java": f"{CHROME_JAVA}/ntp",
     "KiteBridge.java": f"{CHROME_JAVA}/kite",
@@ -124,6 +126,9 @@ KITE_JAVA = {
     "KiteShield.java": f"{CHROME_JAVA}/kite",
     "KiteShieldBadge.java": OMNIBOX_JAVA,
     "KiteSky.java": f"{CHROME_JAVA}/ntp",
+    "KiteTabsBar.java": HUB_JAVA,
+    "KiteTabsDock.java": HUB_JAVA,
+    "KiteTabsLook.java": TOOLBAR_JAVA,
     "KiteTileGrid.java": f"{CHROME_JAVA}/suggestions/tile",
     "KiteUpdater.java": f"{CHROME_JAVA}/kite",
     "KiteVault.java": f"{CHROME_JAVA}/kite",
@@ -1052,6 +1057,7 @@ def redesign(src, kite):
     for name in KITE_RESOURCES + MENU_DRAWINGS:
         copy_if_new(own / "res" / name, src / "chrome/android/java/res" / name)
     copy_if_new(own / "ui/values/kite_look.xml", src / NIGHT_MODE / "java/res/values/kite_look.xml")
+    copy_if_new(own / "hub/kite_tabs.xml", src / HUB / "android/res/values/kite_tabs.xml")
     add_photos(own / "java/KiteDailyPhoto.java", src / KITE_JAVA["KiteDailyPhoto.java"] / "KiteDailyPhoto.java", kite)
     fonts = src / UI_RES / "font"
     fonts.mkdir(parents=True, exist_ok=True)

@@ -1,0 +1,9 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <item type="id" name="close_all_incognito_tabs_menu_id" />
+    <item type="id" name="close_all_tabs_menu_id" />
+    <item type="id" name="kite_tabs_title" />
+    <string name="kite_close_all">Close all</string>
+    <string name="kite_done">Done</string>
+    <string name="kite_new_tab">New tab</string>
+</resources>
