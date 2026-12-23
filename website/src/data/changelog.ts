@@ -126,7 +126,8 @@ export const changelog: ChangelogRelease[] = [
           {
             date: '2026-12-23',
             changes: {
-              Changed: ['Kite’s own pages show as kite:// in the address bar on Android too.'],
+              Changed: [
+                'On Android, the bar now has just three things: your tabs, the address and the menu.','Kite’s own pages show as kite:// in the address bar on Android too.'],
             },
           },
           {
@@ -212,7 +213,9 @@ export const changelog: ChangelogRelease[] = [
           {
             date: '2026-12-23',
             changes: {
-              Changed: ['A new Kite on Android starts with Wiki, Maps and Code on the home page, like on a computer.'],
+              Fixed: ['On Android, the home page now has the real sky behind it. Chromium was covering it with one flat colour.'],
+              Changed: [
+                'On Android, your sites sit in a grid of four across, and a card takes you back to the last page you read.','A new Kite on Android starts with Wiki, Maps and Code on the home page, like on a computer.'],
             },
           },
           {

@@ -65,6 +65,20 @@ public class KiteSky extends Drawable {
         return colours[colours.length - 1];
     }
 
+    public static int horizon(Context context) {
+        int[] colours = coloursNow(context);
+        return colours[colours.length - 1];
+    }
+
+    public static int zenith(Context context) {
+        return coloursNow(context)[0];
+    }
+
+    private static int[] coloursNow(Context context) {
+        if (!isNight(context)) return DAY;
+        return KiteLook.isOled() ? OLED : NIGHT;
+    }
+
     public static boolean isNight(Context context) {
         int mode =
                 context.getResources().getConfiguration().uiMode & Configuration.UI_MODE_NIGHT_MASK;

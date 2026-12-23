@@ -30,7 +30,7 @@ import org.chromium.chrome.browser.ntp_customization.theme.upload_image.Backgrou
 import java.lang.ref.WeakReference;
 
 public class KiteGlass extends Drawable {
-    private static final int TILE_CORNER_DP = 18;
+    private static final int TILE_CORNER_DP = 20;
     private static final int SMALLEST_SIDE = 20;
     private static final int SMOOTHING = 4;
     private static final float LIT_EDGE = 0.45f;
@@ -139,7 +139,7 @@ public class KiteGlass extends Drawable {
                             ColorStateList.valueOf(
                                     picture
                                             ? Color.WHITE
-                                            : context.getColor(R.color.kite_home_text));
+                                            : context.getColor(R.color.kite_welcome_accent));
                     if (icon != null && icon.getImageTintList() != null) {
                         icon.setImageTintList(drawing);
                     }

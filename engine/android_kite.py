@@ -5,6 +5,7 @@ from pathlib import Path
 
 sys.path.insert(0, str(Path(__file__).resolve().parent))
 
+import android_phone
 from kite_font import FONT_SHA256, FONT_URL, fetch_font
 from textfiles import read, write
 
@@ -83,6 +84,7 @@ NIGHT_MODE_JAVA = f"{NIGHT_MODE}/java/src/org/chromium/chrome/browser/night_mode
 KITE_JAVA = {
     "KiteBlockedLine.java": f"{CHROME_JAVA}/ntp",
     "KiteBridge.java": f"{CHROME_JAVA}/kite",
+    "KiteContinueCard.java": f"{CHROME_JAVA}/ntp",
     "KiteDailyPhoto.java": f"{CHROME_JAVA}/ntp",
     "KiteFloatingBar.java": TOOLBAR_JAVA,
     "KiteGlass.java": f"{CHROME_JAVA}/ntp",
@@ -95,6 +97,7 @@ KITE_JAVA = {
     "KiteShield.java": f"{CHROME_JAVA}/kite",
     "KiteShieldBadge.java": OMNIBOX_JAVA,
     "KiteSky.java": f"{CHROME_JAVA}/ntp",
+    "KiteTileGrid.java": f"{CHROME_JAVA}/suggestions/tile",
     "KiteUpdater.java": f"{CHROME_JAVA}/kite",
     "KiteVault.java": f"{CHROME_JAVA}/kite",
     "KiteWelcome.java": f"{CHROME_JAVA}/ntp",
@@ -989,44 +992,53 @@ def recolour_surfaces(text):
     return text
 
 
+def copy_if_new(source, target):
+    target.parent.mkdir(parents=True, exist_ok=True)
+    if not target.is_file() or target.read_bytes() != source.read_bytes():
+        shutil.copyfile(source, target)
+
+
 def replace_once(path, old, new):
     text = read(path)
-    if new in text:
+    done = old not in text if new in old else new in text
+    if done:
         return
     if text.count(old) != 1:
         raise AndroidKiteError(f"expected text not found exactly once in {path}: {old.strip()[:80]}")
     write(path, text.replace(old, new, 1))
 
 
-def add_photos(java, kite):
+def add_photos(source, target, kite):
     photos = PHOTO.findall(read(kite / "chromium-ui/src/lib/photos.ts"))
-    if len(photos) < 10:
-        raise AndroidKiteError("photos.ts changed; review the home page photos")
+    text = read(source)
+    if len(photos) < 10 or text.count("PHOTOS = {};") != 1:
+        raise AndroidKiteError("photos.ts or KiteDailyPhoto.java changed; review the home page photos")
     rows = "".join(f'        {{"{file}", "{by}"}},\n' for file, by in photos)
-    replace_once(java, "PHOTOS = {};", "PHOTOS = {\n" + rows + "    };")
+    text = text.replace("PHOTOS = {};", "PHOTOS = {\n" + rows + "    };")
+    if not target.is_file() or read(target) != text:
+        write(target, text)
 
 
 def redesign(src, kite):
     own = kite / "engine/kite/android"
     for name, folder in KITE_JAVA.items():
-        (src / folder).mkdir(parents=True, exist_ok=True)
-        shutil.copyfile(own / "java" / name, src / folder / name)
+        if name != "KiteDailyPhoto.java":
+            copy_if_new(own / "java" / name, src / folder / name)
     for name in KITE_RESOURCES:
-        target = src / "chrome/android/java/res" / name
-        target.parent.mkdir(parents=True, exist_ok=True)
-        shutil.copyfile(own / "res" / name, target)
-    look = src / NIGHT_MODE / "java/res/values/kite_look.xml"
-    look.parent.mkdir(parents=True, exist_ok=True)
-    shutil.copyfile(own / "ui/values/kite_look.xml", look)
-    add_photos(src / KITE_JAVA["KiteDailyPhoto.java"] / "KiteDailyPhoto.java", kite)
+        copy_if_new(own / "res" / name, src / "chrome/android/java/res" / name)
+    copy_if_new(own / "ui/values/kite_look.xml", src / NIGHT_MODE / "java/res/values/kite_look.xml")
+    add_photos(own / "java/KiteDailyPhoto.java", src / KITE_JAVA["KiteDailyPhoto.java"] / "KiteDailyPhoto.java", kite)
     fonts = src / UI_RES / "font"
     fonts.mkdir(parents=True, exist_ok=True)
-    shutil.copyfile(own / "res/font/kite_display.ttf", fonts / "kite_title.ttf")
+    copy_if_new(own / "res/font/kite_display.ttf", fonts / "kite_title.ttf")
     for name in ("kite_ui.xml", "kite_ui_medium.xml"):
-        shutil.copyfile(own / "ui/font" / name, fonts / name)
+        copy_if_new(own / "ui/font" / name, fonts / name)
     if not (fonts / "kite_ui_variable.ttf").is_file():
         (fonts / "kite_ui_variable.ttf").write_bytes(fetch_font(FONT_URL, FONT_SHA256))
     for name, edits in (JAVA_EDITS | MENU_EDITS | BADGE_EDITS | FLOATING_BAR_EDITS | SHAPE_EDITS | TABLET_EDITS | FONT_EDITS | THEME_EDITS | LOCAL_THEME_EDITS | PRIVATE_TAB_EDITS).items():
+        for old, new in edits:
+            replace_once(src / name, old, new)
+    for name, edits in android_phone.EDITS.items():
         for old, new in edits:
             replace_once(src / name, old, new)
 

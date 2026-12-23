@@ -59,7 +59,7 @@ public class KiteHomeHeader extends FrameLayout {
         super(context, attrs);
         boolean tablet =
                 context.getResources().getConfiguration().smallestScreenWidthDp >= TABLET_WIDTH_DP;
-        int side = dp(26);
+        int side = dp(22);
         setPadding(side, dp(tablet ? 72 : 36), side, dp(tablet ? 36 : 28));
         setClipToPadding(false);
 

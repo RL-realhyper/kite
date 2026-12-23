@@ -2,6 +2,7 @@ import sys
 from pathlib import Path
 
 import leftovers
+import android_kite
 
 
 class FixupError(Exception):
@@ -197,6 +198,16 @@ def tablet_page_root(src):
     return "the rounded tablet page asks for its root the way Chromium does"
 
 
+def kite_look(src):
+    if not (src / android_kite.KITE_JAVA["KiteSky.java"] / "KiteSky.java").is_file():
+        return "comes with the look"
+    try:
+        android_kite.redesign(src, leftovers.KITE)
+    except android_kite.AndroidKiteError as error:
+        raise FixupError(str(error)) from error
+    return "home page, bar and menu are up to date"
+
+
 def google_leftovers(src):
     try:
         return leftovers.remove(src)
@@ -215,6 +226,7 @@ FIXUPS = [
     extension_include_guarded,
     own_name_for_update_row,
     tablet_page_root,
+    kite_look,
     google_leftovers,
 ]
 

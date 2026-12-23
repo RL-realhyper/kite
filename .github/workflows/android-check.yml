@@ -7,6 +7,7 @@ on:
     paths:
       - engine/android/**
       - engine/android_kite.py
+      - engine/android_phone.py
       - engine/kite/android/**
       - engine/kite/native/**
       - engine/kite/webui/**

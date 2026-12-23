@@ -17,9 +17,9 @@ import java.text.NumberFormat;
 public class KiteBlockedLine extends TextView {
     public KiteBlockedLine(Context context, AttributeSet attrs) {
         super(context, attrs);
-        setTextSize(TypedValue.COMPLEX_UNIT_SP, 14);
+        setTextSize(TypedValue.COMPLEX_UNIT_SP, 13);
         setGravity(Gravity.CENTER_VERTICAL);
-        setPadding(dp(26), dp(8), dp(26), dp(24));
+        setPadding(dp(22), dp(8), dp(22), dp(24));
         setCompoundDrawablePadding(dp(8));
         Drawable shield = context.getDrawable(R.drawable.kite_shield);
         if (shield != null) {
@@ -41,14 +41,11 @@ public class KiteBlockedLine extends TextView {
         long blocked = KiteShield.blockedThisWeek(ProfileManager.getLastUsedRegularProfile());
         int amount = (int) Math.min(blocked, Integer.MAX_VALUE);
         setText(
-                amount == 0
-                        ? ""
-                        : getResources()
-                                .getQuantityString(
-                                        R.plurals.kite_blocked,
-                                        amount,
-                                        NumberFormat.getIntegerInstance().format(blocked)));
-        setAlpha(amount == 0 ? 0f : 1f);
+                getResources()
+                        .getQuantityString(
+                                R.plurals.kite_blocked,
+                                amount,
+                                NumberFormat.getIntegerInstance().format(blocked)));
         KiteHomeHeader.colour(this, KiteDailyPhoto.isPictureShown(), R.color.kite_home_date);
     }
 }
