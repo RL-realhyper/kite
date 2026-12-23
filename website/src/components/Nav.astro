@@ -97,7 +97,7 @@ const themes = [
   @keyframes fly { 0% { transform: translateX(0); opacity: 0; } 3%, 100% { opacity: 1; } 100% { transform: translateX(100cqw); } }
   @keyframes sway { 50% { transform: rotate(62deg) translateY(-2px); } }
 
-  .panel { pointer-events: auto; position: absolute; top: 74px; left: 0; width: 600px; height: 304px; padding: 12px; overflow: hidden; border-radius: 26px; background: color-mix(in srgb, var(--kite-theme-bg-surface) 94%, transparent); }
+  .panel { pointer-events: auto; position: absolute; top: 74px; left: 0; width: 600px; overflow: hidden auto; overscroll-behavior: contain; border-radius: 26px; background: color-mix(in srgb, var(--kite-theme-bg-surface) 94%, transparent); }
   :global(:root) .nav-shell .panel, :global(:root) .nav-shell .sheet, :global(:root) .nav-shell .themes { box-shadow: inset 0 0 0 1px var(--kite-theme-border-subtle), 0 30px 70px -24px rgb(14 26 51 / 0.38), 0 8px 24px -14px rgb(14 26 51 / 0.25); }
   :global(:root:not([data-dark])) .nav-shell.scrolled .nav { box-shadow: inset 0 0 0 1px var(--kite-theme-border-subtle), 0 18px 44px -26px rgb(14 26 51 / 0.4); }
   :global([data-theme='oled']) .nav-shell :is(.panel, .sheet, .themes) { background: #05060D; box-shadow: inset 0 0 0 1px var(--kite-theme-border-luminous); }
@@ -111,8 +111,9 @@ const themes = [
   .themes :global(.tick) { margin-left: auto; opacity: 0; color: var(--kite-theme-text-link); }
   .themes button[aria-pressed='true'] :global(.tick) { opacity: 1; }
   .panel[hidden], .sheet[hidden], .themes[hidden] { display: none; }
-  .pane { position: absolute; inset: 12px; display: grid; grid-template-columns: 1fr 1fr; grid-template-rows: repeat(3, 1fr); gap: 6px; visibility: hidden; opacity: 0; transform: translateX(calc(var(--side, 1) * 40px)); transition: opacity 220ms, transform 360ms var(--kite-motion-easing-emphasized), visibility 220ms; }
-  .pane.on { visibility: visible; opacity: 1; transform: none; }
+  .pane { position: absolute; inset: var(--drop, 12px) 12px 12px; display: grid; grid-template-columns: 1fr 1fr; grid-auto-rows: 1fr; gap: 6px; overflow: hidden; visibility: hidden; opacity: 0; transform: translateX(calc(var(--side, 1) * 40px)); transition: opacity 220ms, transform 360ms var(--kite-motion-easing-emphasized), visibility 220ms; }
+  .pane.on { bottom: auto; overflow: visible; visibility: visible; opacity: 1; transform: none; }
+  .pane a:last-child:nth-child(odd) { grid-column: 1 / -1; }
   .pane a { display: flex; align-items: center; gap: 14px; padding: 12px; border-radius: 18px; color: var(--kite-theme-text-primary); text-decoration: none; }
   .pane a:hover, .pane a:focus-visible { background: color-mix(in srgb, var(--kite-theme-accent-default) 11%, transparent); }
   .pane .badge { width: 42px; height: 42px; border-radius: 14px; }
@@ -180,6 +181,7 @@ const themes = [
     const showThemes = toggler(themes);
     let current = -1;
     let panelX = 0;
+    let panelHeight = 0;
     let leaving = 0;
 
     const motion = (el: Element, frames: Keyframe[], duration: number, easing: string) => {
@@ -202,15 +204,20 @@ const themes = [
       const wasOpen = current >= 0;
       const box = trigger.getBoundingClientRect();
       const x = Math.max(16, Math.min(innerWidth - 616, box.left + box.width / 2 - 300));
+      showPanel(true);
       root.querySelectorAll<HTMLElement>('.pane').forEach((pane) => {
         const id = Number(pane.dataset.pane);
         pane.style.setProperty('--side', id < index ? '-1' : '1');
         pane.classList.toggle('on', id === index);
       });
-      motion(panel, [{ transform: `translateX(${wasOpen ? panelX : x}px)` }, { transform: `translateX(${x}px)` }], wasOpen ? 380 : 0, 'cubic-bezier(0.2, 0.9, 0.25, 1)');
+      const pane = panel.querySelector<HTMLElement>('.pane.on')!;
+      const height = Math.min(innerHeight - 100, pane.offsetTop + pane.offsetHeight + 12);
+      const to = { transform: `translateX(${x}px)`, height: `${height}px` };
+      motion(panel, [wasOpen ? { transform: `translateX(${panelX}px)`, height: `${panelHeight}px` } : to, to], wasOpen ? 380 : 0, 'cubic-bezier(0.2, 0.9, 0.25, 1)');
+      panel.scrollTop = 0;
       panelX = x;
+      panelHeight = height;
       current = index;
-      showPanel(true);
     };
     const stay = () => clearTimeout(leaving);
     const leave = () => { stay(); leaving = window.setTimeout(() => { if (!panel.contains(document.activeElement)) open(-1); glideTo(here()); }, 180); };
