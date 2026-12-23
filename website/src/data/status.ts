@@ -1,6 +1,6 @@
 export type State = 'works' | 'broken' | 'written' | 'planned' | 'none';
 
-export const updated = '22 December 2026';
+export const updated = '23 December 2026';
 
 export const systems = ['Linux', 'Windows', 'macOS', 'Android'] as const;
 
@@ -42,8 +42,8 @@ export const groups: { title: string; rows: { label: string; note?: string; stat
     { label: 'Chrome Web Store extensions', note: 'The store opens on Linux and is allowed to install. We haven’t installed an extension in a test yet.', states: desktop('written', 'written', 'none') },
     { label: 'Translating pages', note: 'In our last test on Linux a German page turned into English on the device. You can’t use it yet, because we haven’t put the language files online.', states: desktop('works', 'written', 'written') },
     { label: 'Container tabs', note: 'Containers keep their cookies apart. In our last test a link that opened in a new tab left its container. The fix is in the next build and still has to be tested.', states: desktop('broken', 'written', 'written') },
-    { label: 'Password saving', states: desktop('works', 'written', 'planned') },
-    { label: 'Saving your settings to a file', states: desktop('written', 'written', 'planned') },
-    { label: 'Automatic updates', states: desktop('written', 'written', 'planned') },
+    { label: 'Password saving', states: desktop('works', 'written', 'written') },
+    { label: 'Saving your settings to a file', states: desktop('written', 'written', 'written') },
+    { label: 'Automatic updates', note: 'On Android, Kite tells you about a new version and you tap to install it.', states: desktop('written', 'written', 'written') },
   ] },
 ];
