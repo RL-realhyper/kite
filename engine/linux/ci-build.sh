@@ -39,6 +39,11 @@ export RUSTFLAGS+=' -Clink-args=-Wl,-z,origin -Clink-args=-Wl,-rpath,$ORIGIN/../
 
 cd "${_src_dir}"
 link_native_go
+python3 /repo/kite/engine/reuse/small_fix.py "${_src_dir}"
+
+list_errors() {
+  awk '/^FAILED: / { left = 14 } /(error|fatal error): / { print; next } /^\[[0-9]+\// { left = 0 } left > 0 { print; left-- }' "$1" | awk '!seen[$0]++' | cut -c1-420
+}
 
 kite_files=(
   chrome/browser/password_manager/chrome_password_manager_client.cc
@@ -212,6 +217,7 @@ checked=out/Default/.kite-files-compiled
 if [ ! -f "${checked}" ]; then
   targets=()
   for file in "${kite_files[@]}"; do targets+=("../../${file}^"); done
+  targets+=(obj/chrome/app/vector_icons/vector_icons/vector_icons.o)
   SECONDS=0
   set +e
   timeout -k 5m -s INT "${slice_seconds}s" ninja -k 0 -C out/Default "${targets[@]}" 2>&1 | tee /tmp/kite-files.log
@@ -224,7 +230,7 @@ if [ ! -f "${checked}" ]; then
   elif [ "${rc}" -ne 124 ]; then
     { set +x; } 2>/dev/null
     echo "== Kite: every error in Kite's own files"
-    awk '/^FAILED: / { left = 14 } /(error|fatal error): / { print; next } /^\[[0-9]+\// { left = 0 } left > 0 { print; left-- }' /tmp/kite-files.log | awk '!seen[$0]++' | cut -c1-420 | head -90 | tee /tmp/kite-errors.log
+    list_errors /tmp/kite-files.log | head -90 | tee /tmp/kite-errors.log
     for start in 1 9 17 25 33 41; do
       part="$(sed -n "${start},$((start + 7))p" /tmp/kite-errors.log | sed -e 's/%/%25/g' | awk '{printf "%s%%0A", $0}')"
       [ -z "${part}" ] || echo "::error title=Kite compile errors from ${start}::${part}"
@@ -240,8 +246,8 @@ fi
 [ "${slice_seconds}" -gt 60 ] || slice_seconds=60
 
 set +e
-timeout -k 5m -s INT "${slice_seconds}s" ninja -C out/Default chrome chromedriver
-rc=$?
+timeout -k 5m -s INT "${slice_seconds}s" ninja -k 0 -C out/Default chrome chromedriver 2>&1 | tee /tmp/compile.log
+rc=${PIPESTATUS[0]}
 set -e
 
 if [ "${final_part}" != true ] && [ "${rc}" -eq 124 ]; then
@@ -252,6 +258,10 @@ fi
 
 if [ "${rc}" -eq 0 ] && [ -x "${_out_dir}/chrome" ] && [ -x "${_out_dir}/chromedriver" ]; then
   echo "status=completed" >> "${GITHUB_OUTPUT}"
+elif [ "${rc}" -ne 0 ]; then
+  { set +x; } 2>/dev/null
+  echo "== Kite: every error"
+  list_errors /tmp/compile.log | tail -70
 fi
 
 exit "${rc}"

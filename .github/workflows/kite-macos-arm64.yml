@@ -2,6 +2,10 @@ name: Kite · macOS arm64
 
 on:
   workflow_dispatch:
+    inputs:
+      from:
+        description: Build to carry on from
+        required: false
   push:
     branches: [main]
     paths:
@@ -25,12 +29,35 @@ defaults:
     shell: bash
 
 jobs:
+  macos_arm64_look:
+    name: macOS arm64, look
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+    outputs:
+      small: ${{ steps.earlier.outputs.small }}
+    steps:
+      - name: Checkout
+        uses: actions/checkout@v4
+        with:
+          path: kite
+          persist-credentials: false
+      - name: Look for older build
+        id: earlier
+        env:
+          FROM: ${{ inputs.from }}
+        run: |
+          line="${FROM:-$(tail -n 1 kite/engine/rebuild/macos-arm64.txt)}"
+          echo "run=$(grep -oE 'continue [0-9]+' <<< "${line}" | cut -d ' ' -f 2)" >> "$GITHUB_OUTPUT"
+          echo "small=$(grep -o 'small fix' <<< "${line}")" >> "$GITHUB_OUTPUT"
+
   macos_arm64_source:
     name: macOS arm64, source
-    runs-on: macos-26
+    runs-on: ${{ needs.macos_arm64_look.outputs.small != '' && 'ubuntu-latest' || 'macos-26' }}
     timeout-minutes: 360
+    needs: macos_arm64_look
     steps:
       - name: Checkout build scripts
+        if: ${{ needs.macos_arm64_look.outputs.small == '' }}
         uses: actions/checkout@v4
         with:
           repository: ${{ env.UPSTREAM_REPO }}
@@ -38,41 +65,55 @@ jobs:
           submodules: true
           persist-credentials: false
       - name: Checkout
+        if: ${{ needs.macos_arm64_look.outputs.small == '' }}
         uses: actions/checkout@v4
         with:
           path: kite
           persist-credentials: false
       - name: Apply Kite
+        if: ${{ needs.macos_arm64_look.outputs.small == '' }}
         run: node kite/engine/overlay.mjs macos
       - name: Install Go
+        if: ${{ needs.macos_arm64_look.outputs.small == '' }}
         run: brew install go
       - uses: actions/setup-node@v4
+        if: ${{ needs.macos_arm64_look.outputs.small == '' }}
         with:
           node-version: '22'
       - name: Build pages
+        if: ${{ needs.macos_arm64_look.outputs.small == '' }}
         working-directory: kite
         run: |
           npm ci --no-audit --no-fund
           npm run ui:build
           npm run helpers:build
       - name: Start timer
+        if: ${{ needs.macos_arm64_look.outputs.small == '' }}
         run: date +%s > ./epoch_job_start.txt
       - name: Free disk space
+        if: ${{ needs.macos_arm64_look.outputs.small == '' }}
         run: sudo rm -rf "$ANDROID_HOME"
       - name: Copy build scripts
+        if: ${{ needs.macos_arm64_look.outputs.small == '' }}
         run: cp -va ./.github/scripts/ ./
       - name: Xcode
+        if: ${{ needs.macos_arm64_look.outputs.small == '' }}
         run: ./github_prepare_xcode.sh
       - name: Disable Spotlight
+        if: ${{ needs.macos_arm64_look.outputs.small == '' }}
         run: sudo mdutil -a -i off
       - uses: actions/setup-python@v5
+        if: ${{ needs.macos_arm64_look.outputs.small == '' }}
         with:
           python-version: "3.13"
       - name: Toolchain
+        if: ${{ needs.macos_arm64_look.outputs.small == '' }}
         run: ./github_setup_env_toolchain.sh arm64 2>&1 | tee -a "${RUNNER_TEMP}/engine.log"
       - name: Prepare source
+        if: ${{ needs.macos_arm64_look.outputs.small == '' }}
         run: ./github_fetch_resources.sh arm64 2>&1 | tee -a "${RUNNER_TEMP}/engine.log"
       - name: Pack source
+        if: ${{ needs.macos_arm64_look.outputs.small == '' }}
         run: ./github_pack_resources.sh 2>&1 | tee -a "${RUNNER_TEMP}/engine.log"
       - name: Show errors
         if: ${{ failure() }}
@@ -84,6 +125,7 @@ jobs:
             echo "::error title=macOS arm64 source failed (last lines)::${body}"
           fi
       - name: Upload source
+        if: ${{ needs.macos_arm64_look.outputs.small == '' }}
         uses: actions/upload-artifact@v4
         with:
           name: macos-source-arm64
@@ -125,17 +167,24 @@ jobs:
         run: sudo mdutil -a -i off
       - name: Toolchain
         run: ./github_setup_env_toolchain.sh arm64 2>&1 | tee -a "${RUNNER_TEMP}/engine.log"
+      - name: Look for older build
+        id: earlier
+        env:
+          FROM: ${{ inputs.from }}
+        run: |
+          line="${FROM:-$(tail -n 1 kite/engine/rebuild/macos-arm64.txt)}"
+          echo "run=$(grep -oE 'continue [0-9]+' <<< "${line}" | cut -d ' ' -f 2)" >> "$GITHUB_OUTPUT"
+          echo "small=$(grep -o 'small fix' <<< "${line}")" >> "$GITHUB_OUTPUT"
       - name: Download source
+        if: ${{ steps.earlier.outputs.small == '' }}
         uses: actions/download-artifact@v4
         with:
           name: macos-source-arm64
       - name: Unpack source
+        if: ${{ steps.earlier.outputs.small == '' }}
         run: ./github_unpack_resources.sh 2>&1 | tee -a "${RUNNER_TEMP}/engine.log"
-      - name: Look for older build
-        id: earlier
-        run: echo "run=$(tail -n 1 kite/engine/rebuild/macos-arm64.txt | grep -oE 'continue [0-9]+' | cut -d ' ' -f 2)" >> "$GITHUB_OUTPUT"
       - name: Move new source
-        if: ${{ steps.earlier.outputs.run != '' }}
+        if: ${{ steps.earlier.outputs.run != '' && steps.earlier.outputs.small == '' }}
         run: |
           mv build/src fresh
           rm -rf build
@@ -148,13 +197,20 @@ jobs:
           run-id: ${{ steps.earlier.outputs.run }}
           github-token: ${{ github.token }}
       - name: Apply changes
-        if: ${{ steps.earlier.outputs.run != '' }}
+        if: ${{ steps.earlier.outputs.run != '' && steps.earlier.outputs.small == '' }}
         run: |
           {
             ./github_unpack_archive.sh &&
             python3 kite/engine/reuse/swap.py fresh build/src
           } 2>&1 | tee -a "${RUNNER_TEMP}/engine.log"
           rm -rf fresh
+      - name: Small fix
+        if: ${{ steps.earlier.outputs.small != '' }}
+        run: |
+          {
+            ./github_unpack_archive.sh &&
+            python3 kite/engine/reuse/small_fix.py build/src
+          } 2>&1 | tee -a "${RUNNER_TEMP}/engine.log"
       - name: Configure
         if: ${{ steps.earlier.outputs.run == '' }}
         run: ./github_before_build.sh arm64 2>&1 | tee -a "${RUNNER_TEMP}/engine.log"

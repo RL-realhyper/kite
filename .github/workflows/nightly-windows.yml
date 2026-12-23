@@ -118,7 +118,7 @@ jobs:
             echo "::error title=Windows x64 part 1 failed (last lines)::${body}"
           fi
       - name: Pack build
-        if: ${{ steps.build.outputs.status == 'running' }}
+        if: ${{ steps.build.outputs.status == 'running' || (failure() && steps.build.conclusion == 'failure') }}
         run: |
           set +e
           7z a -tzip C:/ungoogled-chromium-windows/artifacts.zip C:/ungoogled-chromium-windows/build/src -mx=3 -mtc=on > "${RUNNER_TEMP}/7z.log" 2>&1
@@ -128,7 +128,7 @@ jobs:
           echo "Archive: $(du -h C:/ungoogled-chromium-windows/artifacts.zip | cut -f1). Free disk: $(df -h . | tail -1 | awk '{print $4}')"
           [ "${code}" -le 1 ] || { echo "::error title=Could not save the build tree::7-Zip stopped with code ${code}."; tail -20 "${RUNNER_TEMP}/7z.log"; exit "${code}"; }
       - name: Upload build
-        if: ${{ steps.build.outputs.status == 'running' }}
+        if: ${{ steps.build.outputs.status == 'running' || (failure() && steps.build.conclusion == 'failure') }}
         uses: actions/upload-artifact@v4
         with:
           name: windows-build-x64
@@ -218,7 +218,7 @@ jobs:
             echo "::error title=Windows x64 part 2 failed (last lines)::${body}"
           fi
       - name: Pack build
-        if: ${{ steps.build.outputs.status == 'running' }}
+        if: ${{ steps.build.outputs.status == 'running' || (failure() && steps.build.conclusion == 'failure') }}
         run: |
           set +e
           7z a -tzip C:/ungoogled-chromium-windows/artifacts.zip C:/ungoogled-chromium-windows/build/src -mx=3 -mtc=on > "${RUNNER_TEMP}/7z.log" 2>&1
@@ -228,7 +228,7 @@ jobs:
           echo "Archive: $(du -h C:/ungoogled-chromium-windows/artifacts.zip | cut -f1). Free disk: $(df -h . | tail -1 | awk '{print $4}')"
           [ "${code}" -le 1 ] || { echo "::error title=Could not save the build tree::7-Zip stopped with code ${code}."; tail -20 "${RUNNER_TEMP}/7z.log"; exit "${code}"; }
       - name: Upload build
-        if: ${{ steps.build.outputs.status == 'running' }}
+        if: ${{ steps.build.outputs.status == 'running' || (failure() && steps.build.conclusion == 'failure') }}
         uses: actions/upload-artifact@v4
         with:
           name: windows-build-x64
@@ -318,7 +318,7 @@ jobs:
             echo "::error title=Windows x64 part 3 failed (last lines)::${body}"
           fi
       - name: Pack build
-        if: ${{ steps.build.outputs.status == 'running' }}
+        if: ${{ steps.build.outputs.status == 'running' || (failure() && steps.build.conclusion == 'failure') }}
         run: |
           set +e
           7z a -tzip C:/ungoogled-chromium-windows/artifacts.zip C:/ungoogled-chromium-windows/build/src -mx=3 -mtc=on > "${RUNNER_TEMP}/7z.log" 2>&1
@@ -328,7 +328,7 @@ jobs:
           echo "Archive: $(du -h C:/ungoogled-chromium-windows/artifacts.zip | cut -f1). Free disk: $(df -h . | tail -1 | awk '{print $4}')"
           [ "${code}" -le 1 ] || { echo "::error title=Could not save the build tree::7-Zip stopped with code ${code}."; tail -20 "${RUNNER_TEMP}/7z.log"; exit "${code}"; }
       - name: Upload build
-        if: ${{ steps.build.outputs.status == 'running' }}
+        if: ${{ steps.build.outputs.status == 'running' || (failure() && steps.build.conclusion == 'failure') }}
         uses: actions/upload-artifact@v4
         with:
           name: windows-build-x64
@@ -418,7 +418,7 @@ jobs:
             echo "::error title=Windows x64 part 4 failed (last lines)::${body}"
           fi
       - name: Pack build
-        if: ${{ steps.build.outputs.status == 'running' }}
+        if: ${{ steps.build.outputs.status == 'running' || (failure() && steps.build.conclusion == 'failure') }}
         run: |
           set +e
           7z a -tzip C:/ungoogled-chromium-windows/artifacts.zip C:/ungoogled-chromium-windows/build/src -mx=3 -mtc=on > "${RUNNER_TEMP}/7z.log" 2>&1
@@ -428,7 +428,7 @@ jobs:
           echo "Archive: $(du -h C:/ungoogled-chromium-windows/artifacts.zip | cut -f1). Free disk: $(df -h . | tail -1 | awk '{print $4}')"
           [ "${code}" -le 1 ] || { echo "::error title=Could not save the build tree::7-Zip stopped with code ${code}."; tail -20 "${RUNNER_TEMP}/7z.log"; exit "${code}"; }
       - name: Upload build
-        if: ${{ steps.build.outputs.status == 'running' }}
+        if: ${{ steps.build.outputs.status == 'running' || (failure() && steps.build.conclusion == 'failure') }}
         uses: actions/upload-artifact@v4
         with:
           name: windows-build-x64
@@ -518,7 +518,7 @@ jobs:
             echo "::error title=Windows x64 part 5 failed (last lines)::${body}"
           fi
       - name: Pack build
-        if: ${{ steps.build.outputs.status == 'running' }}
+        if: ${{ steps.build.outputs.status == 'running' || (failure() && steps.build.conclusion == 'failure') }}
         run: |
           set +e
           7z a -tzip C:/ungoogled-chromium-windows/artifacts.zip C:/ungoogled-chromium-windows/build/src -mx=3 -mtc=on > "${RUNNER_TEMP}/7z.log" 2>&1
@@ -528,7 +528,7 @@ jobs:
           echo "Archive: $(du -h C:/ungoogled-chromium-windows/artifacts.zip | cut -f1). Free disk: $(df -h . | tail -1 | awk '{print $4}')"
           [ "${code}" -le 1 ] || { echo "::error title=Could not save the build tree::7-Zip stopped with code ${code}."; tail -20 "${RUNNER_TEMP}/7z.log"; exit "${code}"; }
       - name: Upload build
-        if: ${{ steps.build.outputs.status == 'running' }}
+        if: ${{ steps.build.outputs.status == 'running' || (failure() && steps.build.conclusion == 'failure') }}
         uses: actions/upload-artifact@v4
         with:
           name: windows-build-x64
@@ -618,7 +618,7 @@ jobs:
             echo "::error title=Windows x64 part 6 failed (last lines)::${body}"
           fi
       - name: Pack build
-        if: ${{ steps.build.outputs.status == 'running' }}
+        if: ${{ steps.build.outputs.status == 'running' || (failure() && steps.build.conclusion == 'failure') }}
         run: |
           set +e
           7z a -tzip C:/ungoogled-chromium-windows/artifacts.zip C:/ungoogled-chromium-windows/build/src -mx=3 -mtc=on > "${RUNNER_TEMP}/7z.log" 2>&1
@@ -628,7 +628,7 @@ jobs:
           echo "Archive: $(du -h C:/ungoogled-chromium-windows/artifacts.zip | cut -f1). Free disk: $(df -h . | tail -1 | awk '{print $4}')"
           [ "${code}" -le 1 ] || { echo "::error title=Could not save the build tree::7-Zip stopped with code ${code}."; tail -20 "${RUNNER_TEMP}/7z.log"; exit "${code}"; }
       - name: Upload build
-        if: ${{ steps.build.outputs.status == 'running' }}
+        if: ${{ steps.build.outputs.status == 'running' || (failure() && steps.build.conclusion == 'failure') }}
         uses: actions/upload-artifact@v4
         with:
           name: windows-build-x64
@@ -718,7 +718,7 @@ jobs:
             echo "::error title=Windows x64 part 7 failed (last lines)::${body}"
           fi
       - name: Pack build
-        if: ${{ steps.build.outputs.status == 'running' }}
+        if: ${{ steps.build.outputs.status == 'running' || (failure() && steps.build.conclusion == 'failure') }}
         run: |
           set +e
           7z a -tzip C:/ungoogled-chromium-windows/artifacts.zip C:/ungoogled-chromium-windows/build/src -mx=3 -mtc=on > "${RUNNER_TEMP}/7z.log" 2>&1
@@ -728,7 +728,7 @@ jobs:
           echo "Archive: $(du -h C:/ungoogled-chromium-windows/artifacts.zip | cut -f1). Free disk: $(df -h . | tail -1 | awk '{print $4}')"
           [ "${code}" -le 1 ] || { echo "::error title=Could not save the build tree::7-Zip stopped with code ${code}."; tail -20 "${RUNNER_TEMP}/7z.log"; exit "${code}"; }
       - name: Upload build
-        if: ${{ steps.build.outputs.status == 'running' }}
+        if: ${{ steps.build.outputs.status == 'running' || (failure() && steps.build.conclusion == 'failure') }}
         uses: actions/upload-artifact@v4
         with:
           name: windows-build-x64
@@ -818,7 +818,7 @@ jobs:
             echo "::error title=Windows x64 part 8 failed (last lines)::${body}"
           fi
       - name: Pack build
-        if: ${{ steps.build.outputs.status == 'running' }}
+        if: ${{ steps.build.outputs.status == 'running' || (failure() && steps.build.conclusion == 'failure') }}
         run: |
           set +e
           7z a -tzip C:/ungoogled-chromium-windows/artifacts.zip C:/ungoogled-chromium-windows/build/src -mx=3 -mtc=on > "${RUNNER_TEMP}/7z.log" 2>&1
@@ -828,7 +828,7 @@ jobs:
           echo "Archive: $(du -h C:/ungoogled-chromium-windows/artifacts.zip | cut -f1). Free disk: $(df -h . | tail -1 | awk '{print $4}')"
           [ "${code}" -le 1 ] || { echo "::error title=Could not save the build tree::7-Zip stopped with code ${code}."; tail -20 "${RUNNER_TEMP}/7z.log"; exit "${code}"; }
       - name: Upload build
-        if: ${{ steps.build.outputs.status == 'running' }}
+        if: ${{ steps.build.outputs.status == 'running' || (failure() && steps.build.conclusion == 'failure') }}
         uses: actions/upload-artifact@v4
         with:
           name: windows-build-x64
@@ -918,7 +918,7 @@ jobs:
             echo "::error title=Windows x64 part 9 failed (last lines)::${body}"
           fi
       - name: Pack build
-        if: ${{ steps.build.outputs.status == 'running' }}
+        if: ${{ steps.build.outputs.status == 'running' || (failure() && steps.build.conclusion == 'failure') }}
         run: |
           set +e
           7z a -tzip C:/ungoogled-chromium-windows/artifacts.zip C:/ungoogled-chromium-windows/build/src -mx=3 -mtc=on > "${RUNNER_TEMP}/7z.log" 2>&1
@@ -928,7 +928,7 @@ jobs:
           echo "Archive: $(du -h C:/ungoogled-chromium-windows/artifacts.zip | cut -f1). Free disk: $(df -h . | tail -1 | awk '{print $4}')"
           [ "${code}" -le 1 ] || { echo "::error title=Could not save the build tree::7-Zip stopped with code ${code}."; tail -20 "${RUNNER_TEMP}/7z.log"; exit "${code}"; }
       - name: Upload build
-        if: ${{ steps.build.outputs.status == 'running' }}
+        if: ${{ steps.build.outputs.status == 'running' || (failure() && steps.build.conclusion == 'failure') }}
         uses: actions/upload-artifact@v4
         with:
           name: windows-build-x64
@@ -1018,7 +1018,7 @@ jobs:
             echo "::error title=Windows x64 part 10 failed (last lines)::${body}"
           fi
       - name: Pack build
-        if: ${{ steps.build.outputs.status == 'running' }}
+        if: ${{ steps.build.outputs.status == 'running' || (failure() && steps.build.conclusion == 'failure') }}
         run: |
           set +e
           7z a -tzip C:/ungoogled-chromium-windows/artifacts.zip C:/ungoogled-chromium-windows/build/src -mx=3 -mtc=on > "${RUNNER_TEMP}/7z.log" 2>&1
@@ -1028,7 +1028,7 @@ jobs:
           echo "Archive: $(du -h C:/ungoogled-chromium-windows/artifacts.zip | cut -f1). Free disk: $(df -h . | tail -1 | awk '{print $4}')"
           [ "${code}" -le 1 ] || { echo "::error title=Could not save the build tree::7-Zip stopped with code ${code}."; tail -20 "${RUNNER_TEMP}/7z.log"; exit "${code}"; }
       - name: Upload build
-        if: ${{ steps.build.outputs.status == 'running' }}
+        if: ${{ steps.build.outputs.status == 'running' || (failure() && steps.build.conclusion == 'failure') }}
         uses: actions/upload-artifact@v4
         with:
           name: windows-build-x64
@@ -1118,7 +1118,7 @@ jobs:
             echo "::error title=Windows x64 part 11 failed (last lines)::${body}"
           fi
       - name: Pack build
-        if: ${{ steps.build.outputs.status == 'running' }}
+        if: ${{ steps.build.outputs.status == 'running' || (failure() && steps.build.conclusion == 'failure') }}
         run: |
           set +e
           7z a -tzip C:/ungoogled-chromium-windows/artifacts.zip C:/ungoogled-chromium-windows/build/src -mx=3 -mtc=on > "${RUNNER_TEMP}/7z.log" 2>&1
@@ -1128,7 +1128,7 @@ jobs:
           echo "Archive: $(du -h C:/ungoogled-chromium-windows/artifacts.zip | cut -f1). Free disk: $(df -h . | tail -1 | awk '{print $4}')"
           [ "${code}" -le 1 ] || { echo "::error title=Could not save the build tree::7-Zip stopped with code ${code}."; tail -20 "${RUNNER_TEMP}/7z.log"; exit "${code}"; }
       - name: Upload build
-        if: ${{ steps.build.outputs.status == 'running' }}
+        if: ${{ steps.build.outputs.status == 'running' || (failure() && steps.build.conclusion == 'failure') }}
         uses: actions/upload-artifact@v4
         with:
           name: windows-build-x64
@@ -1218,7 +1218,7 @@ jobs:
             echo "::error title=Windows x64 part 12 failed (last lines)::${body}"
           fi
       - name: Pack build
-        if: ${{ steps.build.outputs.status == 'running' }}
+        if: ${{ steps.build.outputs.status == 'running' || (failure() && steps.build.conclusion == 'failure') }}
         run: |
           set +e
           7z a -tzip C:/ungoogled-chromium-windows/artifacts.zip C:/ungoogled-chromium-windows/build/src -mx=3 -mtc=on > "${RUNNER_TEMP}/7z.log" 2>&1
@@ -1228,7 +1228,7 @@ jobs:
           echo "Archive: $(du -h C:/ungoogled-chromium-windows/artifacts.zip | cut -f1). Free disk: $(df -h . | tail -1 | awk '{print $4}')"
           [ "${code}" -le 1 ] || { echo "::error title=Could not save the build tree::7-Zip stopped with code ${code}."; tail -20 "${RUNNER_TEMP}/7z.log"; exit "${code}"; }
       - name: Upload build
-        if: ${{ steps.build.outputs.status == 'running' }}
+        if: ${{ steps.build.outputs.status == 'running' || (failure() && steps.build.conclusion == 'failure') }}
         uses: actions/upload-artifact@v4
         with:
           name: windows-build-x64
@@ -1318,7 +1318,7 @@ jobs:
             echo "::error title=Windows x64 part 13 failed (last lines)::${body}"
           fi
       - name: Pack build
-        if: ${{ steps.build.outputs.status == 'running' }}
+        if: ${{ steps.build.outputs.status == 'running' || (failure() && steps.build.conclusion == 'failure') }}
         run: |
           set +e
           7z a -tzip C:/ungoogled-chromium-windows/artifacts.zip C:/ungoogled-chromium-windows/build/src -mx=3 -mtc=on > "${RUNNER_TEMP}/7z.log" 2>&1
@@ -1328,7 +1328,7 @@ jobs:
           echo "Archive: $(du -h C:/ungoogled-chromium-windows/artifacts.zip | cut -f1). Free disk: $(df -h . | tail -1 | awk '{print $4}')"
           [ "${code}" -le 1 ] || { echo "::error title=Could not save the build tree::7-Zip stopped with code ${code}."; tail -20 "${RUNNER_TEMP}/7z.log"; exit "${code}"; }
       - name: Upload build
-        if: ${{ steps.build.outputs.status == 'running' }}
+        if: ${{ steps.build.outputs.status == 'running' || (failure() && steps.build.conclusion == 'failure') }}
         uses: actions/upload-artifact@v4
         with:
           name: windows-build-x64
@@ -1418,7 +1418,7 @@ jobs:
             echo "::error title=Windows x64 part 14 failed (last lines)::${body}"
           fi
       - name: Pack build
-        if: ${{ steps.build.outputs.status == 'running' }}
+        if: ${{ steps.build.outputs.status == 'running' || (failure() && steps.build.conclusion == 'failure') }}
         run: |
           set +e
           7z a -tzip C:/ungoogled-chromium-windows/artifacts.zip C:/ungoogled-chromium-windows/build/src -mx=3 -mtc=on > "${RUNNER_TEMP}/7z.log" 2>&1
@@ -1428,7 +1428,7 @@ jobs:
           echo "Archive: $(du -h C:/ungoogled-chromium-windows/artifacts.zip | cut -f1). Free disk: $(df -h . | tail -1 | awk '{print $4}')"
           [ "${code}" -le 1 ] || { echo "::error title=Could not save the build tree::7-Zip stopped with code ${code}."; tail -20 "${RUNNER_TEMP}/7z.log"; exit "${code}"; }
       - name: Upload build
-        if: ${{ steps.build.outputs.status == 'running' }}
+        if: ${{ steps.build.outputs.status == 'running' || (failure() && steps.build.conclusion == 'failure') }}
         uses: actions/upload-artifact@v4
         with:
           name: windows-build-x64
@@ -1518,7 +1518,7 @@ jobs:
             echo "::error title=Windows x64 part 15 failed (last lines)::${body}"
           fi
       - name: Pack build
-        if: ${{ steps.build.outputs.status == 'running' }}
+        if: ${{ steps.build.outputs.status == 'running' || (failure() && steps.build.conclusion == 'failure') }}
         run: |
           set +e
           7z a -tzip C:/ungoogled-chromium-windows/artifacts.zip C:/ungoogled-chromium-windows/build/src -mx=3 -mtc=on > "${RUNNER_TEMP}/7z.log" 2>&1
@@ -1528,7 +1528,7 @@ jobs:
           echo "Archive: $(du -h C:/ungoogled-chromium-windows/artifacts.zip | cut -f1). Free disk: $(df -h . | tail -1 | awk '{print $4}')"
           [ "${code}" -le 1 ] || { echo "::error title=Could not save the build tree::7-Zip stopped with code ${code}."; tail -20 "${RUNNER_TEMP}/7z.log"; exit "${code}"; }
       - name: Upload build
-        if: ${{ steps.build.outputs.status == 'running' }}
+        if: ${{ steps.build.outputs.status == 'running' || (failure() && steps.build.conclusion == 'failure') }}
         uses: actions/upload-artifact@v4
         with:
           name: windows-build-x64
@@ -1696,7 +1696,7 @@ jobs:
             echo "::error title=Windows arm64 part 1 failed (last lines)::${body}"
           fi
       - name: Pack build
-        if: ${{ steps.build.outputs.status == 'running' }}
+        if: ${{ steps.build.outputs.status == 'running' || (failure() && steps.build.conclusion == 'failure') }}
         run: |
           set +e
           7z a -tzip C:/ungoogled-chromium-windows/artifacts.zip C:/ungoogled-chromium-windows/build/src -mx=3 -mtc=on > "${RUNNER_TEMP}/7z.log" 2>&1
@@ -1706,7 +1706,7 @@ jobs:
           echo "Archive: $(du -h C:/ungoogled-chromium-windows/artifacts.zip | cut -f1). Free disk: $(df -h . | tail -1 | awk '{print $4}')"
           [ "${code}" -le 1 ] || { echo "::error title=Could not save the build tree::7-Zip stopped with code ${code}."; tail -20 "${RUNNER_TEMP}/7z.log"; exit "${code}"; }
       - name: Upload build
-        if: ${{ steps.build.outputs.status == 'running' }}
+        if: ${{ steps.build.outputs.status == 'running' || (failure() && steps.build.conclusion == 'failure') }}
         uses: actions/upload-artifact@v4
         with:
           name: windows-build-arm64
@@ -1796,7 +1796,7 @@ jobs:
             echo "::error title=Windows arm64 part 2 failed (last lines)::${body}"
           fi
       - name: Pack build
-        if: ${{ steps.build.outputs.status == 'running' }}
+        if: ${{ steps.build.outputs.status == 'running' || (failure() && steps.build.conclusion == 'failure') }}
         run: |
           set +e
           7z a -tzip C:/ungoogled-chromium-windows/artifacts.zip C:/ungoogled-chromium-windows/build/src -mx=3 -mtc=on > "${RUNNER_TEMP}/7z.log" 2>&1
@@ -1806,7 +1806,7 @@ jobs:
           echo "Archive: $(du -h C:/ungoogled-chromium-windows/artifacts.zip | cut -f1). Free disk: $(df -h . | tail -1 | awk '{print $4}')"
           [ "${code}" -le 1 ] || { echo "::error title=Could not save the build tree::7-Zip stopped with code ${code}."; tail -20 "${RUNNER_TEMP}/7z.log"; exit "${code}"; }
       - name: Upload build
-        if: ${{ steps.build.outputs.status == 'running' }}
+        if: ${{ steps.build.outputs.status == 'running' || (failure() && steps.build.conclusion == 'failure') }}
         uses: actions/upload-artifact@v4
         with:
           name: windows-build-arm64
@@ -1896,7 +1896,7 @@ jobs:
             echo "::error title=Windows arm64 part 3 failed (last lines)::${body}"
           fi
       - name: Pack build
-        if: ${{ steps.build.outputs.status == 'running' }}
+        if: ${{ steps.build.outputs.status == 'running' || (failure() && steps.build.conclusion == 'failure') }}
         run: |
           set +e
           7z a -tzip C:/ungoogled-chromium-windows/artifacts.zip C:/ungoogled-chromium-windows/build/src -mx=3 -mtc=on > "${RUNNER_TEMP}/7z.log" 2>&1
@@ -1906,7 +1906,7 @@ jobs:
           echo "Archive: $(du -h C:/ungoogled-chromium-windows/artifacts.zip | cut -f1). Free disk: $(df -h . | tail -1 | awk '{print $4}')"
           [ "${code}" -le 1 ] || { echo "::error title=Could not save the build tree::7-Zip stopped with code ${code}."; tail -20 "${RUNNER_TEMP}/7z.log"; exit "${code}"; }
       - name: Upload build
-        if: ${{ steps.build.outputs.status == 'running' }}
+        if: ${{ steps.build.outputs.status == 'running' || (failure() && steps.build.conclusion == 'failure') }}
         uses: actions/upload-artifact@v4
         with:
           name: windows-build-arm64
@@ -1996,7 +1996,7 @@ jobs:
             echo "::error title=Windows arm64 part 4 failed (last lines)::${body}"
           fi
       - name: Pack build
-        if: ${{ steps.build.outputs.status == 'running' }}
+        if: ${{ steps.build.outputs.status == 'running' || (failure() && steps.build.conclusion == 'failure') }}
         run: |
           set +e
           7z a -tzip C:/ungoogled-chromium-windows/artifacts.zip C:/ungoogled-chromium-windows/build/src -mx=3 -mtc=on > "${RUNNER_TEMP}/7z.log" 2>&1
@@ -2006,7 +2006,7 @@ jobs:
           echo "Archive: $(du -h C:/ungoogled-chromium-windows/artifacts.zip | cut -f1). Free disk: $(df -h . | tail -1 | awk '{print $4}')"
           [ "${code}" -le 1 ] || { echo "::error title=Could not save the build tree::7-Zip stopped with code ${code}."; tail -20 "${RUNNER_TEMP}/7z.log"; exit "${code}"; }
       - name: Upload build
-        if: ${{ steps.build.outputs.status == 'running' }}
+        if: ${{ steps.build.outputs.status == 'running' || (failure() && steps.build.conclusion == 'failure') }}
         uses: actions/upload-artifact@v4
         with:
           name: windows-build-arm64
@@ -2096,7 +2096,7 @@ jobs:
             echo "::error title=Windows arm64 part 5 failed (last lines)::${body}"
           fi
       - name: Pack build
-        if: ${{ steps.build.outputs.status == 'running' }}
+        if: ${{ steps.build.outputs.status == 'running' || (failure() && steps.build.conclusion == 'failure') }}
         run: |
           set +e
           7z a -tzip C:/ungoogled-chromium-windows/artifacts.zip C:/ungoogled-chromium-windows/build/src -mx=3 -mtc=on > "${RUNNER_TEMP}/7z.log" 2>&1
@@ -2106,7 +2106,7 @@ jobs:
           echo "Archive: $(du -h C:/ungoogled-chromium-windows/artifacts.zip | cut -f1). Free disk: $(df -h . | tail -1 | awk '{print $4}')"
           [ "${code}" -le 1 ] || { echo "::error title=Could not save the build tree::7-Zip stopped with code ${code}."; tail -20 "${RUNNER_TEMP}/7z.log"; exit "${code}"; }
       - name: Upload build
-        if: ${{ steps.build.outputs.status == 'running' }}
+        if: ${{ steps.build.outputs.status == 'running' || (failure() && steps.build.conclusion == 'failure') }}
         uses: actions/upload-artifact@v4
         with:
           name: windows-build-arm64
@@ -2196,7 +2196,7 @@ jobs:
             echo "::error title=Windows arm64 part 6 failed (last lines)::${body}"
           fi
       - name: Pack build
-        if: ${{ steps.build.outputs.status == 'running' }}
+        if: ${{ steps.build.outputs.status == 'running' || (failure() && steps.build.conclusion == 'failure') }}
         run: |
           set +e
           7z a -tzip C:/ungoogled-chromium-windows/artifacts.zip C:/ungoogled-chromium-windows/build/src -mx=3 -mtc=on > "${RUNNER_TEMP}/7z.log" 2>&1
@@ -2206,7 +2206,7 @@ jobs:
           echo "Archive: $(du -h C:/ungoogled-chromium-windows/artifacts.zip | cut -f1). Free disk: $(df -h . | tail -1 | awk '{print $4}')"
           [ "${code}" -le 1 ] || { echo "::error title=Could not save the build tree::7-Zip stopped with code ${code}."; tail -20 "${RUNNER_TEMP}/7z.log"; exit "${code}"; }
       - name: Upload build
-        if: ${{ steps.build.outputs.status == 'running' }}
+        if: ${{ steps.build.outputs.status == 'running' || (failure() && steps.build.conclusion == 'failure') }}
         uses: actions/upload-artifact@v4
         with:
           name: windows-build-arm64
@@ -2296,7 +2296,7 @@ jobs:
             echo "::error title=Windows arm64 part 7 failed (last lines)::${body}"
           fi
       - name: Pack build
-        if: ${{ steps.build.outputs.status == 'running' }}
+        if: ${{ steps.build.outputs.status == 'running' || (failure() && steps.build.conclusion == 'failure') }}
         run: |
           set +e
           7z a -tzip C:/ungoogled-chromium-windows/artifacts.zip C:/ungoogled-chromium-windows/build/src -mx=3 -mtc=on > "${RUNNER_TEMP}/7z.log" 2>&1
@@ -2306,7 +2306,7 @@ jobs:
           echo "Archive: $(du -h C:/ungoogled-chromium-windows/artifacts.zip | cut -f1). Free disk: $(df -h . | tail -1 | awk '{print $4}')"
           [ "${code}" -le 1 ] || { echo "::error title=Could not save the build tree::7-Zip stopped with code ${code}."; tail -20 "${RUNNER_TEMP}/7z.log"; exit "${code}"; }
       - name: Upload build
-        if: ${{ steps.build.outputs.status == 'running' }}
+        if: ${{ steps.build.outputs.status == 'running' || (failure() && steps.build.conclusion == 'failure') }}
         uses: actions/upload-artifact@v4
         with:
           name: windows-build-arm64
@@ -2396,7 +2396,7 @@ jobs:
             echo "::error title=Windows arm64 part 8 failed (last lines)::${body}"
           fi
       - name: Pack build
-        if: ${{ steps.build.outputs.status == 'running' }}
+        if: ${{ steps.build.outputs.status == 'running' || (failure() && steps.build.conclusion == 'failure') }}
         run: |
           set +e
           7z a -tzip C:/ungoogled-chromium-windows/artifacts.zip C:/ungoogled-chromium-windows/build/src -mx=3 -mtc=on > "${RUNNER_TEMP}/7z.log" 2>&1
@@ -2406,7 +2406,7 @@ jobs:
           echo "Archive: $(du -h C:/ungoogled-chromium-windows/artifacts.zip | cut -f1). Free disk: $(df -h . | tail -1 | awk '{print $4}')"
           [ "${code}" -le 1 ] || { echo "::error title=Could not save the build tree::7-Zip stopped with code ${code}."; tail -20 "${RUNNER_TEMP}/7z.log"; exit "${code}"; }
       - name: Upload build
-        if: ${{ steps.build.outputs.status == 'running' }}
+        if: ${{ steps.build.outputs.status == 'running' || (failure() && steps.build.conclusion == 'failure') }}
         uses: actions/upload-artifact@v4
         with:
           name: windows-build-arm64
@@ -2496,7 +2496,7 @@ jobs:
             echo "::error title=Windows arm64 part 9 failed (last lines)::${body}"
           fi
       - name: Pack build
-        if: ${{ steps.build.outputs.status == 'running' }}
+        if: ${{ steps.build.outputs.status == 'running' || (failure() && steps.build.conclusion == 'failure') }}
         run: |
           set +e
           7z a -tzip C:/ungoogled-chromium-windows/artifacts.zip C:/ungoogled-chromium-windows/build/src -mx=3 -mtc=on > "${RUNNER_TEMP}/7z.log" 2>&1
@@ -2506,7 +2506,7 @@ jobs:
           echo "Archive: $(du -h C:/ungoogled-chromium-windows/artifacts.zip | cut -f1). Free disk: $(df -h . | tail -1 | awk '{print $4}')"
           [ "${code}" -le 1 ] || { echo "::error title=Could not save the build tree::7-Zip stopped with code ${code}."; tail -20 "${RUNNER_TEMP}/7z.log"; exit "${code}"; }
       - name: Upload build
-        if: ${{ steps.build.outputs.status == 'running' }}
+        if: ${{ steps.build.outputs.status == 'running' || (failure() && steps.build.conclusion == 'failure') }}
         uses: actions/upload-artifact@v4
         with:
           name: windows-build-arm64
@@ -2596,7 +2596,7 @@ jobs:
             echo "::error title=Windows arm64 part 10 failed (last lines)::${body}"
           fi
       - name: Pack build
-        if: ${{ steps.build.outputs.status == 'running' }}
+        if: ${{ steps.build.outputs.status == 'running' || (failure() && steps.build.conclusion == 'failure') }}
         run: |
           set +e
           7z a -tzip C:/ungoogled-chromium-windows/artifacts.zip C:/ungoogled-chromium-windows/build/src -mx=3 -mtc=on > "${RUNNER_TEMP}/7z.log" 2>&1
@@ -2606,7 +2606,7 @@ jobs:
           echo "Archive: $(du -h C:/ungoogled-chromium-windows/artifacts.zip | cut -f1). Free disk: $(df -h . | tail -1 | awk '{print $4}')"
           [ "${code}" -le 1 ] || { echo "::error title=Could not save the build tree::7-Zip stopped with code ${code}."; tail -20 "${RUNNER_TEMP}/7z.log"; exit "${code}"; }
       - name: Upload build
-        if: ${{ steps.build.outputs.status == 'running' }}
+        if: ${{ steps.build.outputs.status == 'running' || (failure() && steps.build.conclusion == 'failure') }}
         uses: actions/upload-artifact@v4
         with:
           name: windows-build-arm64
@@ -2696,7 +2696,7 @@ jobs:
             echo "::error title=Windows arm64 part 11 failed (last lines)::${body}"
           fi
       - name: Pack build
-        if: ${{ steps.build.outputs.status == 'running' }}
+        if: ${{ steps.build.outputs.status == 'running' || (failure() && steps.build.conclusion == 'failure') }}
         run: |
           set +e
           7z a -tzip C:/ungoogled-chromium-windows/artifacts.zip C:/ungoogled-chromium-windows/build/src -mx=3 -mtc=on > "${RUNNER_TEMP}/7z.log" 2>&1
@@ -2706,7 +2706,7 @@ jobs:
           echo "Archive: $(du -h C:/ungoogled-chromium-windows/artifacts.zip | cut -f1). Free disk: $(df -h . | tail -1 | awk '{print $4}')"
           [ "${code}" -le 1 ] || { echo "::error title=Could not save the build tree::7-Zip stopped with code ${code}."; tail -20 "${RUNNER_TEMP}/7z.log"; exit "${code}"; }
       - name: Upload build
-        if: ${{ steps.build.outputs.status == 'running' }}
+        if: ${{ steps.build.outputs.status == 'running' || (failure() && steps.build.conclusion == 'failure') }}
         uses: actions/upload-artifact@v4
         with:
           name: windows-build-arm64
@@ -2796,7 +2796,7 @@ jobs:
             echo "::error title=Windows arm64 part 12 failed (last lines)::${body}"
           fi
       - name: Pack build
-        if: ${{ steps.build.outputs.status == 'running' }}
+        if: ${{ steps.build.outputs.status == 'running' || (failure() && steps.build.conclusion == 'failure') }}
         run: |
           set +e
           7z a -tzip C:/ungoogled-chromium-windows/artifacts.zip C:/ungoogled-chromium-windows/build/src -mx=3 -mtc=on > "${RUNNER_TEMP}/7z.log" 2>&1
@@ -2806,7 +2806,7 @@ jobs:
           echo "Archive: $(du -h C:/ungoogled-chromium-windows/artifacts.zip | cut -f1). Free disk: $(df -h . | tail -1 | awk '{print $4}')"
           [ "${code}" -le 1 ] || { echo "::error title=Could not save the build tree::7-Zip stopped with code ${code}."; tail -20 "${RUNNER_TEMP}/7z.log"; exit "${code}"; }
       - name: Upload build
-        if: ${{ steps.build.outputs.status == 'running' }}
+        if: ${{ steps.build.outputs.status == 'running' || (failure() && steps.build.conclusion == 'failure') }}
         uses: actions/upload-artifact@v4
         with:
           name: windows-build-arm64
@@ -2896,7 +2896,7 @@ jobs:
             echo "::error title=Windows arm64 part 13 failed (last lines)::${body}"
           fi
       - name: Pack build
-        if: ${{ steps.build.outputs.status == 'running' }}
+        if: ${{ steps.build.outputs.status == 'running' || (failure() && steps.build.conclusion == 'failure') }}
         run: |
           set +e
           7z a -tzip C:/ungoogled-chromium-windows/artifacts.zip C:/ungoogled-chromium-windows/build/src -mx=3 -mtc=on > "${RUNNER_TEMP}/7z.log" 2>&1
@@ -2906,7 +2906,7 @@ jobs:
           echo "Archive: $(du -h C:/ungoogled-chromium-windows/artifacts.zip | cut -f1). Free disk: $(df -h . | tail -1 | awk '{print $4}')"
           [ "${code}" -le 1 ] || { echo "::error title=Could not save the build tree::7-Zip stopped with code ${code}."; tail -20 "${RUNNER_TEMP}/7z.log"; exit "${code}"; }
       - name: Upload build
-        if: ${{ steps.build.outputs.status == 'running' }}
+        if: ${{ steps.build.outputs.status == 'running' || (failure() && steps.build.conclusion == 'failure') }}
         uses: actions/upload-artifact@v4
         with:
           name: windows-build-arm64
@@ -2996,7 +2996,7 @@ jobs:
             echo "::error title=Windows arm64 part 14 failed (last lines)::${body}"
           fi
       - name: Pack build
-        if: ${{ steps.build.outputs.status == 'running' }}
+        if: ${{ steps.build.outputs.status == 'running' || (failure() && steps.build.conclusion == 'failure') }}
         run: |
           set +e
           7z a -tzip C:/ungoogled-chromium-windows/artifacts.zip C:/ungoogled-chromium-windows/build/src -mx=3 -mtc=on > "${RUNNER_TEMP}/7z.log" 2>&1
@@ -3006,7 +3006,7 @@ jobs:
           echo "Archive: $(du -h C:/ungoogled-chromium-windows/artifacts.zip | cut -f1). Free disk: $(df -h . | tail -1 | awk '{print $4}')"
           [ "${code}" -le 1 ] || { echo "::error title=Could not save the build tree::7-Zip stopped with code ${code}."; tail -20 "${RUNNER_TEMP}/7z.log"; exit "${code}"; }
       - name: Upload build
-        if: ${{ steps.build.outputs.status == 'running' }}
+        if: ${{ steps.build.outputs.status == 'running' || (failure() && steps.build.conclusion == 'failure') }}
         uses: actions/upload-artifact@v4
         with:
           name: windows-build-arm64
@@ -3096,7 +3096,7 @@ jobs:
             echo "::error title=Windows arm64 part 15 failed (last lines)::${body}"
           fi
       - name: Pack build
-        if: ${{ steps.build.outputs.status == 'running' }}
+        if: ${{ steps.build.outputs.status == 'running' || (failure() && steps.build.conclusion == 'failure') }}
         run: |
           set +e
           7z a -tzip C:/ungoogled-chromium-windows/artifacts.zip C:/ungoogled-chromium-windows/build/src -mx=3 -mtc=on > "${RUNNER_TEMP}/7z.log" 2>&1
@@ -3106,7 +3106,7 @@ jobs:
           echo "Archive: $(du -h C:/ungoogled-chromium-windows/artifacts.zip | cut -f1). Free disk: $(df -h . | tail -1 | awk '{print $4}')"
           [ "${code}" -le 1 ] || { echo "::error title=Could not save the build tree::7-Zip stopped with code ${code}."; tail -20 "${RUNNER_TEMP}/7z.log"; exit "${code}"; }
       - name: Upload build
-        if: ${{ steps.build.outputs.status == 'running' }}
+        if: ${{ steps.build.outputs.status == 'running' || (failure() && steps.build.conclusion == 'failure') }}
         uses: actions/upload-artifact@v4
         with:
           name: windows-build-arm64

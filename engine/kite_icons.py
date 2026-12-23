@@ -35,6 +35,12 @@ COMMANDS = {
     "A": ("ARC_TO", 7),
 }
 
+KNOWN = set(
+    "NEW_PATH STROKE MOVE_TO R_MOVE_TO ARC_TO R_ARC_TO LINE_TO R_LINE_TO H_LINE_TO R_H_LINE_TO V_LINE_TO R_V_LINE_TO "
+    "CUBIC_TO R_CUBIC_TO CUBIC_TO_SHORTHAND QUADRATIC_TO R_QUADRATIC_TO QUADRATIC_TO_SHORTHAND R_QUADRATIC_TO_SHORTHAND "
+    "CIRCLE OVAL ROUND_RECT CLOSE CANVAS_DIMENSIONS".split()
+)
+
 NUMBER = re.compile(r"[-+]?(?:\d+\.?\d*|\.\d+)(?:[eE][-+]?\d+)?")
 
 
@@ -68,11 +74,20 @@ def read_numbers(text, count):
     return [values[i:i + count] for i in range(0, len(values), count)]
 
 
+def next_handle(command, values):
+    if command not in "CcSs":
+        return [0, 0]
+    x2, y2, x, y = map(float, values[-4:])
+    return [x - x2, y - y2]
+
+
 def path_lines(data):
     lines = []
+    handle = [0, 0]
     for command, rest in re.findall(r"([A-Za-z])([^A-Za-z]*)", data):
         if command in "Zz":
             lines.append("CLOSE")
+            handle = [0, 0]
             continue
         if command.upper() not in COMMANDS:
             raise IconError(f"unknown path command {command}")
@@ -80,7 +95,11 @@ def path_lines(data):
         for index, values in enumerate(read_numbers(rest, count)):
             used = "LINE_TO" if command in "Mm" and index else name
             prefix = "R_" if command.islower() else ""
-            lines.append(", ".join([prefix + used, *map(number, values)]))
+            drawn = values
+            if command == "s":
+                used, drawn = "CUBIC_TO", [*handle, *values]
+            handle = next_handle(command, values)
+            lines.append(", ".join([prefix + used, *map(number, drawn)]))
     return lines
 
 
@@ -109,6 +128,9 @@ def convert(svg):
         raise IconError("icons are drawn on a 24 by 24 grid")
     style = {"stroke": root.get("stroke", "none"), "width": root.get("stroke-width", "1.75")}
     blocks = [",\n".join(shape_lines(shape, style)) for shape in root]
+    unknown = {line.split(",")[0] for block in blocks for line in block.split("\n")} - KNOWN
+    if unknown:
+        raise IconError(f"the engine cannot draw {', '.join(sorted(unknown))}")
     return "CANVAS_DIMENSIONS, 24,\n" + ",\nNEW_PATH,\n".join(blocks) + "\n"
 
 

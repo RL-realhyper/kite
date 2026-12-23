@@ -685,11 +685,13 @@ export const changelog: ChangelogRelease[] = [
             date: '2026-12-23',
             changes: {
               Fixed: [
+                'The profile icon in the toolbar used a curve the engine cannot draw, which stopped the Linux builds. It looks the same and compiles now.',
                 'The “Update Kite” row in the Android menu has its own name now, so the app compiles again.','The Android app compiles again with password saving and the new translate icon.'],
               Added: [
                 'A build that GitHub stops halfway can start again from the part that stopped.','Updates on Android. When a new version is out, “Update Kite” appears in the menu. Kite downloads it, checks that it is really from Kite and hands it to Android to install.'],
               Security: ['Only we can start Kite’s builds and checks on GitHub. Before, a pull request from anyone could start one.'],
               Changed: [
+                'A build that stops on an error keeps what it already compiled, so a small fix no longer means starting over.',
                 'Builds and checks on GitHub have shorter, plainer names.',
                 'The next release is the finished Kite, version 1.0.0, instead of a Beta. Builds and downloads are now simply called Kite.','Nightly builds are now kept as drafts, so nothing untested can be downloaded by accident.'],
             },

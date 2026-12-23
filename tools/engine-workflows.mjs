@@ -52,7 +52,7 @@ export const archName = (arch) => ARCH_NAMES[arch] ?? arch;
 
 function triggers(channel, os, arch) {
   if (channel === 'nightly') return '  workflow_dispatch:\n  schedule:\n    - cron: "0 3 * * *"';
-  return `  workflow_dispatch:\n  push:\n    branches: [main]\n    paths:\n      - engine/rebuild/${os}-${archName(arch)}.txt`;
+  return `  workflow_dispatch:\n    inputs:\n      from:\n        description: Build to carry on from\n        required: false\n  push:\n    branches: [main]\n    paths:\n      - engine/rebuild/${os}-${archName(arch)}.txt`;
 }
 
 const checkoutKite = `      - name: Checkout
@@ -143,10 +143,20 @@ function firstJobGate(gated) {
 
 const readEarlier = (os, arch) => `      - name: Look for older build
         id: earlier
-        run: echo "run=$(tail -n 1 kite/engine/rebuild/${os}-${archName(arch)}.txt | grep -oE 'continue [0-9]+' | cut -d ' ' -f 2)" >> "$GITHUB_OUTPUT"
+        env:
+          FROM: \${{ inputs.from }}
+        run: |
+          line="\${FROM:-$(tail -n 1 kite/engine/rebuild/${os}-${archName(arch)}.txt)}"
+          echo "run=$(grep -oE 'continue [0-9]+' <<< "\${line}" | cut -d ' ' -f 2)" >> "$GITHUB_OUTPUT"
+          echo "small=$(grep -o 'small fix' <<< "\${line}")" >> "$GITHUB_OUTPUT"
 `;
 
 const ifEarlier = "        if: ${{ steps.earlier.outputs.run != '' }}\n";
+const ifCompared = "        if: ${{ steps.earlier.outputs.run != '' && steps.earlier.outputs.small == '' }}\n";
+const ifNew = "        if: ${{ steps.earlier.outputs.small == '' }}\n";
+const ifSmall = "        if: ${{ steps.earlier.outputs.small != '' }}\n";
+
+const only = (condition, steps) => steps.replace(/^( {6}- .*\n)/gm, `$1${condition}`);
 
 const fromEarlier = (name, path, run = 'steps.earlier.outputs.run') => `        uses: actions/download-artifact@v4
         with:
@@ -169,13 +179,24 @@ function linuxJobs(arch, gated, alone) {
   const checkout = `${checkoutEngine('true')}
       - name: Apply Kite
         run: bash kite/engine/linux/overlay.sh`;
+  const reuse = (name, path) => `      - name: Download ${name}
+${ifSmall}${fromEarlier(`${name}-\${{ env.ARCH }}`, `reused/${name}`)}      - name: Reuse ${name}
+${ifSmall}        uses: actions/upload-artifact@v4
+        with:
+          name: ${name}-\${{ env.ARCH }}
+          path: reused/${name}/${path}
+          if-no-files-found: error
+          compression-level: 0
+          retention-days: 10
+`;
+  const reuseTree = reuse('docker-image', '*.tar') + reuse('build-cache', '*.tar.zst');
   let jobs = `  ${id('prepare')}:
     name: Linux ${label}, source
     runs-on: ${runner}
 ${env}    timeout-minutes: 300
 ${firstJobGate(gated)}    steps:
 ${checkout}
-${alone ? readEarlier('linux', arch) : ''}${buildPages}      - uses: docker/setup-buildx-action@v3
+${alone ? readEarlier('linux', arch) + reuseTree : ''}${only(alone ? ifNew : '', `${buildPages}      - uses: docker/setup-buildx-action@v3
         with:
           driver-opts: image=mirror.gcr.io/moby/buildkit:buildx-stable-1
           buildkitd-config-inline: |
@@ -201,7 +222,7 @@ ${alone ? readEarlier('linux', arch) : ''}${buildPages}      - uses: docker/setu
         with:
           prepare-only: "true"
 ${alone ? `          earlier: \${{ steps.earlier.outputs.run }}
-` : ''}`;
+` : ''}`)}`;
   for (let part = 1; part <= parts; part++) {
     const previous = part === 1 ? id('prepare') : id(`build_${two(part - 1)}`);
     const last = part === parts;
@@ -267,6 +288,7 @@ function windowsChain(arch, gated, alone) {
   const label = `Windows ${arch}`;
   const flag = arch === 'arm64' ? ' --arm' : '';
   const swap = `windows_${arch}_swap`;
+  const worthSaving = "steps.build.outputs.status == 'running' || (failure() && steps.build.conclusion == 'failure')";
   let jobs = alone ? `
   ${swap}:
     name: ${label}, source
@@ -276,21 +298,25 @@ function windowsChain(arch, gated, alone) {
       run: \${{ steps.earlier.outputs.run }}
     steps:
 ${checkoutEngine('recursive')}
-${readEarlier('windows', arch)}      - name: Apply Kite
-${ifEarlier}        run: node kite/engine/overlay.mjs windows
-${buildPages.replace(/^( {6}- .*\n)/gm, `$1${ifEarlier}`)}      - name: Setup
-${ifEarlier}        uses: ./.github/actions/prepare
+${readEarlier('windows', arch)}      - name: Small fix
+${ifSmall}        run: |
+          mkdir -p C:/ungoogled-chromium-windows
+          python kite/engine/reuse/small_fix.py C:/ungoogled-chromium-windows/changes.zip
+      - name: Apply Kite
+${ifCompared}        run: node kite/engine/overlay.mjs windows
+${only(ifCompared, buildPages)}      - name: Setup
+${ifCompared}        uses: ./.github/actions/prepare
         with:
           python-version: "3.12"
       - name: Prepare new source
-${ifEarlier}        working-directory: C:/ungoogled-chromium-windows
+${ifCompared}        working-directory: C:/ungoogled-chromium-windows
         run: |
           python -m pip install --quiet httplib2==0.22.0 clang==21.1.7
           KITE_ONLY_SOURCE=1 python -u build.py --ci${flag} 2>&1 | tee "\${RUNNER_TEMP}/engine.log"
           exit "\${PIPESTATUS[0]}"
       - name: Download older build
-${ifEarlier}${fromEarlier(`windows-build-${arch}`, 'C:/ungoogled-chromium-windows/earlier')}      - name: Diff source
-${ifEarlier}        run: python C:/ungoogled-chromium-windows/kite/engine/reuse/collect.py C:/ungoogled-chromium-windows/build/src C:/ungoogled-chromium-windows/earlier/artifacts.zip C:/ungoogled-chromium-windows/changes.zip
+${ifCompared}${fromEarlier(`windows-build-${arch}`, 'C:/ungoogled-chromium-windows/earlier')}      - name: Diff source
+${ifCompared}        run: python C:/ungoogled-chromium-windows/kite/engine/reuse/collect.py C:/ungoogled-chromium-windows/build/src C:/ungoogled-chromium-windows/earlier/artifacts.zip C:/ungoogled-chromium-windows/changes.zip
 ${failureReport(`${label} changes`)}
       - name: Upload changes
 ${ifEarlier}        uses: actions/upload-artifact@v4
@@ -373,7 +399,7 @@ ${last ? `            echo "::error title=${label} needs more parts::Still compi
           fi
 ${failureReport(`${label} part ${part}`)}
 ${last ? '' : `      - name: Pack build
-        if: \${{ steps.build.outputs.status == 'running' }}
+        if: \${{ ${worthSaving} }}
         run: |
           set +e
           7z a -tzip C:/ungoogled-chromium-windows/artifacts.zip C:/ungoogled-chromium-windows/build/src -mx=3 -mtc=on > "\${RUNNER_TEMP}/7z.log" 2>&1
@@ -383,7 +409,7 @@ ${last ? '' : `      - name: Pack build
           echo "Archive: $(du -h C:/ungoogled-chromium-windows/artifacts.zip | cut -f1). Free disk: $(df -h . | tail -1 | awk '{print $4}')"
           [ "\${code}" -le 1 ] || { echo "::error title=Could not save the build tree::7-Zip stopped with code \${code}."; tail -20 "\${RUNNER_TEMP}/7z.log"; exit "\${code}"; }
       - name: Upload build
-        if: \${{ steps.build.outputs.status == 'running' }}
+        if: \${{ ${worthSaving} }}
         uses: actions/upload-artifact@v4
         with:
           name: windows-build-${arch}
@@ -427,13 +453,25 @@ function macChain(arch, gated, alone) {
   const checkout = `${checkoutEngine('true')}
       - name: Apply Kite
         run: node kite/engine/overlay.mjs macos`;
-  let jobs = `
+  const look = `macos_${arch}_look`;
+  const ifWhole = alone ? `        if: \${{ needs.${look}.outputs.small == '' }}\n` : '';
+  const lookJob = alone ? `
+  ${look}:
+    name: ${label}, look
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+    outputs:
+      small: \${{ steps.earlier.outputs.small }}
+    steps:
+${checkoutKite}
+${readEarlier('macos', arch)}` : '';
+  let jobs = `${lookJob}
   ${source}:
     name: ${label}, source
-    runs-on: ${runner}
+    runs-on: ${alone ? `\${{ needs.${look}.outputs.small != '' && 'ubuntu-latest' || '${runner}' }}` : runner}
     timeout-minutes: 360
-${firstJobGate(gated)}    steps:
-${checkout}
+${alone ? `    needs: ${look}\n` : firstJobGate(gated)}    steps:
+${only(ifWhole, `${checkout}
 ${setupMacGo}${buildPages}${macSetup()}
       - uses: actions/setup-python@v5
         with:
@@ -444,9 +482,9 @@ ${setupMacGo}${buildPages}${macSetup()}
         run: ./github_fetch_resources.sh ${arch} 2>&1 | tee -a "\${RUNNER_TEMP}/engine.log"
       - name: Pack source
         run: ./github_pack_resources.sh 2>&1 | tee -a "\${RUNNER_TEMP}/engine.log"
-${failureReport(`${label} source`)}
+`)}${failureReport(`${label} source`)}
       - name: Upload source
-        uses: actions/upload-artifact@v4
+${ifWhole}        uses: actions/upload-artifact@v4
         with:
           name: macos-source-${arch}
           path: upload_build_resources/
@@ -461,24 +499,30 @@ ${failureReport(`${label} source`)}
     const start = part === 1
       ? `      - name: Toolchain
         run: ./github_setup_env_toolchain.sh ${arch} 2>&1 | tee -a "\${RUNNER_TEMP}/engine.log"
-      - name: Download source
-        uses: actions/download-artifact@v4
+${alone ? readEarlier('macos', arch) : ''}      - name: Download source
+${alone ? ifNew : ''}        uses: actions/download-artifact@v4
         with:
           name: macos-source-${arch}
       - name: Unpack source
-        run: ./github_unpack_resources.sh 2>&1 | tee -a "\${RUNNER_TEMP}/engine.log"
-${alone ? `${readEarlier('macos', arch)}      - name: Move new source
-${ifEarlier}        run: |
+${alone ? ifNew : ''}        run: ./github_unpack_resources.sh 2>&1 | tee -a "\${RUNNER_TEMP}/engine.log"
+${alone ? `      - name: Move new source
+${ifCompared}        run: |
           mv build/src fresh
           rm -rf build
       - name: Download older build
 ${ifEarlier}${fromEarlier(`macos-build-${arch}`, '.')}      - name: Apply changes
-${ifEarlier}        run: |
+${ifCompared}        run: |
           {
             ./github_unpack_archive.sh &&
             python3 kite/engine/reuse/swap.py fresh build/src
           } 2>&1 | tee -a "\${RUNNER_TEMP}/engine.log"
           rm -rf fresh
+      - name: Small fix
+${ifSmall}        run: |
+          {
+            ./github_unpack_archive.sh &&
+            python3 kite/engine/reuse/small_fix.py build/src
+          } 2>&1 | tee -a "\${RUNNER_TEMP}/engine.log"
 ` : ''}      - name: Configure
 ${alone ? "        if: ${{ steps.earlier.outputs.run == '' }}\n" : ''}        run: ./github_before_build.sh ${arch} 2>&1 | tee -a "\${RUNNER_TEMP}/engine.log"`
       : `      - name: Download build
@@ -619,10 +663,7 @@ function androidChain(arch, gated, alone) {
       - name: Unpack build
         run: bash kite/engine/android/ci.sh unpack
 `;
-  const continuing = alone ? `      - name: Look for older build
-        id: earlier
-        run: echo "run=$(tail -n 1 kite/engine/rebuild/android-${arch}.txt | grep -oE 'continue [0-9]+' | cut -d ' ' -f 2)" >> "$GITHUB_OUTPUT"
-      - name: Free disk space
+  const continuing = alone ? `${readEarlier('android', arch)}      - name: Free disk space
         if: \${{ steps.earlier.outputs.run != '' }}
         run: bash kite/engine/android/ci.sh free
       - name: Download older build

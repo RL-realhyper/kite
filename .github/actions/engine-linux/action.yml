@@ -103,6 +103,21 @@ runs:
           echo "::error title=Engine step failed::No build log was written, so the failure happened before the build container started. Free disk: $(df -h / | awk 'NR==2 {print $4}')"
         fi
 
+    - name: Pack what is done
+      if: ${{ failure() && inputs.prepare-only != 'true' && steps.build.outcome == 'failure' }}
+      shell: bash
+      run: bash ./.github/scripts/export-cache.sh
+
+    - name: Upload what is done
+      if: ${{ failure() && inputs.prepare-only != 'true' && steps.build.outcome == 'failure' }}
+      uses: actions/upload-artifact@v4
+      with:
+        name: build-cache-${{ env.ARCH }}
+        path: .github/cache/build-cache-${{ env.ARCH }}.tar.zst
+        if-no-files-found: error
+        retention-days: 10
+        overwrite: true
+
     - name: Leave out what only built the compiler
       if: ${{ inputs.prepare-only == 'true' && env.ARCH == 'arm64' }}
       shell: bash

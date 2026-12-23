@@ -2,6 +2,10 @@ name: Kite · Android x64
 
 on:
   workflow_dispatch:
+    inputs:
+      from:
+        description: Build to carry on from
+        required: false
   push:
     branches: [main]
     paths:
@@ -42,7 +46,12 @@ jobs:
           persist-credentials: false
       - name: Look for older build
         id: earlier
-        run: echo "run=$(tail -n 1 kite/engine/rebuild/android-x64.txt | grep -oE 'continue [0-9]+' | cut -d ' ' -f 2)" >> "$GITHUB_OUTPUT"
+        env:
+          FROM: ${{ inputs.from }}
+        run: |
+          line="${FROM:-$(tail -n 1 kite/engine/rebuild/android-x64.txt)}"
+          echo "run=$(grep -oE 'continue [0-9]+' <<< "${line}" | cut -d ' ' -f 2)" >> "$GITHUB_OUTPUT"
+          echo "small=$(grep -o 'small fix' <<< "${line}")" >> "$GITHUB_OUTPUT"
       - name: Free disk space
         if: ${{ steps.earlier.outputs.run != '' }}
         run: bash kite/engine/android/ci.sh free
