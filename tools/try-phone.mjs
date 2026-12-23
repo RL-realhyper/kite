@@ -83,7 +83,7 @@ const server = createServer((_, answer) => answer.writeHead(200, { 'content-type
 notes.push(`Phone: Android ${shell('getprop ro.build.version.release').trim()}, ${shell('getprop ro.product.cpu.abilist').trim()}`);
 const installed = adb('install', '-r', app);
 check('The app installs', /Success/.test(installed.stdout), `${installed.stdout} ${installed.stderr}`.trim());
-shell('echo "chrome --js-flags=--jitless" > /data/local/tmp/chrome-command-line');
+if (app.includes('arm64')) shell('echo "chrome --js-flags=--jitless" > /data/local/tmp/chrome-command-line');
 shell('logcat -c');
 
 await step('The app opens', async () => {

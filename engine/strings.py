@@ -109,9 +109,14 @@ def rebrand_table(src, grd_reader, relative, product, rename=rename):
         if not xtb.is_file():
             continue
         text = read(xtb)
+        taken = {match.group(2) for match in TRANSLATION.finditer(text) if match.group(2) not in moved}
 
         def move(match):
             ident = moved.get(match.group(2), match.group(2))
+            if match.group(2) in moved:
+                if ident in taken:
+                    return ""
+                taken.add(ident)
             return f"{match.group(1)}{ident}{match.group(3)}{rename(match.group(4), product)}{match.group(5)}"
 
         updated = TRANSLATION.sub(move, text)
