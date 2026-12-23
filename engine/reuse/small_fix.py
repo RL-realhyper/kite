@@ -7,6 +7,7 @@ KITE = Path(__file__).resolve().parents[2]
 sys.path.insert(0, str(KITE / "engine"))
 
 import kite_colors
+import kite_dialogs
 import kite_features
 import kite_icons
 import kite_look
@@ -22,6 +23,8 @@ CODE = {
 EDITS = [
     [kite_features.RESTORE_NOTICE, kite_features.RESTORE_NOTICE_ON, kite_features.RESTORE_NOTICE_OFF],
     [kite_features.GEMINI, kite_features.GEMINI_ON, kite_features.GEMINI_OFF],
+    kite_look.EXTENSIONS_BUTTON,
+    [kite_dialogs.DIY_PAGE, kite_dialogs.DIY_WORDS, kite_dialogs.DIY_TITLE],
     *kite_look.TOOLTIP_EDITS,
     *kite_colors.suggestion_edits(KITE),
     ["chrome/browser/resources/kite/dist/assets/*.css", "var(--kite-theme-accent-halo) 22%", "var(--kite-theme-accent-blush) 22%"],

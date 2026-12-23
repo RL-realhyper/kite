@@ -126,6 +126,7 @@ export const changelog: ChangelogRelease[] = [
           {
             date: '2026-12-23',
             changes: {
+              Fixed: ['The extensions button is always in the toolbar, also before you add your first extension.'],
               Changed: [
                 'The Android menu looks like the preview now: Share, Save, Find and Reload on top, big buttons for VPN, Shield and private tabs, and everything else tidied under More.',
                 'On Android, the bar now has just three things: your tabs, the address and the menu.','Kite’s own pages show as kite:// in the address bar on Android too.'],
@@ -727,6 +728,7 @@ export const changelog: ChangelogRelease[] = [
             date: '2026-12-23',
             changes: {
               Fixed: [
+                'The Android tabs screen compiles again, and a change that was skipped by mistake can no longer slip through.',
                 'The Android build no longer stops when two texts become the same after renaming.',
                 'The Android build no longer stops at the rounded page corners on tablets, and its check now covers that part.',
                 'The profile icon in the toolbar used a curve the engine cannot draw, which stopped the Linux builds. It looks the same and compiles now.',

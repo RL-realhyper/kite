@@ -16,3 +16,4 @@
 2026-12-22 Sites opened in a container are protected from the first second, and everything from the last start, only what changed, continue 50970346544
 2026-12-23 The finished Kite 1.0.0, only what changed, continue 50970346544
 2026-12-23 Kite 1.0.0 with the new tooltips, small fix, continue 51402554487
+2026-12-23 Clear dialogs and the extensions button, small fix, continue 51435381651

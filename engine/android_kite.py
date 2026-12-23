@@ -1030,8 +1030,8 @@ def copy_if_new(source, target):
 
 def replace_once(path, old, new):
     text = read(path)
-    done = old not in text if new in old else new in text
-    if done:
+    gone = old not in text
+    if gone if new in old else new in text and (gone or old in new):
         return
     if text.count(old) != 1:
         raise AndroidKiteError(f"expected text not found exactly once in {path}: {old.strip()[:80]}")

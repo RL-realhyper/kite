@@ -514,7 +514,7 @@ def write(path, text):
 
 def replace_once(path, old, new):
     text = read(path)
-    if new in text:
+    if new in text and (old in new or old not in text):
         return
     if text.count(old) != 1:
         raise FeatureError(f"expected text not found exactly once in {path}: {old.strip()[:80]}")

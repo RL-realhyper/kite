@@ -4,6 +4,7 @@ CARD = "chrome/browser/kite/kite_card.h"
 PAGE_INFO = "components/page_info/page_info.cc"
 PROTOCOL = "chrome/browser/ui/views/external_protocol_dialog"
 INSTALL = "chrome/browser/ui/views/web_apps"
+DIY_PAGE = f"{INSTALL}/web_app_diy_install_dialog.cc"
 
 ADS_ROW = """  if (info.type == ContentSettingsType::ADS) {
     if (!base::FeatureList::IsEnabled(
@@ -47,6 +48,7 @@ PROTOCOL_MEMBER = """  // The message box whose commands we handle.
 
 MODAL = """  auto dialog = views::BubbleDialogModelHost::CreateModal(
 """
+DIY_TITLE = "      .SetTitle(l10n_util::GetStringUTF16(IDS_DIY_APP_INSTALL_DIALOG_TITLE))\n"
 DIY_WORDS = """      .SetTitle(l10n_util::GetStringUTF16(IDS_DIY_APP_INSTALL_DIALOG_TITLE))
       .SetSubtitle(
           l10n_util::GetStringUTF16(IDS_DIY_APP_INSTALL_DIALOG_SUBTITLE))
@@ -97,9 +99,9 @@ def dress_install(src):
         features.write(path, text)
         enlarge_picture(path)
         hide_title(path, name == "simple")
-    page = src / INSTALL / "web_app_diy_install_dialog.cc"
+    page = src / DIY_PAGE
     add_first_include(page)
-    features.replace_once(page, DIY_WORDS, "      .SetTitle(l10n_util::GetStringUTF16(IDS_DIY_APP_INSTALL_DIALOG_TITLE))\n")
+    features.replace_once(page, DIY_WORDS, DIY_TITLE)
     features.replace_once(page, DIY_FIELD, DIY_TOP + DIY_FIELD)
     hide_title(page)
 

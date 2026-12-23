@@ -144,6 +144,11 @@ NO_EXTENSIONS = """  if (!toolbar_view_model_->HasAnyExtensions()) {
 
   // All other display modes are constantly visible.
 """
+EXTENSIONS_BUTTON = [
+    "chrome/browser/ui/views/extensions/extensions_toolbar_desktop.cc",
+    NO_EXTENSIONS,
+    "  // All other display modes are constantly visible.\n",
+]
 
 DOWNLOAD_BUBBLE_START = """void DownloadToolbarUIController::ShowBubble(
     DownloadBubbleMode mode,
@@ -304,11 +309,8 @@ def add_buttons(src, kite):
     features.replace_once(view, EXTENSIONS_ADDED, BUTTONS + EXTENSIONS_ADDED)
     features.replace_once(view, BATTERY, DOWNLOADS_BUTTON + BATTERY)
     features.replace_once(view, DIVIDER_HIDDEN, ".SetViewHidden(toolbar_divider_, true);")
-    features.replace_once(
-        src / "chrome/browser/ui/views/extensions/extensions_toolbar_desktop.cc",
-        NO_EXTENSIONS,
-        "  // All other display modes are constantly visible.\n",
-    )
+    path, hidden, shown = EXTENSIONS_BUTTON
+    features.replace_once(src / path, hidden, shown)
 
 
 def use_kite_pages(src):
