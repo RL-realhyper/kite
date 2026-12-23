@@ -18,9 +18,16 @@ function picture(name) {
   writeFileSync(join(folder, `${name}.png`), execFileSync('adb', ['exec-out', 'screencap', '-p'], { maxBuffer: 1 << 27 }));
 }
 
+function screenText() {
+  for (let turn = 0; turn < 4; turn++) {
+    const xml = shell('rm -f /sdcard/view.xml; uiautomator dump /sdcard/view.xml >/dev/null 2>&1; cat /sdcard/view.xml 2>/dev/null');
+    if (xml.includes(`package="${packageName}"`) || xml.includes('permissioncontroller')) return xml;
+  }
+  return '';
+}
+
 function items() {
-  shell('uiautomator dump /sdcard/view.xml');
-  const xml = shell('cat /sdcard/view.xml');
+  const xml = screenText();
   return [...xml.matchAll(/<node [^>]*>/g)].map(([node]) => {
     const value = (key) => node.match(new RegExp(` ${key}="([^"]*)"`))?.[1] ?? '';
     const [left, top, right, bottom] = (value('bounds').match(/\d+/g) ?? [0, 0, 0, 0]).map(Number);
@@ -127,7 +134,7 @@ await step('The menu opens', async () => {
   await back();
 });
 for (const [name, item, expected] of [
-  ['Kite settings', /^settings$/i, /shield|appearance|search/i],
+  ['Settings', /^settings$/i, /shield|appearance|search/i],
   ['Sync', /^sync$/i, /sync|code|device/i],
   ['VPN', /^vpn$/i, /mullvad|vpn/i],
   ['Workspaces', /^workspaces$/i, /workspace/i],
@@ -164,7 +171,19 @@ await step('Android settings open', async () => {
     shell('input swipe 540 1900 540 700 400');
     await sleep(1500);
   }
-  await back();
+  for (const [name, item, expected] of [
+    ['About', /^about /i, /version/i],
+    ['Search suggestions', /^show suggestions as you type$/i, /suggest/i],
+    ['Privacy and security', /^privacy and security$/i, /browsing data/i],
+  ]) {
+    shell(`am force-stop ${packageName}`);
+    shell(`am start -n ${packageName}/org.chromium.chrome.browser.settings.SettingsActivity`);
+    await sleep(8000);
+    const found = await pressInList(item);
+    const list = await look(`7-${name.toLowerCase().replaceAll(' ', '-')}`);
+    check(`${name} opens`, found && expected.test(words(list)), words(list));
+    clean(name, list);
+  }
 });
 await step('The tab overview opens', async () => {
   shell(`am start -a android.intent.action.VIEW -d http://10.0.2.2:8099/ -p ${packageName}`);
@@ -201,7 +220,9 @@ await step('It works on a tablet', async () => {
 });
 
 const crashes = shell('logcat -d -b crash').trim();
-check('Nothing crashed', !crashes.includes(packageName), crashes.split('\n').slice(0, 12).join(' / '));
+const broken = [...crashes.matchAll(/>>> (\S+) <<</g)].map(([, name]) => name).filter((name) => name.startsWith(packageName));
+check('The app itself never crashed', !broken.some((name) => !name.includes('sandboxed_process')) && !/FATAL EXCEPTION/.test(crashes), broken.join(' · '));
+check('No page crashed', !broken.some((name) => name.includes('sandboxed_process')), `${broken.length} crashes${/libndk_translation/.test(crashes) ? ', inside the test phone’s own Arm translator' : ''}`);
 writeFileSync(join(folder, 'crash.txt'), crashes);
 writeFileSync(join(folder, 'log.txt'), shell(`logcat -d -v brief *:W`).split('\n').filter((line) => /chromium|kite|AndroidRuntime|cr_/i.test(line)).slice(-400).join('\n'));
 writeFileSync(join(folder, 'results.json'), JSON.stringify(results, null, 1));
