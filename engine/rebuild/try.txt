@@ -22,3 +22,4 @@
 51402554487 2026-12-23 First finished Kite 1.0.0, Linux x64
 51402554487 2026-12-23 Look at the small boxes
 51435381651 2026-12-23 Look at the new tooltips
+51445134915 2026-12-23 Clear dialogs, extensions button and YouTube in front

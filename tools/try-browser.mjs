@@ -368,21 +368,25 @@ try {
       check('The Chrome Web Store can install', (await tab.run('typeof chrome?.webstorePrivate')) === 'object', await tab.run('location.host+" "+document.title'));
     });
     await step('YouTube plays without ads', async () => {
+      await tab.send('Page.bringToFront');
+      await sleep(800);
       await tab.go('https://www.youtube.com/', 6000);
       await tab.run(`[...document.querySelectorAll('button')].find(b=>/reject all/i.test(b.innerText||b.ariaLabel||''))?.click()`);
       await sleep(4000);
       let ads = 0;
       let played = 0;
+      const reasons = [];
       for (const id of ['dQw4w9WgXcQ', 'QxdXh-aPwOk', 'MW_OU5duS3w']) {
         await tab.go(`https://www.youtube.com/watch?v=${id}`, 3000);
         await tab.run(`document.querySelector('video')?.play?.().catch(()=>0)`);
         await sleep(9000);
         if (await tab.run(`Boolean(document.querySelector('#movie_player')?.classList.contains('ad-showing')||window.ytInitialPlayerResponse?.adPlacements?.length)`)) ads += 1;
         if ((await tab.run(`document.querySelector('video')?.currentTime??0`)) > 1) played += 1;
+        else reasons.push(await tab.run(`(()=>{const video=document.querySelector('video');const state=(document.querySelector('#movie_player')?.getPlayerResponse?.()??window.ytInitialPlayerResponse)?.playabilityStatus;return [document.visibilityState,state?.status,state?.reason,'ready '+video?.readyState,video?.error?.message,document.querySelector('.ytp-error')?.innerText].filter(Boolean).join(', ')})()`));
       }
       await screen('9-youtube');
-      const refused = (await tab.run(`document.body.innerText.includes('not a bot')||location.host==='www.google.com'`)) && played === 0;
-      check(refused ? 'YouTube could not be checked here' : 'YouTube plays without ads', refused || (ads === 0 && played > 0), `${played} of 3 played, ${ads} with ads, ${await tab.run('document.title')}`);
+      const refused = played === 0 && (/not a bot|LOGIN_REQUIRED/.test(reasons.join()) || (await tab.run(`document.body.innerText.includes('not a bot')||location.host==='www.google.com'`)));
+      check(refused ? 'YouTube could not be checked here' : 'YouTube plays without ads', refused || (ads === 0 && played > 0), `${played} of 3 played, ${ads} with ads, ${reasons.join(' / ') || (await tab.run('document.title'))}`);
     });
     await step('Bookmarks and history come over from other browsers', async () => {
       await tab.go('chrome://settings/importData', 5000);
