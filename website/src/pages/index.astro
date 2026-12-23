@@ -256,10 +256,13 @@ const count = (state: string) => progress.filter((item) => item === state).lengt
   .count { padding: clamp(24px, 3vw, 40px); }
 
   .off { padding-block: clamp(80px, 10vw, 150px); overflow-x: clip; }
-  .off::after { content: ''; position: absolute; z-index: -1; left: 50%; bottom: 0; width: max(150vw, 1500px); height: 1080px; translate: -50% 52%; pointer-events: none;
-    background: radial-gradient(closest-side, var(--kite-theme-accent-blush) 0%, color-mix(in srgb, var(--kite-theme-bg-sky-top) 92%, transparent) 34%, color-mix(in srgb, var(--kite-theme-bg-sky-top) 45%, transparent) 62%, transparent 100%); }
-  :global([data-dark]) .off::after { background: radial-gradient(closest-side, color-mix(in srgb, var(--kite-color-twilight-rose-glow) 82%, transparent) 0%, color-mix(in srgb, var(--kite-color-twilight-violet-haze) 96%, transparent) 38%, color-mix(in srgb, var(--kite-color-twilight-violet-haze) 42%, transparent) 66%, transparent 100%); }
-  :global([data-theme='oled']) .off::after { background: radial-gradient(closest-side, color-mix(in srgb, var(--kite-color-twilight-rose-glow) 62%, transparent) 0%, color-mix(in srgb, var(--kite-color-twilight-violet-haze) 88%, transparent) 26%, color-mix(in srgb, var(--kite-color-day-deep-sky-ink) 46%, transparent) 48%, color-mix(in srgb, var(--kite-color-day-deep-sky-ink) 14%, transparent) 74%, transparent 100%); }
+  .off::before, .off::after { content: ''; position: absolute; z-index: -1; left: 50%; pointer-events: none; }
+  .off::before { bottom: -640px; width: 100vw; height: 1240px; translate: -50% 0; background: linear-gradient(180deg, transparent, var(--dusk) 52%, transparent); }
+  .off::after { bottom: -330px; width: max(130vw, 1300px); height: 700px; translate: -50% 0;
+    background: radial-gradient(closest-side, var(--glow), color-mix(in srgb, var(--glow) 74%, transparent) 22%, color-mix(in srgb, var(--glow) 40%, transparent) 46%, color-mix(in srgb, var(--glow) 13%, transparent) 72%, transparent); }
+  .off { --dusk: color-mix(in srgb, var(--kite-theme-bg-sky-top) 62%, transparent); --glow: color-mix(in srgb, var(--kite-theme-accent-blush) 88%, transparent); }
+  :global([data-theme='twilight']) .off { --dusk: color-mix(in srgb, var(--kite-color-twilight-violet-haze) 74%, transparent); --glow: color-mix(in srgb, var(--kite-color-twilight-rose-glow) 46%, transparent); }
+  :global([data-theme='oled']) .off { --dusk: color-mix(in srgb, var(--kite-color-twilight-violet-haze) 46%, transparent); --glow: color-mix(in srgb, var(--kite-color-twilight-rose-glow) 30%, transparent); }
   :global(main:has(.off) + .footer.footer.footer) { background: none; border-top-color: transparent; }
   .off h2 { font-size: clamp(64px, 12vw, 180px); letter-spacing: -0.03em; }
   .off ul { margin: 30px 0 0; padding: 0; list-style: none; }
