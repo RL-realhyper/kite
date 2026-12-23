@@ -14,3 +14,4 @@
 2026-12-23 Kite 1.0.0 with the tablet page fix, continue 51335278394
 2026-12-23 Kite 1.0.0 without the Chrome bits, continue 51386505894
 2026-12-23 Kite 1.0.0 with the text fix, continue 51386505894
+continue 51426170988 2026-12-23 New home page, menu, tabs and settings
