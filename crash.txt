@@ -1,0 +1,30 @@
+--------- beginning of crash
+12-23 18:22:15.387  4361  4361 F libc    : Fatal signal 11 (SIGSEGV), code 2 (SEGV_ACCERR), fault addr 0x76b5923f97c8 in tid 4361 (_realhyper.kite), pid 4361 (_realhyper.kite)
+12-23 18:22:16.469  4537  4537 F DEBUG   : *** *** *** *** *** *** *** *** *** *** *** *** *** *** *** ***
+12-23 18:22:16.469  4537  4537 F DEBUG   : Build fingerprint: 'google/sdk_gphone64_x86_64/emu64xa:14/UE1A.230829.050/12077443:userdebug/dev-keys'
+12-23 18:22:16.469  4537  4537 F DEBUG   : Revision: '0'
+12-23 18:22:16.469  4537  4537 F DEBUG   : ABI: 'x86_64'
+12-23 18:22:16.469  4537  4537 F DEBUG   : Timestamp: 2026-12-23 18:22:15.897502178+0000
+12-23 18:22:16.469  4537  4537 F DEBUG   : Process uptime: 3s
+12-23 18:22:16.469  4537  4537 F DEBUG   : Cmdline: io.github.rl_realhyper.kite
+12-23 18:22:16.469  4537  4537 F DEBUG   : pid: 4361, tid: 4361, name: _realhyper.kite  >>> io.github.rl_realhyper.kite <<<
+12-23 18:22:16.469  4537  4537 F DEBUG   : uid: 10192
+12-23 18:22:16.469  4537  4537 F DEBUG   : signal 11 (SIGSEGV), code 2 (SEGV_ACCERR), fault addr 0x000076b5923f97c8
+12-23 18:22:16.469  4537  4537 F DEBUG   :     rax 000076b89b7093d0  rbx 000076b6c4e09f50  rcx 000000005c000000  rdx 000076b5f16c2fff
+12-23 18:22:16.469  4537  4537 F DEBUG   :     r8  000000003fffffff  r9  00007ffe0a006d80  r10 6cbedabd5a62ea15  r11 652f73656c61636f
+12-23 18:22:16.469  4537  4537 F DEBUG   :     r12 000076b89e3006fc  r13 0000000000000000  r14 00007ffe0a006ee4  r15 0000000000000000
+12-23 18:22:16.469  4537  4537 F DEBUG   :     rdi 000076b6c4e09f50  rsi 000076b89e3006fc
+12-23 18:22:16.469  4537  4537 F DEBUG   :     rbp 00007ffe0a006ee4  rsp 00007ffe0a006c98  rip 000076b5923f97c8
+12-23 18:22:16.469  4537  4537 F DEBUG   : 11 total frames
+12-23 18:22:16.469  4537  4537 F DEBUG   : backtrace:
+12-23 18:22:16.469  4537  4537 F DEBUG   :       #00 pc 0000000007b0e7c8  /data/app/~~uSY7mfFiBe0YsP2-pWXKhQ==/io.github.rl_realhyper.kite-jcW_jxflGGicDonoFQcC_w==/base.apk (offset 0x31a0000)
+12-23 18:22:16.469  4537  4537 F DEBUG   :       #01 pc 00000000000e4668  /system/lib64/libandroid_runtime.so (android::jnihelp::ThrowException(_JNIEnv*, char const*, char const*, ...)+1000) (BuildId: 58f47cb2665b829aa74415f458f1922a)
+12-23 18:22:16.469  4537  4537 F DEBUG   :       #02 pc 00000000007f9ee3  [stack]
+12-23 18:22:16.469  4537  4537 F DEBUG   :       #03 pc 0000000000185409  /system/lib64/libandroid_runtime.so (android::NativeOpenNonAssetFd(_JNIEnv*, _jclass*, long, int, _jstring*, _jlongArray*)+793) (BuildId: 58f47cb2665b829aa74415f458f1922a)
+12-23 18:22:16.469  4537  4537 F DEBUG   :       #04 pc 0000000000000007  <unknown>
+12-23 18:22:16.469  4537  4537 F DEBUG   :       #05 pc 00000000001f6d98  /system/framework/x86_64/boot-framework.oat (art_jni_trampoline+184) (BuildId: e4c2202f7e80276bcdbfa046249d896342205aa9)
+12-23 18:22:16.469  4537  4537 F DEBUG   :       #06 pc 00000000007f9f97  [stack]
+12-23 18:22:16.469  4537  4537 F DEBUG   :       #07 pc 000000000029b375  /system/framework/x86_64/boot-framework.oat (android.content.res.AssetManager.openNonAssetFd+197) (BuildId: e4c2202f7e80276bcdbfa046249d896342205aa9)
+12-23 18:22:16.469  4537  4537 F DEBUG   :       #08 pc 00000000007f9f97  [stack]
+12-23 18:22:16.469  4537  4537 F DEBUG   :       #09 pc 000000000029b517  /system/framework/x86_64/boot-framework.oat (android.content.res.AssetManager.openNonAssetFd+55) (BuildId: e4c2202f7e80276bcdbfa046249d896342205aa9)
+12-23 18:22:16.469  4537  4537 F DEBUG   :       #10 pc 0000000000000002  <unknown>
