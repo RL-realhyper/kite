@@ -684,6 +684,7 @@ export const changelog: ChangelogRelease[] = [
           {
             date: '2026-12-23',
             changes: {
+              Added: ['Updates on Android. When a new version is out, “Update Kite” appears in the menu. Kite downloads it, checks that it is really from Kite and hands it to Android to install.'],
               Security: ['Only we can start Kite’s builds and checks on GitHub. Before, a pull request from anyone could start one.'],
               Changed: [
                 'The next release is the finished Kite, version 1.0.0, instead of a Beta. Builds and downloads are now simply called Kite.','Nightly builds are now kept as drafts, so nothing untested can be downloaded by accident.'],

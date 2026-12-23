@@ -39,6 +39,8 @@ WATCH_SETTING = """  hide_sidebar_setting_.Init(browser_view->GetProfile()->GetP
       base::BindRepeating(&VerticalTabStripRegionView::OnHideSidebarChanged,
                           base::Unretained(this)));
 """
+INSTALL_PERMISSION = '    <uses-permission-sdk-23 android:name="android.permission.REQUEST_INSTALL_PACKAGES"/>\n'
+QUIET_UPDATES = '    <uses-permission android:name="android.permission.UPDATE_PACKAGES_WITHOUT_USER_ACTION" />\n'
 CONTROLLER = "  const raw_ptr<tabs::VerticalTabStripStateController> state_controller_;\n"
 
 
@@ -93,6 +95,13 @@ def hide_sidebar(src):
     features.replace_once(source, GROWING, "      std::max(0, target_collapse_state_.uncollapsed_width - RestingWidth());\n")
     features.replace_once(source, GROWN, "  size.set_width(RestingWidth() +\n")
     features.replace_once(source, DELEGATE_SET, WATCH_SETTING + DELEGATE_SET)
+
+
+def apply_android(src, kite):
+    write_version(src, kite)
+    start_updates(src)
+    manifest = src / "chrome/android/java/AndroidManifest.xml"
+    features.replace_once(manifest, INSTALL_PERMISSION, INSTALL_PERMISSION + QUIET_UPDATES)
 
 
 def apply(src, kite):

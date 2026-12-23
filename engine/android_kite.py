@@ -54,6 +54,7 @@ KITE_RESOURCES = [
     "drawable/kite_flying.xml",
     "drawable/kite_shield.xml",
     "drawable/kite_sync.xml",
+    "drawable/kite_update.xml",
     "drawable/kite_vpn.xml",
     "drawable/kite_workspaces.xml",
     "font/kite_display.ttf",
@@ -94,6 +95,7 @@ KITE_JAVA = {
     "KiteShield.java": f"{CHROME_JAVA}/kite",
     "KiteShieldBadge.java": OMNIBOX_JAVA,
     "KiteSky.java": f"{CHROME_JAVA}/ntp",
+    "KiteUpdater.java": f"{CHROME_JAVA}/kite",
     "KiteVault.java": f"{CHROME_JAVA}/kite",
     "KiteWelcome.java": f"{CHROME_JAVA}/ntp",
 }
@@ -183,6 +185,11 @@ KITE_PAGE_ITEMS = """    private void addKitePages(MVCListAdapter.ModelList mode
                 buildKitePageItem(R.id.kite_vpn_id, R.string.kite_vpn, R.drawable.kite_vpn));
     }
 
+    private ListItem buildUpdateItem() {
+        return buildKitePageItem(
+                R.id.kite_update_id, R.string.kite_update, R.drawable.kite_update);
+    }
+
     private ListItem buildBlockElementItem() {
         return buildKitePageItem(
                 R.id.kite_block_element_id, R.string.kite_block_element, R.drawable.kite_block);
@@ -246,6 +253,8 @@ MENU_EDITS = {
     TABBED_MENU: [
         (
             "        mUpdateMenuItemVisible = shouldShowUpdateMenuItem();\n",
+            "        if (org.chromium.chrome.browser.kite.KiteBridge.hasUpdate()) {\n"
+            "            modelList.add(buildUpdateItem());\n        }\n"
             "        if (KiteShield.protects(currentTab)) {\n"
             "            modelList.add(KiteShield.menuItem(mContext, assumeNonNull(currentTab)));\n        }\n\n"
             "        mUpdateMenuItemVisible = shouldShowUpdateMenuItem();\n",
@@ -871,6 +880,7 @@ JAVA_EDITS = {
             '  "java/src/org/chromium/chrome/browser/kite/KitePages.java",\n'
             '  "java/src/org/chromium/chrome/browser/kite/KiteSettings.java",\n'
             '  "java/src/org/chromium/chrome/browser/kite/KiteShield.java",\n'
+            '  "java/src/org/chromium/chrome/browser/kite/KiteUpdater.java",\n'
             '  "java/src/org/chromium/chrome/browser/kite/KiteVault.java",\n'
             '  "java/src/org/chromium/chrome/browser/ntp/KiteBlockedLine.java",\n'
             '  "java/src/org/chromium/chrome/browser/ntp/KiteDailyPhoto.java",\n'

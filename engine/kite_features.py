@@ -379,13 +379,14 @@ HELPER_SYSTEMS = {
 ANDROID_HELPERS_GN = """copy("helpers") {
   sources = [
     "bin/android-${target_cpu}/libkitesync.so",
+    "bin/android-${target_cpu}/libkiteupdate.so",
     "bin/android-${target_cpu}/libkitevpn.so",
   ]
   outputs = [ "$root_out_dir/{{source_file_part}}" ]
 }
 """
 
-ANDROID_HELPERS = {"sync-helper": "libkitesync.so", "vpn-helper": "libkitevpn.so"}
+ANDROID_HELPERS = {"sync-helper": "libkitesync.so", "update-helper": "libkiteupdate.so", "vpn-helper": "libkitevpn.so"}
 
 ANDROID_PROCESSORS = ("arm64", "x64")
 
@@ -395,6 +396,7 @@ CRASH_HELPER = """      loadable_modules += [ "$root_out_dir/libcrashpad_handler
 ANDROID_PACKED_HELPERS = """      deps += [ "//chrome/browser/kite/helpers" ]
       loadable_modules += [
         "$root_out_dir/libkitesync.so",
+        "$root_out_dir/libkiteupdate.so",
         "$root_out_dir/libkitevpn.so",
       ]
 """
@@ -1442,7 +1444,7 @@ ADS_MESSAGE = """#if BUILDFLAG(IS_ANDROID)
 
 ANDROID_FILES = ("android_bridge.cc", "android_bridge.h", "keystore_key_provider.cc", "keystore_key_provider.h")
 
-ANDROID_SERVICES = ("containers", "helper_process", "page_translator", "secret_box", "sync_bookmarks", "sync_service", "translator_service", "vpn_service")
+ANDROID_SERVICES = ("containers", "helper_process", "page_translator", "secret_box", "sync_bookmarks", "sync_service", "translator_service", "update_service", "vpn_service")
 
 PROFILE_READY = (
     "void ChromeBrowserMainParts::PostProfileInit(Profile* profile,\n"
@@ -1506,6 +1508,7 @@ def apply_android(src, kite):
         + '  registry->RegisterDictionaryPref("kite.fingerprinting_off_sites");\n'
         + '  registry->RegisterDictionaryPref("kite.hidden_parts");\n'
         + '  registry->RegisterBooleanPref("kite.fingerprinting_protection", true);\n'
+        + '  registry->RegisterBooleanPref("kite.updates.tell", true);\n'
         + '  registry->RegisterDictionaryPref("kite.workspaces");\n',
     )
     import kite_suggestions
@@ -1517,6 +1520,8 @@ def apply_android(src, kite):
     add_android_helpers(src, kite)
     add_sync(src)
     add_vpn(src)
+    import kite_updates
+    kite_updates.apply_android(src, kite)
     import kite_android_passwords
     kite_android_passwords.apply(src)
     stop_leak_lookups(src)

@@ -28,6 +28,7 @@ func TestFindsHowKiteWasInstalled(t *testing.T) {
 		{"flatpak", "linux", "/app/kite/kite-update", none, has("/.flatpak-info"), "manual", "", false},
 		{"deb", "linux", "/opt/kite-beta/kite-update", none, has("/var/lib/dpkg/info/kite-beta.list"), "deb", "/opt/kite-beta", false},
 		{"rpm", "linux", "/opt/kite-beta/kite-update", none, has("/usr/bin/rpm"), "rpm", "/opt/kite-beta", false},
+		{"android", "android", "/apex/com.android.runtime/bin/linker64", none, nowhere, "apk", "", false},
 		{"unpacked", "linux", "/home/me/kite/kite-update", none, nowhere, "manual", "", false},
 	} {
 		got := find(item.system, item.self, item.env, item.exists)

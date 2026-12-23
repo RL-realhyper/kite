@@ -1,6 +1,6 @@
 import { t, texts } from './words.ts';
 
-export type UpdateStep = 'idle' | 'checking' | 'current' | 'available' | 'downloading' | 'installing' | 'password' | 'ready' | 'installed' | 'problem';
+export type UpdateStep = 'idle' | 'checking' | 'current' | 'available' | 'downloading' | 'installing' | 'password' | 'confirm' | 'ready' | 'installed' | 'problem';
 
 export interface UpdateState { state: UpdateStep; problem: string; current: string; version: string; percent: number }
 
@@ -22,6 +22,7 @@ export function updateText({ state, problem, version, percent }: UpdateState): s
     case 'downloading': return t('Downloading version {0}: {1}%', version, percent);
     case 'installing': return t('Checking and preparing version {0}…', version);
     case 'password': return t('Version {0} is downloaded. Your system asks for your password to install it.', version);
+    case 'confirm': return t('Version {0} is downloaded. Android asks you to confirm the installation.', version);
     case 'ready': return t('Version {0} is ready. It installs when you close Kite.', version);
     case 'installed': return t('Version {0} is installed. Restart Kite to use it.', version);
     default: return '';
@@ -32,6 +33,6 @@ export type UpdateAction = 'download' | 'install' | 'restart';
 
 export function updateAction({ state, problem }: UpdateState): UpdateAction | undefined {
   if (problem === 'by_hand' || problem === 'cannot_install_here') return 'download';
-  if (state === 'available' || state === 'password') return 'install';
+  if (['available', 'password', 'confirm'].includes(state)) return 'install';
   return state === 'ready' || state === 'installed' ? 'restart' : undefined;
 }

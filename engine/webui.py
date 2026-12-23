@@ -230,6 +230,8 @@ ANDROID_HOST_FILES = [
     "kite_translator_handler.h",
     "kite_ui.h",
     "kite_ui_android.cc",
+    "kite_update_handler.cc",
+    "kite_update_handler.h",
     "kite_vpn_handler.cc",
     "kite_vpn_handler.h",
     "kite_workspaces_handler.cc",

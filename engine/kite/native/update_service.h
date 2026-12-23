@@ -13,6 +13,7 @@
 #include "base/no_destructor.h"
 #include "base/timer/timer.h"
 #include "base/values.h"
+#include "build/build_config.h"
 #include "chrome/browser/kite/helper_process.h"
 
 class GURL;
@@ -36,8 +37,12 @@ class UpdateService {
   void Check();
   void Install();
   void Restart();
+  bool IsOffering() const;
   base::DictValue Snapshot() const;
   base::CallbackListSubscription AddCallback(base::RepeatingClosure callback);
+#if BUILDFLAG(IS_ANDROID)
+  void OnInstallEnded(bool worked);
+#endif
 
  private:
   friend class base::NoDestructor<UpdateService>;
@@ -59,8 +64,10 @@ class UpdateService {
   void OnStaged(const base::FilePath& file,
                 const std::string& problem,
                 base::Value result);
+#if !BUILDFLAG(IS_ANDROID)
   void OnPassword(const std::string& problem, base::Value result);
   void OnRelaunchPlanned(const std::string& problem, base::Value result);
+#endif
   base::DictValue List() const;
   void Ask(const std::string& command,
            base::DictValue details,

@@ -15,7 +15,7 @@ type Place struct {
 	Password  bool   `json:"password"`
 }
 
-var platforms = map[string]string{"windows": "windows", "darwin": "macos", "linux": "linux"}
+var platforms = map[string]string{"windows": "windows", "darwin": "macos", "linux": "linux", "android": "android"}
 
 var processors = map[string]string{"amd64": "x64", "arm64": "arm64"}
 
@@ -47,6 +47,8 @@ func find(system, self string, env func(string) string, exists func(string) bool
 		return onMac(self)
 	case "linux":
 		return onLinux(self, env, exists)
+	case "android":
+		return Place{Kind: "apk", Password: true}
 	}
 	return Place{Kind: "manual"}
 }

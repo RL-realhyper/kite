@@ -73,6 +73,7 @@ public class KitePages {
         if (menuItem == R.id.kite_containers_id) return "containers";
         if (menuItem == R.id.kite_sync_id) return "sync";
         if (menuItem == R.id.kite_vpn_id) return "vpn";
+        if (menuItem == R.id.kite_update_id) return "settings#about";
         boolean hasNormalTab = tab != null && !tab.isIncognito();
         return menuItem == R.id.preferences_id && hasNormalTab ? "settings" : null;
     }

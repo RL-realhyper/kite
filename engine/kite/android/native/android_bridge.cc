@@ -17,6 +17,7 @@
 #include "chrome/browser/kite/containers.h"
 #include "chrome/browser/kite/element_blocker.h"
 #include "chrome/browser/kite/screenshot_tool.h"
+#include "chrome/browser/kite/update_service.h"
 #include "chrome/browser/profiles/profile.h"
 #include "components/subresource_filter/content/browser/kite_blocked_count.h"
 #include "content/public/browser/web_contents.h"
@@ -73,6 +74,10 @@ void SetLookingNearby(bool wanted) {
   Java_KiteBridge_lookNearby(base::android::AttachCurrentThread(), wanted);
 }
 
+void InstallUpdate(const std::string& file) {
+  Java_KiteBridge_installUpdate(base::android::AttachCurrentThread(), file);
+}
+
 void OpenAndroidSettings(content::WebContents* contents,
                          const std::string& screen) {
   Java_KiteBridge_openSettings(base::android::AttachCurrentThread(),
@@ -120,6 +125,14 @@ static void JNI_KiteBridge_RememberPage(
     JNIEnv* env,
     const base::android::JavaRef<jobject>& contents) {
   kite::RememberPage(content::WebContents::FromJavaWebContents(contents));
+}
+
+static bool JNI_KiteBridge_HasUpdate(JNIEnv* env) {
+  return kite::UpdateService::Get().IsOffering();
+}
+
+static void JNI_KiteBridge_OnInstallEnded(JNIEnv* env, bool worked) {
+  kite::UpdateService::Get().OnInstallEnded(worked);
 }
 
 static std::u16string JNI_KiteBridge_ContainerName(

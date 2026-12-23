@@ -85,7 +85,7 @@ KITE_KEY = """
 #endif
 """
 
-VPN_PREFS = "  kite::VpnService::RegisterPrefs(registry);\n"
+UPDATE_PREFS = "  kite::UpdateService::RegisterPrefs(registry);\n"
 
 OPEN_STARTS = "        assert profile != null;\n        Profile originalProfile = profile.getOriginalProfile();\n"
 OPEN_ENDS = "                        new SettingsCustomTabLauncherImpl());\n"
@@ -148,7 +148,7 @@ def keep_key_in_keystore(src):
     features.replace_once(process, POSIX_KEY, POSIX_KEY + KITE_KEY)
     prefs = src / "chrome/browser/prefs/browser_prefs.cc"
     features.add_include(prefs, "chrome/browser/browser_process_impl.h", "chrome/browser/kite/keystore_key_provider.h")
-    features.replace_once(prefs, VPN_PREFS, VPN_PREFS + "  kite::KeystoreKeyProvider::RegisterPrefs(registry);\n")
+    features.replace_once(prefs, UPDATE_PREFS, UPDATE_PREFS + "  kite::KeystoreKeyProvider::RegisterPrefs(registry);\n")
 
 
 def open_kite_page(src):

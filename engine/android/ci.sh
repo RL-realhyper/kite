@@ -204,6 +204,7 @@ check() {
     chrome/browser/kite/secret_box.cc
     chrome/browser/kite/sync_bookmarks.cc
     chrome/browser/kite/sync_service.cc
+    chrome/browser/kite/update_service.cc
     chrome/browser/kite/vpn_route.cc
     chrome/browser/kite/vpn_service.cc
     chrome/browser/net/proxy_config_monitor.cc
@@ -218,6 +219,7 @@ check() {
     chrome/browser/ui/webui/kite/kite_saved_passwords_handler.cc
     chrome/browser/ui/webui/kite/kite_sync_handler.cc
     chrome/browser/ui/webui/kite/kite_ui_android.cc
+    chrome/browser/ui/webui/kite/kite_update_handler.cc
     chrome/browser/ui/webui/kite/kite_vpn_handler.cc
     chrome/browser/ui/webui/kite/kite_workspaces_handler.cc
     chrome/renderer/chrome_content_renderer_client.cc

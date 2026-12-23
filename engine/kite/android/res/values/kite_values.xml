@@ -5,6 +5,7 @@
     <item type="id" name="kite_screenshot_id" />
     <item type="id" name="kite_shield_id" />
     <item type="id" name="kite_sync_id" />
+    <item type="id" name="kite_update_id" />
     <item type="id" name="kite_vpn_id" />
     <item type="id" name="kite_workspaces_id" />
     <string name="kite_block_element">Block an element</string>
@@ -18,6 +19,7 @@
     <string name="kite_suggestions">Show suggestions as you type</string>
     <string name="kite_suggestions_note">What you type in the address bar goes to the search engine you picked. Never in private tabs.</string>
     <string name="kite_sync">Sync</string>
+    <string name="kite_update">Update Kite</string>
     <string name="kite_vpn">VPN</string>
     <string name="kite_workspaces">Workspaces</string>
     <plurals name="kite_blocked">

@@ -52,6 +52,27 @@ func clean(folder string, age time.Duration) {
 	}
 }
 
+func measure(target io.Writer, source io.Reader, want release.File) error {
+	sum := sha256.New()
+	size, err := io.Copy(io.MultiWriter(target, sum), io.LimitReader(source, want.Size+1))
+	if err != nil {
+		return err
+	}
+	if size != want.Size || !strings.EqualFold(hex.EncodeToString(sum.Sum(nil)), want.SHA256) {
+		return ErrFile
+	}
+	return nil
+}
+
+func checkFile(path string, want release.File) error {
+	source, err := os.Open(path)
+	if err != nil {
+		return ErrFile
+	}
+	defer source.Close()
+	return measure(io.Discard, source, want)
+}
+
 func copyChecked(from, to string, want release.File) error {
 	source, err := os.Open(from)
 	if err != nil {
@@ -62,18 +83,11 @@ func copyChecked(from, to string, want release.File) error {
 	if err != nil {
 		return err
 	}
-	sum := sha256.New()
-	size, err := io.Copy(io.MultiWriter(target, sum), io.LimitReader(source, want.Size+1))
+	err = measure(target, source, want)
 	if closed := target.Close(); err == nil {
 		err = closed
 	}
-	if err != nil {
-		return err
-	}
-	if size != want.Size || !strings.EqualFold(hex.EncodeToString(sum.Sum(nil)), want.SHA256) {
-		return ErrFile
-	}
-	return nil
+	return err
 }
 
 func copyFile(from, to string) error {
@@ -102,6 +116,9 @@ func token() string {
 func Stage(place Place, file release.File, downloaded string, browser int) (string, error) {
 	if place.Kind != file.Kind || (!place.Automatic && !place.Password) {
 		return "", ErrPlace
+	}
+	if place.Kind == "apk" {
+		return downloaded, checkFile(downloaded, file)
 	}
 	base, err := root()
 	if err != nil {

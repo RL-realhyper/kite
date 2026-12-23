@@ -13,6 +13,7 @@ void StartAndroidBridge();
 std::string LockInKeystore(const std::string& opened);
 std::string OpenFromKeystore(const std::string& locked);
 void SetLookingNearby(bool wanted);
+void InstallUpdate(const std::string& file);
 void OpenAndroidSettings(content::WebContents* contents,
                          const std::string& screen);
 bool IsDefaultBrowser();

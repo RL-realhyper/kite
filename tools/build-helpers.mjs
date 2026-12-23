@@ -22,7 +22,7 @@ function androidCompiler(processor) {
 }
 
 const android = {
-  helpers: { 'vpn-helper': 'libkitevpn.so', 'sync-helper': 'libkitesync.so' },
+  helpers: { 'vpn-helper': 'libkitevpn.so', 'sync-helper': 'libkitesync.so', 'update-helper': 'libkiteupdate.so' },
   systems: { android: 'android' },
   settings: (processor) => ({ CGO_ENABLED: '1', CC: androidCompiler(processor) }),
 };

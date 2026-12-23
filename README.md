@@ -60,7 +60,7 @@ You can already make a browser private. It takes an evening, six extensions and 
 
 ### On Android
 
-The Android app has the same blocker, a home page with the live sky, the address bar at the bottom, workspaces, container tabs, page translation, a screenshot tool, Kite’s own settings, sync, the VPN and hiding parts of a page. Tablets get their tabs in a sidebar. Bookmarks come over with a bookmark file, because Android doesn’t let one app read another’s data. It doesn’t have extensions or profiles. It hasn’t run on a real phone yet.
+The Android app has the same blocker, a home page with the live sky, the address bar at the bottom, workspaces, container tabs, page translation, a screenshot tool, password saving, its own updates, Kite’s own settings, sync, the VPN and hiding parts of a page. Tablets get their tabs in a sidebar. Bookmarks come over with a bookmark file, because Android doesn’t let one app read another’s data. It doesn’t have extensions or profiles. It hasn’t run on a real phone yet.
 
 ### What still needs work
 

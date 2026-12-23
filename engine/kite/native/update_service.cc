@@ -13,7 +13,6 @@
 #include "base/time/time.h"
 #include "chrome/browser/browser_process.h"
 #include "chrome/browser/kite/kite_version.h"
-#include "chrome/browser/lifetime/application_lifetime.h"
 #include "chrome/browser/net/system_network_context_manager.h"
 #include "chrome/browser/profiles/profile.h"
 #include "chrome/browser/profiles/profile_manager.h"
@@ -27,6 +26,14 @@
 #include "services/network/public/mojom/fetch_api.mojom.h"
 #include "url/gurl.h"
 
+#if BUILDFLAG(IS_ANDROID)
+#include "base/base_paths.h"
+#include "base/path_service.h"
+#include "chrome/browser/kite/android_bridge.h"
+#else
+#include "chrome/browser/lifetime/application_lifetime.h"
+#endif
+
 namespace kite {
 
 namespace {
@@ -36,6 +43,11 @@ constexpr char kTellPrefName[] = "kite.updates.tell";
 constexpr char kInstallPrefName[] = "kite.updates.install";
 constexpr char kSite[] = "https://getkite.pages.dev/";
 constexpr size_t kMaxList = 256 * 1024;
+#if BUILDFLAG(IS_ANDROID)
+constexpr char kAsksFirst[] = "confirm";
+#else
+constexpr char kAsksFirst[] = "password";
+#endif
 constexpr base::TimeDelta kFirstCheck = base::Minutes(2);
 constexpr base::TimeDelta kBetweenLooks = base::Hours(1);
 constexpr base::TimeDelta kBetweenChecks = base::Hours(24);
@@ -81,6 +93,14 @@ void DeleteLater(const base::FilePath& file) {
       base::BindOnce(base::IgnoreResult(&base::DeleteFile), file));
 }
 
+#if BUILDFLAG(IS_ANDROID)
+base::FilePath DownloadedFile() {
+  base::FilePath folder;
+  base::PathService::Get(base::DIR_CACHE, &folder);
+  return folder.Append("kite-update.apk");
+}
+#endif
+
 }  // namespace
 
 UpdateService::UpdateService() = default;
@@ -97,6 +117,9 @@ void UpdateService::RegisterPrefs(PrefRegistrySimple* registry) {
 }
 
 void UpdateService::Start() {
+#if BUILDFLAG(IS_ANDROID)
+  DeleteLater(DownloadedFile());
+#endif
   first_check_.Start(FROM_HERE, kFirstCheck,
                      base::BindOnce(&UpdateService::CheckIfDue,
                                     base::Unretained(this)));
@@ -108,6 +131,10 @@ void UpdateService::Start() {
 base::CallbackListSubscription UpdateService::AddCallback(
     base::RepeatingClosure callback) {
   return callbacks_.Add(std::move(callback));
+}
+
+bool UpdateService::IsOffering() const {
+  return state_ == "available" || state_ == kAsksFirst;
 }
 
 base::DictValue UpdateService::Snapshot() const {
@@ -129,7 +156,7 @@ void UpdateService::SetState(const std::string& state,
 
 bool UpdateService::IsBusy() const {
   return state_ == "checking" || state_ == "downloading" ||
-         state_ == "installing" || state_ == "ready" || state_ == "password" ||
+         state_ == "installing" || state_ == "ready" || state_ == kAsksFirst ||
          state_ == "installed";
 }
 
@@ -137,7 +164,8 @@ void UpdateService::CheckIfDue() {
   const base::Time checked =
       g_browser_process->local_state()->GetTime(kCheckedPrefName);
   const base::TimeDelta since = base::Time::Now() - checked;
-  if (IsBusy() || !Wants(kTellPrefName) ||
+  if (IsBusy() || (BUILDFLAG(IS_ANDROID) && IsOffering()) ||
+      !Wants(kTellPrefName) ||
       (since >= base::TimeDelta() && since < kBetweenChecks)) {
     return;
   }
@@ -201,9 +229,12 @@ void UpdateService::OnLooked(const std::string& problem, base::Value result) {
     SetState("problem", problem.empty() ? kHelperProblem : problem);
     return;
   }
-  g_browser_process->local_state()->SetTime(kCheckedPrefName,
-                                            base::Time::Now());
-  if (!offer->FindBool("newer").value_or(false)) {
+  const bool newer = offer->FindBool("newer").value_or(false);
+  if (!BUILDFLAG(IS_ANDROID) || !newer) {
+    g_browser_process->local_state()->SetTime(kCheckedPrefName,
+                                              base::Time::Now());
+  }
+  if (!newer) {
     SetState("current");
     return;
   }
@@ -225,12 +256,16 @@ void UpdateService::Install() {
   if (state_ == "available" && (automatic_ || password_)) {
     wanted_ = true;
     Download();
-  } else if (state_ == "password") {
+  } else if (state_ == kAsksFirst) {
     SetState("installing");
+#if BUILDFLAG(IS_ANDROID)
+    InstallUpdate(plan_);
+#else
     base::DictValue details;
     details.Set("plan", plan_);
     Ask("password", std::move(details),
         base::BindOnce(&UpdateService::OnPassword, weak_factory_.GetWeakPtr()));
+#endif
   }
 }
 
@@ -246,10 +281,14 @@ void UpdateService::Download() {
   loader_ = LoaderFor(address);
   loader_->SetOnDownloadProgressCallback(base::BindRepeating(
       &UpdateService::OnProgress, base::Unretained(this)));
-  loader_->DownloadToTempFile(
-      Network().get(),
-      base::BindOnce(&UpdateService::OnDownloaded, base::Unretained(this)),
-      size_);
+  auto done =
+      base::BindOnce(&UpdateService::OnDownloaded, base::Unretained(this));
+#if BUILDFLAG(IS_ANDROID)
+  loader_->DownloadToFile(Network().get(), std::move(done), DownloadedFile(),
+                          size_);
+#else
+  loader_->DownloadToTempFile(Network().get(), std::move(done), size_);
+#endif
 }
 
 void UpdateService::OnProgress(uint64_t received) {
@@ -279,9 +318,12 @@ void UpdateService::OnDownloaded(base::FilePath file) {
 void UpdateService::OnStaged(const base::FilePath& file,
                              const std::string& problem,
                              base::Value result) {
-  DeleteLater(file);
+  const bool staged = problem.empty() && result.is_string();
+  if (!BUILDFLAG(IS_ANDROID) || !staged) {
+    DeleteLater(file);
+  }
   CloseHelper();
-  if (!problem.empty() || !result.is_string()) {
+  if (!staged) {
     SetState("problem", problem.empty() ? kHelperProblem : problem);
     return;
   }
@@ -290,12 +332,23 @@ void UpdateService::OnStaged(const base::FilePath& file,
     SetState("ready");
     return;
   }
-  SetState("password");
+  SetState(kAsksFirst);
   if (wanted_) {
     Install();
   }
 }
 
+#if BUILDFLAG(IS_ANDROID)
+void UpdateService::OnInstallEnded(bool worked) {
+  if (worked) {
+    SetState("installed");
+  } else {
+    SetState(kAsksFirst, "not_allowed");
+  }
+}
+
+void UpdateService::Restart() {}
+#else
 void UpdateService::OnPassword(const std::string& problem, base::Value result) {
   CloseHelper();
   if (problem.empty()) {
@@ -326,6 +379,7 @@ void UpdateService::OnRelaunchPlanned(const std::string& problem,
     SetState("ready", problem);
   }
 }
+#endif
 
 void UpdateService::Ask(const std::string& command,
                         base::DictValue details,

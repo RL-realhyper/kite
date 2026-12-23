@@ -30,6 +30,14 @@ public class KiteBridge {
         if (contents != null) KiteBridgeJni.get().rememberPage(contents);
     }
 
+    public static boolean hasUpdate() {
+        return KiteBridgeJni.get().hasUpdate();
+    }
+
+    static void onInstallEnded(boolean worked) {
+        KiteBridgeJni.get().onInstallEnded(worked);
+    }
+
     static String containerName(@Nullable WebContents contents) {
         return contents == null ? "" : KiteBridgeJni.get().containerName(contents);
     }
@@ -78,6 +86,11 @@ public class KiteBridge {
     }
 
     @CalledByNative
+    private static void installUpdate(@JniType("std::string") String file) {
+        KiteUpdater.install(file);
+    }
+
+    @CalledByNative
     private static void lookNearby(boolean wanted) {
         KiteNearby.look(wanted);
     }
@@ -91,6 +104,10 @@ public class KiteBridge {
         void takeScreenshot(WebContents contents);
 
         void rememberPage(WebContents contents);
+
+        boolean hasUpdate();
+
+        void onInstallEnded(boolean worked);
 
         @JniType("std::u16string")
         String containerName(WebContents contents);
