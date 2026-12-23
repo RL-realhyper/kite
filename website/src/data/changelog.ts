@@ -684,6 +684,7 @@ export const changelog: ChangelogRelease[] = [
           {
             date: '2026-12-23',
             changes: {
+              Fixed: ['The Android app compiles again with password saving and the new translate icon.'],
               Added: ['Updates on Android. When a new version is out, “Update Kite” appears in the menu. Kite downloads it, checks that it is really from Kite and hands it to Android to install.'],
               Security: ['Only we can start Kite’s builds and checks on GitHub. Before, a pull request from anyone could start one.'],
               Changed: [

@@ -276,10 +276,15 @@ pack() {
 
 unpack() {
   mkdir -p "${work}"
-  for chunk in "${GITHUB_WORKSPACE}"/tree/tree.tar.zst.*; do
+  df -h / /mnt || true
+  local problems="${RUNNER_TEMP:-/tmp}/unpack.log"
+  if ! { for chunk in "${GITHUB_WORKSPACE}"/tree/tree.tar.zst.*; do
     cat "${chunk}"
     rm -f "${chunk}"
-  done | zstd -d | tar -C "${work}" -xf -
+  done | zstd -d | tar -C "${work}" -xf -; } 2> "${problems}"; then
+    echo "::error title=Could not unpack the build::$(head -c 600 "${problems}" | tr '\n' ' ') Free disk: $(df -h / | awk 'NR==2 {print $4 " of " $2}')"
+    return 1
+  fi
   python3 "${kite}/engine/android/fixups.py" "${src}"
   df -h /
 }

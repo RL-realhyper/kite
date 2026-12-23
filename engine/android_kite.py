@@ -1043,6 +1043,8 @@ def use_translate_drawing(src, kite):
         raise AndroidKiteError("the translate message has no drawing to replace")
     text = re.sub(r'(    "java/res/drawable-\w+/message_translate_compact\.png",\n)+', f'    "{TRANSLATE_DRAWING}",\n', text)
     write(folder / "BUILD.gn", text)
+    for picture in folder.glob("java/res/drawable-*/message_translate_compact.png"):
+        picture.unlink()
     (folder / "java/res/drawable").mkdir(parents=True, exist_ok=True)
     shutil.copyfile(own / "message_translate_compact.xml", folder / TRANSLATE_DRAWING)
 

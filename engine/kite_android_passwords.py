@@ -24,6 +24,29 @@ KITE_STORE_SOURCES = """      "insecure_credentials_table.cc",
 
 GUARD = "#if !BUILDFLAG(IS_ANDROID)\n"
 GUARD_END = "#endif  // !BUILDFLAG(IS_ANDROID)\n"
+SHORT_GUARD_END = "#endif\n"
+FILE_NAMES_DECLARED = (
+    "extern const base::FilePath::CharType kLoginDataForProfileFileName[];\n",
+    "extern const base::FilePath::CharType kLoginDataJournalForAccountFileName[];\n",
+)
+FILE_NAMES = (
+    "const base::FilePath::CharType kLoginDataForProfileFileName[] =\n",
+    '    FILE_PATH_LITERAL("Login Data For Account-journal");\n',
+)
+CLEARING_PREF = (
+    "// Boolean pref indicating if the user is in one of the groups of the\n// kClearUndecryptablePasswords experiment.\n",
+    '    "password_manager.clearing_undecryptable_passwords";\n',
+)
+CLEARING_PREF_REGISTERED = "  registry->RegisterBooleanPref(prefs::kClearingUndecryptablePasswords, false);\n"
+DESKTOP_SYNC_ERRORS = """    case SyncError::kNeedsSettingsConfirmation:
+    case SyncError::kUnrecoverableError:
+"""
+MOBILE_SYNC_ERROR = "    case SyncError::kDeviceManagementError:\n"
+SYNC_ERROR_GUARDS = (
+    ("#if !BUILDFLAG(IS_IOS)\n" + DESKTOP_SYNC_ERRORS, "#if !BUILDFLAG(IS_IOS) && !BUILDFLAG(IS_ANDROID)\n" + DESKTOP_SYNC_ERRORS),
+    ("#if BUILDFLAG(IS_IOS)\n" + MOBILE_SYNC_ERROR, "#if BUILDFLAG(IS_IOS) || BUILDFLAG(IS_ANDROID)\n" + MOBILE_SYNC_ERROR),
+)
+SYNC_ERROR_SWITCHES = 3
 DATABASE_INCLUDE = f'#include "{STORE}/login_database.h"\n'
 MADE_FOR_DESKTOP = """// Creates a LoginDatabase. Looks in |db_directory| for the database file.
 // Does not call LoginDatabase::Init() -- to avoid UI jank, that needs to be
@@ -107,16 +130,16 @@ def between(text, start, end, path):
     return text.index(start), text.index(end) + len(end)
 
 
-def without_guard(text, start, end, path):
+def without_guard(text, start, end, path, guard_end=GUARD_END):
     first, last = between(text, start, end, path)
     before, after = text[:first], text[last:]
     if not before.endswith(GUARD):
         if GUARD in before[-len(GUARD) - 1 :]:
             raise features.FeatureError(f"{path} changed; review the saved passwords on Android")
         return text
-    if not after.startswith(GUARD_END):
+    if not after.startswith(guard_end):
         raise features.FeatureError(f"{path} changed; review the saved passwords on Android")
-    return before[: -len(GUARD)] + text[first:last] + after[len(GUARD_END) :]
+    return before[: -len(GUARD)] + text[first:last] + after[len(guard_end) :]
 
 
 def keep_database(src):
@@ -133,6 +156,30 @@ def keep_database(src):
         for start, end in parts:
             text = without_guard(text, start, end, path.name)
         features.write(path, text)
+
+
+def name_database_files(src):
+    folder = src / "components/password_manager/core"
+    pieces = {
+        folder / "browser/password_manager_constants.h": (*FILE_NAMES_DECLARED, GUARD_END),
+        folder / "browser/password_manager_constants.cc": (*FILE_NAMES, GUARD_END),
+        folder / "common/password_manager_pref_names.h": (*CLEARING_PREF, SHORT_GUARD_END),
+        folder / "browser/password_manager.cc": (CLEARING_PREF_REGISTERED, CLEARING_PREF_REGISTERED, SHORT_GUARD_END),
+    }
+    for path, (start, end, guard_end) in pieces.items():
+        features.write(path, without_guard(features.read(path), start, end, path.name, guard_end))
+
+
+def know_android_sync_errors(src):
+    path = src / STORE / "password_store_built_in_backend.cc"
+    text = features.read(path)
+    for old, new in SYNC_ERROR_GUARDS:
+        if text.count(new) == SYNC_ERROR_SWITCHES:
+            continue
+        if text.count(old) != SYNC_ERROR_SWITCHES:
+            raise features.FeatureError(f"{path.name} changed; review the saved passwords on Android")
+        text = text.replace(old, new)
+    features.write(path, text)
 
 
 def use_database(src):
@@ -167,6 +214,8 @@ def open_kite_page(src):
 
 def apply(src):
     keep_database(src)
+    name_database_files(src)
+    know_android_sync_errors(src)
     use_database(src)
     keep_key_in_keystore(src)
     open_kite_page(src)
