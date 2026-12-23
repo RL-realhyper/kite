@@ -46,7 +46,7 @@ async function connect(target) {
   const waiting = new Map();
   socket.onmessage = ({ data }) => { const message = JSON.parse(data); waiting.get(message.id)?.(message.result); waiting.delete(message.id); };
   const send = (method, params = {}) => new Promise((done) => { waiting.set(++id, done); socket.send(JSON.stringify({ id, method, params })); });
-  const run = async (expression) => { const reply = await send('Runtime.evaluate', { expression, awaitPromise: true, returnByValue: true }); return reply?.exceptionDetails ? `error: ${reply.exceptionDetails.exception?.description?.slice(0, 120)}` : reply?.result?.value; };
+  const run = async (expression, userGesture = false) => { const reply = await send('Runtime.evaluate', { expression, userGesture, awaitPromise: true, returnByValue: true }); return reply?.exceptionDetails ? `error: ${reply.exceptionDetails.exception?.description?.slice(0, 120)}` : reply?.result?.value; };
   const go = async (url, wait = 2500) => { await send('Page.navigate', { url }); await sleep(wait); };
   return { send, run, go, close: () => socket.close() };
 }
@@ -276,7 +276,7 @@ try {
         await click(x, y);
         await sleep(900);
         const [card] = await panels();
-        const name = card?.url.split('#')[1];
+        const name = card?.url.split('#')[1]?.split('&')[0];
         if (name && !seen.has(name)) {
           await sleep(900);
           await screen(`14-card-${name}`);
@@ -332,11 +332,11 @@ try {
       await container.run(`document.cookie='who=bank;path=/'`);
       await screen('17-container');
       const known = new Set((await pages()).map(({ id }) => id));
-      await container.run(`(()=>{const a=document.createElement('a');a.href='${address}?child';a.target='_blank';a.rel='noopener';document.body.append(a);a.click()})()`);
+      await container.run(`(()=>{const a=document.createElement('a');a.href='${address}?child';a.target='_blank';a.rel='noopener';document.body.append(a);a.click()})()`, true);
       await sleep(3000);
       const opened = (await pages()).find(({ id, url }) => !known.has(id) && url.includes('?child'));
       const child = opened && (await connect(opened));
-      check('Links stay in their container', (await child?.run('document.cookie')) === 'who=bank', await child?.run('document.cookie'));
+      check('Links stay in their container', (await child?.run('document.cookie')) === 'who=bank', child ? await child.run('document.cookie') : 'the link did not open');
       check('The normal tab keeps its own cookies', (await tab.run('document.cookie')) === 'who=main', await tab.run('document.cookie'));
       child?.close();
       container.close();

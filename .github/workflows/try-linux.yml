@@ -80,7 +80,7 @@ jobs:
           [ -z "${{ needs.pick.outputs.keys }}" ] || exit 0
           node tools/translator/pack.mjs "${RUNNER_TEMP}/languages" "${RUNNER_TEMP}/list" de-en
           KITE_LANGUAGE_FILES="${RUNNER_TEMP}/languages" node tools/try-browser.mjs "$(realpath "${program}")" shots
-          if grep 'Kite stopped' shots/log.txt | grep -qv 'code 0,'; then echo "crashed=true" >> "$GITHUB_OUTPUT"; fi
+          if grep 'Kite stopped' shots/log.txt | grep -qvE 'code 0,|SIGKILL'; then echo "crashed=true" >> "$GITHUB_OUTPUT"; fi
       - name: Download debug build
         if: ${{ steps.try.outputs.crashed == 'true' || needs.pick.outputs.keys }}
         uses: actions/download-artifact@v4

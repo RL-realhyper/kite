@@ -4,6 +4,8 @@ import shutil
 import sys
 import zipfile
 
+import edits
+
 START = "files/"
 
 
@@ -17,9 +19,10 @@ def main():
             with archive.open(name) as source, open(path, "wb") as target:
                 shutil.copyfileobj(source, target)
         removed = json.loads(archive.read("removed.json"))
+        wanted = json.loads(archive.read("edits.json")) if "edits.json" in archive.namelist() else []
     for name in removed:
         os.remove(os.path.join(kept, name))
-    print(f"Swapped in {len(names)} files and removed {len(removed)}")
+    print(f"Swapped in {len(names)} files, removed {len(removed)} and edited {edits.make(kept, wanted)}")
 
 
 main()

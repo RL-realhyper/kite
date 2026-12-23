@@ -6,9 +6,16 @@ from pathlib import Path
 KITE = Path(__file__).resolve().parents[2]
 sys.path.insert(0, str(KITE / "engine"))
 
+import kite_features
 import kite_icons
 import kite_look
 import textfiles
+
+import edits
+
+
+CODE = ["toolbar_buttons.cc"]
+EDITS = [[kite_features.RESTORE_NOTICE, kite_features.RESTORE_NOTICE_ON, kite_features.RESTORE_NOTICE_OFF]]
 
 
 def drawings():
@@ -17,20 +24,26 @@ def drawings():
     return {path: kite_icons.convert(textfiles.read(KITE / "assets/icons" / f"{name}.svg")) for path, name in wanted.items()}
 
 
+def code():
+    return {f"{kite_features.NATIVE_FILES[name]}/{name}": textfiles.read(KITE / "engine/kite/native" / name) for name in CODE}
+
+
 def main():
     target = Path(sys.argv[1])
-    files = drawings()
+    files = drawings() | code()
     if target.suffix == ".zip":
         with zipfile.ZipFile(target, "w") as archive:
             for path, text in files.items():
                 archive.writestr(f"files/{path}", text)
             archive.writestr("removed.json", json.dumps([]))
-        print(f"Packed {len(files)} icons")
+            archive.writestr("edits.json", json.dumps(EDITS))
+        print(f"Packed {len(files)} files and {len(EDITS)} edits")
         return
     changed = [path for path, text in files.items() if textfiles.read(target / path) != text]
     for path in changed:
         textfiles.write(target / path, files[path])
-    print(f"Redrew {len(changed)} icons: {', '.join(changed) or 'none needed it'}")
+    print(f"Replaced {len(changed)} files: {', '.join(changed) or 'none needed it'}")
+    print(f"Edited {edits.make(target, EDITS)} files")
 
 
 main()

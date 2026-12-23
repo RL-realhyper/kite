@@ -271,15 +271,21 @@ class KiteContainerButton : public ToolbarButton, public TabStripModelObserver {
     }
     const std::u16string name = ContainerName(browser_->GetProfile(), id);
     if (GetColorProvider()) {
-      SetHighlight(name, ContainerColor(browser_->GetProfile(), id));
+      color_ = ContainerColor(browser_->GetProfile(), id);
+      SetHighlight(name, color_);
     }
     const std::u16string label = base::StrCat({u"Container: ", name});
     SetTooltipText(label);
     GetViewAccessibility().SetName(label, ax::mojom::NameFrom::kAttribute);
   }
 
+  std::optional<SkColor> GetHighlightTextColor() const override {
+    return color_utils::GetColorWithMaxContrast(color_);
+  }
+
   const raw_ptr<BrowserWindowInterface> browser_;
   raw_ptr<TabStripModel> strip_ = nullptr;
+  SkColor color_ = SK_ColorBLACK;
 };
 
 BEGIN_METADATA(KiteContainerButton)

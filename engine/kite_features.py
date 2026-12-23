@@ -1367,7 +1367,13 @@ ASK_TO_RESTORE = """    ShowBubbleImpl(browser, uma_opted_in_already, offer_uma_
 """
 
 
+RESTORE_NOTICE = "chrome/browser/ui/ui_features.cc"
+RESTORE_NOTICE_ON = "BASE_FEATURE(kSessionRestoreInfobar, base::FEATURE_ENABLED_BY_DEFAULT);"
+RESTORE_NOTICE_OFF = RESTORE_NOTICE_ON.replace("ENABLED", "DISABLED")
+
+
 def restore_after_crash(src):
+    replace_once(src / RESTORE_NOTICE, RESTORE_NOTICE_ON, RESTORE_NOTICE_OFF)
     path = src / "chrome/browser/ui/views/session_crashed_bubble_view.cc"
     replace_once(path, ASK_TO_RESTORE, "    if (kite::RestoreAfterCrash(browser)) {\n      return;\n    }\n" + ASK_TO_RESTORE)
     add_include(path, "build/build_config.h", "chrome/browser/kite/crash_restore.h")
