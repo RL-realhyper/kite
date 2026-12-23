@@ -65,6 +65,10 @@ function click(x, y) {
   return new Promise((done) => spawn('xdotool', ['mousemove', String(x), String(y), 'sleep', '0.3', 'mousedown', '1', 'sleep', '0.1', 'mouseup', '1'], { stdio: 'ignore' }).on('close', done).on('error', done));
 }
 
+function point(x, y, ...then) {
+  return new Promise((done) => spawn('xdotool', ['mousemove', String(x), String(y), 'sleep', '0.3', ...then], { stdio: 'ignore' }).on('close', done).on('error', done));
+}
+
 function drag(fromX, fromY, toX, toY) {
   const steps = [0.25, 0.5, 0.75, 1].flatMap((part) => ['mousemove', String(Math.round(fromX + (toX - fromX) * part)), String(Math.round(fromY + (toY - fromY) * part)), 'sleep', '0.1']);
   return new Promise((done) => spawn('xdotool', ['mousemove', String(fromX), String(fromY), 'sleep', '0.3', 'mousedown', '1', 'sleep', '0.1', ...steps, 'mouseup', '1'], { stdio: 'ignore' }).on('close', done).on('error', done));
@@ -432,6 +436,38 @@ try {
       await tab.go('chrome://kite/settings', 2000);
       await tab.run(useLock);
       await tab.run(`ask('kiteSetPref','kite.translate_automatically',false)`);
+    });
+    await step('Small boxes keep Kite’s look', async () => {
+      const address = 'http://news.localhost:8099/';
+      const boxes = {
+        'right-click': () => point(600, 500, 'click', '3'),
+        'right-click-address': () => point(500, 65, 'click', '3'),
+        'right-click-tab': () => point(270, 20, 'click', '3'),
+        'tab-card': () => point(270, 20, 'sleep', '1'),
+        tooltip: () => point(26, 20, 'sleep', '1.2'),
+        site: () => click(141, 65),
+        bookmark: () => press('ctrl+d'),
+        find: () => press('ctrl+f'),
+        suggestions: async () => { await press('ctrl+l'); await press('w'); await press('e'); },
+        question: () => tab.run(`setTimeout(()=>confirm('Delete this note?'),100)`),
+        permission: () => tab.run(`navigator.geolocation.getCurrentPosition(()=>{},()=>{});1`, true),
+        print: () => press('ctrl+p'),
+      };
+      for (const [name, open] of Object.entries(boxes)) {
+        await tab.go(address, 1200);
+        await point(640, 780);
+        await open();
+        await sleep(name === 'print' ? 4000 : 1300);
+        await screen(`20-${name}`);
+        await press('Escape');
+        await sleep(300);
+        await press('Escape');
+        await sleep(300);
+      }
+      await tab.go('http://no-such-place.invalid/', 2500);
+      await screen('20-missing-site');
+      await tab.go(address, 1200);
+      check('Kite still runs after opening its small boxes', (await tab.run('document.title')) === 'Test page', await tab.run('document.title'));
     });
     tab.close();
     await step('Password saving and its lock', tryPasswordLock);
