@@ -460,6 +460,7 @@ class KiteMenuSheet extends Dialog {
         button.addView(icon, new LinearLayout.LayoutParams(dp(22), dp(22)));
         TextView title = words(titleOf(model), 12, colour);
         title.setTypeface(weight(500));
+        title.setGravity(Gravity.CENTER);
         title.setMaxLines(1);
         title.setEllipsize(TextUtils.TruncateAt.END);
         title.setPadding(0, dp(7), 0, 0);

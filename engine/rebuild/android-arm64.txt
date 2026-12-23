@@ -17,3 +17,4 @@
 continue 51426170988 2026-12-23 New home page, menu, tabs and settings
 continue 51426170988 2026-12-23 New look with the tabs fix
 continue 51426170988 2026-12-23 New look with the right app icon
+continue 51446088877 2026-12-24 No sign-in box, centred names, sky to the edge

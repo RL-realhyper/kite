@@ -14,6 +14,8 @@ import android.graphics.Shader;
 import android.graphics.drawable.Drawable;
 
 import org.chromium.chrome.browser.night_mode.KiteLook;
+import org.chromium.chrome.browser.tab.Tab;
+import org.chromium.components.browser_ui.styles.SemanticColorUtils;
 
 public class KiteSky extends Drawable {
     private static final int[] DAY = {0xFF9FC9FF, 0xFFCFE4FF, 0xFFF1E9FF, 0xFFFFE3EC};
@@ -68,6 +70,15 @@ public class KiteSky extends Drawable {
     public static int horizon(Context context) {
         int[] colours = coloursNow(context);
         return colours[colours.length - 1];
+    }
+
+    public static int below(Context context, Tab tab, int barColour) {
+        int horizon = horizon(context);
+        boolean isHome = tab != null && tab.getBackgroundColor() == horizon;
+        boolean isPlainBar =
+                barColour == SemanticColorUtils.getDefaultBgColor(context)
+                        || barColour == SemanticColorUtils.getBottomSystemNavColor(context);
+        return isHome && isPlainBar ? horizon : barColour;
     }
 
     public static int zenith(Context context) {

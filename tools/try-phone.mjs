@@ -54,7 +54,7 @@ async function press(pattern, wait) {
 }
 
 function clean(place, list) {
-  const left = list.map(({ text, label }) => text || label).filter((each) => /\b(chrome|chromium|google|gemini)\b/i.test(each) && !/^chrome:\/\//.test(each) && !/Kite Authors and The Chromium Authors/.test(each));
+  const left = list.map(({ text, label }) => text || label).filter((each) => /\b(chrome|chromium|google|gemini|sign in)\b/i.test(each) && !/^chrome:\/\//.test(each) && !/Kite Authors and The Chromium Authors/.test(each));
   check(`${place} only names Kite`, !left.length, left.join(' · '));
 }
 

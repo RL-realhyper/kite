@@ -124,6 +124,12 @@ export const changelog: ChangelogRelease[] = [
         icon: 'search',
         days: [
           {
+            date: '2026-12-24',
+            changes: {
+              Changed: ['On Android, the empty address bar says “Search or type URL”, so the text is no longer cut off.'],
+            },
+          },
+          {
             date: '2026-12-23',
             changes: {
               Fixed: ['The extensions button is always in the toolbar, also before you add your first extension.'],
@@ -291,6 +297,12 @@ export const changelog: ChangelogRelease[] = [
         summary: 'Tracker blocking, encryption on your device, sync without an account and clearing data.',
         icon: 'shield-check',
         days: [
+          {
+            date: '2026-12-24',
+            changes: {
+              Fixed: ['On Android, the Google sign-in box is gone from Bookmarks, Recent tabs and History.'],
+            },
+          },
           {
             date: '2026-12-23',
             changes: {
@@ -607,6 +619,12 @@ export const changelog: ChangelogRelease[] = [
         summary: 'The design system, themes, the kite mark and app icons.',
         icon: 'sparkle',
         days: [
+          {
+            date: '2026-12-24',
+            changes: {
+              Fixed: ['On Android, the names under the menu’s top buttons are centred, Containers has its own icon and the home page’s sky reaches the bottom edge.'],
+            },
+          },
           {
             date: '2026-12-23',
             changes: {

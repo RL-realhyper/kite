@@ -106,6 +106,28 @@ EDITS = {
             "        mBackgroundColor = KiteSky.horizon(activity);\n",
         ),
     ],
+    f"{HOME}/tabbed_mode/TabbedNavigationBarColorController.java": [
+        (
+            "    private @ColorInt int getNavigationBarColor(boolean forceDarkNavigationBar) {\n"
+            "        if (mOverviewMode && mOverviewColorSupplier.get() != null) {\n"
+            "            return mOverviewColorSupplier.get();\n"
+            "        } else if (useBottomAttachedUiColor()) {\n"
+            "            return mBottomAttachedUiColor;\n",
+            "    private @ColorInt int getNavigationBarColor(boolean forceDarkNavigationBar) {\n"
+            "        if (mOverviewMode && mOverviewColorSupplier.get() != null) {\n"
+            "            return mOverviewColorSupplier.get();\n"
+            "        } else if (useBottomAttachedUiColor()) {\n"
+            "            return org.chromium.chrome.browser.ntp.KiteSky.below(\n"
+            "                    mContext, mActiveTab, mBottomAttachedUiColor);\n",
+        ),
+        (
+            "        } else if (!forceShowDivider && useBottomAttachedUiColor()) {\n"
+            "            return mBottomAttachedUiColor;\n",
+            "        } else if (!forceShowDivider && useBottomAttachedUiColor()) {\n"
+            "            return org.chromium.chrome.browser.ntp.KiteSky.below(\n"
+            "                    mContext, mActiveTab, mBottomAttachedUiColor);\n",
+        ),
+    ],
     f"{HOME}/ui/system/StatusBarColorController.java": [
         (
             "        mDefaultBackgroundColorForNtp =\n"

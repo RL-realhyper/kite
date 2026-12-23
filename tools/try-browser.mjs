@@ -379,10 +379,12 @@ try {
       for (const id of ['dQw4w9WgXcQ', 'QxdXh-aPwOk', 'MW_OU5duS3w']) {
         await tab.go(`https://www.youtube.com/watch?v=${id}`, 3000);
         await tab.run(`document.querySelector('video')?.play?.().catch(()=>0)`);
-        await sleep(9000);
+        await sleep(5000);
+        await tab.run(`document.querySelector('video')?.paused&&document.querySelector('.ytp-large-play-button, .ytp-play-button')?.click()`, true);
+        await sleep(6000);
         if (await tab.run(`Boolean(document.querySelector('#movie_player')?.classList.contains('ad-showing')||window.ytInitialPlayerResponse?.adPlacements?.length)`)) ads += 1;
         if ((await tab.run(`document.querySelector('video')?.currentTime??0`)) > 1) played += 1;
-        else reasons.push(await tab.run(`(()=>{const video=document.querySelector('video');const state=(document.querySelector('#movie_player')?.getPlayerResponse?.()??window.ytInitialPlayerResponse)?.playabilityStatus;return [document.visibilityState,state?.status,state?.reason,'ready '+video?.readyState,video?.error?.message,document.querySelector('.ytp-error')?.innerText].filter(Boolean).join(', ')})()`));
+        else reasons.push(await tab.run(`(()=>{const video=document.querySelector('video');const state=(document.querySelector('#movie_player')?.getPlayerResponse?.()??window.ytInitialPlayerResponse)?.playabilityStatus;return [document.visibilityState,state?.status,state?.reason,'ready '+video?.readyState,video?.paused?'paused':'running','at '+(video?.currentTime??0).toFixed(1),video?.error?.message,document.querySelector('.ytp-error')?.innerText].filter(Boolean).join(', ')})()`));
       }
       await screen('9-youtube');
       const refused = played === 0 && (/not a bot|LOGIN_REQUIRED/.test(reasons.join()) || (await tab.run(`document.body.innerText.includes('not a bot')||location.host==='www.google.com'`)));

@@ -73,6 +73,8 @@ KITE_TAB_NAME = """    void updateTitle(String title) {
         if (title != null) title = title.replaceFirst("^chrome://(kite/)?", "kite://");
 """
 CRASH_PICTURES = "chrome/browser/tab/java/res"
+SIGNIN_PROMO = f"chrome/browser/ui/android/signin/{JAVA}/ui/signin/signin_promo/SigninPromoMediator.java"
+HINT = f"chrome/browser/ui/android/omnibox/{JAVA}/omnibox/HintTextUpdater.java"
 GOOGLE_ROW = """    <org.chromium.components.browser_ui.settings.ChromeBasePreference
         android:key="google_services"
         android:order="4"
@@ -95,6 +97,12 @@ def no_search_result(condition, key):
 
 
 EDITS = [
+    (SIGNIN_PROMO, "        return !mMaxImpressionReached && mPromoDelegate.canShowPromo();\n", "        return false;\n"),
+    (
+        HINT,
+        "        return mResourceProvider.getString(\n                searchEngineService.getOmniboxHintStringRes(), searchEngineName);\n",
+        "        return mResourceProvider.getString(R.string.omnibox_empty_hint);\n",
+    ),
     (SIGNIN_DISC, "profileData));\n        mButtonData.setCanShow(true);\n", "profileData));\n        mButtonData.setCanShow(false);\n"),
     (SIGNIN_BUTTON, "        mShouldShowOnPage = shouldShowOnPage;\n", "        mShouldShowOnPage = false;\n"),
     (
