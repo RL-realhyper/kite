@@ -1,13 +1,16 @@
-name: Switch builds
+name: Watch builds
 
 on:
+  workflow_dispatch:
   push:
     branches: [main]
     paths:
       - engine/rebuild/switch.txt
+      - tools/watch-builds.sh
 
 permissions:
   actions: write
+  checks: read
   contents: read
 
 concurrency:
@@ -15,7 +18,7 @@ concurrency:
   cancel-in-progress: true
 
 jobs:
-  switch:
+  watch:
     runs-on: ubuntu-latest
     timeout-minutes: 358
     steps:
@@ -23,29 +26,8 @@ jobs:
         uses: actions/checkout@v4
         with:
           persist-credentials: false
-      - name: Switch
+      - name: Watch
         env:
           GH_TOKEN: ${{ github.token }}
           GH_REPO: ${{ github.repository }}
-        run: |
-          ready() {
-            local run="$1" part="$2" state
-            [ "${part}" != now ] || return 0
-            state="$(gh api "repos/${GH_REPO}/actions/runs/${run}" --jq .status 2>/dev/null || true)"
-            [ "${state}" != completed ] || return 0
-            state="$(gh api "repos/${GH_REPO}/actions/runs/${run}/jobs?per_page=100" --jq ".jobs[] | select(.name | contains(\", part ${part} of \")) | .status" 2>/dev/null || true)"
-            [ "${state}" = completed ]
-          }
-          cp engine/rebuild/switch.txt waiting.txt
-          while [ -s waiting.txt ]; do
-            : > still.txt
-            while read -r build run part <&3; do
-              if ready "${run}" "${part}" && gh workflow run "kite-${build}.yml" --ref main -f from="small fix, continue ${run}"; then
-                echo "::notice title=${build} switched::It carries on from run ${run} with the fix."
-              else
-                echo "${build} ${run} ${part}" >> still.txt
-              fi
-            done 3< waiting.txt
-            mv still.txt waiting.txt
-            [ ! -s waiting.txt ] || sleep 60
-          done
+        run: bash tools/watch-builds.sh

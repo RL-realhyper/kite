@@ -691,6 +691,7 @@ export const changelog: ChangelogRelease[] = [
                 'A build that GitHub stops halfway can start again from the part that stopped.','Updates on Android. When a new version is out, “Update Kite” appears in the menu. Kite downloads it, checks that it is really from Kite and hands it to Android to install.'],
               Security: ['Only we can start Kite’s builds and checks on GitHub. Before, a pull request from anyone could start one.'],
               Changed: [
+                'GitHub now watches the builds around the clock and starts one again when its machine disappears.',
                 'A build that stops on an error keeps what it already compiled, so a small fix no longer means starting over.',
                 'Builds and checks on GitHub have shorter, plainer names.',
                 'The next release is the finished Kite, version 1.0.0, instead of a Beta. Builds and downloads are now simply called Kite.','Nightly builds are now kept as drafts, so nothing untested can be downloaded by accident.'],
