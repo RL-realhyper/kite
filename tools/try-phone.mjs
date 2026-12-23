@@ -46,18 +46,37 @@ async function press(pattern, wait) {
   return found;
 }
 
+function clean(place, list) {
+  const left = list.map(({ text, label }) => text || label).filter((each) => /\b(chrome|chromium|google|gemini)\b/i.test(each) && !/^chrome:\/\//.test(each));
+  check(`${place} only names Kite`, !left.length, left.join(' · '));
+}
+
+async function openMenu() {
+  if (!await press(/menu_button$|customi[sz]e and control/i)) await press(/more options/i);
+}
+
+async function pressInList(pattern) {
+  for (let turn = 0; turn < 4; turn++) {
+    if (await press(pattern, 7000)) return true;
+    shell('input swipe 540 1900 540 900 300');
+    await sleep(1000);
+  }
+  return false;
+}
+
 let opened = false;
 async function step(name, work) {
   if (!opened && results.length > 1) return;
   try { await work(); } catch (error) { check(name, false, error.message); }
 }
 
-const page = '<!doctype html><meta name=viewport content="width=device-width"><title>Test page</title><h1>Test page</h1><p>Kite on a phone</p><div class="adsbygoogle" style="height:60px;background:orange">Ad</div><script src="https://securepubads.g.doubleclick.net/tag/js/gpt.js" onload="document.title=\'Ad loaded\'" onerror="document.title=\'Ad blocked\'"></script>';
+const page = '<!doctype html><meta name=viewport content="width=device-width"><title>Test page</title><h1>Test page</h1><p>Kite on a phone</p><button style="font-size:20px;padding:12px" onclick="confirm(\'Really?\')">Ask me</button><div class="adsbygoogle" style="height:60px;background:orange">Ad</div><script src="https://securepubads.g.doubleclick.net/tag/js/gpt.js" onload="document.title=\'Ad loaded\'" onerror="document.title=\'Ad blocked\'"></script>';
 const server = createServer((_, answer) => answer.writeHead(200, { 'content-type': 'text/html' }).end(page)).listen(8099);
 
 notes.push(`Phone: Android ${shell('getprop ro.build.version.release').trim()}, ${shell('getprop ro.product.cpu.abilist').trim()}`);
 const installed = adb('install', '-r', app);
 check('The app installs', /Success/.test(installed.stdout), `${installed.stdout} ${installed.stderr}`.trim());
+shell('echo "chrome --js-flags=--jitless" > /data/local/tmp/chrome-command-line');
 shell('logcat -c');
 
 await step('The app opens', async () => {
@@ -68,45 +87,94 @@ await step('The app opens', async () => {
   check('The app opens', opened, words(list));
 });
 await step('The first start can be finished', async () => {
-  for (let turn = 1; turn <= 10; turn++) {
+  let before = '';
+  for (let turn = 1; turn <= 6; turn++) {
     const next = await press(/^(get started|start|next|continue|accept.*|skip|done|finish|no thanks|not now|open kite|start browsing|allow|don.t allow)$/i, 3000);
     if (!next) break;
     notes.push(`Pressed ${next.text || next.label}`);
-    await look(`2-start-${turn}`);
+    const now = words(await look(`2-start-${turn}`));
+    if (now === before) { check(`"${next.text || next.label}" can be pressed`, false, now); break; }
+    before = now;
   }
 });
 await step('The new tab page shows', async () => {
   const list = await look('3-new-tab');
   check('The new tab page shows', running() && list.length > 3, words(list));
+  clean('The new tab page', list);
 });
 await step('A page opens', async () => {
   shell(`am start -a android.intent.action.VIEW -d http://10.0.2.2:8099/ -p ${packageName}`);
-  await sleep(9000);
+  await sleep(12000);
   const list = await look('4-page');
   check('A page opens', /Kite on a phone|Test page/.test(words(list)), words(list));
+  clean('A page', list);
+});
+await step('Boxes from a page can be closed', async () => {
+  if (!await press(/^Ask me$/, 3000)) return check('Boxes from a page can be closed', false, 'no button');
+  const asked = await look('4-question');
+  await press(/^(cancel|ok)$/i, 2500);
+  check('Boxes from a page can be closed', /Really/.test(words(asked)) && !/Really/.test(words(items())), words(asked));
 });
 await step('The menu opens', async () => {
-  await press(/menu_button$|customi[sz]e and control|more options/i);
+  await openMenu();
   const list = await look('5-menu');
-  check('The menu opens', /settings/i.test(words(list)), words(list));
-});
-await step('Settings open', async () => {
-  shell('input swipe 540 1500 540 700 300');
-  await sleep(800);
-  await press(/^settings$/i, 4000);
-  const list = await look('6-settings');
-  check('Settings open', /shield|appearance|privacy/i.test(words(list)), words(list));
-  shell('input swipe 540 1600 540 400 300');
+  check('The menu opens', /new tab/i.test(words(list)), words(list));
+  clean('The menu', list);
+  shell('input swipe 540 1900 540 500 300');
   await sleep(1200);
-  await look('6-settings-more');
+  const rest = await look('5-menu-end');
+  clean('The end of the menu', rest);
+  await back();
+});
+for (const [name, item, expected] of [
+  ['Kite settings', /^settings$/i, /shield|appearance|search/i],
+  ['Sync', /^sync$/i, /sync|code|device/i],
+  ['VPN', /^vpn$/i, /mullvad|vpn/i],
+  ['Workspaces', /^workspaces$/i, /workspace/i],
+  ['Containers', /^containers$/i, /container/i],
+  ['History', /^history$/i, /history/i],
+  ['Downloads', /^downloads$/i, /download/i],
+  ['Bookmarks', /^bookmarks$/i, /bookmark/i],
+  ['Shield', /^shield$/i, /shield|tracker/i],
+  ['Delete browsing data', /^delete browsing data$/i, /delete|time/i],
+  ['A private tab', /^new (incognito|private) tab$/i, /private|incognito/i],
+]) {
+  await step(`${name} opens`, async () => {
+    await openMenu();
+    const found = await pressInList(item);
+    const list = await look(`6-${name.toLowerCase().replaceAll(' ', '-')}`);
+    check(`${name} opens`, found && running() && expected.test(words(list)), words(list));
+    clean(name, list);
+    await back();
+  });
+}
+await step('Android settings open', async () => {
+  adb('root');
+  await sleep(4000);
+  shell(`am start -n ${packageName}/org.chromium.chrome.browser.settings.SettingsActivity`);
+  await sleep(6000);
+  let before = '';
+  for (let turn = 1; turn <= 5; turn++) {
+    const list = await look(`7-android-settings-${turn}`);
+    const now = words(list);
+    if (turn === 1) check('Android settings open', list.length > 6, now);
+    if (now === before) break;
+    before = now;
+    clean(`Android settings, part ${turn}`, list);
+    shell('input swipe 540 1900 540 700 400');
+    await sleep(1500);
+  }
   await back();
 });
 await step('The tab overview opens', async () => {
-  await press(/tab_switcher_button$|switch or close tabs|open tabs/i, 3000);
-  const list = await look('7-tabs');
-  check('The tab overview opens', list.length > 3, words(list));
-  await press(/^(private|incognito).*|private tabs/i, 2500);
-  await look('7-tabs-private');
+  shell(`am start -a android.intent.action.VIEW -d http://10.0.2.2:8099/ -p ${packageName}`);
+  await sleep(8000);
+  await press(/tab_switcher_button$|switch or close tabs|open tabs|see \d+ tabs/i, 3000);
+  const list = await look('8-tabs');
+  check('The tab overview opens', /search your tabs|standard tabs/i.test(words(list)), words(list));
+  clean('The tab overview', list);
+  await press(/^\d+ (private|incognito).*|private tabs|incognito tabs/i, 2500);
+  await look('8-tabs-private');
   await back();
 });
 await step('Dark colours', async () => {
@@ -114,7 +182,7 @@ await step('Dark colours', async () => {
   await sleep(4000);
   shell(`am start -a android.intent.action.VIEW -d http://10.0.2.2:8099/ -p ${packageName}`);
   await sleep(5000);
-  await look('8-dark');
+  await look('9-dark');
   check('It keeps running in dark colours', running());
   shell('cmd uimode night no');
   await sleep(2000);

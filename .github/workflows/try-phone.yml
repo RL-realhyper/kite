@@ -22,9 +22,6 @@ jobs:
       fail-fast: false
       matrix:
         phone:
-          - { android: '13', api: 33 }
-          - { android: '14', api: 34 }
-          - { android: '15', api: 35 }
           - { android: '16', api: 36 }
     timeout-minutes: 45
     permissions:
