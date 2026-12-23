@@ -610,6 +610,8 @@ export const changelog: ChangelogRelease[] = [
             changes: {
               Fixed: ['Kite’s light pages and cards no longer have a beige smudge in the top corner.'],
               Changed: [
+                'The page you see when a tab crashes now shows a calm cloud instead of a broken folder.',
+                'On Android, every text now says private instead of a mix of private and Incognito.',
                 'The container label beside the address bar now has an icon and a soft tint of the container’s colour.',
                 'Tooltips are now rounded and roomier, like the rest of Kite, instead of square with a black outline.',
                 'On Android phones, searching your tabs is now a button at the top instead of a box above them.',

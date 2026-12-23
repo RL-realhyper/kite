@@ -9,6 +9,17 @@ from textfiles import read, write
 
 CHROME = re.compile(r"\b(?:Google )?Chrome(?!OS|book|cast|driver|Vox|\s+(?:OS|Web Store|Enterprise)\b)")
 PRIVATE = re.compile(r"(>\s*|[.!?]\s+)?(\b[Aa]n )?\bIncognito ([Tt]ab|[Ww]indow)(s?)\b")
+MESSAGE = re.compile(r"(<message [^>]*>)(.*?)(</message>)", re.S)
+PRIVATE_WORDS = [
+    (re.compile(r"\b(Open in )Incognito \w+ tab\b"), r"\1a private tab"),
+    (re.compile(r"\b(Open in )Incognito (?!mode\b)\w+\b"), r"\1private mode"),
+    (re.compile(r"\b\w+ Incognito(?=\s*$)"), lambda match: re.sub("Incognito", "private tabs", match[0])),
+    (re.compile(r"\bIncognito sessions\b"), "private tabs"),
+    (re.compile(r"\b(in|of|to|outside|voice,) Incognito\b(?=[.,?]|\s*$)"), r"\1 private tabs"),
+    (re.compile(r"(^\s*|[.!?]\s+)Incognito is\b"), r"\1Private mode is"),
+    (re.compile(r"(^\s*|[.!?]\s+)Incognito\b"), r"\1Private"),
+    (re.compile(r"\b[Ii]ncognito\b"), "private"),
+]
 ANDROID_TABLES = ["chrome/android", "chrome/browser", "components", "ui/android"]
 NAME = re.compile(r"\bChromium\b(?!\s+(?:Authors|OS\b|open[\s-]+source|[Pp]roject|Embedded))")
 STRING_TABLES = [
@@ -39,6 +50,17 @@ def private(match):
 
 def rename_android(text, product):
     return PRIVATE.sub(private, CHROME.sub(product, rename(text, product)))
+
+
+def name_private_tabs(message):
+    text = message[2]
+    for pattern, words in PRIVATE_WORDS:
+        text = pattern.sub(words, text)
+    return message[1] + text + message[3]
+
+
+def rename_android_source(text, product):
+    return MESSAGE.sub(name_private_tabs, rename_android(text, product))
 
 
 def android_tables(src):
@@ -82,7 +104,8 @@ def message_ids(grd_reader, path, defines):
     return ids
 
 
-def rebrand_table(src, grd_reader, relative, product, rename=rename):
+def rebrand_table(src, grd_reader, relative, product, rename=rename, rename_source=None):
+    rename_source = rename_source or rename
     grd = src / relative
     if not grd.is_file():
         if relative == STRING_TABLES[0]:
@@ -91,12 +114,12 @@ def rebrand_table(src, grd_reader, relative, product, rename=rename):
     original = read(grd)
     sources = [grd] + [grd.parent / part for part in PART_FILE.findall(original)]
     texts = {path: read(path) for path in sources if path.is_file()}
-    if all(rename(text, product) == text for text in texts.values()):
+    if all(rename_source(text, product) == text for text in texts.values()):
         return 0, 0
     defines = conditions(texts.values())
     before = message_ids(grd_reader, grd, defines)
     for path, text in texts.items():
-        write(path, rename(text, product))
+        write(path, rename_source(text, product))
     after = message_ids(grd_reader, grd, defines)
     if [n for n, _ in before] != [n for n, _ in after]:
         for path, text in texts.items():
@@ -139,7 +162,7 @@ def rebrand_android(src, product):
     grd_reader = grit_modules(src)
     total = 0
     for relative in android_tables(src):
-        total += rebrand_table(src, grd_reader, relative, product, rename_android)[0]
+        total += rebrand_table(src, grd_reader, relative, product, rename_android, rename_android_source)[0]
     return total
 
 
