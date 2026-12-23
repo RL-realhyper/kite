@@ -696,6 +696,8 @@ export const changelog: ChangelogRelease[] = [
                 'The profile icon in the toolbar used a curve the engine cannot draw, which stopped the Linux builds. It looks the same and compiles now.',
                 'The “Update Kite” row in the Android menu has its own name now, so the app compiles again.','The Android app compiles again with password saving and the new translate icon.'],
               Added: [
+                'A new check installs the Android app on a virtual phone, opens it and takes pictures.',
+                'Kite for Android is built and signed for the first time. The version for Chromebooks is building now.',
                 'The first finished Kite 1.0.0 is built: Linux on Arm. It is being tested now.',
                 'A build that GitHub stops halfway can start again from the part that stopped.','Updates on Android. When a new version is out, “Update Kite” appears in the menu. Kite downloads it, checks that it is really from Kite and hands it to Android to install.'],
               Security: ['Only we can start Kite’s builds and checks on GitHub. Before, a pull request from anyone could start one.'],

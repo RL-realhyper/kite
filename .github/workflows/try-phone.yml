@@ -1,0 +1,75 @@
+name: Phone test
+
+on:
+  workflow_dispatch:
+  push:
+    branches: [main]
+    paths:
+      - engine/rebuild/phone.txt
+
+permissions:
+  contents: read
+
+concurrency:
+  group: try-phone
+  cancel-in-progress: true
+
+jobs:
+  try:
+    name: Test on a phone
+    runs-on: ubuntu-latest
+    timeout-minutes: 45
+    permissions:
+      contents: write
+      actions: read
+    steps:
+      - uses: actions/checkout@v4
+      - id: run
+        run: echo "id=$(grep -oE '^[0-9]+' engine/rebuild/phone.txt | tail -n 1)" >> "$GITHUB_OUTPUT"
+      - name: Download app
+        uses: actions/download-artifact@v4
+        with:
+          run-id: ${{ steps.run.outputs.id }}
+          github-token: ${{ github.token }}
+          pattern: kite-stable-*-android
+          path: app
+          merge-multiple: true
+      - name: Check signature
+        run: |
+          tools="$(ls -d "${ANDROID_HOME}"/build-tools/* | sort -V | tail -1)"
+          app="$(ls app/*.apk | head -n 1)"
+          { "${tools}/apksigner" verify --print-certs "${app}" | head -4; "${tools}/aapt2" dump badging "${app}" | grep -E '^(package|sdkVersion|minSdkVersion|targetSdkVersion|application-label:|native-code)'; ls -la app; } > about.txt 2>&1
+          "${tools}/aapt2" dump badging "${app}" | grep -oE "uses-permission: name='[^']+'" | cut -d"'" -f2 | sort > permissions.txt
+          echo "::notice title=The app::$(sed -e 's/%/%25/g' about.txt | awk '{printf "%s%%0A", $0}')"
+      - name: Start phone
+        run: |
+          echo 'KERNEL=="kvm", GROUP="kvm", MODE="0666", OPTIONS+="static_node=kvm"' | sudo tee /etc/udev/rules.d/99-kvm.rules
+          sudo udevadm control --reload-rules
+          sudo udevadm trigger --name-match=kvm
+          export PATH="${ANDROID_HOME}/cmdline-tools/latest/bin:${ANDROID_HOME}/platform-tools:${ANDROID_HOME}/emulator:${PATH}"
+          image='system-images;android-30;google_apis;x86_64'
+          sdkmanager --install emulator platform-tools "${image}" > /dev/null < /dev/null
+          echo no | avdmanager create avd -n kite -k "${image}" -d pixel_5
+          nohup emulator -avd kite -no-window -no-audio -no-boot-anim -no-snapshot -gpu swiftshader_indirect -memory 4096 -cores 4 -partition-size 8192 > emulator.log 2>&1 &
+          timeout 300 adb wait-for-device
+          timeout 400 bash -c 'until [ "$(adb shell getprop sys.boot_completed | tr -d "\r")" = 1 ]; do sleep 3; done'
+          adb shell settings put global window_animation_scale 0
+          echo "${ANDROID_HOME}/platform-tools" >> "$GITHUB_PATH"
+      - name: Run test
+        run: node tools/try-phone.mjs "$(ls app/*.apk | head -n 1)" shots
+      - name: Upload screenshots
+        if: ${{ always() }}
+        run: |
+          mkdir -p shots
+          cp about.txt permissions.txt shots/ || true
+          tail -n 60 emulator.log > shots/emulator.txt || true
+          cp -r shots "${RUNNER_TEMP}/shots"
+          git checkout -q --orphan phone-pictures
+          git rm -rqf . > /dev/null
+          rm -rf ./*
+          cp "${RUNNER_TEMP}"/shots/* .
+          git config user.name "github-actions[bot]"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          git add -A
+          git commit -qm "Pictures of the latest app"
+          git push -qf origin phone-pictures
