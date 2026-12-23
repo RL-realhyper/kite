@@ -1,0 +1,17 @@
+[
+ {
+  "name": "The app installs",
+  "ok": false,
+  "detail": "Performing Streamed Install\n adb: failed to install app/kite-stable-1.0.0-android-arm64.apk: Failure [INSTALL_FAILED_NO_MATCHING_ABIS: INSTALL_FAILED_NO_MATCHING_ABIS: Failed to extract native libraries, res=-113]"
+ },
+ {
+  "name": "The app opens",
+  "ok": false,
+  "detail": ""
+ },
+ {
+  "name": "Nothing crashed",
+  "ok": true,
+  "detail": ""
+ }
+]

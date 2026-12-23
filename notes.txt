@@ -1,0 +1,3 @@
+Phone: Android 13, x86_64
+
+1-first-start: 
