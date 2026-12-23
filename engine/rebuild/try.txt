@@ -17,3 +17,4 @@
 50970346544 2026-12-22 Workspace button, translation and shortcut fixes
 50970346544 2026-12-22 Why translation does not start
 50970346544 2026-12-22 Translate a page that is really in front
+51336386199 2026-12-23 First finished Kite 1.0.0, Linux Arm
