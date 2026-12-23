@@ -48,7 +48,7 @@ export function manifests(all) {
   return {
     releases: files.length
       ? { channel: main.tag_name.includes('-') ? 'beta' : 'stable', version: main.tag_name.slice(1), date: main.published_at.slice(0, 10), files }
-      : empty('beta'),
+      : empty('stable'),
     nightly: nightFiles.length
       ? { channel: 'nightly', version: /\d+\.\d+\.\d+-nightly\.\d+/.exec(nights[0].name)?.[0] ?? null, date: nights[0].published_at.slice(0, 10), files: nightFiles }
       : empty('nightly'),

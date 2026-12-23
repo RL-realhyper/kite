@@ -42,8 +42,8 @@ jobs:
           if [ "${GITHUB_EVENT_NAME}" != workflow_dispatch ] && [ "${last}" = "${GITHUB_SHA}" ]; then
             echo "::notice title=No new code::Kite Nightly for macOS is already built from ${GITHUB_SHA::7}."
             echo "build=false" >> "$GITHUB_OUTPUT"
-          elif [ "${GITHUB_EVENT_NAME}" = schedule ] && [ "$(gh api "repos/${GITHUB_REPOSITORY}/actions/runs?status=in_progress&per_page=100" --jq '[.workflow_runs[] | select(.name | startswith("Beta"))] | length')" -gt 0 ]; then
-            echo "::notice title=A Beta comes first::Kite Beta is being built, so this Nightly waits for another night."
+          elif [ "${GITHUB_EVENT_NAME}" = schedule ] && [ "$(gh api "repos/${GITHUB_REPOSITORY}/actions/runs?status=in_progress&per_page=100" --jq '[.workflow_runs[] | select(.name | startswith("Kite"))] | length')" -gt 0 ]; then
+            echo "::notice title=The release comes first::Kite is being built, so this Nightly waits for another night."
             echo "build=false" >> "$GITHUB_OUTPUT"
           else
             echo "build=true" >> "$GITHUB_OUTPUT"
@@ -4453,7 +4453,7 @@ jobs:
         run: |
           node kite/tools/sign-checksums.mjs release/SHA256SUMS-macos
           tag="nightly-macos"
-          notes="Kite Nightly ${VERSION} for macOS, built automatically from ${GITHUB_SHA::7} on Chromium ${CHROMIUM_VERSION}. Nightly builds come straight from the newest code and nobody tests them by hand, so expect bugs. Nightly installs next to Kite and Kite Beta with its own icon and profile. Check them with SHA256SUMS-macos, which is signed with Kite's key, and gh attestation verify."
+          notes="Kite Nightly ${VERSION} for macOS, built automatically from ${GITHUB_SHA::7} on Chromium ${CHROMIUM_VERSION}. Nightly builds come straight from the newest code and nobody tests them by hand, so expect bugs. Nightly installs next to Kite with its own icon and profile. Check them with SHA256SUMS-macos, which is signed with Kite's key, and gh attestation verify."
           if gh release view "${tag}" -R "${GITHUB_REPOSITORY}" >/dev/null 2>&1; then
             gh release delete "${tag}" --cleanup-tag --yes -R "${GITHUB_REPOSITORY}"
           fi

@@ -26,4 +26,4 @@ jobs:
             "Android check") builds="android-arm64" ;;
             *) builds="linux-x64 windows-x64 windows-arm64 linux-arm64 macos-arm64 macos-x64" ;;
           esac
-          for build in ${builds}; do gh workflow run "beta-${build}.yml" --ref main; done
+          for build in ${builds}; do gh workflow run "kite-${build}.yml" --ref main; done

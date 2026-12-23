@@ -3,18 +3,14 @@ name: Retry lost builds
 on:
   workflow_run:
     workflows:
-      - Beta · Linux
-      - Beta · Windows
-      - Beta · macOS
-      - Beta · Android
-      - Beta · Linux x64
-      - Beta · Linux arm64
-      - Beta · Windows x64
-      - Beta · Windows arm64
-      - Beta · macOS arm64
-      - Beta · macOS x64
-      - Beta · Android arm64
-      - Beta · Android x64
+      - Kite · Linux x64
+      - Kite · Linux arm64
+      - Kite · Windows x64
+      - Kite · Windows arm64
+      - Kite · macOS arm64
+      - Kite · macOS x64
+      - Kite · Android arm64
+      - Kite · Android x64
     types: [completed]
 
 permissions:
@@ -38,7 +34,7 @@ jobs:
           lost=0
           real=0
           newer() {
-            local file="beta-$(tr '[:upper:]' '[:lower:]' <<< "$1")-$2.yml"
+            local file="kite-$(tr '[:upper:]' '[:lower:]' <<< "$1")-$2.yml"
             local started
             started="$(gh api "repos/${REPO}/actions/workflows/${file}/runs?per_page=1" --jq '.workflow_runs[0].created_at // ""' 2>/dev/null || true)"
             [[ "${NAME}" != *"$2" && -n "${started}" && "${started}" > "${CREATED}" ]]
@@ -53,7 +49,7 @@ jobs:
             else
               real=$((real + 1))
             fi
-          done < <(gh api --paginate "repos/${REPO}/actions/runs/${RUN}/jobs?per_page=100" --jq '.jobs[] | select((.conclusion == "failure" or .conclusion == "cancelled") and (.name | test("pre-release") | not)) | "\(.id)\t\(.name)"')
+          done < <(gh api --paginate "repos/${REPO}/actions/runs/${RUN}/jobs?per_page=100" --jq '.jobs[] | select((.conclusion == "failure" or .conclusion == "cancelled") and (.name | test("draft release") | not)) | "\(.id)\t\(.name)"')
           echo "lost machines: ${lost}, other failures: ${real}"
           if [ "${lost}" -gt 0 ]; then
             gh api --method POST "repos/${REPO}/actions/runs/${RUN}/rerun-failed-jobs"

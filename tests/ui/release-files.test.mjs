@@ -15,6 +15,11 @@ test('every installer gets its platform, kind and processor', () => {
     'kite-beta-0.1.0-beta.1-x86_64_linux.tar.xz': 'linux tarball x64',
     'kite-beta_0.1.0-beta.1_amd64.deb': 'linux deb x64',
     'kite-beta-0.1.0-beta.1-android-arm64.apk': 'android apk arm64',
+    'kite-1.0.0-windows-x64-setup.exe': 'windows setup x64',
+    'kite-1.0.0-macos-arm64.dmg': 'macos dmg arm64',
+    'kite-1.0.0-x86_64_linux.tar.xz': 'linux tarball x64',
+    'kite_1.0.0_arm64.deb': 'linux deb arm64',
+    'kite-1.0.0-android-arm64.apk': 'android apk arm64',
   };
   for (const [name, expected] of Object.entries(cases)) {
     const file = fileFrom(asset(name));
@@ -31,7 +36,7 @@ test('checksum lists, files without a checksum and links elsewhere are left out'
 
 test('a draft never reaches the website', () => {
   const result = manifests([release('v0.1.0-beta.1', ['kite-windows-x64-setup.exe'], { draft: true, published_at: null })]);
-  assert.deepEqual(result.releases, { channel: 'beta', version: null, date: null, files: [] });
+  assert.deepEqual(result.releases, { channel: 'stable', version: null, date: null, files: [] });
 });
 
 test('the newest beta is offered, with the most common download first', () => {

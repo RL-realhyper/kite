@@ -11,7 +11,7 @@ const mb = (b: number) => `${(b / 1048576).toFixed(0)} MB`;
       <h1 class="display display-l">Download {productName}</h1>
       <p class="lede" id="detected" data-text-found="Looks like you’re on {system}.">Free for Windows, macOS, Linux and Android.</p>
       {!release.version && (
-        <div class="soon glass"><Icon name="sparkle" size={18} /><span>Kite is still in development. The first release will be Kite Beta. There are no builds yet, and this page will never link to a download until a real, verified release exists.</span></div>
+        <div class="soon glass"><Icon name="sparkle" size={18} /><span>We’re testing the first release of Kite right now. There’s nothing to download yet, and this page never links to a file until a real, tested release exists.</span></div>
       )}
       {isBeta && (
         <div class="beta glass"><Icon name="warning" size={18} /><span><strong>What Beta means:</strong> Kite Beta is for trying Kite early. It installs next to Kite with its own icon and profile, and it may still have bugs, so keep another browser around for anything important. Kite itself follows once the bugs people find in Beta are fixed.</span></div>
@@ -41,7 +41,7 @@ const mb = (b: number) => `${(b / 1048576).toFixed(0)} MB`;
         <img src="/press/app-icon-nightly.svg" alt="" width="64" height="64" />
         <div class="stack" style="gap:10px">
           <h2 class="display" style="font-size:32px">Kite Nightly</h2>
-          <p class="muted">Nightly is built automatically from the newest code, on any night with new changes, so you can try fixes and features days or weeks before they reach Beta. Nobody tests it by hand first, so expect bugs. It installs next to Kite and Kite Beta with its own icon and profile, so it never touches your everyday browsing.</p>
+          <p class="muted">Nightly is built automatically from the newest code, on any night with new changes, so you can try fixes and features days or weeks before they reach everyone. Nobody tests it by hand first, so expect bugs. It installs next to Kite with its own icon and profile, so it never touches your everyday browsing.</p>
           {nightly.version && nightly.files.length > 0
             ? <div class="files">
                 <span class="mono muted">Nightly {nightly.version}{nightly.date ? ` · ${nightly.date}` : ''}</span>
@@ -58,9 +58,9 @@ const mb = (b: number) => `${(b / 1048576).toFixed(0)} MB`;
       <h2 class="display display-m center">Verify your download</h2>
       <p class="muted center">Kite’s installers aren’t signed with paid certificates, so these two checks are how you know a file is really ours.</p>
       <code class="code"><span class="c"># 1. The checksum matches the SHA256SUMS list for your system</span>
-shasum -a 256 kite-beta-&lt;version&gt;-macos-arm64.dmg
+shasum -a 256 kite-&lt;version&gt;-macos-arm64.dmg
 <span class="c"># 2. The file was built in public by Kite’s own workflow</span>
-gh attestation verify kite-beta-&lt;version&gt;-macos-arm64.dmg --repo RL-realhyper/kite</code>
+gh attestation verify kite-&lt;version&gt;-macos-arm64.dmg --repo RL-realhyper/kite</code>
       <p class="muted center">On Windows, use <code class="mono">Get-FileHash &lt;file&gt; -Algorithm SHA256</code> for the first step. Full steps are in the <a href="/docs/verify/">verification guide</a>. The <a href="/docs/signing/">code signing policy</a> says what’s signed.</p>
     </div>
   </section>

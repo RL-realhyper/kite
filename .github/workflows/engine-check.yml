@@ -20,7 +20,7 @@ concurrency:
   cancel-in-progress: true
 
 env:
-  KITE_CHANNEL: beta
+  KITE_CHANNEL: stable
   CHROMIUM_VERSION: 159.0.8154.112
   UPSTREAM_REPO: ungoogled-software/ungoogled-chromium-portablelinux
   UPSTREAM_REF: ce17c04d895ea10bec896f9bad096842bae99fce

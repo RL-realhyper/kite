@@ -11,15 +11,15 @@ import Prose from '../../layouts/Prose.astro';
     <li>When the download finishes, open it. Android asks whether your browser may install apps. Tap <strong>Settings</strong>, turn on <strong>Allow from this source</strong>, and go back.</li>
     <li>Tap <strong>Install</strong>.</li>
   </ol>
-  <p>Kite Beta and Kite Nightly install next to each other and next to Kite, each with its own icon and its own data.</p>
+  <p>Kite Nightly installs next to Kite, with its own icon and its own data.</p>
 
   <h2>Google’s developer verification</h2>
   <p>Google is rolling out a rule that apps must come from a developer registered with Google, starting in a few countries in 2026 and everywhere in 2027. Kite isn’t registered, because full registration costs a fee. Where the rule applies, Android shows a warning that the app is from an unverified developer, and you can still choose <strong>Install anyway</strong>. Developers can always install with <code class="mono">adb install</code>.</p>
 
   <h2>Check the file</h2>
   <p>Every APK is signed with Kite’s own key. Its SHA-256 certificate fingerprint is published with each release, and the file’s checksum is in SHA256SUMS-android. On a computer:</p>
-  <code class="code">sha256sum kite-beta-&lt;version&gt;-android-arm64.apk
-apksigner verify --print-certs kite-beta-&lt;version&gt;-android-arm64.apk</code>
+  <code class="code">sha256sum kite-&lt;version&gt;-android-arm64.apk
+apksigner verify --print-certs kite-&lt;version&gt;-android-arm64.apk</code>
 
   <h2>Updates</h2>
   <p>Install the newer APK over the old one; your tabs, bookmarks and settings stay. Because Kite is always signed with the same key, Android only accepts updates that really come from Kite.</p>

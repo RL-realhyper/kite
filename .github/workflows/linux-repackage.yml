@@ -103,11 +103,11 @@ jobs:
           VERSION: ${{ steps.meta.outputs.version }}
         run: |
           tag="v${VERSION}"
-          notes="Kite Beta ${VERSION}. Files are added here as each platform's build finishes. Beta builds may have bugs. The files are not signed with paid certificates; verify them with the SHA256SUMS files and gh attestation verify."
+          notes="Kite ${VERSION}. Files are added here as each platform's build finishes. The files are not signed with paid certificates; verify them with the SHA256SUMS files and gh attestation verify."
           for attempt in 1 2 3 4 5; do
             if gh release view "${tag}" -R "${GITHUB_REPOSITORY}" >/dev/null 2>&1; then
               gh release upload "${tag}" release/* --clobber -R "${GITHUB_REPOSITORY}" && break
-            elif gh release create "${tag}" release/* --draft --prerelease --target "${GITHUB_SHA}" --title "Kite Beta ${VERSION}" --notes "${notes}" -R "${GITHUB_REPOSITORY}"; then
+            elif gh release create "${tag}" release/* --draft --target "${GITHUB_SHA}" --title "Kite ${VERSION}" --notes "${notes}" -R "${GITHUB_REPOSITORY}"; then
               break
             fi
             [ "${attempt}" -lt 5 ] || { echo "::error title=Release upload failed::Could not add the Linux files to ${tag}."; exit 1; }

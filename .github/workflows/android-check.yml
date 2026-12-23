@@ -28,7 +28,7 @@ concurrency:
   cancel-in-progress: true
 
 env:
-  KITE_CHANNEL: beta
+  KITE_CHANNEL: stable
   CHROMIUM_VERSION: 159.0.8154.112
   ARCH: arm64
 

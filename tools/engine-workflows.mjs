@@ -42,7 +42,7 @@ const PLATFORMS = {
 };
 
 const CHANNELS = {
-  beta: { title: 'Beta', product: 'Kite Beta' },
+  stable: { title: 'Kite', product: 'Kite' },
   nightly: { title: 'Nightly', product: 'Kite Nightly' },
 };
 
@@ -52,8 +52,7 @@ export const archName = (arch) => ARCH_NAMES[arch] ?? arch;
 
 function triggers(channel, os, arch) {
   if (channel === 'nightly') return '  workflow_dispatch:\n  schedule:\n    - cron: "0 3 * * *"';
-  const paths = arch ? [`engine/rebuild/${os}-${archName(arch)}.txt`] : ['engine/version.txt', `engine/rebuild/${os}.txt`];
-  return `  workflow_dispatch:\n  push:\n    branches: [main]\n    paths:\n${paths.map((p) => `      - ${p}`).join('\n')}`;
+  return `  workflow_dispatch:\n  push:\n    branches: [main]\n    paths:\n      - engine/rebuild/${os}-${archName(arch)}.txt`;
 }
 
 const checkoutKite = `      - name: Check out Kite
@@ -103,8 +102,8 @@ function changesJob(os) {
           if [ "\${GITHUB_EVENT_NAME}" != workflow_dispatch ] && [ "\${last}" = "\${GITHUB_SHA}" ]; then
             echo "::notice title=No new code::Kite Nightly for ${PLATFORMS[os].title} is already built from \${GITHUB_SHA::7}."
             echo "build=false" >> "$GITHUB_OUTPUT"
-          elif [ "\${GITHUB_EVENT_NAME}" = schedule ] && [ "$(gh api "repos/\${GITHUB_REPOSITORY}/actions/runs?status=in_progress&per_page=100" --jq '[.workflow_runs[] | select(.name | startswith("Beta"))] | length')" -gt 0 ]; then
-            echo "::notice title=A Beta comes first::Kite Beta is being built, so this Nightly waits for another night."
+          elif [ "\${GITHUB_EVENT_NAME}" = schedule ] && [ "$(gh api "repos/\${GITHUB_REPOSITORY}/actions/runs?status=in_progress&per_page=100" --jq '[.workflow_runs[] | select(.name | startswith("Kite"))] | length')" -gt 0 ]; then
+            echo "::notice title=The release comes first::Kite is being built, so this Nightly waits for another night."
             echo "build=false" >> "$GITHUB_OUTPUT"
           else
             echo "build=true" >> "$GITHUB_OUTPUT"
@@ -316,7 +315,11 @@ ${ifSwapped}        uses: actions/download-artifact@v4
       - name: Swap in the changed source
 ${ifSwapped}        working-directory: C:/ungoogled-chromium-windows/build
         run: |
-          7z x artifacts.zip -y > /dev/null
+          df -h . | tail -1
+          if ! 7z x artifacts.zip -y -bso0 -bsp0 2> problem.txt; then
+            echo "::error title=The earlier build tree did not unpack::$(tail -c 600 problem.txt | tr '\\r\\n' '  ') $(df -h . | tail -1)"
+            exit 1
+          fi
           rm artifacts.zip
           python ../kite/engine/reuse/apply.py src ../changes.zip
 ` : '';
@@ -549,7 +552,7 @@ function publishStep(channel, os) {
         run: |
           node kite/tools/sign-checksums.mjs release/SHA256SUMS-${os}
           tag="nightly-${os}"
-          notes="Kite Nightly \${VERSION} for ${title}, built automatically from \${GITHUB_SHA::7} on Chromium \${CHROMIUM_VERSION}. Nightly builds come straight from the newest code and nobody tests them by hand, so expect bugs. Nightly installs next to Kite and Kite Beta with its own icon and profile. Check them with SHA256SUMS-${os}, which is signed with Kite's key, and gh attestation verify."
+          notes="Kite Nightly \${VERSION} for ${title}, built automatically from \${GITHUB_SHA::7} on Chromium \${CHROMIUM_VERSION}. Nightly builds come straight from the newest code and nobody tests them by hand, so expect bugs. Nightly installs next to Kite with its own icon and profile. Check them with SHA256SUMS-${os}, which is signed with Kite's key, and gh attestation verify."
           if gh release view "\${tag}" -R "\${GITHUB_REPOSITORY}" >/dev/null 2>&1; then
             gh release delete "\${tag}" --cleanup-tag --yes -R "\${GITHUB_REPOSITORY}"
           fi
@@ -561,7 +564,7 @@ function publishStep(channel, os) {
           fi
           echo "::notice title=Kite Nightly for ${title} is ready::\${VERSION} is in the \${tag} draft. Only people with access to the repository can see it."`;
   }
-  return `      - name: Add the files to the draft pre-release
+  return `      - name: Add the files to the draft release
         env:
           GH_TOKEN: \${{ github.token }}
           VERSION: \${{ steps.meta.outputs.version }}
@@ -574,11 +577,11 @@ function publishStep(channel, os) {
             mv all-sums.txt "release/\${sums}"
           fi
           node kite/tools/sign-checksums.mjs "release/\${sums}"
-          notes="Kite Beta \${VERSION}. Files are added here as each platform's build finishes. Beta builds may have bugs. Check them with the SHA256SUMS files, which are signed with Kite's key, and gh attestation verify."
+          notes="Kite \${VERSION}. Files are added here as each platform's build finishes. Check them with the SHA256SUMS files, which are signed with Kite's key, and gh attestation verify."
           for attempt in 1 2 3 4 5; do
             if gh release view "\${tag}" -R "\${GITHUB_REPOSITORY}" >/dev/null 2>&1; then
               gh release upload "\${tag}" release/* --clobber -R "\${GITHUB_REPOSITORY}" && break
-            elif gh release create "\${tag}" release/* --draft --prerelease --title "Kite Beta \${VERSION}" --notes "\${notes} Built from \${GITHUB_SHA::7}." -R "\${GITHUB_REPOSITORY}" 2> problem.txt; then
+            elif gh release create "\${tag}" release/* --draft --title "Kite \${VERSION}" --notes "\${notes} Built from \${GITHUB_SHA::7}." -R "\${GITHUB_REPOSITORY}" 2> problem.txt; then
               break
             else
               echo "::warning title=Draft release, attempt \${attempt}::$(tail -c 600 problem.txt | tr '\\n' ' ')"
@@ -816,7 +819,7 @@ function releaseJob(channel, os, ends, gated) {
   const sign = os === 'android' ? androidSignStep() : '';
   return `
   release:
-    name: ${channel === 'nightly' ? 'Add to the Nightly draft' : 'Add to the draft pre-release'}
+    name: ${channel === 'nightly' ? 'Add to the Nightly draft' : 'Add to the draft release'}
     runs-on: ubuntu-latest
     timeout-minutes: 60
     needs: [${needs.join(', ')}]
@@ -889,8 +892,8 @@ permissions:
   contents: read
 
 concurrency:
-  group: ${channel}-${os}${only ? `-${archName(only)}` : ''}
-  cancel-in-progress: ${channel === 'beta'}
+  group: ${only ? `beta-${os}-${archName(only)}` : `${channel}-${os}`}
+  cancel-in-progress: ${Boolean(only)}
 
 env:
   KITE_CHANNEL: ${channel}
@@ -907,8 +910,8 @@ ${jobs.replace(/^\n+/, '').replace(/\n{3,}/g, '\n\n')}`;
 }
 
 export const files = [
-  ...Object.keys(CHANNELS).flatMap((channel) => Object.keys(PLATFORMS).map((os) => ({ channel, os, only: '', file: `${channel}-${os}.yml` }))),
-  ...Object.entries(PLATFORMS).flatMap(([os, { arches }]) => arches.map((only) => ({ channel: 'beta', os, only, file: `beta-${os}-${archName(only)}.yml` }))),
+  ...Object.keys(PLATFORMS).map((os) => ({ channel: 'nightly', os, only: '', file: `nightly-${os}.yml` })),
+  ...Object.entries(PLATFORMS).flatMap(([os, { arches }]) => arches.map((only) => ({ channel: 'stable', os, only, file: `kite-${os}-${archName(only)}.yml` }))),
 ];
 
 function main() {

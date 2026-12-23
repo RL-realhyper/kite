@@ -22,7 +22,7 @@ export interface ChangelogRelease {
 
 export const changelog: ChangelogRelease[] = [
   {
-    version: '0.1.0 Beta',
+    version: '1.0.0',
     status: 'In development',
     date: '2026-12-09',
     categories: [
@@ -267,6 +267,12 @@ export const changelog: ChangelogRelease[] = [
         icon: 'shield-check',
         days: [
           {
+            date: '2026-12-23',
+            changes: {
+              Security: ['On Android, your passwords are encrypted with a key that only Android’s own key store can open, and Kite asks for your screen lock before it shows, copies or saves them.'],
+            },
+          },
+          {
             date: '2026-12-22',
             changes: {
               Security: ['Every new profile starts with Kite’s private settings, the same as the first one.'],
@@ -429,6 +435,12 @@ export const changelog: ChangelogRelease[] = [
         icon: 'settings',
         days: [
           {
+            date: '2026-12-23',
+            changes: {
+              Added: ['Password saving on Android. Kite offers to save your sign-ins and fills them in, and a new Passwords page lets you search, copy, change, add and delete them. You can bring passwords from another browser’s file and save yours to one.'],
+            },
+          },
+          {
             date: '2026-12-22',
             changes: {
               Added: [
@@ -562,6 +574,12 @@ export const changelog: ChangelogRelease[] = [
         icon: 'sparkle',
         days: [
           {
+            date: '2026-12-23',
+            changes: {
+              Changed: ['The bars on Android now have real frosted glass, and the address bar has its own design when you keep it at the top.'],
+            },
+          },
+          {
             date: '2026-12-22',
             changes: {
               Changed: [
@@ -667,7 +685,8 @@ export const changelog: ChangelogRelease[] = [
             date: '2026-12-23',
             changes: {
               Security: ['Only we can start Kite’s builds and checks on GitHub. Before, a pull request from anyone could start one.'],
-              Changed: ['Nightly builds are now kept as drafts, so nothing untested can be downloaded by accident.'],
+              Changed: [
+                'The next release is the finished Kite, version 1.0.0, instead of a Beta. Builds and downloads are now simply called Kite.','Nightly builds are now kept as drafts, so nothing untested can be downloaded by accident.'],
             },
           },
           {
