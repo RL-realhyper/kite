@@ -10,7 +10,7 @@ export interface SkyPalette {
   aurora: number;
 }
 
-const hex = (h: string): Rgb => {
+export const hex = (h: string): Rgb => {
   const n = parseInt(h.slice(1), 16);
   return [((n >> 16) & 255) / 255, ((n >> 8) & 255) / 255, (n & 255) / 255];
 };

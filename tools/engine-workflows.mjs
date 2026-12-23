@@ -90,7 +90,7 @@ function changesJob(os) {
     timeout-minutes: 5
     permissions:
       actions: read
-      contents: read
+      contents: write
     outputs:
       build: \${{ steps.check.outputs.build }}
     steps:
@@ -99,7 +99,7 @@ function changesJob(os) {
         env:
           GH_TOKEN: \${{ github.token }}
         run: |
-          last="$(gh api "repos/\${GITHUB_REPOSITORY}/git/ref/tags/nightly-${os}" --jq .object.sha 2>/dev/null || true)"
+          last="$(gh release view "nightly-${os}" --json targetCommitish --jq .targetCommitish -R "\${GITHUB_REPOSITORY}" 2>/dev/null || true)"
           if [ "\${GITHUB_EVENT_NAME}" != workflow_dispatch ] && [ "\${last}" = "\${GITHUB_SHA}" ]; then
             echo "::notice title=No new code::Kite Nightly for ${PLATFORMS[os].title} is already built from \${GITHUB_SHA::7}."
             echo "build=false" >> "$GITHUB_OUTPUT"
@@ -541,7 +541,7 @@ ${last ? '' : `      - name: Upload the build tree
 function publishStep(channel, os) {
   const title = PLATFORMS[os].title;
   if (channel === 'nightly') {
-    return `      - name: Replace the rolling Nightly release
+    return `      - name: Replace the Nightly draft
         env:
           GH_TOKEN: \${{ github.token }}
           VERSION: \${{ steps.meta.outputs.version }}
@@ -553,13 +553,13 @@ function publishStep(channel, os) {
           if gh release view "\${tag}" -R "\${GITHUB_REPOSITORY}" >/dev/null 2>&1; then
             gh release delete "\${tag}" --cleanup-tag --yes -R "\${GITHUB_REPOSITORY}"
           fi
-          publish() { gh release create "\${tag}" release/* --prerelease --latest=false --title "Kite Nightly \${VERSION} for ${title}" --notes "\${notes}" -R "\${GITHUB_REPOSITORY}" "$@" 2> problem.txt; }
-          if ! publish --target "\${GITHUB_SHA}"; then
+          save() { gh release create "\${tag}" release/* --draft --prerelease --title "Kite Nightly \${VERSION} for ${title}" --notes "\${notes}" -R "\${GITHUB_REPOSITORY}" "$@" 2> problem.txt; }
+          if ! save --target "\${GITHUB_SHA}"; then
             echo "::warning title=Release with the exact commit failed::$(tail -c 600 problem.txt | tr '\\n' ' ')"
             gh release delete "\${tag}" --cleanup-tag --yes -R "\${GITHUB_REPOSITORY}" 2>/dev/null || true
-            publish || { echo "::error title=Nightly not published::$(tail -c 900 problem.txt | tr '\\n' ' ')"; exit 1; }
+            save || { echo "::error title=Nightly not saved::$(tail -c 900 problem.txt | tr '\\n' ' ')"; exit 1; }
           fi
-          echo "::notice title=Kite Nightly for ${title} published::\${VERSION} is live on the \${tag} release."`;
+          echo "::notice title=Kite Nightly for ${title} is ready::\${VERSION} is in the \${tag} draft. Only people with access to the repository can see it."`;
   }
   return `      - name: Add the files to the draft pre-release
         env:
@@ -816,7 +816,7 @@ function releaseJob(channel, os, ends, gated) {
   const sign = os === 'android' ? androidSignStep() : '';
   return `
   release:
-    name: ${channel === 'nightly' ? 'Publish Nightly' : 'Add to the draft pre-release'}
+    name: ${channel === 'nightly' ? 'Add to the Nightly draft' : 'Add to the draft pre-release'}
     runs-on: ubuntu-latest
     timeout-minutes: 60
     needs: [${needs.join(', ')}]

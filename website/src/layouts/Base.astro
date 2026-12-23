@@ -4,6 +4,7 @@ import Nav from '../components/Nav.astro';
 import Footer from '../components/Footer.astro';
 import { site } from '../data/site';
 import '../styles/global.css';
+import '../styles/christmas.css';
 
 interface Props { title?: string; description?: string; bare?: boolean }
 const { title, description = site.description, bare = false } = Astro.props;
@@ -50,12 +51,19 @@ const picture = site.linkPicture;
       (() => {
         const canvas = { day: '#BFDDFF', twilight: '#070B1C', oled: '#000000' };
         const system = matchMedia('(prefers-color-scheme: dark)');
+        const isChristmas = () => {
+          const asked = new URLSearchParams(location.search).get('christmas');
+          if (asked !== null) sessionStorage.setItem('kite-christmas', asked === 'off' ? '' : 'on');
+          const today = new Date();
+          return sessionStorage.getItem('kite-christmas') === 'on' || (today.getMonth() === 11 && [25, 26].includes(today.getDate()));
+        };
         window.applyKiteTheme = () => {
           const saved = localStorage.getItem('kite-theme');
           const theme = saved in canvas ? saved : system.matches ? 'twilight' : 'day';
           const page = document.documentElement;
           page.dataset.theme = theme;
           page.toggleAttribute('data-dark', theme !== 'day');
+          page.toggleAttribute('data-christmas', isChristmas());
           document.querySelectorAll('meta[name="theme-color"]').forEach((meta) => { meta.content = canvas[theme]; });
         };
         window.applyKiteTheme();
@@ -106,7 +114,14 @@ const picture = site.linkPicture;
         const io = new IntersectionObserver((entries) => entries.forEach((e) => { if (e.isIntersecting) { settle(e.target); e.target.classList.add('in'); io.unobserve(e.target); } }), { rootMargin: '0px 0px -10% 0px' });
         items.forEach((el) => io.observe(el));
       };
-      document.addEventListener('astro:page-load', () => { reveal(); sayHeadings(); });
+      const decorate = async () => {
+        const isChristmas = document.documentElement.hasAttribute('data-christmas');
+        if (!isChristmas && !document.querySelector('.lights')) return;
+        const { celebrate, putAway } = await import('../scripts/christmas');
+        if (isChristmas) celebrate();
+        else putAway();
+      };
+      document.addEventListener('astro:page-load', () => { reveal(); sayHeadings(); decorate(); });
       document.addEventListener('astro:before-preparation', () => { if (!still()) document.documentElement.classList.add('turning'); });
       document.addEventListener('astro:before-swap', (event) => { const change = (event as Event & { viewTransition?: ViewTransition }).viewTransition; change?.ready.catch(() => 0); if (still()) { change?.skipTransition(); return; } change?.finished.finally(() => document.documentElement.classList.remove('turning')); });
       document.addEventListener('astro:after-swap', () => {

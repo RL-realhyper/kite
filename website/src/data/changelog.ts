@@ -664,6 +664,12 @@ export const changelog: ChangelogRelease[] = [
         icon: 'tools',
         days: [
           {
+            date: '2026-12-23',
+            changes: {
+              Changed: ['Nightly builds are now kept as drafts, so nothing untested can be downloaded by accident.'],
+            },
+          },
+          {
             date: '2026-12-22',
             changes: {
               Security: ['Kite moves to Chromium 159.0.8154.112 on every system, with nearly a thousand fixes since the last version. macOS catches up from version 158.'],
@@ -798,6 +804,12 @@ export const changelog: ChangelogRelease[] = [
         summary: 'The download page, docs, changelog and the rest of this site.',
         icon: 'globe',
         days: [
+          {
+            date: '2026-12-23',
+            changes: {
+              Added: ['At Christmas the website dresses up: snow, lights under the menu bar, a Santa hat on the kite, snowy hills and northern lights. It starts on 25 December and goes away by itself after the 26th.'],
+            },
+          },
           {
             date: '2026-12-22',
             changes: {

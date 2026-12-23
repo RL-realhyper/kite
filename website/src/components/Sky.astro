@@ -30,7 +30,17 @@ const { height = '100vh' } = Astro.props;
 </style>
 
 <script>
-  import { OLED_SKIES, SKIES, startSky, type SkyHandle } from '../../../motion/sky';
+  import { hex, OLED_SKIES, SKIES, startSky, type SkyHandle, type SkyPalette } from '../../../motion/sky';
+
+  const SNOWY: SkyPalette = { top: hex('#7FA8E0'), mid: hex('#BCD5F5'), low: hex('#F1E9F6'), cloud: hex('#FFFFFF'), glow: hex('#FFE2B8'), stars: 0, aurora: 0 };
+
+  const palette = () => {
+    const { christmas, theme } = document.documentElement.dataset;
+    const isChristmas = christmas !== undefined;
+    if (theme === 'twilight') return isChristmas ? SKIES.aurora : SKIES.night;
+    if (theme === 'oled') return isChristmas ? OLED_SKIES.aurora : OLED_SKIES.night;
+    return isChristmas ? SNOWY : SKIES.day;
+  };
 
   let active: SkyHandle | null = null;
 
@@ -41,7 +51,7 @@ const { height = '100vh' } = Astro.props;
     const canvas = root?.querySelector<HTMLCanvasElement>('canvas.gl');
     if (!root || !canvas) return;
     active = startSky(canvas, {
-      palette: () => ({ twilight: SKIES.night, oled: OLED_SKIES.night }[document.documentElement.dataset.theme ?? ''] ?? SKIES.day),
+      palette,
       climb: () => Math.min(1, Math.max(0, scrollY / Math.max(1, root.offsetHeight - innerHeight * 0.4))),
     });
     if (active) root.classList.add('live');

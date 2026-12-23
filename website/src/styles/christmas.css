@@ -1,0 +1,84 @@
+[data-christmas] {
+  --kite-theme-accent-default: #C8313F;
+  --kite-theme-accent-strong: #B3202F;
+  --kite-theme-accent-soft: #E9A3A9;
+  --kite-theme-text-link: #A61E2D;
+  --kite-theme-bg-sky-top: #B4D0F4;
+  --kite-theme-bg-sky-bottom: #EAF2FC;
+  --hill-far: #C9DCF5;
+  --hill-mid: #E2EDFB;
+  --hill-near: var(--kite-theme-bg-canvas);
+  --pine: #2C6B52;
+  --pine-snow: #FFFFFF;
+  --house: #A9545A;
+  --lit: #FFD678;
+  --wire: #24503F;
+  --pile: #EFF5FE;
+  --pile-under: #B4CBEB;
+}
+[data-christmas][data-dark] {
+  --kite-theme-accent-default: #FF8D93;
+  --kite-theme-accent-strong: #C42B3A;
+  --kite-theme-accent-soft: #4A1D33;
+  --kite-theme-text-link: #FFA3A8;
+  --kite-theme-text-on-accent: #FFFFFF;
+  --kite-theme-bg-sky-top: #070B1C;
+  --kite-theme-bg-sky-bottom: #15324A;
+  --hill-far: #17305A;
+  --hill-mid: #1F3C6C;
+  --pine: #123F3A;
+  --pine-snow: #B9D0F2;
+  --house: #5B2A3C;
+  --lit: #FFC95C;
+  --wire: #6C8FB8;
+  --pile: #EAF2FF;
+  --pile-under: #9DB6DC;
+}
+[data-christmas][data-theme='oled'] {
+  --kite-theme-bg-sky-top: #000000;
+  --kite-theme-bg-sky-bottom: #04110F;
+  --hill-far: #0B1A30;
+  --hill-mid: #102440;
+  --pine: #0D2F2A;
+}
+
+.snowfall { position: fixed; inset: 0; z-index: 40; width: 100%; height: 100%; pointer-events: none; }
+
+.lights { position: absolute; left: 36px; top: calc(100% - 1px); height: 40px; pointer-events: none; }
+.lights svg { display: block; overflow: visible; }
+.lights .wire { fill: none; stroke: var(--wire); stroke-width: 1.4; }
+.lights .cap { fill: var(--wire); }
+.lights .bulb { fill: var(--c); }
+.lights .halo { fill: var(--c); opacity: 0.2; }
+[data-dark] .lights .halo { opacity: 0.3; }
+.lights g { animation: twinkle 3.6s ease-in-out var(--d) infinite; }
+@keyframes twinkle { 0%, 55%, 100% { opacity: 1; } 78% { opacity: 0.42; } }
+
+svg:has(> .hat) { overflow: visible; }
+
+.pile { position: absolute; left: -4px; right: -4px; top: -11px; z-index: 2; height: 22px; pointer-events: none; }
+.pile svg { display: block; width: 100%; height: 100%; }
+.pile .top { fill: var(--pile); }
+.pile .under { fill: var(--pile-under); }
+[data-christmas] :is(.photo, .count, .platforms > *, .nightly, .elsewhere) { position: relative; }
+
+.hills { position: absolute; left: 0; right: 0; bottom: 0; z-index: 2; height: clamp(150px, 24vh, 260px); pointer-events: none; }
+.hills svg { display: block; width: 100%; height: 100%; }
+.hills .far { fill: var(--hill-far); }
+.hills .mid { fill: var(--hill-mid); }
+.hills .near { fill: var(--hill-near); }
+.hills .leaves { fill: var(--pine); }
+.hills .snow { fill: var(--pine-snow); }
+.hills .trunk { fill: #6B4A3C; }
+.hills .walls, .hills .chimney { fill: var(--house); }
+.hills .roof, .hills .chimneysnow { fill: var(--pine-snow); }
+.hills .window { fill: var(--lit); }
+[data-dark] .hills .window { filter: drop-shadow(0 0 7px var(--lit)); }
+
+html[data-christmas] .hero .kite-wrap { top: calc(14% + 74px); }
+@media (max-width: 900px) { html[data-christmas] .hero .kite-wrap { top: 112px; } html[data-christmas] .hero .words { padding: 292px 0 clamp(190px, 27vh, 280px); } }
+
+.wish { display: inline-block; margin: 0 0 22px; padding: 9px 18px; border-radius: 999px; font: 600 15px/1.2 var(--font-ui); color: #FFFFFF; background: #B3202F; }
+
+@media (prefers-reduced-motion: reduce) { .lights g { animation: none; } }
+@media print { .snowfall, .lights, .hills, .pile { display: none; } }
