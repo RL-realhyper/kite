@@ -1,0 +1,37 @@
+W/Monkey  ( 3351): args: [-p, io.github.rl_realhyper.kite, -c, android.intent.category.LAUNCHER, 1]
+W/Monkey  ( 3351):  arg: "io.github.rl_realhyper.kite"
+W/Monkey  ( 3351): data="io.github.rl_realhyper.kite"
+W/_realhyper.kite( 3415): Unexpected CPU variant for x86: x86_64.
+W/_realhyper.kite( 3415): Known variants: atom, sandybridge, silvermont, goldmont, goldmont-plus, goldmont-without-sha-xsaves, tremont, kabylake, default
+F/libc    ( 3415): Fatal signal 11 (SIGSEGV), code 2 (SEGV_ACCERR), fault addr 0x7770f3c577c8 in tid 3415 (_realhyper.kite), pid 3415 (_realhyper.kite)
+F/DEBUG   ( 3520): Cmdline: io.github.rl_realhyper.kite
+F/DEBUG   ( 3520): pid: 3415, tid: 3415, name: _realhyper.kite  >>> io.github.rl_realhyper.kite <<<
+F/DEBUG   ( 3520):       #00 pc 0000000007b0e7c8  /data/app/~~kr-NGTP9mxqLQm65LzF5WQ==/io.github.rl_realhyper.kite-m4WjVPDBkUb9D04YsesWEA==/base.apk (offset 0x31a0000)
+F/DEBUG   ( 3520):       #01 pc 0000000002b5489c  /data/app/~~kr-NGTP9mxqLQm65LzF5WQ==/io.github.rl_realhyper.kite-m4WjVPDBkUb9D04YsesWEA==/base.apk!libchrome.so (offset 0x31a0000) (BuildId: 2ed676f4637bc90bf61bf19c5f87a417b6603ce1)
+F/DEBUG   ( 3520):       #02 pc 0000000007f76a40  /data/app/~~kr-NGTP9mxqLQm65LzF5WQ==/io.github.rl_realhyper.kite-m4WjVPDBkUb9D04YsesWEA==/base.apk!libchrome.so (offset 0x31a0000) (BuildId: 2ed676f4637bc90bf61bf19c5f87a417b6603ce1)
+F/DEBUG   ( 3520):       #03 pc 0000000007f75f0c  /data/app/~~kr-NGTP9mxqLQm65LzF5WQ==/io.github.rl_realhyper.kite-m4WjVPDBkUb9D04YsesWEA==/base.apk!libchrome.so (offset 0x31a0000) (BuildId: 2ed676f4637bc90bf61bf19c5f87a417b6603ce1)
+F/DEBUG   ( 3520):       #04 pc 0000000007f67a54  /data/app/~~kr-NGTP9mxqLQm65LzF5WQ==/io.github.rl_realhyper.kite-m4WjVPDBkUb9D04YsesWEA==/base.apk!libchrome.so (offset 0x31a0000) (BuildId: 2ed676f4637bc90bf61bf19c5f87a417b6603ce1)
+F/DEBUG   ( 3520):       #05 pc 000000000a99dcf0  /data/app/~~kr-NGTP9mxqLQm65LzF5WQ==/io.github.rl_realhyper.kite-m4WjVPDBkUb9D04YsesWEA==/base.apk!libchrome.so (offset 0x31a0000) (BuildId: 2ed676f4637bc90bf61bf19c5f87a417b6603ce1)
+F/DEBUG   ( 3520):       #06 pc 000000000ae467a4  /data/app/~~kr-NGTP9mxqLQm65LzF5WQ==/io.github.rl_realhyper.kite-m4WjVPDBkUb9D04YsesWEA==/base.apk!libchrome.so (offset 0x31a0000) (BuildId: 2ed676f4637bc90bf61bf19c5f87a417b6603ce1)
+F/DEBUG   ( 3520):       #07 pc 000000000ae4a244  /data/app/~~kr-NGTP9mxqLQm65LzF5WQ==/io.github.rl_realhyper.kite-m4WjVPDBkUb9D04YsesWEA==/base.apk!libchrome.so (offset 0x31a0000) (BuildId: 2ed676f4637bc90bf61bf19c5f87a417b6603ce1)
+F/DEBUG   ( 3520):       #08 pc 000000000b373f8c  /data/app/~~kr-NGTP9mxqLQm65LzF5WQ==/io.github.rl_realhyper.kite-m4WjVPDBkUb9D04YsesWEA==/base.apk!libchrome.so (offset 0x31a0000) (BuildId: 2ed676f4637bc90bf61bf19c5f87a417b6603ce1)
+F/DEBUG   ( 3520):       #09 pc 00000000072527f0  /data/app/~~kr-NGTP9mxqLQm65LzF5WQ==/io.github.rl_realhyper.kite-m4WjVPDBkUb9D04YsesWEA==/base.apk!libchrome.so (offset 0x31a0000) (BuildId: 2ed676f4637bc90bf61bf19c5f87a417b6603ce1)
+F/DEBUG   ( 3520):       #10 pc 0000000002b58e00  /data/app/~~kr-NGTP9mxqLQm65LzF5WQ==/io.github.rl_realhyper.kite-m4WjVPDBkUb9D04YsesWEA==/base.apk!libchrome.so (offset 0x31a0000) (Java_J_N_V+3824) (BuildId: 2ed676f4637bc90bf61bf19c5f87a417b6603ce1)
+W/ActivityTaskManager(  584): ProcessRecord{5d7185d 3415:io.github.rl_realhyper.kite/u0a209} is removed with pending start ActivityRecord{489a9d4 u0 io.github.rl_realhyper.kite/com.google.android.apps.chrome.Main t8}
+W/UsageStatsService(  584): Unexpected activity event reported! (io.github.rl_realhyper.kite/org.chromium.chrome.browser.ChromeTabbedActivity event : 23 instanceId : 76525177)
+W/InputManager-JNI(  584): Input channel object 'f439ee9 Splash Screen io.github.rl_realhyper.kite (client)' was disposed without first being removed with the input manager!
+W/.apps.wellbeing( 1479): ApkAssets: Deleting an ApkAssets object '<empty> and /data/app/~~kr-NGTP9mxqLQm65LzF5WQ==/io.github.rl_realhyper.kite-m4WjVPDBkUb9D04YsesWEA==/base.apk' with 1 weak references
+W/s.nexuslauncher( 1264): ApkAssets: Deleting an ApkAssets object '<empty> and /data/app/~~kr-NGTP9mxqLQm65LzF5WQ==/io.github.rl_realhyper.kite-m4WjVPDBkUb9D04YsesWEA==/base.apk' with 1 weak references
+W/cr_AWNetworkFetcherTask( 3633): IOException during downloadToFile.
+W/cr_AWNetworkFetcherTask( 3633): java.io.IOException: Cleartext HTTP traffic to edgedl.me.gvt1.com not permitted
+W/cr_AWNetworkFetcherTask( 3633): 	at com.android.okhttp.HttpHandler$CleartextURLFilter.checkURLPermitted(HttpHandler.java:127)
+W/cr_AWNetworkFetcherTask( 3633): 	at com.android.okhttp.internal.huc.HttpURLConnectionImpl.execute(HttpURLConnectionImpl.java:462)
+W/cr_AWNetworkFetcherTask( 3633): 	at com.android.okhttp.internal.huc.HttpURLConnectionImpl.getResponse(HttpURLConnectionImpl.java:411)
+W/cr_AWNetworkFetcherTask( 3633): 	at com.android.okhttp.internal.huc.HttpURLConnectionImpl.getResponseCode(HttpURLConnectionImpl.java:542)
+W/cr_AWNetworkFetcherTask( 3633): 	at org.chromium.android_webview.nonembedded.NetworkFetcherTask.download(chromium-TrichromeWebViewGoogle6432.apk-stable-636771938:56)
+W/gle.android.gms( 1518): ApkAssets: Deleting an ApkAssets object '<empty> and /data/app/~~kr-NGTP9mxqLQm65LzF5WQ==/io.github.rl_realhyper.kite-m4WjVPDBkUb9D04YsesWEA==/base.apk' with 1 weak references
+W/.apps.wellbeing( 1479): ApkAssets: Deleting an ApkAssets object '<empty> and /data/app/~~kr-NGTP9mxqLQm65LzF5WQ==/io.github.rl_realhyper.kite-m4WjVPDBkUb9D04YsesWEA==/base.apk' with 1 weak references
+W/.apps.wellbeing( 1479): ApkAssets: Deleting an ApkAssets object '<empty> and /data/app/~~kr-NGTP9mxqLQm65LzF5WQ==/io.github.rl_realhyper.kite-m4WjVPDBkUb9D04YsesWEA==/base.apk' with 1 weak references
+W/.apps.wellbeing( 1479): ApkAssets: Deleting an ApkAssets object '<empty> and /data/app/~~kr-NGTP9mxqLQm65LzF5WQ==/io.github.rl_realhyper.kite-m4WjVPDBkUb9D04YsesWEA==/base.apk' with 1 weak references
+W/ndroid.settings( 1182): ApkAssets: Deleting an ApkAssets object '<empty> and /data/app/~~kr-NGTP9mxqLQm65LzF5WQ==/io.github.rl_realhyper.kite-m4WjVPDBkUb9D04YsesWEA==/base.apk' with 1 weak references
+W/ogle.android.as( 1565): ApkAssets: Deleting an ApkAssets object '<empty> and /data/app/~~kr-NGTP9mxqLQm65LzF5WQ==/io.github.rl_realhyper.kite-m4WjVPDBkUb9D04YsesWEA==/base.apk' with 1 weak references

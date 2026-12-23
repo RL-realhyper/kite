@@ -1,0 +1,55 @@
+--------- beginning of crash
+12-23 18:22:03.293  3415  3415 F libc    : Fatal signal 11 (SIGSEGV), code 2 (SEGV_ACCERR), fault addr 0x7770f3c577c8 in tid 3415 (_realhyper.kite), pid 3415 (_realhyper.kite)
+12-23 18:22:04.246  3520  3520 F DEBUG   : *** *** *** *** *** *** *** *** *** *** *** *** *** *** *** ***
+12-23 18:22:04.246  3520  3520 F DEBUG   : Build fingerprint: 'google/sdk_gphone64_x86_64/emu64xa:15/AE3A.240806.043/12960925:userdebug/dev-keys'
+12-23 18:22:04.246  3520  3520 F DEBUG   : Revision: '0'
+12-23 18:22:04.246  3520  3520 F DEBUG   : ABI: 'x86_64'
+12-23 18:22:04.246  3520  3520 F DEBUG   : Guest architecture: 'arm64'
+12-23 18:22:04.246  3520  3520 F DEBUG   : Timestamp: 2026-12-23 18:22:03.635040344+0000
+12-23 18:22:04.246  3520  3520 F DEBUG   : Process uptime: 5s
+12-23 18:22:04.246  3520  3520 F DEBUG   : Cmdline: io.github.rl_realhyper.kite
+12-23 18:22:04.246  3520  3520 F DEBUG   : pid: 3415, tid: 3415, name: _realhyper.kite  >>> io.github.rl_realhyper.kite <<<
+12-23 18:22:04.246  3520  3520 F DEBUG   : uid: 10209
+12-23 18:22:04.246  3520  3520 F DEBUG   : signal 11 (SIGSEGV), code 2 (SEGV_ACCERR), fault addr 0x00007770f3c577c8
+12-23 18:22:04.246  3520  3520 F DEBUG   :     rax 000077742adf93d0  rbx 0000777320aecc30  rcx 000000005c000000  rdx 000000005c000000
+12-23 18:22:04.246  3520  3520 F DEBUG   :     r8  00000000fffffffc  r9  0000000000000000  r10 000077743f2f7021  r11 3a42270a432f678c
+12-23 18:22:04.246  3520  3520 F DEBUG   :     r12 000077743f2f7021  r13 0000000000000000  r14 0000777433aafc92  r15 0000000000000000
+12-23 18:22:04.246  3520  3520 F DEBUG   :     rdi 0000777320aecc30  rsi 0000777433aafc92
+12-23 18:22:04.246  3520  3520 F DEBUG   :     rbp 0000777310b16250  rsp 00007ffd20d9e1b8  rip 00007770f3c577c8
+12-23 18:22:04.246  3520  3520 F DEBUG   : 11 total frames
+12-23 18:22:04.246  3520  3520 F DEBUG   : backtrace:
+12-23 18:22:04.246  3520  3520 F DEBUG   :       #00 pc 0000000007b0e7c8  /data/app/~~kr-NGTP9mxqLQm65LzF5WQ==/io.github.rl_realhyper.kite-m4WjVPDBkUb9D04YsesWEA==/base.apk (offset 0x31a0000)
+12-23 18:22:04.246  3520  3520 F DEBUG   :       #01 pc 00000000000dfd9c  /system/lib64/libandroid_runtime.so (android::jnihelp::ThrowException(_JNIEnv*, char const*, char const*, ...)+316) (BuildId: 74e467b22a4c3107eac51948743c9977)
+12-23 18:22:04.246  3520  3520 F DEBUG   :       #02 pc 000000000001c60f  [anon:scudo:primary]
+12-23 18:22:04.246  3520  3520 F DEBUG   :       #03 pc 000000000018ca14  /system/lib64/libandroid_runtime.so (android::NativeOpenNonAssetFd(_JNIEnv*, _jclass*, long, int, _jstring*, _jlongArray*)+772) (BuildId: 74e467b22a4c3107eac51948743c9977)
+12-23 18:22:04.246  3520  3520 F DEBUG   :       #04 pc 0000000000000007  <unknown>
+12-23 18:22:04.246  3520  3520 F DEBUG   :       #05 pc 00000000001f7609  /system/framework/x86_64/boot-framework.oat (art_jni_trampoline+169) (BuildId: bc047a67a4076b80992fbdfabdfba12acbd1924a)
+12-23 18:22:04.246  3520  3520 F DEBUG   :       #06 pc 00000000007fb487  [stack]
+12-23 18:22:04.246  3520  3520 F DEBUG   :       #07 pc 0000000000287264  /system/framework/x86_64/boot-framework.oat (android.content.res.AssetManager.openNonAssetFd+196) (BuildId: bc047a67a4076b80992fbdfabdfba12acbd1924a)
+12-23 18:22:04.246  3520  3520 F DEBUG   :       #08 pc 00000000007fb487  [stack]
+12-23 18:22:04.246  3520  3520 F DEBUG   :       #09 pc 0000000000287417  /system/framework/x86_64/boot-framework.oat (android.content.res.AssetManager.openNonAssetFd+55) (BuildId: bc047a67a4076b80992fbdfabdfba12acbd1924a)
+12-23 18:22:04.246  3520  3520 F DEBUG   :       #10 pc 0000000000000002  <unknown>
+12-23 18:22:04.266  3520  3520 F DEBUG   :     x0  0000777320aecc30  x1  0000000000003006  x2  0000777080045c40  x3  00007770e7b46a60
+12-23 18:22:04.266  3520  3520 F DEBUG   :     x4  0000000000000000  x5  0000000000000001  x6  0000000000000000  x7  00007770e7b46809
+12-23 18:22:04.266  3520  3520 F DEBUG   :     x8  000077716fcb8bb0  x9  00007770e7b46a30  x10 00007770e7b46ab0  x11 00007770ec8e1485
+12-23 18:22:04.266  3520  3520 F DEBUG   :     x12 0000000000000008  x13 000000000051001b  x14 000000000000007f  x15 0000000000000000
+12-23 18:22:04.266  3520  3520 F DEBUG   :     x16 0000000000000000  x17 0000000000000000  x18 00007770e6348000  x19 0000777320aecc30
+12-23 18:22:04.266  3520  3520 F DEBUG   :     x20 00007770e7b46b38  x21 000077743f2f701d  x22 0000777320aecc30  x23 0000000000000000
+12-23 18:22:04.266  3520  3520 F DEBUG   :     x24 0000000000000001  x25 0000000000000000  x26 0000776e00054580  x27 0000000000000000
+12-23 18:22:04.266  3520  3520 F DEBUG   :     x28 0000000000000000  x29 00007770e7b46aa0  lr  00007770eec9d8a0  sp  00007770e7b469b0
+12-23 18:22:04.267  3520  3520 F DEBUG   :     pc  000077716fcb8bb0  pst 0000000000000000
+12-23 18:22:04.267  3520  3520 F DEBUG   :   
+12-23 18:22:04.267  3520  3520 F DEBUG   : 12 total frames
+12-23 18:22:04.267  3520  3520 F DEBUG   : backtrace:
+12-23 18:22:04.267  3520  3520 F DEBUG   :       #00 pc 00000000006b8bb0  /apex/com.android.art/lib64/libart.so (offset 0x200000)
+12-23 18:22:04.267  3520  3520 F DEBUG   :       #01 pc 0000000002b5489c  /data/app/~~kr-NGTP9mxqLQm65LzF5WQ==/io.github.rl_realhyper.kite-m4WjVPDBkUb9D04YsesWEA==/base.apk!libchrome.so (offset 0x31a0000) (BuildId: 2ed676f4637bc90bf61bf19c5f87a417b6603ce1)
+12-23 18:22:04.267  3520  3520 F DEBUG   :       #02 pc 0000000007f76a40  /data/app/~~kr-NGTP9mxqLQm65LzF5WQ==/io.github.rl_realhyper.kite-m4WjVPDBkUb9D04YsesWEA==/base.apk!libchrome.so (offset 0x31a0000) (BuildId: 2ed676f4637bc90bf61bf19c5f87a417b6603ce1)
+12-23 18:22:04.267  3520  3520 F DEBUG   :       #03 pc 0000000007f75f0c  /data/app/~~kr-NGTP9mxqLQm65LzF5WQ==/io.github.rl_realhyper.kite-m4WjVPDBkUb9D04YsesWEA==/base.apk!libchrome.so (offset 0x31a0000) (BuildId: 2ed676f4637bc90bf61bf19c5f87a417b6603ce1)
+12-23 18:22:04.267  3520  3520 F DEBUG   :       #04 pc 0000000007f67a54  /data/app/~~kr-NGTP9mxqLQm65LzF5WQ==/io.github.rl_realhyper.kite-m4WjVPDBkUb9D04YsesWEA==/base.apk!libchrome.so (offset 0x31a0000) (BuildId: 2ed676f4637bc90bf61bf19c5f87a417b6603ce1)
+12-23 18:22:04.267  3520  3520 F DEBUG   :       #05 pc 000000000a99dcf0  /data/app/~~kr-NGTP9mxqLQm65LzF5WQ==/io.github.rl_realhyper.kite-m4WjVPDBkUb9D04YsesWEA==/base.apk!libchrome.so (offset 0x31a0000) (BuildId: 2ed676f4637bc90bf61bf19c5f87a417b6603ce1)
+12-23 18:22:04.267  3520  3520 F DEBUG   :       #06 pc 000000000ae467a4  /data/app/~~kr-NGTP9mxqLQm65LzF5WQ==/io.github.rl_realhyper.kite-m4WjVPDBkUb9D04YsesWEA==/base.apk!libchrome.so (offset 0x31a0000) (BuildId: 2ed676f4637bc90bf61bf19c5f87a417b6603ce1)
+12-23 18:22:04.267  3520  3520 F DEBUG   :       #07 pc 000000000ae4a244  /data/app/~~kr-NGTP9mxqLQm65LzF5WQ==/io.github.rl_realhyper.kite-m4WjVPDBkUb9D04YsesWEA==/base.apk!libchrome.so (offset 0x31a0000) (BuildId: 2ed676f4637bc90bf61bf19c5f87a417b6603ce1)
+12-23 18:22:04.267  3520  3520 F DEBUG   :       #08 pc 000000000b373f8c  /data/app/~~kr-NGTP9mxqLQm65LzF5WQ==/io.github.rl_realhyper.kite-m4WjVPDBkUb9D04YsesWEA==/base.apk!libchrome.so (offset 0x31a0000) (BuildId: 2ed676f4637bc90bf61bf19c5f87a417b6603ce1)
+12-23 18:22:04.267  3520  3520 F DEBUG   :       #09 pc 00000000072527f0  /data/app/~~kr-NGTP9mxqLQm65LzF5WQ==/io.github.rl_realhyper.kite-m4WjVPDBkUb9D04YsesWEA==/base.apk!libchrome.so (offset 0x31a0000) (BuildId: 2ed676f4637bc90bf61bf19c5f87a417b6603ce1)
+12-23 18:22:04.267  3520  3520 F DEBUG   :       #10 pc 0000000002b58e00  /data/app/~~kr-NGTP9mxqLQm65LzF5WQ==/io.github.rl_realhyper.kite-m4WjVPDBkUb9D04YsesWEA==/base.apk!libchrome.so (offset 0x31a0000) (Java_J_N_V+3824) (BuildId: 2ed676f4637bc90bf61bf19c5f87a417b6603ce1)
+12-23 18:22:04.267  3520  3520 F DEBUG   :       #11 pc 0000000000004018  /system/lib64/arm64/libnative_bridge_vdso.so (BuildId: c7eb2dae1deb0f51d28b7a1c3619dca4)

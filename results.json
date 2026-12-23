@@ -1,0 +1,17 @@
+[
+ {
+  "name": "The app installs",
+  "ok": true,
+  "detail": "Performing Streamed Install\nSuccess"
+ },
+ {
+  "name": "The app opens",
+  "ok": false,
+  "detail": ""
+ },
+ {
+  "name": "Nothing crashed",
+  "ok": false,
+  "detail": "--------- beginning of crash / 12-23 18:22:03.293  3415  3415 F libc    : Fatal signal 11 (SIGSEGV), code 2 (SEGV_ACCERR), fault addr 0x7770f3c577c8 in tid 3415 (_realhyper.kite), pid 3415 (_realhyper.kite) / 12-23 18:22:04.246  3520  3520 F DEBUG   : *** *** *** *** *** *** *** *** *** *** *** *** "
+ }
+]
