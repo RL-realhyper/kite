@@ -63,8 +63,9 @@ async function openMenu() {
 }
 
 async function pressInList(pattern) {
-  for (let turn = 0; turn < 4; turn++) {
+  for (let turn = 0; turn < 5; turn++) {
     if (await press(pattern, 7000)) return true;
+    if (turn === 1) await press(/^more$/i, 1500);
     shell('input swipe 540 1900 540 900 300');
     await sleep(1000);
   }
@@ -129,12 +130,16 @@ await step('The menu opens', async () => {
   clean('The menu', list);
   shell('input swipe 540 1900 540 500 300');
   await sleep(1200);
+  await press(/^more$/i, 1500);
+  shell('input swipe 540 1900 540 500 300');
+  await sleep(1200);
   const rest = await look('5-menu-end');
   clean('The end of the menu', rest);
   await back();
 });
 for (const [name, item, expected] of [
-  ['Settings', /^settings$/i, /shield|appearance|search/i],
+  ['Settings', /^settings$/i, /make it yours|shield|appearance|search/i],
+  ['Make it yours', /^make it yours$/i, /look|appearance|theme|colou?r/i],
   ['Sync', /^sync$/i, /sync|code|device/i],
   ['VPN', /^vpn$/i, /mullvad|vpn/i],
   ['Workspaces', /^workspaces$/i, /workspace/i],
@@ -143,8 +148,8 @@ for (const [name, item, expected] of [
   ['Downloads', /^downloads$/i, /download/i],
   ['Bookmarks', /^bookmarks$/i, /bookmark/i],
   ['Shield', /^shield$/i, /shield|tracker/i],
-  ['Delete browsing data', /^delete browsing data$/i, /delete|time/i],
-  ['A private tab', /^new (incognito|private) tab$/i, /private|incognito/i],
+  ['Delete browsing data', /^(delete browsing data|delete data)$/i, /delete|time/i],
+  ['A private tab', /^(new (incognito|private) tab|private tab)$/i, /private|incognito/i],
 ]) {
   await step(`${name} opens`, async () => {
     await openMenu();
@@ -190,11 +195,14 @@ await step('The tab overview opens', async () => {
   await sleep(8000);
   await press(/tab_switcher_button$|switch or close tabs|open tabs|see \d+ tabs/i, 3000);
   const list = await look('8-tabs');
-  check('The tab overview opens', /search your tabs|standard tabs/i.test(words(list)), words(list));
+  check('The tab overview opens', /close all|search your tabs|standard tabs/i.test(words(list)), words(list));
   clean('The tab overview', list);
   await press(/^\d+ (private|incognito).*|private tabs|incognito tabs/i, 2500);
-  await look('8-tabs-private');
-  await back();
+  clean('The private tabs', await look('8-tabs-private'));
+  if (/close all/i.test(words(list))) {
+    await press(/^done$/i, 3000);
+    check('Done leaves the tab overview', !/close all/i.test(words(items())), words(items()));
+  } else await back();
 });
 await step('Dark colours', async () => {
   shell('cmd uimode night yes');
