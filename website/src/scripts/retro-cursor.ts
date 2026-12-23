@@ -1,7 +1,7 @@
 const STORAGE_KEY = 'kite-cursor';
 const GRID = 16;
 const TRAIL_PIXEL = 4;
-const PALETTE: Record<string, string> = { o: '#0E1A33', w: '#FFFFFF', b: '#6FB1FF', d: '#2F6BFF', y: '#FFD98A', r: '#F3A6C8' };
+const PALETTE: Record<string, string> = { o: '#0E1A33', w: '#FFFFFF', b: '#6FB1FF', d: '#2F6BFF', y: '#FFD98A', r: '#F3A6C8', c: '#D0303F', s: '#D9E6F8' };
 
 const ARROW = [
   'oo..............', 'obo.............', 'obbo............', 'obbbo...........', 'obbbbo..........', 'obbbbbo.........',
@@ -28,7 +28,52 @@ const CARET = [
   '.....odo........', '.....obo........', '.....obo........', '.....owo........', '..oooowoooo.....', '..owwwowwwo.....', '..ooooooooo.....', '................',
 ];
 
-interface Pixel { x: number; y: number; vx: number; vy: number; life: number; span: number; color: string; size: number }
+const HAND_CUFF_ROW = 13;
+
+interface Pixel { x: number; y: number; vx: number; vy: number; life: number; span: number; color: string; size: number; flake?: boolean }
+
+interface Costume {
+  arrow: string[];
+  pressed: string[];
+  hands: string[][];
+  caret: string[];
+  trail: string[];
+  burst: string[];
+  snows: boolean;
+}
+
+function recolour(rows: string[], colourAt: (x: number, y: number) => string): string[] {
+  return rows.map((row, y) => [...row].map((cell, x) => ('.o'.includes(cell) ? cell : colourAt(x, y))).join(''));
+}
+
+const candyCane = (x: number, y: number) => ((x + y) % 5 < 3 ? 'c' : 'w');
+const candyPole = (_x: number, y: number) => (y % 4 < 2 ? 'c' : 'w');
+const mitten = (_x: number, y: number) => {
+  if (y < HAND_CUFF_ROW) return 'c';
+  return y === HAND_CUFF_ROW ? 'w' : 's';
+};
+
+const RETRO: Costume = {
+  arrow: ARROW,
+  pressed: ARROW_DOWN,
+  hands: [HAND_A, HAND_B],
+  caret: CARET,
+  trail: ['#6FB1FF', '#FFD98A', '#F3A6C8', '#FFFFFF'],
+  burst: ['#2F6BFF', '#FFD98A'],
+  snows: false,
+};
+
+const CHRISTMAS: Costume = {
+  arrow: recolour(ARROW, candyCane),
+  pressed: recolour(ARROW_DOWN, candyCane),
+  hands: [recolour(HAND_A, mitten), recolour(HAND_B, mitten)],
+  caret: recolour(CARET, candyPole),
+  trail: ['#FFFFFF', '#BFDDFF', '#8FBDF5'],
+  burst: ['#D0303F', '#FFD98A', '#2F9E6B', '#FFFFFF'],
+  snows: true,
+};
+
+const costumeOfToday = () => (document.documentElement.hasAttribute('data-christmas') ? CHRISTMAS : RETRO);
 
 function paint(rows: string[], scale: number): string {
   const canvas = document.createElement('canvas');
@@ -60,14 +105,18 @@ class RetroCursor {
   private lastY = 0;
   private lastTime = 0;
   private travelled = 0;
-  private hand = [cursorValue(HAND_A, 5, 0, 'pointer'), cursorValue(HAND_B, 5, 1, 'pointer')];
+  private readonly hand: string[];
   private handFrame = 0;
   private handTimer = 0;
   private readonly moving = !matchMedia('(prefers-reduced-motion: reduce)').matches;
 
+  constructor(readonly costume: Costume) {
+    this.hand = costume.hands.map((rows, lift) => cursorValue(rows, 5, lift, 'pointer'));
+  }
+
   start() {
     this.sheet.replaceSync(`
-      html, body { --cursor-arrow: ${cursorValue(ARROW, 0, 0, 'default')}; --cursor-press: ${cursorValue(ARROW_DOWN, 1, 1, 'default')}; --cursor-text: ${cursorValue(CARET, 6, 8, 'text')}; }
+      html, body { --cursor-arrow: ${cursorValue(this.costume.arrow, 0, 0, 'default')}; --cursor-press: ${cursorValue(this.costume.pressed, 1, 1, 'default')}; --cursor-text: ${cursorValue(this.costume.caret, 6, 8, 'text')}; }
       html, html * { cursor: var(--cursor-arrow) !important; }
       html a, html a *, html button, html button *, html summary, html summary *, html label, html [role='button'] { cursor: var(--cursor-hand) !important; }
       html input, html textarea, html [contenteditable='true'] { cursor: var(--cursor-text) !important; }
@@ -129,17 +178,18 @@ class RetroCursor {
     this.lastY = event.clientY;
     if (this.travelled < 14) return;
     this.travelled = 0;
-    const colors = ['#6FB1FF', '#FFD98A', '#F3A6C8', '#FFFFFF'];
-    this.add({ x: event.clientX + 10, y: event.clientY + 18, vx: (Math.random() - 0.5) * 26, vy: 24 + Math.random() * 26, life: 0, span: 520, color: colors[Math.floor(Math.random() * colors.length)], size: TRAIL_PIXEL });
+    const { trail, snows } = this.costume;
+    this.add({ x: event.clientX + 10, y: event.clientY + 18, vx: (Math.random() - 0.5) * 26, vy: 24 + Math.random() * 26, life: 0, span: snows ? 900 : 520, color: trail[Math.floor(Math.random() * trail.length)], size: TRAIL_PIXEL, flake: snows });
   };
 
   private onDown = (event: PointerEvent) => {
     if (event.pointerType !== 'mouse') return;
     document.documentElement.classList.add('cursor-pressed');
     if (!this.moving) return;
+    const { burst } = this.costume;
     for (let i = 0; i < 8; i++) {
       const angle = (Math.PI / 4) * i;
-      this.add({ x: event.clientX, y: event.clientY, vx: Math.cos(angle) * 130, vy: Math.sin(angle) * 130, life: 0, span: 340, color: i % 2 ? '#FFD98A' : '#2F6BFF', size: i % 2 ? TRAIL_PIXEL : TRAIL_PIXEL + 2 });
+      this.add({ x: event.clientX, y: event.clientY, vx: Math.cos(angle) * 130, vy: Math.sin(angle) * 130, life: 0, span: 340, color: burst[i % burst.length], size: i % 2 ? TRAIL_PIXEL : TRAIL_PIXEL + 2 });
     }
   };
 
@@ -166,7 +216,15 @@ class RetroCursor {
       pixel.y += (pixel.vy * elapsed) / 1000;
       ctx.globalAlpha = Math.max(0, Math.ceil((1 - pixel.life / pixel.span) * 4) / 4);
       ctx.fillStyle = pixel.color;
-      ctx.fillRect(Math.round(pixel.x / 2) * 2, Math.round(pixel.y / 2) * 2, pixel.size, pixel.size);
+      const left = Math.round(pixel.x / 2) * 2;
+      const top = Math.round(pixel.y / 2) * 2;
+      if (pixel.flake) {
+        ctx.fillRect(left - 4, top, 10, 2);
+        ctx.fillRect(left, top - 4, 2, 10);
+        ctx.fillRect(left - 2, top - 2, 6, 6);
+      } else {
+        ctx.fillRect(left, top, pixel.size, pixel.size);
+      }
     }
     ctx.globalAlpha = 1;
     this.frame = this.pixels.length ? requestAnimationFrame(this.draw) : 0;
@@ -179,9 +237,13 @@ const supported = () => matchMedia('(hover: hover) and (pointer: fine)').matches
 const wanted = () => localStorage.getItem(STORAGE_KEY) !== 'off';
 
 function sync() {
+  if (cursor && cursor.costume !== costumeOfToday()) {
+    cursor.stop();
+    cursor = null;
+  }
   if (wanted() && supported()) {
     if (!cursor) {
-      cursor = new RetroCursor();
+      cursor = new RetroCursor(costumeOfToday());
       cursor.start();
     }
   } else {

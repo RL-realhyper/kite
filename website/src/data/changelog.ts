@@ -807,7 +807,7 @@ export const changelog: ChangelogRelease[] = [
           {
             date: '2026-12-23',
             changes: {
-              Added: ['At Christmas the website dresses up: snow, lights under the menu bar, a Santa hat on the kite, snowy hills and northern lights. It starts on 25 December and goes away by itself after the 26th.'],
+              Added: ['At Christmas the website dresses up: snow, lights under the menu bar, a Santa hat on the kite, snowy hills and northern lights. The retro cursor joins in with a candy cane arrow, a red mitten and a trail of snowflakes. It starts on 25 December and goes away by itself after the 26th.'],
             },
           },
           {
