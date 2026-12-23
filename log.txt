@@ -1,0 +1,52 @@
+W/Monkey  ( 4657): args: [-p, io.github.rl_realhyper.kite, -c, android.intent.category.LAUNCHER, 1]
+W/Monkey  ( 4657):  arg: "io.github.rl_realhyper.kite"
+W/Monkey  ( 4657): data="io.github.rl_realhyper.kite"
+W/linker  ( 4769): Warning: "/data/app/~~RVdbqo22jyImOCn3PaAvBg==/io.github.rl_realhyper.kite-MvdANP4sCOhO-pjBNsfIdw==/base.apk!/lib/arm64-v8a/libchromium_android_linker.so" unused DT entry: unknown processor-specific (type 0x70000001 arg 0x0) (ignoring)
+E/cr_ChromiumAndroidLinker( 4769): AndroidDlopenExt: android_dlopen_ext: dlopen failed: reserved address space 51060736 smaller than 252387328 bytes needed for "/data/app/~~RVdbqo22jyImOCn3PaAvBg==/io.github.rl_realhyper.kite-MvdANP4sCOhO-pjBNsfIdw==/base.apk!/lib/arm64-v8a/libchrome.so"
+E/cr_ChromiumAndroidLinker( 4769): LoadWithDlopenExt: android_dlopen_ext() error
+E/cr_ChromiumAndroidLinker( 4769): LoadLibrary: Failed to load native library: libchrome.so
+E/cr_Linker( 4769): Unable to load with Linker, using the system linker instead
+W/linker  ( 4769): Warning: "/data/app/~~RVdbqo22jyImOCn3PaAvBg==/io.github.rl_realhyper.kite-MvdANP4sCOhO-pjBNsfIdw==/base.apk!/lib/arm64-v8a/libchrome.so" unused DT entry: unknown processor-specific (type 0x70000001 arg 0x0) (ignoring)
+F/libc    ( 4769): Fatal signal 4 (SIGILL), code -6 (SI_TKILL) in tid 4769 (_realhyper.kite), pid 4769 (_realhyper.kite)
+F/DEBUG   ( 4914): pid: 4769, tid: 4769, name: _realhyper.kite  >>> io.github.rl_realhyper.kite <<<
+W/ActivityTaskManager(  519):   Force finishing activity io.github.rl_realhyper.kite/com.google.android.apps.chrome.Main
+W/ActivityTaskManager(  519): Activity top resumed state loss timeout for ActivityRecord{dc558c2 u0 io.github.rl_realhyper.kite/com.google.android.apps.chrome.Main t-1 f}}
+W/GCM     ( 1223): Unexpected forwarded intent: Intent { act=android.intent.action.PACKAGE_ADDED dat=package:io.github.rl_realhyper.kite flg=0x4000010 cmp=com.google.android.gms/.chimera.PersistentIntentOperationService (has extras) }
+W/GCM     ( 1223): Unexpected forwarded intent: Intent { act=android.intent.action.PACKAGE_ADDED dat=package:io.github.rl_realhyper.kite flg=0x4000010 cmp=com.google.android.gms/.chimera.PersistentIntentOperationService (has extras) }
+W/BroadcastQueue(  519): Background execution not allowed: receiving Intent { act=android.intent.action.PACKAGE_ADDED dat=package:io.github.rl_realhyper.kite flg=0x4000010 (has extras) } to com.google.android.packageinstaller/com.android.packageinstaller.PackageInstalledReceiver
+W/BroadcastQueue(  519): Background execution not allowed: receiving Intent { act=android.intent.action.PACKAGE_ADDED dat=package:io.github.rl_realhyper.kite flg=0x4000010 (has extras) } to com.google.android.gms/.games.chimera.GamesSystemBroadcastReceiverProxy
+W/BroadcastQueue(  519): Background execution not allowed: receiving Intent { act=android.intent.action.PACKAGE_ADDED dat=package:io.github.rl_realhyper.kite flg=0x4000010 (has extras) } to com.google.android.gms/.gass.chimera.PackageChangeBroadcastReceiver
+W/BroadcastQueue(  519): Background execution not allowed: receiving Intent { act=android.intent.action.PACKAGE_ADDED dat=package:io.github.rl_realhyper.kite flg=0x4000010 (has extras) } to com.google.android.gms/.chimera.GmsIntentOperationService$PersistentTrustedReceiver
+W/BroadcastQueue(  519): Background execution not allowed: receiving Intent { act=android.intent.action.PACKAGE_ADDED dat=package:io.github.rl_realhyper.kite flg=0x4000010 (has extras) } to com.google.android.googlequicksearchbox/com.google.android.apps.gsa.googlequicksearchbox.GelStubAppWatcher
+W/BroadcastQueue(  519): Background execution not allowed: receiving Intent { act=android.intent.action.PACKAGE_ADDED dat=package:io.github.rl_realhyper.kite flg=0x4000010 (has extras) } to com.google.android.ims/.receivers.RcsAutoStartReceiver
+W/linker  ( 6057): Warning: "/data/app/~~RVdbqo22jyImOCn3PaAvBg==/io.github.rl_realhyper.kite-MvdANP4sCOhO-pjBNsfIdw==/base.apk!/lib/arm64-v8a/libchromium_android_linker.so" unused DT entry: unknown processor-specific (type 0x70000001 arg 0x0) (ignoring)
+E/cr_ChromiumAndroidLinker( 6057): AndroidDlopenExt: android_dlopen_ext: dlopen failed: reserved address space 51060736 smaller than 252387328 bytes needed for "/data/app/~~RVdbqo22jyImOCn3PaAvBg==/io.github.rl_realhyper.kite-MvdANP4sCOhO-pjBNsfIdw==/base.apk!/lib/arm64-v8a/libchrome.so"
+E/cr_ChromiumAndroidLinker( 6057): LoadWithDlopenExt: android_dlopen_ext() error
+E/cr_ChromiumAndroidLinker( 6057): LoadLibrary: Failed to load native library: libchrome.so
+E/cr_Linker( 6057): Unable to load with Linker, using the system linker instead
+W/linker  ( 6057): Warning: "/data/app/~~RVdbqo22jyImOCn3PaAvBg==/io.github.rl_realhyper.kite-MvdANP4sCOhO-pjBNsfIdw==/base.apk!/lib/arm64-v8a/libchrome.so" unused DT entry: unknown processor-specific (type 0x70000001 arg 0x0) (ignoring)
+F/libc    ( 6057): Fatal signal 4 (SIGILL), code -6 (SI_TKILL) in tid 6057 (_realhyper.kite), pid 6057 (_realhyper.kite)
+F/DEBUG   ( 6096): pid: 6057, tid: 6057, name: _realhyper.kite  >>> io.github.rl_realhyper.kite <<<
+W/ActivityTaskManager(  519):   Force finishing activity io.github.rl_realhyper.kite/com.google.android.apps.chrome.IntentDispatcher
+W/ActivityManager(  519): Ignoring remove of inactive process: ProcessRecord{1f7d597 0:io.github.rl_realhyper.kite/u0a167}
+W/ActivityTaskManager(  519): Activity top resumed state loss timeout for ActivityRecord{638c1d8 u0 io.github.rl_realhyper.kite/com.google.android.apps.chrome.IntentDispatcher t-1 f}}
+W/linker  ( 6841): Warning: "/data/app/~~RVdbqo22jyImOCn3PaAvBg==/io.github.rl_realhyper.kite-MvdANP4sCOhO-pjBNsfIdw==/base.apk!/lib/arm64-v8a/libchromium_android_linker.so" unused DT entry: unknown processor-specific (type 0x70000001 arg 0x0) (ignoring)
+E/cr_ChromiumAndroidLinker( 6841): AndroidDlopenExt: android_dlopen_ext: dlopen failed: reserved address space 51060736 smaller than 252387328 bytes needed for "/data/app/~~RVdbqo22jyImOCn3PaAvBg==/io.github.rl_realhyper.kite-MvdANP4sCOhO-pjBNsfIdw==/base.apk!/lib/arm64-v8a/libchrome.so"
+E/cr_ChromiumAndroidLinker( 6841): LoadWithDlopenExt: android_dlopen_ext() error
+E/cr_ChromiumAndroidLinker( 6841): LoadLibrary: Failed to load native library: libchrome.so
+E/cr_Linker( 6841): Unable to load with Linker, using the system linker instead
+W/linker  ( 6841): Warning: "/data/app/~~RVdbqo22jyImOCn3PaAvBg==/io.github.rl_realhyper.kite-MvdANP4sCOhO-pjBNsfIdw==/base.apk!/lib/arm64-v8a/libchrome.so" unused DT entry: unknown processor-specific (type 0x70000001 arg 0x0) (ignoring)
+F/libc    ( 6841): Fatal signal 4 (SIGILL), code -6 (SI_TKILL) in tid 6841 (_realhyper.kite), pid 6841 (_realhyper.kite)
+F/DEBUG   ( 6871): pid: 6841, tid: 6841, name: _realhyper.kite  >>> io.github.rl_realhyper.kite <<<
+W/ActivityTaskManager(  519):   Force finishing activity io.github.rl_realhyper.kite/com.google.android.apps.chrome.IntentDispatcher
+W/ActivityTaskManager(  519): Activity top resumed state loss timeout for ActivityRecord{7c5325d u0 io.github.rl_realhyper.kite/com.google.android.apps.chrome.IntentDispatcher t-1 f}}
+W/linker  ( 6969): Warning: "/data/app/~~RVdbqo22jyImOCn3PaAvBg==/io.github.rl_realhyper.kite-MvdANP4sCOhO-pjBNsfIdw==/base.apk!/lib/arm64-v8a/libchromium_android_linker.so" unused DT entry: unknown processor-specific (type 0x70000001 arg 0x0) (ignoring)
+E/cr_ChromiumAndroidLinker( 6969): AndroidDlopenExt: android_dlopen_ext: dlopen failed: reserved address space 51060736 smaller than 252387328 bytes needed for "/data/app/~~RVdbqo22jyImOCn3PaAvBg==/io.github.rl_realhyper.kite-MvdANP4sCOhO-pjBNsfIdw==/base.apk!/lib/arm64-v8a/libchrome.so"
+E/cr_ChromiumAndroidLinker( 6969): LoadWithDlopenExt: android_dlopen_ext() error
+E/cr_ChromiumAndroidLinker( 6969): LoadLibrary: Failed to load native library: libchrome.so
+E/cr_Linker( 6969): Unable to load with Linker, using the system linker instead
+W/linker  ( 6969): Warning: "/data/app/~~RVdbqo22jyImOCn3PaAvBg==/io.github.rl_realhyper.kite-MvdANP4sCOhO-pjBNsfIdw==/base.apk!/lib/arm64-v8a/libchrome.so" unused DT entry: unknown processor-specific (type 0x70000001 arg 0x0) (ignoring)
+F/libc    ( 6969): Fatal signal 4 (SIGILL), code -6 (SI_TKILL) in tid 6969 (_realhyper.kite), pid 6969 (_realhyper.kite)
+F/DEBUG   ( 6998): pid: 6969, tid: 6969, name: _realhyper.kite  >>> io.github.rl_realhyper.kite <<<
+W/ActivityTaskManager(  519):   Force finishing activity io.github.rl_realhyper.kite/com.google.android.apps.chrome.IntentDispatcher
+W/ActivityTaskManager(  519): Activity top resumed state loss timeout for ActivityRecord{c45e744 u0 io.github.rl_realhyper.kite/com.google.android.apps.chrome.IntentDispatcher t-1 f}}

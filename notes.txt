@@ -1,0 +1,21 @@
+Phone: Android 11, x86_64,x86,arm64-v8a,armeabi-v7a,armeabi
+
+1-first-start: Apps list · Wednesday, Dec 23 · 57°F · Messages · Chrome · Search · Voice search
+
+3-new-tab: Apps list · Wednesday, Dec 23 · 57°F · Messages · Chrome · Search · Voice search
+
+4-page: Apps list · Wednesday, Dec 23 · 57°F · Messages · Chrome · Search · Voice search
+
+5-menu: Apps list · Wednesday, Dec 23 · 57°F · Messages · Chrome · Search · Voice search
+
+6-settings: Search settings · Close · Add another email account · Set up your personal or work email · Network &amp; internet · Wi‑Fi, mobile, data usage, and hotspot · Connected devices · Bluetooth, Android Auto · Apps &amp; notifications · Recent apps, default apps · Battery · 100% · Display · Wallpaper, sleep, font size · Sound · Volume, vibration, Do Not Disturb · Storage · 52% used - 7.64 GB free · Privacy · Permissions, account activity, personal data · Location
+
+6-settings-more: Search settings · Apps &amp; notifications · Recent apps, default apps · Battery · 100% · Display · Wallpaper, sleep, font size · Sound · Volume, vibration, Do Not Disturb · Storage · 52% used - 7.64 GB free · Privacy · Permissions, account activity, personal data · Location · On - 2 apps have access to location · Security · Screen lock, fingerprint · Accounts · No accounts added · Accessibility · Screen readers, display, interaction controls · Digital Wellbeing &amp; parental controls · Screen time, app timers, bedtime schedules · Google · Services &amp; preferences
+
+7-tabs: Apps list · Calendar · Camera · Chrome · Clock · Contacts · Drive · Files · Gmail · Google · Kite · Maps · Messages · Phone · Photos · Play Movies &amp; TV · Settings · YouTube · YT Music · Search · Voice search
+
+7-tabs-private: Apps list · Calendar · Camera · Chrome · Clock · Contacts · Drive · Files · Gmail · Google · Kite · Maps · Messages · Phone · Photos · Play Movies &amp; TV · Settings · YouTube · YT Music · Search · Voice search
+
+8-dark: Apps list · Wednesday, Dec 23 · 57°F · Messages · Chrome · Search · Voice search
+
+9-tablet: Apps list · Wednesday, Dec 23 · 57°F · Search · Voice search · Messages · Chrome

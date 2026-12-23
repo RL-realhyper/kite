@@ -1,0 +1,52 @@
+[
+ {
+  "name": "The app installs",
+  "ok": true,
+  "detail": "Performing Streamed Install\nSuccess"
+ },
+ {
+  "name": "The app opens",
+  "ok": false,
+  "detail": "Apps list · Wednesday, Dec 23 · 57°F · Messages · Chrome · Search · Voice search"
+ },
+ {
+  "name": "The new tab page shows",
+  "ok": false,
+  "detail": "Apps list · Wednesday, Dec 23 · 57°F · Messages · Chrome · Search · Voice search"
+ },
+ {
+  "name": "A page opens",
+  "ok": false,
+  "detail": "Apps list · Wednesday, Dec 23 · 57°F · Messages · Chrome · Search · Voice search"
+ },
+ {
+  "name": "The menu opens",
+  "ok": false,
+  "detail": "Apps list · Wednesday, Dec 23 · 57°F · Messages · Chrome · Search · Voice search"
+ },
+ {
+  "name": "Settings open",
+  "ok": true,
+  "detail": "Search settings · Close · Add another email account · Set up your personal or work email · Network &amp; internet · Wi‑Fi, mobile, data usage, and hotspot · Connected devices · Bluetooth, Android Auto · Apps &amp; notifications · Recent apps, default apps · Battery · 100% · Display · Wallpaper, slee"
+ },
+ {
+  "name": "The tab overview opens",
+  "ok": true,
+  "detail": "Apps list · Calendar · Camera · Chrome · Clock · Contacts · Drive · Files · Gmail · Google · Kite · Maps · Messages · Phone · Photos · Play Movies &amp; TV · Settings · YouTube · YT Music · Search · Voice search"
+ },
+ {
+  "name": "It keeps running in dark colours",
+  "ok": false,
+  "detail": ""
+ },
+ {
+  "name": "It works on a tablet",
+  "ok": false,
+  "detail": "Apps list · Wednesday, Dec 23 · 57°F · Search · Voice search · Messages · Chrome"
+ },
+ {
+  "name": "Nothing crashed",
+  "ok": false,
+  "detail": "--------- beginning of crash / 12-23 18:03:29.592  4769  4769 F libc    : Fatal signal 4 (SIGILL), code -6 (SI_TKILL) in tid 4769 (_realhyper.kite), pid 4769 (_realhyper.kite) / 12-23 18:03:29.687  4914  4914 F DEBUG   : *** *** *** *** *** *** *** *** *** *** *** *** *** *** *** *** / 12-23 18:03:2"
+ }
+]
