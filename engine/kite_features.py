@@ -1371,6 +1371,18 @@ RESTORE_NOTICE = "chrome/browser/ui/ui_features.cc"
 RESTORE_NOTICE_ON = "BASE_FEATURE(kSessionRestoreInfobar, base::FEATURE_ENABLED_BY_DEFAULT);"
 RESTORE_NOTICE_OFF = RESTORE_NOTICE_ON.replace("ENABLED", "DISABLED")
 
+GEMINI = "chrome/common/chrome_features.cc"
+GEMINI_ON = """BASE_FEATURE(kGlic,
+#if BUILDFLAG(IS_MAC) || BUILDFLAG(IS_WIN) || BUILDFLAG(IS_CHROMEOS) || \\
+    BUILDFLAG(IS_ANDROID)
+             base::FEATURE_ENABLED_BY_DEFAULT
+"""
+GEMINI_OFF = GEMINI_ON.replace("ENABLED", "DISABLED")
+
+
+def no_gemini(src):
+    replace_once(src / GEMINI, GEMINI_ON, GEMINI_OFF)
+
 
 def restore_after_crash(src):
     replace_once(src / RESTORE_NOTICE, RESTORE_NOTICE_ON, RESTORE_NOTICE_OFF)
@@ -1494,6 +1506,7 @@ def apply_android(src, kite):
     copy_native_files(src, kite, shared.union(ANDROID_SERVICES))
     rules = add_shield(src, kite, android=True)
     quiet_shield_on_android(src)
+    no_gemini(src)
     add_search_engines(src, kite)
     use_kite_icon(src, kite)
     add_farbling(src, kite)
@@ -1552,6 +1565,7 @@ def apply(src, kite):
     name_profile_settings(src)
     register_prefs(src)
     restore_after_crash(src)
+    no_gemini(src)
     stop_leak_lookups(src)
     add_profiles(src)
     choose_install_folder(src)

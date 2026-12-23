@@ -276,6 +276,7 @@ export const changelog: ChangelogRelease[] = [
           {
             date: '2026-12-23',
             changes: {
+              Fixed: ['Google’s Gemini button is switched off for good on Windows, Mac and Android.'],
               Security: ['On Android, your passwords are encrypted with a key that only Android’s own key store can open, and Kite asks for your screen lock before it shows, copies or saves them.'],
             },
           },

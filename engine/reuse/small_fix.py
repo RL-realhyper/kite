@@ -15,7 +15,10 @@ import edits
 
 
 CODE = ["toolbar_buttons.cc"]
-EDITS = [[kite_features.RESTORE_NOTICE, kite_features.RESTORE_NOTICE_ON, kite_features.RESTORE_NOTICE_OFF]]
+EDITS = [
+    [kite_features.RESTORE_NOTICE, kite_features.RESTORE_NOTICE_ON, kite_features.RESTORE_NOTICE_OFF],
+    [kite_features.GEMINI, kite_features.GEMINI_ON, kite_features.GEMINI_OFF],
+]
 
 
 def drawings():
