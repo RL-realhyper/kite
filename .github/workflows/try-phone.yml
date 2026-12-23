@@ -71,7 +71,7 @@ jobs:
         run: |
           mkdir -p shots
           cp about.txt permissions.txt shots/ || true
-          tail -n 60 emulator.log > shots/emulator.txt || true
+          { grep -v VkPhysicalDevice emulator.log | tail -n 150; pgrep -af 'avd kite' || echo 'phone is off'; free -m; sudo dmesg | grep -iE 'oom|killed|segfault' | tail -n 10; } > shots/emulator.txt 2>&1 || true
           cp -r shots "${RUNNER_TEMP}/shots"
           git checkout -q --orphan phone-pictures-${{ matrix.phone.api }}
           git rm -rqf . > /dev/null

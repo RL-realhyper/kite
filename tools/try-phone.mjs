@@ -78,9 +78,22 @@ async function pressInList(pattern) {
   return false;
 }
 
+const phoneIsOn = () => adb('get-state').stdout?.trim() === 'device';
+const statusBar = () => {
+  const bars = shell('dumpsys window').match(/type=statusBars[^\n]*?frame=\[0,0\]\[\d+,(\d+)\]/);
+  const hole = shell('dumpsys display').match(/DisplayCutout\{insets=Rect\(\d+, (\d+)/);
+  return { bar: Number(bars?.[1] ?? 0), hole: Number(hole?.[1] ?? 0) };
+};
+
 let opened = false;
+let phoneLost = false;
 async function step(name, work) {
-  if (!opened && results.length > 1) return;
+  if (phoneLost || (!opened && results.length > 1)) return;
+  if (!phoneIsOn()) {
+    phoneLost = true;
+    check('The test phone stays on', false, `it shut down before: ${name}`);
+    return;
+  }
   try { await work(); } catch (error) { check(name, false, error.message); }
 }
 
@@ -91,6 +104,16 @@ notes.push(`Phone: Android ${shell('getprop ro.build.version.release').trim()}, 
 const installed = adb('install', '-r', app);
 check('The app installs', /Success/.test(installed.stdout), `${installed.stdout} ${installed.stderr}`.trim());
 if (app.includes('arm64')) shell('echo "chrome --js-flags=--jitless" > /data/local/tmp/chrome-command-line');
+let bar = statusBar();
+notes.push(`Status bar ${bar.bar}, camera hole ${bar.hole}`);
+if (bar.bar < bar.hole) {
+  adb('reboot');
+  adb('wait-for-device');
+  for (let turn = 0; turn < 60 && shell('getprop sys.boot_completed').trim() !== '1'; turn++) await sleep(3000);
+  await sleep(15000);
+  bar = statusBar();
+  notes.push(`After a restart: status bar ${bar.bar}, camera hole ${bar.hole}`);
+}
 shell('settings put global animator_duration_scale 0');
 shell('logcat -c');
 
@@ -133,7 +156,7 @@ await step('Boxes from a page can be closed', async () => {
 await step('The menu opens', async () => {
   await openMenu();
   const list = await look('5-menu');
-  check('The menu opens', /new tab/i.test(words(list)), words(list));
+  check('The menu opens', /make it yours/i.test(words(list)), words(list));
   clean('The menu', list);
   shell('input swipe 540 1900 540 500 300');
   await sleep(1200);
@@ -159,6 +182,10 @@ for (const [name, item, expected] of [
   ['A private tab', /^(new (incognito|private) tab|private tab)$/i, /private|incognito/i],
 ]) {
   await step(`${name} opens`, async () => {
+    if (name === 'Shield') {
+      shell(`am start -a android.intent.action.VIEW -d http://10.0.2.2:8099/ -p ${packageName}`);
+      await sleep(8000);
+    }
     await openMenu();
     const found = await pressInList(item);
     const list = await look(`6-${name.toLowerCase().replaceAll(' ', '-')}`);
@@ -241,6 +268,7 @@ await step('It works on a tablet', async () => {
   check('It works on a tablet', running() && list.length > 3, words(list));
 });
 
+notes.push(`Status bar at the end ${JSON.stringify(statusBar())}`);
 const crashes = shell('logcat -d -b crash').trim();
 const broken = [...crashes.matchAll(/>>> (\S+) <<</g)].map(([, name]) => name).filter((name) => name.startsWith(packageName));
 check('The app itself never crashed', !broken.some((name) => !name.includes('sandboxed_process')) && !/FATAL EXCEPTION/.test(crashes), broken.join(' · '));
