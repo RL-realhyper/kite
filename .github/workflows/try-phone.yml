@@ -16,8 +16,16 @@ concurrency:
 
 jobs:
   try:
-    name: Test on a phone
+    name: Android ${{ matrix.phone.android }}
     runs-on: ubuntu-latest
+    strategy:
+      fail-fast: false
+      matrix:
+        phone:
+          - { android: '13', api: 33 }
+          - { android: '14', api: 34 }
+          - { android: '15', api: 35 }
+          - { android: '16', api: 36 }
     timeout-minutes: 45
     permissions:
       contents: write
@@ -47,7 +55,7 @@ jobs:
           sudo udevadm control --reload-rules
           sudo udevadm trigger --name-match=kvm
           export PATH="${ANDROID_HOME}/cmdline-tools/latest/bin:${ANDROID_HOME}/platform-tools:${ANDROID_HOME}/emulator:${PATH}"
-          image='system-images;android-30;google_apis;x86_64'
+          image='system-images;android-${{ matrix.phone.api }};google_apis;x86_64'
           export ANDROID_AVD_HOME="${RUNNER_TEMP}/phones"
           mkdir -p "${ANDROID_AVD_HOME}"
           sdkmanager --install emulator platform-tools "${image}" > /dev/null < /dev/null
@@ -68,7 +76,7 @@ jobs:
           cp about.txt permissions.txt shots/ || true
           tail -n 60 emulator.log > shots/emulator.txt || true
           cp -r shots "${RUNNER_TEMP}/shots"
-          git checkout -q --orphan phone-pictures
+          git checkout -q --orphan phone-pictures-${{ matrix.phone.api }}
           git rm -rqf . > /dev/null
           rm -rf ./*
           cp "${RUNNER_TEMP}"/shots/* .
@@ -76,4 +84,4 @@ jobs:
           git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
           git add -A
           git commit -qm "Pictures of the latest app"
-          git push -qf origin phone-pictures
+          git push -qf origin phone-pictures-${{ matrix.phone.api }}

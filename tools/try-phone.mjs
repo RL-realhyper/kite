@@ -24,8 +24,8 @@ function items() {
   return [...xml.matchAll(/<node [^>]*>/g)].map(([node]) => {
     const value = (key) => node.match(new RegExp(` ${key}="([^"]*)"`))?.[1] ?? '';
     const [left, top, right, bottom] = (value('bounds').match(/\d+/g) ?? [0, 0, 0, 0]).map(Number);
-    return { text: value('text'), label: value('content-desc'), id: value('resource-id').split('/').pop(), x: (left + right) / 2, y: (top + bottom) / 2 };
-  });
+    return { from: value('package'), text: value('text'), label: value('content-desc'), id: value('resource-id').split('/').pop(), x: (left + right) / 2, y: (top + bottom) / 2 };
+  }).filter(({ from }) => from === packageName || from.includes('permissioncontroller'));
 }
 
 const words = (list) => list.map(({ text, label }) => text || label).filter(Boolean).join(' · ');
@@ -46,7 +46,9 @@ async function press(pattern, wait) {
   return found;
 }
 
+let opened = false;
 async function step(name, work) {
+  if (!opened && results.length > 1) return;
   try { await work(); } catch (error) { check(name, false, error.message); }
 }
 
@@ -62,7 +64,8 @@ await step('The app opens', async () => {
   shell(`monkey -p ${packageName} -c android.intent.category.LAUNCHER 1`);
   await sleep(25000);
   const list = await look('1-first-start');
-  check('The app opens', running() && list.length > 3, words(list));
+  opened = Boolean(running()) && list.length > 3;
+  check('The app opens', opened, words(list));
 });
 await step('The first start can be finished', async () => {
   for (let turn = 1; turn <= 10; turn++) {
