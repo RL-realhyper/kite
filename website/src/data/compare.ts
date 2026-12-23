@@ -1,3 +1,5 @@
+import { isOut } from './platforms';
+
 export type Verdict = 'yes' | 'part' | 'no' | 'soon';
 export type Cell = [Verdict, string];
 export interface Row { label: string; cells: Cell[] }
@@ -12,6 +14,8 @@ export const others = [
   { id: 'brave', name: 'Brave', ads: 0, note: 'Brave blocks these ads too, so both sides look the same.', card: 'The closest to Kite: it blocks ads and trackers from the start and has been around for years. It also has sponsored new-tab pictures, crypto features and its own paid VPN, which Kite doesn’t.' },
 ] as const;
 
+const mine = (after: Cell, before: Cell): Cell => (isOut ? after : before);
+
 const every = (cell: Cell): Cell[] => others.map(() => cell);
 
 export const groups: { title: string; rows: Row[] }[] = [
@@ -25,17 +29,17 @@ export const groups: { title: string; rows: Row[] }[] = [
     { label: 'Usage data sent to the maker', cells: [['yes', 'None, ever'], ['part', 'Reports you can turn off'], ['no', 'Some is always sent'], ['part', 'Sent, unless you turn it off'], ['part', 'Follows your Apple settings'], ['part', 'Anonymous, can be turned off']] },
   ] },
   { title: 'Built in', rows: [
-    { label: 'VPN', cells: [['soon', 'With your own Mullvad account'], ['no', 'None'], ['part', '5 GB a month, with an account'], ['part', '50 GB a month in some countries, with an account'], ['part', 'Private Relay, with paid iCloud+'], ['part', 'Paid, from $9.99 a month']] },
-    { label: 'Sync', cells: [['soon', 'With a 12-word code, no account'], ['part', 'Needs a Google account'], ['part', 'Needs a Microsoft account'], ['part', 'Needs a Mozilla account'], ['part', 'Needs an Apple account'], ['yes', 'With a code, no account']] },
+    { label: 'VPN', cells: [mine(['yes', 'With your own Mullvad account'], ['soon', 'With your own Mullvad account']), ['no', 'None'], ['part', '5 GB a month, with an account'], ['part', '50 GB a month in some countries, with an account'], ['part', 'Private Relay, with paid iCloud+'], ['part', 'Paid, from $9.99 a month']] },
+    { label: 'Sync', cells: [mine(['yes', 'With a 12-word code, no account'], ['soon', 'With a 12-word code, no account']), ['part', 'Needs a Google account'], ['part', 'Needs a Microsoft account'], ['part', 'Needs a Mozilla account'], ['part', 'Needs an Apple account'], ['yes', 'With a code, no account']] },
     { label: 'Open source', cells: [['yes', 'All of it'], ['part', 'Built on open Chromium'], ['part', 'Built on open Chromium'], ['yes', 'All of it'], ['part', 'Only the engine'], ['yes', 'The whole browser']] },
   ] },
   { title: 'Where the others are ahead', rows: [
-    { label: 'Ready to use today', cells: [['no', 'Not yet'], ...every(['yes', 'Yes'])] },
+    { label: 'Ready to use today', cells: [mine(['yes', 'Yes'], ['no', 'Not yet']), ...every(['yes', 'Yes'])] },
     { label: 'Proven over time', cells: [['no', 'Brand new'], ['yes', 'Since 2008'], ['yes', 'Since 2015'], ['yes', 'Since 2004'], ['yes', 'Since 2003'], ['yes', 'Since 2016']] },
-    { label: 'Updates itself', cells: [['soon', 'Still being built'], ...every(['yes', 'Yes'])] },
+    { label: 'Updates itself', cells: [mine(['yes', 'Yes'], ['soon', 'Still being built']), ...every(['yes', 'Yes'])] },
     { label: 'Installers your computer trusts', cells: [['no', 'You’ll see a warning first'], ...every(['yes', 'Yes'])] },
     { label: 'Netflix and other protected video', cells: [['no', 'Not supported'], ...every(['yes', 'Yes'])] },
-    { label: 'Extension store', cells: [['soon', 'Chrome Web Store'], ...every(['yes', 'Yes'])] },
+    { label: 'Extension store', cells: [mine(['yes', 'Chrome Web Store'], ['soon', 'Chrome Web Store']), ...every(['yes', 'Yes'])] },
     { label: 'iPhone and iPad', cells: [['no', 'Not available'], ...every(['yes', 'Yes'])] },
   ] },
 ];

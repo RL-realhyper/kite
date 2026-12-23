@@ -1,8 +1,9 @@
 ---
 import Prose from '../../layouts/Prose.astro';
+import { isOut } from '../../data/platforms';
 ---
 <Prose title="Move to Kite" lede="Bring your things from Chrome, Edge, Brave, Firefox and other browsers. Everything stays on your computer, and your old browser isn’t changed.">
-  <p><strong>Where it stands:</strong> importing is written and comes with the next test builds. It hasn’t been tested in a finished build yet. <a href="/status/">See what works today.</a></p>
+  <p><strong>Where it stands:</strong> {isOut ? 'importing is in Kite. Bookmarks and history came over from Chrome and Brave in our tests; the other browsers haven’t been checked yet.' : 'importing is written and comes with the first release.'} <a href="/status/">See what works today.</a></p>
 
   <h2>Bookmarks, history and search engines</h2>
   <ol>

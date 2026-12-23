@@ -7,6 +7,7 @@ export interface Releases { channel: ReleaseChannel; version: string | null; dat
 
 export const release = releases as Releases;
 export const nightly = nightlyReleases as Releases;
+export const isOut = release.files.length > 0;
 export const isBeta = release.channel === 'beta';
 export const productName = isBeta ? 'Kite Beta' : 'Kite';
 

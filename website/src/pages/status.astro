@@ -2,16 +2,15 @@
 import Base from '../layouts/Base.astro';
 import Icon from '../components/Icon.astro';
 import { groups, states, systems, updated } from '../data/status';
-import { release } from '../data/platforms';
+import { isOut } from '../data/platforms';
 
 const legend = Object.entries(states);
-const published = release.files.length > 0;
 ---
 <Base title="What works today" description="An honest list of what works in Kite on Linux, Windows, macOS and Android, what hasn’t been tested yet and what is only planned.">
   <section class="head"><div class="wrap stack">
     <h1 class="display display-l">What works today</h1>
-    <p class="lede">Kite is still being built. This list says what we’ve checked, what we haven’t, and what doesn’t exist yet.</p>
-    <p class="muted updated">Last updated on {updated}. {published ? <a href="/download/">Download the latest build</a> : 'There’s nothing to download yet.'}</p>
+    <p class="lede">{isOut ? 'Kite is out, and new.' : 'Kite is still being built.'} This list says what we’ve checked, what we haven’t, and what doesn’t exist yet.</p>
+    <p class="muted updated">Last updated on {updated}. {isOut ? <a href="/download/">Download the latest build</a> : 'There’s nothing to download yet.'}</p>
   </div></section>
 
   <section class="section"><div class="wrap">

@@ -4,6 +4,7 @@ import Icon from '../components/Icon.astro';
 import CompareSlider from '../components/CompareSlider.astro';
 import CompareTable from '../components/CompareTable.astro';
 import { checked, others, sources } from '../data/compare';
+import { isOut } from '../data/platforms';
 
 const speed = [
   { icon: 'bolt', title: 'Everyday websites', body: 'Speedometer 3.1 measures how quickly pages react when you click and type.' },
@@ -34,7 +35,7 @@ const speed = [
     <section class="section">
       <div class="wrap stack">
         <h2 class="display display-m">Point by point</h2>
-        <p class="muted about">You can’t download Kite yet, so its column describes what’s written and goes into the first builds. “Soon” marks what’s still unfinished or hasn’t been tried in a real build. Checked on {checked}.</p>
+        <p class="muted about">{isOut ? 'Kite’s column describes version 1.0. ' : 'You can’t download Kite yet, so its column describes what’s written and goes into the first builds. “Soon” marks what’s still unfinished or hasn’t been tried in a real build. '}Checked on {checked}.</p>
         <div class="picker narrow" role="group" aria-label="Choose the browser to compare with">
           {others.map((o, i) => <button type="button" data-pick={o.id} aria-pressed={i === 0 ? 'true' : 'false'}>{o.name}</button>)}
         </div>

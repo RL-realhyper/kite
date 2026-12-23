@@ -5,14 +5,14 @@ import KiteMark from '../components/KiteMark.astro';
 import Icon from '../components/Icon.astro';
 import Faq from '../components/Faq.astro';
 import { mainQuestions } from '../data/faq';
-import { filesFor, platforms, productName, release } from '../data/platforms';
+import { filesFor, isOut, platforms, productName } from '../data/platforms';
 import { groups } from '../data/status';
 
 const quieter = [
   { title: 'Workspaces', body: 'Keep separate sets of tabs for work, study and everything else, each with its own colour, and switch between them.', href: '/features/' },
   { title: 'Encrypted on your device', body: 'Passwords, cards and cookies are encrypted, with the key kept in your system’s secure storage.', href: '/privacy/' },
   { title: 'Make it yours', body: 'Themes, any accent colour, live new-tab skies, and options that make pages easier to read.', href: '/demo/' },
-  { title: 'Bring your own Mullvad', body: 'Coming soon: send Kite’s traffic through WireGuard with your own Mullvad account. You pay Mullvad directly; we never see it.', href: '/vpn/' },
+  { title: 'Bring your own Mullvad', body: `${isOut ? 'Send' : 'Coming soon: send'} Kite’s traffic through WireGuard with your own Mullvad account. You pay Mullvad directly; we never see it.`, href: '/vpn/' },
 ];
 const limits = ['Kite’s VPN covers Kite only, not your other apps.', 'Fingerprinting protection reduces uniqueness; it can’t erase it.', 'Installers are unsigned (no paid certificates). We publish checksums and build attestations instead.', 'Kite is not Tor. Use Tor Browser if you need anonymity.'];
 const requests = ['example.com/article', 'cdn.example.com/app.js', 'ads.trackernet.example/pixel', 'example.com/style.css', 'analytics.spyglass.example/collect', 'img.example.com/hero.webp', 'tags.adbroker.example/bid', 'fonts.example.com/serif.woff2', 'beacon.metrics.example/ping', 'example.com/api/comments'];
@@ -33,7 +33,7 @@ const count = (state: string) => progress.filter((item) => item === state).lengt
         <a class="btn primary" href="/download/">Download Kite</a>
         <a class="plain" href="/demo/">Take a first look</a>
       </div>
-      {release.version
+      {isOut
         ? <p class="status reveal">{productName} is out now, and we’d love to hear what you think of it. <a href="/status/">See what works today.</a></p>
         : <p class="status reveal">Kite is still being built, and there’s nothing to download yet. <a href="/status/">See what works today.</a></p>}
     </div>

@@ -1,9 +1,10 @@
 ---
 import Prose from '../layouts/Prose.astro';
 import { site } from '../data/site';
+import { isOut } from '../data/platforms';
 ---
 <Prose title="Bring your own Mullvad" eyebrow="VPN" lede="Kite has a VPN built in that works with your own Mullvad VPN account. You pay Mullvad directly. Kite never sees your payment and never sells VPN service.">
-  <p><strong>Where it stands:</strong> the VPN is written and its tunnel passes our tests, but it isn’t in a build you can download yet.</p>
+  <p><strong>Where it stands:</strong> {isOut ? 'the VPN is in Kite and its tunnel passes our tests. We haven’t tried it with a real account yet, so tell us how it goes.' : 'the VPN is written and its tunnel passes our tests, but it isn’t in a build you can download yet.'}</p>
 
   <h2>How it works</h2>
   <ol>
