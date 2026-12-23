@@ -3,3 +3,4 @@
 2026-12-18 Safe Browsing database fix, continue 50166563087
 2026-12-18 Without the patches that assume no Safe Browsing
 2026-12-23 The finished Kite 1.0.0 for Chromebooks
+2026-12-23 Kite 1.0.0 for Chromebooks without the Chrome bits

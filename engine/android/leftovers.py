@@ -1,0 +1,245 @@
+import json
+import os
+import re
+import shutil
+import sys
+from pathlib import Path
+
+KITE = Path(__file__).resolve().parents[2]
+sys.path.insert(0, str(KITE / "engine"))
+
+import kite_address
+import kite_features
+import strings
+
+
+class LeftoverError(Exception):
+    pass
+
+
+JAVA = "java/src/org/chromium/chrome/browser"
+SIGNIN_DISC = f"chrome/android/{JAVA}/identity_disc/IdentityDiscController.java"
+SIGNIN_BUTTON = f"chrome/browser/ui/android/toolbar/{JAVA}/toolbar/signin_button/SigninButtonMediator.java"
+NOTIFICATIONS = f"chrome/browser/notifications/android/{JAVA}/notifications/permissions/NotificationPermissionController.java"
+HELP = f"chrome/android/{JAVA}/feedback/HelpAndFeedbackLauncherImpl.java"
+FEEDBACK = f"chrome/browser/feedback/android/{JAVA}/feedback/FeedbackPolicyManager.java"
+TAB_ICONS = "chrome/browser/ui/android/favicon/java/res"
+SITES = "components/ntp_tiles/resources/default_popular_sites.json"
+MANIFEST = "chrome/android/java/AndroidManifest.xml"
+VERSION = "chrome/version.gni"
+
+FIRST_SITES = [
+    {"title": "Wiki", "url": "https://wikipedia.org/"},
+    {"title": "Maps", "url": "https://www.openstreetmap.org/"},
+    {"title": "Code", "url": "https://codeberg.org/"},
+]
+
+ACCOUNT_PERMISSIONS = [
+    "android.permission.GET_ACCOUNTS",
+    "android.permission.MANAGE_ACCOUNTS",
+    "android.permission.USE_CREDENTIALS",
+    "com.google.android.apps.now.CURRENT_ACCOUNT_ACCESS",
+]
+
+HELP_ADDRESS = re.compile(r'(FALLBACK_SUPPORT_URL =\s+)"[^"]*"')
+HELP_START = '        RecordUserAction.record("MobileHelpAndFeedback");\n'
+HELP_REPORT = re.compile(re.escape(HELP_START) + r"        ScreenshotTask screenshotTask =\n.*?\n    }\n", re.S)
+
+SETTINGS = "chrome/android/java/src/org/chromium/chrome/browser/settings/MainSettings.java"
+SETTINGS_LIST = "chrome/android/java/res/xml/main_preferences.xml"
+SUGGESTIONS = "chrome/android/java/src/org/chromium/chrome/browser/sync/settings/GoogleServicesSettings.java"
+DEVELOPER = "chrome/android/java/src/org/chromium/chrome/browser/tracing/settings/DeveloperSettings.java"
+PRIVACY = "chrome/android/java/src/org/chromium/chrome/browser/privacy/settings/PrivacySettings.java"
+REPORTS = "chrome/android/java/src/org/chromium/chrome/browser/privacy/settings/PrivacyPreferencesManagerImpl.java"
+
+ONLY_SUGGESTIONS = """        updatePreferences();
+        for (int place = 0; place < getPreferenceScreen().getPreferenceCount(); place++) {
+            Preference each = getPreferenceScreen().getPreference(place);
+            each.setVisible(PREF_SEARCH_SUGGESTIONS.equals(each.getKey()));
+        }
+    }
+
+    @Override
+    public MonotonicObservableSupplier<String> getPageTitle() {
+"""
+SUGGESTIONS_ROW = """    <org.chromium.components.browser_ui.settings.ChromeBasePreference
+        android:key="google_services"
+        android:order="6"
+        android:title="@string/kite_suggestions"
+        android:fragment="org.chromium.chrome.browser.sync.settings.GoogleServicesSettings"/>
+"""
+GOOGLE_ROW = """    <org.chromium.components.browser_ui.settings.ChromeBasePreference
+        android:key="google_services"
+        android:order="4"
+        android:layout="@layout/account_management_account_row"
+        android:title="@string/prefs_google_services"
+        android:icon="@drawable/ic_google_services_48dp_with_bg"
+        android:fragment="org.chromium.chrome.browser.sync.settings.GoogleServicesSettings"/>
+"""
+GOOGLE_HEADING = """    <org.chromium.components.browser_ui.settings.ChromeBasePreferenceCategory
+        android:key="account_and_google_services_section"
+        android:order="1"
+        android:title="@string/prefs_section_account_and_google_services"/>
+"""
+
+
+def no_search_result(condition, key):
+    indent = " " * 20
+    old = f"{indent}if ({condition}) {{\n{indent}    indexData.removeEntry(getUniqueId({key}));\n{indent}}}\n"
+    return SUGGESTIONS, old, f"{indent}indexData.removeEntry(getUniqueId({key}));\n"
+
+
+EDITS = [
+    (SIGNIN_DISC, "profileData));\n        mButtonData.setCanShow(true);\n", "profileData));\n        mButtonData.setCanShow(false);\n"),
+    (SIGNIN_BUTTON, "        mShouldShowOnPage = shouldShowOnPage;\n", "        mShouldShowOnPage = false;\n"),
+    (
+        NOTIFICATIONS,
+        "        if (Build.VERSION.SDK_INT < Build.VERSION_CODES.TIRAMISU || DeviceInfo.isRetailDemoMode()) {\n",
+        "        if (!contextual\n"
+        "                || Build.VERSION.SDK_INT < Build.VERSION_CODES.TIRAMISU\n"
+        "                || DeviceInfo.isRetailDemoMode()) {\n",
+    ),
+    (
+        FEEDBACK,
+        "        return mSharedPreferenceManager.readBoolean(\n                ChromePreferenceKeys.POLICY_USER_FEEDBACK_ALLOWED, true);\n",
+        "        return false;\n",
+    ),
+    (
+        "components/ntp_tiles/popular_sites_impl.cc",
+        "    FetchPopularSites();\n    return true;\n",
+        "    return false;\n",
+    ),
+    (
+        "components/ntp_tiles/icon_cacher_impl.cc",
+        "    base::OnceClosure preliminary_icon_available) {\n  // Copy values from |site| before it is moved.\n",
+        "    base::OnceClosure preliminary_icon_available) {\n  if (!IconURL(site).is_valid()) {\n    return;\n  }\n\n"
+        "  // Copy values from |site| before it is moved.\n",
+    ),
+    (
+        "components/ntp_tiles/features.cc",
+        '             "NTPMostLikelyFaviconsFromServer",\n             base::FEATURE_ENABLED_BY_DEFAULT);\n',
+        '             "NTPMostLikelyFaviconsFromServer",\n             base::FEATURE_DISABLED_BY_DEFAULT);\n',
+    ),
+    (SETTINGS_LIST, GOOGLE_HEADING, ""),
+    (SETTINGS_LIST, GOOGLE_ROW, SUGGESTIONS_ROW),
+    (SETTINGS_LIST, 'android:key="basics_section"\n        android:order="5"', 'android:key="basics_section"\n        android:order="4"'),
+    (SETTINGS_LIST, 'android:key="search_engine"\n        android:order="6"', 'android:key="search_engine"\n        android:order="5"'),
+    (
+        SETTINGS,
+        "        if (shouldShowSignInPref(getProfile())) {\n            addPreferenceIfAbsent(PREF_SIGN_IN);\n        } else {\n            removePreferenceIfPresent(PREF_SIGN_IN);\n        }\n",
+        "        removePreferenceIfPresent(PREF_SIGN_IN);\n",
+    ),
+    (SUGGESTIONS, "getString(R.string.prefs_google_services)", "getString(R.string.kite_suggestions)"),
+    (
+        SUGGESTIONS,
+        "        updatePreferences();\n    }\n\n    @Override\n    public MonotonicObservableSupplier<String> getPageTitle() {\n",
+        ONLY_SUGGESTIONS,
+    ),
+    (
+        *no_search_result("!shouldShowAllowSignIn(profile)", "PREF_ALLOW_SIGNIN")[:2],
+        no_search_result("", "PREF_ALLOW_SIGNIN")[2]
+        + no_search_result("", "PREF_USAGE_AND_CRASH_REPORTING")[2]
+        + no_search_result("", "PREF_URL_KEYED_ANONYMIZED_DATA")[2],
+    ),
+    no_search_result("!shouldShowContextualSearch()", "PREF_CONTEXTUAL_SEARCH"),
+    no_search_result("!shouldShowPriceTrackingAnnotations(profile)", "PREF_PRICE_TRACKING_ANNOTATIONS"),
+    no_search_result("!shouldShowPriceNotificationSection(profile)", "PREF_PRICE_NOTIFICATION_SECTION"),
+    no_search_result("!shouldShowUsageStatsReporting(UserPrefs.get(profile))", "PREF_USAGE_STATS_REPORTING"),
+    (DEVELOPER, "        if (VersionConstants.CHANNEL <= Channel.DEV) return true;\n", ""),
+    (
+        PRIVACY,
+        "        if (getProfile().isChild()\n                || ManagedBrowserUtils.isBrowserManaged(getProfile())\n                || ManagedBrowserUtils.isProfileManaged(getProfile())) {\n            getPreferenceScreen().removePreference(privacyGuidePreference);\n        }\n",
+        "        getPreferenceScreen().removePreference(privacyGuidePreference);\n",
+    ),
+    (PRIVACY, "syncAndServicesLink.setSummary(buildFooterString());", "syncAndServicesLink.setVisible(false);"),
+    (
+        PRIVACY,
+        "                    String frag = PrivacySettings.class.getName();\n\n",
+        "                    String frag = PrivacySettings.class.getName();\n                    indexData.removeEntry(getUniqueId(PREF_PRIVACY_GUIDE));\n\n",
+    ),
+    (
+        REPORTS,
+        "        return mPrefs.readBoolean(\n                ChromePreferenceKeys.PRIVACY_METRICS_REPORTING_PERMITTED_BY_POLICY, true);\n",
+        "        return false;\n",
+    ),
+    (
+        REPORTS,
+        "        return mPrefs.readBoolean(\n                ChromePreferenceKeys.PRIVACY_METRICS_REPORTING_PERMITTED_BY_USER, false);\n",
+        "        return false;\n",
+    ),
+]
+
+
+def read(path):
+    return path.read_text(encoding="utf-8")
+
+
+def write(path, text):
+    if read(path) != text:
+        path.write_text(text, encoding="utf-8", newline="\n")
+
+
+def edit(src, name, old, new):
+    text = read(src / name)
+    if old not in text and new in text:
+        return
+    if text.count(old) != 1:
+        raise LeftoverError(f"{name} changed; expected once: {old.strip()[:80]}")
+    write(src / name, text.replace(old, new, 1))
+
+
+def open_kite_help(src):
+    text, found = HELP_ADDRESS.subn(r'\1"' + json.loads(read(KITE / "brand.json"))["siteUrl"] + '/docs"', read(src / HELP))
+    if found != 1:
+        raise LeftoverError("HelpAndFeedbackLauncherImpl.java has no help address")
+    direct = HELP_START + "        launchFallbackSupportUri(activity);\n    }\n"
+    if direct not in text:
+        text, found = HELP_REPORT.subn(direct, text)
+        if found != 1:
+            raise LeftoverError("HelpAndFeedbackLauncherImpl.java changed; review the help page")
+    write(src / HELP, text)
+
+
+def use_kite_tab_icon(src):
+    for picture in sorted((KITE / "engine/kite/android/favicon").glob("*.png")):
+        target = src / TAB_ICONS / f"drawable-{picture.stem}" / "chromelogo16.png"
+        if not target.is_file():
+            raise LeftoverError(f"missing {target}")
+        if target.read_bytes() != picture.read_bytes():
+            shutil.copyfile(picture, target)
+
+
+def drop_account_permissions(src):
+    text = read(src / MANIFEST)
+    for name in ACCOUNT_PERMISSIONS:
+        text = re.sub(rf'    <uses-permission android:name="{re.escape(name)}" ?/>\n', "", text)
+        if f'"{name}"' in text:
+            raise LeftoverError(f"AndroidManifest.xml still asks for {name}")
+    write(src / MANIFEST, text)
+
+
+def use_kite_version(src, channel):
+    version = read(KITE / "engine/version.txt").strip()
+    core = version.split("-")[0]
+    name = {"stable": core, "beta": version}.get(channel, f"{core}-{channel}")
+    text, found = re.subn(r"  chrome_version_name = (chrome_version_full|\"[^\"]*\")\n", f'  chrome_version_name = "{name}"\n', read(src / VERSION))
+    if found != 1:
+        raise LeftoverError("version.gni changed; review the version name")
+    write(src / VERSION, text)
+    return name
+
+
+def remove(src):
+    channel = os.environ["KITE_CHANNEL"]
+    product = json.loads(read(KITE / "brand.json"))["channels"][channel]["name"]
+    kite_features.no_gemini(src)
+    kite_address.apply_android(src)
+    for name, old, new in EDITS:
+        edit(src, name, old, new)
+    write(src / SITES, json.dumps(FIRST_SITES, indent=4) + "\n")
+    open_kite_help(src)
+    use_kite_tab_icon(src)
+    drop_account_permissions(src)
+    version = use_kite_version(src, channel)
+    renamed = strings.rebrand_android(src, product)
+    return f"{product} {version}: {renamed} texts renamed, Gemini, sign-in, Google's site list and account permissions removed, settings and addresses say Kite"

@@ -1,3 +1,4 @@
+import os
 import re
 import sys
 from pathlib import Path
@@ -6,6 +7,9 @@ sys.path.insert(0, str(Path(__file__).resolve().parent))
 
 from textfiles import read, write
 
+CHROME = re.compile(r"\b(?:Google )?Chrome(?!OS|book|cast|driver|Vox|\s+(?:OS|Web Store|Enterprise)\b)")
+PRIVATE = re.compile(r"(>\s*|[.!?]\s+)?(\b[Aa]n )?\bIncognito ([Tt]ab|[Ww]indow)(s?)\b")
+ANDROID_TABLES = ["chrome/android", "chrome/browser", "components", "ui/android"]
 NAME = re.compile(r"\bChromium\b(?!\s+(?:Authors|OS\b|open[\s-]+source|[Pp]roject|Embedded))")
 STRING_TABLES = [
     "chrome/app/chromium_strings.grd",
@@ -24,6 +28,28 @@ class StringsError(Exception):
 
 def rename(text, product):
     return NAME.sub(product, text)
+
+
+def private(match):
+    start, article, thing, plural = match.groups()
+    word = "Private" if start is not None and not article else "private"
+    article = "" if not article else article.replace("n ", " ")
+    return f"{start or ''}{article}{word} {thing.lower()}{plural}"
+
+
+def rename_android(text, product):
+    return PRIVATE.sub(private, CHROME.sub(product, rename(text, product)))
+
+
+def android_tables(src):
+    for root in ANDROID_TABLES:
+        for folder, _, names in os.walk(src / root):
+            relative = Path(folder).relative_to(src).as_posix()
+            if "android" not in relative or "webapk" in relative or "/test" in relative:
+                continue
+            for name in sorted(names):
+                if name.endswith(".grd"):
+                    yield f"{relative}/{name}"
 
 
 def grit_modules(src):
@@ -56,7 +82,7 @@ def message_ids(grd_reader, path, defines):
     return ids
 
 
-def rebrand_table(src, grd_reader, relative, product):
+def rebrand_table(src, grd_reader, relative, product, rename=rename):
     grd = src / relative
     if not grd.is_file():
         if relative == STRING_TABLES[0]:
@@ -102,6 +128,14 @@ def rebrand_strings(src, product):
         messages, files = rebrand_table(src, grd_reader, relative, product)
         report.append(f"{relative}: {messages} messages renamed, {files} translation files updated")
     return report
+
+
+def rebrand_android(src, product):
+    grd_reader = grit_modules(src)
+    total = 0
+    for relative in android_tables(src):
+        total += rebrand_table(src, grd_reader, relative, product, rename_android)[0]
+    return total
 
 
 def main():

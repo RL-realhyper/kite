@@ -99,11 +99,14 @@ def understand_kite(src):
     features.replace_once(code, FIXED, SHOW + FIXED)
 
 
-def show_kite(src):
+def show_typed(src):
     typed = src / INPUT
     if '#include "components/url_formatter/url_fixer.h"\n' not in features.read(typed):
         raise features.FeatureError("the address input no longer uses the address fixer")
     features.replace_once(typed, MEANING, KITE_MEANING + MEANING)
+
+
+def show_links(src):
     status = src / STATUS
     features.add_include(status, "chrome/browser/ui/views/status_bubble_views.h", "components/url_formatter/url_fixer.h")
     text = features.read(status)
@@ -120,6 +123,11 @@ def show_kite(src):
     features.write(status, ("url_formatter::ShowKiteAddress(\n          " + start).join(shown))
 
 
-def apply(src):
+def apply_android(src):
     understand_kite(src)
-    show_kite(src)
+    show_typed(src)
+
+
+def apply(src):
+    apply_android(src)
+    show_links(src)

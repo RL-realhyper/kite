@@ -35,7 +35,8 @@ export const changelog: ChangelogRelease[] = [
           {
             date: '2026-12-23',
             changes: {
-              Changed: ['Kite no longer shows a yellow bar about reopening your tabs at every start. The switch for it stays in Settings.'],
+              Changed: [
+                'On Android, Incognito tabs are now called private tabs, like in the preview.','Kite no longer shows a yellow bar about reopening your tabs at every start. The switch for it stays in Settings.'],
               Fixed: ['The label of a container tab shows its name again. The text had the same colour as its background.'],
             },
           },
@@ -123,6 +124,12 @@ export const changelog: ChangelogRelease[] = [
         icon: 'search',
         days: [
           {
+            date: '2026-12-23',
+            changes: {
+              Changed: ['Kite’s own pages show as kite:// in the address bar on Android too.'],
+            },
+          },
+          {
             date: '2026-12-22',
             changes: {
               Added: [
@@ -203,6 +210,12 @@ export const changelog: ChangelogRelease[] = [
         icon: 'cloud',
         days: [
           {
+            date: '2026-12-23',
+            changes: {
+              Changed: ['A new Kite on Android starts with Wiki, Maps and Code on the home page, like on a computer.'],
+            },
+          },
+          {
             date: '2026-12-22',
             changes: {
               Added: [
@@ -276,8 +289,11 @@ export const changelog: ChangelogRelease[] = [
           {
             date: '2026-12-23',
             changes: {
-              Fixed: ['Google’s Gemini button is switched off for good on Windows, Mac and Android.'],
-              Security: ['On Android, your passwords are encrypted with a key that only Android’s own key store can open, and Kite asks for your screen lock before it shows, copies or saves them.'],
+              Fixed: [
+                'Kite for Android no longer tries to download a list of popular sites when it starts.',
+                'On Android, the button to sign in to Google is gone and Kite no longer asks for access to the accounts on your phone.','Google’s Gemini button is switched off for good on Windows, Mac and Android.'],
+              Security: [
+                'Usage and crash reports can’t be switched on in Kite for Android any more. The switch is gone and the app always answers no.','On Android, your passwords are encrypted with a key that only Android’s own key store can open, and Kite asks for your screen lock before it shows, copies or saves them.'],
             },
           },
           {
@@ -445,6 +461,8 @@ export const changelog: ChangelogRelease[] = [
           {
             date: '2026-12-23',
             changes: {
+              Changed: [
+                'Settings on Android no longer has a Google section, a sign-in row or Developer options. The switch for search suggestions has its own row.','Help on Android opens Kite’s own help pages, and Kite doesn’t ask about notifications when it starts.'],
               Added: ['Password saving on Android. Kite offers to save your sign-ins and fills them in, and a new Passwords page lets you search, copy, change, add and delete them. You can bring passwords from another browser’s file and save yours to one.'],
             },
           },
@@ -584,7 +602,8 @@ export const changelog: ChangelogRelease[] = [
           {
             date: '2026-12-23',
             changes: {
-              Changed: ['The bars on Android now have real frosted glass, and the address bar has its own design when you keep it at the top.'],
+              Changed: [
+                'The Android app says Kite everywhere it still said Chrome, and its tabs show the kite instead of Chromium’s logo.','The bars on Android now have real frosted glass, and the address bar has its own design when you keep it at the top.'],
             },
           },
           {

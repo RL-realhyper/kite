@@ -1,6 +1,8 @@
 import sys
 from pathlib import Path
 
+import leftovers
+
 
 class FixupError(Exception):
     pass
@@ -195,6 +197,13 @@ def tablet_page_root(src):
     return "the rounded tablet page asks for its root the way Chromium does"
 
 
+def google_leftovers(src):
+    try:
+        return leftovers.remove(src)
+    except (leftovers.LeftoverError, leftovers.kite_features.FeatureError, leftovers.strings.StringsError) as error:
+        raise FixupError(str(error)) from error
+
+
 FIXUPS = [
     search_engine_suggestions,
     safe_browsing_off,
@@ -206,6 +215,7 @@ FIXUPS = [
     extension_include_guarded,
     own_name_for_update_row,
     tablet_page_root,
+    google_leftovers,
 ]
 
 
