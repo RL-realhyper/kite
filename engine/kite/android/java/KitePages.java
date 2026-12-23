@@ -1,10 +1,13 @@
 package org.chromium.chrome.browser.kite;
 
 import android.app.Activity;
+import android.content.Intent;
+import android.net.Uri;
 
 import org.chromium.build.annotations.NullMarked;
 import org.chromium.build.annotations.Nullable;
 import org.chromium.chrome.R;
+import org.chromium.chrome.browser.IntentHandler;
 import org.chromium.chrome.browser.app.ChromeActivity;
 import org.chromium.chrome.browser.tab.Tab;
 import org.chromium.chrome.browser.tab.TabLaunchType;
@@ -50,6 +53,11 @@ public class KitePages {
                 .getTabCreator(false)
                 .launchUrl(address, TabLaunchType.FROM_CHROME_UI);
         return true;
+    }
+
+    public static void openSavedPasswords() {
+        Intent page = new Intent(Intent.ACTION_VIEW, Uri.parse(ADDRESS + "passwords"));
+        IntentHandler.startChromeLauncherActivityForTrustedIntent(page);
     }
 
     private static boolean isBrowserPage(String address) {

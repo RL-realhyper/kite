@@ -7,7 +7,7 @@ type LiveRow = (row: Row, native: Native) => Row | null;
 const KEYS = new Set([
   'shield.httpsMode', 'shield.cookies', 'shield.fingerprinting', 'shield.stripTrackingParams',
   'privacy.doNotTrack', 'privacy.preload', 'privacy.paymentCheck', 'privacy.secureDns', 'privacy.secureDnsCustom', 'privacy.webrtcPolicy',
-  'autofill.addresses', 'autofill.cards',
+  'passwords.offerToSave', 'passwords.autoSignIn', 'autofill.addresses', 'autofill.cards',
   'search.engine', 'search.suggestions',
   'languages.translate', 'languages.translateAuto',
 ]);
@@ -34,6 +34,9 @@ const DOORS: Record<string, Section> = {
     door('trash', 'Delete browsing data', 'clear-data', 'History, cookies, cached files and more.'),
     door('globe', 'Site permissions', 'sites', 'Camera, microphone, location, notifications and more.'),
     door('lock', 'More privacy options', 'privacy'),
+  ] },
+  passwords: { title: 'Your passwords', rows: [
+    page('key', 'Saved passwords', 'passwords', 'See, change, add or delete them.'),
   ] },
   languages: { title: 'Languages', rows: [
     door('globe', 'Kite’s language and the languages you read', 'languages'),

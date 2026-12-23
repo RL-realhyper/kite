@@ -8,6 +8,7 @@
 #include "chrome/browser/ui/webui/kite/kite_android_handler.h"
 #include "chrome/browser/ui/webui/kite/kite_containers_handler.h"
 #include "chrome/browser/ui/webui/kite/kite_prefs_handler.h"
+#include "chrome/browser/ui/webui/kite/kite_saved_passwords_handler.h"
 #include "chrome/browser/ui/webui/kite/kite_sync_handler.h"
 #include "chrome/browser/ui/webui/kite/kite_translator_handler.h"
 #include "chrome/browser/ui/webui/kite/kite_vpn_handler.h"
@@ -25,6 +26,7 @@ KiteUI::KiteUI(content::WebUI* web_ui) : content::WebUIController(web_ui) {
   webui::SetupWebUIDataSource(source, kKiteWebuiResources,
                               IDR_KITE_WEBUI_WORKSPACES_HTML);
   source->AddResourcePath("containers", IDR_KITE_WEBUI_CONTAINERS_HTML);
+  source->AddResourcePath("passwords", IDR_KITE_WEBUI_SAVED_PASSWORDS_HTML);
   source->AddResourcePath("settings", IDR_KITE_WEBUI_SETTINGS_HTML);
   source->AddResourcePath("sync", IDR_KITE_WEBUI_SYNC_HTML);
   source->AddResourcePath("translator", IDR_KITE_WEBUI_TRANSLATOR_HTML);
@@ -54,6 +56,7 @@ KiteUI::KiteUI(content::WebUI* web_ui) : content::WebUIController(web_ui) {
   web_ui->AddMessageHandler(std::make_unique<KiteAndroidHandler>());
   web_ui->AddMessageHandler(std::make_unique<KiteContainersHandler>());
   web_ui->AddMessageHandler(std::make_unique<KitePrefsHandler>());
+  web_ui->AddMessageHandler(std::make_unique<KiteSavedPasswordsHandler>());
   web_ui->AddMessageHandler(std::make_unique<KiteSyncHandler>());
   web_ui->AddMessageHandler(std::make_unique<KiteTranslatorHandler>());
   web_ui->AddMessageHandler(std::make_unique<KiteVpnHandler>());

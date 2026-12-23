@@ -12,7 +12,7 @@ import kite_internals
 from textfiles import read, write
 
 PAGES = ["downloads.html", "files.html", "newtab.html", "panel.html", "passwords.html", "scratchpad.html", "settings.html", "shield.html", "sync.html", "translator.html", "vpn.html", "welcome.html", "whats-new.html", "workspaces.html"]
-ANDROID_PAGES = ["containers.html", "settings.html", "sync.html", "translator.html", "vpn.html", "whats-new.html", "workspaces.html"]
+ANDROID_PAGES = ["containers.html", "saved-passwords.html", "settings.html", "sync.html", "translator.html", "vpn.html", "whats-new.html", "workspaces.html"]
 PREFIX = "kite_webui"
 
 BUILD_GN = """import("//tools/grit/grit_rule.gni")
@@ -222,6 +222,8 @@ ANDROID_HOST_FILES = [
     "kite_containers_handler.h",
     "kite_prefs_handler.cc",
     "kite_prefs_handler.h",
+    "kite_saved_passwords_handler.cc",
+    "kite_saved_passwords_handler.h",
     "kite_sync_handler.cc",
     "kite_sync_handler.h",
     "kite_translator_handler.cc",
@@ -245,11 +247,17 @@ ANDROID_HOST_DEPS = [
     "//chrome/browser/tab_list",
     "//chrome/browser/ui/browser_window",
     "//components/bookmarks/browser",
+    "//components/device_reauth",
+    "//components/keyed_service/content",
+    "//components/password_manager/core/browser:password_form",
+    "//components/password_manager/core/browser/password_store:password_store_interface",
     "//components/prefs",
     "//components/search_engines",
     "//components/subresource_filter/content/browser",
     "//components/tabs:public",
     "//services/network/public/mojom",
+    "//ui/base/clipboard",
+    "//ui/gfx",
     "//ui/shell_dialogs",
     "//url",
 ]

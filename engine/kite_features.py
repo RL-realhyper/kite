@@ -1352,6 +1352,14 @@ def add_profiles(src):
     add_include(src / "chrome/browser/ui/browser_command_controller.cc", "chrome/browser/ui/singleton_tabs.h", "url/gurl.h")
 
 
+LEAK_LOOKUPS = "      prefs::kPasswordLeakDetectionEnabled, true,\n"
+
+
+def stop_leak_lookups(src):
+    path = src / "components/password_manager/core/browser/password_manager.cc"
+    replace_once(path, LEAK_LOOKUPS, LEAK_LOOKUPS.replace("true", "false"))
+
+
 ASK_TO_RESTORE = """    ShowBubbleImpl(browser, uma_opted_in_already, offer_uma_optin);
     return;
 """
@@ -1432,7 +1440,7 @@ ADS_MESSAGE = """#if BUILDFLAG(IS_ANDROID)
 
 """
 
-ANDROID_FILES = ("android_bridge.cc", "android_bridge.h")
+ANDROID_FILES = ("android_bridge.cc", "android_bridge.h", "keystore_key_provider.cc", "keystore_key_provider.h")
 
 ANDROID_SERVICES = ("containers", "helper_process", "page_translator", "secret_box", "sync_bookmarks", "sync_service", "translator_service", "vpn_service")
 
@@ -1509,6 +1517,9 @@ def apply_android(src, kite):
     add_android_helpers(src, kite)
     add_sync(src)
     add_vpn(src)
+    import kite_android_passwords
+    kite_android_passwords.apply(src)
+    stop_leak_lookups(src)
     return rules
 
 
@@ -1530,6 +1541,7 @@ def apply(src, kite):
     name_profile_settings(src)
     register_prefs(src)
     restore_after_crash(src)
+    stop_leak_lookups(src)
     add_profiles(src)
     choose_install_folder(src)
     add_sync(src)

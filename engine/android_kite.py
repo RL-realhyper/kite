@@ -84,6 +84,7 @@ KITE_JAVA = {
     "KiteBridge.java": f"{CHROME_JAVA}/kite",
     "KiteDailyPhoto.java": f"{CHROME_JAVA}/ntp",
     "KiteFloatingBar.java": TOOLBAR_JAVA,
+    "KiteGlass.java": f"{CHROME_JAVA}/ntp",
     "KiteHomeHeader.java": f"{CHROME_JAVA}/ntp",
     "KiteLook.java": NIGHT_MODE_JAVA,
     "KiteMenuSheet.java": MENU_JAVA,
@@ -397,13 +398,29 @@ FLOATING_BAR_EDITS = {
                 && mVisualState != VisualState.NEW_TAB_NORMAL;
     }
 
+    private boolean isBarAtBottom() {
+        return mBrowserControlsStateProvider != null
+                && mBrowserControlsStateProvider.getControlsPosition() == ControlsPosition.BOTTOM;
+    }
+
     private void drawFloatingBar(Canvas canvas) {
-        mFloatingBar.draw(
-                canvas,
-                getWidth(),
-                getHeight(),
-                mToolbarBackground.getColor(),
-                1f - mUrlExpansionFraction);
+        float visibility = 1f - mUrlExpansionFraction;
+        if (isBarAtBottom()) {
+            mFloatingBar.drawAroundEverything(
+                    canvas, getWidth(), getHeight(), mToolbarBackground.getColor(), visibility);
+            return;
+        }
+        for (View buttons :
+                new View[] {mHomeButton, mToolbarBackButton, mToolbarButtonsContainer}) {
+            mFloatingBar.drawAroundButtons(
+                    canvas,
+                    buttons,
+                    getWidth(),
+                    mLocationBarBackgroundBounds.top,
+                    mLocationBarBackgroundBounds.bottom,
+                    mCurrentLocationBarColor,
+                    visibility);
+        }
     }
 
     @Override
@@ -798,6 +815,49 @@ JAVA_EDITS = {
             "import org.chromium.chrome.browser.ntp_customization.NtpCustomizationUtils.NtpBackgroundType;\n",
         ),
     ],
+    "chrome/android/java/res/layout/mv_tiles_layout.xml": [
+        (
+            '    android:background="@drawable/home_surface_ui_background"\n',
+            '    android:background="@android:color/transparent"\n',
+        ),
+    ],
+    f"{CHROME_JAVA}/suggestions/tile/SuggestionsTileView.java": [
+        (
+            "import android.content.Context;\n",
+            "import android.content.Context;\nimport android.content.res.ColorStateList;\n",
+        ),
+        (
+            "import org.chromium.build.annotations.NullMarked;\n",
+            "import org.chromium.build.annotations.NullMarked;\n"
+            "import org.chromium.build.annotations.Nullable;\n",
+        ),
+        (
+            "import org.chromium.chrome.browser.ntp.NewTabPageUtils;\n",
+            "import org.chromium.chrome.browser.ntp.KiteGlass;\n",
+        ),
+        (
+            "    private SiteSuggestion mData;\n",
+            "    private SiteSuggestion mData;\n    private @Nullable Runnable mRecolour;\n",
+        ),
+        (
+            "        if (NewTabPageUtils.isNtpAuroraV2Enabled()) {\n"
+            "            mIconBackgroundView.setBackgroundResource(\n"
+            "                    R.drawable.tile_view_icon_background_modern_rounded);\n"
+            "            findViewById(R.id.tile_view_highlight)\n"
+            "                    .setBackgroundResource(R.drawable.tile_view_highlight_rounded);\n"
+            "        }\n",
+            "        findViewById(R.id.tile_view_highlight)\n"
+            "                .setBackgroundResource(R.drawable.tile_view_highlight_rounded);\n"
+            "        mRecolour = KiteGlass.dressTile(this);\n",
+        ),
+        (
+            "    // TileView override.\n    @Override\n    public boolean isDraggable() {\n",
+            "    @Override\n    public void setIconTint(@Nullable ColorStateList color) {\n"
+            "        super.setIconTint(color);\n"
+            "        if (color != null && mRecolour != null) mRecolour.run();\n    }\n\n"
+            "    // TileView override.\n    @Override\n    public boolean isDraggable() {\n",
+        ),
+    ],
     HOME_LAYOUT: [
         (LOGO_STUB, KITE_HEADER + LOGO_STUB),
         (SEARCH_STUB, SEARCH_STUB + "    </LinearLayout>\n"),
@@ -814,6 +874,7 @@ JAVA_EDITS = {
             '  "java/src/org/chromium/chrome/browser/kite/KiteVault.java",\n'
             '  "java/src/org/chromium/chrome/browser/ntp/KiteBlockedLine.java",\n'
             '  "java/src/org/chromium/chrome/browser/ntp/KiteDailyPhoto.java",\n'
+            '  "java/src/org/chromium/chrome/browser/ntp/KiteGlass.java",\n'
             '  "java/src/org/chromium/chrome/browser/ntp/KiteHomeHeader.java",\n'
             '  "java/src/org/chromium/chrome/browser/ntp/KiteSky.java",\n'
             '  "java/src/org/chromium/chrome/browser/ntp/KiteWelcome.java",\n'

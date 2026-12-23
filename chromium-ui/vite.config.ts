@@ -45,6 +45,7 @@ export default defineConfig(({ mode }) => {
           files: page('files'),
           panel: page('panel'),
           passwords: page('passwords'),
+          'saved-passwords': page('saved-passwords'),
           shield: page('shield'),
           sync: page('sync'),
           translator: page('translator'),

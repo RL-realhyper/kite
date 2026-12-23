@@ -199,6 +199,7 @@ check() {
     chrome/browser/kite/android_bridge.cc
     chrome/browser/kite/farbling_key.cc
     chrome/browser/kite/helper_process.cc
+    chrome/browser/kite/keystore_key_provider.cc
     chrome/browser/kite/link_cleaner.cc
     chrome/browser/kite/secret_box.cc
     chrome/browser/kite/sync_bookmarks.cc
@@ -211,7 +212,10 @@ check() {
     chrome/browser/renderer_preferences_util.cc
     chrome/browser/prefs/browser_prefs.cc
     chrome/browser/ui/webui/chrome_web_ui_configs.cc
+    chrome/browser/password_manager/factories/password_manager_settings_service_factory.cc
+    chrome/browser/password_manager/factories/password_store_backend_factory.cc
     chrome/browser/ui/webui/kite/kite_prefs_handler.cc
+    chrome/browser/ui/webui/kite/kite_saved_passwords_handler.cc
     chrome/browser/ui/webui/kite/kite_sync_handler.cc
     chrome/browser/ui/webui/kite/kite_ui_android.cc
     chrome/browser/ui/webui/kite/kite_vpn_handler.cc
@@ -219,6 +223,11 @@ check() {
     chrome/renderer/chrome_content_renderer_client.cc
     chrome/renderer/kite/page_rules.cc
     chrome/renderer/kite/page_shield.cc
+    components/password_manager/core/browser/password_store/login_database.cc
+    components/password_manager/core/browser/password_store/login_database_async_helper.cc
+    components/password_manager/core/browser/password_store/login_database_posix.cc
+    components/password_manager/core/browser/password_store/password_store_built_in_backend.cc
+    components/password_manager/core/browser/password_store_factory_util.cc
     components/subresource_filter/content/renderer/subresource_filter_agent.cc
     components/subresource_filter/content/renderer/web_document_subresource_filter_impl.cc
     components/search_engines/search_engines_switches.cc
