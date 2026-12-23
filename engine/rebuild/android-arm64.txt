@@ -16,3 +16,4 @@
 2026-12-23 Kite 1.0.0 with the text fix, continue 51386505894
 continue 51426170988 2026-12-23 New home page, menu, tabs and settings
 continue 51426170988 2026-12-23 New look with the tabs fix
+continue 51426170988 2026-12-23 New look with the right app icon

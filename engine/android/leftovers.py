@@ -68,6 +68,11 @@ SUGGESTIONS_ROW = """    <org.chromium.components.browser_ui.settings.ChromeBase
         android:title="@string/kite_suggestions"
         android:fragment="org.chromium.chrome.browser.sync.settings.GoogleServicesSettings"/>
 """
+TAB_NAME = "chrome/android/java/src/org/chromium/chrome/browser/tab/TabImpl.java"
+KITE_TAB_NAME = """    void updateTitle(String title) {
+        if (title != null) title = title.replaceFirst("^chrome://(kite/)?", "kite://");
+"""
+CRASH_PICTURES = "chrome/browser/tab/java/res"
 GOOGLE_ROW = """    <org.chromium.components.browser_ui.settings.ChromeBasePreference
         android:key="google_services"
         android:order="4"
@@ -151,12 +156,23 @@ EDITS = [
         "        if (getProfile().isChild()\n                || ManagedBrowserUtils.isBrowserManaged(getProfile())\n                || ManagedBrowserUtils.isProfileManaged(getProfile())) {\n            getPreferenceScreen().removePreference(privacyGuidePreference);\n        }\n",
         "        getPreferenceScreen().removePreference(privacyGuidePreference);\n",
     ),
+    (
+        PRIVACY,
+        "        passwordLeakTogglePref.setOnPreferenceChangeListener(this);\n",
+        "        passwordLeakTogglePref.setOnPreferenceChangeListener(this);\n        passwordLeakTogglePref.setVisible(false);\n",
+    ),
     (PRIVACY, "syncAndServicesLink.setSummary(buildFooterString());", "syncAndServicesLink.setVisible(false);"),
     (
         PRIVACY,
         "                    String frag = PrivacySettings.class.getName();\n\n",
         "                    String frag = PrivacySettings.class.getName();\n                    indexData.removeEntry(getUniqueId(PREF_PRIVACY_GUIDE));\n\n",
     ),
+    (
+        PRIVACY,
+        "indexData.removeEntry(getUniqueId(PREF_PRIVACY_GUIDE));\n\n",
+        "indexData.removeEntry(getUniqueId(PREF_PRIVACY_GUIDE));\n\n                    indexData.removeEntry(getUniqueId(PREF_PASSWORD_LEAK_DETECTION));\n",
+    ),
+    (TAB_NAME, "    void updateTitle(String title) {\n", KITE_TAB_NAME),
     (
         REPORTS,
         "        return mPrefs.readBoolean(\n                ChromePreferenceKeys.PRIVACY_METRICS_REPORTING_PERMITTED_BY_POLICY, true);\n",
@@ -181,7 +197,7 @@ def write(path, text):
 
 def edit(src, name, old, new):
     text = read(src / name)
-    if old not in text and new in text:
+    if new in text and (old in new or old not in text):
         return
     if text.count(old) != 1:
         raise LeftoverError(f"{name} changed; expected once: {old.strip()[:80]}")
@@ -200,9 +216,9 @@ def open_kite_help(src):
     write(src / HELP, text)
 
 
-def use_kite_tab_icon(src):
-    for picture in sorted((KITE / "engine/kite/android/favicon").glob("*.png")):
-        target = src / TAB_ICONS / f"drawable-{picture.stem}" / "chromelogo16.png"
+def use_kite_pictures(src, ours, folder, name):
+    for picture in sorted((KITE / "engine/kite/android" / ours).glob("*.png")):
+        target = src / folder / f"drawable-{picture.stem}" / name
         if not target.is_file():
             raise LeftoverError(f"missing {target}")
         if target.read_bytes() != picture.read_bytes():
@@ -238,7 +254,8 @@ def remove(src):
         edit(src, name, old, new)
     write(src / SITES, json.dumps(FIRST_SITES, indent=4) + "\n")
     open_kite_help(src)
-    use_kite_tab_icon(src)
+    use_kite_pictures(src, "favicon", TAB_ICONS, "chromelogo16.png")
+    use_kite_pictures(src, "crash", CRASH_PICTURES, "sad_tab.png")
     drop_account_permissions(src)
     version = use_kite_version(src, channel)
     renamed = strings.rebrand_android(src, product)

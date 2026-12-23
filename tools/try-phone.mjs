@@ -54,11 +54,17 @@ async function press(pattern, wait) {
 }
 
 function clean(place, list) {
-  const left = list.map(({ text, label }) => text || label).filter((each) => /\b(chrome|chromium|google|gemini)\b/i.test(each) && !/^chrome:\/\//.test(each));
+  const left = list.map(({ text, label }) => text || label).filter((each) => /\b(chrome|chromium|google|gemini)\b/i.test(each) && !/^chrome:\/\//.test(each) && !/Kite Authors and The Chromium Authors/.test(each));
   check(`${place} only names Kite`, !left.length, left.join(' · '));
 }
 
+const inFront = () => /ResumedActivity[^\n]*/.exec(shell('dumpsys activity activities'))?.[0].includes(packageName);
+
 async function openMenu() {
+  if (!inFront()) {
+    shell(`monkey -p ${packageName} -c android.intent.category.LAUNCHER 1`);
+    await sleep(6000);
+  }
   if (!await press(/menu_button$|customi[sz]e and control/i)) await press(/more options/i);
 }
 
@@ -85,6 +91,7 @@ notes.push(`Phone: Android ${shell('getprop ro.build.version.release').trim()}, 
 const installed = adb('install', '-r', app);
 check('The app installs', /Success/.test(installed.stdout), `${installed.stdout} ${installed.stderr}`.trim());
 if (app.includes('arm64')) shell('echo "chrome --js-flags=--jitless" > /data/local/tmp/chrome-command-line');
+shell('settings put global animator_duration_scale 0');
 shell('logcat -c');
 
 await step('The app opens', async () => {
@@ -155,7 +162,7 @@ for (const [name, item, expected] of [
     await openMenu();
     const found = await pressInList(item);
     const list = await look(`6-${name.toLowerCase().replaceAll(' ', '-')}`);
-    check(`${name} opens`, found && running() && expected.test(words(list)), words(list));
+    check(`${name} opens`, found && running() && expected.test(words(list)) && !/Aw, Snap/.test(words(list)), words(list));
     clean(name, list);
     await back();
   });
@@ -203,6 +210,13 @@ await step('The tab overview opens', async () => {
     await press(/^done$/i, 3000);
     check('Done leaves the tab overview', !/close all/i.test(words(items())), words(items()));
   } else await back();
+});
+await step('Kite in the app list', async () => {
+  shell('input keyevent 3');
+  await sleep(2000);
+  shell('input swipe 540 1700 540 500 250');
+  await sleep(2500);
+  picture('8-app-list');
 });
 await step('Dark colours', async () => {
   shell('cmd uimode night yes');

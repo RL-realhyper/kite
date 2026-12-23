@@ -294,6 +294,7 @@ export const changelog: ChangelogRelease[] = [
           {
             date: '2026-12-23',
             changes: {
+              Changed: ['On Android, the password warning that needs Google’s servers is gone from the settings. It was already off.'],
               Fixed: [
                 'Kite for Android no longer tries to download a list of popular sites when it starts.',
                 'On Android, the button to sign in to Google is gone and Kite no longer asks for access to the accounts on your phone.','Google’s Gemini button is switched off for good on Windows, Mac and Android.'],
@@ -610,8 +611,10 @@ export const changelog: ChangelogRelease[] = [
             date: '2026-12-23',
             changes: {
               Fixed: [
+                'On Android, the app icon shows the kite. It was an empty blue circle on some phones.',
                 'Questions from websites and warnings are clear and bright now, instead of turning grey over a dimmed page.','Kite’s light pages and cards no longer have a beige smudge in the top corner.'],
               Changed: [
+                'On Android, a crashed page shows a small cloud, tabs say kite:// and About names the right authors.',
                 'The search suggestion you point at is highlighted in Kite’s blue instead of grey.',
                 'The page you see when a tab crashes now shows a calm cloud instead of a broken folder.',
                 'On Android, every text now says private instead of a mix of private and Incognito.',

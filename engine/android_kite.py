@@ -97,6 +97,14 @@ MENU_JAVA = f"{MENU}/internal/java/src/org/chromium/chrome/browser/ui/appmenu"
 TABBED_MENU = f"{CHROME_JAVA}/tabbed_mode/TabbedAppMenuPropertiesDelegate.java"
 WIDGET_RES = "components/browser_ui/widget/android/java/res"
 UI_RES = "ui/android/java/res"
+APP_ICONS = [f"chrome/android/java/res_base/drawable/{name}.xml" for name in ("ic_launcher", "ic_launcher_round")]
+KITE_ICON = """<?xml version="1.0" encoding="utf-8"?>
+<adaptive-icon xmlns:android="http://schemas.android.com/apk/res/android">
+    <background android:drawable="@mipmap/layered_app_icon_background"/>
+    <foreground android:drawable="@mipmap/layered_app_icon"/>
+    <monochrome android:drawable="@drawable/themed_app_icon"/>
+</adaptive-icon>
+"""
 FONT_FAMILY = '        <item name="android:fontFamily">%s</item>\n'
 
 OMNIBOX = "chrome/browser/ui/android/omnibox"
@@ -1049,7 +1057,18 @@ def add_photos(source, target, kite):
         write(target, text)
 
 
+def show_kite_in_icon(src):
+    for name in APP_ICONS:
+        path = src / name
+        text = read(path)
+        if "<adaptive-icon" not in text:
+            raise AndroidKiteError(f"{name} changed; review the app icon")
+        if text != KITE_ICON:
+            write(path, KITE_ICON)
+
+
 def redesign(src, kite):
+    show_kite_in_icon(src)
     own = kite / "engine/kite/android"
     for name, folder in KITE_JAVA.items():
         if name != "KiteDailyPhoto.java":

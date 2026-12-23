@@ -9,6 +9,7 @@ from textfiles import read, write
 
 CHROME = re.compile(r"\b(?:Google )?Chrome(?!OS|book|cast|driver|Vox|\s+(?:OS|Web Store|Enterprise)\b)")
 PRIVATE = re.compile(r"(>\s*|[.!?]\s+)?(\b[Aa]n )?\bIncognito ([Tt]ab|[Ww]indow)(s?)\b")
+GOOGLE_COPYRIGHT = re.compile(r"(Copyright <ph name=\"year\"[^>]*(?:/>|>[^<]*<ex>[^<]*</ex></ph>) )Google LLC\b", re.I)
 MESSAGE = re.compile(r"(<message [^>]*>)(.*?)(</message>)", re.S)
 PRIVATE_WORDS = [
     (re.compile(r"\b(Open in )Incognito \w+ tab\b"), r"\1a private tab"),
@@ -49,6 +50,7 @@ def private(match):
 
 
 def rename_android(text, product):
+    text = GOOGLE_COPYRIGHT.sub(rf"\1The {product} Authors and The Chromium Authors", text)
     return PRIVATE.sub(private, CHROME.sub(product, rename(text, product)))
 
 
