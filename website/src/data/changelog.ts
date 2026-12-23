@@ -608,8 +608,10 @@ export const changelog: ChangelogRelease[] = [
           {
             date: '2026-12-23',
             changes: {
-              Fixed: ['Kite’s light pages and cards no longer have a beige smudge in the top corner.'],
+              Fixed: [
+                'Questions from websites and warnings are clear and bright now, instead of turning grey over a dimmed page.','Kite’s light pages and cards no longer have a beige smudge in the top corner.'],
               Changed: [
+                'The search suggestion you point at is highlighted in Kite’s blue instead of grey.',
                 'The page you see when a tab crashes now shows a calm cloud instead of a broken folder.',
                 'On Android, every text now says private instead of a mix of private and Incognito.',
                 'The container label beside the address bar now has an icon and a soft tint of the container’s colour.',

@@ -88,6 +88,8 @@ SURFACES = {
     "light": {
         "ui::kColorMenuBackground": "pearl",
         "ui::kColorMenuSelectionBackground": ("mist", "sky", 0.45),
+        "kColorOmniboxResultsBackgroundSelected": ("mist", "sky", 0.45),
+        "kColorOmniboxResultsBackgroundHovered": ("mist", "sky", 0.1),
         "ui::kColorMenuSeparator": ("pearl", "sky", 0.55),
         "ui::kColorMenuIcon": ("slate-navy", "pearl", 0.25),
         "kColorBookmarkBarBackground": ("mist", "sky", 0.12),
@@ -103,6 +105,8 @@ SURFACES = {
     "dark": {
         "ui::kColorMenuBackground": ("dusk-indigo", "violet-haze", 0.3),
         "ui::kColorMenuSelectionBackground": ("dusk-indigo", "violet-haze", 0.9),
+        "kColorOmniboxResultsBackgroundSelected": ("dusk-indigo", "violet-haze", 0.7),
+        "kColorOmniboxResultsBackgroundHovered": ("dusk-indigo", "violet-haze", 0.4),
         "ui::kColorMenuSeparator": ("dusk-indigo", "violet-haze", 0.8),
         "ui::kColorMenuIcon": ("star-white", "dusk-indigo", 0.3),
         "kColorBookmarkBarBackground": ("midnight", "dusk-indigo", 0.55),
@@ -260,7 +264,14 @@ def toolbar_color(rgb, indent):
     return f"{indent}mixer[kColorToolbar] = {{SkColorSetRGB(0x{r:02X}, 0x{g:02X}, 0x{b:02X})}};\n"
 
 
-def surface_colors(mode, palette, text_color, indent):
+def suggestion_pairs(scheme, words):
+    rows = ("kColorOmniboxResultsBackgroundSelected", "kColorOmniboxResultsBackgroundHovered")
+    texts = ("kColorSysOnSurface", "kColorSysOnSurfaceSubtle", "kColorSysPrimary")
+    return [(words[text], scheme[row], 4.5) for row in rows for text in texts]
+
+
+def surface_colors(mode, palette, words, indent):
+    text_color = words["kColorSysOnSurface"]
     scheme = {name: resolve(spec, palette) for name, spec in SURFACES[mode].items()}
     pairs = [
         (text_color, scheme["ui::kColorMenuBackground"], 4.5),
@@ -271,10 +282,11 @@ def surface_colors(mode, palette, text_color, indent):
         (scheme["kColorInfoBarButtonIcon"], scheme["kColorInfoBarBackground"], 3),
         (scheme["ui::kColorToastForeground"], scheme["ui::kColorToastBackgroundProminent"], 4.5),
         (scheme["ui::kColorToastButton"], scheme["ui::kColorToastBackgroundProminent"], 4.5),
+        *suggestion_pairs(scheme, words),
     ]
     for text, background, least in pairs:
         if contrast(text, background) < least:
-            raise ColorError(f"a {mode} menu, bookmarks bar or message colour is below WCAG AA")
+            raise ColorError(f"a {mode} menu, bookmarks bar, suggestion or message colour is below WCAG AA")
     return "".join(
         f"{indent}mixer[{name}] = {{SkColorSetRGB(0x{r:02X}, 0x{g:02X}, 0x{b:02X})}};\n"
         for name, (r, g, b) in scheme.items()
@@ -324,6 +336,19 @@ def mixer_function(light, dark, oled, accent, toolbar, surfaces):
     )
 
 
+def suggestion_edits(kite):
+    palette = load_palette(kite)
+    black = oled_palette(kite, palette)
+    looks = (("light", LIGHT, palette, "  "), ("dark", DARK, palette, "    "), ("dark", OLED, black, "    "))
+    edits = []
+    for mode, words, colors, indent in looks:
+        lines = surface_colors(mode, colors, build_scheme(words, colors), indent).splitlines(keepends=True)
+        added = [line for line in lines if "kColorOmniboxResults" in line]
+        before = next(line for line in lines if "kColorMenuSelectionBackground" in line)
+        edits.append([MIXER_FILE, before, before + "".join(added)])
+    return edits
+
+
 def color_private_windows(src):
     path = src / THEME_FILE
     text = read(path)
@@ -350,9 +375,9 @@ def apply(src, kite):
     oled = build_scheme(OLED, black)
     toolbar["oled"] = resolve("midnight", black)
     surfaces = {
-        "light": surface_colors("light", palette, light["kColorSysOnSurface"], "  "),
-        "dark": surface_colors("dark", palette, dark["kColorSysOnSurface"], "    "),
-        "oled": surface_colors("dark", black, oled["kColorSysOnSurface"], "    "),
+        "light": surface_colors("light", palette, light, "  "),
+        "dark": surface_colors("dark", palette, dark, "    "),
+        "oled": surface_colors("dark", black, oled, "    "),
     }
     path = src / MIXER_FILE
     text = read(path)

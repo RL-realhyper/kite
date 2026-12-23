@@ -149,7 +149,7 @@ class KiteGlass::Plate : public ui::LayerOwner, public AnimationDelegateViews {
     layer()->SetRoundedCornerRadius(corners);
     layer()->SetBackdropTone(dark ? 1.7f : 1.8f, dark ? 0.6f : 1.04f);
     layer()->AsSolidColor()->SetColor(
-        SkColor4f::FromColor(SkColorSetA(solid, dark ? 0xA6 : 0xC2)));
+        SkColor4f::FromColor(SkColorSetA(solid, Tint())));
     Place();
   }
 
@@ -202,6 +202,14 @@ class KiteGlass::Plate : public ui::LayerOwner, public AnimationDelegateViews {
   }
 
  private:
+  SkAlpha Tint() const {
+    const Widget* widget = surface_->GetWidget();
+    if (widget && widget->IsModal()) {
+      return dark_ ? 0xE0 : 0xF4;
+    }
+    return dark_ ? 0xA6 : 0xC2;
+  }
+
   void Place() {
     if (!surface_->layer()) {
       return;

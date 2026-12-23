@@ -6,6 +6,7 @@ from pathlib import Path
 KITE = Path(__file__).resolve().parents[2]
 sys.path.insert(0, str(KITE / "engine"))
 
+import kite_colors
 import kite_features
 import kite_icons
 import kite_look
@@ -14,11 +15,15 @@ import textfiles
 import edits
 
 
-CODE = ["toolbar_buttons.cc"]
+CODE = {
+    "chrome/browser/kite/toolbar_buttons.cc": "engine/kite/native/toolbar_buttons.cc",
+    "ui/views/kite_glass.cc": "engine/kite/views/kite_glass.cc",
+}
 EDITS = [
     [kite_features.RESTORE_NOTICE, kite_features.RESTORE_NOTICE_ON, kite_features.RESTORE_NOTICE_OFF],
     [kite_features.GEMINI, kite_features.GEMINI_ON, kite_features.GEMINI_OFF],
     *kite_look.TOOLTIP_EDITS,
+    *kite_colors.suggestion_edits(KITE),
     ["chrome/browser/resources/kite/dist/assets/*.css", "var(--kite-theme-accent-halo) 22%", "var(--kite-theme-accent-blush) 22%"],
 ]
 
@@ -30,7 +35,7 @@ def drawings():
 
 
 def code():
-    return {f"{kite_features.NATIVE_FILES[name]}/{name}": textfiles.read(KITE / "engine/kite/native" / name) for name in CODE}
+    return {path: textfiles.read(KITE / ours) for path, ours in CODE.items()}
 
 
 def main():
