@@ -162,6 +162,24 @@ def extension_include_guarded(src):
     return "extension code is only included where extensions exist"
 
 
+MENU = "chrome/android/java/src/org/chromium/chrome/browser/tabbed_mode/TabbedAppMenuPropertiesDelegate.java"
+UPDATE_ROW = "    private ListItem buildUpdateItem() {\n        return buildKitePageItem(\n"
+UPDATE_SHOWN = "KiteBridge.hasUpdate()) {\n            modelList.add(buildUpdateItem());\n"
+
+
+def own_name_for_update_row(src):
+    path = src / MENU
+    text = path.read_text(encoding="utf-8")
+    if UPDATE_ROW not in text and UPDATE_SHOWN not in text:
+        return "not needed"
+    if text.count(UPDATE_ROW) != 1 or text.count(UPDATE_SHOWN) != 1:
+        raise FixupError("TabbedAppMenuPropertiesDelegate.java changed; review the update row")
+    for part in [UPDATE_ROW, UPDATE_SHOWN]:
+        text = text.replace(part, part.replace("buildUpdateItem", "buildKiteUpdateItem"), 1)
+    path.write_text(text, encoding="utf-8")
+    return "gave Kite's update row in the menu its own name"
+
+
 FIXUPS = [
     search_engine_suggestions,
     safe_browsing_off,
@@ -171,6 +189,7 @@ FIXUPS = [
     no_google_signin,
     live_caption_off,
     extension_include_guarded,
+    own_name_for_update_row,
 ]
 
 

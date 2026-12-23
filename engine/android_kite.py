@@ -185,7 +185,7 @@ KITE_PAGE_ITEMS = """    private void addKitePages(MVCListAdapter.ModelList mode
                 buildKitePageItem(R.id.kite_vpn_id, R.string.kite_vpn, R.drawable.kite_vpn));
     }
 
-    private ListItem buildUpdateItem() {
+    private ListItem buildKiteUpdateItem() {
         return buildKitePageItem(
                 R.id.kite_update_id, R.string.kite_update, R.drawable.kite_update);
     }
@@ -254,7 +254,7 @@ MENU_EDITS = {
         (
             "        mUpdateMenuItemVisible = shouldShowUpdateMenuItem();\n",
             "        if (org.chromium.chrome.browser.kite.KiteBridge.hasUpdate()) {\n"
-            "            modelList.add(buildUpdateItem());\n        }\n"
+            "            modelList.add(buildKiteUpdateItem());\n        }\n"
             "        if (KiteShield.protects(currentTab)) {\n"
             "            modelList.add(KiteShield.menuItem(mContext, assumeNonNull(currentTab)));\n        }\n\n"
             "        mUpdateMenuItemVisible = shouldShowUpdateMenuItem();\n",
