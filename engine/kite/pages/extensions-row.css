@@ -5,3 +5,5 @@
 }
 
 #devDrawer[expanded] { border-bottom-color: var(--cr-separator-color); }
+
+.more-actions { margin-inline-start: 16px; }

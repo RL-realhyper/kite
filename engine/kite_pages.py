@@ -48,6 +48,7 @@ INSPECT_FONTS = [
     ("Kite Mono", "geist-mono", "100 900"),
 ]
 
+EXTENSIONS_DRAWER = "#devDrawer[expanded] { border-bottom-color: var(--cr-separator-color); }\n"
 EXTENSIONS_LOGO = """picture[slot='product-logo'] img {
   display: block;
   height: 100%;
@@ -127,9 +128,12 @@ def style_website_lists(src, styles):
 
 def small_fix(kite):
     colors = [[f"{RESOURCES}/{name}", f"<style>{MARK}\n", f"{THEME_COLORS}<style>{MARK}\n"] for name in PAGES]
+    toolbar = f"{RESOURCES}/extensions/toolbar.css"
     row = features.read(kite / "engine/kite/pages/extensions-row.css")
+    drawer, end, gap = row.partition(EXTENSIONS_DRAWER)
     return colors + [
-        [f"{RESOURCES}/extensions/toolbar.css", EXTENSIONS_LOGO, f"{EXTENSIONS_LOGO}\n{MARK}\n{OVERRIDES}\n{row}"]
+        [toolbar, EXTENSIONS_LOGO, f"{EXTENSIONS_LOGO}\n{MARK}\n{OVERRIDES}\n{drawer}{end}"],
+        [toolbar, end, end + gap],
     ]
 
 

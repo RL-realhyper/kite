@@ -1589,6 +1589,8 @@ def apply(src, kite):
     kite_look.apply(src, kite)
     import kite_tabs
     kite_tabs.apply(src, kite)
+    import kite_sidebar
+    kite_sidebar.apply(src, kite)
     import kite_translate
     kite_translate.apply(src, kite)
     return rules

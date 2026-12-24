@@ -37,8 +37,11 @@ export const changelog: ChangelogRelease[] = [
             changes: {
               Added: ['Android: the private side is always there, and says so when no private tab is open'],
               Fixed: [
+                'Autohide now hides the whole sidebar and slides it out when you move the mouse to the window’s edge.',
                 'Reopened tabs on Android are called New tab instead of chrome-native://newtab.','Autohide for the sidebar works right away.'],
               Changed: [
+                'The open tab has a fine light edge in dark looks, and the lines between tabs are gone.',
+                'The sidebar has its own buttons on top, taller rows and the new tab button at the bottom.',
                 'Private tabs on tablets open in the same window, on their own side of the sidebar.',
                 'On tablets, your tabs sit in a new sidebar: normal and private tabs side by side at the top, a New tab row, and buttons for bookmarks, history, downloads and settings.',
                 'Android: the menu shows Block an element right away on every site',
@@ -145,6 +148,7 @@ export const changelog: ChangelogRelease[] = [
               Added: [
                 'Tablets get Kite’s own menu as a glass card at the top right.','Split view on tablets opens a second Kite window next to this one.'],
               Changed: [
+                'The address bar, the Shield counter and the buttons use Kite’s own soft colours instead of grey.',
                 'On the phone’s home page the search hint sits in the middle of the bar.',
                 'The Android menu turns dark while you are in a private tab.',
                 'The tablet’s top bar now has the sidebar button, Back, Reload, the address in the middle, split view and the menu.',
@@ -476,7 +480,8 @@ export const changelog: ChangelogRelease[] = [
           {
             date: '2026-12-24',
             changes: {
-              Fixed: ['The developer row on the extensions page no longer covers the sidebar.'],
+              Fixed: [
+                'The search field on the extensions page no longer touches Developer mode.','The developer row on the extensions page no longer covers the sidebar.'],
             },
           },
           {
@@ -672,6 +677,10 @@ export const changelog: ChangelogRelease[] = [
                 'Android: the address bar is now real frosted glass that floats over the page, and the page shows through behind it down to the bottom of the screen',
                 'Pop-ups close as softly as they open.','Menus, cards and pop-ups are real frosted glass now, with the same blur, sheen and edge as the design. The main menu is glass too, and text on glass stays sharp.'],
               Fixed: [
+                'The welcome page no longer scrolls sideways, and scrollbars are slimmer and quieter.',
+                'No more dark flash when the scratchpad closes.',
+                'The dark strip at the bottom of long menus is gone.',
+                'The sidebar is really black in the OLED look.',
                 'The Android app no longer closes itself when you switch between dark and light with a page open.',
                 'The Android app uses Kite’s letters everywhere now, also on Android 13 and newer.',
                 'Inspect opens again.','On Android, the names under the menu’s top buttons are centred, Containers has its own icon and the home page’s sky reaches the bottom edge.'],

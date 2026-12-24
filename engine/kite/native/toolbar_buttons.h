@@ -19,6 +19,9 @@ std::vector<std::unique_ptr<ToolbarButton>> CreateToolbarButtons(
 std::unique_ptr<views::View> CreateTabStripButtons(
     BrowserWindowInterface* browser);
 
+std::unique_ptr<views::View> CreateSidebarButtons(
+    BrowserWindowInterface* browser);
+
 std::unique_ptr<views::View> CreateShieldButton(
     BrowserWindowInterface* browser);
 

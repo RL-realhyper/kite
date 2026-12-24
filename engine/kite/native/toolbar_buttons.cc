@@ -95,6 +95,7 @@ constexpr int kTileCorner = 8;
 constexpr int kTileIconSize = 14;
 constexpr int kChipCorner = 11;
 constexpr int kChipSpacing = 8;
+constexpr int kNoteSpacing = 5;
 constexpr int kWidestChip = 170;
 constexpr int kContainerIconSize = 16;
 constexpr float kContainerTint = 0.18f;
@@ -140,6 +141,20 @@ class KitePageButton : public ToolbarButton {
   }
 
  protected:
+  bool ShouldPaintBorder() const override { return false; }
+
+  std::optional<SkColor> GetHighlightTextColor() const override {
+    if (!GetColorProvider()) {
+      return std::nullopt;
+    }
+    return GetColorProvider()->GetColor(ui::kColorSysOnSurface);
+  }
+
+  void PutIconFirst() {
+    SetHorizontalAlignment(gfx::ALIGN_LEFT);
+    SetImageLabelSpacing(kNoteSpacing);
+  }
+
   void SetLabelFor(const std::u16string& name) {
     SetTooltipText(name);
     GetViewAccessibility().SetName(name, ax::mojom::NameFrom::kAttribute);
@@ -156,6 +171,7 @@ class KiteShieldButton : public KitePageButton, public TabStripModelObserver {
   explicit KiteShieldButton(BrowserWindowInterface* browser)
       : KitePageButton(browser, "shield", kKiteShieldIcon, u"Shield"),
         browser_(browser) {
+    PutIconFirst();
     strip_ = browser->GetTabStripModel();
     strip_->AddObserver(this);
     Follow(strip_->GetActiveWebContents());
@@ -191,6 +207,14 @@ class KiteShieldButton : public KitePageButton, public TabStripModelObserver {
     ShowCount();
   }
 
+ protected:
+  SkColor GetForegroundColor(ButtonState state) const override {
+    if (has_count_ && state != STATE_DISABLED && GetColorProvider()) {
+      return GetColorProvider()->GetColor(ui::kColorSysPrimary);
+    }
+    return KitePageButton::GetForegroundColor(state);
+  }
+
  private:
   void Follow(content::WebContents* page) {
     subscription_ = {};
@@ -213,7 +237,9 @@ class KiteShieldButton : public KitePageButton, public TabStripModelObserver {
               : 0;
     const std::u16string text =
         count > 99 ? u"99+" : count ? base::NumberToString16(count) : u"";
+    has_count_ = count > 0;
     SetHighlight(text, std::nullopt);
+    UpdateIcon();
     SetLabelFor(count ? base::StrCat({u"Shield: ", text, u" stopped"})
                       : u"Shield");
   }
@@ -222,6 +248,7 @@ class KiteShieldButton : public KitePageButton, public TabStripModelObserver {
   raw_ptr<TabStripModel> strip_ = nullptr;
   base::WeakPtr<content::WebContents> page_;
   base::CallbackListSubscription subscription_;
+  bool has_count_ = false;
 };
 
 BEGIN_METADATA(KiteShieldButton)
@@ -240,6 +267,8 @@ class KiteContainerButton : public ToolbarButton, public TabStripModelObserver {
         browser_(browser) {
     AnchorPopover(browser, "containers", this);
     SetVectorIcon(kKiteContainersIcon);
+    SetHorizontalAlignment(gfx::ALIGN_LEFT);
+    SetImageLabelSpacing(kNoteSpacing);
     strip_ = browser->GetTabStripModel();
     strip_->AddObserver(this);
     Show(strip_->GetActiveWebContents());
@@ -526,8 +555,6 @@ class KiteWorkspaceChip : public KitePageButton {
   }
 
  protected:
-  bool ShouldPaintBorder() const override { return false; }
-
   int GetRoundedCornerRadius() const override { return kChipCorner; }
 
  private:
@@ -548,63 +575,17 @@ class KiteWorkspaceChip : public KitePageButton {
 BEGIN_METADATA(KiteWorkspaceChip)
 END_METADATA
 
-class KiteWhenSidebarIsOpen {
- public:
-  KiteWhenSidebarIsOpen(BrowserWindowInterface* browser, views::View* button)
-      : button_(button) {
-    prefs_.Init(browser->GetProfile()->GetPrefs());
-    prefs_.Add(prefs::kVerticalTabsEnabled,
-               base::BindRepeating(&KiteWhenSidebarIsOpen::Update,
-                                   base::Unretained(this)));
-    Update();
-  }
-
- private:
-  void Update() {
-    button_->SetVisible(
-        prefs_.prefs()->GetBoolean(prefs::kVerticalTabsEnabled));
-  }
-
-  const raw_ptr<views::View> button_;
-  PrefChangeRegistrar prefs_;
-};
-
 class KiteSidebarButton : public KitePageButton {
   METADATA_HEADER(KiteSidebarButton, KitePageButton)
 
  public:
-  KiteSidebarButton(BrowserWindowInterface* browser, bool in_toolbar)
+  explicit KiteSidebarButton(BrowserWindowInterface* browser)
       : KitePageButton(base::BindRepeating(&ToggleSidebar, browser),
                        kKiteSidebarIcon,
-                       u"Tabs in a sidebar") {
-    if (in_toolbar) {
-      visibility_.emplace(browser, this);
-    }
-  }
-
- private:
-  std::optional<KiteWhenSidebarIsOpen> visibility_;
+                       u"Tabs in a sidebar") {}
 };
 
 BEGIN_METADATA(KiteSidebarButton)
-END_METADATA
-
-class KiteSidebarWorkspacesButton : public KitePageButton {
-  METADATA_HEADER(KiteSidebarWorkspacesButton, KitePageButton)
-
- public:
-  explicit KiteSidebarWorkspacesButton(BrowserWindowInterface* browser)
-      : KitePageButton(browser,
-                       "workspaces",
-                       kKiteWorkspacesIcon,
-                       u"Workspaces"),
-        visibility_(browser, this) {}
-
- private:
-  KiteWhenSidebarIsOpen visibility_;
-};
-
-BEGIN_METADATA(KiteSidebarWorkspacesButton)
 END_METADATA
 
 class KiteDownloadsButton : public KitePageButton,
@@ -617,7 +598,9 @@ class KiteDownloadsButton : public KitePageButton,
                        "downloads",
                        kKiteDownloadsIcon,
                        u"Downloads"),
-        notifier_(browser->GetProfile()->GetDownloadManager(), this) {}
+        notifier_(browser->GetProfile()->GetDownloadManager(), this) {
+    PutIconFirst();
+  }
 
   void OnDownloadCreated(content::DownloadManager* manager,
                          download::DownloadItem* item) override {
@@ -725,12 +708,13 @@ class KiteStripStart : public views::View {
                          views::BoxLayout::Orientation::kHorizontal,
                          gfx::Insets(), kBetweenButtons))
         ->set_cross_axis_alignment(views::LayoutAlignment::kCenter);
-    AddChildView(std::make_unique<KiteSidebarButton>(browser, false));
+    AddChildView(std::make_unique<KiteSidebarButton>(browser));
+    if (browser->GetProfile()->IsOffTheRecord()) {
+      return;
+    }
     AddChildView(std::make_unique<KiteWorkspaceChip>(browser));
     AddChildView(std::make_unique<KitePageButton>(
         browser, "scratchpad", kKiteNoteIcon, u"Scratchpad"));
-    SetProperty(views::kCrossAxisAlignmentKey, views::LayoutAlignment::kCenter);
-    SetProperty(views::kMarginsKey, gfx::Insets::TLBR(0, kBesideTabs, 0, 2));
   }
 };
 
@@ -740,6 +724,16 @@ END_METADATA
 }  // namespace
 
 std::unique_ptr<views::View> CreateTabStripButtons(
+    BrowserWindowInterface* browser) {
+  auto buttons = std::make_unique<KiteStripStart>(browser);
+  buttons->SetProperty(views::kCrossAxisAlignmentKey,
+                       views::LayoutAlignment::kCenter);
+  buttons->SetProperty(views::kMarginsKey,
+                       gfx::Insets::TLBR(0, kBesideTabs, 0, 2));
+  return buttons;
+}
+
+std::unique_ptr<views::View> CreateSidebarButtons(
     BrowserWindowInterface* browser) {
   return std::make_unique<KiteStripStart>(browser);
 }
@@ -761,8 +755,6 @@ std::vector<std::unique_ptr<ToolbarButton>> CreateToolbarButtons(
   std::vector<std::unique_ptr<ToolbarButton>> buttons;
   buttons.push_back(std::make_unique<KiteContainerButton>(browser));
   buttons.push_back(std::make_unique<KiteUnlockButton>(browser));
-  buttons.push_back(std::make_unique<KiteSidebarButton>(browser, true));
-  buttons.push_back(std::make_unique<KiteSidebarWorkspacesButton>(browser));
   buttons.push_back(std::make_unique<KiteVpnButton>(browser));
   return buttons;
 }

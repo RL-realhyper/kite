@@ -20,3 +20,4 @@
 2026-12-23 Clear dialogs and the extensions button, small fix, continue 51435381566
 2026-12-24 Glass, tab animations, Autohide and OLED pages, small fix, continue 51445134965
 2026-12-24 Glass, tab animations, Autohide and OLED pages, second try, small fix, continue 51445134965
+2026-12-24 Autohide, sidebar and softer colours, small fix, continue 51477743368

@@ -62,6 +62,8 @@ constexpr base::TimeDelta kPanelWaits = base::Milliseconds(250);
 constexpr base::TimeDelta kPanelOpens = base::Milliseconds(280);
 constexpr base::TimeDelta kPanelCloses = base::Milliseconds(200);
 constexpr base::TimeDelta kPageFades = base::Milliseconds(160);
+constexpr base::TimeDelta kPageWaits = base::Milliseconds(50);
+constexpr int kPanelGap = 12;
 constexpr float kPanelSlide = 24.0f;
 constexpr float kPanelBlur = 10.0f;
 constexpr float kPanelSmallest = 0.98f;
@@ -572,6 +574,7 @@ class PanelMotion : public views::AnimationDelegateViews,
     page_ = Picture(page);
     old_panel_ = Picture(panel_.get());
     opens_ = false;
+    ShowSkyBehind();
     Play(kPanelCloses);
     return true;
   }
@@ -610,6 +613,32 @@ class PanelMotion : public views::AnimationDelegateViews,
     return picture;
   }
 
+  void ShowSkyBehind() {
+    const ui::ColorProvider* colors = window_->GetColorProvider();
+    if (!colors || !page_ || !old_panel_) {
+      return;
+    }
+    ui::Layer* window = page_->root()->parent();
+    const gfx::Rect page = page_->root()->bounds();
+    const gfx::Rect panel = old_panel_->root()->bounds();
+    gfx::Rect space = gfx::UnionRects(page, panel);
+    const int left =
+        panel.x() < page.x() ? std::max(0, space.x() - kPanelGap) : space.x();
+    const int right =
+        panel.x() < page.x()
+            ? space.right()
+            : std::min(window->size().width(), space.right() + kPanelGap);
+    space.SetByBounds(
+        left, space.y(), right,
+        std::min(window->size().height(), space.bottom() + kPanelGap));
+    behind_ = ui::Layer::Create(ui::LAYER_SOLID_COLOR);
+    behind_->AsSolidColor()->SetColor(
+        SkColor4f::FromColor(colors->GetColor(ui::kColorSysHeader)));
+    behind_->SetBounds(space);
+    window->Add(behind_.get());
+    window->StackBelow(behind_.get(), page_->root());
+  }
+
   void Start() {
     if (!waiting_) {
       return;
@@ -630,9 +659,14 @@ class PanelMotion : public views::AnimationDelegateViews,
   }
 
   void ShowAt(base::TimeDelta now) {
+    const float left =
+        1.0f - Standard(opens_ ? Part(now, base::TimeDelta(), kPageFades)
+                               : Part(now, kPageWaits, length_ - kPageWaits));
     if (page_) {
-      page_->root()->SetOpacity(
-          1.0f - Standard(Part(now, base::TimeDelta(), kPageFades)));
+      page_->root()->SetOpacity(left);
+    }
+    if (behind_) {
+      behind_->SetOpacity(left);
     }
     const float done = Part(now, base::TimeDelta(), length_);
     if (!opens_) {
@@ -654,11 +688,13 @@ class PanelMotion : public views::AnimationDelegateViews,
     ShowFully(panel_.get());
     page_.reset();
     old_panel_.reset();
+    behind_.reset();
   }
 
   const raw_ptr<views::View> window_;
   std::unique_ptr<ui::LayerTreeOwner> page_;
   std::unique_ptr<ui::LayerTreeOwner> old_panel_;
+  std::unique_ptr<ui::Layer> behind_;
   std::unique_ptr<gfx::LinearAnimation> motion_;
   base::WeakPtr<content::WebContents> panel_;
   base::OneShotTimer wait_;

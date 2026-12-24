@@ -6,13 +6,19 @@
 
 #include "base/functional/bind.h"
 #include "base/memory/raw_ptr.h"
+#include "cc/paint/paint_flags.h"
+#include "third_party/skia/include/core/SkPath.h"
 #include "ui/base/class_property.h"
 #include "ui/compositor/layer.h"
+#include "ui/events/types/event_type.h"
 #include "ui/gfx/animation/linear_animation.h"
+#include "ui/gfx/canvas.h"
+#include "ui/gfx/color_utils.h"
 #include "ui/gfx/geometry/cubic_bezier.h"
 #include "ui/gfx/geometry/point_f.h"
 #include "ui/gfx/geometry/transform.h"
 #include "ui/views/animation/animation_delegate_views.h"
+#include "ui/views/event_monitor.h"
 #include "ui/views/kite_glass.h"
 #include "ui/views/view.h"
 #include "ui/views/widget/widget.h"
@@ -23,6 +29,7 @@ namespace {
 
 constexpr base::TimeDelta kArrives = base::Milliseconds(400);
 constexpr base::TimeDelta kLeaves = kKiteTabSlides;
+constexpr SkColor kRim = SkColorSetARGB(0x33, 0xC9, 0xDB, 0xFF);
 
 struct Look {
   float scale_x;
@@ -182,6 +189,36 @@ void KiteTabArrives(View* tab) {
 void KiteTabLeaves(View* tab) {
   KiteTabLeaves(tab, base::BindRepeating(&HoldLayer),
                 base::BindRepeating(&ReleaseLayer));
+}
+
+void PaintKiteTabRim(gfx::Canvas* canvas,
+                     const SkPath& outline,
+                     float scale,
+                     SkColor tab) {
+  if (!color_utils::IsDark(tab)) {
+    return;
+  }
+  cc::PaintFlags rim;
+  rim.setAntiAlias(true);
+  rim.setStyle(cc::PaintFlags::kStroke_Style);
+  rim.setStrokeWidth(2.0f * scale);
+  rim.setColor(kRim);
+  canvas->DrawPath(outline, rim);
+}
+
+KiteMouseWatch::KiteMouseWatch(gfx::NativeWindow window,
+                               base::RepeatingClosure moved)
+    : moved_(std::move(moved)),
+      monitor_(EventMonitor::CreateWindowMonitor(
+          this,
+          window,
+          {ui::EventType::kMouseMoved, ui::EventType::kMouseEntered,
+           ui::EventType::kMouseExited})) {}
+
+KiteMouseWatch::~KiteMouseWatch() = default;
+
+void KiteMouseWatch::OnEvent(const ui::Event& event) {
+  moved_.Run();
 }
 
 }  // namespace views

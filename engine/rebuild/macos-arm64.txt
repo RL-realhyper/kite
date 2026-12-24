@@ -14,3 +14,4 @@
 2026-12-22 Kite's own translate icon and two compile fixes, and everything from the last start
 2026-12-22 Sites opened in a container are protected from the first second, and everything from the last start
 2026-12-23 The finished Kite 1.0.0
+2026-12-24 Autohide, sidebar and the new signing, small fix, continue 51481410595

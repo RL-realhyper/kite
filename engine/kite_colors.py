@@ -123,6 +123,46 @@ SURFACES = {
 
 TOOLBAR = {"light": ("mist", "sky", 0.12), "dark": ("midnight", "dusk-indigo", 0.55)}
 
+SOFT = {
+    "light": {
+        "kColorLocationBarBackground": ("mist", 0xFF),
+        "kColorLocationBarBackgroundHovered": ("mist", 0xFF),
+        "kColorLocationBarBorder": ("slate-navy", 0x1F),
+        "kColorOmniboxChipBackground": (("mist", "lavender", 0.7), 0xFF),
+        "kColorOmniboxChipInkDropHover": ("deep-sky", 0x14),
+        "kColorOmniboxChipInkDropRipple": ("deep-sky", 0x24),
+        "kColorToolbarButtonBackgroundHighlightedDefault": (("mist", "lavender", 0.7), 0xFF),
+        "kColorToolbarInkDropHover": ("pearl", 0xB8),
+        "kColorToolbarInkDropRipple": ("deep-sky", 0x24),
+        "ui::kColorSysStateHoverBrightBlendProtection": ("deep-sky", 0x14),
+        "ui::kColorSysStateHoverDimBlendProtection": ("deep-sky", 0x1F),
+        "ui::kColorSysStateHoverOnSubtle": ("deep-sky", 0x17),
+        "ui::kColorSysStateRippleNeutralOnSubtle": ("deep-sky", 0x24),
+    },
+    "dark": {
+        "kColorLocationBarBackground": (("midnight", "dusk-indigo", 0.3), 0xFF),
+        "kColorLocationBarBackgroundHovered": (("midnight", "dusk-indigo", 0.3), 0xFF),
+        "kColorLocationBarBorder": ("star-white", 0x26),
+        "kColorOmniboxChipBackground": (("midnight", "violet-haze", 0.7), 0xFF),
+        "kColorOmniboxChipInkDropHover": ("azure", 0x1F),
+        "kColorOmniboxChipInkDropRipple": ("azure", 0x33),
+        "kColorToolbarButtonBackgroundHighlightedDefault": (("midnight", "violet-haze", 0.7), 0xFF),
+        "kColorToolbarInkDropHover": ("azure", 0x24),
+        "kColorToolbarInkDropRipple": ("azure", 0x33),
+        "ui::kColorSysStateHoverBrightBlendProtection": ("azure", 0x1A),
+        "ui::kColorSysStateHoverDimBlendProtection": ("azure", 0x29),
+        "ui::kColorSysStateHoverOnSubtle": ("azure", 0x1F),
+        "ui::kColorSysStateRippleNeutralOnSubtle": ("azure", 0x33),
+    },
+}
+
+OLED_SOFT = SOFT["dark"] | {
+    "kColorLocationBarBackground": (("midnight", "dusk-indigo", 0.7), 0xFF),
+    "kColorLocationBarBackgroundHovered": (("midnight", "dusk-indigo", 0.7), 0xFF),
+    "kColorLocationBarBorder": ("moonlight", 0x33),
+}
+MOONLIGHT = (0xA9, 0xC8, 0xFF)
+
 OLED_STANDS_IN = {
     "midnight": ("bg", "canvas"),
     "dusk-indigo": ("bg", "surface-strong"),
@@ -217,7 +257,7 @@ def oled_palette(kite, palette):
         if len(value) != 6:
             raise ColorError(f"the OLED {group}.{token} must be an opaque #RRGGBB colour")
         changed[name] = tuple(int(value[i:i + 2], 16) for i in (0, 2, 4))
-    return changed
+    return changed | {"moonlight": MOONLIGHT}
 
 
 def resolve(spec, palette):
@@ -293,6 +333,17 @@ def surface_colors(mode, palette, words, indent):
     )
 
 
+def soft_colors(spec, palette, words, indent):
+    for name in ("kColorLocationBarBackground", "kColorToolbarButtonBackgroundHighlightedDefault", "kColorOmniboxChipBackground"):
+        if contrast(words["kColorSysOnSurface"], resolve(spec[name][0], palette)) < 4.5:
+            raise ColorError(f"the text on {name} is below WCAG AA")
+    lines = []
+    for name, (color, alpha) in spec.items():
+        r, g, b = resolve(color, palette)
+        lines.append(f"{indent}mixer[{name}] = {{\n{indent}    SkColorSetARGB(0x{alpha:02X}, 0x{r:02X}, 0x{g:02X}, 0x{b:02X})}};\n")
+    return "".join(lines)
+
+
 def mixer_function(light, dark, oled, accent, toolbar, surfaces):
     r, g, b = accent
     return (
@@ -349,6 +400,22 @@ def suggestion_edits(kite):
     return edits
 
 
+def soft_edits(kite):
+    palette = load_palette(kite)
+    black = oled_palette(kite, palette)
+    looks = (
+        ("light", LIGHT, SOFT["light"], palette, "  "),
+        ("dark", DARK, SOFT["dark"], palette, "    "),
+        ("dark", OLED, OLED_SOFT, black, "    "),
+    )
+    edits = []
+    for mode, words, soft, colors, indent in looks:
+        scheme = build_scheme(words, colors)
+        last = "".join(surface_colors(mode, colors, scheme, indent).splitlines(keepends=True)[-2:])
+        edits.append([MIXER_FILE, last, last + soft_colors(soft, colors, scheme, indent)])
+    return edits
+
+
 def color_private_windows(src):
     path = src / THEME_FILE
     text = read(path)
@@ -375,9 +442,9 @@ def apply(src, kite):
     oled = build_scheme(OLED, black)
     toolbar["oled"] = resolve("midnight", black)
     surfaces = {
-        "light": surface_colors("light", palette, light, "  "),
-        "dark": surface_colors("dark", palette, dark, "    "),
-        "oled": surface_colors("dark", black, oled, "    "),
+        "light": surface_colors("light", palette, light, "  ") + soft_colors(SOFT["light"], palette, light, "  "),
+        "dark": surface_colors("dark", palette, dark, "    ") + soft_colors(SOFT["dark"], palette, dark, "    "),
+        "oled": surface_colors("dark", black, oled, "    ") + soft_colors(OLED_SOFT, black, oled, "    "),
     }
     path = src / MIXER_FILE
     text = read(path)

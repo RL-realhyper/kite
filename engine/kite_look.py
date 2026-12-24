@@ -216,6 +216,41 @@ KITE_MENU_SIZES = """MenuConfig::MenuConfig() {
 }
 """
 
+SCROLL_ARROW = """    // The background.
+    const auto* const color_provider = GetColorProvider();
+    GetNativeTheme()->Paint(
+        canvas->sk_canvas(), color_provider,
+        ui::NativeTheme::kMenuItemBackground, ui::NativeTheme::kNormal,
+        GetLocalBounds(),
+        ui::NativeTheme::ExtraParams(
+            std::in_place_type<ui::NativeTheme::MenuItemExtraParams>));
+"""
+SOFT_EDITS = [
+    [
+        f"{LOCATION_BAR}.cc",
+        "  SkColor border_color = SK_ColorTRANSPARENT;\n",
+        "  SkColor border_color =\n"
+        "      is_caret_visible\n"
+        "          ? SK_ColorTRANSPARENT\n"
+        "          : color_provider->GetColor(kColorLocationBarBorder);\n",
+    ],
+    [
+        "chrome/browser/ui/color/chrome_color_mixer.cc",
+        "  mixer[kColorLocationBarBorder] = {SkColorSetA(SK_ColorBLACK, 0x4D)};\n",
+        "  mixer[kColorLocationBarBorder] = {SkColorSetA(SK_ColorBLACK, 0x1F)};\n",
+    ],
+    [
+        f"{TOOLBAR}/toolbar_button.cc",
+        "int ToolbarButton::GetRoundedCornerRadius() const {\n",
+        "int ToolbarButton::GetRoundedCornerRadius() const {\n  if (GetText().empty()) {\n    return 12;\n  }\n",
+    ],
+    [
+        "ui/views/controls/menu/menu_scroll_view_container.cc",
+        SCROLL_ARROW,
+        "    const auto* const color_provider = GetColorProvider();\n",
+    ],
+]
+
 SKY = """void ToolbarView::OnPaintBackground(gfx::Canvas* canvas) {
   AccessiblePaneView::OnPaintBackground(canvas);
   if (display_mode_ != DisplayMode::kNormal || !GetColorProvider() ||
@@ -549,6 +584,8 @@ def apply(src, kite):
     use_kite_pages(src)
     quiet_window(src)
     paint_sky(src)
+    for path, before, after in SOFT_EDITS:
+        features.replace_once(src / path, before, after)
     kite_dialogs.apply(src)
     kite_messages.apply(src)
     kite_address.apply(src)

@@ -67,7 +67,7 @@ export class WelcomeApp extends LitElement {
   static styles = [focusRing, css`
     :host { display: grid; place-items: center; min-height: 100vh; padding: 32px 16px; box-sizing: border-box; font-family: var(--kite-font-family-ui);
       color: var(--kite-theme-text-primary); background: linear-gradient(180deg, var(--kite-theme-bg-sky-top) 0, var(--kite-theme-bg-sky-bottom) 60%, var(--kite-theme-bg-canvas) 100%); }
-    .panel { width: min(1080px, 100%); display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 1.12fr); gap: clamp(28px, 4vw, 52px); align-items: center; padding: clamp(22px, 3.4vw, 44px); border-radius: calc(var(--kite-radius-card) * 1.25);
+    .panel { box-sizing: border-box; width: min(1168px, 100%); display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 1.12fr); gap: clamp(28px, 4vw, 52px); align-items: center; padding: clamp(22px, 3.4vw, 44px); border-radius: calc(var(--kite-radius-card) * 1.25);
       background: var(--kite-glass-bg, var(--kite-theme-bg-surface)); backdrop-filter: var(--kite-glass-filter, blur(28px)); -webkit-backdrop-filter: var(--kite-glass-filter, blur(28px));
       box-shadow: 0 0 0 1px var(--kite-theme-border-luminous), 0 30px 70px -40px var(--kite-theme-shadow-color);
       animation: enter var(--kite-motion-duration-slow) var(--kite-motion-easing-emphasized) both; }
@@ -78,7 +78,7 @@ export class WelcomeApp extends LitElement {
     @keyframes glow { 0%, 100% { opacity: 0.35; transform: scale(0.9); } 50% { opacity: 0.7; transform: scale(1.08); } }
     @keyframes close { to { opacity: 0; transform: translateY(-10px) scale(0.96); filter: blur(14px); } }
     .side { display: flex; flex-direction: column; justify-content: space-between; gap: 26px; min-width: 0; min-height: 532px; }
-    @media (max-width: 900px) { .panel { grid-template-columns: minmax(0, 1fr); width: min(600px, 100%); } kite-welcome-preview { display: none; } .side { min-height: 0; } }
+    @media (max-width: 900px) { .panel { grid-template-columns: minmax(0, 1fr); width: min(660px, 100%); } kite-welcome-preview { display: none; } .side { min-height: 0; } }
     .step { display: flex; flex-direction: column; gap: 20px; transition: opacity ${EXIT_MS}ms var(--kite-motion-easing-standard), transform ${EXIT_MS}ms var(--kite-motion-easing-standard), filter ${EXIT_MS}ms var(--kite-motion-easing-standard); }
     .step.leaving { opacity: 0; transform: translateX(-22px); filter: blur(10px); }
     .step > *, li, label.choice { animation: rise 560ms var(--kite-motion-easing-emphasized) both; }

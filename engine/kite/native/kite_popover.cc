@@ -19,6 +19,7 @@
 #include "chrome/browser/profiles/profile.h"
 #include "chrome/browser/ui/browser_window/public/browser_window_interface.h"
 #include "chrome/browser/ui/views/frame/browser_view.h"
+#include "chrome/browser/ui/views/frame/tab_strip_region_view.h"
 #include "chrome/browser/ui/views/toolbar/toolbar_view.h"
 #include "chrome/browser/ui/webui/webui_embedding_context.h"
 #include "content/public/browser/web_contents.h"
@@ -97,6 +98,11 @@ class Popover {
       : browser_(browser->GetWeakPtr()),
         name_(std::move(name)),
         bubble_(std::make_unique<views::BubbleDialogDelegate>(button, arrow)) {
+    const BrowserView* window = BrowserView::GetBrowserViewForBrowser(browser);
+    if (window && window->tab_strip_view()) {
+      sidebar_ = window->tab_strip_view()->GetExpandOnHoverLock(
+          ExpandOnHoverLockType::kKeepCurrentState);
+    }
     auto page = std::make_unique<views::WebView>(browser->GetProfile());
     webui::SetBrowserWindowInterface(page->GetWebContents(), browser);
     page->set_allow_accelerators_deprecated(true);
@@ -180,6 +186,7 @@ class Popover {
   std::unique_ptr<views::BubbleDialogDelegate> bubble_;
   std::unique_ptr<views::Widget> widget_;
   raw_ptr<views::WebView> page_ = nullptr;
+  std::unique_ptr<ExpandOnHoverLock> sidebar_;
 };
 
 struct LastClosed {
@@ -201,6 +208,7 @@ std::unique_ptr<Popover>& Current() {
 void Popover::OnClosed(views::Widget::ClosedReason reason) {
   closed_ = true;
   Last() = {browser_, name_, base::TimeTicks::Now()};
+  sidebar_.reset();
   widget_->Hide();
   if (Current().get() == this) {
     base::SingleThreadTaskRunner::GetCurrentDefault()->DeleteSoon(
