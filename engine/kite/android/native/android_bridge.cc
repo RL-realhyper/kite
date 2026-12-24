@@ -85,6 +85,14 @@ void OpenAndroidSettings(content::WebContents* contents,
                                contents->GetJavaWebContents(), screen);
 }
 
+std::string AndroidLook() {
+  return Java_KiteBridge_look(base::android::AttachCurrentThread());
+}
+
+void SetAndroidLook(const std::string& name, const std::string& value) {
+  Java_KiteBridge_setLook(base::android::AttachCurrentThread(), name, value);
+}
+
 bool IsDefaultBrowser() {
   return Java_KiteBridge_isDefaultBrowser(
       base::android::AttachCurrentThread());

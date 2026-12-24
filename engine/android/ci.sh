@@ -38,6 +38,13 @@ build_pages() {
   (cd "${kite}" && npm ci --no-audit --no-fund && npm run ui:build)
 }
 
+refresh_pages() {
+  local mark="${src}/.kite-pages"
+  if [ ! -d "${kite}/chromium-ui/dist-webui" ] || [ "$(cat "${mark}" 2>/dev/null)" = "${GITHUB_RUN_ID:-}" ]; then return 0; fi
+  python3 "${kite}/engine/android/pages.py" "${src}" "${kite}"
+  echo "${GITHUB_RUN_ID:-}" > "${mark}"
+}
+
 build_helpers() {
   echo "== Kite: sync and VPN helpers"
   (cd "${kite}" && npm run helpers:build -- android)
@@ -216,6 +223,7 @@ check() {
     chrome/browser/ui/webui/chrome_web_ui_configs.cc
     chrome/browser/password_manager/factories/password_manager_settings_service_factory.cc
     chrome/browser/password_manager/factories/password_store_backend_factory.cc
+    chrome/browser/ui/webui/kite/kite_android_handler.cc
     chrome/browser/ui/webui/kite/kite_prefs_handler.cc
     chrome/browser/ui/webui/kite/kite_saved_passwords_handler.cc
     chrome/browser/ui/webui/kite/kite_sync_handler.cc
@@ -287,6 +295,7 @@ unpack() {
     return 1
   fi
   python3 "${kite}/engine/android/fixups.py" "${src}"
+  refresh_pages
   df -h /
 }
 
@@ -319,7 +328,7 @@ case "${step}" in
     ;;
   check) depot_tools; check ;;
   pack) pack ;;
-  free) free_disk ;;
+  free) build_pages; free_disk ;;
   unpack) unpack ;;
   collect) collect ;;
   *) echo "unknown step: ${step}" >&2; exit 2 ;;

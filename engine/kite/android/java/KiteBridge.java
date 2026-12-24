@@ -65,6 +65,17 @@ public class KiteBridge {
     }
 
     @CalledByNative
+    private static @JniType("std::string") String look() {
+        return KiteSettings.look();
+    }
+
+    @CalledByNative
+    private static void setLook(
+            @JniType("std::string") String name, @JniType("std::string") String value) {
+        KiteSettings.setLook(name, value);
+    }
+
+    @CalledByNative
     private static boolean isDefaultBrowser() {
         return KiteSettings.isDefaultBrowser();
     }

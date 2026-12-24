@@ -7,12 +7,14 @@ sys.path.insert(0, str(Path(__file__).resolve().parent))
 
 import android_glass
 import android_home
+import android_lists
 import android_phone
+import android_settings
 import android_tablet
 from kite_font import FONT_SHA256, FONT_URL, fetch_font
 from textfiles import read, write
 
-PARTS = (android_phone, android_glass, android_home, android_tablet)
+PARTS = (android_phone, android_glass, android_home, android_tablet, android_lists, android_settings)
 PALETTE_FILE = "ui/android/java/res/values/color_palette.xml"
 ADDRESS_BAR_FILE = "chrome/browser/ui/android/toolbar/java/src/org/chromium/chrome/browser/toolbar/settings/AddressBarPreference.java"
 TOP_DEFAULT = """    private static final @ToolbarPositionAndSource int DEFAULT_POSITION_AND_SOURCE =
@@ -136,6 +138,7 @@ KITE_JAVA = {
     "KiteMenuSheet.java": MENU_JAVA,
     "KiteNearby.java": f"{CHROME_JAVA}/kite",
     "KiteNoPrivateTabs.java": TAB_CARDS,
+    "KitePage.java": "ui/android/java/src/org/chromium/ui/util",
     "KitePageFrame.java": f"{CHROME_JAVA}/kite",
     "KitePages.java": f"{CHROME_JAVA}/kite",
     "KitePrivateSide.java": TAB_CARDS,
@@ -616,6 +619,11 @@ FONT_EDITS = {
             '    "java/res/font/accent_font.xml",\n'
             + "".join(f'    "java/res/font/{name}",\n' for name in KITE_FONTS),
         ),
+        (
+            '    "java/src/org/chromium/ui/util/ColorUtils.java",\n',
+            '    "java/src/org/chromium/ui/util/ColorUtils.java",\n'
+            '    "java/src/org/chromium/ui/util/KitePage.java",\n',
+        ),
     ],
     f"{UI_RES}/values/styles.xml": [
         (FONT_FAMILY % "sans-serif", FONT_FAMILY % "@font/kite_ui"),
@@ -1090,6 +1098,11 @@ def redesign(src, kite):
         copy_if_new(own / "tablet" / name, src / TOOLBAR / "java/res" / name)
     for name in android_tablet.HOME_FILES:
         copy_if_new(own / "tablet" / name, src / "chrome/android/java/res" / name)
+    for part in (android_lists, android_settings):
+        for name, folder in part.JAVA.items():
+            copy_if_new(own / "java" / name, src / folder / name)
+        for name, target in part.FILES.items():
+            copy_if_new(own / name, src / target)
     copy_if_new(own / "ui/values/kite_look.xml", src / NIGHT_MODE / "java/res/values/kite_look.xml")
     copy_if_new(own / "hub/kite_tabs.xml", src / HUB / "android/res/values/kite_tabs.xml")
     add_photos(own / "java/KiteDailyPhoto.java", src / KITE_JAVA["KiteDailyPhoto.java"] / "KiteDailyPhoto.java", kite)

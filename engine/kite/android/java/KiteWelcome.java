@@ -34,6 +34,7 @@ import org.chromium.components.prefs.PrefService;
 import org.chromium.components.search_engines.TemplateUrl;
 import org.chromium.components.search_engines.TemplateUrlService;
 import org.chromium.components.user_prefs.UserPrefs;
+import org.chromium.ui.util.KitePage;
 
 import java.util.List;
 
@@ -287,7 +288,7 @@ public class KiteWelcome extends Dialog {
 
     private Typeface letters(int weight) {
         return Typeface.create(
-                getContext().getResources().getFont(R.font.kite_ui), weight, false);
+                KitePage.letters(getContext()), weight, false);
     }
 
     private GradientDrawable rounded(int fill, int radius) {

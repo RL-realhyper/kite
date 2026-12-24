@@ -6,6 +6,7 @@ import org.chromium.base.ApplicationStatus;
 import org.chromium.base.ContextUtils;
 import org.chromium.build.annotations.NullMarked;
 import org.chromium.components.browser_ui.settings.ChromeSwitchPreference;
+import org.chromium.ui.util.ColorUtils;
 
 @NullMarked
 public class KiteLook {
@@ -23,17 +24,26 @@ public class KiteLook {
     }
 
     public static void stopDailyPhoto() {
-        set(DAILY_PHOTO, false);
+        setDailyPhoto(false);
+    }
+
+    public static void setDailyPhoto(boolean on) {
+        set(DAILY_PHOTO, on);
+    }
+
+    public static void setOled(boolean on) {
+        if (on == isOled()) return;
+        set(OLED, on);
+        for (Activity activity : ApplicationStatus.getRunningActivities()) {
+            if (ColorUtils.inNightMode(activity)) activity.recreate();
+        }
     }
 
     public static void connectOled(ChromeSwitchPreference choice) {
         choice.setChecked(isOled());
         choice.setOnPreferenceChangeListener(
                 (preference, wanted) -> {
-                    set(OLED, (boolean) wanted);
-                    for (Activity activity : ApplicationStatus.getRunningActivities()) {
-                        activity.recreate();
-                    }
+                    setOled((boolean) wanted);
                     return true;
                 });
     }
@@ -42,7 +52,7 @@ public class KiteLook {
         choice.setChecked(wantsDailyPhoto());
         choice.setOnPreferenceChangeListener(
                 (preference, wanted) -> {
-                    set(DAILY_PHOTO, (boolean) wanted);
+                    setDailyPhoto((boolean) wanted);
                     return true;
                 });
     }

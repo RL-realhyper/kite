@@ -8,9 +8,15 @@ import android.provider.Settings;
 import org.chromium.base.ContextUtils;
 import org.chromium.build.annotations.NullMarked;
 import org.chromium.build.annotations.Nullable;
+import org.chromium.chrome.browser.night_mode.KiteLook;
+import org.chromium.chrome.browser.night_mode.NightModeUtils;
+import org.chromium.chrome.browser.night_mode.ThemeType;
 import org.chromium.chrome.browser.settings.SettingsNavigationFactory;
+import org.chromium.chrome.browser.toolbar.ToolbarPositionController.ToolbarPositionAndSource;
+import org.chromium.chrome.browser.toolbar.settings.AddressBarPreference;
 import org.chromium.components.browser_ui.settings.SettingsNavigation.SettingsFragment;
 import org.chromium.content_public.browser.WebContents;
+import org.chromium.ui.base.DeviceFormFactor;
 import org.chromium.ui.base.WindowAndroid;
 
 @NullMarked
@@ -22,6 +28,46 @@ class KiteSettings {
         if (activity == null) return;
         SettingsNavigationFactory.createSettingsNavigation(activity)
                 .startSettings(activity, named(screen));
+    }
+
+    static String look() {
+        return String.join(" ", theme(), KiteLook.wantsDailyPhoto() ? "on" : "off", bar());
+    }
+
+    static void setLook(String name, String value) {
+        if (name.equals("theme")) {
+            setTheme(value);
+        } else if (name.equals("photo")) {
+            KiteLook.setDailyPhoto(Boolean.parseBoolean(value));
+        } else if (name.equals("bar")) {
+            AddressBarPreference.setToolbarPositionAndSource(
+                    value.equals("top")
+                            ? ToolbarPositionAndSource.TOP_SETTINGS
+                            : ToolbarPositionAndSource.BOTTOM_SETTINGS);
+        }
+    }
+
+    private static String theme() {
+        int chosen = NightModeUtils.getThemeSetting();
+        if (chosen == ThemeType.LIGHT) return "day";
+        if (chosen != ThemeType.DARK) return "auto";
+        return KiteLook.isOled() ? "black" : "night";
+    }
+
+    private static void setTheme(String theme) {
+        if (theme.equals("day")) {
+            NightModeUtils.setThemeSetting(ThemeType.LIGHT);
+        } else if (theme.equals("auto")) {
+            NightModeUtils.setThemeSetting(ThemeType.SYSTEM_DEFAULT);
+        } else {
+            KiteLook.setOled(theme.equals("black"));
+            NightModeUtils.setThemeSetting(ThemeType.DARK);
+        }
+    }
+
+    private static String bar() {
+        if (DeviceFormFactor.isTablet()) return "none";
+        return AddressBarPreference.isToolbarConfiguredToShowOnTop() ? "top" : "bottom";
     }
 
     static boolean isDefaultBrowser() {

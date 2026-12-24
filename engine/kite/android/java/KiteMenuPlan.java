@@ -12,6 +12,7 @@ import org.chromium.chrome.R;
 import org.chromium.chrome.browser.app.ChromeActivity;
 import org.chromium.chrome.browser.tabmodel.TabModelSelector;
 import org.chromium.chrome.browser.ui.appmenu.AppMenuPropertiesDelegate;
+import org.chromium.ui.util.KitePage;
 
 @NullMarked
 public class KiteMenuPlan implements AppMenuPropertiesDelegate.KiteMenuLook {
@@ -98,7 +99,7 @@ public class KiteMenuPlan implements AppMenuPropertiesDelegate.KiteMenuLook {
 
     @Override
     public int font() {
-        return R.font.kite_ui;
+        return KitePage.lettersId();
     }
 
     @Override

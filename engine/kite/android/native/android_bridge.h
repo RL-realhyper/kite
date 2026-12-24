@@ -16,6 +16,8 @@ void SetLookingNearby(bool wanted);
 void InstallUpdate(const std::string& file);
 void OpenAndroidSettings(content::WebContents* contents,
                          const std::string& screen);
+std::string AndroidLook();
+void SetAndroidLook(const std::string& name, const std::string& value);
 bool IsDefaultBrowser();
 void ChooseDefaultBrowser(content::WebContents* contents);
 

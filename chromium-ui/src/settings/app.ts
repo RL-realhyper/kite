@@ -6,6 +6,7 @@ import { bridge, nativeSettings } from '../lib/bridge';
 import { openInBrowser, openTab } from '../lib/embed';
 import { insideKite } from '../lib/runtime';
 import { sendMessage } from '../lib/native-prefs';
+import { isPhoneLook, loadPhoneLook, savePhoneLook } from '../lib/phone-look';
 import type { PrefValue, Prefs } from '../lib/prefs';
 import { readSetup } from '../lib/setup';
 import { applyAppearance, watchSystemAppearance } from '../lib/theme';
@@ -26,7 +27,7 @@ function rowText(row: Row): string {
 }
 
 export class SettingsApp extends LitElement {
-  static properties = { prefs: { state: true }, categories: { state: true }, page: { state: true }, query: { state: true }, toast: { state: true }, waiting: { state: true }, navOpen: { state: true }, phone: { type: Boolean, reflect: true }, searching: { state: true } };
+  static properties = { prefs: { state: true }, categories: { state: true }, page: { state: true }, query: { state: true }, toast: { state: true }, waiting: { state: true }, navOpen: { state: true }, phone: { type: Boolean, reflect: true }, searching: { state: true }, look: { state: true } };
   prefs: Prefs = {};
   categories: Category[] = CATEGORIES;
   page = 'start';
@@ -36,6 +37,7 @@ export class SettingsApp extends LitElement {
   navOpen = false;
   phone = false;
   searching = false;
+  look: Prefs = {};
   private platform = currentPlatform();
   private toastTimer?: number;
 
@@ -101,20 +103,23 @@ export class SettingsApp extends LitElement {
       .row { flex-wrap: wrap; }
     }
     :host([phone]) { display: block; }
-    :host([phone]) main { padding: 10px 14px 72px; }
+    :host([phone]) main { padding: 6px 16px 72px; }
     :host([phone]) .phone-top { display: flex; align-items: center; gap: 4px; min-height: 60px; margin-bottom: 14px; }
-    :host([phone]) h1 { flex: 1; min-width: 0; margin: 0; padding-left: 4px; font-size: 32px; overflow-wrap: anywhere; }
+    :host([phone]) h1 { flex: 1; min-width: 0; margin: 0; padding-left: 4px; font-size: 34px; overflow-wrap: anywhere; }
     :host([phone]) .round { display: grid; place-items: center; flex: none; width: 48px; height: 48px; margin: 0; padding: 0; border: 0; border-radius: 50%; background: none; color: inherit; cursor: pointer;
       transition: background var(--kite-motion-duration-fast), transform var(--kite-motion-duration-fast); }
     :host([phone]) .round:active { background: color-mix(in srgb, var(--kite-ui-accent) 14%, transparent); transform: scale(0.94); }
     :host([phone]) .search { margin-bottom: 18px; animation: lift var(--kite-motion-duration-base) var(--kite-motion-easing-emphasized); }
     :host([phone]) .search input { min-width: 0; font-size: 16px; }
     :host([phone]) .content, :host([phone]) .view { gap: 24px; }
-    :host([phone]) h2 { margin: 0 0 8px 6px; font-size: 13px; }
-    :host([phone]) .card { border-radius: 24px; }
-    :host([phone]) .row { gap: 14px; min-height: 52px; padding: 10px 16px; }
+    :host([phone]) h2 { margin: 0 0 8px 6px; font-size: 14px; }
+    :host([phone]) .card { border-radius: 22px; background: var(--kite-theme-bg-surface-strong); box-shadow: inset 0 0 0 1px var(--kite-theme-border-subtle); backdrop-filter: none; }
+    :host([phone]) .row { box-sizing: border-box; gap: 14px; min-height: 54px; padding: 8px 16px; }
     :host([phone]) .row.link, :host([phone]) .row.home { flex-wrap: nowrap; }
-    :host([phone]) .row > kite-icon:first-child { color: var(--kite-ui-accent); }
+    :host([phone]) .row.home { --kite-choice-corner: 14px; --kite-choice-space: 3px; --kite-choice-gap: 0; --kite-choice-side: clamp(7px, 2.3vw, 12px); --kite-choice-weight: 600; --kite-select-width: 0; }
+    :host([phone]) .desc { margin-top: 0; line-height: 1.35; }
+    :host([phone]) .row > kite-icon:first-child { color: var(--kite-theme-text-link); }
+    :host([phone]) kite-switch { --kite-switch-knob: var(--kite-color-day-pearl); --kite-switch-track: color-mix(in srgb, var(--kite-theme-text-primary) 20%, transparent); }
     :host([phone]) .row.link:active { background: color-mix(in srgb, var(--kite-ui-accent) 10%, transparent); }
     :host([phone]) .row.link > kite-icon:last-child { color: var(--kite-theme-text-secondary); }
     :host([phone]) input.field { width: 100%; box-sizing: border-box; font-size: 16px; }
@@ -132,6 +137,7 @@ export class SettingsApp extends LitElement {
     bridge().onPrefsChanged((p) => { this.prefs = p; applyAppearance(p); });
     applyAppearance(this.prefs);
     watchSystemAppearance(() => applyAppearance(this.prefs));
+    if (this.platform === 'android') loadPhoneLook().then((look) => (this.look = look), () => undefined);
     const fromHash = () => {
       const id = location.hash.slice(1).split('/')[0];
       if (this.categories.some((c) => c.id === id)) this.page = id;
@@ -163,7 +169,14 @@ export class SettingsApp extends LitElement {
     else location.hash = '';
   }
 
-  private setPref(key: string, value: PrefValue) { bridge().setPref(key, value); }
+  private setPref(key: string, value: PrefValue) {
+    if (!isPhoneLook(key)) {
+      bridge().setPref(key, value);
+      return;
+    }
+    this.look = { ...this.look, [key]: value };
+    savePhoneLook(key, value);
+  }
 
   private notify(message: string) {
     this.toast = message;
@@ -224,7 +237,7 @@ export class SettingsApp extends LitElement {
   }
 
   private control(row: Row): TemplateResult | typeof nothing {
-    const v = 'key' in row ? this.prefs[row.key] : undefined;
+    const v = 'key' in row ? (this.look[row.key] ?? this.prefs[row.key]) : undefined;
     const set = (value: PrefValue) => {
       if (!('key' in row)) return;
       if (row.restart && nativeSettings()) this.waitForRestart(row.key);
@@ -276,8 +289,9 @@ export class SettingsApp extends LitElement {
 
   private renderRow(row: Row, crumb?: string) {
     if (row.platforms && !row.platforms.includes(this.platform)) return nothing;
+    if ('key' in row && isPhoneLook(row.key) && !(row.key in this.look)) return nothing;
     const native = nativeSettings();
-    const disabled = !this.meets(row.requires) || (native ? isLocked(row, native) : false);
+    const disabled = !this.meets(row.requires) || (native && !('key' in row && isPhoneLook(row.key)) ? isLocked(row, native) : false);
     const cls = (extra: string) => `row ${extra} ${disabled ? 'disabled' : ''}`;
     const head = (row.label || crumb) ? html`<div class="text">${crumb ? html`<div class="crumb">${crumb}</div>` : nothing}${row.label ? html`<div class="label">${row.label}</div>` : nothing}${row.description ? html`<div class="desc">${row.description}</div>` : nothing}${this.restartNote(row)}</div>` : nothing;
     if (row.kind === 'widget') {

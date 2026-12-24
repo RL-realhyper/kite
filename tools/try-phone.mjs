@@ -227,7 +227,11 @@ const page = `<!doctype html><meta name=viewport content="width=device-width"><t
 <section><h1>Test page</h1><p>Kite on a phone</p><button style="font-size:20px;padding:12px" onclick="confirm('Really?')">Ask me</button><div class="adsbygoogle" style="height:60px;background:orange">Ad</div></section>
 ${Array.from({ length: 8 }, (_, part) => `<section><h2>Part ${part + 2}</h2><p>Colours under the bar show whether the glass lets the page through.</p></section>`).join('')}
 <script src="https://securepubads.g.doubleclick.net/tag/js/gpt.js" onload="document.title='Ad loaded'" onerror="document.title='Ad blocked'"></script>`;
-const server = createServer((_, answer) => answer.writeHead(200, { 'content-type': 'text/html' }).end(page)).listen(8099);
+const TITLES = { '/clouds': 'Clouds explained', '/briefing': 'Morning briefing', '/storms': 'Storm season', '/coast': 'Coast path, day two' };
+const server = createServer(({ url }, answer) => {
+  if (url === '/clouds-poster.png') return answer.writeHead(200, { 'content-type': 'image/png', 'content-disposition': 'attachment' }).end(Buffer.alloc(3355443, 7));
+  answer.writeHead(200, { 'content-type': 'text/html' }).end(TITLES[url] ? `<!doctype html><meta name=viewport content="width=device-width"><title>${TITLES[url]}</title><h1>${TITLES[url]}</h1><p>Kite on a phone</p>` : page);
+}).listen(8099);
 
 notes.push(`Phone: Android ${shell('getprop ro.build.version.release').trim()}, ${shell('getprop ro.product.model').trim()}, ${shell('getprop ro.product.cpu.abilist').trim()}`);
 const installed = adb('install', '-r', app);
@@ -319,6 +323,35 @@ async function openFromMenu(name, item, expected) {
   await back();
 }
 
+async function fillLists() {
+  for (const path of Object.keys(TITLES)) {
+    openPage(`${TEST_PAGE}${path.slice(1)}`);
+    await until(has(/Kite on a phone|Aw, Snap/), 12000);
+    await sleep(1200);
+    if (path === '/clouds' || path === '/coast') {
+      await openMenu();
+      await press(/^(save|bookmark|bookmark this page)$/i, 2500);
+      await back(600);
+    }
+  }
+  openPage(`${TEST_PAGE}clouds-poster.png`);
+  await sleep(5000);
+  await press(/^(download|keep|download anyway|ok)$/i, 3000);
+}
+
+const LISTS = [['History', /^history$/i, /history/i], ['Bookmarks', /^bookmarks$/i, /bookmark/i], ['Downloads', /^downloads$/i, /download/i]];
+
+async function showLists(ending) {
+  for (const [name, item, expected] of LISTS) {
+    await openMenu();
+    const found = await pressInList(item);
+    const list = await until((now) => !menuIsOpen(now) && expected.test(words(now)), 9000);
+    show(`6-${name.toLowerCase()}-${ending}`, list);
+    if (ending === 'full') check(`${name} shows what was used`, found && /clouds/i.test(words(list)), words(list));
+    await back();
+  }
+}
+
 async function switchColours(rounds) {
   for (let round = 1; round <= rounds; round++) {
     for (const [colours, setting] of [['dark', 'yes'], ['light', 'no']]) {
@@ -357,6 +390,10 @@ async function phoneTour() {
     shell(`input swipe ${Math.round(width / 2)} ${Math.round(height * 0.4)} ${Math.round(width / 2)} ${Math.round(height * 0.55)} 300`);
     await sleep(900);
     await look('4-page-back-up');
+  });
+  if (!translated) await step('Lists with content', async () => {
+    await fillLists();
+    await showLists('full');
   });
   await step('Boxes from a page can be closed', async () => {
     openPage();
@@ -410,6 +447,12 @@ async function phoneTour() {
     await look('9-dark');
     await openMenu();
     await look('9-dark-menu');
+    await back();
+    if (!translated) await showLists('dark');
+    await openMenu();
+    await pressInList(/^settings$/i);
+    await sleep(3500);
+    await look('9-dark-settings');
     await back();
     shell('cmd uimode night no');
     await sleep(2500);

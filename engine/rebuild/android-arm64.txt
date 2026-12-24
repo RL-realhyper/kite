@@ -20,3 +20,4 @@ continue 51426170988 2026-12-23 New look with the right app icon
 continue 51446088877 2026-12-24 No sign-in box, centred names, sky to the edge
 continue 51460696529 2026-12-24 Glass bar over the page, own letters, new tabs screen
 continue 51483350530 2026-12-24 New tablet look, own letters everywhere, crash fix
+continue 51593627956 2026-12-24 New settings page and the letters fix

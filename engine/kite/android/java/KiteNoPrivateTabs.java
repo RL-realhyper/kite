@@ -15,6 +15,7 @@ import org.chromium.build.annotations.NullMarked;
 import org.chromium.build.annotations.Nullable;
 import org.chromium.chrome.browser.toolbar.top.KiteTabsLook;
 import org.chromium.chrome.tab_ui.R;
+import org.chromium.ui.util.KitePage;
 
 @NullMarked
 final class KiteNoPrivateTabs extends LinearLayout {
@@ -47,7 +48,7 @@ final class KiteNoPrivateTabs extends LinearLayout {
         addView(icon, circle);
 
         addText("Nothing here yet", TITLE_SP, colour)
-                .setTypeface(context.getResources().getFont(R.font.kite_title));
+                .setTypeface(KitePage.titleLetters(context));
         addText(
                 "Pages you open in private tabs aren\u2019t kept in your history.",
                 TEXT_SP,

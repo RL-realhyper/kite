@@ -35,6 +35,8 @@ void KiteAndroidHandler::RegisterMessages() {
         message, base::BindRepeating(act, base::Unretained(this)));
   };
   on("kiteOpenAndroidSettings", &KiteAndroidHandler::HandleOpenSettings);
+  on("kiteAndroidLook", &KiteAndroidHandler::HandleLook);
+  on("kiteSetAndroidLook", &KiteAndroidHandler::HandleSetLook);
   on("kiteStartGet", &KiteAndroidHandler::HandleGet);
   on("kiteStartDefault", &KiteAndroidHandler::HandleDefault);
   on("kiteImportSources", &KiteAndroidHandler::HandleSources);
@@ -45,6 +47,19 @@ void KiteAndroidHandler::RegisterMessages() {
 void KiteAndroidHandler::HandleOpenSettings(const base::ListValue& args) {
   if (args.size() == 1 && args[0].is_string()) {
     kite::OpenAndroidSettings(web_ui()->GetWebContents(), args[0].GetString());
+  }
+}
+
+void KiteAndroidHandler::HandleLook(const base::ListValue& args) {
+  if (!args.empty() && args[0].is_string()) {
+    AllowJavascript();
+    ResolveJavascriptCallback(args[0], base::Value(kite::AndroidLook()));
+  }
+}
+
+void KiteAndroidHandler::HandleSetLook(const base::ListValue& args) {
+  if (args.size() == 2 && args[0].is_string() && args[1].is_string()) {
+    kite::SetAndroidLook(args[0].GetString(), args[1].GetString());
   }
 }
 

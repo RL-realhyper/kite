@@ -317,6 +317,15 @@ KITE_LOOK = """    @Override
 """
 
 UPGRADES = {
+    "chrome/browser/ui/android/bars_common/java/src/org/chromium/chrome/browser/ui/android/bars_common/TabSwitcherDrawable.java": [
+        (
+            "Typeface.create(context.getResources().getFont(R.font.kite_ui), 700, false)",
+            "Typeface.create(\n"
+            "                        org.chromium.ui.util.KitePage.letters(context),\n"
+            "                        700,\n"
+            "                        false)",
+        ),
+    ],
     "chrome/android/chrome_java_sources.gni": [
         (
             '  "java/src/org/chromium/chrome/browser/kite/KiteBridge.java",\n  "java/src/org/chromium/chrome/browser/kite/KiteNearby.java",\n',
@@ -701,7 +710,10 @@ EDITS |= {
     f"{BARS}/TabSwitcherDrawable.java": [
         (
             'Typeface.create("google-sans-medium", Typeface.BOLD)',
-            "Typeface.create(context.getResources().getFont(R.font.kite_ui), 700, false)",
+            "Typeface.create(\n"
+            "                        org.chromium.ui.util.KitePage.letters(context),\n"
+            "                        700,\n"
+            "                        false)",
         ),
     ],
 }

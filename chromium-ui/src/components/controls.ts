@@ -38,12 +38,12 @@ export class KiteSwitch extends LitElement {
   static styles = [focusRing, css`
     button {
       all: unset; position: relative; width: 44px; height: 26px; border-radius: 999px; cursor: pointer; flex: none;
-      background: var(--kite-theme-bg-surface-sunken); box-shadow: inset 0 0 0 1px var(--kite-theme-border-subtle);
+      background: var(--kite-switch-track, var(--kite-theme-bg-surface-sunken)); box-shadow: inset 0 0 0 1px var(--kite-theme-border-subtle);
       transition: background var(--kite-motion-duration-fast) var(--kite-motion-easing-standard);
     }
     button::after {
       content: ''; position: absolute; top: 3px; left: 3px; width: 20px; height: 20px; border-radius: 50%;
-      background: var(--kite-theme-bg-surface-strong); box-shadow: 0 1px 3px rgb(14 26 51 / 0.25);
+      background: var(--kite-switch-knob, var(--kite-theme-bg-surface-strong)); box-shadow: 0 1px 3px rgb(14 26 51 / 0.25);
       transition: transform var(--kite-motion-duration-base) cubic-bezier(0.34, 1.56, 0.64, 1), background var(--kite-motion-duration-fast);
     }
     :host([checked]) button { background: var(--kite-ui-accent-strong); box-shadow: none; }
@@ -95,7 +95,7 @@ export class KiteSelect extends LitElement {
   label = '';
   static styles = [focusRing, css`
     select {
-      appearance: none; min-width: 190px; padding: 9px 38px 9px 14px; border-radius: var(--kite-radius-control); cursor: pointer;
+      appearance: none; min-width: var(--kite-select-width, 190px); padding: 9px 38px 9px 14px; border-radius: var(--kite-radius-control); cursor: pointer;
       font: 400 14px/1.3 var(--kite-font-family-ui); color: var(--kite-theme-text-primary);
       background: var(--kite-theme-bg-surface-sunken) url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='16' height='16' viewBox='0 0 24 24' fill='none' stroke='%236B7A99' stroke-width='2' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpolyline points='6.5 9.5 12 15 17.5 9.5'/%3E%3C/svg%3E") no-repeat right 12px center;
       border: 1px solid var(--kite-theme-border-subtle);
@@ -187,8 +187,8 @@ export class KiteSegmented extends LitElement {
   options: ChoiceOption[] = [];
   label = '';
   static styles = [focusRing, css`
-    div { display: inline-flex; padding: 4px; gap: 4px; border-radius: 999px; background: var(--kite-theme-bg-surface-sunken); box-shadow: inset 0 0 0 1px var(--kite-theme-border-subtle); }
-    button { all: unset; cursor: pointer; padding: 7px 16px; border-radius: 999px; font: 500 13px/1.3 var(--kite-font-family-ui); color: var(--kite-theme-text-secondary); transition: background var(--kite-motion-duration-fast), color var(--kite-motion-duration-fast); }
+    div { display: inline-flex; padding: var(--kite-choice-space, 4px); gap: var(--kite-choice-gap, 4px); border-radius: var(--kite-choice-corner, 999px); background: var(--kite-theme-bg-surface-sunken); box-shadow: inset 0 0 0 1px var(--kite-theme-border-subtle); }
+    button { all: unset; cursor: pointer; padding: 7px var(--kite-choice-side, 16px); border-radius: calc(var(--kite-choice-corner, 999px) - 3px); font: var(--kite-choice-weight, 500) 13px/1.3 var(--kite-font-family-ui); white-space: nowrap; color: var(--kite-theme-text-secondary); transition: background var(--kite-motion-duration-fast), color var(--kite-motion-duration-fast); }
     button[aria-checked='true'] { background: var(--kite-theme-bg-surface-strong); color: var(--kite-theme-text-primary); box-shadow: 0 4px 12px -4px var(--kite-theme-shadow-color); }
   `];
   private pick(value: string) {

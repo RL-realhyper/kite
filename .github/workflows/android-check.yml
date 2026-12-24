@@ -9,7 +9,9 @@ on:
       - engine/android_glass.py
       - engine/android_home.py
       - engine/android_kite.py
+      - engine/android_lists.py
       - engine/android_phone.py
+      - engine/android_settings.py
       - engine/android_tablet.py
       - engine/kite/android/**
       - engine/kite/native/**

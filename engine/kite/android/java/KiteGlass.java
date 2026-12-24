@@ -28,6 +28,7 @@ import org.chromium.chrome.browser.ntp_customization.NtpCustomizationConfigManag
 import org.chromium.chrome.browser.ntp_customization.NtpCustomizationConfigManager.HomepageStateListener;
 import org.chromium.chrome.browser.ntp_customization.theme.chrome_colors.NtpThemeColorInfo;
 import org.chromium.chrome.browser.ntp_customization.theme.upload_image.BackgroundImageInfo;
+import org.chromium.ui.util.KitePage;
 
 import java.lang.ref.WeakReference;
 import java.util.Locale;
@@ -309,7 +310,7 @@ public class KiteGlass extends Drawable {
             mLetter =
                     name.substring(0, name.offsetByCodePoints(0, 1))
                             .toUpperCase(Locale.getDefault());
-            Typeface letters = context.getResources().getFont(R.font.kite_ui);
+            Typeface letters = KitePage.letters(context);
             mInk.setTypeface(Typeface.create(letters, LETTER_WEIGHT, false));
             mInk.setTextSize(LETTER_DP * context.getResources().getDisplayMetrics().density);
             mInk.getTextBounds(mLetter, 0, mLetter.length(), mSize);

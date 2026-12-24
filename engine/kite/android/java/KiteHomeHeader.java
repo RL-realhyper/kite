@@ -27,6 +27,7 @@ import org.chromium.chrome.R;
 import org.chromium.chrome.browser.ntp_customization.NtpCustomizationConfigManager;
 import org.chromium.chrome.browser.ntp_customization.NtpCustomizationConfigManager.HomepageStateListener;
 import org.chromium.chrome.browser.ntp_customization.theme.upload_image.BackgroundImageInfo;
+import org.chromium.ui.util.KitePage;
 
 import java.util.Calendar;
 
@@ -160,7 +161,7 @@ public class KiteHomeHeader extends FrameLayout {
     }
 
     static void letter(TextView words, int weight) {
-        Typeface letters = words.getResources().getFont(R.font.kite_ui);
+        Typeface letters = KitePage.letters(words.getContext());
         words.setTypeface(Typeface.create(letters, weight, false));
     }
 

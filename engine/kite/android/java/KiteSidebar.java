@@ -26,6 +26,7 @@ import org.chromium.chrome.browser.tasks.tab_management.vertical_tabs.VerticalTa
 import org.chromium.chrome.browser.toolbar.top.KiteBackdrop;
 import org.chromium.chrome.browser.toolbar.top.KiteSwitch;
 import org.chromium.chrome.browser.toolbar.top.KiteTabsLook;
+import org.chromium.ui.util.KitePage;
 
 import java.text.NumberFormat;
 import java.util.ArrayList;
@@ -253,7 +254,7 @@ public final class KiteSidebar {
         TextView words = new TextView(mActivity);
         words.setTextSize(TypedValue.COMPLEX_UNIT_SP, size);
         words.setTypeface(
-                Typeface.create(mActivity.getResources().getFont(R.font.kite_ui), weight, false));
+                Typeface.create(KitePage.letters(mActivity), weight, false));
         words.setSingleLine(true);
         return words;
     }

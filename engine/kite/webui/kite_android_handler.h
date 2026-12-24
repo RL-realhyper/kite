@@ -15,6 +15,8 @@ class KiteAndroidHandler : public content::WebUIMessageHandler {
 
  private:
   void HandleOpenSettings(const base::ListValue& args);
+  void HandleLook(const base::ListValue& args);
+  void HandleSetLook(const base::ListValue& args);
   void HandleGet(const base::ListValue& args);
   void HandleDefault(const base::ListValue& args);
   void HandleSources(const base::ListValue& args);

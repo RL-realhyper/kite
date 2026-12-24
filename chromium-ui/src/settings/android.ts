@@ -19,11 +19,14 @@ const PAGES: Record<string, string> = { vpn: 'kite-vpn-page', sync: 'kite-sync-p
 const door = (icon: string, label: string, screen: string, description?: string): Row => ({ kind: 'link', icon, label, action: `android:${screen}`, description });
 const page = (icon: string, label: string, address: string, description?: string): Row => ({ kind: 'link', icon, label, action: `chrome:kite/${address}`, description });
 
+const choice = (value: string, label: string) => ({ value, label });
+
 const DOORS: Record<string, Section> = {
   appearance: { title: 'On this phone', rows: [
-    door('moon', 'Theme', 'theme', 'Light, dark or pure black.'),
+    { kind: 'segmented', key: 'phone.theme', icon: 'sun', label: 'Theme', options: [choice('day', 'Day'), choice('night', 'Night'), choice('black', 'Black'), choice('auto', 'Auto')] },
+    { kind: 'toggle', key: 'phone.photo', icon: 'image', label: 'New photo every day', description: 'From Unsplash, which can see your IP address.' },
+    { kind: 'segmented', key: 'phone.bar', icon: 'browser', label: 'Address bar', options: [choice('bottom', 'Bottom'), choice('top', 'Top')] },
     door('home', 'Home page', 'homepage', 'What you see when you open Kite.'),
-    door('browser', 'Address bar', 'address-bar', 'Keep it at the bottom or move it to the top.'),
     door('plus', 'Toolbar shortcut', 'toolbar-shortcut', 'Choose the button next to the address bar.'),
   ] },
   tabs: { title: 'Tabs', rows: [
@@ -81,9 +84,9 @@ export function phoneHome(categories: Category[]): Section[] {
   };
   const search = categories.find(({ id }) => id === 'search')?.sections.flatMap(({ rows }) => rows) ?? [];
   const engine = search.filter((row) => row.kind === 'select').slice(0, 1).map((row) => withoutNote({ ...row, icon: 'search' }));
-  const suggestions = search.filter((row) => row.kind === 'toggle').map((row): Row => ({ ...row, icon: 'sparkle' }));
+  const suggestions = search.filter((row) => row.kind === 'toggle').map((row): Row => ({ ...row, icon: 'sparkle', description: 'Your search engine sees what you type.' }));
   const groups: Section[] = [
-    { title: 'Look', rows: DOORS.appearance.rows.map(withoutNote) },
+    { title: 'Look', rows: DOORS.appearance.rows.map((row) => (row.kind === 'link' ? withoutNote(row) : row)) },
     { title: 'Privacy', rows: [...open('shield'), ...open('vpn'), ...open('privacy'), ...open('passwords', 'Passwords')] },
     { title: 'Search', rows: [...engine, ...suggestions, ...open('languages')] },
     { title: 'Browsing', rows: [...open('tabs', 'Tabs'), ...open('downloads'), ...open('a11y')] },
