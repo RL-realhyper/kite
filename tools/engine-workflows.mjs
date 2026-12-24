@@ -288,7 +288,7 @@ function windowsChain(arch, gated, alone) {
   const label = `Windows ${arch}`;
   const flag = arch === 'arm64' ? ' --arm' : '';
   const swap = `windows_${arch}_swap`;
-  const worthSaving = "steps.build.outputs.status == 'running' || (failure() && steps.build.conclusion == 'failure')";
+  const worthSaving = "steps.build.outputs.status == 'running' || (failure() && steps.build.conclusion == 'failure') || steps.build.outputs.keep == 'yes'";
   let jobs = alone ? `
   ${swap}:
     name: ${label}, source
@@ -390,6 +390,7 @@ ${resume}      - name: Compile
           progress="$(grep -o '\\[[0-9]*/[0-9]*\\]' "\${RUNNER_TEMP}/engine.log" | tail -1 || true)"
           if [ "\${code}" -eq 0 ]; then
             echo "status=completed" >> "$GITHUB_OUTPUT"
+            if tail -n 1 "\${GITHUB_WORKSPACE}/kite/engine/rebuild/windows-${archName(arch)}.txt" | grep -q 'keep'; then echo "keep=yes" >> "$GITHUB_OUTPUT"; fi
             echo "::notice title=${label} compiled::The browser and installer are built \${progress}"
           elif [ "\${code}" -eq 124 ]; then
 ${last ? `            echo "::error title=${label} needs more parts::Still compiling after ${parts} parts \${progress}."
@@ -399,6 +400,17 @@ ${last ? `            echo "::error title=${label} needs more parts::Still compi
             exit "\${code}"
           fi
 ${failureReport(`${label} part ${part}`)}
+      - name: Upload installer and zip
+        if: \${{ ${last ? "success()" : "steps.build.outputs.status == 'completed'"} }}
+        uses: actions/upload-artifact@v4
+        with:
+          name: windows-raw-${arch}
+          path: |
+            C:/ungoogled-chromium-windows/build/ungoogled-chromium_*.exe
+            C:/ungoogled-chromium-windows/build/ungoogled-chromium_*.zip
+          if-no-files-found: error
+          compression-level: 0
+          retention-days: 14
 ${last ? '' : `      - name: Pack build
         if: \${{ ${worthSaving} }}
         run: |
@@ -418,18 +430,7 @@ ${last ? '' : `      - name: Pack build
           overwrite: true
           compression-level: 0
           retention-days: 10
-`}      - name: Upload installer and zip
-        if: \${{ ${last ? "success()" : "steps.build.outputs.status == 'completed'"} }}
-        uses: actions/upload-artifact@v4
-        with:
-          name: windows-raw-${arch}
-          path: |
-            C:/ungoogled-chromium-windows/build/ungoogled-chromium_*.exe
-            C:/ungoogled-chromium-windows/build/ungoogled-chromium_*.zip
-          if-no-files-found: error
-          compression-level: 0
-          retention-days: 14
-`;
+`}`;
   }
   return { jobs, end: `windows_${arch}_${two(parts)}` };
 }

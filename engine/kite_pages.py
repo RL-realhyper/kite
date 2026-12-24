@@ -135,6 +135,22 @@ GOOGLE_ROWS = [
     [PROFILE_PAGE, '<cr-link-row id="google-services" label=', '<cr-link-row id="google-services" hidden label='],
     [PROFILE_PAGE, '        ?hidden="${!this.shouldHideSyncSetupLinkRow_()}">', '        data-kite="services">'],
 ]
+SHARED_ICONS = "ui/webui/resources/cr_elements/icons.html.ts"
+FIRST_LOGO = '      <g id="chrome-product">\n'
+SECOND_LOGO = '      <g id="chrome-product" viewBox="0 -960 960 960">\n'
+
+
+def kite_marks(kite):
+    svg = features.read(kite / "assets/icons/kite.svg")
+    drawing = svg[svg.index(">") + 1 : svg.rindex("</svg>")].strip()
+    style = 'fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round"'
+    mark = f'      <g id="chrome-product" viewBox="0 0 24 24" {style}>{drawing}</g>\n'
+    return [
+        [SHARED_ICONS, FIRST_LOGO, mark + '      <g id="first-product">\n'],
+        [SHARED_ICONS, SECOND_LOGO, mark + '      <g id="second-product" viewBox="0 -960 960 960">\n'],
+    ]
+
+
 OLD_SKY = "    --kite-sky: var(--color-sys-tonal-container, #3a3470);\n    --kite-halo: #f3a6c838;\n"
 
 
@@ -152,6 +168,7 @@ def small_fix(kite):
     skies = [[f"{RESOURCES}/{name}", OLD_SKY, sky_lines(kite)] for name in PAGES]
     return colors + skies + [
         *GOOGLE_ROWS,
+        *kite_marks(kite),
         [toolbar, EXTENSIONS_LOGO, f"{EXTENSIONS_LOGO}\n{MARK}\n{OVERRIDES}\n{drawer}{end}"],
         [toolbar, end, end + gap],
     ]
@@ -169,7 +186,7 @@ def apply(src, kite):
         shutil.copyfile(styles / "password-logo.svg", logo)
     else:
         keep_theirs(PASSWORD_LOGO)
-    for page, before, after in GOOGLE_ROWS:
+    for page, before, after in GOOGLE_ROWS + kite_marks(kite):
         features.replace_once(src / page, before, after)
     style_inspect(src, kite, styles)
     style_website_lists(src, styles)

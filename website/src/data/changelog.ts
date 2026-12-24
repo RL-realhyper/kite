@@ -693,7 +693,8 @@ export const changelog: ChangelogRelease[] = [
           {
             date: '2026-12-25',
             changes: {
-              Fixed: ['The page that shows up when a site crashes is dark at night'],
+              Fixed: [
+                'About Kite in Settings shows the kite instead of Chromium’s logo','The page that shows up when a site crashes is dark at night'],
             },
           },
           {

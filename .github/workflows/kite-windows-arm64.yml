@@ -193,6 +193,7 @@ jobs:
           progress="$(grep -o '\[[0-9]*/[0-9]*\]' "${RUNNER_TEMP}/engine.log" | tail -1 || true)"
           if [ "${code}" -eq 0 ]; then
             echo "status=completed" >> "$GITHUB_OUTPUT"
+            if tail -n 1 "${GITHUB_WORKSPACE}/kite/engine/rebuild/windows-arm64.txt" | grep -q 'keep'; then echo "keep=yes" >> "$GITHUB_OUTPUT"; fi
             echo "::notice title=Windows arm64 compiled::The browser and installer are built ${progress}"
           elif [ "${code}" -eq 124 ]; then
             echo "status=running" >> "$GITHUB_OUTPUT"
@@ -209,25 +210,6 @@ jobs:
             body="$( { tr '\r' '\n' < "${RUNNER_TEMP}/engine.log" | grep -v -e '^[[:space:]]*$' -e 'Skipping non-existent path' | tail -n 25; echo "Last stage: $(grep '^== Kite: ' "${RUNNER_TEMP}/engine.log" | tail -1)"; echo "Free disk: $(df -h . | tail -1)"; } | cut -c1-300 | sed -e 's/%/%25/g' | awk '{printf "%s%%0A", $0}')"
             echo "::error title=Windows arm64 part 1 failed (last lines)::${body}"
           fi
-      - name: Pack build
-        if: ${{ steps.build.outputs.status == 'running' || (failure() && steps.build.conclusion == 'failure') }}
-        run: |
-          set +e
-          7z a -tzip C:/ungoogled-chromium-windows/artifacts.zip C:/ungoogled-chromium-windows/build/src -mx=3 -mtc=on > "${RUNNER_TEMP}/7z.log" 2>&1
-          code=$?
-          set -e
-          grep -iE "warning|cannot|error" "${RUNNER_TEMP}/7z.log" | head -20 || true
-          echo "Archive: $(du -h C:/ungoogled-chromium-windows/artifacts.zip | cut -f1). Free disk: $(df -h . | tail -1 | awk '{print $4}')"
-          [ "${code}" -le 1 ] || { echo "::error title=Could not save the build tree::7-Zip stopped with code ${code}."; tail -20 "${RUNNER_TEMP}/7z.log"; exit "${code}"; }
-      - name: Upload build
-        if: ${{ steps.build.outputs.status == 'running' || (failure() && steps.build.conclusion == 'failure') }}
-        uses: actions/upload-artifact@v4
-        with:
-          name: windows-build-arm64
-          path: C:/ungoogled-chromium-windows/artifacts.zip
-          overwrite: true
-          compression-level: 0
-          retention-days: 10
       - name: Upload installer and zip
         if: ${{ steps.build.outputs.status == 'completed' }}
         uses: actions/upload-artifact@v4
@@ -239,6 +221,25 @@ jobs:
           if-no-files-found: error
           compression-level: 0
           retention-days: 14
+      - name: Pack build
+        if: ${{ steps.build.outputs.status == 'running' || (failure() && steps.build.conclusion == 'failure') || steps.build.outputs.keep == 'yes' }}
+        run: |
+          set +e
+          7z a -tzip C:/ungoogled-chromium-windows/artifacts.zip C:/ungoogled-chromium-windows/build/src -mx=3 -mtc=on > "${RUNNER_TEMP}/7z.log" 2>&1
+          code=$?
+          set -e
+          grep -iE "warning|cannot|error" "${RUNNER_TEMP}/7z.log" | head -20 || true
+          echo "Archive: $(du -h C:/ungoogled-chromium-windows/artifacts.zip | cut -f1). Free disk: $(df -h . | tail -1 | awk '{print $4}')"
+          [ "${code}" -le 1 ] || { echo "::error title=Could not save the build tree::7-Zip stopped with code ${code}."; tail -20 "${RUNNER_TEMP}/7z.log"; exit "${code}"; }
+      - name: Upload build
+        if: ${{ steps.build.outputs.status == 'running' || (failure() && steps.build.conclusion == 'failure') || steps.build.outputs.keep == 'yes' }}
+        uses: actions/upload-artifact@v4
+        with:
+          name: windows-build-arm64
+          path: C:/ungoogled-chromium-windows/artifacts.zip
+          overwrite: true
+          compression-level: 0
+          retention-days: 10
 
   windows_arm64_02:
     name: Windows arm64, part 2 of 16
@@ -294,6 +295,7 @@ jobs:
           progress="$(grep -o '\[[0-9]*/[0-9]*\]' "${RUNNER_TEMP}/engine.log" | tail -1 || true)"
           if [ "${code}" -eq 0 ]; then
             echo "status=completed" >> "$GITHUB_OUTPUT"
+            if tail -n 1 "${GITHUB_WORKSPACE}/kite/engine/rebuild/windows-arm64.txt" | grep -q 'keep'; then echo "keep=yes" >> "$GITHUB_OUTPUT"; fi
             echo "::notice title=Windows arm64 compiled::The browser and installer are built ${progress}"
           elif [ "${code}" -eq 124 ]; then
             echo "status=running" >> "$GITHUB_OUTPUT"
@@ -310,25 +312,6 @@ jobs:
             body="$( { tr '\r' '\n' < "${RUNNER_TEMP}/engine.log" | grep -v -e '^[[:space:]]*$' -e 'Skipping non-existent path' | tail -n 25; echo "Last stage: $(grep '^== Kite: ' "${RUNNER_TEMP}/engine.log" | tail -1)"; echo "Free disk: $(df -h . | tail -1)"; } | cut -c1-300 | sed -e 's/%/%25/g' | awk '{printf "%s%%0A", $0}')"
             echo "::error title=Windows arm64 part 2 failed (last lines)::${body}"
           fi
-      - name: Pack build
-        if: ${{ steps.build.outputs.status == 'running' || (failure() && steps.build.conclusion == 'failure') }}
-        run: |
-          set +e
-          7z a -tzip C:/ungoogled-chromium-windows/artifacts.zip C:/ungoogled-chromium-windows/build/src -mx=3 -mtc=on > "${RUNNER_TEMP}/7z.log" 2>&1
-          code=$?
-          set -e
-          grep -iE "warning|cannot|error" "${RUNNER_TEMP}/7z.log" | head -20 || true
-          echo "Archive: $(du -h C:/ungoogled-chromium-windows/artifacts.zip | cut -f1). Free disk: $(df -h . | tail -1 | awk '{print $4}')"
-          [ "${code}" -le 1 ] || { echo "::error title=Could not save the build tree::7-Zip stopped with code ${code}."; tail -20 "${RUNNER_TEMP}/7z.log"; exit "${code}"; }
-      - name: Upload build
-        if: ${{ steps.build.outputs.status == 'running' || (failure() && steps.build.conclusion == 'failure') }}
-        uses: actions/upload-artifact@v4
-        with:
-          name: windows-build-arm64
-          path: C:/ungoogled-chromium-windows/artifacts.zip
-          overwrite: true
-          compression-level: 0
-          retention-days: 10
       - name: Upload installer and zip
         if: ${{ steps.build.outputs.status == 'completed' }}
         uses: actions/upload-artifact@v4
@@ -340,6 +323,25 @@ jobs:
           if-no-files-found: error
           compression-level: 0
           retention-days: 14
+      - name: Pack build
+        if: ${{ steps.build.outputs.status == 'running' || (failure() && steps.build.conclusion == 'failure') || steps.build.outputs.keep == 'yes' }}
+        run: |
+          set +e
+          7z a -tzip C:/ungoogled-chromium-windows/artifacts.zip C:/ungoogled-chromium-windows/build/src -mx=3 -mtc=on > "${RUNNER_TEMP}/7z.log" 2>&1
+          code=$?
+          set -e
+          grep -iE "warning|cannot|error" "${RUNNER_TEMP}/7z.log" | head -20 || true
+          echo "Archive: $(du -h C:/ungoogled-chromium-windows/artifacts.zip | cut -f1). Free disk: $(df -h . | tail -1 | awk '{print $4}')"
+          [ "${code}" -le 1 ] || { echo "::error title=Could not save the build tree::7-Zip stopped with code ${code}."; tail -20 "${RUNNER_TEMP}/7z.log"; exit "${code}"; }
+      - name: Upload build
+        if: ${{ steps.build.outputs.status == 'running' || (failure() && steps.build.conclusion == 'failure') || steps.build.outputs.keep == 'yes' }}
+        uses: actions/upload-artifact@v4
+        with:
+          name: windows-build-arm64
+          path: C:/ungoogled-chromium-windows/artifacts.zip
+          overwrite: true
+          compression-level: 0
+          retention-days: 10
 
   windows_arm64_03:
     name: Windows arm64, part 3 of 16
@@ -395,6 +397,7 @@ jobs:
           progress="$(grep -o '\[[0-9]*/[0-9]*\]' "${RUNNER_TEMP}/engine.log" | tail -1 || true)"
           if [ "${code}" -eq 0 ]; then
             echo "status=completed" >> "$GITHUB_OUTPUT"
+            if tail -n 1 "${GITHUB_WORKSPACE}/kite/engine/rebuild/windows-arm64.txt" | grep -q 'keep'; then echo "keep=yes" >> "$GITHUB_OUTPUT"; fi
             echo "::notice title=Windows arm64 compiled::The browser and installer are built ${progress}"
           elif [ "${code}" -eq 124 ]; then
             echo "status=running" >> "$GITHUB_OUTPUT"
@@ -411,25 +414,6 @@ jobs:
             body="$( { tr '\r' '\n' < "${RUNNER_TEMP}/engine.log" | grep -v -e '^[[:space:]]*$' -e 'Skipping non-existent path' | tail -n 25; echo "Last stage: $(grep '^== Kite: ' "${RUNNER_TEMP}/engine.log" | tail -1)"; echo "Free disk: $(df -h . | tail -1)"; } | cut -c1-300 | sed -e 's/%/%25/g' | awk '{printf "%s%%0A", $0}')"
             echo "::error title=Windows arm64 part 3 failed (last lines)::${body}"
           fi
-      - name: Pack build
-        if: ${{ steps.build.outputs.status == 'running' || (failure() && steps.build.conclusion == 'failure') }}
-        run: |
-          set +e
-          7z a -tzip C:/ungoogled-chromium-windows/artifacts.zip C:/ungoogled-chromium-windows/build/src -mx=3 -mtc=on > "${RUNNER_TEMP}/7z.log" 2>&1
-          code=$?
-          set -e
-          grep -iE "warning|cannot|error" "${RUNNER_TEMP}/7z.log" | head -20 || true
-          echo "Archive: $(du -h C:/ungoogled-chromium-windows/artifacts.zip | cut -f1). Free disk: $(df -h . | tail -1 | awk '{print $4}')"
-          [ "${code}" -le 1 ] || { echo "::error title=Could not save the build tree::7-Zip stopped with code ${code}."; tail -20 "${RUNNER_TEMP}/7z.log"; exit "${code}"; }
-      - name: Upload build
-        if: ${{ steps.build.outputs.status == 'running' || (failure() && steps.build.conclusion == 'failure') }}
-        uses: actions/upload-artifact@v4
-        with:
-          name: windows-build-arm64
-          path: C:/ungoogled-chromium-windows/artifacts.zip
-          overwrite: true
-          compression-level: 0
-          retention-days: 10
       - name: Upload installer and zip
         if: ${{ steps.build.outputs.status == 'completed' }}
         uses: actions/upload-artifact@v4
@@ -441,6 +425,25 @@ jobs:
           if-no-files-found: error
           compression-level: 0
           retention-days: 14
+      - name: Pack build
+        if: ${{ steps.build.outputs.status == 'running' || (failure() && steps.build.conclusion == 'failure') || steps.build.outputs.keep == 'yes' }}
+        run: |
+          set +e
+          7z a -tzip C:/ungoogled-chromium-windows/artifacts.zip C:/ungoogled-chromium-windows/build/src -mx=3 -mtc=on > "${RUNNER_TEMP}/7z.log" 2>&1
+          code=$?
+          set -e
+          grep -iE "warning|cannot|error" "${RUNNER_TEMP}/7z.log" | head -20 || true
+          echo "Archive: $(du -h C:/ungoogled-chromium-windows/artifacts.zip | cut -f1). Free disk: $(df -h . | tail -1 | awk '{print $4}')"
+          [ "${code}" -le 1 ] || { echo "::error title=Could not save the build tree::7-Zip stopped with code ${code}."; tail -20 "${RUNNER_TEMP}/7z.log"; exit "${code}"; }
+      - name: Upload build
+        if: ${{ steps.build.outputs.status == 'running' || (failure() && steps.build.conclusion == 'failure') || steps.build.outputs.keep == 'yes' }}
+        uses: actions/upload-artifact@v4
+        with:
+          name: windows-build-arm64
+          path: C:/ungoogled-chromium-windows/artifacts.zip
+          overwrite: true
+          compression-level: 0
+          retention-days: 10
 
   windows_arm64_04:
     name: Windows arm64, part 4 of 16
@@ -496,6 +499,7 @@ jobs:
           progress="$(grep -o '\[[0-9]*/[0-9]*\]' "${RUNNER_TEMP}/engine.log" | tail -1 || true)"
           if [ "${code}" -eq 0 ]; then
             echo "status=completed" >> "$GITHUB_OUTPUT"
+            if tail -n 1 "${GITHUB_WORKSPACE}/kite/engine/rebuild/windows-arm64.txt" | grep -q 'keep'; then echo "keep=yes" >> "$GITHUB_OUTPUT"; fi
             echo "::notice title=Windows arm64 compiled::The browser and installer are built ${progress}"
           elif [ "${code}" -eq 124 ]; then
             echo "status=running" >> "$GITHUB_OUTPUT"
@@ -512,25 +516,6 @@ jobs:
             body="$( { tr '\r' '\n' < "${RUNNER_TEMP}/engine.log" | grep -v -e '^[[:space:]]*$' -e 'Skipping non-existent path' | tail -n 25; echo "Last stage: $(grep '^== Kite: ' "${RUNNER_TEMP}/engine.log" | tail -1)"; echo "Free disk: $(df -h . | tail -1)"; } | cut -c1-300 | sed -e 's/%/%25/g' | awk '{printf "%s%%0A", $0}')"
             echo "::error title=Windows arm64 part 4 failed (last lines)::${body}"
           fi
-      - name: Pack build
-        if: ${{ steps.build.outputs.status == 'running' || (failure() && steps.build.conclusion == 'failure') }}
-        run: |
-          set +e
-          7z a -tzip C:/ungoogled-chromium-windows/artifacts.zip C:/ungoogled-chromium-windows/build/src -mx=3 -mtc=on > "${RUNNER_TEMP}/7z.log" 2>&1
-          code=$?
-          set -e
-          grep -iE "warning|cannot|error" "${RUNNER_TEMP}/7z.log" | head -20 || true
-          echo "Archive: $(du -h C:/ungoogled-chromium-windows/artifacts.zip | cut -f1). Free disk: $(df -h . | tail -1 | awk '{print $4}')"
-          [ "${code}" -le 1 ] || { echo "::error title=Could not save the build tree::7-Zip stopped with code ${code}."; tail -20 "${RUNNER_TEMP}/7z.log"; exit "${code}"; }
-      - name: Upload build
-        if: ${{ steps.build.outputs.status == 'running' || (failure() && steps.build.conclusion == 'failure') }}
-        uses: actions/upload-artifact@v4
-        with:
-          name: windows-build-arm64
-          path: C:/ungoogled-chromium-windows/artifacts.zip
-          overwrite: true
-          compression-level: 0
-          retention-days: 10
       - name: Upload installer and zip
         if: ${{ steps.build.outputs.status == 'completed' }}
         uses: actions/upload-artifact@v4
@@ -542,6 +527,25 @@ jobs:
           if-no-files-found: error
           compression-level: 0
           retention-days: 14
+      - name: Pack build
+        if: ${{ steps.build.outputs.status == 'running' || (failure() && steps.build.conclusion == 'failure') || steps.build.outputs.keep == 'yes' }}
+        run: |
+          set +e
+          7z a -tzip C:/ungoogled-chromium-windows/artifacts.zip C:/ungoogled-chromium-windows/build/src -mx=3 -mtc=on > "${RUNNER_TEMP}/7z.log" 2>&1
+          code=$?
+          set -e
+          grep -iE "warning|cannot|error" "${RUNNER_TEMP}/7z.log" | head -20 || true
+          echo "Archive: $(du -h C:/ungoogled-chromium-windows/artifacts.zip | cut -f1). Free disk: $(df -h . | tail -1 | awk '{print $4}')"
+          [ "${code}" -le 1 ] || { echo "::error title=Could not save the build tree::7-Zip stopped with code ${code}."; tail -20 "${RUNNER_TEMP}/7z.log"; exit "${code}"; }
+      - name: Upload build
+        if: ${{ steps.build.outputs.status == 'running' || (failure() && steps.build.conclusion == 'failure') || steps.build.outputs.keep == 'yes' }}
+        uses: actions/upload-artifact@v4
+        with:
+          name: windows-build-arm64
+          path: C:/ungoogled-chromium-windows/artifacts.zip
+          overwrite: true
+          compression-level: 0
+          retention-days: 10
 
   windows_arm64_05:
     name: Windows arm64, part 5 of 16
@@ -597,6 +601,7 @@ jobs:
           progress="$(grep -o '\[[0-9]*/[0-9]*\]' "${RUNNER_TEMP}/engine.log" | tail -1 || true)"
           if [ "${code}" -eq 0 ]; then
             echo "status=completed" >> "$GITHUB_OUTPUT"
+            if tail -n 1 "${GITHUB_WORKSPACE}/kite/engine/rebuild/windows-arm64.txt" | grep -q 'keep'; then echo "keep=yes" >> "$GITHUB_OUTPUT"; fi
             echo "::notice title=Windows arm64 compiled::The browser and installer are built ${progress}"
           elif [ "${code}" -eq 124 ]; then
             echo "status=running" >> "$GITHUB_OUTPUT"
@@ -613,25 +618,6 @@ jobs:
             body="$( { tr '\r' '\n' < "${RUNNER_TEMP}/engine.log" | grep -v -e '^[[:space:]]*$' -e 'Skipping non-existent path' | tail -n 25; echo "Last stage: $(grep '^== Kite: ' "${RUNNER_TEMP}/engine.log" | tail -1)"; echo "Free disk: $(df -h . | tail -1)"; } | cut -c1-300 | sed -e 's/%/%25/g' | awk '{printf "%s%%0A", $0}')"
             echo "::error title=Windows arm64 part 5 failed (last lines)::${body}"
           fi
-      - name: Pack build
-        if: ${{ steps.build.outputs.status == 'running' || (failure() && steps.build.conclusion == 'failure') }}
-        run: |
-          set +e
-          7z a -tzip C:/ungoogled-chromium-windows/artifacts.zip C:/ungoogled-chromium-windows/build/src -mx=3 -mtc=on > "${RUNNER_TEMP}/7z.log" 2>&1
-          code=$?
-          set -e
-          grep -iE "warning|cannot|error" "${RUNNER_TEMP}/7z.log" | head -20 || true
-          echo "Archive: $(du -h C:/ungoogled-chromium-windows/artifacts.zip | cut -f1). Free disk: $(df -h . | tail -1 | awk '{print $4}')"
-          [ "${code}" -le 1 ] || { echo "::error title=Could not save the build tree::7-Zip stopped with code ${code}."; tail -20 "${RUNNER_TEMP}/7z.log"; exit "${code}"; }
-      - name: Upload build
-        if: ${{ steps.build.outputs.status == 'running' || (failure() && steps.build.conclusion == 'failure') }}
-        uses: actions/upload-artifact@v4
-        with:
-          name: windows-build-arm64
-          path: C:/ungoogled-chromium-windows/artifacts.zip
-          overwrite: true
-          compression-level: 0
-          retention-days: 10
       - name: Upload installer and zip
         if: ${{ steps.build.outputs.status == 'completed' }}
         uses: actions/upload-artifact@v4
@@ -643,6 +629,25 @@ jobs:
           if-no-files-found: error
           compression-level: 0
           retention-days: 14
+      - name: Pack build
+        if: ${{ steps.build.outputs.status == 'running' || (failure() && steps.build.conclusion == 'failure') || steps.build.outputs.keep == 'yes' }}
+        run: |
+          set +e
+          7z a -tzip C:/ungoogled-chromium-windows/artifacts.zip C:/ungoogled-chromium-windows/build/src -mx=3 -mtc=on > "${RUNNER_TEMP}/7z.log" 2>&1
+          code=$?
+          set -e
+          grep -iE "warning|cannot|error" "${RUNNER_TEMP}/7z.log" | head -20 || true
+          echo "Archive: $(du -h C:/ungoogled-chromium-windows/artifacts.zip | cut -f1). Free disk: $(df -h . | tail -1 | awk '{print $4}')"
+          [ "${code}" -le 1 ] || { echo "::error title=Could not save the build tree::7-Zip stopped with code ${code}."; tail -20 "${RUNNER_TEMP}/7z.log"; exit "${code}"; }
+      - name: Upload build
+        if: ${{ steps.build.outputs.status == 'running' || (failure() && steps.build.conclusion == 'failure') || steps.build.outputs.keep == 'yes' }}
+        uses: actions/upload-artifact@v4
+        with:
+          name: windows-build-arm64
+          path: C:/ungoogled-chromium-windows/artifacts.zip
+          overwrite: true
+          compression-level: 0
+          retention-days: 10
 
   windows_arm64_06:
     name: Windows arm64, part 6 of 16
@@ -698,6 +703,7 @@ jobs:
           progress="$(grep -o '\[[0-9]*/[0-9]*\]' "${RUNNER_TEMP}/engine.log" | tail -1 || true)"
           if [ "${code}" -eq 0 ]; then
             echo "status=completed" >> "$GITHUB_OUTPUT"
+            if tail -n 1 "${GITHUB_WORKSPACE}/kite/engine/rebuild/windows-arm64.txt" | grep -q 'keep'; then echo "keep=yes" >> "$GITHUB_OUTPUT"; fi
             echo "::notice title=Windows arm64 compiled::The browser and installer are built ${progress}"
           elif [ "${code}" -eq 124 ]; then
             echo "status=running" >> "$GITHUB_OUTPUT"
@@ -714,25 +720,6 @@ jobs:
             body="$( { tr '\r' '\n' < "${RUNNER_TEMP}/engine.log" | grep -v -e '^[[:space:]]*$' -e 'Skipping non-existent path' | tail -n 25; echo "Last stage: $(grep '^== Kite: ' "${RUNNER_TEMP}/engine.log" | tail -1)"; echo "Free disk: $(df -h . | tail -1)"; } | cut -c1-300 | sed -e 's/%/%25/g' | awk '{printf "%s%%0A", $0}')"
             echo "::error title=Windows arm64 part 6 failed (last lines)::${body}"
           fi
-      - name: Pack build
-        if: ${{ steps.build.outputs.status == 'running' || (failure() && steps.build.conclusion == 'failure') }}
-        run: |
-          set +e
-          7z a -tzip C:/ungoogled-chromium-windows/artifacts.zip C:/ungoogled-chromium-windows/build/src -mx=3 -mtc=on > "${RUNNER_TEMP}/7z.log" 2>&1
-          code=$?
-          set -e
-          grep -iE "warning|cannot|error" "${RUNNER_TEMP}/7z.log" | head -20 || true
-          echo "Archive: $(du -h C:/ungoogled-chromium-windows/artifacts.zip | cut -f1). Free disk: $(df -h . | tail -1 | awk '{print $4}')"
-          [ "${code}" -le 1 ] || { echo "::error title=Could not save the build tree::7-Zip stopped with code ${code}."; tail -20 "${RUNNER_TEMP}/7z.log"; exit "${code}"; }
-      - name: Upload build
-        if: ${{ steps.build.outputs.status == 'running' || (failure() && steps.build.conclusion == 'failure') }}
-        uses: actions/upload-artifact@v4
-        with:
-          name: windows-build-arm64
-          path: C:/ungoogled-chromium-windows/artifacts.zip
-          overwrite: true
-          compression-level: 0
-          retention-days: 10
       - name: Upload installer and zip
         if: ${{ steps.build.outputs.status == 'completed' }}
         uses: actions/upload-artifact@v4
@@ -744,6 +731,25 @@ jobs:
           if-no-files-found: error
           compression-level: 0
           retention-days: 14
+      - name: Pack build
+        if: ${{ steps.build.outputs.status == 'running' || (failure() && steps.build.conclusion == 'failure') || steps.build.outputs.keep == 'yes' }}
+        run: |
+          set +e
+          7z a -tzip C:/ungoogled-chromium-windows/artifacts.zip C:/ungoogled-chromium-windows/build/src -mx=3 -mtc=on > "${RUNNER_TEMP}/7z.log" 2>&1
+          code=$?
+          set -e
+          grep -iE "warning|cannot|error" "${RUNNER_TEMP}/7z.log" | head -20 || true
+          echo "Archive: $(du -h C:/ungoogled-chromium-windows/artifacts.zip | cut -f1). Free disk: $(df -h . | tail -1 | awk '{print $4}')"
+          [ "${code}" -le 1 ] || { echo "::error title=Could not save the build tree::7-Zip stopped with code ${code}."; tail -20 "${RUNNER_TEMP}/7z.log"; exit "${code}"; }
+      - name: Upload build
+        if: ${{ steps.build.outputs.status == 'running' || (failure() && steps.build.conclusion == 'failure') || steps.build.outputs.keep == 'yes' }}
+        uses: actions/upload-artifact@v4
+        with:
+          name: windows-build-arm64
+          path: C:/ungoogled-chromium-windows/artifacts.zip
+          overwrite: true
+          compression-level: 0
+          retention-days: 10
 
   windows_arm64_07:
     name: Windows arm64, part 7 of 16
@@ -799,6 +805,7 @@ jobs:
           progress="$(grep -o '\[[0-9]*/[0-9]*\]' "${RUNNER_TEMP}/engine.log" | tail -1 || true)"
           if [ "${code}" -eq 0 ]; then
             echo "status=completed" >> "$GITHUB_OUTPUT"
+            if tail -n 1 "${GITHUB_WORKSPACE}/kite/engine/rebuild/windows-arm64.txt" | grep -q 'keep'; then echo "keep=yes" >> "$GITHUB_OUTPUT"; fi
             echo "::notice title=Windows arm64 compiled::The browser and installer are built ${progress}"
           elif [ "${code}" -eq 124 ]; then
             echo "status=running" >> "$GITHUB_OUTPUT"
@@ -815,25 +822,6 @@ jobs:
             body="$( { tr '\r' '\n' < "${RUNNER_TEMP}/engine.log" | grep -v -e '^[[:space:]]*$' -e 'Skipping non-existent path' | tail -n 25; echo "Last stage: $(grep '^== Kite: ' "${RUNNER_TEMP}/engine.log" | tail -1)"; echo "Free disk: $(df -h . | tail -1)"; } | cut -c1-300 | sed -e 's/%/%25/g' | awk '{printf "%s%%0A", $0}')"
             echo "::error title=Windows arm64 part 7 failed (last lines)::${body}"
           fi
-      - name: Pack build
-        if: ${{ steps.build.outputs.status == 'running' || (failure() && steps.build.conclusion == 'failure') }}
-        run: |
-          set +e
-          7z a -tzip C:/ungoogled-chromium-windows/artifacts.zip C:/ungoogled-chromium-windows/build/src -mx=3 -mtc=on > "${RUNNER_TEMP}/7z.log" 2>&1
-          code=$?
-          set -e
-          grep -iE "warning|cannot|error" "${RUNNER_TEMP}/7z.log" | head -20 || true
-          echo "Archive: $(du -h C:/ungoogled-chromium-windows/artifacts.zip | cut -f1). Free disk: $(df -h . | tail -1 | awk '{print $4}')"
-          [ "${code}" -le 1 ] || { echo "::error title=Could not save the build tree::7-Zip stopped with code ${code}."; tail -20 "${RUNNER_TEMP}/7z.log"; exit "${code}"; }
-      - name: Upload build
-        if: ${{ steps.build.outputs.status == 'running' || (failure() && steps.build.conclusion == 'failure') }}
-        uses: actions/upload-artifact@v4
-        with:
-          name: windows-build-arm64
-          path: C:/ungoogled-chromium-windows/artifacts.zip
-          overwrite: true
-          compression-level: 0
-          retention-days: 10
       - name: Upload installer and zip
         if: ${{ steps.build.outputs.status == 'completed' }}
         uses: actions/upload-artifact@v4
@@ -845,6 +833,25 @@ jobs:
           if-no-files-found: error
           compression-level: 0
           retention-days: 14
+      - name: Pack build
+        if: ${{ steps.build.outputs.status == 'running' || (failure() && steps.build.conclusion == 'failure') || steps.build.outputs.keep == 'yes' }}
+        run: |
+          set +e
+          7z a -tzip C:/ungoogled-chromium-windows/artifacts.zip C:/ungoogled-chromium-windows/build/src -mx=3 -mtc=on > "${RUNNER_TEMP}/7z.log" 2>&1
+          code=$?
+          set -e
+          grep -iE "warning|cannot|error" "${RUNNER_TEMP}/7z.log" | head -20 || true
+          echo "Archive: $(du -h C:/ungoogled-chromium-windows/artifacts.zip | cut -f1). Free disk: $(df -h . | tail -1 | awk '{print $4}')"
+          [ "${code}" -le 1 ] || { echo "::error title=Could not save the build tree::7-Zip stopped with code ${code}."; tail -20 "${RUNNER_TEMP}/7z.log"; exit "${code}"; }
+      - name: Upload build
+        if: ${{ steps.build.outputs.status == 'running' || (failure() && steps.build.conclusion == 'failure') || steps.build.outputs.keep == 'yes' }}
+        uses: actions/upload-artifact@v4
+        with:
+          name: windows-build-arm64
+          path: C:/ungoogled-chromium-windows/artifacts.zip
+          overwrite: true
+          compression-level: 0
+          retention-days: 10
 
   windows_arm64_08:
     name: Windows arm64, part 8 of 16
@@ -900,6 +907,7 @@ jobs:
           progress="$(grep -o '\[[0-9]*/[0-9]*\]' "${RUNNER_TEMP}/engine.log" | tail -1 || true)"
           if [ "${code}" -eq 0 ]; then
             echo "status=completed" >> "$GITHUB_OUTPUT"
+            if tail -n 1 "${GITHUB_WORKSPACE}/kite/engine/rebuild/windows-arm64.txt" | grep -q 'keep'; then echo "keep=yes" >> "$GITHUB_OUTPUT"; fi
             echo "::notice title=Windows arm64 compiled::The browser and installer are built ${progress}"
           elif [ "${code}" -eq 124 ]; then
             echo "status=running" >> "$GITHUB_OUTPUT"
@@ -916,25 +924,6 @@ jobs:
             body="$( { tr '\r' '\n' < "${RUNNER_TEMP}/engine.log" | grep -v -e '^[[:space:]]*$' -e 'Skipping non-existent path' | tail -n 25; echo "Last stage: $(grep '^== Kite: ' "${RUNNER_TEMP}/engine.log" | tail -1)"; echo "Free disk: $(df -h . | tail -1)"; } | cut -c1-300 | sed -e 's/%/%25/g' | awk '{printf "%s%%0A", $0}')"
             echo "::error title=Windows arm64 part 8 failed (last lines)::${body}"
           fi
-      - name: Pack build
-        if: ${{ steps.build.outputs.status == 'running' || (failure() && steps.build.conclusion == 'failure') }}
-        run: |
-          set +e
-          7z a -tzip C:/ungoogled-chromium-windows/artifacts.zip C:/ungoogled-chromium-windows/build/src -mx=3 -mtc=on > "${RUNNER_TEMP}/7z.log" 2>&1
-          code=$?
-          set -e
-          grep -iE "warning|cannot|error" "${RUNNER_TEMP}/7z.log" | head -20 || true
-          echo "Archive: $(du -h C:/ungoogled-chromium-windows/artifacts.zip | cut -f1). Free disk: $(df -h . | tail -1 | awk '{print $4}')"
-          [ "${code}" -le 1 ] || { echo "::error title=Could not save the build tree::7-Zip stopped with code ${code}."; tail -20 "${RUNNER_TEMP}/7z.log"; exit "${code}"; }
-      - name: Upload build
-        if: ${{ steps.build.outputs.status == 'running' || (failure() && steps.build.conclusion == 'failure') }}
-        uses: actions/upload-artifact@v4
-        with:
-          name: windows-build-arm64
-          path: C:/ungoogled-chromium-windows/artifacts.zip
-          overwrite: true
-          compression-level: 0
-          retention-days: 10
       - name: Upload installer and zip
         if: ${{ steps.build.outputs.status == 'completed' }}
         uses: actions/upload-artifact@v4
@@ -946,6 +935,25 @@ jobs:
           if-no-files-found: error
           compression-level: 0
           retention-days: 14
+      - name: Pack build
+        if: ${{ steps.build.outputs.status == 'running' || (failure() && steps.build.conclusion == 'failure') || steps.build.outputs.keep == 'yes' }}
+        run: |
+          set +e
+          7z a -tzip C:/ungoogled-chromium-windows/artifacts.zip C:/ungoogled-chromium-windows/build/src -mx=3 -mtc=on > "${RUNNER_TEMP}/7z.log" 2>&1
+          code=$?
+          set -e
+          grep -iE "warning|cannot|error" "${RUNNER_TEMP}/7z.log" | head -20 || true
+          echo "Archive: $(du -h C:/ungoogled-chromium-windows/artifacts.zip | cut -f1). Free disk: $(df -h . | tail -1 | awk '{print $4}')"
+          [ "${code}" -le 1 ] || { echo "::error title=Could not save the build tree::7-Zip stopped with code ${code}."; tail -20 "${RUNNER_TEMP}/7z.log"; exit "${code}"; }
+      - name: Upload build
+        if: ${{ steps.build.outputs.status == 'running' || (failure() && steps.build.conclusion == 'failure') || steps.build.outputs.keep == 'yes' }}
+        uses: actions/upload-artifact@v4
+        with:
+          name: windows-build-arm64
+          path: C:/ungoogled-chromium-windows/artifacts.zip
+          overwrite: true
+          compression-level: 0
+          retention-days: 10
 
   windows_arm64_09:
     name: Windows arm64, part 9 of 16
@@ -1001,6 +1009,7 @@ jobs:
           progress="$(grep -o '\[[0-9]*/[0-9]*\]' "${RUNNER_TEMP}/engine.log" | tail -1 || true)"
           if [ "${code}" -eq 0 ]; then
             echo "status=completed" >> "$GITHUB_OUTPUT"
+            if tail -n 1 "${GITHUB_WORKSPACE}/kite/engine/rebuild/windows-arm64.txt" | grep -q 'keep'; then echo "keep=yes" >> "$GITHUB_OUTPUT"; fi
             echo "::notice title=Windows arm64 compiled::The browser and installer are built ${progress}"
           elif [ "${code}" -eq 124 ]; then
             echo "status=running" >> "$GITHUB_OUTPUT"
@@ -1017,25 +1026,6 @@ jobs:
             body="$( { tr '\r' '\n' < "${RUNNER_TEMP}/engine.log" | grep -v -e '^[[:space:]]*$' -e 'Skipping non-existent path' | tail -n 25; echo "Last stage: $(grep '^== Kite: ' "${RUNNER_TEMP}/engine.log" | tail -1)"; echo "Free disk: $(df -h . | tail -1)"; } | cut -c1-300 | sed -e 's/%/%25/g' | awk '{printf "%s%%0A", $0}')"
             echo "::error title=Windows arm64 part 9 failed (last lines)::${body}"
           fi
-      - name: Pack build
-        if: ${{ steps.build.outputs.status == 'running' || (failure() && steps.build.conclusion == 'failure') }}
-        run: |
-          set +e
-          7z a -tzip C:/ungoogled-chromium-windows/artifacts.zip C:/ungoogled-chromium-windows/build/src -mx=3 -mtc=on > "${RUNNER_TEMP}/7z.log" 2>&1
-          code=$?
-          set -e
-          grep -iE "warning|cannot|error" "${RUNNER_TEMP}/7z.log" | head -20 || true
-          echo "Archive: $(du -h C:/ungoogled-chromium-windows/artifacts.zip | cut -f1). Free disk: $(df -h . | tail -1 | awk '{print $4}')"
-          [ "${code}" -le 1 ] || { echo "::error title=Could not save the build tree::7-Zip stopped with code ${code}."; tail -20 "${RUNNER_TEMP}/7z.log"; exit "${code}"; }
-      - name: Upload build
-        if: ${{ steps.build.outputs.status == 'running' || (failure() && steps.build.conclusion == 'failure') }}
-        uses: actions/upload-artifact@v4
-        with:
-          name: windows-build-arm64
-          path: C:/ungoogled-chromium-windows/artifacts.zip
-          overwrite: true
-          compression-level: 0
-          retention-days: 10
       - name: Upload installer and zip
         if: ${{ steps.build.outputs.status == 'completed' }}
         uses: actions/upload-artifact@v4
@@ -1047,6 +1037,25 @@ jobs:
           if-no-files-found: error
           compression-level: 0
           retention-days: 14
+      - name: Pack build
+        if: ${{ steps.build.outputs.status == 'running' || (failure() && steps.build.conclusion == 'failure') || steps.build.outputs.keep == 'yes' }}
+        run: |
+          set +e
+          7z a -tzip C:/ungoogled-chromium-windows/artifacts.zip C:/ungoogled-chromium-windows/build/src -mx=3 -mtc=on > "${RUNNER_TEMP}/7z.log" 2>&1
+          code=$?
+          set -e
+          grep -iE "warning|cannot|error" "${RUNNER_TEMP}/7z.log" | head -20 || true
+          echo "Archive: $(du -h C:/ungoogled-chromium-windows/artifacts.zip | cut -f1). Free disk: $(df -h . | tail -1 | awk '{print $4}')"
+          [ "${code}" -le 1 ] || { echo "::error title=Could not save the build tree::7-Zip stopped with code ${code}."; tail -20 "${RUNNER_TEMP}/7z.log"; exit "${code}"; }
+      - name: Upload build
+        if: ${{ steps.build.outputs.status == 'running' || (failure() && steps.build.conclusion == 'failure') || steps.build.outputs.keep == 'yes' }}
+        uses: actions/upload-artifact@v4
+        with:
+          name: windows-build-arm64
+          path: C:/ungoogled-chromium-windows/artifacts.zip
+          overwrite: true
+          compression-level: 0
+          retention-days: 10
 
   windows_arm64_10:
     name: Windows arm64, part 10 of 16
@@ -1102,6 +1111,7 @@ jobs:
           progress="$(grep -o '\[[0-9]*/[0-9]*\]' "${RUNNER_TEMP}/engine.log" | tail -1 || true)"
           if [ "${code}" -eq 0 ]; then
             echo "status=completed" >> "$GITHUB_OUTPUT"
+            if tail -n 1 "${GITHUB_WORKSPACE}/kite/engine/rebuild/windows-arm64.txt" | grep -q 'keep'; then echo "keep=yes" >> "$GITHUB_OUTPUT"; fi
             echo "::notice title=Windows arm64 compiled::The browser and installer are built ${progress}"
           elif [ "${code}" -eq 124 ]; then
             echo "status=running" >> "$GITHUB_OUTPUT"
@@ -1118,25 +1128,6 @@ jobs:
             body="$( { tr '\r' '\n' < "${RUNNER_TEMP}/engine.log" | grep -v -e '^[[:space:]]*$' -e 'Skipping non-existent path' | tail -n 25; echo "Last stage: $(grep '^== Kite: ' "${RUNNER_TEMP}/engine.log" | tail -1)"; echo "Free disk: $(df -h . | tail -1)"; } | cut -c1-300 | sed -e 's/%/%25/g' | awk '{printf "%s%%0A", $0}')"
             echo "::error title=Windows arm64 part 10 failed (last lines)::${body}"
           fi
-      - name: Pack build
-        if: ${{ steps.build.outputs.status == 'running' || (failure() && steps.build.conclusion == 'failure') }}
-        run: |
-          set +e
-          7z a -tzip C:/ungoogled-chromium-windows/artifacts.zip C:/ungoogled-chromium-windows/build/src -mx=3 -mtc=on > "${RUNNER_TEMP}/7z.log" 2>&1
-          code=$?
-          set -e
-          grep -iE "warning|cannot|error" "${RUNNER_TEMP}/7z.log" | head -20 || true
-          echo "Archive: $(du -h C:/ungoogled-chromium-windows/artifacts.zip | cut -f1). Free disk: $(df -h . | tail -1 | awk '{print $4}')"
-          [ "${code}" -le 1 ] || { echo "::error title=Could not save the build tree::7-Zip stopped with code ${code}."; tail -20 "${RUNNER_TEMP}/7z.log"; exit "${code}"; }
-      - name: Upload build
-        if: ${{ steps.build.outputs.status == 'running' || (failure() && steps.build.conclusion == 'failure') }}
-        uses: actions/upload-artifact@v4
-        with:
-          name: windows-build-arm64
-          path: C:/ungoogled-chromium-windows/artifacts.zip
-          overwrite: true
-          compression-level: 0
-          retention-days: 10
       - name: Upload installer and zip
         if: ${{ steps.build.outputs.status == 'completed' }}
         uses: actions/upload-artifact@v4
@@ -1148,6 +1139,25 @@ jobs:
           if-no-files-found: error
           compression-level: 0
           retention-days: 14
+      - name: Pack build
+        if: ${{ steps.build.outputs.status == 'running' || (failure() && steps.build.conclusion == 'failure') || steps.build.outputs.keep == 'yes' }}
+        run: |
+          set +e
+          7z a -tzip C:/ungoogled-chromium-windows/artifacts.zip C:/ungoogled-chromium-windows/build/src -mx=3 -mtc=on > "${RUNNER_TEMP}/7z.log" 2>&1
+          code=$?
+          set -e
+          grep -iE "warning|cannot|error" "${RUNNER_TEMP}/7z.log" | head -20 || true
+          echo "Archive: $(du -h C:/ungoogled-chromium-windows/artifacts.zip | cut -f1). Free disk: $(df -h . | tail -1 | awk '{print $4}')"
+          [ "${code}" -le 1 ] || { echo "::error title=Could not save the build tree::7-Zip stopped with code ${code}."; tail -20 "${RUNNER_TEMP}/7z.log"; exit "${code}"; }
+      - name: Upload build
+        if: ${{ steps.build.outputs.status == 'running' || (failure() && steps.build.conclusion == 'failure') || steps.build.outputs.keep == 'yes' }}
+        uses: actions/upload-artifact@v4
+        with:
+          name: windows-build-arm64
+          path: C:/ungoogled-chromium-windows/artifacts.zip
+          overwrite: true
+          compression-level: 0
+          retention-days: 10
 
   windows_arm64_11:
     name: Windows arm64, part 11 of 16
@@ -1203,6 +1213,7 @@ jobs:
           progress="$(grep -o '\[[0-9]*/[0-9]*\]' "${RUNNER_TEMP}/engine.log" | tail -1 || true)"
           if [ "${code}" -eq 0 ]; then
             echo "status=completed" >> "$GITHUB_OUTPUT"
+            if tail -n 1 "${GITHUB_WORKSPACE}/kite/engine/rebuild/windows-arm64.txt" | grep -q 'keep'; then echo "keep=yes" >> "$GITHUB_OUTPUT"; fi
             echo "::notice title=Windows arm64 compiled::The browser and installer are built ${progress}"
           elif [ "${code}" -eq 124 ]; then
             echo "status=running" >> "$GITHUB_OUTPUT"
@@ -1219,25 +1230,6 @@ jobs:
             body="$( { tr '\r' '\n' < "${RUNNER_TEMP}/engine.log" | grep -v -e '^[[:space:]]*$' -e 'Skipping non-existent path' | tail -n 25; echo "Last stage: $(grep '^== Kite: ' "${RUNNER_TEMP}/engine.log" | tail -1)"; echo "Free disk: $(df -h . | tail -1)"; } | cut -c1-300 | sed -e 's/%/%25/g' | awk '{printf "%s%%0A", $0}')"
             echo "::error title=Windows arm64 part 11 failed (last lines)::${body}"
           fi
-      - name: Pack build
-        if: ${{ steps.build.outputs.status == 'running' || (failure() && steps.build.conclusion == 'failure') }}
-        run: |
-          set +e
-          7z a -tzip C:/ungoogled-chromium-windows/artifacts.zip C:/ungoogled-chromium-windows/build/src -mx=3 -mtc=on > "${RUNNER_TEMP}/7z.log" 2>&1
-          code=$?
-          set -e
-          grep -iE "warning|cannot|error" "${RUNNER_TEMP}/7z.log" | head -20 || true
-          echo "Archive: $(du -h C:/ungoogled-chromium-windows/artifacts.zip | cut -f1). Free disk: $(df -h . | tail -1 | awk '{print $4}')"
-          [ "${code}" -le 1 ] || { echo "::error title=Could not save the build tree::7-Zip stopped with code ${code}."; tail -20 "${RUNNER_TEMP}/7z.log"; exit "${code}"; }
-      - name: Upload build
-        if: ${{ steps.build.outputs.status == 'running' || (failure() && steps.build.conclusion == 'failure') }}
-        uses: actions/upload-artifact@v4
-        with:
-          name: windows-build-arm64
-          path: C:/ungoogled-chromium-windows/artifacts.zip
-          overwrite: true
-          compression-level: 0
-          retention-days: 10
       - name: Upload installer and zip
         if: ${{ steps.build.outputs.status == 'completed' }}
         uses: actions/upload-artifact@v4
@@ -1249,6 +1241,25 @@ jobs:
           if-no-files-found: error
           compression-level: 0
           retention-days: 14
+      - name: Pack build
+        if: ${{ steps.build.outputs.status == 'running' || (failure() && steps.build.conclusion == 'failure') || steps.build.outputs.keep == 'yes' }}
+        run: |
+          set +e
+          7z a -tzip C:/ungoogled-chromium-windows/artifacts.zip C:/ungoogled-chromium-windows/build/src -mx=3 -mtc=on > "${RUNNER_TEMP}/7z.log" 2>&1
+          code=$?
+          set -e
+          grep -iE "warning|cannot|error" "${RUNNER_TEMP}/7z.log" | head -20 || true
+          echo "Archive: $(du -h C:/ungoogled-chromium-windows/artifacts.zip | cut -f1). Free disk: $(df -h . | tail -1 | awk '{print $4}')"
+          [ "${code}" -le 1 ] || { echo "::error title=Could not save the build tree::7-Zip stopped with code ${code}."; tail -20 "${RUNNER_TEMP}/7z.log"; exit "${code}"; }
+      - name: Upload build
+        if: ${{ steps.build.outputs.status == 'running' || (failure() && steps.build.conclusion == 'failure') || steps.build.outputs.keep == 'yes' }}
+        uses: actions/upload-artifact@v4
+        with:
+          name: windows-build-arm64
+          path: C:/ungoogled-chromium-windows/artifacts.zip
+          overwrite: true
+          compression-level: 0
+          retention-days: 10
 
   windows_arm64_12:
     name: Windows arm64, part 12 of 16
@@ -1304,6 +1315,7 @@ jobs:
           progress="$(grep -o '\[[0-9]*/[0-9]*\]' "${RUNNER_TEMP}/engine.log" | tail -1 || true)"
           if [ "${code}" -eq 0 ]; then
             echo "status=completed" >> "$GITHUB_OUTPUT"
+            if tail -n 1 "${GITHUB_WORKSPACE}/kite/engine/rebuild/windows-arm64.txt" | grep -q 'keep'; then echo "keep=yes" >> "$GITHUB_OUTPUT"; fi
             echo "::notice title=Windows arm64 compiled::The browser and installer are built ${progress}"
           elif [ "${code}" -eq 124 ]; then
             echo "status=running" >> "$GITHUB_OUTPUT"
@@ -1320,25 +1332,6 @@ jobs:
             body="$( { tr '\r' '\n' < "${RUNNER_TEMP}/engine.log" | grep -v -e '^[[:space:]]*$' -e 'Skipping non-existent path' | tail -n 25; echo "Last stage: $(grep '^== Kite: ' "${RUNNER_TEMP}/engine.log" | tail -1)"; echo "Free disk: $(df -h . | tail -1)"; } | cut -c1-300 | sed -e 's/%/%25/g' | awk '{printf "%s%%0A", $0}')"
             echo "::error title=Windows arm64 part 12 failed (last lines)::${body}"
           fi
-      - name: Pack build
-        if: ${{ steps.build.outputs.status == 'running' || (failure() && steps.build.conclusion == 'failure') }}
-        run: |
-          set +e
-          7z a -tzip C:/ungoogled-chromium-windows/artifacts.zip C:/ungoogled-chromium-windows/build/src -mx=3 -mtc=on > "${RUNNER_TEMP}/7z.log" 2>&1
-          code=$?
-          set -e
-          grep -iE "warning|cannot|error" "${RUNNER_TEMP}/7z.log" | head -20 || true
-          echo "Archive: $(du -h C:/ungoogled-chromium-windows/artifacts.zip | cut -f1). Free disk: $(df -h . | tail -1 | awk '{print $4}')"
-          [ "${code}" -le 1 ] || { echo "::error title=Could not save the build tree::7-Zip stopped with code ${code}."; tail -20 "${RUNNER_TEMP}/7z.log"; exit "${code}"; }
-      - name: Upload build
-        if: ${{ steps.build.outputs.status == 'running' || (failure() && steps.build.conclusion == 'failure') }}
-        uses: actions/upload-artifact@v4
-        with:
-          name: windows-build-arm64
-          path: C:/ungoogled-chromium-windows/artifacts.zip
-          overwrite: true
-          compression-level: 0
-          retention-days: 10
       - name: Upload installer and zip
         if: ${{ steps.build.outputs.status == 'completed' }}
         uses: actions/upload-artifact@v4
@@ -1350,6 +1343,25 @@ jobs:
           if-no-files-found: error
           compression-level: 0
           retention-days: 14
+      - name: Pack build
+        if: ${{ steps.build.outputs.status == 'running' || (failure() && steps.build.conclusion == 'failure') || steps.build.outputs.keep == 'yes' }}
+        run: |
+          set +e
+          7z a -tzip C:/ungoogled-chromium-windows/artifacts.zip C:/ungoogled-chromium-windows/build/src -mx=3 -mtc=on > "${RUNNER_TEMP}/7z.log" 2>&1
+          code=$?
+          set -e
+          grep -iE "warning|cannot|error" "${RUNNER_TEMP}/7z.log" | head -20 || true
+          echo "Archive: $(du -h C:/ungoogled-chromium-windows/artifacts.zip | cut -f1). Free disk: $(df -h . | tail -1 | awk '{print $4}')"
+          [ "${code}" -le 1 ] || { echo "::error title=Could not save the build tree::7-Zip stopped with code ${code}."; tail -20 "${RUNNER_TEMP}/7z.log"; exit "${code}"; }
+      - name: Upload build
+        if: ${{ steps.build.outputs.status == 'running' || (failure() && steps.build.conclusion == 'failure') || steps.build.outputs.keep == 'yes' }}
+        uses: actions/upload-artifact@v4
+        with:
+          name: windows-build-arm64
+          path: C:/ungoogled-chromium-windows/artifacts.zip
+          overwrite: true
+          compression-level: 0
+          retention-days: 10
 
   windows_arm64_13:
     name: Windows arm64, part 13 of 16
@@ -1405,6 +1417,7 @@ jobs:
           progress="$(grep -o '\[[0-9]*/[0-9]*\]' "${RUNNER_TEMP}/engine.log" | tail -1 || true)"
           if [ "${code}" -eq 0 ]; then
             echo "status=completed" >> "$GITHUB_OUTPUT"
+            if tail -n 1 "${GITHUB_WORKSPACE}/kite/engine/rebuild/windows-arm64.txt" | grep -q 'keep'; then echo "keep=yes" >> "$GITHUB_OUTPUT"; fi
             echo "::notice title=Windows arm64 compiled::The browser and installer are built ${progress}"
           elif [ "${code}" -eq 124 ]; then
             echo "status=running" >> "$GITHUB_OUTPUT"
@@ -1421,25 +1434,6 @@ jobs:
             body="$( { tr '\r' '\n' < "${RUNNER_TEMP}/engine.log" | grep -v -e '^[[:space:]]*$' -e 'Skipping non-existent path' | tail -n 25; echo "Last stage: $(grep '^== Kite: ' "${RUNNER_TEMP}/engine.log" | tail -1)"; echo "Free disk: $(df -h . | tail -1)"; } | cut -c1-300 | sed -e 's/%/%25/g' | awk '{printf "%s%%0A", $0}')"
             echo "::error title=Windows arm64 part 13 failed (last lines)::${body}"
           fi
-      - name: Pack build
-        if: ${{ steps.build.outputs.status == 'running' || (failure() && steps.build.conclusion == 'failure') }}
-        run: |
-          set +e
-          7z a -tzip C:/ungoogled-chromium-windows/artifacts.zip C:/ungoogled-chromium-windows/build/src -mx=3 -mtc=on > "${RUNNER_TEMP}/7z.log" 2>&1
-          code=$?
-          set -e
-          grep -iE "warning|cannot|error" "${RUNNER_TEMP}/7z.log" | head -20 || true
-          echo "Archive: $(du -h C:/ungoogled-chromium-windows/artifacts.zip | cut -f1). Free disk: $(df -h . | tail -1 | awk '{print $4}')"
-          [ "${code}" -le 1 ] || { echo "::error title=Could not save the build tree::7-Zip stopped with code ${code}."; tail -20 "${RUNNER_TEMP}/7z.log"; exit "${code}"; }
-      - name: Upload build
-        if: ${{ steps.build.outputs.status == 'running' || (failure() && steps.build.conclusion == 'failure') }}
-        uses: actions/upload-artifact@v4
-        with:
-          name: windows-build-arm64
-          path: C:/ungoogled-chromium-windows/artifacts.zip
-          overwrite: true
-          compression-level: 0
-          retention-days: 10
       - name: Upload installer and zip
         if: ${{ steps.build.outputs.status == 'completed' }}
         uses: actions/upload-artifact@v4
@@ -1451,6 +1445,25 @@ jobs:
           if-no-files-found: error
           compression-level: 0
           retention-days: 14
+      - name: Pack build
+        if: ${{ steps.build.outputs.status == 'running' || (failure() && steps.build.conclusion == 'failure') || steps.build.outputs.keep == 'yes' }}
+        run: |
+          set +e
+          7z a -tzip C:/ungoogled-chromium-windows/artifacts.zip C:/ungoogled-chromium-windows/build/src -mx=3 -mtc=on > "${RUNNER_TEMP}/7z.log" 2>&1
+          code=$?
+          set -e
+          grep -iE "warning|cannot|error" "${RUNNER_TEMP}/7z.log" | head -20 || true
+          echo "Archive: $(du -h C:/ungoogled-chromium-windows/artifacts.zip | cut -f1). Free disk: $(df -h . | tail -1 | awk '{print $4}')"
+          [ "${code}" -le 1 ] || { echo "::error title=Could not save the build tree::7-Zip stopped with code ${code}."; tail -20 "${RUNNER_TEMP}/7z.log"; exit "${code}"; }
+      - name: Upload build
+        if: ${{ steps.build.outputs.status == 'running' || (failure() && steps.build.conclusion == 'failure') || steps.build.outputs.keep == 'yes' }}
+        uses: actions/upload-artifact@v4
+        with:
+          name: windows-build-arm64
+          path: C:/ungoogled-chromium-windows/artifacts.zip
+          overwrite: true
+          compression-level: 0
+          retention-days: 10
 
   windows_arm64_14:
     name: Windows arm64, part 14 of 16
@@ -1506,6 +1519,7 @@ jobs:
           progress="$(grep -o '\[[0-9]*/[0-9]*\]' "${RUNNER_TEMP}/engine.log" | tail -1 || true)"
           if [ "${code}" -eq 0 ]; then
             echo "status=completed" >> "$GITHUB_OUTPUT"
+            if tail -n 1 "${GITHUB_WORKSPACE}/kite/engine/rebuild/windows-arm64.txt" | grep -q 'keep'; then echo "keep=yes" >> "$GITHUB_OUTPUT"; fi
             echo "::notice title=Windows arm64 compiled::The browser and installer are built ${progress}"
           elif [ "${code}" -eq 124 ]; then
             echo "status=running" >> "$GITHUB_OUTPUT"
@@ -1522,25 +1536,6 @@ jobs:
             body="$( { tr '\r' '\n' < "${RUNNER_TEMP}/engine.log" | grep -v -e '^[[:space:]]*$' -e 'Skipping non-existent path' | tail -n 25; echo "Last stage: $(grep '^== Kite: ' "${RUNNER_TEMP}/engine.log" | tail -1)"; echo "Free disk: $(df -h . | tail -1)"; } | cut -c1-300 | sed -e 's/%/%25/g' | awk '{printf "%s%%0A", $0}')"
             echo "::error title=Windows arm64 part 14 failed (last lines)::${body}"
           fi
-      - name: Pack build
-        if: ${{ steps.build.outputs.status == 'running' || (failure() && steps.build.conclusion == 'failure') }}
-        run: |
-          set +e
-          7z a -tzip C:/ungoogled-chromium-windows/artifacts.zip C:/ungoogled-chromium-windows/build/src -mx=3 -mtc=on > "${RUNNER_TEMP}/7z.log" 2>&1
-          code=$?
-          set -e
-          grep -iE "warning|cannot|error" "${RUNNER_TEMP}/7z.log" | head -20 || true
-          echo "Archive: $(du -h C:/ungoogled-chromium-windows/artifacts.zip | cut -f1). Free disk: $(df -h . | tail -1 | awk '{print $4}')"
-          [ "${code}" -le 1 ] || { echo "::error title=Could not save the build tree::7-Zip stopped with code ${code}."; tail -20 "${RUNNER_TEMP}/7z.log"; exit "${code}"; }
-      - name: Upload build
-        if: ${{ steps.build.outputs.status == 'running' || (failure() && steps.build.conclusion == 'failure') }}
-        uses: actions/upload-artifact@v4
-        with:
-          name: windows-build-arm64
-          path: C:/ungoogled-chromium-windows/artifacts.zip
-          overwrite: true
-          compression-level: 0
-          retention-days: 10
       - name: Upload installer and zip
         if: ${{ steps.build.outputs.status == 'completed' }}
         uses: actions/upload-artifact@v4
@@ -1552,6 +1547,25 @@ jobs:
           if-no-files-found: error
           compression-level: 0
           retention-days: 14
+      - name: Pack build
+        if: ${{ steps.build.outputs.status == 'running' || (failure() && steps.build.conclusion == 'failure') || steps.build.outputs.keep == 'yes' }}
+        run: |
+          set +e
+          7z a -tzip C:/ungoogled-chromium-windows/artifacts.zip C:/ungoogled-chromium-windows/build/src -mx=3 -mtc=on > "${RUNNER_TEMP}/7z.log" 2>&1
+          code=$?
+          set -e
+          grep -iE "warning|cannot|error" "${RUNNER_TEMP}/7z.log" | head -20 || true
+          echo "Archive: $(du -h C:/ungoogled-chromium-windows/artifacts.zip | cut -f1). Free disk: $(df -h . | tail -1 | awk '{print $4}')"
+          [ "${code}" -le 1 ] || { echo "::error title=Could not save the build tree::7-Zip stopped with code ${code}."; tail -20 "${RUNNER_TEMP}/7z.log"; exit "${code}"; }
+      - name: Upload build
+        if: ${{ steps.build.outputs.status == 'running' || (failure() && steps.build.conclusion == 'failure') || steps.build.outputs.keep == 'yes' }}
+        uses: actions/upload-artifact@v4
+        with:
+          name: windows-build-arm64
+          path: C:/ungoogled-chromium-windows/artifacts.zip
+          overwrite: true
+          compression-level: 0
+          retention-days: 10
 
   windows_arm64_15:
     name: Windows arm64, part 15 of 16
@@ -1607,6 +1621,7 @@ jobs:
           progress="$(grep -o '\[[0-9]*/[0-9]*\]' "${RUNNER_TEMP}/engine.log" | tail -1 || true)"
           if [ "${code}" -eq 0 ]; then
             echo "status=completed" >> "$GITHUB_OUTPUT"
+            if tail -n 1 "${GITHUB_WORKSPACE}/kite/engine/rebuild/windows-arm64.txt" | grep -q 'keep'; then echo "keep=yes" >> "$GITHUB_OUTPUT"; fi
             echo "::notice title=Windows arm64 compiled::The browser and installer are built ${progress}"
           elif [ "${code}" -eq 124 ]; then
             echo "status=running" >> "$GITHUB_OUTPUT"
@@ -1623,25 +1638,6 @@ jobs:
             body="$( { tr '\r' '\n' < "${RUNNER_TEMP}/engine.log" | grep -v -e '^[[:space:]]*$' -e 'Skipping non-existent path' | tail -n 25; echo "Last stage: $(grep '^== Kite: ' "${RUNNER_TEMP}/engine.log" | tail -1)"; echo "Free disk: $(df -h . | tail -1)"; } | cut -c1-300 | sed -e 's/%/%25/g' | awk '{printf "%s%%0A", $0}')"
             echo "::error title=Windows arm64 part 15 failed (last lines)::${body}"
           fi
-      - name: Pack build
-        if: ${{ steps.build.outputs.status == 'running' || (failure() && steps.build.conclusion == 'failure') }}
-        run: |
-          set +e
-          7z a -tzip C:/ungoogled-chromium-windows/artifacts.zip C:/ungoogled-chromium-windows/build/src -mx=3 -mtc=on > "${RUNNER_TEMP}/7z.log" 2>&1
-          code=$?
-          set -e
-          grep -iE "warning|cannot|error" "${RUNNER_TEMP}/7z.log" | head -20 || true
-          echo "Archive: $(du -h C:/ungoogled-chromium-windows/artifacts.zip | cut -f1). Free disk: $(df -h . | tail -1 | awk '{print $4}')"
-          [ "${code}" -le 1 ] || { echo "::error title=Could not save the build tree::7-Zip stopped with code ${code}."; tail -20 "${RUNNER_TEMP}/7z.log"; exit "${code}"; }
-      - name: Upload build
-        if: ${{ steps.build.outputs.status == 'running' || (failure() && steps.build.conclusion == 'failure') }}
-        uses: actions/upload-artifact@v4
-        with:
-          name: windows-build-arm64
-          path: C:/ungoogled-chromium-windows/artifacts.zip
-          overwrite: true
-          compression-level: 0
-          retention-days: 10
       - name: Upload installer and zip
         if: ${{ steps.build.outputs.status == 'completed' }}
         uses: actions/upload-artifact@v4
@@ -1653,6 +1649,25 @@ jobs:
           if-no-files-found: error
           compression-level: 0
           retention-days: 14
+      - name: Pack build
+        if: ${{ steps.build.outputs.status == 'running' || (failure() && steps.build.conclusion == 'failure') || steps.build.outputs.keep == 'yes' }}
+        run: |
+          set +e
+          7z a -tzip C:/ungoogled-chromium-windows/artifacts.zip C:/ungoogled-chromium-windows/build/src -mx=3 -mtc=on > "${RUNNER_TEMP}/7z.log" 2>&1
+          code=$?
+          set -e
+          grep -iE "warning|cannot|error" "${RUNNER_TEMP}/7z.log" | head -20 || true
+          echo "Archive: $(du -h C:/ungoogled-chromium-windows/artifacts.zip | cut -f1). Free disk: $(df -h . | tail -1 | awk '{print $4}')"
+          [ "${code}" -le 1 ] || { echo "::error title=Could not save the build tree::7-Zip stopped with code ${code}."; tail -20 "${RUNNER_TEMP}/7z.log"; exit "${code}"; }
+      - name: Upload build
+        if: ${{ steps.build.outputs.status == 'running' || (failure() && steps.build.conclusion == 'failure') || steps.build.outputs.keep == 'yes' }}
+        uses: actions/upload-artifact@v4
+        with:
+          name: windows-build-arm64
+          path: C:/ungoogled-chromium-windows/artifacts.zip
+          overwrite: true
+          compression-level: 0
+          retention-days: 10
 
   windows_arm64_16:
     name: Windows arm64, part 16 of 16
@@ -1706,6 +1721,7 @@ jobs:
           progress="$(grep -o '\[[0-9]*/[0-9]*\]' "${RUNNER_TEMP}/engine.log" | tail -1 || true)"
           if [ "${code}" -eq 0 ]; then
             echo "status=completed" >> "$GITHUB_OUTPUT"
+            if tail -n 1 "${GITHUB_WORKSPACE}/kite/engine/rebuild/windows-arm64.txt" | grep -q 'keep'; then echo "keep=yes" >> "$GITHUB_OUTPUT"; fi
             echo "::notice title=Windows arm64 compiled::The browser and installer are built ${progress}"
           elif [ "${code}" -eq 124 ]; then
             echo "::error title=Windows arm64 needs more parts::Still compiling after 16 parts ${progress}."
