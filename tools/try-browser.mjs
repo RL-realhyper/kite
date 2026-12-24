@@ -1,4 +1,4 @@
-import { spawn } from 'node:child_process';
+import { spawn, spawnSync } from 'node:child_process';
 import { cpSync, createReadStream, existsSync, mkdirSync, mkdtempSync, readFileSync, readdirSync, statSync, writeFileSync } from 'node:fs';
 import { createServer } from 'node:http';
 import { homedir, tmpdir } from 'node:os';
@@ -186,6 +186,8 @@ try {
   let open = [];
   for (let i = 0; i < 120 && !open.length; i++) { await sleep(500); try { open = await pages(); } catch { open = []; } }
   check('The window opens', open.length > 0, open.map(({ url }) => url).join(' '));
+  const named = (pattern) => (spawnSync('xdotool', ['search', '--onlyvisible', '--class', pattern], { encoding: 'utf8' }).stdout ?? '').trim();
+  check('The window goes by the name Kite', named('^kite') && !named('chromium'), `Kite ${named('^kite') || 'none'}, Chromium ${named('chromium') || 'none'}`);
   if (open.length) {
     await sleep(4000);
     await screen('1-first-start');

@@ -38,6 +38,7 @@ finish-args:
   - --socket=cups
   - --device=all
   - --filesystem=xdg-download
+  - --env=CHROME_DESKTOP=${app_id}.desktop
   - --talk-name=org.freedesktop.Notifications
   - --talk-name=org.freedesktop.FileManager1
   - --talk-name=org.freedesktop.ScreenSaver

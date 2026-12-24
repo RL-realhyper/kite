@@ -51,6 +51,7 @@ cat > "${bundle}/${slug}" <<EOF
 #!/bin/sh
 here="\$(dirname "\$(readlink -f "\$0")")"
 export CHROME_WRAPPER="\$(readlink -f "\$0")"
+export CHROME_DESKTOP="\${CHROME_DESKTOP:-${slug}.desktop}"
 exec "\${here}/chrome" "\$@"
 EOF
 chmod 755 "${bundle}/${slug}"
@@ -102,6 +103,7 @@ cat > "${appdir}/AppRun" <<EOF
 self="\$(readlink -f "\$0")"
 here="\$(dirname "\${self}")"
 export CHROME_WRAPPER="\${self}"
+export CHROME_DESKTOP="\${CHROME_DESKTOP:-${slug}.desktop}"
 exec "\${here}/opt/${slug}/chrome" --class=${slug} "\$@"
 EOF
 chmod 755 "${appdir}/AppRun"

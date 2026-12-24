@@ -746,6 +746,12 @@ export const changelog: ChangelogRelease[] = [
         icon: 'tools',
         days: [
           {
+            date: '2026-12-24',
+            changes: {
+              Fixed: ['On Linux, Kite now shows its own icon in the dock and taskbar, and choosing it as the default browser picks Kite. Its window still used Chromium’s name.'],
+            },
+          },
+          {
             date: '2026-12-23',
             changes: {
               Fixed: [
