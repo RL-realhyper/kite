@@ -1,7 +1,7 @@
 #devDrawer {
   background: none;
   border-bottom-color: transparent;
-  margin-inline-start: var(--kite-side-width, 0px);
+  margin-inline-start: var(--kite-side-width, 0);
 }
 
 #devDrawer[expanded] { border-bottom-color: var(--cr-separator-color); }
