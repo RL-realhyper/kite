@@ -492,7 +492,7 @@ async function phoneTour() {
   await step('Shield can be switched off for a site', async () => {
     openPage();
     await until(has(/Kite on a phone|Aw, Snap/), 12000);
-    const state = () => items().find(({ text }) => /^(on|off) for this site$/i.test(text))?.text;
+    const state = () => items().find(({ text }) => /^(on|off) for this site$|\d blocked here$/i.test(text))?.text;
     await openMenu();
     const before = state();
     await press(/^shield$/i, 3500);
@@ -636,7 +636,12 @@ async function tabletTour() {
   });
   await step('A page on the tablet', async () => {
     const list = show('t03-page', await findPageFlags());
-    check('A page on the tablet', /Kite on a phone/.test(words(list)), words(list));
+    check('A page on the tablet', /Kite on a phone|Ad blocked/.test(words(list)) && !/Aw, Snap/.test(words(list)), words(list));
+    if (await press(/^your connection to this|connection is/i, 2500)) {
+      const card = await look('t03-site-card');
+      check('The tablet site card opens', /permissions|cookies|site settings/i.test(words(card)), words(card));
+      await back();
+    }
     await openMenu();
     await look('t04-page-menu');
     await back();
