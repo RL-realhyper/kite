@@ -673,6 +673,7 @@ export const changelog: ChangelogRelease[] = [
             date: '2026-12-24',
             changes: {
               Changed: [
+                'Android: history, bookmarks, downloads and the settings behind Kite’s own page have the sky behind the title, rounded groups and a back arrow instead of an X.',
                 'Dialogs dim the page in Kite’s soft midnight blue instead of grey, and the memory line on tab cards has the same colours as the card.',
                 'On tablets, pages sit in a rounded card on the sky and arrive softly when you switch tabs.',
                 'Android: the greeting on the home page stands on two lines, and every shortcut shows the first letter of its name',

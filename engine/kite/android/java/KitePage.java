@@ -1,5 +1,7 @@
 package org.chromium.ui.util;
 
+import static org.chromium.build.NullUtil.assumeNonNull;
+
 import android.content.Context;
 import android.content.res.ColorStateList;
 import android.content.res.Configuration;
@@ -20,6 +22,7 @@ import android.widget.TextView;
 
 import androidx.annotation.ColorInt;
 import androidx.annotation.FontRes;
+import androidx.annotation.StyleRes;
 
 import org.chromium.base.ContextUtils;
 import org.chromium.build.annotations.NullMarked;
@@ -94,8 +97,23 @@ public final class KitePage {
         int press = (accent(context) & 0x00FFFFFF) | (PRESS_ALPHA << 24);
         return new RippleDrawable(
                 ColorStateList.valueOf(press),
-                new Row(context, card(context), line(context), isFirst, isLast),
+                rowCard(context, isFirst, isLast),
                 new Row(context, 0xFFFFFFFF, 0, isFirst, isLast));
+    }
+
+    public static Drawable rowCard(Context context, boolean isFirst, boolean isLast) {
+        return new Row(context, card(context), line(context), isFirst, isLast);
+    }
+
+    public static Drawable back(Context context) {
+        Drawable arrow = assumeNonNull(context.getDrawable(R.drawable.kite_page_back)).mutate();
+        arrow.setTint(text(context));
+        arrow.setAutoMirrored(true);
+        return arrow;
+    }
+
+    public static @StyleRes int titleStyleId() {
+        return R.style.TextAppearance_KitePageTitle;
     }
 
     public static @FontRes int lettersId() {
