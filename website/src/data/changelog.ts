@@ -529,6 +529,7 @@ export const changelog: ChangelogRelease[] = [
             date: '2026-12-24',
             changes: {
               Fixed: [
+                'The Google services row is gone from the profile page in Settings',
                 'The Google services row is gone from the profile settings.','Extensions, history, bookmarks, settings, passwords and certificates are black when you use OLED.'],
             },
           },
@@ -691,6 +692,7 @@ export const changelog: ChangelogRelease[] = [
                 'Android: the address bar is now real frosted glass that floats over the page, and the page shows through behind it down to the bottom of the screen',
                 'Pop-ups close as softly as they open.','Menus, cards and pop-ups are real frosted glass now, with the same blur, sheen and edge as the design. The main menu is glass too, and text on glass stays sharp.'],
               Fixed: [
+                'The translate window shows Kite’s own icon',
                 'The sky on Kite’s own pages now reaches up behind the clock on phones, also in the dark',
                 'Android tablets: opening the menu over a page no longer closes Kite on devices with little memory.',
                 'Kite’s own pages are really black in the OLED look, without the purple glow at the top.',
@@ -996,6 +998,12 @@ export const changelog: ChangelogRelease[] = [
         summary: 'The download page, docs, changelog and the rest of this site.',
         icon: 'globe',
         days: [
+          {
+            date: '2026-12-24',
+            changes: {
+              Added: ['Learn more on the site card opens Kite’s own help page'],
+            },
+          },
           {
             date: '2026-12-23',
             changes: {

@@ -84,6 +84,11 @@ await step('Inspect', async () => {
   await sleep(800);
 });
 const USE_NATIVE = `window.ask=(name,...args)=>new Promise((done)=>{const id='kite-film-'+Math.random();const old=window.cr.webUIResponse;window.cr.webUIResponse=(key,ok,value)=>key===id?done(value):old(key,ok,value);chrome.send(name,[id,...args])});1`;
+const EMPTY_LIST = `(() => {
+  const list = document.querySelector('extensions-manager')?.shadowRoot?.querySelector('extensions-item-list');
+  const message = list?.shadowRoot?.querySelector('#no-items');
+  return JSON.stringify({ list: Boolean(list), hidden: message?.hidden, text: message?.textContent.trim().slice(0, 90), color: message && getComputedStyle(message).color, top: message?.getBoundingClientRect().top, height: message?.getBoundingClientRect().height, apps: list?.apps?.length, extensions: list?.extensions?.map(({ name }) => name) });
+})()`;
 const picture = (name) => run('import', ['-window', 'root', join(films, `${name}.png`)]);
 await step('Black theme', async () => {
   await open('chrome://kite/settings');
@@ -95,6 +100,7 @@ await step('Black theme', async () => {
     await open(`chrome://${name}`);
     const place = (await list()).find(({ type, url }) => type === 'page' && url.startsWith(`chrome://${name}`));
     say(`${name}: ${place ? await evaluate(place, 'getComputedStyle(document.body).backgroundColor + " " + getComputedStyle(document.documentElement).backgroundColor + " " + getComputedStyle(document.documentElement).getPropertyValue("--color-sys-base")') : 'not open'}`);
+    if (name === 'extensions' && place) say(`Empty list: ${await evaluate(place, EMPTY_LIST)}`);
     await picture(`12-${name.replaceAll('/', '-')}`);
     await press('ctrl+w');
     await sleep(700);

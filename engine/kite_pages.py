@@ -129,6 +129,12 @@ def style_website_lists(src, styles):
 PROFILE_PAGE = f"{RESOURCES}/settings/people_page/people_page.html.ts"
 GOOGLE_ROW = '<cr-link-row id="sync-setup" label='
 NO_GOOGLE_ROW = '<cr-link-row id="sync-setup" hidden label='
+GOOGLE_ROWS = [
+    [PROFILE_PAGE, GOOGLE_ROW, NO_GOOGLE_ROW],
+    [PROFILE_PAGE, '        ?hidden="${this.shouldHideSyncSetupLinkRow_()}">', '        data-kite="sync">'],
+    [PROFILE_PAGE, '<cr-link-row id="google-services" label=', '<cr-link-row id="google-services" hidden label='],
+    [PROFILE_PAGE, '        ?hidden="${!this.shouldHideSyncSetupLinkRow_()}">', '        data-kite="services">'],
+]
 OLD_SKY = "    --kite-sky: var(--color-sys-tonal-container, #3a3470);\n    --kite-halo: #f3a6c838;\n"
 
 
@@ -145,7 +151,7 @@ def small_fix(kite):
     drawer, end, gap = row.partition(EXTENSIONS_DRAWER)
     skies = [[f"{RESOURCES}/{name}", OLD_SKY, sky_lines(kite)] for name in PAGES]
     return colors + skies + [
-        [PROFILE_PAGE, GOOGLE_ROW, NO_GOOGLE_ROW],
+        *GOOGLE_ROWS,
         [toolbar, EXTENSIONS_LOGO, f"{EXTENSIONS_LOGO}\n{MARK}\n{OVERRIDES}\n{drawer}{end}"],
         [toolbar, end, end + gap],
     ]
@@ -163,6 +169,7 @@ def apply(src, kite):
         shutil.copyfile(styles / "password-logo.svg", logo)
     else:
         keep_theirs(PASSWORD_LOGO)
-    features.replace_once(src / PROFILE_PAGE, GOOGLE_ROW, NO_GOOGLE_ROW)
+    for page, before, after in GOOGLE_ROWS:
+        features.replace_once(src / page, before, after)
     style_inspect(src, kite, styles)
     style_website_lists(src, styles)

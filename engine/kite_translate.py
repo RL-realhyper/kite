@@ -34,6 +34,25 @@ AUTOMATIC_TARGET = """  if (always_translate_target.empty() &&
         translate_prefs, language_model_, page_language_code);
   }
 """
+BUBBLE_EDITS = [
+    [
+        "chrome/browser/ui/views/translate/translate_bubble_view.cc",
+        "  const int language_icon_id = IDR_TRANSLATE_BUBBLE_ICON;\n"
+        "  std::unique_ptr<views::ImageView> language_icon =\n"
+        "      std::make_unique<views::ImageView>();\n"
+        "  language_icon->SetImage(ui::ImageModel::FromResourceId(language_icon_id));\n",
+        "  std::unique_ptr<views::ImageView> language_icon =\n"
+        "      std::make_unique<views::ImageView>();\n"
+        "  language_icon->SetImage(\n"
+        "      ui::ImageModel::FromVectorIcon(kGTranslateIcon, ui::kColorAccent, 20));\n",
+    ],
+    [
+        "chrome/browser/ui/page_info/chrome_page_info_delegate.cc",
+        "          GURL(chrome::kPageInfoHelpCenterURL),\n",
+        '          GURL("https://getkite.pages.dev/docs/errors"),\n',
+    ],
+]
+
 OFFER_DECLARED = "  bool IsOfferTranslateEnabled() const;\n"
 OFFER_DEFINED = "bool TranslatePrefs::IsOfferTranslateEnabled() const {\n"
 AUTOMATIC_DEFINED = """bool TranslatePrefs::TranslatesAutomatically() const {
@@ -224,6 +243,8 @@ def apply(src, kite, android=False):
     )
     if android:
         return
+    for path, before, after in BUBBLE_EDITS:
+        features.replace_once(src / path, before, after)
     menu = src / "chrome/browser/renderer_context_menu/render_view_context_menu.cc"
     features.replace_once(menu, MENU_SWITCH, MENU_CHOICE)
     features.replace_once(menu, PREFS_INCLUDED, PREF_NAMES_INCLUDED + PREFS_INCLUDED)
