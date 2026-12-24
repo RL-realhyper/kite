@@ -728,7 +728,7 @@ ${failureReport(`${label} part ${part}`)}
           if-no-files-found: error
           compression-level: 0
           retention-days: 14
-${last ? '' : saveTree("!cancelled() && (steps.build.outputs.status == 'running' || steps.build.outputs.status == 'broken')")}`;
+${last ? '' : saveTree("!cancelled() && contains(fromJSON('[\"running\", \"broken\", \"completed\"]'), steps.build.outputs.status)")}`;
   }
   return { jobs, end: `android_${arch}_${two(parts)}` };
 }

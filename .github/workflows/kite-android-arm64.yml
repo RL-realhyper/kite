@@ -148,10 +148,10 @@ jobs:
           compression-level: 0
           retention-days: 14
       - name: Pack build
-        if: ${{ !cancelled() && (steps.build.outputs.status == 'running' || steps.build.outputs.status == 'broken') }}
+        if: ${{ !cancelled() && contains(fromJSON('["running", "broken", "completed"]'), steps.build.outputs.status) }}
         run: bash kite/engine/android/ci.sh pack
       - name: Upload build
-        if: ${{ !cancelled() && (steps.build.outputs.status == 'running' || steps.build.outputs.status == 'broken') }}
+        if: ${{ !cancelled() && contains(fromJSON('["running", "broken", "completed"]'), steps.build.outputs.status) }}
         uses: actions/upload-artifact@v4
         with:
           name: android-build-arm64
@@ -212,10 +212,10 @@ jobs:
           compression-level: 0
           retention-days: 14
       - name: Pack build
-        if: ${{ !cancelled() && (steps.build.outputs.status == 'running' || steps.build.outputs.status == 'broken') }}
+        if: ${{ !cancelled() && contains(fromJSON('["running", "broken", "completed"]'), steps.build.outputs.status) }}
         run: bash kite/engine/android/ci.sh pack
       - name: Upload build
-        if: ${{ !cancelled() && (steps.build.outputs.status == 'running' || steps.build.outputs.status == 'broken') }}
+        if: ${{ !cancelled() && contains(fromJSON('["running", "broken", "completed"]'), steps.build.outputs.status) }}
         uses: actions/upload-artifact@v4
         with:
           name: android-build-arm64
@@ -276,10 +276,10 @@ jobs:
           compression-level: 0
           retention-days: 14
       - name: Pack build
-        if: ${{ !cancelled() && (steps.build.outputs.status == 'running' || steps.build.outputs.status == 'broken') }}
+        if: ${{ !cancelled() && contains(fromJSON('["running", "broken", "completed"]'), steps.build.outputs.status) }}
         run: bash kite/engine/android/ci.sh pack
       - name: Upload build
-        if: ${{ !cancelled() && (steps.build.outputs.status == 'running' || steps.build.outputs.status == 'broken') }}
+        if: ${{ !cancelled() && contains(fromJSON('["running", "broken", "completed"]'), steps.build.outputs.status) }}
         uses: actions/upload-artifact@v4
         with:
           name: android-build-arm64
@@ -340,10 +340,10 @@ jobs:
           compression-level: 0
           retention-days: 14
       - name: Pack build
-        if: ${{ !cancelled() && (steps.build.outputs.status == 'running' || steps.build.outputs.status == 'broken') }}
+        if: ${{ !cancelled() && contains(fromJSON('["running", "broken", "completed"]'), steps.build.outputs.status) }}
         run: bash kite/engine/android/ci.sh pack
       - name: Upload build
-        if: ${{ !cancelled() && (steps.build.outputs.status == 'running' || steps.build.outputs.status == 'broken') }}
+        if: ${{ !cancelled() && contains(fromJSON('["running", "broken", "completed"]'), steps.build.outputs.status) }}
         uses: actions/upload-artifact@v4
         with:
           name: android-build-arm64
@@ -404,10 +404,10 @@ jobs:
           compression-level: 0
           retention-days: 14
       - name: Pack build
-        if: ${{ !cancelled() && (steps.build.outputs.status == 'running' || steps.build.outputs.status == 'broken') }}
+        if: ${{ !cancelled() && contains(fromJSON('["running", "broken", "completed"]'), steps.build.outputs.status) }}
         run: bash kite/engine/android/ci.sh pack
       - name: Upload build
-        if: ${{ !cancelled() && (steps.build.outputs.status == 'running' || steps.build.outputs.status == 'broken') }}
+        if: ${{ !cancelled() && contains(fromJSON('["running", "broken", "completed"]'), steps.build.outputs.status) }}
         uses: actions/upload-artifact@v4
         with:
           name: android-build-arm64
@@ -468,10 +468,10 @@ jobs:
           compression-level: 0
           retention-days: 14
       - name: Pack build
-        if: ${{ !cancelled() && (steps.build.outputs.status == 'running' || steps.build.outputs.status == 'broken') }}
+        if: ${{ !cancelled() && contains(fromJSON('["running", "broken", "completed"]'), steps.build.outputs.status) }}
         run: bash kite/engine/android/ci.sh pack
       - name: Upload build
-        if: ${{ !cancelled() && (steps.build.outputs.status == 'running' || steps.build.outputs.status == 'broken') }}
+        if: ${{ !cancelled() && contains(fromJSON('["running", "broken", "completed"]'), steps.build.outputs.status) }}
         uses: actions/upload-artifact@v4
         with:
           name: android-build-arm64
@@ -532,10 +532,10 @@ jobs:
           compression-level: 0
           retention-days: 14
       - name: Pack build
-        if: ${{ !cancelled() && (steps.build.outputs.status == 'running' || steps.build.outputs.status == 'broken') }}
+        if: ${{ !cancelled() && contains(fromJSON('["running", "broken", "completed"]'), steps.build.outputs.status) }}
         run: bash kite/engine/android/ci.sh pack
       - name: Upload build
-        if: ${{ !cancelled() && (steps.build.outputs.status == 'running' || steps.build.outputs.status == 'broken') }}
+        if: ${{ !cancelled() && contains(fromJSON('["running", "broken", "completed"]'), steps.build.outputs.status) }}
         uses: actions/upload-artifact@v4
         with:
           name: android-build-arm64
