@@ -23,3 +23,4 @@
 51402554487 2026-12-23 Look at the small boxes
 51435381651 2026-12-23 Look at the new tooltips
 51445134915 2026-12-23 Clear dialogs, extensions button and YouTube in front
+51477743424 2026-12-24 New glass, tabs, Autohide and OLED pages
