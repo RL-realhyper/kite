@@ -151,6 +151,7 @@ export const changelog: ChangelogRelease[] = [
                 'Phones: when you scroll down, the bar shrinks to a small pill with the site’s name. Tap it to get the bar back.',
                 'Tablets get Kite’s own menu as a glass card at the top right.','Split view on tablets opens a second Kite window next to this one.'],
               Changed: [
+                'Phones: the address bar stays at the bottom while you type, with the suggestions right above it on a calm page.',
                 'The address bar, the Shield counter and the buttons use Kite’s own soft colours instead of grey.',
                 'On the phone’s home page the search hint sits in the middle of the bar.',
                 'The Android menu turns dark while you are in a private tab.',

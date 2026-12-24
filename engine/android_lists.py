@@ -6,6 +6,8 @@ BOOKMARKS = "chrome/browser/bookmarks/android/java/src/org/chromium/chrome/brows
 DOWNLOADS = "chrome/browser/download/internal/android/java"
 DOWNLOADS_JAVA = f"{DOWNLOADS}/src/org/chromium/chrome/browser/download/home"
 UI = "ui/android"
+TOOLBAR = "chrome/browser/ui/android/toolbar/java/src/org/chromium/chrome/browser/toolbar"
+OMNIBOX = "chrome/browser/ui/android/omnibox/java/src/org/chromium/chrome/browser/omnibox"
 
 JAVA = {"KiteRows.java": WIDGET_JAVA}
 
@@ -81,7 +83,47 @@ SKY_BARS = """    @Override
 
 """
 
+LIST_COLOUR = """        return mCache.getColor(
+                isIncognito()
+                        ? R.color.%s
+                        : R.color.%s);
+"""
+CALM_LIST = """        if (!isIncognito()) return KitePage.ground(mContext);
+        return mCache.getColor(R.color.omnibox_dropdown_bg_incognito);
+"""
+
 EDITS = {
+    f"{TOOLBAR}/ToolbarPositionController.java": [
+        (
+            "                || tabSwitcherShowing\n"
+            "                || isOmniboxFocused\n"
+            "                || isFindInPageShowing\n",
+            "                || tabSwitcherShowing\n                || isFindInPageShowing\n",
+        ),
+    ],
+    f"{OMNIBOX}/styles/OmniboxResourceProvider.java": [
+        (LIST_COLOUR % ("omnibox_dropdown_bg_incognito", "omnibox_suggestion_dropdown_bg"), CALM_LIST),
+        (LIST_COLOUR % ("search_suggestion_bg_color_incognito", "search_suggestion_bg_color"), CALM_LIST),
+        (
+            "import org.chromium.ui.util.ColorUtils;\n",
+            "import org.chromium.ui.util.ColorUtils;\nimport org.chromium.ui.util.KitePage;\n",
+        ),
+    ],
+    f"{OMNIBOX}/suggestions/OmniboxSuggestionsContainer.java": [
+        (
+            "        mOmniboxAlignment = omniboxAlignment;\n        mDropdown.setPaddingRelative(\n",
+            "        mOmniboxAlignment = omniboxAlignment;\n"
+            "        if (mDropdown.getLayoutManager() instanceof LinearLayoutManager rows) {\n"
+            "            rows.setStackFromEnd(omniboxAlignment.top == 0);\n"
+            "        }\n"
+            "        mDropdown.setPaddingRelative(\n",
+        ),
+        (
+            "import androidx.annotation.VisibleForTesting;\n",
+            "import androidx.annotation.VisibleForTesting;\n"
+            "import androidx.recyclerview.widget.LinearLayoutManager;\n",
+        ),
+    ],
     f"{CHROME}/tabbed_mode/TabbedRootUiCoordinator.java": [
         (
             "        super.onFinishNativeInitialization();\n        assert mLayoutManager != null;\n",
