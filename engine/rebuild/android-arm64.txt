@@ -21,3 +21,4 @@ continue 51446088877 2026-12-24 No sign-in box, centred names, sky to the edge
 continue 51460696529 2026-12-24 Glass bar over the page, own letters, new tabs screen
 continue 51483350530 2026-12-24 New tablet look, own letters everywhere, crash fix
 continue 51593627956 2026-12-24 New settings page and the letters fix
+continue 51641570056 2026-12-24 New lists, Android settings and the scroll pill
