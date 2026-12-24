@@ -41,7 +41,7 @@ EDITS = {
         (
             "        assumeNonNull(getSupportActionBar()).setDisplayHomeAsUpEnabled(true);\n",
             "        assumeNonNull(getSupportActionBar()).setDisplayHomeAsUpEnabled(true);\n"
-            "        getSupportActionBar().setHomeAsUpIndicator(KitePage.back(this));\n"
+            "        assumeNonNull(getSupportActionBar()).setHomeAsUpIndicator(KitePage.back(this));\n"
             "        actionBar.setTitleTextAppearance(this, KitePage.titleStyleId());\n"
             "        actionBar.setTitleTextColor(KitePage.text(this));\n",
         ),
