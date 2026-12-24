@@ -15,4 +15,4 @@
 2026-12-22 Sites opened in a container are protected from the first second, and everything from the last start
 2026-12-23 The finished Kite 1.0.0
 2026-12-24 Autohide, sidebar and the new signing, small fix, continue 51481410595
-2026-12-24 Kite's own translate icon, no Google rows, text on the empty Extensions page, small fix, continue 51481410595
+2026-12-25 The kite mark in Settings, small fix, continue 51481410595
