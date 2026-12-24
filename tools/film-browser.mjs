@@ -103,6 +103,7 @@ await step('Black theme', async () => {
   await sleep(700);
   await film('13-menu-black', 3, async () => { await press('alt+f'); await sleep(1200); await press('Escape'); });
 });
+const SPOTS = { on: [1111, 371], autohide: [1042, 334] };
 for (const mode of ['on', 'autohide']) {
   await step(`Sidebar ${mode}`, async () => {
     await press('alt+f');
@@ -110,12 +111,13 @@ for (const mode of ['on', 'autohide']) {
     await picture(`9-menu-before-${mode}`);
     const place = spawnSync('xdotool', ['getdisplaygeometry'], { encoding: 'utf8' }).stdout.trim();
     say(`Screen ${place}`);
-    await click(mode === 'on' ? 1111 : 1172, 371);
+    await click(...SPOTS[mode]);
     await sleep(1500);
+    await picture(`9-menu-after-${mode}`);
     await press('Escape');
     await sleep(700);
     await move(700, 500);
-    await sleep(900);
+    await sleep(2200);
     await picture(`9-sidebar-${mode}-away`);
     if (mode === 'on') {
       await film('10-sidebar-new-tab', 2.5, () => press('ctrl+t'));
