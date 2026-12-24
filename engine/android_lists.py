@@ -82,6 +82,26 @@ SKY_BARS = """    @Override
 """
 
 EDITS = {
+    f"{CHROME}/tabbed_mode/TabbedRootUiCoordinator.java": [
+        (
+            "        super.onFinishNativeInitialization();\n        assert mLayoutManager != null;\n",
+            "        super.onFinishNativeInitialization();\n        assert mLayoutManager != null;\n"
+            "        KiteScrollPill.start(\n"
+            "                mActivity, mBrowserControlsManager, mActivityTabProvider, mFullscreenManager);\n",
+        ),
+        (
+            "import org.chromium.chrome.browser.kite.KiteSidebar;\n",
+            "import org.chromium.chrome.browser.kite.KiteSidebar;\n"
+            "import org.chromium.chrome.browser.kite.KiteScrollPill;\n",
+        ),
+    ],
+    "chrome/android/chrome_java_sources.gni": [
+        (
+            '  "java/src/org/chromium/chrome/browser/tabbed_mode/TabbedRootUiCoordinator.java",\n',
+            '  "java/src/org/chromium/chrome/browser/kite/KiteScrollPill.java",\n'
+            '  "java/src/org/chromium/chrome/browser/tabbed_mode/TabbedRootUiCoordinator.java",\n',
+        ),
+    ],
     f"{UI}/BUILD.gn": [
         (
             '    "java/res/drawable/custom_toast_background.xml",\n',

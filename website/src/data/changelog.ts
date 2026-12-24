@@ -148,6 +148,7 @@ export const changelog: ChangelogRelease[] = [
                 'The extensions icon sits on the same line as the other buttons.',
                 'Screen readers no longer call Kite’s own pages not secure on Android.','The address field in the phone’s glass bar is no longer grey with dark edges in light mode.'],
               Added: [
+                'Phones: when you scroll down, the bar shrinks to a small pill with the site’s name. Tap it to get the bar back.',
                 'Tablets get Kite’s own menu as a glass card at the top right.','Split view on tablets opens a second Kite window next to this one.'],
               Changed: [
                 'The address bar, the Shield counter and the buttons use Kite’s own soft colours instead of grey.',

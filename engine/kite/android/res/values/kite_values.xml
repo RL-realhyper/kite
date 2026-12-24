@@ -17,6 +17,7 @@
     <string name="kite_find">Find</string>
     <string name="kite_in_container">In the %1$s container, %2$s</string>
     <string name="kite_more">More</string>
+    <string name="kite_show_bar">Show the address bar, %1$s</string>
     <string name="kite_new_tab_note">Start fresh</string>
     <string name="kite_off">Off</string>
     <string name="kite_on">On</string>
