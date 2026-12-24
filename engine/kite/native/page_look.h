@@ -18,6 +18,7 @@ inline bool HasItsOwnLook(std::string_view page) {
       "cross-device-signin-qr-bubble",
       "default-browser",
       "default-browser-modal",
+      "devtools",
       "dino",
       "extensions",
       "extensions-zero-state",
@@ -94,7 +95,9 @@ inline std::string AddPageLook(std::string_view page, std::string_view html) {
       FillsTheWindow(page) ? std::string_view() : kReport;
   const size_t head_end = html.find("</head>");
   if (head_end == std::string_view::npos) {
-    return base::StrCat({html, report, kLook});
+    return html.find("<html") == std::string_view::npos
+               ? std::string(html)
+               : base::StrCat({html, report, kLook});
   }
   return base::StrCat(
       {html.substr(0, head_end), report, kLook, html.substr(head_end)});

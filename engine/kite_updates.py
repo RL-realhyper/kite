@@ -9,6 +9,19 @@ REGION = "chrome/browser/ui/views/frame/vertical_tab_strip_region_view"
 HIDDEN_WIDTH = """constexpr int kHiddenSidebarWidth = 6;
 
 """
+SIDEBAR_FOLLOWS = """  const bool hidden = browser_view()->GetProfile()->GetPrefs()->GetBoolean(
+      "kite.hide_tab_sidebar");
+  if (state_controller_->IsCollapsed() != hidden) {
+    state_controller_->RequestCollapse(hidden);
+  }
+"""
+OLD_SIDEBAR_FOLLOWS = """  if (browser_view()->GetProfile()->GetPrefs()->GetBoolean(
+          "kite.hide_tab_sidebar") &&
+      !state_controller_->IsCollapsed()) {
+    state_controller_->RequestCollapse(true);
+  }
+"""
+SMALL_FIX = [f"{REGION}.cc", OLD_SIDEBAR_FOLLOWS, SIDEBAR_FOLLOWS]
 RESTING_WIDTH = """int VerticalTabStripRegionView::RestingWidth() const {
   return state_controller_->IsExpandOnHoverEnabled() &&
                  browser_view()->GetProfile()->GetPrefs()->GetBoolean(
@@ -18,12 +31,7 @@ RESTING_WIDTH = """int VerticalTabStripRegionView::RestingWidth() const {
 }
 
 void VerticalTabStripRegionView::OnHideSidebarChanged() {
-  if (browser_view()->GetProfile()->GetPrefs()->GetBoolean(
-          "kite.hide_tab_sidebar") &&
-      !state_controller_->IsCollapsed()) {
-    state_controller_->RequestCollapse(true);
-  }
-  PreferredSizeChanged();
+""" + SIDEBAR_FOLLOWS + """  PreferredSizeChanged();
 }
 
 """

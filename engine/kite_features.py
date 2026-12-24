@@ -1587,6 +1587,8 @@ def apply(src, kite):
     kite_suggestions.apply(src)
     import kite_look
     kite_look.apply(src, kite)
+    import kite_tabs
+    kite_tabs.apply(src, kite)
     import kite_translate
     kite_translate.apply(src, kite)
     return rules

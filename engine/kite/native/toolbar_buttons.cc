@@ -38,6 +38,7 @@
 #include "chrome/browser/ui/views/toolbar/toolbar_button.h"
 #include "chrome/browser/ui/webui/kite/kite_prefs_handler.h"
 #include "chrome/browser/ui/webui/kite/kite_workspaces_handler.h"
+#include "chrome/browser/ui/webui/theme_source.h"
 #include "chrome/common/pref_names.h"
 #include "components/download/content/public/all_download_item_notifier.h"
 #include "components/download/public/common/download_item.h"
@@ -46,6 +47,7 @@
 #include "components/prefs/pref_service.h"
 #include "components/subresource_filter/content/browser/kite_blocked_count.h"
 #include "content/public/browser/download_manager.h"
+#include "content/public/browser/url_data_source.h"
 #include "content/public/browser/web_contents.h"
 #include "third_party/skia/include/core/SkColor.h"
 #include "ui/accessibility/ax_enums.mojom.h"
@@ -754,6 +756,8 @@ std::unique_ptr<views::View> CreateDownloadsButton(
 
 std::vector<std::unique_ptr<ToolbarButton>> CreateToolbarButtons(
     BrowserWindowInterface* browser) {
+  Profile* profile = browser->GetProfile();
+  content::URLDataSource::Add(profile, std::make_unique<ThemeSource>(profile));
   std::vector<std::unique_ptr<ToolbarButton>> buttons;
   buttons.push_back(std::make_unique<KiteContainerButton>(browser));
   buttons.push_back(std::make_unique<KiteUnlockButton>(browser));

@@ -37,6 +37,7 @@ PARTS = {
     f"{RESOURCES}/password_manager/toolbar.css": "password-toolbar.css",
     f"{RESOURCES}/bookmarks/folder_node.css": "folders.css",
     f"{RESOURCES}/extensions/item.css": "item.css",
+    f"{RESOURCES}/extensions/toolbar.css": "extensions-row.css",
 }
 
 INSPECT = "third_party/devtools-frontend/src/front_end"
@@ -47,6 +48,12 @@ INSPECT_FONTS = [
     ("Kite Mono", "geist-mono", "100 900"),
 ]
 
+EXTENSIONS_LOGO = """picture[slot='product-logo'] img {
+  display: block;
+  height: 100%;
+  width: 100%;
+}
+"""
 PASSWORD_LOGO = f"{RESOURCES}/password_manager/images/password_manager_logo.svg"
 LIST_BORDER = "  static LISTBOX_SELECT_BORDER = 1;\n"
 KITE_LIST_BORDER = "  static LISTBOX_SELECT_BORDER = 5;\n"
@@ -70,7 +77,8 @@ def style_page(src, styles, name, parts):
         raise features.FeatureError(f"{name} no longer has one head")
     css = "\n".join(features.read(styles / part) for part in parts)
     fonts = "" if TEXT_STYLE in text else f'<link rel="stylesheet" href="{TEXT_STYLE}">\n'
-    features.write(path, text.replace("</head>", f"{fonts}<style>{MARK}\n{css}</style>\n</head>"))
+    colors = "" if "chrome://theme/colors.css" in text else THEME_COLORS
+    features.write(path, text.replace("</head>", f"{fonts}{colors}<style>{MARK}\n{css}</style>\n</head>"))
 
 
 def style_part(src, styles, name, part):
@@ -115,6 +123,14 @@ def style_website_lists(src, styles):
     features.replace_once(src / PICKER / "list_picker.js", LIST_BORDER, KITE_LIST_BORDER)
     features.replace_once(src / POPUP, FRAMELESS, FRAMELESS + ROUND_LIST)
     features.add_include(src / POPUP, "ui/gfx/geometry/rect.h", "ui/gfx/geometry/rounded_corners_f.h")
+
+
+def small_fix(kite):
+    colors = [[f"{RESOURCES}/{name}", f"<style>{MARK}\n", f"{THEME_COLORS}<style>{MARK}\n"] for name in PAGES]
+    row = features.read(kite / "engine/kite/pages/extensions-row.css")
+    return colors + [
+        [f"{RESOURCES}/extensions/toolbar.css", EXTENSIONS_LOGO, f"{EXTENSIONS_LOGO}\n{MARK}\n{OVERRIDES}\n{row}"]
+    ]
 
 
 def apply(src, kite):

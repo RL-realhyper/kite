@@ -10,6 +10,7 @@
 #include "chrome/app/chrome_command_ids.h"
 #include "chrome/browser/command_updater.h"
 #include "chrome/browser/kite/kite_popover.h"
+#include "chrome/browser/kite/page_motion.h"
 #include "chrome/browser/profiles/profile.h"
 #include "chrome/browser/ui/browser_window/public/browser_window_interface.h"
 #include "chrome/browser/ui/side_panel/side_panel_entry.h"
@@ -19,6 +20,7 @@
 #include "chrome/browser/ui/side_panel/side_panel_registry.h"
 #include "chrome/browser/ui/side_panel/side_panel_ui.h"
 #include "chrome/browser/ui/singleton_tabs.h"
+#include "chrome/browser/ui/tabs/tab_strip_model.h"
 #include "chrome/browser/ui/webui/webui_embedding_context.h"
 #include "content/public/browser/web_contents.h"
 #include "ui/base/metadata/metadata_header_macros.h"
@@ -59,6 +61,12 @@ class KitePanelView : public views::WebView {
     set_allow_accelerators_deprecated(true);
     LoadInitialURL(DockedAddress());
   }
+
+ protected:
+  void AddedToWidget() override {
+    views::WebView::AddedToWidget();
+    PanelArrives(this);
+  }
 };
 
 BEGIN_METADATA(KitePanelView)
@@ -67,6 +75,10 @@ END_METADATA
 SidePanelNativeView CreatePanel(base::WeakPtr<BrowserWindowInterface> browser,
                                 SidePanelEntryScope& scope) {
   return std::make_unique<KitePanelView>(browser.get());
+}
+
+content::WebContents* PageIn(BrowserWindowInterface* browser) {
+  return browser->GetTabStripModel()->GetActiveWebContents();
 }
 
 SidePanelEntryKey PanelKey() {
@@ -103,16 +115,19 @@ void TogglePanel(BrowserWindowInterface* browser, std::string_view view) {
   }
   RegisterPanel(browser);
   if (side_panel->IsSidePanelEntryShowing(PanelKey())) {
-    side_panel->Close();
+    CloseDockedPanel(browser);
     return;
   }
-  side_panel->Show(PanelKey(), SidePanelOpenTrigger::kToolbarButton);
+  const bool moves =
+      !side_panel->IsSidePanelShowing() && PanelOpensOver(PageIn(browser));
+  side_panel->Show(PanelKey(), SidePanelOpenTrigger::kToolbarButton, moves);
 }
 
 void CloseDockedPanel(BrowserWindowInterface* browser) {
   SidePanelUI* side_panel = SidePanelUI::From(browser);
   if (side_panel && side_panel->IsSidePanelEntryShowing(PanelKey())) {
-    side_panel->Close();
+    const bool moves = PanelLeavesFrom(PageIn(browser));
+    side_panel->Close(SidePanelEntryHideReason::kSidePanelClosed, moves);
   }
 }
 

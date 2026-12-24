@@ -47,7 +47,7 @@ jobs:
           openbox > /dev/null 2>&1 &
           picom --backend xrender --no-fading-openclose > /dev/null 2>&1 &
           sleep 1
-          timeout 400 node tools/film-browser.mjs "$(realpath "$(find kite -maxdepth 2 -type f -name chrome | head -n 1)")" films
+          timeout 560 node tools/film-browser.mjs "$(realpath "$(find kite -maxdepth 2 -type f -name chrome | head -n 1)")" films
       - name: Upload films
         if: ${{ always() }}
         run: |

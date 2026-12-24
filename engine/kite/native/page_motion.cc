@@ -25,6 +25,7 @@
 #include "ui/compositor/layer.h"
 #include "ui/compositor/layer_animator.h"
 #include "ui/compositor/layer_delegate.h"
+#include "ui/compositor/layer_solid_color.h"
 #include "ui/compositor/layer_tree_owner.h"
 #include "ui/compositor/paint_recorder.h"
 #include "ui/compositor/scoped_layer_animation_settings.h"
@@ -56,6 +57,14 @@ constexpr base::TimeDelta kCometLeaves = base::Milliseconds(400);
 constexpr float kSmallest = 0.92f;
 constexpr float kBlur = 16.0f;
 constexpr float kSlide = 8.0f;
+constexpr float kFaintest = 0.01f;
+constexpr base::TimeDelta kPanelWaits = base::Milliseconds(250);
+constexpr base::TimeDelta kPanelOpens = base::Milliseconds(280);
+constexpr base::TimeDelta kPanelCloses = base::Milliseconds(200);
+constexpr base::TimeDelta kPageFades = base::Milliseconds(160);
+constexpr float kPanelSlide = 24.0f;
+constexpr float kPanelBlur = 10.0f;
+constexpr float kPanelSmallest = 0.98f;
 constexpr int kCometHeight = 12;
 constexpr int kCometLine = 3;
 constexpr base::TimeDelta kSweep = base::Milliseconds(700);
@@ -88,8 +97,36 @@ void Zoom(ui::Layer* layer, float shown) {
     transform.Translate(-middle.x(), -middle.y());
   }
   layer->SetTransform(transform);
-  layer->SetOpacity(shown);
+  layer->SetOpacity(std::max(shown, kFaintest));
   layer->SetLayerBlur(kBlur * (1.0f - shown));
+}
+
+void SlidePanel(ui::Layer* layer, float shown) {
+  gfx::Transform transform;
+  if (shown < 1.0f) {
+    const float scale = kPanelSmallest + (1.0f - kPanelSmallest) * shown;
+    const gfx::PointF middle(layer->size().width() * 0.5f,
+                             layer->size().height() * 0.5f);
+    transform.Translate(middle.x() + kPanelSlide * (1.0f - shown), middle.y());
+    transform.Scale(scale, scale);
+    transform.Translate(-middle.x(), -middle.y());
+  }
+  layer->SetTransform(transform);
+  layer->SetOpacity(std::max(shown, kFaintest));
+  layer->SetLayerBlur(kPanelBlur * (1.0f - shown));
+}
+
+ui::Layer* LayerOf(content::WebContents* page) {
+  aura::Window* window = page ? page->GetNativeView() : nullptr;
+  return window ? window->layer() : nullptr;
+}
+
+void ShowFully(content::WebContents* page) {
+  if (ui::Layer* layer = LayerOf(page)) {
+    layer->SetTransform(gfx::Transform());
+    layer->SetOpacity(1.0f);
+    layer->SetLayerBlur(0.0f);
+  }
 }
 
 class Sweep : public ui::LayerDelegate {
@@ -387,9 +424,17 @@ class PageMotion : public views::AnimationDelegateViews,
            !view_->size().IsEmpty();
   }
 
-  static ui::Layer* LayerOf(content::WebContents* page) {
-    aura::Window* window = page ? page->GetNativeView() : nullptr;
-    return window ? window->layer() : nullptr;
+  void ShowSkyBehind() {
+    const ui::ColorProvider* colors = view_->GetColorProvider();
+    if (!colors) {
+      return;
+    }
+    behind_ = ui::Layer::Create(ui::LAYER_SOLID_COLOR);
+    behind_->AsSolidColor()->SetColor(
+        SkColor4f::FromColor(colors->GetColor(ui::kColorSysHeader)));
+    behind_->SetBounds(gfx::Rect(view_->size()));
+    view_->layer()->Add(behind_.get());
+    view_->layer()->StackAtBottom(behind_.get());
   }
 
   void Copy(content::WebContents* page, bool above) {
@@ -426,6 +471,9 @@ class PageMotion : public views::AnimationDelegateViews,
     motion_ = std::make_unique<gfx::LinearAnimation>(
         length, gfx::LinearAnimation::kDefaultFrameRate, this);
     playing_ = true;
+    if (kind == Kind::kSwitch) {
+      ShowSkyBehind();
+    }
     ShowAt(base::TimeDelta());
     motion_->Start();
   }
@@ -461,17 +509,15 @@ class PageMotion : public views::AnimationDelegateViews,
 
   void Finish() {
     playing_ = false;
-    if (ui::Layer* page = LayerOf(moving_.get())) {
-      page->SetTransform(gfx::Transform());
-      page->SetOpacity(1.0f);
-      page->SetLayerBlur(0.0f);
-    }
+    ShowFully(moving_.get());
     moving_.reset();
     left_.reset();
+    behind_.reset();
   }
 
   const raw_ptr<views::WebView> view_;
   Comet comet_;
+  std::unique_ptr<ui::Layer> behind_;
   std::unique_ptr<ui::LayerTreeOwner> left_;
   std::unique_ptr<gfx::LinearAnimation> motion_;
   base::WeakPtr<content::WebContents> moving_;
@@ -482,6 +528,145 @@ class PageMotion : public views::AnimationDelegateViews,
   bool seen_page_ = false;
 };
 
+class PanelMotion : public views::AnimationDelegateViews,
+                    public content::WebContentsObserver {
+ public:
+  explicit PanelMotion(views::View* window)
+      : views::AnimationDelegateViews(window), window_(window) {}
+
+  PanelMotion(const PanelMotion&) = delete;
+  PanelMotion& operator=(const PanelMotion&) = delete;
+
+  ~PanelMotion() override = default;
+
+  bool Open(content::WebContents* page) {
+    Finish();
+    if (!CanMove()) {
+      return false;
+    }
+    page_ = Picture(page);
+    waiting_ = true;
+    wait_.Start(FROM_HERE, kPanelWaits,
+                base::BindOnce(&PanelMotion::Start, base::Unretained(this)));
+    return true;
+  }
+
+  void Arrive(content::WebContents* panel) {
+    panel_ = panel->GetWeakPtr();
+    if (!waiting_) {
+      return;
+    }
+    if (panel->CompletedFirstVisuallyNonEmptyPaint()) {
+      wait_.Start(FROM_HERE, base::TimeDelta(),
+                  base::BindOnce(&PanelMotion::Start, base::Unretained(this)));
+    } else {
+      Observe(panel);
+    }
+  }
+
+  bool Leave(content::WebContents* page) {
+    Finish();
+    if (!CanMove() || !panel_) {
+      return false;
+    }
+    page_ = Picture(page);
+    old_panel_ = Picture(panel_.get());
+    opens_ = false;
+    Play(kPanelCloses);
+    return true;
+  }
+
+  void DidFirstVisuallyNonEmptyPaint() override { Start(); }
+
+  void AnimationProgressed(const gfx::Animation* animation) override {
+    ShowAt(length_ * animation->GetCurrentValue());
+  }
+
+  void AnimationEnded(const gfx::Animation* animation) override { Finish(); }
+
+ private:
+  bool CanMove() const {
+    const views::Widget* widget = window_->GetWidget();
+    return views::KiteGlass::IsMotionAllowed() && widget &&
+           widget->IsVisible() && !widget->IsMinimized();
+  }
+
+  std::unique_ptr<ui::LayerTreeOwner> Picture(content::WebContents* contents) {
+    aura::Window* shown = contents ? contents->GetNativeView() : nullptr;
+    aura::Window* window = window_->GetWidget()->GetNativeWindow();
+    if (!shown || !shown->layer() || !shown->layer()->parent() ||
+        !window->Contains(shown) || shown->bounds().IsEmpty()) {
+      return nullptr;
+    }
+    gfx::Rect bounds(shown->bounds().size());
+    aura::Window::ConvertRectToTarget(shown, window, &bounds);
+    std::unique_ptr<ui::LayerTreeOwner> picture = wm::RecreateLayers(shown);
+    if (!picture || !picture->root()) {
+      return nullptr;
+    }
+    window->layer()->Add(picture->root());
+    window->layer()->StackAtTop(picture->root());
+    picture->root()->SetBounds(bounds);
+    return picture;
+  }
+
+  void Start() {
+    if (!waiting_) {
+      return;
+    }
+    waiting_ = false;
+    wait_.Stop();
+    Observe(nullptr);
+    opens_ = true;
+    Play(kPanelOpens);
+  }
+
+  void Play(base::TimeDelta length) {
+    length_ = length;
+    motion_ = std::make_unique<gfx::LinearAnimation>(
+        length, gfx::LinearAnimation::kDefaultFrameRate, this);
+    ShowAt(base::TimeDelta());
+    motion_->Start();
+  }
+
+  void ShowAt(base::TimeDelta now) {
+    if (page_) {
+      page_->root()->SetOpacity(
+          1.0f - Standard(Part(now, base::TimeDelta(), kPageFades)));
+    }
+    const float done = Part(now, base::TimeDelta(), length_);
+    if (!opens_) {
+      if (old_panel_) {
+        SlidePanel(old_panel_->root(), 1.0f - Standard(done));
+      }
+      return;
+    }
+    if (ui::Layer* panel = LayerOf(panel_.get())) {
+      SlidePanel(panel, Emphasized(done));
+    }
+  }
+
+  void Finish() {
+    waiting_ = false;
+    wait_.Stop();
+    motion_.reset();
+    Observe(nullptr);
+    ShowFully(panel_.get());
+    page_.reset();
+    old_panel_.reset();
+  }
+
+  const raw_ptr<views::View> window_;
+  std::unique_ptr<ui::LayerTreeOwner> page_;
+  std::unique_ptr<ui::LayerTreeOwner> old_panel_;
+  std::unique_ptr<gfx::LinearAnimation> motion_;
+  base::WeakPtr<content::WebContents> panel_;
+  base::OneShotTimer wait_;
+  base::TimeDelta length_;
+  bool waiting_ = false;
+  bool opens_ = false;
+};
+
 #endif
 
 }  // namespace kite
@@ -489,10 +674,12 @@ class PageMotion : public views::AnimationDelegateViews,
 #if defined(USE_AURA)
 
 DEFINE_UI_CLASS_PROPERTY_TYPE(kite::PageMotion*)
+DEFINE_UI_CLASS_PROPERTY_TYPE(kite::PanelMotion*)
 
 namespace kite {
 
 DEFINE_OWNED_UI_CLASS_PROPERTY_KEY(PageMotion, kPageMotionKey)
+DEFINE_OWNED_UI_CLASS_PROPERTY_KEY(PanelMotion, kPanelMotionKey)
 
 namespace {
 
@@ -503,6 +690,24 @@ PageMotion* MotionOf(views::WebView* view) {
   return view->SetProperty(kPageMotionKey, std::make_unique<PageMotion>(view));
 }
 
+PanelMotion* PanelMotionOf(views::Widget* widget) {
+  views::View* window = widget ? widget->GetContentsView() : nullptr;
+  if (!window) {
+    return nullptr;
+  }
+  if (PanelMotion* motion = window->GetProperty(kPanelMotionKey)) {
+    return motion;
+  }
+  return window->SetProperty(kPanelMotionKey,
+                             std::make_unique<PanelMotion>(window));
+}
+
+PanelMotion* PanelMotionAround(content::WebContents* page) {
+  return page ? PanelMotionOf(views::Widget::GetTopLevelWidgetForNativeView(
+                    page->GetNativeView()))
+              : nullptr;
+}
+
 }  // namespace
 
 void LeavePage(views::WebView* view) {
@@ -511,6 +716,22 @@ void LeavePage(views::WebView* view) {
 
 void ArrivePage(views::WebView* view) {
   MotionOf(view)->Arrive();
+}
+
+bool PanelOpensOver(content::WebContents* page) {
+  PanelMotion* motion = PanelMotionAround(page);
+  return motion && motion->Open(page);
+}
+
+void PanelArrives(views::WebView* panel) {
+  if (PanelMotion* motion = PanelMotionOf(panel->GetWidget())) {
+    motion->Arrive(panel->GetWebContents());
+  }
+}
+
+bool PanelLeavesFrom(content::WebContents* page) {
+  PanelMotion* motion = PanelMotionAround(page);
+  return motion && motion->Leave(page);
 }
 
 }  // namespace kite
@@ -529,6 +750,16 @@ void ArrivePage(views::WebView* view) {
     ZoomIntoView(page->GetNativeView());
   }
 #endif
+}
+
+bool PanelOpensOver(content::WebContents* page) {
+  return false;
+}
+
+void PanelArrives(views::WebView* panel) {}
+
+bool PanelLeavesFrom(content::WebContents* page) {
+  return false;
 }
 
 }  // namespace kite

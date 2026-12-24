@@ -83,11 +83,31 @@ await step('Inspect', async () => {
   await press('ctrl+shift+i');
   await sleep(800);
 });
+const USE_NATIVE = `window.ask=(name,...args)=>new Promise((done)=>{const id='kite-film-'+Math.random();const old=window.cr.webUIResponse;window.cr.webUIResponse=(key,ok,value)=>key===id?done(value):old(key,ok,value);chrome.send(name,[id,...args])});1`;
+const picture = (name) => run('import', ['-window', 'root', join(films, `${name}.png`)]);
+await step('Black theme', async () => {
+  await open('chrome://kite/settings');
+  const settings = (await list()).find(({ url }) => url.startsWith('chrome://kite/settings'));
+  await evaluate(settings, USE_NATIVE);
+  say(`Black theme: ${await evaluate(settings, `Promise.all([ask('kiteSetPref','browser.theme.color_scheme2',2),ask('kiteSetKitePrefs',{'appearance.theme':'oled'})]).then(()=>'set')`)}`);
+  await sleep(1200);
+  for (const name of ['extensions', 'history', 'bookmarks', 'settings', 'password-manager/passwords']) {
+    await open(`chrome://${name}`);
+    const place = (await list()).find(({ type, url }) => type === 'page' && url.startsWith(`chrome://${name}`));
+    say(`${name}: ${place ? await evaluate(place, 'getComputedStyle(document.body).backgroundColor + " " + getComputedStyle(document.documentElement).backgroundColor + " " + getComputedStyle(document.documentElement).getPropertyValue("--color-sys-base")') : 'not open'}`);
+    await picture(`12-${name.replaceAll('/', '-')}`);
+    await press('ctrl+w');
+    await sleep(700);
+  }
+  await press('ctrl+w');
+  await sleep(700);
+  await film('13-menu-black', 3, async () => { await press('alt+f'); await sleep(1200); await press('Escape'); });
+});
 for (const mode of ['on', 'autohide']) {
   await step(`Sidebar ${mode}`, async () => {
     await press('alt+f');
     await sleep(1200);
-    await run('import', ['-window', 'root', join(films, `9-menu-before-${mode}.png`)]);
+    await picture(`9-menu-before-${mode}`);
     const place = spawnSync('xdotool', ['getdisplaygeometry'], { encoding: 'utf8' }).stdout.trim();
     say(`Screen ${place}`);
     await click(mode === 'on' ? 1111 : 1172, 371);
@@ -96,7 +116,11 @@ for (const mode of ['on', 'autohide']) {
     await sleep(700);
     await move(700, 500);
     await sleep(900);
-    await run('import', ['-window', 'root', join(films, `9-sidebar-${mode}-away.png`)]);
+    await picture(`9-sidebar-${mode}-away`);
+    if (mode === 'on') {
+      await film('10-sidebar-new-tab', 2.5, () => press('ctrl+t'));
+      await film('11-sidebar-close-tab', 2.5, () => press('ctrl+w'));
+    }
     await film(`9-sidebar-${mode}`, 4, async () => { await move(2, 400); await sleep(1600); await move(700, 500); });
   });
 }

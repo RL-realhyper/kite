@@ -65,6 +65,9 @@ kite_files=(
   ui/views/controls/menu/menu_item_view.cc
   ui/views/controls/menu/menu_scroll_view_container.cc
   ui/views/kite_glass.cc
+  ui/views/kite_tab_motion.cc
+  ui/views/controls/label.cc
+  ui/compositor/compositor.cc
   ui/views/widget/desktop_aura/desktop_native_widget_aura.cc
   components/omnibox/browser/autocomplete_input.cc
   components/page_info/page_info.cc
@@ -135,6 +138,8 @@ kite_files=(
   chrome/browser/ui/views/status_bubble_views.cc
   chrome/browser/ui/views/side_panel/side_panel_toolbar_pinning_controller.cc
   chrome/browser/ui/views/tabs/common/horizontal_tab_style_views.cc
+  chrome/browser/ui/views/tabs/common/tab_collection_animating_layout_manager.cc
+  chrome/browser/ui/views/tabs/tab_container.cc
   chrome/browser/ui/views/toolbar/toolbar_view.cc
   chrome/browser/ui/views/toolbar/app_menu.cc
   chrome/browser/ui/views/web_apps/web_app_detailed_install_dialog.cc

@@ -33,6 +33,14 @@ export const changelog: ChangelogRelease[] = [
         icon: 'tab',
         days: [
           {
+            date: '2026-12-24',
+            changes: {
+              Fixed: ['Autohide for the sidebar works right away.'],
+              Changed: [
+                'Switching tabs shows the whole page zooming out in front of the sky, so you see it on white websites too.','New tabs pop in, closed tabs drift away and the others glide into place, in the top bar and in the sidebar.'],
+            },
+          },
+          {
             date: '2026-12-23',
             changes: {
               Changed: [
@@ -126,7 +134,8 @@ export const changelog: ChangelogRelease[] = [
           {
             date: '2026-12-24',
             changes: {
-              Changed: ['On Android, the empty address bar says “Search or type URL”, so the text is no longer cut off.'],
+              Changed: [
+                'The scratchpad slides in with a soft blur, and the page no longer jumps.','On Android, the empty address bar says “Search or type URL”, so the text is no longer cut off.'],
             },
           },
           {
@@ -444,6 +453,12 @@ export const changelog: ChangelogRelease[] = [
         icon: 'extensions',
         days: [
           {
+            date: '2026-12-24',
+            changes: {
+              Fixed: ['The developer row on the extensions page no longer covers the sidebar.'],
+            },
+          },
+          {
             date: '2026-12-17',
             changes: {
               Added: [
@@ -476,6 +491,12 @@ export const changelog: ChangelogRelease[] = [
         summary: 'Settings, themes, accessibility, languages and importing from other browsers.',
         icon: 'settings',
         days: [
+          {
+            date: '2026-12-24',
+            changes: {
+              Fixed: ['Extensions, history, bookmarks, settings, passwords and certificates are black when you use OLED.'],
+            },
+          },
           {
             date: '2026-12-23',
             changes: {
@@ -622,7 +643,10 @@ export const changelog: ChangelogRelease[] = [
           {
             date: '2026-12-24',
             changes: {
-              Fixed: ['On Android, the names under the menu’s top buttons are centred, Containers has its own icon and the home page’s sky reaches the bottom edge.'],
+              Changed: [
+                'Pop-ups close as softly as they open.','Menus, cards and pop-ups are real frosted glass now, with the same blur, sheen and edge as the design. The main menu is glass too, and text on glass stays sharp.'],
+              Fixed: [
+                'Inspect opens again.','On Android, the names under the menu’s top buttons are centred, Containers has its own icon and the home page’s sky reaches the bottom edge.'],
             },
           },
           {
@@ -748,6 +772,7 @@ export const changelog: ChangelogRelease[] = [
           {
             date: '2026-12-24',
             changes: {
+              Changed: ['Every test build is filmed, so animations get checked too.'],
               Fixed: ['On Linux, Kite now shows its own icon in the dock and taskbar, and choosing it as the default browser picks Kite. Its window still used Chromium’s name.'],
             },
           },

@@ -13,6 +13,7 @@
 #include "chrome/browser/kite/vpn_route.h"
 #include "chrome/browser/profiles/profile.h"
 #include "chrome/browser/ui/browser_window/public/browser_window_interface.h"
+#include "chrome/browser/ui/tabs/vertical_tab_strip_state_controller.h"
 #include "chrome/common/pref_names.h"
 #include "components/prefs/pref_service.h"
 #include "ui/accessibility/ax_enums.mojom.h"
@@ -42,6 +43,7 @@ namespace {
 
 enum class Sidebar { kOn, kAutohide, kOff };
 
+constexpr char kHideSidebar[] = "kite.hide_tab_sidebar";
 constexpr int kRowEnd = 6;
 constexpr int kPillEnd = 12;
 
@@ -51,19 +53,24 @@ Sidebar GetSidebar(BrowserWindowInterface* browser) {
     return Sidebar::kOff;
   }
   return prefs->GetBoolean(prefs::kVerticalTabsExpandOnHoverEnabled) &&
-                 prefs->GetBoolean(prefs::kVerticalTabsCollapsedState)
+                 prefs->GetBoolean(kHideSidebar)
              ? Sidebar::kAutohide
              : Sidebar::kOn;
 }
 
 void SetSidebar(BrowserWindowInterface* browser, Sidebar choice) {
   PrefService* prefs = browser->GetProfile()->GetPrefs();
-  if (choice != Sidebar::kOff) {
-    const bool autohide = choice == Sidebar::kAutohide;
-    prefs->SetBoolean(prefs::kVerticalTabsExpandOnHoverEnabled, autohide);
-    prefs->SetBoolean(prefs::kVerticalTabsCollapsedState, autohide);
-  }
   prefs->SetBoolean(prefs::kVerticalTabsEnabled, choice != Sidebar::kOff);
+  if (choice == Sidebar::kOff) {
+    return;
+  }
+  const bool autohide = choice == Sidebar::kAutohide;
+  prefs->SetBoolean(prefs::kVerticalTabsExpandOnHoverEnabled, autohide);
+  prefs->SetBoolean(kHideSidebar, autohide);
+  auto* sidebar = tabs::VerticalTabStripStateController::From(browser);
+  if (sidebar && sidebar->IsCollapsed() != autohide) {
+    sidebar->RequestCollapse(autohide);
+  }
 }
 
 gfx::FontList SmallFont() {

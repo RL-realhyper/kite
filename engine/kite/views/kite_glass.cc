@@ -4,6 +4,8 @@
 #include <utility>
 #include <vector>
 
+#include "base/location.h"
+#include "base/task/sequenced_task_runner.h"
 #include "base/time/time.h"
 #include "cc/paint/paint_canvas.h"
 #include "cc/paint/paint_flags.h"
@@ -20,15 +22,14 @@
 #if defined(USE_AURA)
 #include "ui/aura/window.h"
 #include "ui/compositor/layer.h"
-#include "ui/compositor/layer_animation_observer.h"
 #include "ui/compositor/layer_owner.h"
 #include "ui/compositor/layer_solid_color.h"
 #include "ui/compositor/layer_tree_owner.h"
-#include "ui/compositor/scoped_layer_animation_settings.h"
+#include "ui/compositor/layer_type.h"
+#include "ui/gfx/animation/animation_delegate.h"
 #include "ui/gfx/animation/linear_animation.h"
 #include "ui/gfx/geometry/cubic_bezier.h"
 #include "ui/gfx/geometry/transform.h"
-#include "ui/gfx/geometry/transform_util.h"
 #include "ui/views/animation/animation_delegate_views.h"
 #include "ui/views/widget/desktop_aura/desktop_native_widget_aura.h"
 #include "ui/wm/core/window_animations.h"
@@ -50,13 +51,24 @@ bool g_motion_allowed = true;
 
 namespace {
 
-constexpr float kBlur = 36.0f;
+constexpr float kBlur = 40.0f;
 constexpr float kBlurQuality = 0.33f;
 constexpr int kSmallestWidth = 720;
 constexpr int kSmallestHeight = 560;
-constexpr base::TimeDelta kCardOpens = base::Milliseconds(340);
-constexpr base::TimeDelta kMenuOpens = base::Milliseconds(220);
-constexpr base::TimeDelta kCloses = base::Milliseconds(150);
+constexpr int kShadowRoom = 48;
+constexpr float kFaintest = 0.01f;
+constexpr base::TimeDelta kCardOpens = base::Milliseconds(400);
+constexpr base::TimeDelta kMenuOpens = base::Milliseconds(240);
+constexpr base::TimeDelta kCloses = base::Milliseconds(200);
+constexpr float kSmallestCard = 0.94f;
+constexpr float kSmallestMenu = 0.95f;
+constexpr float kCardLift = 6.0f;
+constexpr float kCardHaze = 12.0f;
+constexpr float kMenuHaze = 10.0f;
+constexpr SkColor kDayRim = SkColorSetARGB(0xCC, 0xFF, 0xFF, 0xFF);
+constexpr SkColor kTwilightRim = SkColorSetARGB(0x2E, 0xF5, 0xF7, 0xFF);
+constexpr SkColor kBlackRim = SkColorSetARGB(0x33, 0xA9, 0xC8, 0xFF);
+constexpr float kSheen = 0.55f;
 
 internal::NativeWidgetPrivate* HostOf(aura::Window* window) {
   aura::Window* root = window ? window->GetRootWindow() : nullptr;
@@ -78,37 +90,72 @@ bool IsInsideWindow(const View* view) {
   return host && host->GetWidget() != widget;
 }
 
-class Fade : public ui::ImplicitAnimationObserver {
+float Standard(double time) {
+  static const gfx::CubicBezier curve(0.2, 0.0, 0.0, 1.0);
+  return static_cast<float>(curve.Solve(time));
+}
+
+float Emphasized(double time) {
+  static const gfx::CubicBezier curve(0.05, 0.7, 0.1, 1.0);
+  return static_cast<float>(curve.Solve(time));
+}
+
+gfx::Transform Shrink(const gfx::PointF& origin, float scale, float lift) {
+  gfx::Transform transform;
+  transform.Translate(origin.x(), origin.y() - lift);
+  transform.Scale(scale, scale);
+  transform.Translate(-origin.x(), -origin.y());
+  return transform;
+}
+
+class Fade : public gfx::AnimationDelegate {
  public:
-  explicit Fade(std::unique_ptr<ui::LayerTreeOwner> picture)
-      : picture_(std::move(picture)) {}
+  Fade(std::unique_ptr<ui::LayerTreeOwner> picture,
+       const gfx::PointF& origin,
+       float smallest,
+       float lift,
+       float blur)
+      : picture_(std::move(picture)),
+        origin_(origin),
+        smallest_(smallest),
+        lift_(lift),
+        blur_(blur),
+        animation_(kCloses, gfx::LinearAnimation::kDefaultFrameRate, this) {}
 
   Fade(const Fade&) = delete;
   Fade& operator=(const Fade&) = delete;
 
-  ~Fade() override { StopObservingImplicitAnimations(); }
-
   void Start() {
-    ui::Layer* root = picture_->root();
-    root->SetVisible(true);
-    root->SetOpacity(1.0f);
-    for (ui::Layer* child : std::vector<ui::Layer*>(root->children().begin(),
-                                                    root->children().end())) {
-      ui::ScopedLayerAnimationSettings settings(child->GetAnimator());
-      settings.SetTransitionDuration(kCloses);
-      child->SetOpacity(0.0f);
-    }
-    ui::ScopedLayerAnimationSettings settings(root->GetAnimator());
-    settings.SetTransitionDuration(kCloses);
-    settings.AddObserver(this);
-    root->SetTransform(
-        gfx::GetScaleTransform(gfx::Rect(root->size()).CenterPoint(), 0.97f));
+    picture_->root()->SetVisible(true);
+    picture_->root()->SetOpacity(1.0f);
+    animation_.Start();
   }
 
-  void OnImplicitAnimationsCompleted() override { delete this; }
+  void AnimationProgressed(const gfx::Animation* animation) override {
+    const float gone = Standard(animation->GetCurrentValue());
+    ui::Layer* root = picture_->root();
+    root->SetTransform(
+        Shrink(origin_, 1.0f - (1.0f - smallest_) * gone, lift_ * gone));
+    for (ui::Layer* child : root->children()) {
+      child->SetOpacity(1.0f - gone);
+      if (child->type() != ui::LAYER_SOLID_COLOR) {
+        child->SetLayerBlur(blur_ * gone);
+      }
+    }
+  }
+
+  void AnimationEnded(const gfx::Animation* animation) override {
+    picture_->root()->SetVisible(false);
+    base::SequencedTaskRunner::GetCurrentDefault()->DeleteSoon(FROM_HERE, this);
+  }
 
  private:
   std::unique_ptr<ui::LayerTreeOwner> picture_;
+  const gfx::PointF origin_;
+  const float smallest_;
+  const float lift_;
+  const float blur_;
+  gfx::LinearAnimation animation_;
 };
 
 }  // namespace
@@ -146,8 +193,10 @@ class KiteGlass::Plate : public ui::LayerOwner, public AnimationDelegateViews {
     margin_ = margin;
     corners_ = corners;
     dark_ = dark;
+    rim_ = !dark ? kDayRim
+                 : (SkColorGetB(solid) < 0x28 ? kBlackRim : kTwilightRim);
     layer()->SetRoundedCornerRadius(corners);
-    layer()->SetBackdropTone(dark ? 1.7f : 1.8f, dark ? 0.6f : 1.04f);
+    layer()->SetBackdropTone(1.9f, dark ? 0.62f : 1.15f);
     layer()->AsSolidColor()->SetColor(
         SkColor4f::FromColor(SkColorSetA(solid, Tint())));
     Place();
@@ -162,8 +211,8 @@ class KiteGlass::Plate : public ui::LayerOwner, public AnimationDelegateViews {
     sheen.setShader(gfx::CreateGradientShader(
         gfx::Point(0, static_cast<int>(card.y())),
         gfx::Point(0, static_cast<int>(card.y() + card.height() * 0.42f)),
-        SkColorSetA(SK_ColorWHITE, dark_ ? 0x16 : 0x66),
-        SkColorSetA(SK_ColorWHITE, 0)));
+        SkColorSetA(rim_, static_cast<SkAlpha>(SkColorGetA(rim_) * kSheen)),
+        SkColorSetA(rim_, 0)));
     canvas->sk_canvas()->drawRRect(shape, sheen);
     SkRRect line = shape;
     line.inset(0.5f, 0.5f);
@@ -171,7 +220,7 @@ class KiteGlass::Plate : public ui::LayerOwner, public AnimationDelegateViews {
     edge.setAntiAlias(true);
     edge.setStyle(cc::PaintFlags::kStroke_Style);
     edge.setStrokeWidth(1.0f);
-    edge.setColor(SkColorSetA(SK_ColorWHITE, dark_ ? 0x26 : 0xC0));
+    edge.setColor(rim_);
     canvas->sk_canvas()->drawRRect(line, edge);
   }
 
@@ -191,6 +240,19 @@ class KiteGlass::Plate : public ui::LayerOwner, public AnimationDelegateViews {
     }
   }
 
+  float Smallest() const {
+    return kind_ == Kind::kCard ? kSmallestCard : kSmallestMenu;
+  }
+
+  float Lift() const { return kind_ == Kind::kCard ? kCardLift : 0.0f; }
+
+  float Haze() const { return kind_ == Kind::kCard ? kCardHaze : kMenuHaze; }
+
+  gfx::PointF origin() const {
+    return origin_.IsOrigin() ? gfx::RectF(surface_->GetLocalBounds()).CenterPoint()
+                              : origin_;
+  }
+
   void OnViewLayerBoundsSet(View* view) override { Place(); }
 
   void AnimationProgressed(const gfx::Animation* animation) override {
@@ -207,7 +269,7 @@ class KiteGlass::Plate : public ui::LayerOwner, public AnimationDelegateViews {
     if (widget && widget->IsModal()) {
       return dark_ ? 0xE0 : 0xF4;
     }
-    return dark_ ? 0xA6 : 0xC2;
+    return dark_ ? 0x9E : 0xCC;
   }
 
   void Place() {
@@ -224,20 +286,20 @@ class KiteGlass::Plate : public ui::LayerOwner, public AnimationDelegateViews {
     if (!widget || !widget->GetNativeWindow() || !surface_->layer()) {
       return;
     }
-    static const gfx::CubicBezier settle(0.34, 1.25, 0.64, 1.0);
-    const float smallest = kind_ == Kind::kCard ? 0.94f : 0.96f;
-    const float place = static_cast<float>(settle.Solve(time));
-    const float clear = std::clamp(static_cast<float>(time) * 1.9f, 0.0f, 1.0f);
-    const float scale = smallest + (1.0f - smallest) * place;
-    gfx::Transform transform;
-    if (time < 1.0) {
-      transform.Translate(origin_.x(), origin_.y() - 6.0f * (1.0f - place));
-      transform.Scale(scale, scale);
-      transform.Translate(-origin_.x(), -origin_.y());
-    }
+    static const gfx::CubicBezier card_settles(0.34, 1.25, 0.64, 1.0);
+    static const gfx::CubicBezier menu_settles(0.34, 1.3, 0.64, 1.0);
+    const bool card = kind_ == Kind::kCard;
+    const float place = static_cast<float>(
+        (card ? card_settles : menu_settles).Solve(time));
+    const float clear =
+        std::clamp(card ? Emphasized(time) : place, kFaintest, 1.0f);
     aura::Window* window = widget->GetNativeWindow();
-    window->SetTransform(transform);
-    layer()->SetOpacity(clear);
+    window->SetTransform(
+        time < 1.0 ? Shrink(origin_, 1.0f - (1.0f - Smallest()) * (1.0f - place),
+                            Lift() * (1.0f - place))
+                   : gfx::Transform());
+    layer()->SetOpacity(
+        std::clamp(card ? Standard(time) : place, kFaintest, 1.0f));
     Clear(surface_->layer(), clear);
     for (aura::Window* child : window->children()) {
       Clear(child->layer(), clear);
@@ -246,7 +308,7 @@ class KiteGlass::Plate : public ui::LayerOwner, public AnimationDelegateViews {
 
   void Clear(ui::Layer* content, float clear) {
     content->SetOpacity(clear);
-    content->SetLayerBlur(clear < 1.0f ? 10.0f * (1.0f - clear) : 0.0f);
+    content->SetLayerBlur(clear < 1.0f ? Haze() * (1.0f - clear) : 0.0f);
   }
 
   const raw_ptr<View> surface_;
@@ -255,6 +317,7 @@ class KiteGlass::Plate : public ui::LayerOwner, public AnimationDelegateViews {
   gfx::RoundedCornersF corners_;
   gfx::PointF origin_;
   bool dark_ = false;
+  SkColor rim_ = kDayRim;
   std::unique_ptr<gfx::LinearAnimation> animation_;
 };
 
@@ -265,9 +328,13 @@ bool KiteGlass::CardBelongsInWindow(const Widget::InitParams& params) {
 }
 
 bool KiteGlass::MenuBelongsInWindow(const Widget::InitParams& params) {
-  return g_glass_allowed && params.parent && IsRoomy(params.parent) &&
-         params.parent->GetRootWindow()->GetBoundsInScreen().Contains(
-             params.bounds);
+  if (!g_glass_allowed || !params.parent || !IsRoomy(params.parent)) {
+    return false;
+  }
+  gfx::Rect menu = params.bounds;
+  menu.Inset(gfx::Insets::VH(std::min(menu.height() / 2, kShadowRoom),
+                             std::min(menu.width() / 2, kShadowRoom)));
+  return params.parent->GetRootWindow()->GetBoundsInScreen().Contains(menu);
 }
 
 gfx::Rect KiteGlass::SpaceForMenus(gfx::NativeWindow owner,
@@ -326,7 +393,11 @@ void KiteGlass::Closing() {
       !window->parent()->IsVisible() || !window->OwnsLayer()) {
     return;
   }
-  (new Fade(wm::RecreateLayers(window)))->Start();
+  const gfx::PointF origin = plate_->origin();
+  const float smallest = plate_->Smallest();
+  const float lift = plate_->Lift();
+  const float haze = plate_->Haze();
+  (new Fade(wm::RecreateLayers(window), origin, smallest, lift, haze))->Start();
 }
 
 #else

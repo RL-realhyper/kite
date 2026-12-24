@@ -28,11 +28,37 @@ TONE_USED = """    if (backdrop_saturation_ != 1.0f) {
       filters.Append(
           cc::FilterOperation::CreateSaturateFilter(backdrop_saturation_));
     }
-    if (backdrop_brightness_ != 1.0f) {
+    if (backdrop_brightness_ < 1.0f) {
+      filters.Append(
+          cc::FilterOperation::CreateBrightnessFilter(backdrop_brightness_));
+    } else if (backdrop_brightness_ > 1.0f) {
+      const float light = backdrop_brightness_ - 1.0f;
+      filters.Append(cc::FilterOperation::CreateColorMatrixFilter(
+          {1.0f, 0.0f, 0.0f, 0.0f, light, 0.0f, 1.0f, 0.0f, 0.0f, light,
+           0.0f, 0.0f, 1.0f, 0.0f, light, 0.0f, 0.0f, 0.0f, 1.0f, 0.0f}));
+    }
+"""
+SMOOTH_TEXT = [
+    [
+        "ui/compositor/compositor.cc",
+        "  settings.layers_always_allowed_lcd_text = true;\n",
+        "  settings.layers_always_allowed_lcd_text = false;\n",
+    ],
+    [
+        "ui/views/controls/label.cc",
+        "      CHECK(view->layer()->fills_bounds_opaquely(), base::NotFatalUntil::M163);\n      break;\n",
+        "      break;\n",
+    ],
+]
+OLD_TONE_USED = """    if (backdrop_brightness_ != 1.0f) {
       filters.Append(
           cc::FilterOperation::CreateBrightnessFilter(backdrop_brightness_));
     }
 """
+SMALL_FIX = [
+    [f"{LAYER}.cc", OLD_TONE_USED, TONE_USED[TONE_USED.index("    if (backdrop_brightness_") :]],
+    *SMOOTH_TEXT,
+]
 
 FRAME_KEPT = "  InputEventActivationProtector input_protector_;\n"
 FRAME_GLASS_KEPT = """
@@ -276,8 +302,14 @@ def keep_cards_in_window(src):
     features.replace_once(delegate, WINDOWS_TYPE, WINDOWS_CARD + WINDOWS_TYPE)
 
 
+def smooth_text(src):
+    for path, before, after in SMOOTH_TEXT:
+        features.replace_once(src / path, before, after)
+
+
 def apply(src, kite):
     tone_layers(src)
+    smooth_text(src)
     add_files(src, kite)
     frost_cards(src)
     frost_menus(src)
