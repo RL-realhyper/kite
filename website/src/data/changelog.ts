@@ -826,6 +826,7 @@ export const changelog: ChangelogRelease[] = [
                 'Settings on phones matches the design, and you choose the theme, the daily photo and the address bar’s place right there.',
                 'The old test builds from December 18 are no longer on the public releases page.','Every test build is filmed, so animations get checked too.'],
               Fixed: [
+                'Mac: Kite starts and pages open. Apple’s hardened runtime only works with a paid certificate, so Kite is signed without it. The sandbox around every page stays on.',
                 'Android builds that carry on from an older one now get the newest version of Kite’s own pages too.',
                 'One wrong line stopped the new Android app from being built.',
                 'The Mac app starts again. macOS refused to load Kite’s own parts, because the signature asked for an Apple team number that a free signature does not have.',
