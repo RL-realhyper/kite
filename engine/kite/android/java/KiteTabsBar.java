@@ -9,14 +9,19 @@ import android.widget.LinearLayout;
 import android.widget.TextView;
 
 import org.chromium.base.DeviceInfo;
+import org.chromium.chrome.browser.ui.actions.button.DisplayButtonData;
 import org.chromium.chrome.browser.ui.actions.button.FullButtonData;
 import org.chromium.ui.base.DeviceFormFactor;
 
 import java.util.List;
+import java.util.regex.Matcher;
+import java.util.regex.Pattern;
 
 final class KiteTabsBar {
     private static final String STANDARD = "standard ";
     private static final int GAP_DP = 12;
+    private static final int SIDE_DP = 16;
+    private static final Pattern NUMBER = Pattern.compile("[\\p{Nd}.,]*\\p{Nd}");
 
     private KiteTabsBar() {}
 
@@ -34,15 +39,17 @@ final class KiteTabsBar {
             }
             return;
         }
+        paneSwitch.setVisibility(View.GONE);
+        if (row.findViewById(R.id.kite_tabs_switch) != null) return;
         LinearLayout.LayoutParams place =
-                new LinearLayout.LayoutParams(ViewGroup.LayoutParams.WRAP_CONTENT, height);
+                new LinearLayout.LayoutParams(
+                        ViewGroup.LayoutParams.WRAP_CONTENT, ViewGroup.LayoutParams.WRAP_CONTENT);
         place.gravity = Gravity.CENTER_VERTICAL;
-        if (paneSwitch.getParent() == row) {
-            paneSwitch.setLayoutParams(place);
-            return;
-        }
-        if (paneSwitch.getParent() instanceof ViewGroup before) before.removeView(paneSwitch);
-        row.addView(paneSwitch, 0, place);
+        place.setMarginEnd(
+                Math.round(SIDE_DP * row.getResources().getDisplayMetrics().density));
+        KiteTabsSwitch sides = new KiteTabsSwitch(row.getContext());
+        sides.setId(R.id.kite_tabs_switch);
+        row.addView(sides, 0, place);
         row.addOnLayoutChangeListener(
                 (view, left, top, right, bottom, oldLeft, oldTop, oldRight, oldBottom) ->
                         view.post(() -> fitTitle(bar, view)));
@@ -61,7 +68,14 @@ final class KiteTabsBar {
         title.setLayoutParams(place);
     }
 
+    static String count(DisplayButtonData side, Context context) {
+        Matcher number = NUMBER.matcher(side.resolveContentDescription(context));
+        return number.find() ? number.group() : "0";
+    }
+
     static void showTitle(View bar, List<FullButtonData> panes, int index) {
+        KiteTabsSwitch sides = bar.findViewById(R.id.kite_tabs_switch);
+        if (sides != null) sides.show(panes, index);
         TextView title = bar.findViewById(R.id.kite_tabs_title);
         if (title == null) return;
         if (!isPhone(bar.getContext()) || panes == null || index < 0 || index >= panes.size()) {

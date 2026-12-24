@@ -19,6 +19,7 @@ import org.chromium.base.Callback;
 import org.chromium.base.supplier.NonNullObservableSupplier;
 import org.chromium.base.supplier.ObservableSuppliers;
 import org.chromium.chrome.browser.toolbar.top.KiteTabsLook;
+import org.chromium.chrome.browser.ui.actions.button.DisplayButtonData;
 import org.chromium.chrome.browser.ui.actions.button.FullButtonData;
 import org.chromium.components.browser_ui.widget.MenuOrKeyboardActionController;
 
@@ -116,7 +117,9 @@ final class KiteTabsDock implements HubBottomToolbarDelegate {
         mDone.setTextColor(text);
         mCloseAll.setBackground(pill(Color.TRANSPARENT));
         mDone.setBackground(pill(Color.TRANSPARENT));
-        mCloseAll.setVisibility(hasTabs ? View.VISIBLE : View.GONE);
+        DisplayButtonData side = pane.getReferenceButtonDataSupplier().get();
+        boolean isEmpty = side != null && "0".equals(KiteTabsBar.count(side, mActivity));
+        mCloseAll.setVisibility(hasTabs && !isEmpty ? View.VISIBLE : View.GONE);
 
         mNewTab.setVisibility(hasTabs || action != null ? View.VISIBLE : View.GONE);
         if (!hasTabs && action == null) return;
@@ -125,7 +128,8 @@ final class KiteTabsDock implements HubBottomToolbarDelegate {
         mNewTab.setTextColor(onAction);
         mNewTab.setText(
                 hasTabs
-                        ? mActivity.getString(R.string.kite_new_tab)
+                        ? mActivity.getString(
+                                isPrivate ? R.string.kite_private_tab : R.string.kite_new_tab)
                         : action.resolveText(mActivity));
         showPlus(action, onAction);
     }

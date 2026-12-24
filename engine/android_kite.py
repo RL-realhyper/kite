@@ -5,6 +5,7 @@ from pathlib import Path
 
 sys.path.insert(0, str(Path(__file__).resolve().parent))
 
+import android_glass
 import android_phone
 from kite_font import FONT_SHA256, FONT_URL, fetch_font
 from textfiles import read, write
@@ -117,6 +118,7 @@ NIGHT_MODE_JAVA = f"{NIGHT_MODE}/java/src/org/chromium/chrome/browser/night_mode
 
 HUB = "chrome/browser/hub/internal"
 HUB_JAVA = f"{HUB}/android/java/src/org/chromium/chrome/browser/hub"
+TAB_CARDS = android_phone.TAB_CARDS
 KITE_JAVA = {
     "KiteBlockedLine.java": f"{CHROME_JAVA}/ntp",
     "KiteBridge.java": f"{CHROME_JAVA}/kite",
@@ -129,7 +131,9 @@ KITE_JAVA = {
     "KiteMenuPlan.java": f"{CHROME_JAVA}/kite",
     "KiteMenuSheet.java": MENU_JAVA,
     "KiteNearby.java": f"{CHROME_JAVA}/kite",
+    "KiteNoPrivateTabs.java": TAB_CARDS,
     "KitePages.java": f"{CHROME_JAVA}/kite",
+    "KitePrivateSide.java": TAB_CARDS,
     "KiteSettings.java": f"{CHROME_JAVA}/kite",
     "KiteShield.java": f"{CHROME_JAVA}/kite",
     "KiteShieldBadge.java": OMNIBOX_JAVA,
@@ -137,6 +141,7 @@ KITE_JAVA = {
     "KiteTabsBar.java": HUB_JAVA,
     "KiteTabsDock.java": HUB_JAVA,
     "KiteTabsLook.java": TOOLBAR_JAVA,
+    "KiteTabsSwitch.java": HUB_JAVA,
     "KiteTileGrid.java": f"{CHROME_JAVA}/suggestions/tile",
     "KiteUpdater.java": f"{CHROME_JAVA}/kite",
     "KiteVault.java": f"{CHROME_JAVA}/kite",
@@ -448,10 +453,7 @@ FLOATING_BAR_EDITS = {
                 && mBrowserControlsStateProvider.getControlsPosition() == ControlsPosition.BOTTOM;
     }
 
-    private void drawFloatingBar(Canvas canvas) {
-        float visibility = 1f - mUrlExpansionFraction;
-        if (isBarAtBottom()) {
-            mFloatingBar.drawAroundEverything(
+""" + android_glass.BAR + """            mFloatingBar.drawAroundEverything(
                     canvas, getWidth(), getHeight(), mToolbarBackground.getColor(), visibility);
             return;
         }
@@ -483,9 +485,7 @@ FLOATING_BAR_EDITS = {
             """        canvas.clipRect(mBackgroundOverlayBounds);
 
         if (isFloatingBarShown()) {
-            drawFloatingBar(canvas);
-            if (!ChromeFeatureList.sToolbarPhoneAnimationRefactor.isEnabled()) {
-                mLocationBarBackground.setBounds(mLocationBarBackgroundBounds);
+""" + android_glass.PICTURE + """                mLocationBarBackground.setBounds(mLocationBarBackgroundBounds);
                 mLocationBarBackground.draw(canvas);
             }
         }
@@ -1075,6 +1075,8 @@ def redesign(src, kite):
             copy_if_new(own / "java" / name, src / folder / name)
     for name in KITE_RESOURCES + MENU_DRAWINGS:
         copy_if_new(own / "res" / name, src / "chrome/android/java/res" / name)
+    for name in android_glass.TOOLBAR_PICTURES:
+        copy_if_new(own / "toolbar" / name, src / TOOLBAR / "java/res" / name)
     copy_if_new(own / "ui/values/kite_look.xml", src / NIGHT_MODE / "java/res/values/kite_look.xml")
     copy_if_new(own / "hub/kite_tabs.xml", src / HUB / "android/res/values/kite_tabs.xml")
     add_photos(own / "java/KiteDailyPhoto.java", src / KITE_JAVA["KiteDailyPhoto.java"] / "KiteDailyPhoto.java", kite)
@@ -1085,18 +1087,20 @@ def redesign(src, kite):
         copy_if_new(own / "ui/font" / name, fonts / name)
     if not (fonts / "kite_ui_variable.ttf").is_file():
         (fonts / "kite_ui_variable.ttf").write_bytes(fetch_font(FONT_URL, FONT_SHA256))
-    for name, edits in android_phone.UPGRADES.items():
-        text = read(src / name)
-        for old, new in edits:
-            if old in text:
-                text = text.replace(old, new)
-                write(src / name, text)
+    for upgrades in (android_phone.UPGRADES, android_glass.UPGRADES):
+        for name, edits in upgrades.items():
+            text = read(src / name)
+            for old, new in edits:
+                if old in text:
+                    text = text.replace(old, new)
+                    write(src / name, text)
     for name, edits in (JAVA_EDITS | MENU_EDITS | BADGE_EDITS | FLOATING_BAR_EDITS | SHAPE_EDITS | TABLET_EDITS | FONT_EDITS | THEME_EDITS | LOCAL_THEME_EDITS | PRIVATE_TAB_EDITS).items():
         for old, new in edits:
             replace_once(src / name, old, new)
-    for name, edits in android_phone.EDITS.items():
-        for old, new in edits:
-            replace_once(src / name, old, new)
+    for later in (android_phone.EDITS, android_glass.EDITS):
+        for name, edits in later.items():
+            for old, new in edits:
+                replace_once(src / name, old, new)
 
 
 def use_translate_drawing(src, kite):

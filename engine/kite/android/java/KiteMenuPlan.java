@@ -26,6 +26,7 @@ public class KiteMenuPlan implements AppMenuPropertiesDelegate.KiteMenuLook {
         R.id.all_bookmarks_menu_id,
         R.id.open_history_menu_id,
         R.id.downloads_menu_id,
+        R.id.kite_block_element_id,
         R.id.kite_yours_id,
         R.id.preferences_id
     };

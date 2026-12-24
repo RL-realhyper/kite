@@ -1,5 +1,7 @@
 package org.chromium.chrome.browser.toolbar.top;
 
+import static org.chromium.build.NullUtil.assumeNonNull;
+
 import android.content.Context;
 import android.content.res.Configuration;
 import android.graphics.drawable.Drawable;
@@ -11,6 +13,7 @@ import androidx.annotation.ColorInt;
 import org.chromium.base.ContextUtils;
 import org.chromium.build.annotations.NullMarked;
 import org.chromium.build.annotations.Nullable;
+import org.chromium.chrome.browser.toolbar.R;
 
 @NullMarked
 public final class KiteTabsLook {
@@ -76,6 +79,23 @@ public final class KiteTabsLook {
 
     public static @ColorInt int onAction(Context context, boolean isPrivate) {
         return ON_ACTION[look(context, isPrivate)];
+    }
+
+    public static Drawable icon(Context context, boolean isPrivate, @ColorInt int colour) {
+        int picture = isPrivate ? R.drawable.kite_side_private : R.drawable.kite_side_tabs;
+        Drawable icon = assumeNonNull(context.getDrawable(picture)).mutate();
+        icon.setTint(colour);
+        return icon;
+    }
+
+    public static Drawable pill(
+            Context context, boolean isPrivate, @ColorInt int colour, float cornerDp) {
+        float density = context.getResources().getDisplayMetrics().density;
+        GradientDrawable pill = new GradientDrawable();
+        pill.setColor(colour);
+        pill.setCornerRadius(cornerDp * density);
+        pill.setStroke(Math.max(1, Math.round(density)), EDGE[look(context, isPrivate)]);
+        return pill;
     }
 
     public static Drawable glass(Context context, boolean isPrivate, float cornerDp) {

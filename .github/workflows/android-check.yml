@@ -6,6 +6,7 @@ on:
     branches: [main]
     paths:
       - engine/android/**
+      - engine/android_glass.py
       - engine/android_kite.py
       - engine/android_phone.py
       - engine/kite/android/**

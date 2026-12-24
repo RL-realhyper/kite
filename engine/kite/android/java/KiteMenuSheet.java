@@ -57,6 +57,7 @@ class KiteMenuSheet extends Dialog {
     private static final int PHONE_WIDTH_DP = 600;
     private static final int WIDEST_DP = 480;
     private static final int TILES_PER_ROW = 2;
+    private static final int MOST_ROWS = 6;
     private static final int MOST_TILES = 4;
     private static final int FEWEST_QUICK_BUTTONS = 3;
     private static final int FEW_ENOUGH_TO_SHOW = 5;
@@ -327,6 +328,7 @@ class KiteMenuSheet extends Dialog {
         List<ListItem> tiles = pick(mLook == null ? new int[0] : mLook.tiles());
         if (tiles.size() > MOST_TILES) tiles.subList(MOST_TILES, tiles.size()).clear();
         List<ListItem> rows = pick(mLook == null ? new int[0] : mLook.rows());
+        if (rows.size() > MOST_ROWS) rows.remove(rows.size() - 2);
         items.removeAll(quick);
         items.removeAll(tiles);
         items.removeAll(rows);

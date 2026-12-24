@@ -3,8 +3,11 @@ package org.chromium.chrome.browser.toolbar.top;
 import android.content.Context;
 import android.content.res.Configuration;
 import android.graphics.Canvas;
+import android.graphics.LinearGradient;
 import android.graphics.Paint;
+import android.graphics.Rect;
 import android.graphics.RectF;
+import android.graphics.Shader;
 import android.view.View;
 
 import androidx.annotation.ColorInt;
@@ -12,10 +15,14 @@ import androidx.annotation.ColorInt;
 import org.chromium.base.ContextUtils;
 import org.chromium.build.annotations.NullMarked;
 import org.chromium.build.annotations.Nullable;
+import org.chromium.chrome.browser.tab.Tab;
 import org.chromium.ui.util.ColorUtils;
 
 @NullMarked
 class KiteFloatingBar {
+    static final int PICTURE_DELAY_MS = 90;
+    static final int COVER_FADE_MS = 160;
+
     private static final float SIDE_DP = 10f;
     private static final float EDGE_DP = 3f;
     private static final float GAP_DP = 4f;
@@ -28,11 +35,23 @@ class KiteFloatingBar {
     private static final @ColorInt int DARK_SURFACE = 0x1AFFFFFF;
     private static final @ColorInt int LIGHT_OUTLINE = 0x1A0E1A33;
     private static final @ColorInt int DARK_OUTLINE = 0x24FFFFFF;
+    private static final @ColorInt int DAY_PAGE_GLASS = 0xC7FFFFFF;
+    private static final @ColorInt int NIGHT_PAGE_GLASS = 0xD91D2650;
+    private static final @ColorInt int OLED_PAGE_GLASS = 0xDB10131F;
+    private static final @ColorInt int DAY_SHEEN = 0xC4FFFFFF;
+    private static final @ColorInt int NIGHT_SHEEN = 0x803A4A86;
+    private static final @ColorInt int OLED_SHEEN = 0x40262C44;
+    private static final @ColorInt int DAY_RIM = 0xFFFFFFFF;
+    private static final @ColorInt int DAY_ADDRESS = 0xC7FFFFFF;
+    private static final @ColorInt int NIGHT_ADDRESS = 0x24FFFFFF;
 
     private final Paint mSurface = new Paint(Paint.ANTI_ALIAS_FLAG);
     private final Paint mOutline = new Paint(Paint.ANTI_ALIAS_FLAG);
+    private final Paint mSheen = new Paint(Paint.ANTI_ALIAS_FLAG);
     private final RectF mShape = new RectF();
     private final float mDensity;
+    private @ColorInt int mSheenColour;
+    private int mSheenHeight;
 
     KiteFloatingBar(Context context) {
         mDensity = context.getResources().getDisplayMetrics().density;
@@ -44,9 +63,20 @@ class KiteFloatingBar {
         int mode =
                 context.getResources().getConfiguration().uiMode & Configuration.UI_MODE_NIGHT_MASK;
         if (mode != Configuration.UI_MODE_NIGHT_YES) return DAY_HORIZON;
-        return ContextUtils.getAppSharedPreferences().getBoolean(OLED, false)
-                ? OLED_HORIZON
-                : NIGHT_HORIZON;
+        return isOled() ? OLED_HORIZON : NIGHT_HORIZON;
+    }
+
+    private static boolean isOled() {
+        return ContextUtils.getAppSharedPreferences().getBoolean(OLED, false);
+    }
+
+    static boolean isPage(@Nullable Tab tab) {
+        return tab != null && !tab.isNativePage();
+    }
+
+    static @ColorInt int glassOverPage(@ColorInt int bar) {
+        if (!isDark(bar)) return DAY_PAGE_GLASS;
+        return isOled() ? OLED_PAGE_GLASS : NIGHT_PAGE_GLASS;
     }
 
     static @ColorInt int addressOnSky(Context context) {
@@ -66,19 +96,74 @@ class KiteFloatingBar {
     void drawAroundEverything(
             Canvas canvas, int width, int height, @ColorInt int behind, float visibility) {
         if (visibility <= 0f || width <= 0 || height <= 0) return;
-        boolean dark = isDark(behind);
+        shapeWholeBar(width, height);
+        fill(canvas, glassOver(behind), visibility);
+        outline(canvas, isDark(behind) ? DARK_OUTLINE : LIGHT_OUTLINE, visibility);
+    }
+
+    void drawStrip(Canvas canvas, int width, int height, @ColorInt int bar, float visibility) {
+        if (visibility <= 0f) return;
+        mSurface.setColor(bar);
+        mSurface.setAlpha(Math.round(255 * visibility));
+        canvas.drawRect(0f, 0f, width, height, mSurface);
+    }
+
+    void drawCover(Canvas canvas, int width, int height, @ColorInt int bar, float visibility) {
+        if (visibility <= 0f || width <= 0 || height <= 0) return;
+        shapeWholeBar(width, height);
+        fill(canvas, ColorUtils.overlayColor(bar, glassOverPage(bar)), visibility);
+        drawShine(canvas, isDark(bar), visibility);
+    }
+
+    void drawOnGlass(Canvas canvas, int width, int height, @ColorInt int bar) {
+        if (width <= 0 || height <= 0) return;
+        shapeWholeBar(width, height);
+        drawShine(canvas, isDark(bar), 1f);
+    }
+
+    void drawAddress(Canvas canvas, Rect bounds, @ColorInt int bar, float visibility) {
+        if (visibility <= 0f || bounds.isEmpty()) return;
+        mShape.set(bounds);
+        fill(canvas, isDark(bar) ? NIGHT_ADDRESS : DAY_ADDRESS, visibility);
+    }
+
+    private void shapeWholeBar(int width, int height) {
         float side = SIDE_DP * mDensity;
         float edge = EDGE_DP * mDensity;
         mShape.set(side, edge, width - side, height - edge);
-        fill(canvas, glassOver(behind), visibility);
+    }
 
-        int outline = dark ? DARK_OUTLINE : LIGHT_OUTLINE;
-        mOutline.setColor(outline);
-        mOutline.setAlpha(Math.round((outline >>> 24) * visibility));
+    private void drawShine(Canvas canvas, boolean dark, float visibility) {
+        @ColorInt int colour = !dark ? DAY_SHEEN : isOled() ? OLED_SHEEN : NIGHT_SHEEN;
+        int height = Math.round(mShape.bottom);
+        if (colour != mSheenColour || height != mSheenHeight) {
+            mSheenColour = colour;
+            mSheenHeight = height;
+            mSheen.setShader(
+                    new LinearGradient(
+                            0f,
+                            mShape.top,
+                            0f,
+                            mShape.bottom,
+                            colour,
+                            colour & 0x00FFFFFF,
+                            Shader.TileMode.CLAMP));
+        }
+        mSheen.setAlpha(Math.round(255 * visibility));
+        float corner = mShape.height() / 2;
+        canvas.drawRoundRect(mShape, corner, corner, mSheen);
+        outline(canvas, dark ? DARK_OUTLINE : LIGHT_OUTLINE, visibility);
+        if (!dark) outline(canvas, DAY_RIM, visibility);
+    }
+
+    private void outline(Canvas canvas, @ColorInt int colour, float visibility) {
+        mOutline.setColor(colour);
+        mOutline.setAlpha(Math.round((colour >>> 24) * visibility));
         float half = mDensity / 2;
         mShape.inset(half, half);
         float corner = mShape.height() / 2;
         canvas.drawRoundRect(mShape, corner, corner, mOutline);
+        mShape.inset(half, half);
     }
 
     void drawAroundButtons(

@@ -31,7 +31,11 @@ VERSION = "chrome/version.gni"
 FIRST_SITES = [
     {"title": "Wiki", "url": "https://wikipedia.org/"},
     {"title": "Maps", "url": "https://www.openstreetmap.org/"},
+    {"title": "Books", "url": "https://www.gutenberg.org/"},
+    {"title": "Photos", "url": "https://commons.wikimedia.org/"},
     {"title": "Code", "url": "https://codeberg.org/"},
+    {"title": "Music", "url": "https://freemusicarchive.org/"},
+    {"title": "Archive", "url": "https://archive.org/"},
 ]
 
 ACCOUNT_PERMISSIONS = [

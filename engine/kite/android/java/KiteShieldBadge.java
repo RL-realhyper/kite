@@ -39,6 +39,9 @@ public class KiteShieldBadge extends TextView
     }
 
     private static final int MOST_SHOWN = 999;
+    private static final int CHIP_DP = 36;
+    private static final int SIDE_DP = 4;
+    private static final int TEXT_SIDE_DP = 11;
     private static final int LIGHT = 0xFFF5F7FF;
     private static final Set<KiteShieldBadge> sBadges =
             Collections.newSetFromMap(new WeakHashMap<>());
@@ -67,15 +70,14 @@ public class KiteShieldBadge extends TextView
     public KiteShieldBadge(Context context, AttributeSet attrs) {
         super(context, attrs);
         setGravity(Gravity.CENTER);
-        setTextSize(TypedValue.COMPLEX_UNIT_SP, 13);
+        setTextSize(TypedValue.COMPLEX_UNIT_SP, 14);
         setTypeface(Typeface.create(getTypeface(), 700, false));
         setFontFeatureSettings("tnum");
         setIncludeFontPadding(false);
-        setMinWidth(dp(38));
+        setMinWidth(dp(44));
         setMaxWidth(dp(150));
         setSingleLine(true);
         setEllipsize(TextUtils.TruncateAt.END);
-        setPadding(dp(12), 0, dp(12), 0);
         setVisibility(GONE);
         setOnClickListener(
                 view -> {
@@ -168,14 +170,23 @@ public class KiteShieldBadge extends TextView
         boolean onDark = night || (mPage != null && mPage.isIncognitoBranded());
         setTextColor(onDark ? LIGHT : 0xFF1D4FD8);
         GradientDrawable pill = new GradientDrawable();
-        pill.setColor(onDark ? 0x336FB1FF : 0x262F6BFF);
-        pill.setCornerRadius(dp(15));
+        pill.setColor(onDark ? 0x336FB1FF : 0x212F6BFF);
+        pill.setCornerRadius(dp(CHIP_DP) / 2f);
         if (mRing != 0) pill.setStroke(dp(2), mRing);
+        int side = dp(SIDE_DP);
+        int above = Math.max(0, (getHeight() - dp(CHIP_DP)) / 2);
         setBackground(
                 new RippleDrawable(
                         ColorStateList.valueOf(onDark ? 0x40F5F7FF : 0x332F6BFF),
-                        new InsetDrawable(pill, dp(4), dp(9), dp(4), dp(9)),
+                        new InsetDrawable(pill, side, above, side, above),
                         null));
+        setPadding(side + dp(TEXT_SIDE_DP), 0, side + dp(TEXT_SIDE_DP), 0);
+    }
+
+    @Override
+    protected void onSizeChanged(int width, int height, int oldWidth, int oldHeight) {
+        super.onSizeChanged(width, height, oldWidth, oldHeight);
+        if (height != oldHeight) paint();
     }
 
     private int dp(int value) {

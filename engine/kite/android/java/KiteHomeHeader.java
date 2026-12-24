@@ -35,6 +35,7 @@ public class KiteHomeHeader extends FrameLayout {
     private final TextView mDate;
     private final TextView mGreeting;
     private final TextView mCredit;
+    private final boolean mIsTablet;
     private final HomepageStateListener mPictureListener =
             new HomepageStateListener() {
                 @Override
@@ -59,6 +60,7 @@ public class KiteHomeHeader extends FrameLayout {
         super(context, attrs);
         boolean tablet =
                 context.getResources().getConfiguration().smallestScreenWidthDp >= TABLET_WIDTH_DP;
+        mIsTablet = tablet;
         int side = dp(22);
         setPadding(side, dp(tablet ? 72 : 36), side, dp(tablet ? 36 : 28));
         setClipToPadding(false);
@@ -69,7 +71,7 @@ public class KiteHomeHeader extends FrameLayout {
         mGreeting = new TextView(context);
         mGreeting.setTextSize(TypedValue.COMPLEX_UNIT_SP, tablet ? 54 : 46);
         mGreeting.setTypeface(context.getResources().getFont(R.font.kite_display));
-        mGreeting.setLineSpacing(0f, 0.92f);
+        mGreeting.setLineSpacing(0f, 0.86f);
         mGreeting.setAccessibilityHeading(true);
 
         mCredit = new TextView(context);
@@ -125,7 +127,8 @@ public class KiteHomeHeader extends FrameLayout {
     private void refresh() {
         long now = System.currentTimeMillis();
         mDate.setText(DateUtils.formatDateTime(getContext(), now, DATE_FLAGS));
-        mGreeting.setText(greetingAt(Calendar.getInstance().get(Calendar.HOUR_OF_DAY)));
+        String greeting = greetingAt(Calendar.getInstance().get(Calendar.HOUR_OF_DAY));
+        mGreeting.setText(mIsTablet ? greeting : greeting.replace(' ', '\n'));
         recolour();
     }
 

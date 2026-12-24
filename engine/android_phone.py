@@ -62,6 +62,20 @@ LETTER = """        mIconGenerator.setBackgroundColor(fallbackColor);
 """
 
 KITE_LETTER = """        mIconGenerator.setBackgroundColor(android.graphics.Color.TRANSPARENT);
+        String name = tile.getTitle();
+        Bitmap icon =
+                name.isEmpty()
+                        ? mIconGenerator.generateIconForUrl(tile.getUrl())
+                        : mIconGenerator.generateIconForText(
+                                name.substring(0, name.offsetByCodePoints(0, 1))
+                                        .toUpperCase(java.util.Locale.getDefault()));
+        tile.setIcon(new BitmapDrawable(mContext.getResources(), icon));
+        tile.setIconTint(
+                android.content.res.ColorStateList.valueOf(
+                        mContext.getColor(R.color.kite_welcome_accent)));
+"""
+
+OLD_LETTER = """        mIconGenerator.setBackgroundColor(android.graphics.Color.TRANSPARENT);
         Bitmap icon = mIconGenerator.generateIconForUrl(tile.getUrl());
         tile.setIcon(new BitmapDrawable(mContext.getResources(), icon));
         tile.setIconTint(
@@ -311,6 +325,7 @@ UPGRADES = {
             '  "java/src/org/chromium/chrome/browser/kite/KiteBridge.java",\n  "java/src/org/chromium/chrome/browser/kite/KiteMenuPlan.java",\n  "java/src/org/chromium/chrome/browser/kite/KiteNearby.java",\n',
         ),
     ],
+    f"{HOME}/suggestions/tile/TileRenderer.java": [(OLD_LETTER, KITE_LETTER)],
     f"{MENU_JAVA}/AppMenuPropertiesDelegate.java": [(OLD_TILES, MENU_LOOK)],
     f"{MENU_CODE}/AppMenuHandlerImpl.java": [
         ("                        mDelegate::isKiteTile,\n", "                        mDelegate.kiteMenuLook(),\n"),
@@ -412,6 +427,11 @@ EDITS |= {
             f'    "{HUB_FILES}/PaneBackStackHandler.java",\n',
         ),
         (
+            f'    "{HUB_FILES}/PaneBackStackHandler.java",\n',
+            f'    "{HUB_FILES}/PaneBackStackHandler.java",\n'
+            f'    "{HUB_FILES}/KiteTabsSwitch.java",\n',
+        ),
+        (
             '    "android/res/values/ids.xml",\n',
             '    "android/res/values/ids.xml",\n    "android/res/values/kite_tabs.xml",\n',
         ),
@@ -444,6 +464,16 @@ EDITS |= {
             "                            mMenuButton.setImageTintList(iconColor);\n",
             "                            mMenuButton.setImageTintList(iconColor);\n"
             "                            KiteTabsBar.colourTitle(this, interpolatedColor);\n",
+        ),
+        (
+            "        mMenuButtonWrapper.setVisibility(visible ? View.VISIBLE : View.GONE);\n",
+            "        boolean isShown = visible && !KiteTabsBar.isPhone(getContext());\n"
+            "        mMenuButtonWrapper.setVisibility(isShown ? View.VISIBLE : View.GONE);\n",
+        ),
+        (
+            "        mSearchLoupeView.setVisibility(visible ? View.VISIBLE : View.GONE);\n",
+            "        boolean isShown = visible && !KiteTabsBar.isPhone(getContext());\n"
+            "        mSearchLoupeView.setVisibility(isShown ? View.VISIBLE : View.GONE);\n",
         ),
     ],
     f"{HUB_JAVA}/HubBottomToolbarDelegateFactory.java": [
@@ -542,6 +572,94 @@ EDITS |= {
             'app:layout_constraintTop_toTopOf="parent"',
             "\n",
             'app:layout_constraintBottom_toBottomOf="parent"',
+        ),
+    ],
+}
+
+PRIVATE_SIDE = f"{TAB_CARDS}/IncognitoTabSwitcherPane.java"
+SWITCHER_FILES = "//chrome/android/features/tab_ui/java/src/org/chromium/chrome/browser/tasks/tab_management"
+
+EDITS |= {
+    "chrome/android/features/tab_ui/tab_management_java_sources.gni": [
+        (
+            f'  "{SWITCHER_FILES}/IphMessageService.java",\n',
+            f'  "{SWITCHER_FILES}/IphMessageService.java",\n'
+            f'  "{SWITCHER_FILES}/KiteNoPrivateTabs.java",\n'
+            f'  "{SWITCHER_FILES}/KitePrivateSide.java",\n',
+        ),
+    ],
+    PRIVATE_SIDE: [
+        (
+            "                public void wasFirstTabCreated() {\n"
+            "                    mReferenceButtonDataSupplier.set(mReferenceButtonData);\n"
+            "                }\n",
+            "                public void wasFirstTabCreated() {}\n",
+        ),
+        (
+            "    private final ResourceButtonData mReferenceButtonData;\n",
+            "    private final Callback<Integer> mOnPrivateTabs = this::showPrivateTabs;\n"
+            "    private int mPrivateTabs;\n",
+        ),
+        (
+            """        // TODO(crbug.com/40946413): Update this string to not be an a11y string and it should
+        // probably
+        // just say "Incognito".
+        mReferenceButtonData =
+                new ResourceButtonData(
+                        R.string.accessibility_tab_switcher_incognito_stack,
+                        R.string.accessibility_tab_switcher_incognito_stack,
+                        R.drawable.ic_incognito);
+""",
+            "        mReferenceButtonDataSupplier.set(new KitePrivateSide(0));\n",
+        ),
+        (
+            "            incognitoTabModel.removeObserver(mTabModelObserver);\n",
+            "            incognitoTabModel.removeObserver(mTabModelObserver);\n"
+            "            incognitoTabModel.getTabCountSupplier().removeObserver(mOnPrivateTabs);\n",
+        ),
+        (
+            "        if (incognitoTabModel.getCount() > 0) {\n"
+            "            mIncognitoTabModelObserver.wasFirstTabCreated();\n        }\n",
+            "        incognitoTabModel\n                .getTabCountSupplier()\n"
+            "                .addSyncObserverAndPostIfNonNull(mOnPrivateTabs);\n",
+        ),
+        (
+            "        return mReferenceButtonDataSupplier.get() != null;\n",
+            "        return mPrivateTabs > 0;\n",
+        ),
+        (
+            "        @Nullable TabSwitcherPaneCoordinator coordinator = getTabSwitcherPaneCoordinator();\n"
+            "        if (coordinator == null) return;\n",
+            "        KiteNoPrivateTabs.update(getRootView(), mIncognitoTabModelSupplier.get().getCount());\n"
+            "        @Nullable TabSwitcherPaneCoordinator coordinator = getTabSwitcherPaneCoordinator();\n"
+            "        if (coordinator == null) return;\n",
+        ),
+        (
+            "    private void clearReferenceButtonAndFocusTabSwitcher() {\n"
+            "        mReferenceButtonDataSupplier.set(null);\n",
+            "    private void showPrivateTabs(int tabs) {\n"
+            "        mPrivateTabs = tabs;\n"
+            "        mReferenceButtonDataSupplier.set(new KitePrivateSide(tabs));\n"
+            "        if (tabs > 0) KiteNoPrivateTabs.update(getRootView(), tabs);\n    }\n\n"
+            "    private void clearReferenceButtonAndFocusTabSwitcher() {\n",
+        ),
+    ],
+    f"{HOME}/hub/HubProvider.java": [
+        (
+            "                    if (selector.isIncognitoSelected() == isIncognito) return;\n",
+            "                    if (selector.isIncognitoSelected() == isIncognito) return;\n"
+            "                    if (isIncognito && selector.getModel(true).getCount() == 0) return;\n",
+        ),
+    ],
+    f"{HOME}/ChromeTabbedActivity.java": [
+        (
+            "            builder.registerPane(\n"
+            "                    PaneId.TAB_GROUPS, LazyOneshotSupplier.fromSupplier(this::createTabGroupsPane));\n",
+            "            if (DeviceFormFactor.isNonMultiDisplayContextOnTablet(this)) {\n"
+            "                builder.registerPane(\n"
+            "                        PaneId.TAB_GROUPS,\n"
+            "                        LazyOneshotSupplier.fromSupplier(this::createTabGroupsPane));\n"
+            "            }\n",
         ),
     ],
 }

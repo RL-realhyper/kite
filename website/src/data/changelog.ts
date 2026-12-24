@@ -35,8 +35,11 @@ export const changelog: ChangelogRelease[] = [
           {
             date: '2026-12-24',
             changes: {
+              Added: ['Android: the private side is always there, and says so when no private tab is open'],
               Fixed: ['Autohide for the sidebar works right away.'],
               Changed: [
+                'Android: the menu shows Block an element right away on every site',
+                'Android: the tabs screen has a clear title and one switch with your normal and private tabs and how many there are',
                 'Switching tabs shows the whole page zooming out in front of the sky, so you see it on white websites too.','New tabs pop in, closed tabs drift away and the others glide into place, in the top bar and in the sidebar.'],
             },
           },
@@ -227,6 +230,12 @@ export const changelog: ChangelogRelease[] = [
         summary: 'The live sky, search, shortcuts and the Customize panel.',
         icon: 'cloud',
         days: [
+          {
+            date: '2026-12-24',
+            changes: {
+              Added: ['Android: four more sites to start with on the home page: Books, Photos, Music and Archive'],
+            },
+          },
           {
             date: '2026-12-23',
             changes: {
@@ -644,6 +653,10 @@ export const changelog: ChangelogRelease[] = [
             date: '2026-12-24',
             changes: {
               Changed: [
+                'Android: the greeting on the home page stands on two lines, and every shortcut shows the first letter of its name',
+                'Android: the address bar is taller, shows a lock, only the name of the site, the number of blocked trackers and a flat row of dots for the menu',
+                'Android: Kite’s own letters are used everywhere in the app, not only in the menu',
+                'Android: the address bar is now real frosted glass that floats over the page, and the page shows through behind it down to the bottom of the screen',
                 'Pop-ups close as softly as they open.','Menus, cards and pop-ups are real frosted glass now, with the same blur, sheen and edge as the design. The main menu is glass too, and text on glass stays sharp.'],
               Fixed: [
                 'Inspect opens again.','On Android, the names under the menu’s top buttons are centred, Containers has its own icon and the home page’s sky reaches the bottom edge.'],
