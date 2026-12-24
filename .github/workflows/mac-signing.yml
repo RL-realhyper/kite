@@ -22,7 +22,7 @@ jobs:
   try:
     name: Try signatures
     runs-on: macos-15
-    timeout-minutes: 25
+    timeout-minutes: 20
     steps:
       - uses: actions/checkout@v4
         with:
@@ -58,10 +58,12 @@ jobs:
           }
           copy() { rm -rf "$1.app"; cp -R start.app "$1.app"; }
           set +e
-          try "As built" start.app
-          try "As built without the sandbox, only to compare" start.app --no-sandbox
-          copy plain && KITE_SIGN_OPTIONS=restrict,kill bash engine/macos/sign.sh plain.app wanted > /dev/null 2>&1; try "Without hardened runtime" plain.app
-          cp -R wanted more && /usr/libexec/PlistBuddy -c "Add :com.apple.security.cs.allow-unsigned-executable-memory bool true" more/helper-renderer-entitlements.plist
-          copy memory && bash engine/macos/sign.sh memory.app more > /dev/null 2>&1; try "Runtime and unsigned memory" memory.app
-          copy bare && codesign --force --deep --sign - bare.app > /dev/null 2>&1; try "Plain signature" bare.app
+          signed() { copy "$1"; KITE_SIGN_OPTIONS="$2" bash engine/macos/sign.sh "$1.app" wanted > "$1.log" 2>&1 || cat "$1.log"; try "Options $2" "$1.app"; }
+          signed one runtime
+          signed two runtime,restrict
+          signed three restrict
+          signed four kill
+          signed five runtime,kill
+          mkdir empty && for name in app helper-renderer helper-gpu; do plutil -create xml1 "empty/${name}-entitlements.plist"; done
+          copy six && KITE_SIGN_OPTIONS=runtime bash engine/macos/sign.sh six.app empty > /dev/null 2>&1; try "Runtime without the memory permission, only to compare" six.app
           log show --last 12m --predicate 'eventMessage CONTAINS "Kite Helper" OR (process == "kernel" AND eventMessage CONTAINS "Kite")' --style compact 2> /dev/null | grep -iE "deny|amfi|jit|code" | cut -c1-240 | sort | uniq -c | sort -rn | head -n 12
