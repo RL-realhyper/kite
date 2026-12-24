@@ -58,12 +58,32 @@ jobs:
           }
           copy() { rm -rf "$1.app"; cp -R start.app "$1.app"; }
           set +e
-          signed() { copy "$1"; KITE_SIGN_OPTIONS="$2" bash engine/macos/sign.sh "$1.app" wanted > "$1.log" 2>&1 || cat "$1.log"; try "Options $2" "$1.app"; }
-          signed one runtime
-          signed two runtime,restrict
-          signed three restrict
-          signed four kill
-          signed five runtime,kill
-          mkdir empty && for name in app helper-renderer helper-gpu; do plutil -create xml1 "empty/${name}-entitlements.plist"; done
-          copy six && KITE_SIGN_OPTIONS=runtime bash engine/macos/sign.sh six.app empty > /dev/null 2>&1; try "Runtime without the memory permission, only to compare" six.app
+          key() { /usr/libexec/PlistBuddy -c "Add :com.apple.security.cs.$2 bool true" "$1"; }
+          mark() { plutil -create xml1 "$1"; }
+          sign_all() {
+            local app="$1" options="$2" page="$3" rest="$4" part id
+            local with=(--sign - --force)
+            [ -z "${options}" ] || with+=(--options "${options}")
+            for part in "${app}/${helpers}"/*.app "${app}/${helpers}"/*; do
+              [ -f "${part}" ] && [ ! -x "${part}" ] && continue
+              [ -d "${part}" ] && [[ "${part}" != *.app ]] && continue
+              case "${part}" in
+                *"(Renderer).app"|*"(GPU).app") if [ -n "${page}" ]; then codesign "${with[@]}" --entitlements "${page}" "${part}"; else codesign "${with[@]}" "${part}"; fi ;;
+                *) if [ -n "${rest}" ]; then codesign "${with[@]}" --entitlements "${rest}" "${part}"; else codesign "${with[@]}" "${part}"; fi ;;
+              esac
+            done
+            for part in "${app}/Contents/Frameworks/Kite Framework.framework/Libraries"/*.dylib; do codesign --sign - --force "${part}"; done
+            codesign --sign - --force "${app}/Contents/Frameworks/Kite Framework.framework"
+            if [ -n "${rest}" ]; then codesign "${with[@]}" --entitlements "${rest}" "${app}"; else codesign "${with[@]}" "${app}"; fi
+          }
+          mark jit.plist; key jit.plist allow-jit
+          mark open.plist; key open.plist disable-library-validation
+          mark both.plist; key both.plist allow-jit; key both.plist disable-library-validation
+          run() { copy "$1"; sign_all "$1.app" "$3" "$4" "$5" > "$1.log" 2>&1; try "$2" "$1.app"; }
+          run one "Strict flags, no permissions" restrict,kill "" ""
+          run two "Strict flags, memory permission" restrict,kill jit.plist ""
+          run three "Strict flags, open libraries" restrict,kill open.plist open.plist
+          run four "Hardened, both permissions" restrict,runtime,kill both.plist open.plist
+          run five "No flags, both permissions" "" both.plist open.plist
+          run six "Library flag, no permissions" restrict,library,kill "" ""
           log show --last 12m --predicate 'eventMessage CONTAINS "Kite Helper" OR (process == "kernel" AND eventMessage CONTAINS "Kite")' --style compact 2> /dev/null | grep -iE "deny|amfi|jit|code" | cut -c1-240 | sort | uniq -c | sort -rn | head -n 12
