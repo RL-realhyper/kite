@@ -46,6 +46,7 @@ PAGE_EDITS = [
         ("css", f"background:{ACCENT_BAR}border:3.5px", f"background:{QUIET_BAR}border:3px"),
         ("css", "background-color:var(--kite-ui-accent);border-width:2.5px", f"background-color:{HOVERED_BAR};border-width:2px"),
         ("css", "html,body{min-height:100%;margin:0}body{", "html,body{min-height:100%;margin:0}html{overflow-x:hidden}body{"),
+        ("css", "html{overflow-x:hidden}body{", "html{overflow-x:hidden}html:root[data-theme=oled] body{background:var(--kite-theme-bg-canvas)}body{"),
         ("js", "::-webkit-scrollbar { width: 12px; height: 12px; }", "::-webkit-scrollbar { width: 10px; height: 10px; }"),
         (
             "js",

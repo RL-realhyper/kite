@@ -225,7 +225,20 @@ SCROLL_ARROW = """    // The background.
         ui::NativeTheme::ExtraParams(
             std::in_place_type<ui::NativeTheme::MenuItemExtraParams>));
 """
+TOOLBAR_VIEW = "chrome/browser/ui/views/toolbar/toolbar_view.cc"
+EXTENSIONS_PLACE = """    extensions_container_->SetProperty(views::kFlexBehaviorKey,
+                                       extensions_flex_rule);
+"""
+SAME_ROW = """    extensions_container_->SetProperty(
+        views::kMarginsKey,
+        gfx::Insets::VH(
+            std::max(0, (GetLayoutConstant(LayoutConstant::kLocationBarHeight) -
+                         GetLayoutConstant(LayoutConstant::kToolbarButtonHeight)) /
+                            2),
+            default_margin));
+"""
 SOFT_EDITS = [
+    [TOOLBAR_VIEW, EXTENSIONS_PLACE, EXTENSIONS_PLACE + SAME_ROW],
     [
         f"{LOCATION_BAR}.cc",
         "  SkColor border_color = SK_ColorTRANSPARENT;\n",

@@ -25,7 +25,7 @@ sign() { codesign --sign - --force "$@"; }
 
 sign_program() {
   local kind="$1" id="$2" program="$3"
-  sign --identifier "${id}" --options restrict,runtime,kill --entitlements "${allowed}/${kind}.plist" "${program}"
+  sign --identifier "${id}" --options "${KITE_SIGN_OPTIONS:-restrict,runtime,kill}" --entitlements "${allowed}/${kind}.plist" "${program}"
 }
 
 allow plain

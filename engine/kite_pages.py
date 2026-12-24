@@ -126,12 +126,26 @@ def style_website_lists(src, styles):
     features.add_include(src / POPUP, "ui/gfx/geometry/rect.h", "ui/gfx/geometry/rounded_corners_f.h")
 
 
+PROFILE_PAGE = f"{RESOURCES}/settings/people_page/people_page.html.ts"
+GOOGLE_ROW = '<cr-link-row id="sync-setup" label='
+NO_GOOGLE_ROW = '<cr-link-row id="sync-setup" hidden label='
+OLD_SKY = "    --kite-sky: var(--color-sys-tonal-container, #3a3470);\n    --kite-halo: #f3a6c838;\n"
+
+
+def sky_lines(kite):
+    css = features.read(kite / "engine/kite/pages/page.css")
+    start = css.index("    --kite-sky: rgb(from ")
+    return css[start : css.index("    --kite-surface:", start)]
+
+
 def small_fix(kite):
     colors = [[f"{RESOURCES}/{name}", f"<style>{MARK}\n", f"{THEME_COLORS}<style>{MARK}\n"] for name in PAGES]
     toolbar = f"{RESOURCES}/extensions/toolbar.css"
     row = features.read(kite / "engine/kite/pages/extensions-row.css")
     drawer, end, gap = row.partition(EXTENSIONS_DRAWER)
-    return colors + [
+    skies = [[f"{RESOURCES}/{name}", OLD_SKY, sky_lines(kite)] for name in PAGES]
+    return colors + skies + [
+        [PROFILE_PAGE, GOOGLE_ROW, NO_GOOGLE_ROW],
         [toolbar, EXTENSIONS_LOGO, f"{EXTENSIONS_LOGO}\n{MARK}\n{OVERRIDES}\n{drawer}{end}"],
         [toolbar, end, end + gap],
     ]
@@ -149,5 +163,6 @@ def apply(src, kite):
         shutil.copyfile(styles / "password-logo.svg", logo)
     else:
         keep_theirs(PASSWORD_LOGO)
+    features.replace_once(src / PROFILE_PAGE, GOOGLE_ROW, NO_GOOGLE_ROW)
     style_inspect(src, kite, styles)
     style_website_lists(src, styles)

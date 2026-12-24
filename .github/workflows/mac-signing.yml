@@ -1,0 +1,67 @@
+name: Mac signing
+
+on:
+  push:
+    branches: [main]
+    paths:
+      - .github/workflows/mac-signing.yml
+
+permissions:
+  contents: read
+  actions: read
+
+concurrency:
+  group: mac-signing
+  cancel-in-progress: true
+
+defaults:
+  run:
+    shell: bash
+
+jobs:
+  try:
+    name: Try signatures
+    runs-on: macos-15
+    timeout-minutes: 25
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          persist-credentials: false
+      - uses: actions/download-artifact@v4
+        with:
+          name: kite-stable-1.0.0-macos
+          path: made
+          run-id: 51596702493
+          github-token: ${{ github.token }}
+      - name: Try each
+        run: |
+          image="$(find made -name '*arm64.dmg' | head -n 1)"
+          mkdir disk && hdiutil attach "${image}" -nobrowse -readonly -mountpoint "${PWD}/disk" > /dev/null
+          cp -R disk/Kite.app start.app
+          hdiutil detach disk > /dev/null || true
+          helpers="Contents/Frameworks/Kite Framework.framework/Helpers"
+          mkdir wanted
+          codesign -d --entitlements wanted/app-entitlements.plist --xml start.app
+          codesign -d --entitlements wanted/helper-renderer-entitlements.plist --xml "start.app/${helpers}/Kite Helper (Renderer).app"
+          codesign -d --entitlements wanted/helper-gpu-entitlements.plist --xml "start.app/${helpers}/Kite Helper (GPU).app"
+          sw_vers
+          try() {
+            local name="$1" app="$2"; shift 2
+            local log="${RUNNER_TEMP}/${name// /-}.txt" data
+            data="$(mktemp -d)"
+            "${app}/Contents/MacOS/Kite" --user-data-dir="${data}" --enable-logging=stderr --remote-debugging-port=9400 --no-first-run "$@" 'data:text/html,<title>before</title><script>document.title="works "+[1,2,3].map(x=>x*2).join("")</script>' > "${log}" 2>&1 &
+            local pid=$!
+            local title=""
+            for _ in $(seq 1 14); do sleep 2; title="$(curl -s --max-time 2 http://127.0.0.1:9400/json/list | grep -o '"title": "works[^"]*"' | head -n 1)"; [ -z "${title}" ] || break; done
+            kill "${pid}" 2> /dev/null; wait "${pid}" 2> /dev/null
+            echo "::notice title=${name}::page: ${title:-no answer}, memory refused: $(grep -c 'CodeRange' "${log}" || true) times, $(grep -v CodeRange "${log}" | grep -i 'error\|denied\|abort' | head -n 2 | cut -c1-200 | tr '\n' ' ')"
+          }
+          copy() { rm -rf "$1.app"; cp -R start.app "$1.app"; }
+          set +e
+          try "As built" start.app
+          try "As built without the sandbox, only to compare" start.app --no-sandbox
+          copy plain && KITE_SIGN_OPTIONS=restrict,kill bash engine/macos/sign.sh plain.app wanted > /dev/null 2>&1; try "Without hardened runtime" plain.app
+          cp -R wanted more && /usr/libexec/PlistBuddy -c "Add :com.apple.security.cs.allow-unsigned-executable-memory bool true" more/helper-renderer-entitlements.plist
+          copy memory && bash engine/macos/sign.sh memory.app more > /dev/null 2>&1; try "Runtime and unsigned memory" memory.app
+          copy bare && codesign --force --deep --sign - bare.app > /dev/null 2>&1; try "Plain signature" bare.app
+          log show --last 12m --predicate 'eventMessage CONTAINS "Kite Helper" OR (process == "kernel" AND eventMessage CONTAINS "Kite")' --style compact 2> /dev/null | grep -iE "deny|amfi|jit|code" | cut -c1-240 | sort | uniq -c | sort -rn | head -n 12

@@ -214,6 +214,13 @@ BOTTOM_EDITS = [
         "                    : views::MaximumFlexSizeRule::kUnbounded,\n",
         "          views::MaximumFlexSizeRule::kPreferred,\n",
     ],
+    [
+        BOTTOM,
+        "  new_tab_button_->SetInsets(GetLayoutInsets(\n"
+        "      collapsed ? LayoutInset::VERTICAL_TAB_STRIP_BOTTOM_BUTTON_COLLAPSED\n"
+        "                : LayoutInset::VERTICAL_TAB_STRIP_BOTTOM_BUTTON_UNCOLLAPSED));\n",
+        "  new_tab_button_->SetInsets(gfx::Insets());\n",
+    ],
 ]
 
 SIZE_EDITS = [

@@ -63,8 +63,8 @@ html:root[dir='rtl'] { --kite-side-width: 0px !important; }
     --kite-alert: #ffb4ab;
     --kite-warn: #ffd98a;
     --kite-canvas: var(--color-sys-surface-container-lowest, #070b1c);
-    --kite-sky: var(--color-sys-tonal-container, #3a3470);
-    --kite-halo: #f3a6c838;
+    --kite-sky: rgb(from var(--color-sys-surface-container-lowest, #070b1c) calc(r * 8.3) calc(g * 4.7) calc(b * 4));
+    --kite-halo: rgb(from var(--color-sys-surface-container-lowest, #070b1c) 243 166 200 / calc(b / 127));
     --kite-surface: color-mix(in srgb, var(--color-sys-base, #141b3d) 72%, transparent);
     --kite-surface-strong: var(--color-sys-base, #141b3d);
     --kite-side: color-mix(in srgb, var(--color-sys-base, #141b3d) 50%, transparent);

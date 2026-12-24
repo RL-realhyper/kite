@@ -53,6 +53,8 @@ body {
   line-height: 1.5;
 }
 
+:root[data-theme='oled'] body { background: var(--kite-theme-bg-canvas); }
+
 :root[data-motion='off'] *, :root[data-motion='off'] *::before, :root[data-motion='off'] *::after {
   animation: none !important;
   transition: none !important;

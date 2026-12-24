@@ -138,6 +138,8 @@ SOFT = {
         "ui::kColorSysStateHoverDimBlendProtection": ("deep-sky", 0x1F),
         "ui::kColorSysStateHoverOnSubtle": ("deep-sky", 0x17),
         "ui::kColorSysStateRippleNeutralOnSubtle": ("deep-sky", 0x24),
+        "ui::kColorSysStateScrim": ("slate-navy", 0x52),
+        "kColorTabHoverCardForeground": ("mist", 0xFF),
     },
     "dark": {
         "kColorLocationBarBackground": (("midnight", "dusk-indigo", 0.3), 0xFF),
@@ -153,6 +155,8 @@ SOFT = {
         "ui::kColorSysStateHoverDimBlendProtection": ("azure", 0x29),
         "ui::kColorSysStateHoverOnSubtle": ("azure", 0x1F),
         "ui::kColorSysStateRippleNeutralOnSubtle": ("azure", 0x33),
+        "ui::kColorSysStateScrim": ("midnight", 0x99),
+        "kColorTabHoverCardForeground": (("dusk-indigo", "violet-haze", 0.75), 0xFF),
     },
 }
 
