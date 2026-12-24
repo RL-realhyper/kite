@@ -11,6 +11,7 @@ on:
       - engine/android_kite.py
       - engine/android_lists.py
       - engine/android_phone.py
+      - engine/android_quiet.py
       - engine/android_settings.py
       - engine/android_tablet.py
       - engine/kite/android/**

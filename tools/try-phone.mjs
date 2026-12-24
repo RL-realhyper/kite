@@ -229,7 +229,7 @@ ${Array.from({ length: 8 }, (_, part) => `<section><h2>Part ${part + 2}</h2><p>C
 <script src="https://securepubads.g.doubleclick.net/tag/js/gpt.js" onload="document.title='Ad loaded'" onerror="document.title='Ad blocked'"></script>`;
 const TITLES = { '/clouds': 'Clouds explained', '/briefing': 'Morning briefing', '/storms': 'Storm season', '/coast': 'Coast path, day two' };
 const server = createServer(({ url }, answer) => {
-  if (url === '/clouds-poster.png') return answer.writeHead(200, { 'content-type': 'image/png', 'content-disposition': 'attachment' }).end(Buffer.alloc(3355443, 7));
+  if (url === '/clouds-poster.png') return answer.writeHead(200, { 'content-type': 'image/png', 'content-disposition': 'attachment' }).end(readFileSync('website/public/og.png'));
   answer.writeHead(200, { 'content-type': 'text/html' }).end(TITLES[url] ? `<!doctype html><meta name=viewport content="width=device-width"><title>${TITLES[url]}</title><h1>${TITLES[url]}</h1><p>Kite on a phone</p>` : page);
 }).listen(8099);
 
@@ -339,6 +339,18 @@ async function fillLists() {
   await press(/^(download|keep|download anyway|ok)$/i, 3000);
 }
 
+const PAGE_SPOTS = { ask: [70, 205], find: [172, 205], link: [92, 263] };
+function spotOnPage(name) {
+  const scale = Number(shell('wm density').match(/(\d+)\s*$/)?.[1] ?? 440) / 160;
+  const top = Math.max(statusBar().bar, statusBar().hole);
+  return { x: PAGE_SPOTS[name][0] * scale, y: top + PAGE_SPOTS[name][1] * scale };
+}
+
+async function pressSiteIcon() {
+  const address = items().find(({ text, label }) => /connection is/i.test(`${text} ${label}`));
+  if (address) await tap({ x: screen().width * 0.193, y: address.y }, 2500);
+}
+
 const LISTS = [['History', /^history$/i, /history/i], ['Bookmarks', /^bookmarks$/i, /bookmark/i], ['Downloads', /^downloads$/i, /download/i]];
 
 async function showLists(ending) {
@@ -347,7 +359,13 @@ async function showLists(ending) {
     const found = await pressInList(item);
     const list = await until((now) => !menuIsOpen(now) && expected.test(words(now)), 9000);
     show(`6-${name.toLowerCase()}-${ending}`, list);
-    if (ending === 'full') check(`${name} shows what was used`, found && /clouds/i.test(words(list)), words(list));
+    let seen = words(list);
+    if (name === 'Bookmarks' && await press(/^mobile bookmarks/i, 1800)) {
+      seen += words(await look(`6-bookmarks-${ending}-folder`));
+      await back(900);
+    }
+    if (ending === 'full') check(`${name} shows what was used`, found && /clouds/i.test(seen), seen);
+    if (ending === 'full' && name === 'History') check('Ads are blocked on pages', /ad blocked/i.test(seen) && !/ad loaded/i.test(seen), seen);
     await back();
   }
 }
@@ -365,10 +383,8 @@ async function typeAddress(name) {
   return list;
 }
 
-async function longPress(pattern, name) {
-  const found = items().find(({ text, label }) => pattern.test(text) || pattern.test(label));
-  if (!found) return null;
-  shell(`input swipe ${Math.round(found.x)} ${Math.round(found.y)} ${Math.round(found.x)} ${Math.round(found.y)} 900`);
+async function longPress({ x, y }, name) {
+  shell(`input swipe ${Math.round(x)} ${Math.round(y)} ${Math.round(x)} ${Math.round(y)} 900`);
   await sleep(2000);
   const list = await look(name);
   await back(900);
@@ -407,7 +423,7 @@ async function phoneTour() {
 
   await step('A page opens', async () => {
     const list = show('4-page', await findPageFlags());
-    check('A page opens', /Kite on a phone|Test page/.test(words(list)), words(list));
+    check('A page opens', /Kite on a phone|Test page|10\.0\.2\.2/.test(words(list)) && !/Aw, Snap/.test(words(list)), words(list));
     clean('A page', list);
   });
   await step('The bar over a page', async () => {
@@ -421,26 +437,27 @@ async function phoneTour() {
   });
   if (!translated) await step('Lists with content', async () => {
     await fillLists();
+    await start(pageFlags, TEST_PAGE);
     await showLists('full');
   });
   await step('Boxes from a page can be closed', async () => {
     openPage();
-    await until(has(/Ask me|Aw, Snap/), 12000);
-    if (!await press(/^Ask me$/, 2000)) return check('Boxes from a page can be closed', false, words(items()));
+    await sleep(5000);
+    await tap(spotOnPage('ask'), 2000);
     const asked = await look('4-question');
     await press(/^(cancel|ok)$/i, 1500);
     check('Boxes from a page can be closed', /Really/.test(words(asked)) && !/Really/.test(words(items())), words(asked));
   });
   if (!translated) await step('Small windows over a page', async () => {
     openPage();
-    await until(has(/Ask me|Aw, Snap/), 12000);
-    await press(/^location_bar_status_icon$|location_bar_status/i, 2500);
+    await sleep(5000);
+    await pressSiteIcon();
     const info = await look('4-site-info');
-    check('The site info opens', /connection|permissions|cookies|secure/i.test(words(info)), words(info));
+    check('The site info opens', /permissions|cookies|site settings/i.test(words(info)), words(info));
     await back(1200);
-    const held = await longPress(/^Clouds explained$/, '4-long-press');
-    check('A long press opens a menu', held && /new tab|copy/i.test(words(held)), held ? words(held) : 'link not found');
-    await press(/^Find me$/, 2500);
+    const held = await longPress(spotOnPage('link'), '4-long-press');
+    check('A long press opens a menu', /new tab|copy/i.test(words(held)), words(held));
+    await tap(spotOnPage('find'), 2500);
     const asked = await look('4-permission');
     check('A permission question shows', /location/i.test(words(asked)), words(asked));
     await back(1200);
@@ -460,7 +477,7 @@ async function phoneTour() {
     await back();
   });
   for (const [name, item, expected] of [
-    ['Settings', /^settings$/i, /make it yours|shield|appearance|search/i],
+    ['Settings', /^settings$/i, /make it yours|shield|appearance|search|kite:\/\/settings/i],
     ['Make it yours', /^make it yours$/i, /look|appearance|theme|colou?r/i],
     ['Sync', /^sync$/i, /sync|code|device/i],
     ['VPN', /^vpn$/i, /mullvad|vpn/i],

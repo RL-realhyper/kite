@@ -147,6 +147,15 @@ jobs:
           if-no-files-found: error
           compression-level: 0
           retention-days: 14
+      - name: Upload names
+        if: ${{ steps.build.outputs.status == 'completed' }}
+        uses: actions/upload-artifact@v4
+        with:
+          name: android-names-arm64
+          path: names/names.gz
+          if-no-files-found: ignore
+          compression-level: 0
+          retention-days: 14
       - name: Pack build
         if: ${{ !cancelled() && contains(fromJSON('["running", "broken", "completed"]'), steps.build.outputs.status) }}
         run: bash kite/engine/android/ci.sh pack
@@ -209,6 +218,15 @@ jobs:
           name: android-raw-arm64
           path: apk/*.apk
           if-no-files-found: error
+          compression-level: 0
+          retention-days: 14
+      - name: Upload names
+        if: ${{ steps.build.outputs.status == 'completed' }}
+        uses: actions/upload-artifact@v4
+        with:
+          name: android-names-arm64
+          path: names/names.gz
+          if-no-files-found: ignore
           compression-level: 0
           retention-days: 14
       - name: Pack build
@@ -275,6 +293,15 @@ jobs:
           if-no-files-found: error
           compression-level: 0
           retention-days: 14
+      - name: Upload names
+        if: ${{ steps.build.outputs.status == 'completed' }}
+        uses: actions/upload-artifact@v4
+        with:
+          name: android-names-arm64
+          path: names/names.gz
+          if-no-files-found: ignore
+          compression-level: 0
+          retention-days: 14
       - name: Pack build
         if: ${{ !cancelled() && contains(fromJSON('["running", "broken", "completed"]'), steps.build.outputs.status) }}
         run: bash kite/engine/android/ci.sh pack
@@ -337,6 +364,15 @@ jobs:
           name: android-raw-arm64
           path: apk/*.apk
           if-no-files-found: error
+          compression-level: 0
+          retention-days: 14
+      - name: Upload names
+        if: ${{ steps.build.outputs.status == 'completed' }}
+        uses: actions/upload-artifact@v4
+        with:
+          name: android-names-arm64
+          path: names/names.gz
+          if-no-files-found: ignore
           compression-level: 0
           retention-days: 14
       - name: Pack build
@@ -403,6 +439,15 @@ jobs:
           if-no-files-found: error
           compression-level: 0
           retention-days: 14
+      - name: Upload names
+        if: ${{ steps.build.outputs.status == 'completed' }}
+        uses: actions/upload-artifact@v4
+        with:
+          name: android-names-arm64
+          path: names/names.gz
+          if-no-files-found: ignore
+          compression-level: 0
+          retention-days: 14
       - name: Pack build
         if: ${{ !cancelled() && contains(fromJSON('["running", "broken", "completed"]'), steps.build.outputs.status) }}
         run: bash kite/engine/android/ci.sh pack
@@ -465,6 +510,15 @@ jobs:
           name: android-raw-arm64
           path: apk/*.apk
           if-no-files-found: error
+          compression-level: 0
+          retention-days: 14
+      - name: Upload names
+        if: ${{ steps.build.outputs.status == 'completed' }}
+        uses: actions/upload-artifact@v4
+        with:
+          name: android-names-arm64
+          path: names/names.gz
+          if-no-files-found: ignore
           compression-level: 0
           retention-days: 14
       - name: Pack build
@@ -531,6 +585,15 @@ jobs:
           if-no-files-found: error
           compression-level: 0
           retention-days: 14
+      - name: Upload names
+        if: ${{ steps.build.outputs.status == 'completed' }}
+        uses: actions/upload-artifact@v4
+        with:
+          name: android-names-arm64
+          path: names/names.gz
+          if-no-files-found: ignore
+          compression-level: 0
+          retention-days: 14
       - name: Pack build
         if: ${{ !cancelled() && contains(fromJSON('["running", "broken", "completed"]'), steps.build.outputs.status) }}
         run: bash kite/engine/android/ci.sh pack
@@ -591,6 +654,15 @@ jobs:
           name: android-raw-arm64
           path: apk/*.apk
           if-no-files-found: error
+          compression-level: 0
+          retention-days: 14
+      - name: Upload names
+        if: ${{ steps.build.outputs.status == 'completed' }}
+        uses: actions/upload-artifact@v4
+        with:
+          name: android-names-arm64
+          path: names/names.gz
+          if-no-files-found: ignore
           compression-level: 0
           retention-days: 14
 

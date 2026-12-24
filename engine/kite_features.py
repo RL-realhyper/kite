@@ -1487,6 +1487,17 @@ def quiet_shield_on_android(src):
     write(path, text.replace(ADS_MESSAGE, "", 1))
 
 
+GOOGLE_DECIDES = "  if (IsInSubresourceFilterRoot(&navigation_handle) && database_manager_) {\n"
+KITE_DECIDES = """  if (IsInSubresourceFilterRoot(&navigation_handle) && database_manager_ &&
+      !dealer_handle_) {
+"""
+
+
+def shield_every_site(src):
+    manager = src / "components/subresource_filter/content/browser/content_subresource_filter_throttle_manager.cc"
+    replace_once(manager, GOOGLE_DECIDES, KITE_DECIDES)
+
+
 def add_android_bridge(src, kite):
     folder = src / "chrome/browser/kite"
     folder.mkdir(parents=True, exist_ok=True)
@@ -1506,6 +1517,7 @@ def apply_android(src, kite):
     copy_native_files(src, kite, shared.union(ANDROID_SERVICES))
     rules = add_shield(src, kite, android=True)
     quiet_shield_on_android(src)
+    shield_every_site(src)
     no_gemini(src)
     add_search_engines(src, kite)
     use_kite_icon(src, kite)

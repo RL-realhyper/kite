@@ -198,6 +198,16 @@ def tablet_page_root(src):
     return "the rounded tablet page asks for its root the way Chromium does"
 
 
+def shield_every_site(src):
+    if not (src / "components/subresource_filter/content/browser/kite_page_activation_throttle.cc").is_file():
+        return "comes with Shield"
+    try:
+        leftovers.kite_features.shield_every_site(src)
+    except leftovers.kite_features.FeatureError as error:
+        raise FixupError(str(error)) from error
+    return "Shield blocks ads and trackers on every site"
+
+
 def kite_look(src):
     if not (src / android_kite.KITE_JAVA["KiteSky.java"] / "KiteSky.java").is_file():
         return "comes with the look"
@@ -228,6 +238,7 @@ FIXUPS = [
     extension_include_guarded,
     own_name_for_update_row,
     tablet_page_root,
+    shield_every_site,
     kite_look,
     google_leftovers,
 ]

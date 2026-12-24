@@ -728,6 +728,15 @@ ${failureReport(`${label} part ${part}`)}
           if-no-files-found: error
           compression-level: 0
           retention-days: 14
+      - name: Upload names
+        if: \${{ steps.build.outputs.status == 'completed' }}
+        uses: actions/upload-artifact@v4
+        with:
+          name: android-names-${arch}
+          path: names/names.gz
+          if-no-files-found: ignore
+          compression-level: 0
+          retention-days: 14
 ${last ? '' : saveTree("!cancelled() && contains(fromJSON('[\"running\", \"broken\", \"completed\"]'), steps.build.outputs.status)")}`;
   }
   return { jobs, end: `android_${arch}_${two(parts)}` };

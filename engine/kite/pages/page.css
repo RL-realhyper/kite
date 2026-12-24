@@ -79,6 +79,12 @@ html:root[dir='rtl'] { --kite-side-width: 0px !important; }
   }
 }
 
+@media (max-width: 600px) and (pointer: coarse) {
+  html:root {
+    background: linear-gradient(180deg, var(--kite-sky), var(--kite-canvas) 260px) fixed var(--kite-canvas);
+  }
+}
+
 html:root body {
   background: none;
   color: var(--kite-text);

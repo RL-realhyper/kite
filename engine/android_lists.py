@@ -17,6 +17,7 @@ FILES = {
     "pages/drawable/ic_search_24dp.xml": f"{UI}/java/res/drawable/ic_search_24dp.xml",
     "pages/drawable/ic_globe_24dp.xml": f"{UI}/java/res/drawable/ic_globe_24dp.xml",
     "pages/drawable/ic_history_24dp.xml": f"{STYLES}/ic_history_24dp.xml",
+    "pages/drawable/omnibox_not_secure_warning.xml": "components/omnibox/browser/android/java/res/drawable/omnibox_not_secure_warning.xml",
     "pages/drawable/ic_star_24dp.xml": f"{STYLES}/ic_star_24dp.xml",
     "pages/drawable/north_west_24dp.xml": "chrome/browser/ui/android/omnibox/java/res/drawable/north_west_24dp.xml",
 }
@@ -101,6 +102,18 @@ CALM_LIST = """        if (!isIncognito()) return KitePage.ground(mContext);
 """
 
 EDITS = {
+    f"{TOOLBAR}/LocationBarModel.java": [
+        (
+            "                    return UrlBarData.create(\n"
+            "                            gurl, displayUrl, 0, displayUrl.length(), /* editingText= */ null);\n",
+            "                    displayUrl =\n"
+            "                            displayUrl\n"
+            "                                    .replaceFirst(\"^chrome://\", \"kite://\")\n"
+            "                                    .replaceFirst(\"/$\", \"\");\n"
+            "                    return UrlBarData.create(\n"
+            "                            gurl, displayUrl, 0, displayUrl.length(), /* editingText= */ null);\n",
+        ),
+    ],
     f"{TOOLBAR}/ToolbarPositionController.java": [
         (
             "                || tabSwitcherShowing\n"

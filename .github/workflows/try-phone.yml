@@ -41,6 +41,7 @@ jobs:
           gh run download "${RUN}" -p 'kite-stable-*-android' -D found || gh run download "${RUN}" -p 'android-raw-*' -D found
           mkdir -p app
           find found -name '*.apk' -exec mv {} app/ \;
+          gh run download "${RUN}" -p 'android-names-*' -D names || true
           ls -la app
       - name: Check signature
         run: |
@@ -70,6 +71,14 @@ jobs:
           echo "${ANDROID_HOME}/platform-tools" >> "$GITHUB_PATH"
       - name: Run test
         run: node tools/try-phone.mjs "$(ls app/*.apk | head -n 1)" shots ${{ matrix.kind }}
+      - name: Name crashes
+        if: ${{ !cancelled() }}
+        run: |
+          names="$(find names -name names.gz 2>/dev/null | head -n 1)"
+          if [ -n "${names}" ] && [ -s shots/crash.txt ]; then
+            node tools/name-crash.mjs shots/crash.txt "${names}" > shots/crash-names.txt
+            echo "::notice title=Where it crashed::$(head -c 3000 shots/crash-names.txt | sed -e 's/%/%25/g' | awk '{printf "%s%%0A", $0}')"
+          fi
       - name: Check letters
         if: ${{ !cancelled() }}
         run: |

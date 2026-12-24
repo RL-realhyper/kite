@@ -146,6 +146,7 @@ export const changelog: ChangelogRelease[] = [
             date: '2026-12-24',
             changes: {
               Fixed: [
+                'The tablet address bar says kite://history instead of chrome://history, and the icon for unsafe pages is lighter',
                 'The extensions icon sits on the same line as the other buttons.',
                 'Screen readers no longer call Kite’s own pages not secure on Android.','The address field in the phone’s glass bar is no longer grey with dark edges in light mode.'],
               Added: [
@@ -340,7 +341,8 @@ export const changelog: ChangelogRelease[] = [
           {
             date: '2026-12-24',
             changes: {
-              Fixed: ['On Android, the Google sign-in box is gone from Bookmarks, Recent tabs and History.'],
+              Fixed: [
+                'Shield now blocks ads and trackers on every site in the Android app','On Android, the Google sign-in box is gone from Bookmarks, Recent tabs and History.'],
             },
           },
           {
@@ -677,6 +679,7 @@ export const changelog: ChangelogRelease[] = [
             date: '2026-12-24',
             changes: {
               Changed: [
+                'The Android app no longer shows Chromium’s own tips, offers and help bubbles',
                 'Android: Update Kite only shows in the menu when there is an update.',
                 'Android: thinner search, history, globe and arrow icons, darker hint text, and no strip behind the status bar on the home page.',
                 'Android: history, bookmarks, downloads and the settings behind Kite’s own page have the sky behind the title, rounded groups and a back arrow instead of an X.',
@@ -688,6 +691,7 @@ export const changelog: ChangelogRelease[] = [
                 'Android: the address bar is now real frosted glass that floats over the page, and the page shows through behind it down to the bottom of the screen',
                 'Pop-ups close as softly as they open.','Menus, cards and pop-ups are real frosted glass now, with the same blur, sheen and edge as the design. The main menu is glass too, and text on glass stays sharp.'],
               Fixed: [
+                'The sky on Kite’s own pages now reaches up behind the clock on phones, also in the dark',
                 'Android tablets: opening the menu over a page no longer closes Kite on devices with little memory.',
                 'Kite’s own pages are really black in the OLED look, without the purple glow at the top.',
                 'The welcome page no longer scrolls sideways, and scrollbars are slimmer and quieter.',

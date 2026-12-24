@@ -303,6 +303,10 @@ collect() {
   local name="kite-${channel}-${KITE_VERSION:?}-android-${arch}.apk"
   mkdir -p "${GITHUB_WORKSPACE}/apk"
   cp "${out}/apks/ChromePublic.apk" "${GITHUB_WORKSPACE}/apk/${name}"
+  local library
+  library="$(find "${out}/lib.unstripped" -maxdepth 1 -name 'libchrome*.so' 2>/dev/null | head -n 1)"
+  mkdir -p "${GITHUB_WORKSPACE}/names"
+  [ -z "${library}" ] || nm -nC --defined-only "${library}" 2>/dev/null | grep -E '^[0-9a-f]+ [tTwW] ' | gzip > "${GITHUB_WORKSPACE}/names/names.gz" || true
   ls -la "${GITHUB_WORKSPACE}/apk"
 }
 

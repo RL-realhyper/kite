@@ -55,6 +55,12 @@ body {
 
 :root[data-theme='oled'] body { background: var(--kite-theme-bg-canvas); }
 
+@media (max-width: 600px) and (pointer: coarse) {
+  body, :root[data-theme='oled'] body {
+    background: linear-gradient(180deg, var(--kite-theme-bg-sky-bottom), var(--kite-theme-bg-canvas) 260px) fixed;
+  }
+}
+
 :root[data-motion='off'] *, :root[data-motion='off'] *::before, :root[data-motion='off'] *::after {
   animation: none !important;
   transition: none !important;
