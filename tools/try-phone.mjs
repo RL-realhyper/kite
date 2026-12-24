@@ -224,9 +224,9 @@ async function step(name, work) {
 
 const page = `<!doctype html><meta name=viewport content="width=device-width"><title>Test page</title>
 <style>body{margin:0;font:18px/1.6 sans-serif;color:#13233f;background:linear-gradient(#fff,#cfe3ff)}section{padding:28px 24px;min-height:60vh}section:nth-child(even){background:#1d7a5f;color:#fff}section:nth-child(3n){background:#b4532a;color:#fff}</style>
-<section><h1>Test page</h1><p>Kite on a phone</p><button style="font-size:20px;padding:12px" onclick="confirm('Really?')">Ask me</button> <button style="font-size:20px;padding:12px" onclick="navigator.geolocation.getCurrentPosition(()=>{})">Find me</button><p><a href="/clouds">Clouds explained</a></p><div class="adsbygoogle" style="height:60px;background:orange">Ad</div></section>
+<section><h1>Test page</h1><p>Kite on a phone</p><button style="font-size:20px;padding:12px" onclick="confirm('Really?')">Ask me</button> <button style="font-size:20px;padding:12px" onclick="navigator.geolocation.getCurrentPosition(()=>{})">Find me</button><p><a href="/clouds">Clouds explained</a></p><div class="desktop-ad-banner" id="ad" style="height:60px;background:orange">Ad</div></section>
 ${Array.from({ length: 8 }, (_, part) => `<section><h2>Part ${part + 2}</h2><p>Colours under the bar show whether the glass lets the page through.</p></section>`).join('')}
-<script src="https://securepubads.g.doubleclick.net/tag/js/gpt.js" onload="document.title='Ad loaded'" onerror="document.title='Ad blocked'"></script>`;
+<script src="https://securepubads.g.doubleclick.net/tag/js/gpt.js" onload="document.title='Ad loaded'" onerror="document.title='Ad blocked'+(getComputedStyle(document.getElementById('ad')).display==='none'?', box gone':'')"></script>`;
 const TITLES = { '/clouds': 'Clouds explained', '/briefing': 'Morning briefing', '/storms': 'Storm season', '/coast': 'Coast path, day two' };
 const server = createServer(({ url }, answer) => {
   if (url === '/clouds-poster.png') return answer.writeHead(200, { 'content-type': 'image/png', 'content-disposition': 'attachment' }).end(readFileSync('assets/art/banner.png'));
@@ -365,7 +365,10 @@ async function showLists(ending) {
       await back(900);
     }
     if (ending === 'full') check(`${name} shows what was used`, found && /clouds/i.test(seen), seen);
-    if (ending === 'full' && name === 'History') check('Ads are blocked on pages', /ad blocked/i.test(seen) && !/ad loaded/i.test(seen), seen);
+    if (ending === 'full' && name === 'History') {
+      check('Ads are blocked on pages', /ad blocked/i.test(seen) && !/ad loaded/i.test(seen), seen);
+      check('Empty ad boxes are hidden', /box gone/i.test(seen), seen);
+    }
     await back();
   }
 }
@@ -436,6 +439,8 @@ async function phoneTour() {
     await look('4-page-back-up');
   });
   if (!translated) await step('Lists with content', async () => {
+    openPage();
+    await sleep(5000);
     await fillLists();
     await start(pageFlags, TEST_PAGE);
     await showLists('full');
