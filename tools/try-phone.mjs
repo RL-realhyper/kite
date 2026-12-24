@@ -224,7 +224,7 @@ async function step(name, work) {
 
 const page = `<!doctype html><meta name=viewport content="width=device-width"><title>Test page</title>
 <style>body{margin:0;font:18px/1.6 sans-serif;color:#13233f;background:linear-gradient(#fff,#cfe3ff)}section{padding:28px 24px;min-height:60vh}section:nth-child(even){background:#1d7a5f;color:#fff}section:nth-child(3n){background:#b4532a;color:#fff}</style>
-<section><h1>Test page</h1><p>Kite on a phone</p><button style="font-size:20px;padding:12px" onclick="confirm('Really?')">Ask me</button><div class="adsbygoogle" style="height:60px;background:orange">Ad</div></section>
+<section><h1>Test page</h1><p>Kite on a phone</p><button style="font-size:20px;padding:12px" onclick="confirm('Really?')">Ask me</button> <button style="font-size:20px;padding:12px" onclick="navigator.geolocation.getCurrentPosition(()=>{})">Find me</button><p><a href="/clouds">Clouds explained</a></p><div class="adsbygoogle" style="height:60px;background:orange">Ad</div></section>
 ${Array.from({ length: 8 }, (_, part) => `<section><h2>Part ${part + 2}</h2><p>Colours under the bar show whether the glass lets the page through.</p></section>`).join('')}
 <script src="https://securepubads.g.doubleclick.net/tag/js/gpt.js" onload="document.title='Ad loaded'" onerror="document.title='Ad blocked'"></script>`;
 const TITLES = { '/clouds': 'Clouds explained', '/briefing': 'Morning briefing', '/storms': 'Storm season', '/coast': 'Coast path, day two' };
@@ -352,6 +352,29 @@ async function showLists(ending) {
   }
 }
 
+const ADDRESS = /^url_bar$|search or type|address bar|search duckduckgo/i;
+
+async function typeAddress(name) {
+  await press(ADDRESS, 1800);
+  await look(`${name}-focus`);
+  shell('input text "cl"');
+  await sleep(2500);
+  const list = await look(name);
+  await back(700);
+  if (items().some(({ id, text }) => id === 'url_bar' && text === 'cl')) await back(700);
+  return list;
+}
+
+async function longPress(pattern, name) {
+  const found = items().find(({ text, label }) => pattern.test(text) || pattern.test(label));
+  if (!found) return null;
+  shell(`input swipe ${Math.round(found.x)} ${Math.round(found.y)} ${Math.round(found.x)} ${Math.round(found.y)} 900`);
+  await sleep(2000);
+  const list = await look(name);
+  await back(900);
+  return list;
+}
+
 async function switchColours(rounds) {
   for (let round = 1; round <= rounds; round++) {
     for (const [colours, setting] of [['dark', 'yes'], ['light', 'no']]) {
@@ -369,6 +392,11 @@ async function phoneTour() {
     const list = await look('3-new-tab');
     check('The new tab page shows', running() && list.length > 3, words(list));
     clean('The new tab page', list);
+  });
+  await step('Typing an address', async () => {
+    const list = await typeAddress('3-typing');
+    check('Typing an address shows suggestions', list.length > 4, words(list));
+    clean('The suggestions', list);
   });
   for (const [name, item, expected] of [
     ['History', /^history$/i, /history/i],
@@ -402,6 +430,21 @@ async function phoneTour() {
     const asked = await look('4-question');
     await press(/^(cancel|ok)$/i, 1500);
     check('Boxes from a page can be closed', /Really/.test(words(asked)) && !/Really/.test(words(items())), words(asked));
+  });
+  if (!translated) await step('Small windows over a page', async () => {
+    openPage();
+    await until(has(/Ask me|Aw, Snap/), 12000);
+    await press(/^location_bar_status_icon$|location_bar_status/i, 2500);
+    const info = await look('4-site-info');
+    check('The site info opens', /connection|permissions|cookies|secure/i.test(words(info)), words(info));
+    await back(1200);
+    const held = await longPress(/^Clouds explained$/, '4-long-press');
+    check('A long press opens a menu', held && /new tab|copy/i.test(words(held)), held ? words(held) : 'link not found');
+    await press(/^Find me$/, 2500);
+    const asked = await look('4-permission');
+    check('A permission question shows', /location/i.test(words(asked)), words(asked));
+    await back(1200);
+    await typeAddress('4-typing');
   });
   await step('The menu opens', async () => {
     await openMenu();
@@ -449,6 +492,9 @@ async function phoneTour() {
     await look('9-dark-menu');
     await back();
     if (!translated) await showLists('dark');
+    openPage();
+    await until(has(/Ask me|Aw, Snap/), 12000);
+    await typeAddress('9-dark-typing');
     await openMenu();
     await pressInList(/^settings$/i);
     await sleep(3500);
@@ -554,6 +600,10 @@ async function tabletTour() {
     check('The sidebar has its four buttons', ['bookmarks', 'history', 'downloads', 'settings'].every((name) => list.some(({ text, label }) => new RegExp(`^${name}$`, 'i').test(text || label))), words(list), 600);
     check('The bar has the sidebar and split buttons', /show or hide the sidebar/i.test(words(list)) && /split view/i.test(words(list)), words(list), 600);
     clean('The tablet home page', list);
+  });
+  await step('Typing on the tablet', async () => {
+    const list = await typeAddress('t01-typing');
+    check('Typing on the tablet shows suggestions', list.length > 4, words(list), 500);
   });
   await step('The tablet menu', async () => {
     await openMenu();

@@ -24,7 +24,7 @@ jobs:
         include:
           - { kind: phone, device: pixel_5, spare: pixel_4, api: 36 }
           - { kind: tablet, device: pixel_tablet, spare: Nexus 10, api: 36 }
-    timeout-minutes: 45
+    timeout-minutes: 60
     permissions:
       contents: write
       actions: read
