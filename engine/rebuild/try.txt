@@ -25,3 +25,4 @@
 51445134915 2026-12-23 Clear dialogs, extensions button and YouTube in front
 51477743424 2026-12-24 New glass, tabs, Autohide and OLED pages
 51596702572 2026-12-24 Autohide, sidebar and softer colours
+51644106408 2026-12-24 The version with every fix
