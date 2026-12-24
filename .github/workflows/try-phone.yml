@@ -16,13 +16,14 @@ concurrency:
 
 jobs:
   try:
-    name: Android ${{ matrix.phone.android }}
+    name: ${{ matrix.kind }}
     runs-on: ubuntu-latest
     strategy:
       fail-fast: false
       matrix:
-        phone:
-          - { android: '16', api: 36 }
+        include:
+          - { kind: phone, device: pixel_5, spare: pixel_4, api: 36 }
+          - { kind: tablet, device: pixel_tablet, spare: Nexus 10, api: 36 }
     timeout-minutes: 45
     permissions:
       contents: write
@@ -45,9 +46,6 @@ jobs:
           app="$(ls app/*.apk | head -n 1)"
           { "${tools}/apksigner" verify --print-certs "${app}" | head -4; "${tools}/aapt2" dump badging "${app}" | grep -E '^(package|sdkVersion|minSdkVersion|targetSdkVersion|application-label:|native-code)'; ls -la app; } > about.txt 2>&1
           "${tools}/aapt2" dump badging "${app}" | grep -oE "uses-permission: name='[^']+'" | cut -d"'" -f2 | sort > permissions.txt
-          "${tools}/aapt2" dump resources "${app}" > resources.txt 2>&1 || true
-          { grep -nE 'font/kite|style/TextAppearance(\.MediumStyle|\.Headline)?$' -A 6 resources.txt | cut -c1-150 | head -n 70; for name in $(grep -E 'font/kite_ui(_medium)?$' -A 2 resources.txt | grep -oE 'res/[^ ]+' | sort -u); do "${tools}/aapt2" dump xmltree --file "${name}" "${app}"; done; unzip -l "${app}" | grep -iE '\.ttf|\.otf'; } > letters.txt 2>&1 || true
-          echo "::notice title=The letters::$(sed -e 's/%/%25/g' letters.txt | awk '{printf "%s%%0A", $0}')"
           echo "::notice title=The app::$(sed -e 's/%/%25/g' about.txt | awk '{printf "%s%%0A", $0}')"
       - name: Start phone
         run: |
@@ -55,11 +53,11 @@ jobs:
           sudo udevadm control --reload-rules
           sudo udevadm trigger --name-match=kvm
           export PATH="${ANDROID_HOME}/cmdline-tools/latest/bin:${ANDROID_HOME}/platform-tools:${ANDROID_HOME}/emulator:${PATH}"
-          image='system-images;android-${{ matrix.phone.api }};google_apis;x86_64'
+          image='system-images;android-${{ matrix.api }};google_apis;x86_64'
           export ANDROID_AVD_HOME="${RUNNER_TEMP}/phones"
           mkdir -p "${ANDROID_AVD_HOME}"
           sdkmanager --install emulator platform-tools "${image}" > /dev/null < /dev/null
-          echo no | avdmanager create avd -n kite -k "${image}" -d pixel_5
+          echo no | avdmanager create avd -n kite -k "${image}" -d '${{ matrix.device }}' || echo no | avdmanager create avd -n kite -k "${image}" -d '${{ matrix.spare }}'
           nohup emulator -avd kite -no-window -no-audio -no-boot-anim -no-snapshot -gpu swangle_indirect -memory 4096 -cores 4 -partition-size 8192 > emulator.log 2>&1 &
           sleep 8
           if ! pgrep -f 'avd kite' > /dev/null; then echo "::error title=The phone did not start::$(tail -c 900 emulator.log | tr '\n' ' ')"; exit 1; fi
@@ -68,7 +66,12 @@ jobs:
           adb shell settings put global window_animation_scale 0
           echo "${ANDROID_HOME}/platform-tools" >> "$GITHUB_PATH"
       - name: Run test
-        run: node tools/try-phone.mjs "$(ls app/*.apk | head -n 1)" shots
+        run: node tools/try-phone.mjs "$(ls app/*.apk | head -n 1)" shots ${{ matrix.kind }}
+      - name: Check letters
+        if: ${{ !cancelled() }}
+        run: |
+          python3 -m pip install --quiet --break-system-packages pillow==13.0.0
+          python3 tools/try-letters.py shots "$(ls app/*.apk | head -n 1)" phone-letters.ttf
       - name: Upload screenshots
         if: ${{ always() }}
         run: |
@@ -76,12 +79,12 @@ jobs:
           cp about.txt permissions.txt shots/ || true
           { grep -v VkPhysicalDevice emulator.log | tail -n 150; pgrep -af 'avd kite' || echo 'phone is off'; free -m; sudo dmesg | grep -iE 'oom|killed|segfault' | tail -n 10; } > shots/emulator.txt 2>&1 || true
           cp -r shots "${RUNNER_TEMP}/shots"
-          git checkout -q --orphan phone-pictures-${{ matrix.phone.api }}
+          git checkout -q --orphan ${{ matrix.kind }}-pictures-${{ matrix.api }}
           git rm -rqf . > /dev/null
           rm -rf ./*
           cp "${RUNNER_TEMP}"/shots/* .
           git config user.name "github-actions[bot]"
           git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
           git add -A
-          git commit -qm "Pictures of the latest app"
-          git push -qf origin phone-pictures-${{ matrix.phone.api }}
+          git commit -qm "Pictures of the latest app on a ${{ matrix.kind }}"
+          git push -qf origin ${{ matrix.kind }}-pictures-${{ matrix.api }}

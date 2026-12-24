@@ -3,54 +3,80 @@ import { createServer } from 'node:http';
 import { createWriteStream, mkdirSync, readFileSync, writeFileSync } from 'node:fs';
 import { join } from 'node:path';
 
-const [app, folder] = process.argv.slice(2);
+const [app, folder, device = 'phone'] = process.argv.slice(2);
 const packageName = 'io.github.rl_realhyper.kite';
+const TEST_PAGE = 'http://10.0.2.2:8099/';
+const FLAGS_FILE = '/data/local/tmp/chrome-command-line';
+const PAGE_FLAGS = ['--enable-low-end-device-mode', '--enable-low-end-device-mode --js-flags=--jitless'];
 const results = [];
 const notes = [];
+const times = [];
+const written = [];
 mkdirSync(folder, { recursive: true });
 
 const sleep = (ms) => new Promise((done) => setTimeout(done, ms));
 const adb = (...args) => spawnSync('adb', args, { encoding: 'utf8', maxBuffer: 1 << 28, timeout: 240000 });
 const shell = (command) => adb('shell', command).stdout ?? '';
 const translated = app.includes('arm64');
-function check(name, ok, detail = '') {
+function check(name, ok, detail = '', room = 300) {
   const untestable = !ok && translated && /Aw, Snap/.test(String(detail));
-  results.push({ name, ok: Boolean(ok), untestable, detail: String(detail).slice(0, 300) });
-  console.log(ok ? 'OK' : untestable ? 'NOT TESTABLE' : 'NOT OK', name, String(detail).slice(0, 200));
+  results.push({ name, ok: Boolean(ok), untestable, detail: String(detail).slice(0, room) });
+  console.log(ok ? 'OK' : untestable ? 'NOT TESTABLE' : 'NOT OK', name, String(detail).slice(0, room));
 }
 
 function picture(name) {
   writeFileSync(join(folder, `${name}.png`), execFileSync('adb', ['exec-out', 'screencap', '-p'], { maxBuffer: 1 << 27 }));
 }
 
-function screenText() {
-  for (let turn = 0; turn < 4; turn++) {
-    const xml = shell('rm -f /sdcard/view.xml; uiautomator dump /sdcard/view.xml >/dev/null 2>&1; cat /sdcard/view.xml 2>/dev/null');
-    if (xml.includes(`package="${packageName}"`) || xml.includes('permissioncontroller')) return xml;
-  }
-  return '';
-}
+const dump = () => shell('rm -f /sdcard/view.xml; uiautomator dump /sdcard/view.xml >/dev/null 2>&1; cat /sdcard/view.xml 2>/dev/null');
+const nodesOf = (xml) => [...xml.matchAll(/<node [^>]*>/g)].map(([node]) => {
+  const value = (key) => node.match(new RegExp(` ${key}="([^"]*)"`))?.[1] ?? '';
+  const [left, top, right, bottom] = (value('bounds').match(/\d+/g) ?? [0, 0, 0, 0]).map(Number);
+  return { from: value('package'), kind: value('class').split('.').pop(), text: value('text'), label: value('content-desc'), id: value('resource-id').split('/').pop(), box: [left, top, right, bottom], x: (left + right) / 2, y: (top + bottom) / 2 };
+});
 
 function items() {
-  const xml = screenText();
-  return [...xml.matchAll(/<node [^>]*>/g)].map(([node]) => {
-    const value = (key) => node.match(new RegExp(` ${key}="([^"]*)"`))?.[1] ?? '';
-    const [left, top, right, bottom] = (value('bounds').match(/\d+/g) ?? [0, 0, 0, 0]).map(Number);
-    return { from: value('package'), text: value('text'), label: value('content-desc'), id: value('resource-id').split('/').pop(), x: (left + right) / 2, y: (top + bottom) / 2 };
-  }).filter(({ from }) => from === packageName || from.includes('permissioncontroller'));
+  for (let turn = 0; turn < 4; turn++) {
+    const nodes = nodesOf(dump());
+    const wait = nodes.find(({ id }) => id === 'aerr_wait');
+    if (wait) {
+      notes.push('Android said that Kite isn’t responding; pressed Wait');
+      shell(`input tap ${Math.round(wait.x)} ${Math.round(wait.y)}`);
+      spawnSync('sleep', ['3']);
+      continue;
+    }
+    const ours = nodes.filter(({ from }) => from === packageName || from.includes('permissioncontroller'));
+    if (ours.length) return ours;
+  }
+  return [];
 }
 
 const words = (list) => list.map(({ text, label }) => text || label).filter(Boolean).join(' · ');
-const tap = async ({ x, y }, wait = 2500) => { shell(`input tap ${Math.round(x)} ${Math.round(y)}`); await sleep(wait); };
-const back = async (wait = 1500) => { shell('input keyevent 4'); await sleep(wait); };
+const has = (pattern) => (list) => pattern.test(words(list));
+const tap = async ({ x, y }, wait = 1500) => { shell(`input tap ${Math.round(x)} ${Math.round(y)}`); await sleep(wait); };
+const back = async (wait = 1000) => { shell('input keyevent 4'); await sleep(wait); };
 const running = () => shell(`pidof ${packageName}`).trim();
 
-async function look(name) {
-  picture(name);
-  const list = items();
-  notes.push(`${name}: ${words(list).slice(0, 900)}`);
+async function until(done, limit) {
+  const end = Date.now() + limit;
+  let list = items();
+  while (!done(list) && Date.now() < end) {
+    await sleep(500);
+    list = items();
+  }
   return list;
 }
+
+function show(name, list) {
+  picture(name);
+  notes.push(`${name}: ${words(list).slice(0, 900)}`);
+  for (const { kind, text, box } of list) {
+    if (/^[\p{L}\p{N} ’'.,&-]{5,44}$/u.test(text) && /TextView|Button|EditText/.test(kind)) written.push({ picture: `${name}.png`, text, box });
+  }
+  return list;
+}
+
+const look = (name) => show(name, items());
 
 async function press(pattern, wait) {
   const found = items().find(({ text, label, id }) => pattern.test(text) || pattern.test(label) || pattern.test(id));
@@ -59,28 +85,118 @@ async function press(pattern, wait) {
 }
 
 function clean(place, list) {
-  const left = list.map(({ text, label }) => text || label).filter((each) => /\b(chrome|chromium|google|gemini|sign in)\b/i.test(each) && !/^chrome:\/\//.test(each) && !/Kite Authors and The Chromium Authors|gone Incognito|won.t see your activity/.test(each));
+  const left = list.map(({ text, label }) => text || label).filter((each) => /\b(chrome|chromium|google|gemini|sign in)\b/i.test(each) && !/^chrome:\/\//.test(each) && !/Kite Authors and The Chromium Authors|gone Incognito|won.t see your activity|command-line file/.test(each));
   check(`${place} only names Kite`, !left.length, left.join(' · '));
 }
 
 const inFront = () => /ResumedActivity[^\n]*/.exec(shell('dumpsys activity activities'))?.[0].includes(packageName);
+const MENU_BUTTON = /menu_button$|customi[sz]e and control|more options/i;
+
+function screen() {
+  const [, width, height] = shell('dumpsys window displays').match(/cur=(\d+)x(\d+)/) ?? [0, 1080, 2340];
+  return { width: Number(width), height: Number(height) };
+}
+
+const swipeUp = async (from = 0.8, to = 0.35) => {
+  const { width, height } = screen();
+  shell(`input swipe ${Math.round(width / 2)} ${Math.round(height * from)} ${Math.round(width / 2)} ${Math.round(height * to)} 300`);
+  await sleep(900);
+};
+
+function setFlags(flags) {
+  shell(flags ? `echo "chrome ${flags}" > ${FLAGS_FILE}; chmod 644 ${FLAGS_FILE}` : `rm -f ${FLAGS_FILE}`);
+}
+
+const openPage = (address = TEST_PAGE) => shell(`am start -a android.intent.action.VIEW -d ${address} -p ${packageName}`);
+
+async function start(flags = '', address = '') {
+  shell(`am force-stop ${packageName}`);
+  setFlags(flags);
+  if (address) openPage(address);
+  else shell(`monkey -p ${packageName} -c android.intent.category.LAUNCHER 1`);
+  await sleep(5000);
+  return until((list) => list.length > 3, 45000);
+}
 
 async function openMenu() {
   if (!inFront()) {
     shell(`monkey -p ${packageName} -c android.intent.category.LAUNCHER 1`);
-    await sleep(6000);
+    await sleep(3000);
   }
-  if (!await press(/menu_button$|customi[sz]e and control/i)) await press(/more options/i);
+  await until((list) => list.some(({ label, id }) => MENU_BUTTON.test(label) || MENU_BUTTON.test(id)), 8000);
+  return press(MENU_BUTTON, 1300);
 }
 
 async function pressInList(pattern) {
   for (let turn = 0; turn < 5; turn++) {
-    if (await press(pattern, 7000)) return true;
-    if (turn === 1) await press(/^more$/i, 1500);
-    shell('input swipe 540 1900 540 900 300');
-    await sleep(1000);
+    if (await press(pattern, 1800)) return true;
+    if (turn === 1) await press(/^more$/i, 1200);
+    await swipeUp();
   }
   return false;
+}
+
+const menuIsOpen = (list) => list.some(({ text }) => /^(leaves no history|history and cookies|start fresh)$/i.test(text));
+
+const stripped = (line) => line.replace(/^\S+ \S+\s+\d+\s+\d+ \w \S+\s*: ?/, '').trim();
+
+function crashes() {
+  const lines = shell('logcat -d -b crash -v threadtime').split('\n').filter((line) => /AndroidRuntime|DEBUG/.test(line));
+  const ours = [];
+  let pages = 0;
+  let current = null;
+  const finish = () => {
+    if (!current) return;
+    const process = current.name.trim();
+    if (process.includes('sandboxed_process') || (process !== packageName && current.translator)) pages++;
+    else if (process.startsWith(packageName)) ours.push(current.lines.join('\n'));
+    current = null;
+  };
+  for (const line of lines) {
+    const text = stripped(line);
+    if (/FATAL EXCEPTION/.test(text) || /^\*\*\* \*\*\* \*\*\*/.test(text)) {
+      finish();
+      current = { name: '', lines: [], translator: false };
+      continue;
+    }
+    if (!current) continue;
+    const name = text.match(/^Process: ([^,]+), PID/)?.[1] ?? text.match(/^Cmdline: (\S+)/)?.[1];
+    if (name) current.name = name;
+    if (/libndk_translation/.test(text)) current.translator = true;
+    if (current.lines.length < 9 && /^(at |#0|Caused by|signal |Abort message|[\w.$]+(Exception|Error)\b)/.test(text)) current.lines.push(text.slice(0, 190));
+  }
+  finish();
+  return { ours, pages };
+}
+
+function freeze() {
+  const last = shell('dumpsys activity lastanr');
+  const when = last.match(/ANR time: ([^\n]+)/)?.[1];
+  if (!when) return null;
+  const who = shell('logcat -d -b system,main -v brief | grep "ANR in" | tail -n 1').match(/ANR in (\S+)/)?.[1] ?? packageName;
+  if (!who.startsWith(packageName)) return null;
+  const traces = shell('dumpsys activity lastanr-traces');
+  const full = traces.includes('"main"') ? traces : shell('cat "/data/anr/$(ls -t /data/anr | head -n 1)" 2>/dev/null');
+  const mine = full.split(/^----- pid /m).find((part) => part.includes(`Cmd line: ${packageName}\n`)) ?? full;
+  const main = mine.slice(Math.max(0, mine.indexOf('"main" '))).split('\n\n')[0].split('\n').filter((line) => !/^\s+\|/.test(line));
+  const reason = last.match(/Reason: ([^\n]+)/)?.[1] ?? '';
+  writeFileSync(join(folder, 'anr.txt'), full.slice(0, 700000));
+  return { when, text: [reason.trim(), ...main.slice(0, 18).map((line) => line.trim())].filter(Boolean).join('\n') };
+}
+
+let crashesSeen = 0;
+let freezeSeen = '';
+function watch(name) {
+  const { ours } = crashes();
+  for (const crash of ours.slice(crashesSeen)) {
+    check(`KITE CRASHED during "${name}"`, false, crash, 1200);
+    console.log(`::error title=Kite crashed during ${name}::${crash.replace(/%/g, '%25').replace(/\n/g, '%0A')}`);
+  }
+  crashesSeen = ours.length;
+  const frozen = freeze();
+  if (!frozen || frozen.when === freezeSeen) return;
+  freezeSeen = frozen.when;
+  check(`KITE FROZE during "${name}"`, false, frozen.text, 1600);
 }
 
 const phoneIsOn = () => adb('get-state').stdout?.trim() === 'device';
@@ -89,6 +205,7 @@ const statusBar = () => {
   const hole = shell('dumpsys display').match(/DisplayCutout\{insets=Rect\(\d+, (\d+)/);
   return { bar: Number(bars?.[1] ?? 0), hole: Number(hole?.[1] ?? 0) };
 };
+const cameraHole = () => (shell('dumpsys display').match(/DisplayCutout\{insets=Rect\((\d+), (\d+) - (\d+), (\d+)\)/) ?? []).slice(1).some((side) => Number(side) > 0);
 
 let opened = false;
 let phoneLost = false;
@@ -99,225 +216,395 @@ async function step(name, work) {
     check('The test phone stays on', false, `it shut down before: ${name}`);
     return;
   }
+  const from = Date.now();
   try { await work(); } catch (error) { check(name, false, error.message); }
+  watch(name);
+  times.push(`${Math.round((Date.now() - from) / 1000)} s ${name}`);
 }
 
-const page = '<!doctype html><meta name=viewport content="width=device-width"><title>Test page</title><h1>Test page</h1><p>Kite on a phone</p><button style="font-size:20px;padding:12px" onclick="confirm(\'Really?\')">Ask me</button><div class="adsbygoogle" style="height:60px;background:orange">Ad</div><script src="https://securepubads.g.doubleclick.net/tag/js/gpt.js" onload="document.title=\'Ad loaded\'" onerror="document.title=\'Ad blocked\'"></script>';
+const page = `<!doctype html><meta name=viewport content="width=device-width"><title>Test page</title>
+<style>body{margin:0;font:18px/1.6 sans-serif;color:#13233f;background:linear-gradient(#fff,#cfe3ff)}section{padding:28px 24px;min-height:60vh}section:nth-child(even){background:#1d7a5f;color:#fff}section:nth-child(3n){background:#b4532a;color:#fff}</style>
+<section><h1>Test page</h1><p>Kite on a phone</p><button style="font-size:20px;padding:12px" onclick="confirm('Really?')">Ask me</button><div class="adsbygoogle" style="height:60px;background:orange">Ad</div></section>
+${Array.from({ length: 8 }, (_, part) => `<section><h2>Part ${part + 2}</h2><p>Colours under the bar show whether the glass lets the page through.</p></section>`).join('')}
+<script src="https://securepubads.g.doubleclick.net/tag/js/gpt.js" onload="document.title='Ad loaded'" onerror="document.title='Ad blocked'"></script>`;
 const server = createServer((_, answer) => answer.writeHead(200, { 'content-type': 'text/html' }).end(page)).listen(8099);
 
-notes.push(`Phone: Android ${shell('getprop ro.build.version.release').trim()}, ${shell('getprop ro.product.cpu.abilist').trim()}`);
+notes.push(`Phone: Android ${shell('getprop ro.build.version.release').trim()}, ${shell('getprop ro.product.model').trim()}, ${shell('getprop ro.product.cpu.abilist').trim()}`);
 const installed = adb('install', '-r', app);
 check('The app installs', /Success/.test(installed.stdout), `${installed.stdout} ${installed.stderr}`.trim());
-if (app.includes('arm64')) shell('echo "chrome --js-flags=--jitless" > /data/local/tmp/chrome-command-line');
-let bar = statusBar();
-notes.push(`Status bar ${bar.bar}, camera hole ${bar.hole}`);
-if (bar.bar < bar.hole) {
-  adb('reboot');
+
+async function becomeRoot() {
+  adb('root');
+  await sleep(2500);
   adb('wait-for-device');
-  for (let turn = 0; turn < 60 && shell('getprop sys.boot_completed').trim() !== '1'; turn++) await sleep(3000);
-  await sleep(15000);
-  bar = statusBar();
-  notes.push(`After a restart: status bar ${bar.bar}, camera hole ${bar.hole}`);
+  notes.push(`Root: ${shell('id -u').trim() === '0'}`);
 }
+
+async function hideCameraHole() {
+  if (!cameraHole()) return;
+  const overlays = shell('cmd overlay list').split('\n').filter((line) => /cutout|emulation\.pixel/i.test(line));
+  for (const line of overlays) {
+    const name = line.trim().split(/\s+/).pop();
+    if (/^\s*\[x\]/.test(line)) shell(`cmd overlay disable --user 0 ${name}`);
+  }
+  const none = overlays.map((line) => line.trim().split(/\s+/).pop()).find((name) => /noCutout/i.test(name));
+  if (none) shell(`cmd overlay enable-exclusive --user 0 --category ${none}`);
+  await sleep(1500);
+  notes.push(`Camera hole left: ${cameraHole()}, overlays: ${overlays.map((line) => line.trim()).join(', ')}`);
+}
+
+if (device === 'phone') {
+  let bar = statusBar();
+  notes.push(`Status bar ${bar.bar}, camera hole ${bar.hole}`);
+  if (bar.bar < bar.hole) {
+    adb('reboot');
+    adb('wait-for-device');
+    for (let turn = 0; turn < 60 && shell('getprop sys.boot_completed').trim() !== '1'; turn++) await sleep(3000);
+    await sleep(15000);
+    bar = statusBar();
+    notes.push(`After a restart: status bar ${bar.bar}, camera hole ${bar.hole}`);
+  }
+}
+await becomeRoot();
 shell('settings put global animator_duration_scale 0');
-shell('logcat -c');
+shell('logcat -c; logcat -b crash -c');
 const live = createWriteStream(join(folder, 'live.txt'));
 const watcher = spawn('adb', ['logcat', '-v', 'time', '*:I'], { stdio: ['ignore', 'pipe', 'ignore'] });
 watcher.stdout.pipe(live);
 
-await step('The app opens', async () => {
-  shell(`monkey -p ${packageName} -c android.intent.category.LAUNCHER 1`);
-  await sleep(25000);
-  const list = await look('1-first-start');
-  opened = Boolean(running()) && list.length > 3;
-  check('The app opens', opened, words(list));
-});
-await step('The first start can be finished', async () => {
+async function finishFirstStart() {
   let before = '';
   for (let turn = 1; turn <= 6; turn++) {
-    const next = await press(/^(get started|start|next|continue|accept.*|skip|done|finish|no thanks|not now|open kite|start browsing|allow|don.t allow)$/i, 3000);
+    const next = await press(/^(get started|start|next|continue|accept.*|skip|done|finish|no thanks|not now|open kite|start browsing|allow|don.t allow)$/i, 1500);
     if (!next) break;
     notes.push(`Pressed ${next.text || next.label}`);
     const now = words(await look(`2-start-${turn}`));
     if (now === before) { check(`"${next.text || next.label}" can be pressed`, false, now); break; }
     before = now;
   }
-});
-await step('The new tab page shows', async () => {
-  const list = await look('3-new-tab');
-  check('The new tab page shows', running() && list.length > 3, words(list));
-  clean('The new tab page', list);
-});
-await step('A page opens', async () => {
-  shell(`am start -a android.intent.action.VIEW -d http://10.0.2.2:8099/ -p ${packageName}`);
-  await sleep(12000);
-  const list = await look('4-page');
-  check('A page opens', /Kite on a phone|Test page/.test(words(list)), words(list));
-  clean('A page', list);
-});
-await step('Boxes from a page can be closed', async () => {
-  if (!await press(/^Ask me$/, 3000)) return check('Boxes from a page can be closed', false, words(items()));
-  const asked = await look('4-question');
-  await press(/^(cancel|ok)$/i, 2500);
-  check('Boxes from a page can be closed', /Really/.test(words(asked)) && !/Really/.test(words(items())), words(asked));
-});
-await step('The menu opens', async () => {
+}
+
+async function firstStart() {
+  await step('The app opens', async () => {
+    const list = show('1-first-start', await start());
+    opened = Boolean(running()) && list.length > 3;
+    check('The app opens', opened, words(list));
+  });
+  await step('The first start can be finished', finishFirstStart);
+}
+
+let pageFlags = '';
+async function findPageFlags() {
+  for (const flags of translated ? PAGE_FLAGS : ['']) {
+    pageFlags = flags;
+    await start(flags, TEST_PAGE);
+    const list = await until(has(/Kite on a phone|Aw, Snap/), 25000);
+    if (/Kite on a phone/.test(words(list))) {
+      notes.push(`Web pages work${flags ? ` with ${flags}` : ''}`);
+      return list;
+    }
+  }
+  notes.push('Web pages crash on this test phone');
+  pageFlags = PAGE_FLAGS[0];
+  return items();
+}
+
+async function openFromMenu(name, item, expected) {
   await openMenu();
-  const list = await look('5-menu');
-  check('The menu opens', /make it yours/i.test(words(list)), words(list));
-  clean('The menu', list);
-  shell('input swipe 540 1900 540 500 300');
-  await sleep(1200);
-  await press(/^more$/i, 1500);
-  shell('input swipe 540 1900 540 500 300');
-  await sleep(1200);
-  const rest = await look('5-menu-end');
-  clean('The end of the menu', rest);
+  const found = await pressInList(item);
+  const list = await until((now) => !menuIsOpen(now) && (expected.test(words(now)) || /Aw, Snap/.test(words(now))), 9000);
+  show(`6-${name.toLowerCase().replaceAll(' ', '-')}`, list);
+  check(`${name} opens`, found && running() && expected.test(words(list)) && !/Aw, Snap/.test(words(list)), words(list));
+  clean(name, list);
   await back();
-});
-for (const [name, item, expected] of [
-  ['Settings', /^settings$/i, /make it yours|shield|appearance|search/i],
-  ['Make it yours', /^make it yours$/i, /look|appearance|theme|colou?r/i],
-  ['Sync', /^sync$/i, /sync|code|device/i],
-  ['VPN', /^vpn$/i, /mullvad|vpn/i],
-  ['Workspaces', /^workspaces$/i, /workspace/i],
-  ['Containers', /^containers$/i, /container/i],
-  ['History', /^history$/i, /history/i],
-  ['Downloads', /^downloads$/i, /download/i],
-  ['Bookmarks', /^bookmarks$/i, /bookmark/i],
-  ['Delete browsing data', /^(delete browsing data|delete data)$/i, /delete|time/i],
-]) {
-  await step(`${name} opens`, async () => {
+}
+
+async function switchColours(rounds) {
+  for (let round = 1; round <= rounds; round++) {
+    for (const [colours, setting] of [['dark', 'yes'], ['light', 'no']]) {
+      const before = running();
+      shell(`cmd uimode night ${setting}`);
+      await sleep(3500);
+      check(`A page stays open when the phone turns ${colours}, round ${round}`, running() && running() === before, before ? 'the app was started again' : 'the app was not running');
+    }
+  }
+}
+
+async function phoneTour() {
+  await firstStart();
+  await step('The new tab page shows', async () => {
+    const list = await look('3-new-tab');
+    check('The new tab page shows', running() && list.length > 3, words(list));
+    clean('The new tab page', list);
+  });
+  for (const [name, item, expected] of [
+    ['History', /^history$/i, /history/i],
+    ['Downloads', /^downloads$/i, /download/i],
+    ['Bookmarks', /^bookmarks$/i, /bookmark/i],
+    ['Delete browsing data', /^(delete browsing data|delete data)$/i, /delete|time/i],
+  ]) await step(`${name} opens`, () => openFromMenu(name, item, expected));
+
+  await step('A page opens', async () => {
+    const list = show('4-page', await findPageFlags());
+    check('A page opens', /Kite on a phone|Test page/.test(words(list)), words(list));
+    clean('A page', list);
+  });
+  await step('The bar over a page', async () => {
+    await swipeUp(0.7, 0.3);
+    await sleep(900);
+    await look('4-page-scrolled');
+    const { width, height } = screen();
+    shell(`input swipe ${Math.round(width / 2)} ${Math.round(height * 0.4)} ${Math.round(width / 2)} ${Math.round(height * 0.55)} 300`);
+    await sleep(900);
+    await look('4-page-back-up');
+  });
+  await step('Boxes from a page can be closed', async () => {
+    openPage();
+    await until(has(/Ask me|Aw, Snap/), 12000);
+    if (!await press(/^Ask me$/, 2000)) return check('Boxes from a page can be closed', false, words(items()));
+    const asked = await look('4-question');
+    await press(/^(cancel|ok)$/i, 1500);
+    check('Boxes from a page can be closed', /Really/.test(words(asked)) && !/Really/.test(words(items())), words(asked));
+  });
+  await step('The menu opens', async () => {
     await openMenu();
-    const found = await pressInList(item);
-    const list = await look(`6-${name.toLowerCase().replaceAll(' ', '-')}`);
-    check(`${name} opens`, found && running() && expected.test(words(list)) && !/Aw, Snap/.test(words(list)), words(list));
-    clean(name, list);
+    const list = await look('5-menu');
+    clean('The menu', list);
+    await swipeUp(0.82, 0.22);
+    await press(/^more$/i, 1200);
+    await swipeUp(0.82, 0.22);
+    const rest = await look('5-menu-end');
+    check('The menu opens', menuIsOpen(list) && /make it yours/i.test(`${words(list)} ${words(rest)}`), `${words(list)} / ${words(rest)}`, 700);
+    clean('The end of the menu', rest);
+    await back(600);
     await back();
   });
-}
-await step('Shield can be switched off for a site', async () => {
-  shell(`am start -a android.intent.action.VIEW -d http://10.0.2.2:8099/ -p ${packageName}`);
-  await sleep(8000);
-  await openMenu();
-  const before = items().find(({ text }) => /^(on|off) for this site$/i.test(text))?.text;
-  await press(/^shield$/i, 5000);
-  await openMenu();
-  const after = items().find(({ text }) => /^(on|off) for this site$/i.test(text))?.text;
-  await look('6-shield');
-  check('Shield can be switched off for a site', before && after && before !== after, `${before} → ${after}`);
-  await press(/^shield$/i, 4000);
-});
-await step('Android settings open', async () => {
-  adb('root');
-  await sleep(4000);
-  shell(`am start -n ${packageName}/org.chromium.chrome.browser.settings.SettingsActivity`);
-  await sleep(6000);
-  let before = '';
-  for (let turn = 1; turn <= 5; turn++) {
-    const list = await look(`7-android-settings-${turn}`);
-    const now = words(list);
-    if (turn === 1) check('Android settings open', list.length > 6, now);
-    if (now === before) break;
-    before = now;
-    clean(`Android settings, part ${turn}`, list);
-    shell('input swipe 540 1900 540 700 400');
-    await sleep(1500);
-  }
   for (const [name, item, expected] of [
-    ['About', /^about /i, /version/i],
-    ['Search suggestions', /^show suggestions as you type$/i, /suggest/i],
-    ['Privacy and security', /^privacy and security$/i, /browsing data/i],
-  ]) {
-    shell(`am force-stop ${packageName}`);
-    shell(`am start -n ${packageName}/org.chromium.chrome.browser.settings.SettingsActivity`);
-    await sleep(8000);
-    const found = await pressInList(item);
-    const list = await look(`7-${name.toLowerCase().replaceAll(' ', '-')}`);
-    check(`${name} opens`, found && expected.test(words(list)), words(list));
-    clean(name, list);
-  }
-});
-await step('The tab overview opens', async () => {
-  shell(`am start -a android.intent.action.VIEW -d http://10.0.2.2:8099/ -p ${packageName}`);
-  await sleep(8000);
-  await press(/tab_switcher_button$|switch or close tabs|open tabs|see \d+ tabs/i, 3000);
-  const list = await look('8-tabs');
-  check('The tab overview opens', /close all|search your tabs|standard tabs/i.test(words(list)), words(list));
-  clean('The tab overview', list);
-  await press(/^\d+ (private|incognito).*|private tabs|incognito tabs/i, 2500);
-  clean('The private tabs', await look('8-tabs-private'));
-  if (/close all/i.test(words(list))) {
-    await press(/^done$/i, 3000);
-    check('Done leaves the tab overview', !/close all/i.test(words(items())), words(items()));
-  } else await back();
-});
-await step('Kite in the app list', async () => {
-  shell('input keyevent 3');
-  await sleep(2000);
-  shell('input swipe 540 1700 540 500 250');
-  await sleep(2500);
-  picture('8-app-list');
-});
-await step('Dark colours', async () => {
-  shell('cmd uimode night yes');
-  await sleep(4000);
-  shell(`am start -a android.intent.action.VIEW -d http://10.0.2.2:8099/ -p ${packageName}`);
-  await sleep(5000);
-  await look('9-dark');
-  check('It keeps running in dark colours', running());
-  shell('cmd uimode night no');
-  await sleep(2000);
-});
-await step('It works on a tablet', async () => {
-  shell('wm size 1600x2560');
-  shell('wm density 240');
-  shell('settings put system accelerometer_rotation 0');
-  shell('settings put system user_rotation 1');
-  await sleep(2000);
-  shell(`am force-stop ${packageName}`);
-  shell(`am start -a android.intent.action.VIEW -d http://10.0.2.2:8099/ -p ${packageName}`);
-  await sleep(14000);
-  const list = await look('9-tablet');
-  check('It works on a tablet', running() && list.length > 3, words(list));
-});
+    ['Settings', /^settings$/i, /make it yours|shield|appearance|search/i],
+    ['Make it yours', /^make it yours$/i, /look|appearance|theme|colou?r/i],
+    ['Sync', /^sync$/i, /sync|code|device/i],
+    ['VPN', /^vpn$/i, /mullvad|vpn/i],
+    ['Workspaces', /^workspaces$/i, /workspace/i],
+    ['Containers', /^containers$/i, /container/i],
+  ]) await step(`${name} opens`, () => openFromMenu(name, item, expected));
+  await step('Shield can be switched off for a site', async () => {
+    openPage();
+    await until(has(/Kite on a phone|Aw, Snap/), 12000);
+    const state = () => items().find(({ text }) => /^(on|off) for this site$/i.test(text))?.text;
+    await openMenu();
+    const before = state();
+    await press(/^shield$/i, 3500);
+    await openMenu();
+    const after = state();
+    await look('6-shield');
+    check('Shield can be switched off for a site', before && after && before !== after, `${before} → ${after}`);
+    await press(/^shield$/i, 3000);
+  });
+  await step('Dark and light with a page open', async () => {
+    openPage();
+    await until(has(/Kite on a phone|Aw, Snap/), 12000);
+    await sleep(2000);
+    await switchColours(2);
+    shell('cmd uimode night yes');
+    await sleep(3500);
+    await look('9-dark');
+    await openMenu();
+    await look('9-dark-menu');
+    await back();
+    shell('cmd uimode night no');
+    await sleep(2500);
+  });
 
-await step('A private tab opens', async () => {
-  shell('wm size reset; wm density reset; settings put system user_rotation 0');
-  shell(`am force-stop ${packageName}`);
-  shell(`monkey -p ${packageName} -c android.intent.category.LAUNCHER 1`);
-  await sleep(9000);
-  await openMenu();
-  const found = await press(/^private tab$/i, 1500);
-  const states = [];
-  for (let turn = 0; turn < 6; turn++) {
-    states.push(phoneIsOn() ? 'on' : 'off');
-    await sleep(1000);
+  await step('Android settings open', async () => {
+    const settings = `am start -n ${packageName}/org.chromium.chrome.browser.settings.SettingsActivity`;
+    shell(settings);
+    await until(has(/navigate up/i), 9000);
+    let before = '';
+    for (let turn = 1; turn <= 5; turn++) {
+      const list = await look(`7-android-settings-${turn}`);
+      const now = words(list);
+      if (turn === 1) check('Android settings open', list.length > 6, now);
+      if (now === before) break;
+      before = now;
+      clean(`Android settings, part ${turn}`, list);
+      await swipeUp(0.8, 0.3);
+    }
+    for (const [name, item, expected] of [
+      ['About', /^about /i, /version/i],
+      ['Search suggestions', /^show suggestions as you type$/i, /improve search/i],
+      ['Privacy and security', /^privacy and security$/i, /browsing data/i],
+    ]) {
+      shell(`am force-stop ${packageName}`);
+      shell(settings);
+      await until(has(/navigate up/i), 15000);
+      const found = await pressInList(item);
+      const list = show(`7-${name.toLowerCase().replaceAll(' ', '-')}`, await until(has(expected), 5000));
+      check(`${name} opens`, found && expected.test(words(list)), words(list));
+      clean(name, list);
+    }
+  });
+  await step('The tab overview opens', async () => {
+    await start('', TEST_PAGE);
+    await press(/tab_switcher_button$|switch or close tabs|open tabs|see \d+ tabs/i, 2000);
+    const list = await look('8-tabs');
+    check('The tab overview opens', /close all|search your tabs|standard tabs/i.test(words(list)), words(list));
+    clean('The tab overview', list);
+    await press(/^(\d+|no) (private|incognito).*|private tabs|incognito tabs/i, 1800);
+    clean('The private tabs', await look('8-tabs-private'));
+    if (/close all/i.test(words(list))) {
+      await press(/^done$/i, 2000);
+      check('Done leaves the tab overview', !/close all/i.test(words(items())), words(items()));
+    } else await back();
+  });
+  await step('Kite in the app list', async () => {
+    shell('input keyevent 3');
+    await sleep(1500);
+    await swipeUp(0.73, 0.21);
+    await sleep(1500);
+    picture('8-app-list');
+  });
+  await step('A private tab opens', async () => {
+    await start();
+    await openMenu();
+    const found = await press(/^private tab$/i, 2500);
+    const list = show('9-private-tab', await until(has(/private|incognito/i), 9000));
+    check('A private tab opens', found && running() && /private|incognito/i.test(words(list)), words(list));
+    clean('A private tab', list);
+  });
+}
+
+async function turn(portrait) {
+  shell('settings put system accelerometer_rotation 0');
+  for (const rotation of [0, 1]) {
+    shell(`settings put system user_rotation ${rotation}`);
+    await sleep(2500);
+    const { width, height } = screen();
+    if ((height > width) === portrait) return;
   }
-  notes.push(`Phone after opening a private tab: ${states.join(' ')}`);
-  const list = items();
-  check('A private tab opens', found && running() && /private|incognito/i.test(words(list)), words(list));
-  clean('A private tab', list);
-  notes.push(`Phone before the picture: ${phoneIsOn() ? 'on' : 'off'}`);
-  await look('9-private-tab');
-  notes.push(`Phone after the picture: ${phoneIsOn() ? 'on' : 'off'}`);
-});
+}
+
+function setBlack(on) {
+  const file = `/data/data/${packageName}/shared_prefs/${packageName}_preferences.xml`;
+  shell(`am force-stop ${packageName}`);
+  shell(`f=${file}; o=$(stat -c %u:%g $f); if grep -q '"kite_oled"' $f; then sed -i 's/name="kite_oled" value="[a-z]*"/name="kite_oled" value="${on}"/' $f; else sed -i 's#</map>#<boolean name="kite_oled" value="${on}" /></map>#' $f; fi; chown $o $f; chmod 660 $f; restorecon $f`);
+  notes.push(`Black theme: ${shell(`grep -o '"kite_oled" value="[a-z]*"' ${file}`).trim() || 'could not be set'}`);
+}
+
+async function tabletTour() {
+  const [, wide, high] = shell('wm size').match(/(\d+)x(\d+)/) ?? [0, 2560, 1600];
+  shell(Number(wide) > Number(high) ? 'wm size 1920x1200' : 'wm size 1200x1920');
+  shell('wm density 240');
+  await hideCameraHole();
+  await turn(false);
+  await firstStart();
+  const pressInSidebar = async (name, pattern, expected, file) => step(name, async () => {
+    const found = await press(pattern, 2000);
+    const list = show(file, await until(has(expected), 9000));
+    check(name, found && expected.test(words(list)), found ? words(list) : `not found on: ${words(list)}`);
+    clean(name, list);
+  });
+  const newTab = async () => { await press(/^new tab$/i, 1500); return until(has(/trackers? blocked/i), 8000); };
+
+  await step('The tablet home page', async () => {
+    const list = await look('t01-home');
+    check('The sidebar shows its room and the add button', /personal/i.test(words(list)) && /new tab/i.test(words(list)), words(list), 600);
+    check('The sidebar has its four buttons', ['bookmarks', 'history', 'downloads', 'settings'].every((name) => list.some(({ text, label }) => new RegExp(`^${name}$`, 'i').test(text || label))), words(list), 600);
+    check('The bar has the sidebar and split buttons', /show or hide the sidebar/i.test(words(list)) && /split view/i.test(words(list)), words(list), 600);
+    clean('The tablet home page', list);
+  });
+  await step('The tablet menu', async () => {
+    await openMenu();
+    const list = await look('t02-menu');
+    check('The tablet menu', menuIsOpen(list), words(list), 600);
+    clean('The tablet menu', list);
+    await back();
+  });
+  await step('A page on the tablet', async () => {
+    const list = show('t03-page', await findPageFlags());
+    check('A page on the tablet', /Kite on a phone/.test(words(list)), words(list));
+    await openMenu();
+    await look('t04-page-menu');
+    await back();
+  });
+  await step('The sidebar hides and comes back', async () => {
+    const button = /show or hide the sidebar/i;
+    const found = await press(button, 1500);
+    const hidden = await look('t05-sidebar-hidden');
+    check('The sidebar hides', found && !/personal/i.test(words(hidden)), words(hidden));
+    await press(button, 1500);
+    const shown = await look('t06-sidebar-back');
+    check('The sidebar comes back', /personal/i.test(words(shown)), words(shown));
+  });
+  await pressInSidebar('Settings from the sidebar', /^settings$/i, /make it yours|shield|Aw, Snap/i, 't07-settings');
+  await pressInSidebar('History from the sidebar', /^history$/i, /history/i, 't08-history');
+  await pressInSidebar('Private tabs from the sidebar', /^(\d+|no) private tabs?$|private tabs/i, /new private tab|incognito/i, 't09-private');
+  await pressInSidebar('Normal tabs from the sidebar', /^\d+ (standard )?tabs?$/i, /personal/i, 't10-normal-again');
+  await step('The tablet in dark', async () => {
+    await switchColours(1);
+    shell('cmd uimode night yes');
+    await sleep(3500);
+    await look('t11-dark-page');
+    await newTab();
+    await look('t12-dark-home');
+    await openMenu();
+    await look('t13-dark-menu');
+    await back();
+  });
+  await step('The tablet in black', async () => {
+    setBlack(true);
+    await start(pageFlags);
+    await newTab();
+    await look('t14-black-home');
+    await openMenu();
+    await look('t15-black-menu');
+    await back();
+    setBlack(false);
+    shell('cmd uimode night no');
+    await sleep(2000);
+  });
+  await step('The tablet upright', async () => {
+    await start(pageFlags, TEST_PAGE);
+    await turn(true);
+    await sleep(2500);
+    const list = await look('t16-upright');
+    check('The tablet upright', running() && list.length > 3, words(list));
+    await newTab();
+    await look('t17-upright-home');
+    await turn(false);
+  });
+  await step('Two windows side by side', async () => {
+    const found = await press(/split view/i, 6000);
+    const list = show('t18-split', items());
+    check('Two windows side by side', found && running() && /mode=multi-window|windowingMode=multi-window/.test(shell('dumpsys activity activities')), words(list));
+  });
+  await step('The tablet without test options', async () => {
+    const list = show('t19-plain', await start());
+    check('The tablet without test options', running() && list.length > 3, words(list));
+  });
+}
+
+if (device === 'tablet') await tabletTour();
+else await phoneTour();
 
 notes.push(`Status bar at the end ${JSON.stringify(statusBar())}`);
+notes.push(`Time per step\n${times.join('\n')}`);
 watcher.kill();
 await sleep(1000);
 live.end();
 const lines = readFileSync(join(folder, 'live.txt'), 'utf8').split('\n');
-writeFileSync(join(folder, 'live.txt'), lines.slice(-2500).join('\n'));
-const crashes = shell('logcat -d -b crash').trim() || lines.filter((line) => /F\/DEBUG|E\/AndroidRuntime/.test(line)).join('\n');
-const broken = [...crashes.matchAll(/>>> (\S+) <<</g)].map(([, name]) => name).filter((name) => name.startsWith(packageName));
-check('The app itself never crashed', !broken.some((name) => !name.includes('sandboxed_process')) && !/FATAL EXCEPTION/.test(crashes), broken.join(' · '));
-check('No page crashed', !broken.some((name) => name.includes('sandboxed_process')), `${/libndk_translation/.test(crashes) ? 'Aw, Snap: ' : ''}${broken.length} crashes${/libndk_translation/.test(crashes) ? ', inside the test phone’s own Arm translator' : ''}`);
-writeFileSync(join(folder, 'crash.txt'), crashes);
+writeFileSync(join(folder, 'live.txt'), lines.slice(-6000).join('\n'));
+const { ours, pages } = crashes();
+check('The app itself never crashed', !ours.length, `${ours.length} times`);
+check('Kite always answered', !freezeSeen, freezeSeen);
+check('No page crashed', !pages, `${translated ? 'Aw, Snap: ' : ''}${pages} page crashes${translated ? ', most of them where the test phone starts pages the way it can’t' : ''}`);
+writeFileSync(join(folder, 'crash.txt'), shell('logcat -d -b crash'));
 writeFileSync(join(folder, 'log.txt'), lines.filter((line) => / [WEF]\//.test(line)).filter((line) => /chromium|kite|AndroidRuntime|cr_/i.test(line)).slice(-400).join('\n'));
 writeFileSync(join(folder, 'results.json'), JSON.stringify(results, null, 1));
+writeFileSync(join(folder, 'letters.json'), JSON.stringify(written));
 writeFileSync(join(folder, 'notes.txt'), notes.join('\n\n'));
-const report = results.map(({ name, ok, untestable, detail }) => `${ok ? 'OK' : untestable ? 'NOT TESTABLE' : 'NOT OK'} ${name}${ok ? '' : ` (${detail})`}`).join('\n');
-console.log(`::notice title=Trying Kite on a phone::${report.replace(/%/g, '%25').replace(/\n/g, '%0A')}`);
+adb('pull', '/system/fonts/Roboto-Regular.ttf', join(folder, '..', 'phone-letters.ttf'));
+const urgent = ({ name }) => (/^KITE (CRASHED|FROZE)/.test(name) ? 0 : 1);
+const report = [...results].sort((one, other) => urgent(one) - urgent(other)).map(({ name, ok, untestable, detail }) => `${ok ? 'OK' : untestable ? 'NOT TESTABLE' : 'NOT OK'} ${name}${ok ? '' : ` (${detail})`}`).join('\n');
+console.log(`::notice title=Trying Kite on a ${device}::${report.replace(/%/g, '%25').replace(/\n/g, '%0A')}`);
 server.close();
 process.exit(0);

@@ -2,19 +2,21 @@ param(
   [Parameter(Mandatory)][string]$Setup,
   [Parameter(Mandatory)][string]$Msi,
   [Parameter(Mandatory)][string]$Product,
-  [Parameter(Mandatory)][string]$Shots
+  [Parameter(Mandatory)][string]$Shots,
+  [string]$Prefix = ''
 )
 $ErrorActionPreference = 'Stop'
 Add-Type -AssemblyName System.Drawing, System.Windows.Forms, UIAutomationClient, UIAutomationTypes
 New-Item -ItemType Directory -Force $Shots | Out-Null
 $results = [ordered]@{}
+$details = [ordered]@{}
 
 function Save-Screen([string]$Name) {
   $area = [Windows.Forms.SystemInformation]::VirtualScreen
   $picture = New-Object Drawing.Bitmap $area.Width, $area.Height
   $draw = [Drawing.Graphics]::FromImage($picture)
   $draw.CopyFromScreen($area.Location, [Drawing.Point]::Empty, $area.Size)
-  $picture.Save((Join-Path $Shots "$Name.png"))
+  $picture.Save((Join-Path $Shots "$Prefix$Name.png"))
   $draw.Dispose()
   $picture.Dispose()
 }
@@ -102,8 +104,10 @@ function Test-Changes {
   $move = Start-Process $Setup -ArgumentList "`"--move-to=$place`"" -PassThru
   $finished = $move.WaitForExit(240000)
   $moved = Join-Path $place "$Product\Application\chrome.exe"
+  $details['Kite moves to another folder'] = "finished $finished, code $(if ($finished) { $move.ExitCode } else { 'none' }), new program $(Test-Path $moved), old folder $(Test-Path $folder)$(if (Test-Path $folder) { ' with ' + ((Get-ChildItem $folder -Recurse -File -ErrorAction SilentlyContinue | Select-Object -First 6 | ForEach-Object { $_.Name }) -join ', ') }), new folder $((Get-ChildItem $place -Recurse -Depth 2 -ErrorAction SilentlyContinue | Select-Object -First 8 | ForEach-Object { $_.Name }) -join ', ')"
   $results['Kite moves to another folder'] = $finished -and $move.ExitCode -eq 0 -and (Test-Path $moved) -and -not (Test-Path $folder)
   $results['Bookmarks and settings stay after moving'] = Test-Path (Join-Path $data 'Local State')
+  $details['Shortcuts follow Kite to its new folder'] = "$(Get-Shortcuts $moved) to the new folder, $(Get-Shortcuts $program) to the old one"
   $results['Shortcuts follow Kite to its new folder'] = (Get-Shortcuts $moved) -gt 0 -and (Get-Shortcuts $program) -eq 0
   if (-not (Test-Path $moved)) { return }
   Start-Process $moved | Out-Null
@@ -139,7 +143,7 @@ function Test-Msi {
   Save-Screen 'windows-msi-1-welcome'
   Stop-Process -Id $window.Id -Force -ErrorAction SilentlyContinue
   Start-Sleep 2
-  $log = Join-Path $Shots 'msi.txt'
+  $log = Join-Path $Shots "${Prefix}msi.txt"
   $quiet = Start-Process msiexec.exe -ArgumentList '/i', "`"$Msi`"", '/qn', '/norestart', '/l*v', "`"$log`"" -PassThru -Wait
   $results['The MSI installs Kite'] = $quiet.ExitCode -eq 0 -and (Test-Path (Join-Path $env:ProgramFiles "$Product\chrome.exe"))
   if ($quiet.ExitCode -eq 0) { Remove-Item $log }
@@ -150,6 +154,6 @@ function Test-Msi {
 foreach ($test in 'Test-Setup', 'Test-Changes', 'Test-Msi') {
   try { & $test } catch { $results["$test ran"] = $false; Write-Output "::warning title=$test::$_" }
 }
-$results | ConvertTo-Json | Set-Content -Encoding utf8 (Join-Path $Shots 'windows.json')
-$results.GetEnumerator() | ForEach-Object { Write-Output "::notice title=$(if ($_.Value) { 'Passed' } else { 'Failed' })::$($_.Key)" }
+$results | ConvertTo-Json | Set-Content -Encoding utf8 (Join-Path $Shots "${Prefix}windows.json")
+$results.GetEnumerator() | ForEach-Object { Write-Output "::notice title=$(if ($_.Value) { 'Passed' } else { 'Failed' })::$($_.Key)$(if (-not $_.Value -and $details.Contains($_.Key)) { ' (' + $details[$_.Key] + ')' })" }
 if ($results.Values -contains $false) { exit 1 }

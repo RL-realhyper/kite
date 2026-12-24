@@ -2,10 +2,11 @@ import { spawn, spawnSync } from 'node:child_process';
 import { cpSync, createReadStream, existsSync, mkdirSync, mkdtempSync, readFileSync, readdirSync, statSync, writeFileSync } from 'node:fs';
 import { createServer } from 'node:http';
 import { homedir, tmpdir } from 'node:os';
-import { join } from 'node:path';
+import { dirname, join } from 'node:path';
 import { writeSampleProfiles } from './sample-profiles.mjs';
 
 const [program, shots = 'shots'] = process.argv.slice(2);
+const starter = join(dirname(program), 'kite');
 const sleep = (ms) => new Promise((done) => setTimeout(done, ms));
 const PORT = 9333;
 const results = [];
@@ -29,7 +30,7 @@ const notes = [];
 const kiteLines = [];
 
 function start() {
-  const started = spawn(program, ['--no-sandbox', '--enable-logging=stderr', '--log-level=1', `--remote-debugging-port=${PORT}`, `--user-data-dir=${profile}`, '--window-size=1280,860', '--window-position=0,0'], { stdio: ['ignore', 'ignore', 'pipe'], env: { ...process.env, XDG_CONFIG_HOME: settings } });
+  const started = spawn(existsSync(starter) ? starter : program, ['--no-sandbox', '--enable-logging=stderr', '--log-level=1', `--remote-debugging-port=${PORT}`, `--user-data-dir=${profile}`, '--window-size=1280,860', '--window-position=0,0'], { stdio: ['ignore', 'ignore', 'pipe'], env: { ...process.env, XDG_CONFIG_HOME: settings } });
   started.stderr.on('data', (data) => { for (const line of String(data).split('\n')) if (/Kite /.test(line)) kiteLines.push(line.slice(0, 300)); log = (log + String(data).split('\n').filter((line) => !NOISE.test(line)).join('\n')).slice(-20000); });
   started.on('exit', (code, signal) => { log += `\nKite stopped: code ${code}, signal ${signal}\n`; });
   return started;
