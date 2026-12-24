@@ -8,6 +8,7 @@ sys.path.insert(0, str(KITE / "engine"))
 
 import kite_colors
 import kite_dialogs
+import kite_extensions
 import kite_features
 import kite_glass
 import kite_icons
@@ -73,6 +74,7 @@ EDITS = [
     *kite_tabs.EDITS,
     *kite_pages.small_fix(KITE),
     *kite_translate.BUBBLE_EDITS,
+    *kite_extensions.SMALL_FIX,
     kite_updates.SMALL_FIX,
     *kite_sidebar.UPGRADES,
     *kite_sidebar.EDITS,

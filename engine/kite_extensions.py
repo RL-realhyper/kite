@@ -18,9 +18,29 @@ ADDRESSES = {
         "https://clients2.google.com/service/update2/crx",
     ),
     "extensions/common/api/_api_features.json": ("https://chromewebstore.google.com/*",),
+    "chrome/app/extensions_strings.grdp": ('href="https://chrome.google.com/webstore/category/extensions"',),
 }
 
+LIST_PAGE = "chrome/browser/resources/extensions/item_list.html.ts"
+NOTHING_FOUND = """    <div id="no-search-results" class="empty-list-message"
+"""
+NOTHING_YET = """    <div id="no-items" class="empty-list-message"
+        ?hidden="${!this.shouldShowEmptyItemsMessage_()}">
+      <span>$i18nRaw{noExtensionsOrApps}</span>
+    </div>
+""" + NOTHING_FOUND
+
+SMALL_FIX = [
+    [
+        "chrome/app/extensions_strings.grdp",
+        'href="https://chrome.9oo91e.qjz9zk/webstore/category/extensions"',
+        'href="https://chrome.google.com/webstore/category/extensions"',
+    ],
+    [LIST_PAGE, NOTHING_FOUND, NOTHING_YET],
+]
+
 EDITS = {
+    LIST_PAGE: [(NOTHING_FOUND, NOTHING_YET)],
     "extensions/browser/webstore_installer.cc": [
         (
             "base::FilePath* g_download_directory_for_tests = nullptr;\n\n[[maybe_unused]]\n",

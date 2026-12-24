@@ -489,6 +489,7 @@ export const changelog: ChangelogRelease[] = [
             date: '2026-12-24',
             changes: {
               Fixed: [
+                'The empty Extensions page says where to find extensions again',
                 'The search field on the extensions page no longer touches Developer mode.','The developer row on the extensions page no longer covers the sidebar.'],
             },
           },
