@@ -1,0 +1,26 @@
+name: Draft files
+
+on:
+  workflow_dispatch:
+  push:
+    branches: [main]
+    paths:
+      - .github/workflows/draft-files.yml
+      - engine/rebuild/draft.txt
+
+permissions:
+  contents: write
+
+jobs:
+  list:
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+    steps:
+      - name: List files
+        env:
+          GH_TOKEN: ${{ github.token }}
+          GH_REPO: ${{ github.repository }}
+        run: |
+          list="$(gh api "repos/${GH_REPO}/releases?per_page=30" --jq '.[] | select(.draft and (.tag_name | startswith("v"))) | .tag_name as $tag | .assets | sort_by(.name)[] | "\($tag) \(.updated_at[5:16]) \(.size / 1048576 | floor) MB \(.name)"')"
+          echo "${list}"
+          echo "::notice title=Files in the draft::$(echo "${list}" | sed -e 's/%/%25/g' | awk '{printf "%s%%0A", $0}')"
