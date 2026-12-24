@@ -221,7 +221,17 @@ jobs:
             hdiutil detach -quiet "${RUNNER_TEMP}/old"
             find "${RUNNER_TEMP}/app" -exec xattr -ds com.apple.FinderInfo {} + 2> /dev/null || true
             find "${RUNNER_TEMP}/app" -exec xattr -ds com.apple.ResourceFork {} + 2> /dev/null || true
-            codesign --verify --deep --strict "${RUNNER_TEMP}/app/${product}.app" 2>&1 | tee "${RUNNER_TEMP}/engine.log"
+            app="${RUNNER_TEMP}/app/${product}.app"
+            if [[ "$(codesign -d --entitlements - --xml "${app}" 2> /dev/null || true)" != *disable-library-validation* ]]; then
+              echo "::warning title=Signed again::$(basename "${image}") was signed the old way, so it was signed again before this test."
+              helpers="${app}/Contents/Frameworks/${product} Framework.framework/Helpers"
+              rm -rf "${RUNNER_TEMP}/wanted" && mkdir "${RUNNER_TEMP}/wanted"
+              codesign -d --entitlements "${RUNNER_TEMP}/wanted/app-entitlements.plist" --xml "${app}"
+              codesign -d --entitlements "${RUNNER_TEMP}/wanted/helper-renderer-entitlements.plist" --xml "${helpers}/${product} Helper (Renderer).app"
+              codesign -d --entitlements "${RUNNER_TEMP}/wanted/helper-gpu-entitlements.plist" --xml "${helpers}/${product} Helper (GPU).app"
+              bash kite/engine/macos/sign.sh "${app}" "${RUNNER_TEMP}/wanted" 2>&1 | tee "${RUNNER_TEMP}/engine.log"
+            fi
+            codesign --verify --deep --strict "${app}" 2>&1 | tee "${RUNNER_TEMP}/engine.log"
             bash kite/engine/macos/disk.sh "${RUNNER_TEMP}/app/${product}.app" "${product}" "kite/packaging/icons/${icon}.icns" "made/$(basename "${image}")" 2>&1 | tee "${RUNNER_TEMP}/engine.log"
           done
           ls -la raw made

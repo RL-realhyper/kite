@@ -14,7 +14,7 @@ const check = (title, ok, detail = '') => {
 };
 mkdirSync(shots, { recursive: true });
 
-const PAGE = `<!doctype html><title>Test page</title><h1>Test page</h1><p id="text">Kite on ${name}</p><div class="desktop-ad-banner" id="ad">Advert</div><a id="go" href="/landed?id=5&utm_source=test&fbclid=abc">Go</a>
+const PAGE = `<!doctype html><title>Test page</title><h1>Test page</h1><p id="text">Kite on ${name}</p><div class="desktop-ad-banner" id="ad">Advert</div><a id="go" href="http://landed.localhost:8098/landed?id=5&utm_source=test&fbclid=abc">Go</a>
 <script>const c=document.createElement('canvas');c.width=60;c.height=20;const d=c.getContext('2d');d.fillStyle='#357';d.fillRect(0,0,60,20);d.fillStyle='#fc3';d.font='14px serif';d.fillText('Kite',4,15);let h=0;for(const v of d.getImageData(0,0,60,20).data)h=(h*31+v)|0;window.fingerprint=h</script>`;
 const server = createServer((_, reply) => {
   reply.setHeader('Content-Type', 'text/html; charset=utf-8');

@@ -802,6 +802,7 @@ export const changelog: ChangelogRelease[] = [
             changes: {
               Changed: ['Every test build is filmed, so animations get checked too.'],
               Fixed: [
+                'The Mac app starts again. macOS refused to load Kite’s own parts, because the signature asked for an Apple team number that a free signature does not have.',
                 'The Windows build no longer stops on an empty file when it is picked up again.','On Linux, Kite now shows its own icon in the dock and taskbar, and choosing it as the default browser picks Kite. Its window still used Chromium’s name.'],
             },
           },

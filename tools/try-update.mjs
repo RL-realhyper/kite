@@ -107,7 +107,7 @@ update.close();
 await wait(4000);
 check('Nothing changes while Kite is open', readFileSync(marked, 'utf8').includes('before the update'));
 
-powershell(`(Get-Process -Id ${before}).CloseMainWindow() | Out-Null; Start-Sleep 6; Stop-Process -Id ${before} -Force -ErrorAction SilentlyContinue`);
+powershell(`(Get-Process -Id ${before}).CloseMainWindow() | Out-Null; Start-Sleep 6; Stop-Process -Id ${before} -Force -ErrorAction SilentlyContinue; exit 0`);
 check('The new version replaces the old one', await until(() => existsSync(marked) && !readFileSync(marked, 'utf8').includes('before the update'), 180));
 check('Kite opens again with the tabs that were open', await until(() => running().some((process) => process.CommandLine.includes('--restore-last-session')), 60));
 
