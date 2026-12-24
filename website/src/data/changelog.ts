@@ -528,6 +528,7 @@ export const changelog: ChangelogRelease[] = [
           {
             date: '2026-12-24',
             changes: {
+              Changed: ['Settings pages slide in and out on phones'],
               Fixed: [
                 'The Google services row is gone from the profile page in Settings',
                 'The Google services row is gone from the profile settings.','Extensions, history, bookmarks, settings, passwords and certificates are black when you use OLED.'],

@@ -104,6 +104,12 @@ export class SettingsApp extends LitElement {
     }
     :host([phone]) { display: block; }
     :host([phone]) main { padding: 6px 16px 72px; }
+    @keyframes push { from { transform: translateX(100%); } }
+    @keyframes pull { from { opacity: 0; transform: translateX(-28%); } }
+    :host([phone]) main.push { animation: push 360ms var(--kite-motion-easing-emphasized) backwards; }
+    :host([phone]) main.pull { animation: pull 300ms var(--kite-motion-easing-emphasized) backwards; }
+    :host([phone]) main:is(.push, .pull) .view > * { animation: none; }
+    :host-context([data-motion='off']) main, :host-context([data-motion='reduced']) main { animation: none !important; }
     :host([phone]) .phone-top { display: flex; align-items: center; gap: 4px; min-height: 60px; margin-bottom: 14px; }
     :host([phone]) h1 { flex: 1; min-width: 0; margin: 0; padding-left: 4px; font-size: 34px; overflow-wrap: anywhere; }
     :host([phone]) .round { display: grid; place-items: center; flex: none; width: 48px; height: 48px; margin: 0; padding: 0; border: 0; border-radius: 50%; background: none; color: inherit; cursor: pointer;
@@ -143,7 +149,7 @@ export class SettingsApp extends LitElement {
       if (this.categories.some((c) => c.id === id)) this.page = id;
       else if (!id && this.phone) this.page = PHONE_HOME;
     };
-    window.addEventListener('hashchange', () => { fromHash(); if (this.phone) this.leaveSearch(); });
+    window.addEventListener('hashchange', () => { this.turned = true; fromHash(); if (this.phone) this.leaveSearch(); });
     const small = matchMedia(PHONE);
     const fit = () => {
       this.phone = this.platform === 'android' && small.matches;
@@ -156,6 +162,8 @@ export class SettingsApp extends LitElement {
     this.addEventListener('pref-change', (e: Event) => { const { key, value } = (e as CustomEvent).detail; this.setPref(key, value); });
     this.addEventListener('settings-action', (e: Event) => { const { name, detail } = (e as CustomEvent).detail; this.runAction(name, detail); });
   }
+
+  private turned = false;
 
   private leaveSearch() {
     this.searching = false;
@@ -329,15 +337,16 @@ export class SettingsApp extends LitElement {
     const category = this.categories.find((c) => c.id === this.page);
     const sections = category ? category.sections : phoneHome(this.categories);
     const canLeave = Boolean(category) || this.searching || history.length > 1;
-    return html`<main>
+    const move = category ? 'push' : 'pull';
+    return keyed(this.page, html`<main class=${this.turned ? move : ''}>
       <div class="phone-top">
         ${canLeave ? html`<button class="round" aria-label="Back" @click=${() => this.goBack()}><kite-icon name="back" size="22"></kite-icon></button>` : nothing}
         <h1>${category?.title ?? 'Settings'}</h1>
         ${category ? nothing : html`<button class="round" aria-label="Search settings" aria-expanded=${this.searching} @click=${() => this.toggleSearch()}><kite-icon name="search" size="20"></kite-icon></button>`}
       </div>
       ${this.searching ? this.renderSearchBox() : nothing}
-      <div class="content">${this.query.trim() ? this.renderSearch() : keyed(this.page, html`<div class="view">${sections.map((s) => this.renderSection(s))}</div>`)}</div>
-    </main>`;
+      <div class="content">${this.query.trim() ? this.renderSearch() : html`<div class="view">${sections.map((s) => this.renderSection(s))}</div>`}</div>
+    </main>`);
   }
 
   private async toggleSearch() {
