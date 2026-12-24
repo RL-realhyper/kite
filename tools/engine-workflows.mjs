@@ -382,6 +382,7 @@ ${resume}      - name: Compile
           python -m pip install --quiet httplib2==0.22.0 clang==21.1.7
           export KITE_DEADLINE=$(( $(cat "\${RUNNER_TEMP}/job_start") + 360 * 60 - 85 * 60 ))
           echo "Compiling until $(date -u -d "@\${KITE_DEADLINE}" +%H:%M) UTC in this part"
+          /usr/bin/find build/src/third_party/win_build_output -type f -empty -delete || true
           set +e
           python -u build.py --ci -j 4${flag} 2>&1 | tee "\${RUNNER_TEMP}/engine.log"
           code=\${PIPESTATUS[0]}

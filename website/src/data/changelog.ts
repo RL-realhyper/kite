@@ -786,7 +786,8 @@ export const changelog: ChangelogRelease[] = [
             date: '2026-12-24',
             changes: {
               Changed: ['Every test build is filmed, so animations get checked too.'],
-              Fixed: ['On Linux, Kite now shows its own icon in the dock and taskbar, and choosing it as the default browser picks Kite. Its window still used Chromium’s name.'],
+              Fixed: [
+                'The Windows build no longer stops on an empty file when it is picked up again.','On Linux, Kite now shows its own icon in the dock and taskbar, and choosing it as the default browser picks Kite. Its window still used Chromium’s name.'],
             },
           },
           {
