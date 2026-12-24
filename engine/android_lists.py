@@ -11,7 +11,15 @@ OMNIBOX = "chrome/browser/ui/android/omnibox/java/src/org/chromium/chrome/browse
 
 JAVA = {"KiteRows.java": WIDGET_JAVA}
 
-FILES = {"pages/drawable/kite_page_back.xml": f"{UI}/java/res/drawable/kite_page_back.xml"}
+STYLES = "components/browser_ui/styles/android/java/res/drawable"
+FILES = {
+    "pages/drawable/kite_page_back.xml": f"{UI}/java/res/drawable/kite_page_back.xml",
+    "pages/drawable/ic_search_24dp.xml": f"{UI}/java/res/drawable/ic_search_24dp.xml",
+    "pages/drawable/ic_globe_24dp.xml": f"{UI}/java/res/drawable/ic_globe_24dp.xml",
+    "pages/drawable/ic_history_24dp.xml": f"{STYLES}/ic_history_24dp.xml",
+    "pages/drawable/ic_star_24dp.xml": f"{STYLES}/ic_star_24dp.xml",
+    "pages/drawable/north_west_24dp.xml": "chrome/browser/ui/android/omnibox/java/res/drawable/north_west_24dp.xml",
+}
 
 UPGRADES = {}
 
@@ -102,6 +110,10 @@ EDITS = {
         ),
     ],
     f"{OMNIBOX}/styles/OmniboxResourceProvider.java": [
+        (
+            "        return getUrlBarSecondaryTextColor(context, brandedColorScheme);\n    }\n",
+            "        return getUrlBarPrimaryTextColor(context, brandedColorScheme);\n    }\n",
+        ),
         (LIST_COLOUR % ("omnibox_dropdown_bg_incognito", "omnibox_suggestion_dropdown_bg"), CALM_LIST),
         (LIST_COLOUR % ("search_suggestion_bg_color_incognito", "search_suggestion_bg_color"), CALM_LIST),
         (

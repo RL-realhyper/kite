@@ -317,7 +317,7 @@ MENU_EDITS = {
     TABBED_MENU: [
         (
             "        mUpdateMenuItemVisible = shouldShowUpdateMenuItem();\n",
-            android_phone.UPDATE_ROW
+            android_phone.UPDATE_ONLY_WHEN_READY
             + "            modelList.add(buildKiteUpdateItem());\n        }\n"
             "        if (KiteShield.protects(currentTab)) {\n"
             "            modelList.add(KiteShield.menuItem(mContext, assumeNonNull(currentTab)));\n        }\n\n"

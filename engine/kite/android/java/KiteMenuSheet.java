@@ -239,6 +239,7 @@ class KiteMenuSheet extends Dialog {
         setCanceledOnTouchOutside(true);
         Window window = getWindow();
         if (window == null) return;
+        window.addFlags(WindowManager.LayoutParams.FLAG_HARDWARE_ACCELERATED);
         window.setBackgroundDrawable(outlined(mSurface, POPUP_CORNER_DP));
         WindowManager.LayoutParams place = window.getAttributes();
         place.gravity = Gravity.TOP | Gravity.END;
@@ -325,6 +326,7 @@ class KiteMenuSheet extends Dialog {
     private void prepareWindow() {
         Window window = getWindow();
         if (window == null) return;
+        window.addFlags(WindowManager.LayoutParams.FLAG_HARDWARE_ACCELERATED);
         window.setLayout(LayoutParams.MATCH_PARENT, LayoutParams.MATCH_PARENT);
         window.setBackgroundDrawableResource(android.R.color.transparent);
         window.getDecorView()

@@ -339,7 +339,7 @@ UPGRADES = {
     ],
     f"{HOME}/tabbed_mode/TabbedAppMenuPropertiesDelegate.java": [
         (OLD_TILE_LIST, ""),
-        (UPDATE_ONLY_WHEN_READY, UPDATE_ROW),
+        (UPDATE_ROW, UPDATE_ONLY_WHEN_READY),
         (VPN_ITEM + "    }\n", VPN_ITEM + YOURS_ITEM + "    }\n"),
     ],
 }

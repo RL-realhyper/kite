@@ -385,6 +385,13 @@ EDITS = {
     ],
     f"{TAB_UI}/src/org/chromium/chrome/browser/tasks/tab_management/TabListMediator.java": [
         (
+            "    private String getTabTitleOrUrl(Tab tab) {\n        String title = tab.getTitle();\n",
+            "    private String getTabTitleOrUrl(Tab tab) {\n        String title = tab.getTitle();\n"
+            "        if (title.startsWith(\"chrome-native://newtab\")) {\n"
+            "            return mActivity.getString(R.string.new_tab_title);\n"
+            "        }\n",
+        ),
+        (
             "        if (TextUtils.isEmpty(title)) {\n            String url = tab.getUrl().getSpec();\n",
             "        if (TextUtils.isEmpty(title)) {\n            String url = tab.getUrl().getSpec();\n"
             "            if (url.startsWith(\"chrome-native://newtab\")) {\n"

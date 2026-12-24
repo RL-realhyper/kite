@@ -28,6 +28,7 @@ import org.chromium.chrome.browser.ntp_customization.NtpCustomizationConfigManag
 import org.chromium.chrome.browser.ntp_customization.NtpCustomizationConfigManager.HomepageStateListener;
 import org.chromium.chrome.browser.ntp_customization.theme.chrome_colors.NtpThemeColorInfo;
 import org.chromium.chrome.browser.ntp_customization.theme.upload_image.BackgroundImageInfo;
+import org.chromium.chrome.browser.suggestions.tile.SuggestionsTileView;
 import org.chromium.ui.util.KitePage;
 
 import java.lang.ref.WeakReference;
@@ -153,7 +154,7 @@ public class KiteGlass extends Drawable {
                                             ? Color.WHITE
                                             : context.getColor(R.color.kite_home_letter));
                     if (icon != null && icon.getImageTintList() != null) {
-                        if (title != null) useKiteLetter(icon, title.getText());
+                        if (title != null) useKiteDrawing(tile, icon, title.getText());
                         icon.setImageTintList(drawing);
                     }
                     if (pin != null) pin.setImageTintList(drawing);
@@ -163,9 +164,18 @@ public class KiteGlass extends Drawable {
         return recolour;
     }
 
-    private static void useKiteLetter(ImageView icon, CharSequence name) {
+    private static void useKiteDrawing(View tile, ImageView icon, CharSequence name) {
         if (!(icon.getDrawable() instanceof BitmapDrawable) || name.length() == 0) return;
-        icon.setImageDrawable(new Letter(icon.getContext(), name.toString()));
+        if (isSite(tile)) {
+            icon.setImageDrawable(new Letter(icon.getContext(), name.toString()));
+        } else {
+            icon.setImageResource(R.drawable.kite_plus);
+        }
+    }
+
+    private static boolean isSite(View tile) {
+        return !(tile instanceof SuggestionsTileView)
+                || ((SuggestionsTileView) tile).getData() != null;
     }
 
     private void startWatching() {

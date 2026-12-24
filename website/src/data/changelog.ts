@@ -37,6 +37,7 @@ export const changelog: ChangelogRelease[] = [
             changes: {
               Added: ['Android: the private side is always there, and says so when no private tab is open'],
               Fixed: [
+                'Android tablets: reopened tabs are called New tab instead of chrome-native://newtab in the sidebar too.',
                 'The plus in the sidebar’s new tab button is no longer squeezed.',
                 'Autohide now hides the whole sidebar and slides it out when you move the mouse to the window’s edge.',
                 'Reopened tabs on Android are called New tab instead of chrome-native://newtab.','Autohide for the sidebar works right away.'],
@@ -251,6 +252,7 @@ export const changelog: ChangelogRelease[] = [
           {
             date: '2026-12-24',
             changes: {
+              Fixed: ['Android: the Add tile shows a plus again.'],
               Changed: [
                 'The phone’s home page has tighter spacing, darker site names, and the tracker count at the bottom.','On tablets the home page sits in the middle of the page, with a one-line greeting, a roomy grid of sites and the kite at the top right.'],
               Added: ['Android: four more sites to start with on the home page: Books, Photos, Music and Archive'],
@@ -675,6 +677,8 @@ export const changelog: ChangelogRelease[] = [
             date: '2026-12-24',
             changes: {
               Changed: [
+                'Android: Update Kite only shows in the menu when there is an update.',
+                'Android: thinner search, history, globe and arrow icons, darker hint text, and no strip behind the status bar on the home page.',
                 'Android: history, bookmarks, downloads and the settings behind Kite’s own page have the sky behind the title, rounded groups and a back arrow instead of an X.',
                 'Dialogs dim the page in Kite’s soft midnight blue instead of grey, and the memory line on tab cards has the same colours as the card.',
                 'On tablets, pages sit in a rounded card on the sky and arrive softly when you switch tabs.',
@@ -684,6 +688,7 @@ export const changelog: ChangelogRelease[] = [
                 'Android: the address bar is now real frosted glass that floats over the page, and the page shows through behind it down to the bottom of the screen',
                 'Pop-ups close as softly as they open.','Menus, cards and pop-ups are real frosted glass now, with the same blur, sheen and edge as the design. The main menu is glass too, and text on glass stays sharp.'],
               Fixed: [
+                'Android tablets: opening the menu over a page no longer closes Kite on devices with little memory.',
                 'Kite’s own pages are really black in the OLED look, without the purple glow at the top.',
                 'The welcome page no longer scrolls sideways, and scrollbars are slimmer and quieter.',
                 'No more dark flash when the scratchpad closes.',

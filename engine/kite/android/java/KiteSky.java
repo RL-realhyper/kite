@@ -18,12 +18,20 @@ import org.chromium.chrome.browser.tab.Tab;
 import org.chromium.components.browser_ui.styles.SemanticColorUtils;
 
 public class KiteSky extends Drawable {
-    private static final int[] DAY = {0xFF9FC9FF, 0xFFCFE4FF, 0xFFF1E9FF, 0xFFFFE3EC};
-    private static final float[] DAY_STOPS = {0f, 0.42f, 0.74f, 1f};
-    private static final int[] NIGHT = {0xFF070B1C, 0xFF141B3D, 0xFF3A3470, 0xFF6B4A7E};
-    private static final int[] PRIVATE = {0xFF070B1C, 0xFF0F1433, 0xFF1F1B4A, 0xFF322C66};
-    private static final int[] OLED = {0xFF000000, 0xFF000000, 0xFF04060E, 0xFF0B0F20};
-    private static final float[] NIGHT_STOPS = {0f, 0.45f, 0.82f, 1f};
+    private static final int[] DAY = {
+        0xFF9FC9FF, 0xFF9FC9FF, 0xFFCFE4FF, 0xFFF1E9FF, 0xFFFFE3EC
+    };
+    private static final float[] DAY_STOPS = {0f, 0.09f, 0.42f, 0.74f, 1f};
+    private static final int[] NIGHT = {
+        0xFF070B1C, 0xFF070B1C, 0xFF141B3D, 0xFF3A3470, 0xFF6B4A7E
+    };
+    private static final int[] PRIVATE = {
+        0xFF070B1C, 0xFF070B1C, 0xFF0F1433, 0xFF1F1B4A, 0xFF322C66
+    };
+    private static final int[] OLED = {
+        0xFF000000, 0xFF000000, 0xFF000000, 0xFF04060E, 0xFF0B0F20
+    };
+    private static final float[] NIGHT_STOPS = {0f, 0.09f, 0.45f, 0.82f, 1f};
 
     private static final float[][] CLOUDS = {
         {0.04f, 0.40f, 0.46f, 0.055f},
