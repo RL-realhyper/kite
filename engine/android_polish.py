@@ -4,6 +4,8 @@ OMNIBOX = "chrome/browser/ui/android/omnibox/java/src/org/chromium/chrome/browse
 TAB_UI = "chrome/android/features/tab_ui/java/src/org/chromium/chrome/browser/tasks/tab_management"
 CRASH_PAGE = "chrome/browser/tab/java/src/org/chromium/chrome/browser/tab/SadTab.java"
 
+SITE_CARD = "components/page_info/android/java/src/org/chromium/components/page_info/PageInfoDialog.java"
+
 JAVA = {}
 
 FILES = {}
@@ -58,6 +60,78 @@ EDITS = {
     ],
     "components/browser_ui/widget/android/java/res/values-sw600dp/dimens.xml": [
         ("</resources>\n", '    <dimen name="selectable_list_toolbar_height">68dp</dimen>\n</resources>\n'),
+    ],
+    "chrome/browser/util/android/java/src/org/chromium/chrome/browser/util/BrowserUiUtils.java": [
+        (
+            "        return ChromeFeatureList.sAndroidPageInfoAsAppMenuItem.isEnabled()\n"
+            "                && !DeviceFormFactor.isNonMultiDisplayContextOnTablet(context);\n",
+            "        return false;\n",
+        ),
+        ("import org.chromium.ui.base.DeviceFormFactor;\n", ""),
+    ],
+    f"{CHROME}/paint_preview/StartupPaintPreviewHelper.java": [
+        (
+            "        mTabModelSelector.addObserver(mTabModelSelectorObserver);\n    }\n",
+            '        if (org.chromium.base.CommandLine.getInstance().hasSwitch("kite-page-previews")) {\n'
+            "            mTabModelSelector.addObserver(mTabModelSelectorObserver);\n        }\n    }\n",
+        ),
+    ],
+    f"{TOOLBAR_TOP}/ToolbarControlContainer.java": [
+        (
+            "                    if (!isNativePage && mConstraintsObserver.areControlsLocked()) {\n",
+            "                    boolean isGlass =\n"
+            "                            !org.chromium.ui.base.DeviceFormFactor.isNonMultiDisplayContextOnTablet(\n"
+            "                                    mToolbarContainer.getContext());\n"
+            "                    if (!isNativePage && !isGlass && mConstraintsObserver.areControlsLocked()) {\n",
+        ),
+    ],
+    SITE_CARD: [
+        (
+            "    private static final int CLOSE_CLEANUP_DELAY_MS = 10;\n",
+            "    private static final int CLOSE_CLEANUP_DELAY_MS = 10;\n"
+            "    private static final int CARD_CORNER_DP = 28;\n"
+            "    private static final int CARD_GAP_DP = 8;\n"
+            "    private static final int CARD_BLUR_DP = 14;\n"
+            "    private static final float CARD_DIM = 0.28f;\n",
+        ),
+        (
+            "        window.setBackgroundDrawable(new ColorDrawable(Color.TRANSPARENT));\n",
+            "        window.setBackgroundDrawable(new ColorDrawable(Color.TRANSPARENT));\n"
+            "        window.setDimAmount(CARD_DIM);\n"
+            "        if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.S) {\n"
+            "            window.addFlags(WindowManager.LayoutParams.FLAG_BLUR_BEHIND);\n"
+            "            WindowManager.LayoutParams place = window.getAttributes();\n"
+            "            place.setBlurBehindRadius(KitePage.dp(context, CARD_BLUR_DP));\n"
+            "            window.setAttributes(place);\n"
+            "        }\n",
+        ),
+        (
+            "                    background.setColor(SemanticColorUtils.getColorSurface(getContext()));\n"
+            "                    setBackground(background);\n",
+            "                    int corner = KitePage.dp(getContext(), CARD_CORNER_DP);\n"
+            "                    int gap = KitePage.dp(getContext(), CARD_GAP_DP);\n"
+            "                    background.setCornerRadius(corner);\n"
+            "                    background.setColor(KitePage.card(getContext()));\n"
+            "                    background.setStroke(\n"
+            "                            KitePage.dp(getContext(), 1), KitePage.line(getContext()));\n"
+            "                    setBackground(new InsetDrawable(background, gap));\n"
+            "                    setPadding(gap, gap + corner / 2, gap, gap + corner / 2);\n",
+        ),
+        (
+            "import android.graphics.drawable.GradientDrawable;\n",
+            "import android.graphics.drawable.GradientDrawable;\n"
+            "import android.graphics.drawable.InsetDrawable;\n"
+            "import android.os.Build;\n",
+        ),
+        (
+            "import android.view.Window;\n",
+            "import android.view.Window;\nimport android.view.WindowManager;\n",
+        ),
+        ("import org.chromium.components.browser_ui.styles.SemanticColorUtils;\n", ""),
+        (
+            "import org.chromium.ui.modelutil.PropertyModel;\n",
+            "import org.chromium.ui.modelutil.PropertyModel;\nimport org.chromium.ui.util.KitePage;\n",
+        ),
     ],
     CRASH_PAGE: [
         (

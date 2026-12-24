@@ -151,6 +151,7 @@ export const changelog: ChangelogRelease[] = [
           {
             date: '2026-12-25',
             changes: {
+              Fixed: ['Tap the icon next to the address on a phone to open the site card again; it slides up from the bottom'],
               Changed: ['While you type on a phone, the address field is a round pill and suggestions sit right above it'],
             },
           },
@@ -350,6 +351,12 @@ export const changelog: ChangelogRelease[] = [
         summary: 'Tracker blocking, encryption on your device, sync without an account and clearing data.',
         icon: 'shield-check',
         days: [
+          {
+            date: '2026-12-25',
+            changes: {
+              Changed: ['The Android app no longer saves pictures of your pages when you leave it, which also made it crash in the background'],
+            },
+          },
           {
             date: '2026-12-24',
             changes: {
@@ -694,6 +701,7 @@ export const changelog: ChangelogRelease[] = [
             date: '2026-12-25',
             changes: {
               Fixed: [
+                'The glass bar on phones shows the page through it right after loading',
                 'About Kite in Settings shows the kite instead of Chromium’s logo','The page that shows up when a site crashes is dark at night'],
             },
           },

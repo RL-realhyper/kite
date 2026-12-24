@@ -208,6 +208,28 @@ def shield_every_site(src):
     return "Shield blocks ads and trackers on every site"
 
 
+LAST_NUMBER = "current_chrome_version.components()[3]"
+SAFE_LAST_NUMBER = """(current_chrome_version.components().size() > 3
+           ? current_chrome_version.components()[3]
+           : 0u)"""
+VERSION_READERS = (
+    "components/paint_preview/browser/paint_preview_client.cc",
+    "components/paint_preview/player/player_compositor_delegate.cc",
+)
+
+
+def version_of_three_numbers(src):
+    for name in VERSION_READERS:
+        path = src / name
+        text = path.read_text(encoding="utf-8")
+        if SAFE_LAST_NUMBER in text:
+            continue
+        if text.count(LAST_NUMBER) != 1:
+            raise FixupError(f"{name} changed; review how it reads the version")
+        path.write_text(text.replace(LAST_NUMBER, SAFE_LAST_NUMBER), encoding="utf-8", newline="\n")
+    return "page snapshots understand a version of three numbers"
+
+
 def kite_look(src):
     if not (src / android_kite.KITE_JAVA["KiteSky.java"] / "KiteSky.java").is_file():
         return "comes with the look"
@@ -239,6 +261,7 @@ FIXUPS = [
     own_name_for_update_row,
     tablet_page_root,
     shield_every_site,
+    version_of_three_numbers,
     kite_look,
     google_leftovers,
 ]
