@@ -229,7 +229,7 @@ ${Array.from({ length: 8 }, (_, part) => `<section><h2>Part ${part + 2}</h2><p>C
 <script src="https://securepubads.g.doubleclick.net/tag/js/gpt.js" onload="document.title='Ad loaded'" onerror="document.title='Ad blocked'"></script>`;
 const TITLES = { '/clouds': 'Clouds explained', '/briefing': 'Morning briefing', '/storms': 'Storm season', '/coast': 'Coast path, day two' };
 const server = createServer(({ url }, answer) => {
-  if (url === '/clouds-poster.png') return answer.writeHead(200, { 'content-type': 'image/png', 'content-disposition': 'attachment' }).end(readFileSync('website/public/og.png'));
+  if (url === '/clouds-poster.png') return answer.writeHead(200, { 'content-type': 'image/png', 'content-disposition': 'attachment' }).end(readFileSync('assets/art/banner.png'));
   answer.writeHead(200, { 'content-type': 'text/html' }).end(TITLES[url] ? `<!doctype html><meta name=viewport content="width=device-width"><title>${TITLES[url]}</title><h1>${TITLES[url]}</h1><p>Kite on a phone</p>` : page);
 }).listen(8099);
 

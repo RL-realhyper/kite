@@ -12,4 +12,4 @@
 51483350530 2026-12-24 Try real pages and a tablet
 51426171244 2026-12-24 See real web pages
 51641570056 2026-12-24 The new look on phone and tablet
-51657425265 2026-12-25 Ads blocked, no tips, small windows over a page
+51657425265 2026-12-25 Small windows over a page, second try
