@@ -1,0 +1,5 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="kite_show_or_hide_sidebar">Show or hide the sidebar</string>
+    <string name="kite_split_view">Split view</string>
+</resources>

@@ -2,7 +2,6 @@ package org.chromium.chrome.browser.ntp;
 
 import android.app.Activity;
 import android.content.Context;
-import android.graphics.Typeface;
 import android.graphics.drawable.GradientDrawable;
 import android.text.TextUtils;
 import android.util.AttributeSet;
@@ -23,6 +22,9 @@ import org.chromium.chrome.browser.tabmodel.TabModelUtils;
 import org.chromium.components.embedder_support.util.UrlUtilities;
 
 public class KiteContinueCard extends FrameLayout {
+    private static final int CORNER_DP = 24;
+    private static final int PICTURE_DP = 64;
+
     private final LinearLayout mCard;
     private final TextView mLetter;
     private final TextView mTitle;
@@ -43,7 +45,7 @@ public class KiteContinueCard extends FrameLayout {
         picture.setCornerRadius(dp(16));
         mLetter.setBackground(picture);
 
-        mTitle = words(15, R.color.kite_home_text, 600);
+        mTitle = words(15, R.color.kite_home_text, 700);
         mPlace = words(13, R.color.kite_home_date, 400);
         mPlace.setPadding(0, dp(3), 0, 0);
         LinearLayout both = new LinearLayout(context);
@@ -54,12 +56,8 @@ public class KiteContinueCard extends FrameLayout {
         mCard = new LinearLayout(context);
         mCard.setGravity(Gravity.CENTER_VERTICAL);
         mCard.setPadding(dp(12), dp(12), dp(16), dp(12));
-        GradientDrawable glass = new GradientDrawable();
-        glass.setColor(context.getColor(R.color.kite_home_card));
-        glass.setStroke(dp(1), context.getColor(R.color.kite_home_card_edge));
-        glass.setCornerRadius(dp(24));
-        mCard.setBackground(glass);
-        mCard.addView(mLetter, new LinearLayout.LayoutParams(dp(56), dp(56)));
+        KiteGlass.dress(mCard, CORNER_DP, this::recolour);
+        mCard.addView(mLetter, new LinearLayout.LayoutParams(dp(PICTURE_DP), dp(PICTURE_DP)));
         LinearLayout.LayoutParams textPlace =
                 new LinearLayout.LayoutParams(0, LayoutParams.WRAP_CONTENT, 1f);
         textPlace.setMarginStart(dp(14));
@@ -68,19 +66,27 @@ public class KiteContinueCard extends FrameLayout {
         LayoutParams cardPlace =
                 new LayoutParams(
                         LayoutParams.MATCH_PARENT, LayoutParams.WRAP_CONTENT, Gravity.CENTER);
-        cardPlace.setMargins(dp(22), dp(4), dp(22), dp(16));
+        cardPlace.setMargins(dp(22), 0, dp(22), dp(8));
         addView(mCard, cardPlace);
         mCard.setVisibility(GONE);
+        if (KiteHomeHeader.isTablet(context)) setVisibility(GONE);
+        recolour();
     }
 
     private TextView words(int size, int colour, int weight) {
         TextView text = new TextView(getContext());
         text.setTextSize(TypedValue.COMPLEX_UNIT_SP, size);
         text.setTextColor(getContext().getColor(colour));
-        text.setTypeface(Typeface.create(text.getTypeface(), weight, false));
+        KiteHomeHeader.letter(text, weight);
         text.setSingleLine(true);
         text.setEllipsize(TextUtils.TruncateAt.END);
         return text;
+    }
+
+    private void recolour() {
+        boolean picture = KiteDailyPhoto.isPictureShown();
+        KiteHomeHeader.colour(mTitle, picture, R.color.kite_home_text);
+        KiteHomeHeader.colour(mPlace, picture, R.color.kite_home_date);
     }
 
     private int dp(int value) {
@@ -90,7 +96,7 @@ public class KiteContinueCard extends FrameLayout {
     @Override
     protected void onWindowVisibilityChanged(int visibility) {
         super.onWindowVisibilityChanged(visibility);
-        if (visibility != VISIBLE) return;
+        if (visibility != VISIBLE || KiteHomeHeader.isTablet(getContext())) return;
         Activity activity = ContextUtils.activityFromContext(getContext());
         if (!(activity instanceof ChromeActivity)) return;
         TabModelSelector tabs = ((ChromeActivity) activity).getTabModelSelectorSupplier().get();

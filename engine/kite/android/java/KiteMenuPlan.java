@@ -1,12 +1,16 @@
 package org.chromium.chrome.browser.kite;
 
+import android.app.Activity;
 import android.content.Context;
 import android.content.res.Resources;
 import android.util.SparseIntArray;
 
+import org.chromium.base.ContextUtils;
 import org.chromium.build.annotations.NullMarked;
 import org.chromium.build.annotations.Nullable;
 import org.chromium.chrome.R;
+import org.chromium.chrome.browser.app.ChromeActivity;
+import org.chromium.chrome.browser.tabmodel.TabModelSelector;
 import org.chromium.chrome.browser.ui.appmenu.AppMenuPropertiesDelegate;
 
 @NullMarked
@@ -58,9 +62,18 @@ public class KiteMenuPlan implements AppMenuPropertiesDelegate.KiteMenuLook {
     }
 
     private final Context mContext;
+    private final boolean mIsPrivate;
 
     public KiteMenuPlan(Context context) {
         mContext = context;
+        mIsPrivate = isPrivateTabOpen(context);
+    }
+
+    private static boolean isPrivateTabOpen(Context context) {
+        Activity activity = ContextUtils.activityFromContext(context);
+        if (!(activity instanceof ChromeActivity)) return false;
+        TabModelSelector tabs = ((ChromeActivity) activity).getTabModelSelectorSupplier().get();
+        return tabs != null && tabs.isIncognitoBrandedModelSelected();
     }
 
     @Override
@@ -130,5 +143,10 @@ public class KiteMenuPlan implements AppMenuPropertiesDelegate.KiteMenuLook {
     @Override
     public boolean isOn(int id) {
         return id == R.id.kite_vpn_id && KiteBridge.vpnIsOn();
+    }
+
+    @Override
+    public boolean isPrivate() {
+        return mIsPrivate;
     }
 }

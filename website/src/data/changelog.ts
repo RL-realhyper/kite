@@ -36,8 +36,11 @@ export const changelog: ChangelogRelease[] = [
             date: '2026-12-24',
             changes: {
               Added: ['Android: the private side is always there, and says so when no private tab is open'],
-              Fixed: ['Autohide for the sidebar works right away.'],
+              Fixed: [
+                'Reopened tabs on Android are called New tab instead of chrome-native://newtab.','Autohide for the sidebar works right away.'],
               Changed: [
+                'Private tabs on tablets open in the same window, on their own side of the sidebar.',
+                'On tablets, your tabs sit in a new sidebar: normal and private tabs side by side at the top, a New tab row, and buttons for bookmarks, history, downloads and settings.',
                 'Android: the menu shows Block an element right away on every site',
                 'Android: the tabs screen has a clear title and one switch with your normal and private tabs and how many there are',
                 'Switching tabs shows the whole page zooming out in front of the sky, so you see it on white websites too.','New tabs pop in, closed tabs drift away and the others glide into place, in the top bar and in the sidebar.'],
@@ -137,7 +140,14 @@ export const changelog: ChangelogRelease[] = [
           {
             date: '2026-12-24',
             changes: {
+              Fixed: [
+                'Screen readers no longer call Kite’s own pages not secure on Android.','The address field in the phone’s glass bar is no longer grey with dark edges in light mode.'],
+              Added: [
+                'Tablets get Kite’s own menu as a glass card at the top right.','Split view on tablets opens a second Kite window next to this one.'],
               Changed: [
+                'On the phone’s home page the search hint sits in the middle of the bar.',
+                'The Android menu turns dark while you are in a private tab.',
+                'The tablet’s top bar now has the sidebar button, Back, Reload, the address in the middle, split view and the menu.',
                 'The scratchpad slides in with a soft blur, and the page no longer jumps.','On Android, the empty address bar says “Search or type URL”, so the text is no longer cut off.'],
             },
           },
@@ -233,6 +243,8 @@ export const changelog: ChangelogRelease[] = [
           {
             date: '2026-12-24',
             changes: {
+              Changed: [
+                'The phone’s home page has tighter spacing, darker site names, and the tracker count at the bottom.','On tablets the home page sits in the middle of the page, with a one-line greeting, a roomy grid of sites and the kite at the top right.'],
               Added: ['Android: four more sites to start with on the home page: Books, Photos, Music and Archive'],
             },
           },
@@ -653,12 +665,15 @@ export const changelog: ChangelogRelease[] = [
             date: '2026-12-24',
             changes: {
               Changed: [
+                'On tablets, pages sit in a rounded card on the sky and arrive softly when you switch tabs.',
                 'Android: the greeting on the home page stands on two lines, and every shortcut shows the first letter of its name',
                 'Android: the address bar is taller, shows a lock, only the name of the site, the number of blocked trackers and a flat row of dots for the menu',
                 'Android: Kite’s own letters are used everywhere in the app, not only in the menu',
                 'Android: the address bar is now real frosted glass that floats over the page, and the page shows through behind it down to the bottom of the screen',
                 'Pop-ups close as softly as they open.','Menus, cards and pop-ups are real frosted glass now, with the same blur, sheen and edge as the design. The main menu is glass too, and text on glass stays sharp.'],
               Fixed: [
+                'The Android app no longer closes itself when you switch between dark and light with a page open.',
+                'The Android app uses Kite’s letters everywhere now, also on Android 13 and newer.',
                 'Inspect opens again.','On Android, the names under the menu’s top buttons are centred, Containers has its own icon and the home page’s sky reaches the bottom edge.'],
             },
           },

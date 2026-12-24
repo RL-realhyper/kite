@@ -166,17 +166,13 @@ EDITS = {
         (
             "        if (mIsLff) {\n            updateEdgeMarginLff(MeasureSpec.getSize(widthMeasureSpec));\n        }\n",
             "        int width = MeasureSpec.getSize(widthMeasureSpec);\n"
-            "        if (!mIsLff && width > 0) {\n"
+            "        if (width > 0) {\n"
             "            setMeasuredDimension(width, KiteTileGrid.measure(this, width));\n"
-            "            return;\n        }\n"
-            "        if (mIsLff) updateEdgeMarginLff(width);\n",
+            "            return;\n        }\n",
         ),
         (
             "        super.onLayout(changed, left, top, right, bottom);\n",
-            "        if (mIsLff) {\n"
-            "            super.onLayout(changed, left, top, right, bottom);\n"
-            "        } else {\n"
-            "            KiteTileGrid.layout(this, right - left);\n        }\n",
+            "        KiteTileGrid.layout(this, right - left);\n",
         ),
     ],
     f"{HOME}/suggestions/tile/TileRenderer.java": [(LETTER, KITE_LETTER)],
@@ -276,6 +272,8 @@ MENU_LOOK = """    default @Nullable KiteMenuLook kiteMenuLook() {
         @Nullable String note(int id);
 
         boolean isOn(int id);
+
+        boolean isPrivate();
     }
 """
 
@@ -660,6 +658,145 @@ EDITS |= {
             "                        PaneId.TAB_GROUPS,\n"
             "                        LazyOneshotSupplier.fromSupplier(this::createTabGroupsPane));\n"
             "            }\n",
+        ),
+    ],
+}
+
+LATER_FONT = '    <item name="android:fontFamily">%s</item>\n'
+MATERIAL_FONTS = "".join(
+    f'  <string name="m3_ref_typeface_{kind}_{weight}" translatable="false">@font/{font}</string>\n'
+    for kind in ("brand", "plain")
+    for weight, font in (("medium", "kite_ui_medium"), ("regular", "kite_ui"))
+)
+SAME_HEIGHT = '        <item name="android:elegantTextHeight">false</item>\n'
+THEME_FONT = '        <item name="default%sFontFamily">%s</item>\n'
+ANDROID_FONTS = THEME_FONT % ("", "sans-serif") + THEME_FONT % ("Medium", "sans-serif-medium")
+OUR_FONTS = THEME_FONT % ("", "@font/kite_ui") + THEME_FONT % ("Medium", "@font/kite_ui_medium")
+FONT_OVERLAY = '    <style name="ThemeOverlay.BrowserUI.DefaultFontFamilyThemeOverlay" parent="">\n'
+PLAIN_TEXT = """    <style name="TextAppearance.KitePlain" parent="android:TextAppearance.Material">
+        <item name="android:fontFamily">@font/kite_ui</item>
+    </style>
+
+"""
+BARS = "chrome/browser/ui/android/bars_common/java/src/org/chromium/chrome/browser/ui/android/bars_common"
+
+EDITS |= {
+    "chrome/android/java/res_overlay/values-v33/styles.xml": [
+        (LATER_FONT % "?attr/defaultFontFamily", LATER_FONT % "@font/kite_ui"),
+        (LATER_FONT % "?attr/defaultMediumFontFamily", LATER_FONT % "@font/kite_ui_medium"),
+        ("</resources>\n", MATERIAL_FONTS + "</resources>\n"),
+    ],
+    "components/browser_ui/theme/android/templates/res/values/themes.xml": [
+        (
+            SAME_HEIGHT + ANDROID_FONTS,
+            SAME_HEIGHT
+            + OUR_FONTS
+            + '        <item name="android:textAppearance">@style/TextAppearance.KitePlain</item>\n',
+        ),
+        (FONT_OVERLAY + ANDROID_FONTS, FONT_OVERLAY + OUR_FONTS),
+    ],
+    "ui/android/java/res/values/styles.xml": [
+        ("    <!-- Base Text Styles -->\n", PLAIN_TEXT + "    <!-- Base Text Styles -->\n"),
+    ],
+    f"{BARS}/TabSwitcherDrawable.java": [
+        (
+            'Typeface.create("google-sans-medium", Typeface.BOLD)',
+            "Typeface.create(context.getResources().getFont(R.font.kite_ui), 700, false)",
+        ),
+    ],
+}
+
+FIELD = "chrome/browser/ui/android/omnibox/java/src/org/chromium/chrome/browser/omnibox"
+ONLY_NEW_BAR = """        // Only apply centering if the experimental flag is enabled.
+        if (!isToolbarUiRefactorEnabled()) {
+            return false;
+        }
+"""
+HINT_IN_MIDDLE = """        if (!isToolbarUiRefactorEnabled()) {
+            return shouldCenterHint();
+        }
+"""
+SHOULD_CENTER = """    /** Returns whether the URL and status should be centered. */
+    private boolean shouldCenterUrlAndStatus() {
+"""
+SHOULD_CENTER_HINT = """    private boolean shouldCenterHint() {
+        return mUrlBar != null
+                && mLocationBarDataProvider != null
+                && !mUrlBar.hasFocus()
+                && !mUrlBarLaidOutAtFocusedWidth
+                && android.text.TextUtils.isEmpty(mUrlBar.getText())
+                && OmniboxUrlUtils.isNtpUrl(mLocationBarDataProvider.getCurrentGurl());
+    }
+
+"""
+
+EDITS |= {
+    f"{FIELD}/LocationBarPhone.java": [
+        (
+            "    private @FuseboxState int mFuseboxState = FuseboxState.DISABLED;\n",
+            "    private @FuseboxState int mFuseboxState = FuseboxState.DISABLED;\n"
+            "    private static final float CLOSER_TO_ICON_DP = 14f;\n    private boolean mWasCentered;\n",
+        ),
+        (
+            "        super.onFinishInflate();\n\n        if (isToolbarUiRefactorEnabled()) {\n            setClickable(true);\n",
+            "        super.onFinishInflate();\n        setClickable(true);\n        setLongClickable(true);\n\n"
+            "        if (isToolbarUiRefactorEnabled()) {\n            setClickable(true);\n",
+        ),
+        (
+            "        if (isToolbarUiRefactorEnabled()) {\n            mUrlObserver =\n",
+            "        if (mUrlObserver == null) {\n            mUrlObserver =\n",
+        ),
+        (
+            "            if (isToolbarUiRefactorEnabled() || wasCentering) {\n"
+            "                updateUrlBarWidth(widthMeasureSpec, heightMeasureSpec);\n            }\n",
+            "            if (isToolbarUiRefactorEnabled() || mIsCenteringApplied || mWasCentered) {\n"
+            "                updateUrlBarWidth(widthMeasureSpec, heightMeasureSpec);\n"
+            "                mWasCentered = mIsCenteringApplied;\n            }\n",
+        ),
+        ("            boolean wasCentering = mIsCenteringApplied;\n", ""),
+        (
+            "        if (shouldCenter) {\n            // Constrain the chain to the parent edges to center it globally.\n",
+            "        if (shouldCenter) {\n"
+            "            float closer = CLOSER_TO_ICON_DP * getResources().getDisplayMetrics().density;\n"
+            "            mUrlBar.setTranslationX(getLayoutDirection() == LAYOUT_DIRECTION_RTL ? closer : -closer);\n"
+            "            // Constrain the chain to the parent edges to center it globally.\n",
+        ),
+        (
+            "        } else {\n            // Restore original constraints to fill space between barriers.\n",
+            "        } else {\n            mUrlBar.setTranslationX(0f);\n"
+            "            // Restore original constraints to fill space between barriers.\n",
+        ),
+        (ONLY_NEW_BAR, HINT_IN_MIDDLE),
+        (SHOULD_CENTER, SHOULD_CENTER_HINT + SHOULD_CENTER),
+    ],
+    f"{FIELD}/UrlBarViewBinder.java": [
+        (
+            "        } else if (propertyKey == UrlBarProperties.HINT_TEXT) {\n            view.setHint(getHintForModelState(model));\n",
+            "        } else if (propertyKey == UrlBarProperties.HINT_TEXT) {\n            view.setHint(getHintForModelState(model));\n"
+            "            view.requestLayout();\n",
+        ),
+    ],
+}
+
+EDITS |= {
+    f"{FIELD}/LocationBarMediator.java": [
+        (
+            "import org.chromium.components.browser_ui.widget.gesture.BackPressHandler;\n",
+            "import org.chromium.components.browser_ui.widget.gesture.BackPressHandler;\n"
+            "import org.chromium.components.embedder_support.util.UrlConstants;\n",
+        ),
+        (
+            "        boolean isNtp = tab != null && OmniboxUrlUtils.isNtpUrl(tab.getUrl());\n        boolean shouldShowWarning =\n",
+            "        boolean isNtp = tab != null && OmniboxUrlUtils.isNtpUrl(tab.getUrl());\n"
+            "        String scheme = tab == null ? \"\" : tab.getUrl().getScheme();\n"
+            "        boolean isOwnPage =\n"
+            "                UrlConstants.CHROME_SCHEME.equals(scheme)\n"
+            "                        || UrlConstants.CHROME_NATIVE_SCHEME.equals(scheme);\n"
+            "        boolean shouldShowWarning =\n",
+        ),
+        (
+            "                        && !isNtp\n                        && !mUrlHasFocus;\n",
+            "                        && !isNtp\n                        && !isOwnPage\n                        && !mUrlHasFocus;\n",
         ),
     ],
 }

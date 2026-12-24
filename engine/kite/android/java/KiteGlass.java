@@ -14,6 +14,8 @@ import android.graphics.PixelFormat;
 import android.graphics.Rect;
 import android.graphics.RectF;
 import android.graphics.Shader;
+import android.graphics.Typeface;
+import android.graphics.drawable.BitmapDrawable;
 import android.graphics.drawable.Drawable;
 import android.view.View;
 import android.view.ViewTreeObserver;
@@ -28,9 +30,13 @@ import org.chromium.chrome.browser.ntp_customization.theme.chrome_colors.NtpThem
 import org.chromium.chrome.browser.ntp_customization.theme.upload_image.BackgroundImageInfo;
 
 import java.lang.ref.WeakReference;
+import java.util.Locale;
 
 public class KiteGlass extends Drawable {
     private static final int TILE_CORNER_DP = 20;
+    private static final int LETTER_DP = 22;
+    private static final int LETTER_WEIGHT = 600;
+    private static final int NAME_WEIGHT = 500;
     private static final int SMALLEST_SIDE = 20;
     private static final int SMOOTHING = 4;
     private static final float LIT_EDGE = 0.45f;
@@ -123,24 +129,30 @@ public class KiteGlass extends Drawable {
         if (view.isAttachedToWindow()) startWatching();
     }
 
+    static void dress(View view, int cornerDp, Runnable onLookChanged) {
+        new KiteGlass(view, cornerDp, onLookChanged);
+    }
+
     public static Runnable dressTile(View tile) {
         View background = tile.findViewById(R.id.tile_view_icon_background);
         TextView title = tile.findViewById(R.id.tile_view_title);
         ImageView icon = tile.findViewById(R.id.tile_view_icon);
         ImageView pin = tile.findViewById(R.id.pinned_shortcut_badge);
+        if (title != null) KiteHomeHeader.letter(title, NAME_WEIGHT);
         Runnable recolour =
                 () -> {
                     boolean picture = KiteDailyPhoto.isPictureShown();
                     if (title != null) {
-                        KiteHomeHeader.colour(title, picture, R.color.kite_home_date);
+                        KiteHomeHeader.colour(title, picture, R.color.kite_home_text);
                     }
                     Context context = tile.getContext();
                     ColorStateList drawing =
                             ColorStateList.valueOf(
                                     picture
                                             ? Color.WHITE
-                                            : context.getColor(R.color.kite_welcome_accent));
+                                            : context.getColor(R.color.kite_home_letter));
                     if (icon != null && icon.getImageTintList() != null) {
+                        if (title != null) useKiteLetter(icon, title.getText());
                         icon.setImageTintList(drawing);
                     }
                     if (pin != null) pin.setImageTintList(drawing);
@@ -148,6 +160,11 @@ public class KiteGlass extends Drawable {
         if (background != null) new KiteGlass(background, TILE_CORNER_DP, recolour);
         recolour.run();
         return recolour;
+    }
+
+    private static void useKiteLetter(ImageView icon, CharSequence name) {
+        if (!(icon.getDrawable() instanceof BitmapDrawable) || name.length() == 0) return;
+        icon.setImageDrawable(new Letter(icon.getContext(), name.toString()));
     }
 
     private void startWatching() {
@@ -281,5 +298,52 @@ public class KiteGlass extends Drawable {
     @Override
     public int getOpacity() {
         return PixelFormat.TRANSLUCENT;
+    }
+
+    private static final class Letter extends Drawable {
+        private final String mLetter;
+        private final Paint mInk = new Paint(Paint.ANTI_ALIAS_FLAG);
+        private final Rect mSize = new Rect();
+
+        Letter(Context context, String name) {
+            mLetter =
+                    name.substring(0, name.offsetByCodePoints(0, 1))
+                            .toUpperCase(Locale.getDefault());
+            Typeface letters = context.getResources().getFont(R.font.kite_ui);
+            mInk.setTypeface(Typeface.create(letters, LETTER_WEIGHT, false));
+            mInk.setTextSize(LETTER_DP * context.getResources().getDisplayMetrics().density);
+            mInk.getTextBounds(mLetter, 0, mLetter.length(), mSize);
+        }
+
+        @Override
+        public void draw(Canvas canvas) {
+            Rect bounds = getBounds();
+            canvas.drawText(
+                    mLetter,
+                    bounds.exactCenterX() - mSize.exactCenterX(),
+                    bounds.exactCenterY() - mSize.exactCenterY(),
+                    mInk);
+        }
+
+        @Override
+        public void setTintList(ColorStateList tint) {
+            if (tint != null) mInk.setColor(tint.getDefaultColor());
+            invalidateSelf();
+        }
+
+        @Override
+        public void setAlpha(int alpha) {
+            mInk.setAlpha(alpha);
+        }
+
+        @Override
+        public void setColorFilter(ColorFilter filter) {
+            mInk.setColorFilter(filter);
+        }
+
+        @Override
+        public int getOpacity() {
+            return PixelFormat.TRANSLUCENT;
+        }
     }
 }

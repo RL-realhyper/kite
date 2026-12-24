@@ -4,6 +4,7 @@ import android.app.Activity;
 import android.app.Dialog;
 import android.content.res.ColorStateList;
 import android.graphics.Color;
+import android.graphics.Typeface;
 import android.graphics.drawable.GradientDrawable;
 import android.graphics.drawable.RippleDrawable;
 import android.os.Bundle;
@@ -112,7 +113,7 @@ public class KiteWelcome extends Dialog {
             addText("The address bar sits at the bottom, close to your thumb.");
             addPoint("Swipe it sideways", "Moves to the tab next door.");
             addPoint("Pull it up", "Shows all your tabs.");
-            addPoint("On a tablet", "Your tabs sit in a sidebar, and you can switch that off in the menu.");
+            addPoint("On a tablet", "Your tabs sit in a sidebar. The button next to Back hides it and brings it back.");
         } else {
             addTitle("Pick a search engine");
             addText("You can change this at any time in Settings.");
@@ -169,7 +170,7 @@ public class KiteWelcome extends Dialog {
         point.setPadding(dp(16), dp(12), dp(16), dp(12));
         point.setBackground(rounded(color(R.color.kite_welcome_row), 18));
         TextView title = text(name, 16, R.color.kite_home_text);
-        title.getPaint().setFakeBoldText(true);
+        title.setTypeface(letters(600));
         point.addView(title);
         point.addView(text(words, 14, R.color.kite_home_date));
         LinearLayout.LayoutParams place =
@@ -202,6 +203,7 @@ public class KiteWelcome extends Dialog {
             RadioButton choice = new RadioButton(getContext());
             choice.setId(View.generateViewId());
             choice.setText(engine.getShortName());
+            choice.setTypeface(letters(400));
             choice.setTextSize(TypedValue.COMPLEX_UNIT_SP, 16);
             choice.setTextColor(color(R.color.kite_home_text));
             choice.setButtonTintList(ColorStateList.valueOf(color(R.color.kite_welcome_accent)));
@@ -220,6 +222,7 @@ public class KiteWelcome extends Dialog {
     private void addSuggestions() {
         Switch choice = new Switch(getContext());
         choice.setText(R.string.kite_suggestions);
+        choice.setTypeface(letters(400));
         choice.setTextSize(TypedValue.COMPLEX_UNIT_SP, 16);
         choice.setTextColor(color(R.color.kite_home_text));
         choice.setMinHeight(dp(52));
@@ -257,6 +260,7 @@ public class KiteWelcome extends Dialog {
         int fill = strong ? color(R.color.kite_welcome_accent) : Color.TRANSPARENT;
         int ink = color(strong ? R.color.kite_welcome_on_accent : R.color.kite_home_text);
         button.setText(words);
+        button.setTypeface(letters(600));
         button.setAllCaps(false);
         button.setTextSize(TypedValue.COMPLEX_UNIT_SP, 15);
         button.setTextColor(ink);
@@ -275,9 +279,15 @@ public class KiteWelcome extends Dialog {
     private TextView text(String words, int size, int colour) {
         TextView view = new TextView(getContext());
         view.setText(words);
+        view.setTypeface(letters(400));
         view.setTextSize(TypedValue.COMPLEX_UNIT_SP, size);
         view.setTextColor(color(colour));
         return view;
+    }
+
+    private Typeface letters(int weight) {
+        return Typeface.create(
+                getContext().getResources().getFont(R.font.kite_ui), weight, false);
     }
 
     private GradientDrawable rounded(int fill, int radius) {

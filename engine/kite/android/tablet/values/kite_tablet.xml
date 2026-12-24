@@ -1,0 +1,19 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="kite_side_bookmarks">Bookmarks</string>
+    <string name="kite_side_downloads">Downloads</string>
+    <string name="kite_side_history">History</string>
+    <string name="kite_side_new">New tab</string>
+    <string name="kite_side_new_private">New private tab</string>
+    <string name="kite_side_personal">Personal</string>
+    <string name="kite_side_private">Private</string>
+    <string name="kite_side_settings">Settings</string>
+    <plurals name="kite_side_private_tabs">
+        <item quantity="one">%1$d private tab</item>
+        <item quantity="other">%1$d private tabs</item>
+    </plurals>
+    <plurals name="kite_side_tabs">
+        <item quantity="one">%1$d tab</item>
+        <item quantity="other">%1$d tabs</item>
+    </plurals>
+</resources>

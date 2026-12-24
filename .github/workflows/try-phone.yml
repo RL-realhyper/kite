@@ -58,6 +58,7 @@ jobs:
           mkdir -p "${ANDROID_AVD_HOME}"
           sdkmanager --install emulator platform-tools "${image}" > /dev/null < /dev/null
           echo no | avdmanager create avd -n kite -k "${image}" -d '${{ matrix.device }}' || echo no | avdmanager create avd -n kite -k "${image}" -d '${{ matrix.spare }}'
+          echo 'hw.keyboard=no' >> "${ANDROID_AVD_HOME}/kite.avd/config.ini"
           nohup emulator -avd kite -no-window -no-audio -no-boot-anim -no-snapshot -gpu swangle_indirect -memory 4096 -cores 4 -partition-size 8192 > emulator.log 2>&1 &
           sleep 8
           if ! pgrep -f 'avd kite' > /dev/null; then echo "::error title=The phone did not start::$(tail -c 900 emulator.log | tr '\n' ' ')"; exit 1; fi

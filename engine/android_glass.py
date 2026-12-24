@@ -9,7 +9,8 @@ OLD_BAR = """    private void drawFloatingBar(Canvas canvas) {
 """
 
 BAR = """    private boolean isOverPage() {
-        return isBarAtBottom()
+        return !mIsGone
+                && isBarAtBottom()
                 && isFloatingBarShown()
                 && KiteFloatingBar.isPage(getToolbarDataProvider().getTab());
     }
@@ -76,7 +77,19 @@ BAR = """    private boolean isOverPage() {
     @Override
     public void onDescendantInvalidated(View child, View target) {
         super.onDescendantInvalidated(child, target);
-        if (mIsGlassClear && isPictureOld()) invalidate();
+        if (!mIsGlassClear || mIsPictureCheckWaiting) return;
+        mIsPictureCheckWaiting = true;
+        postOnAnimation(this::checkPicture);
+    }
+
+    private void checkPicture() {
+        mIsPictureCheckWaiting = false;
+        if (mIsGlassClear && isOverPage() && isPictureOld()) invalidate();
+    }
+
+    private void stopGlass() {
+        mIsGone = true;
+        mIsGlassClear = false;
     }
 
     private void drawFloatingBar(Canvas canvas) {
@@ -95,8 +108,38 @@ PICTURE = """            drawFloatingBar(canvas);
             if (!isOverPage() && !ChromeFeatureList.sToolbarPhoneAnimationRefactor.isEnabled()) {
 """
 
+FIRST_CHECK = """        super.onDescendantInvalidated(child, target);
+        if (mIsGlassClear && isPictureOld()) invalidate();
+    }
+"""
+CHECK_ONCE = BAR[BAR.index("        super.onDescendantInvalidated") : BAR.index("    private void drawFloatingBar(Canvas canvas) {")]
+FIRST_OVER_PAGE = "    private boolean isOverPage() {\n        return isBarAtBottom()\n"
+OVER_PAGE = "    private boolean isOverPage() {\n        return !mIsGone\n                && isBarAtBottom()\n"
+GLASS_FIELDS = """    private boolean mIsGlassClear;
+    private boolean mIsPictureGlass;
+"""
+MORE_GLASS_FIELDS = """    private boolean mIsGone;
+    private boolean mIsGlassClear;
+    private boolean mIsPictureCheckWaiting;
+    private boolean mIsPictureGlass;
+"""
+NO_BLUR = "    toolbar_background_layer_->SetBackdropFilters({});\n  }\n\n"
+ADDRESS_LAYER = "  bool url_bar_visible = resource->location_bar_content_rect().width() != 0;\n"
+NO_ADDRESS_UNDER_GLASS = """  bool url_bar_visible =
+      !is_glass && resource->location_bar_content_rect().width() != 0;
+"""
+
 UPGRADES = {
-    f"{TOOLBAR_TOP}/ToolbarPhone.java": [(OLD_BAR, BAR), (OLD_PICTURE, PICTURE)],
+    f"{TOOLBAR_TOP}/ToolbarPhone.java": [
+        (OLD_BAR, BAR),
+        (OLD_PICTURE, PICTURE),
+        (FIRST_CHECK + "\n", CHECK_ONCE),
+        (FIRST_OVER_PAGE, OVER_PAGE),
+        ("    protected boolean mForceDrawLocationBarBackground;\n" + GLASS_FIELDS, "    protected boolean mForceDrawLocationBarBackground;\n" + MORE_GLASS_FIELDS),
+    ],
+    "chrome/browser/android/compositor/layer/toolbar_layer.cc": [
+        (NO_BLUR + ADDRESS_LAYER, NO_BLUR + NO_ADDRESS_UNDER_GLASS),
+    ],
 }
 
 TOOLBAR = "chrome/browser/ui/android/toolbar"
@@ -278,11 +321,7 @@ EDITS = {
             "constexpr float kGlassBlur = 22.f;\n"
             "constexpr float kGlassSaturation = 1.6f;\n",
         ),
-        (
-            "  bool url_bar_visible = resource->location_bar_content_rect().width() != 0;\n",
-            GLASS_LAYER
-            + "  bool url_bar_visible = resource->location_bar_content_rect().width() != 0;\n",
-        ),
+        (ADDRESS_LAYER, GLASS_LAYER + NO_ADDRESS_UNDER_GLASS),
     ],
     f"{TOOLBAR_TOP}/TopToolbarOverlayMediator.java": [
         (
@@ -320,9 +359,8 @@ EDITS = {
         (
             "    protected boolean mForceDrawLocationBarBackground;\n",
             "    protected boolean mForceDrawLocationBarBackground;\n"
-            "    private boolean mIsGlassClear;\n"
-            "    private boolean mIsPictureGlass;\n"
-            "    private String mShieldInPicture = \"\";\n"
+            + MORE_GLASS_FIELDS
+            + "    private String mShieldInPicture = \"\";\n"
             "    private long mPictureTime;\n"
             "    private long mClearSince;\n",
         ),
@@ -347,6 +385,11 @@ EDITS = {
             "                snapshotDifference = ToolbarSnapshotDifference.URL_TEXT;\n"
             "            }\n"
             "            if (snapshotDifference == ToolbarSnapshotDifference.NONE) {\n",
+        ),
+        (
+            "        getToolbarDataProvider().removeToolbarDataProviderObserver(this);\n",
+            "        stopGlass();\n"
+            "        getToolbarDataProvider().removeToolbarDataProviderObserver(this);\n",
         ),
         (
             "            mPhoneCaptureStateToken = generateToolbarSnapshotState();\n        }\n",
@@ -393,6 +436,14 @@ EDITS = {
     ],
     f"{TOOLBAR}/{JAVA}/toolbar/LocationBarModel.java": [
         (
+            "        return SecurityStatusIcon.getSecurityIconContentDescriptionResourceId(getSecurityLevel());\n",
+            "        Tab page = getTab();\n"
+            "        if (page != null && UrlConstants.CHROME_SCHEME.equals(page.getUrl().getScheme())) {\n"
+            "            return SecurityStatusIcon.getSecurityIconContentDescriptionResourceId(\n"
+            "                    ConnectionSecurityLevel.SECURE);\n        }\n"
+            "        return SecurityStatusIcon.getSecurityIconContentDescriptionResourceId(getSecurityLevel());\n",
+        ),
+        (
             "            if (mTab.isFrozen()) return buildUrlBarData(gurl, isOfflinePage, formattedUrl);\n",
             "            if (mTab.isFrozen()) {\n"
             "                return buildUrlBarData(\n"
@@ -426,6 +477,7 @@ EDITS = {
     ],
     f"{OMNIBOX}/res/values/dimens.xml": [
         ('<dimen name="location_bar_height">56dp<', '<dimen name="location_bar_height">68dp<'),
+        ('<dimen name="location_bar_url_centering_edge_space">48dp<', '<dimen name="location_bar_url_centering_edge_space">4dp<'),
         ('<dimen name="toolbar_button_height">56dp<', '<dimen name="toolbar_button_height">68dp<'),
         ('<dimen name="location_bar_vertical_margin">8dp<', '<dimen name="location_bar_vertical_margin">10dp<'),
         (

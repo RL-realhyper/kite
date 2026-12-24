@@ -6,10 +6,13 @@ from pathlib import Path
 sys.path.insert(0, str(Path(__file__).resolve().parent))
 
 import android_glass
+import android_home
 import android_phone
+import android_tablet
 from kite_font import FONT_SHA256, FONT_URL, fetch_font
 from textfiles import read, write
 
+PARTS = (android_phone, android_glass, android_home, android_tablet)
 PALETTE_FILE = "ui/android/java/res/values/color_palette.xml"
 ADDRESS_BAR_FILE = "chrome/browser/ui/android/toolbar/java/src/org/chromium/chrome/browser/toolbar/settings/AddressBarPreference.java"
 TOP_DEFAULT = """    private static final @ToolbarPositionAndSource int DEFAULT_POSITION_AND_SOURCE =
@@ -120,6 +123,7 @@ HUB = "chrome/browser/hub/internal"
 HUB_JAVA = f"{HUB}/android/java/src/org/chromium/chrome/browser/hub"
 TAB_CARDS = android_phone.TAB_CARDS
 KITE_JAVA = {
+    "KiteBackdrop.java": TOOLBAR_JAVA,
     "KiteBlockedLine.java": f"{CHROME_JAVA}/ntp",
     "KiteBridge.java": f"{CHROME_JAVA}/kite",
     "KiteContinueCard.java": f"{CHROME_JAVA}/ntp",
@@ -132,12 +136,15 @@ KITE_JAVA = {
     "KiteMenuSheet.java": MENU_JAVA,
     "KiteNearby.java": f"{CHROME_JAVA}/kite",
     "KiteNoPrivateTabs.java": TAB_CARDS,
+    "KitePageFrame.java": f"{CHROME_JAVA}/kite",
     "KitePages.java": f"{CHROME_JAVA}/kite",
     "KitePrivateSide.java": TAB_CARDS,
     "KiteSettings.java": f"{CHROME_JAVA}/kite",
     "KiteShield.java": f"{CHROME_JAVA}/kite",
     "KiteShieldBadge.java": OMNIBOX_JAVA,
+    "KiteSidebar.java": f"{CHROME_JAVA}/kite",
     "KiteSky.java": f"{CHROME_JAVA}/ntp",
+    "KiteSwitch.java": TOOLBAR_JAVA,
     "KiteTabsBar.java": HUB_JAVA,
     "KiteTabsDock.java": HUB_JAVA,
     "KiteTabsLook.java": TOOLBAR_JAVA,
@@ -165,7 +172,9 @@ SHOW_MENU = """        assert !(isByPermanentButton && startDragging);
 
 KITE_SHOW_MENU = """        assert !(isByPermanentButton && startDragging);
 
-        if (KiteMenuSheet.fits(mContext)) return showKiteMenu();
+        if (KiteMenuSheet.fits(mContext, mDelegate.kiteMenuLook())) {
+            return showKiteMenu();
+        }
 
         mModelList = mDelegate.getMenuItems();
 """
@@ -1077,6 +1086,10 @@ def redesign(src, kite):
         copy_if_new(own / "res" / name, src / "chrome/android/java/res" / name)
     for name in android_glass.TOOLBAR_PICTURES:
         copy_if_new(own / "toolbar" / name, src / TOOLBAR / "java/res" / name)
+    for name in android_tablet.TOOLBAR_FILES:
+        copy_if_new(own / "tablet" / name, src / TOOLBAR / "java/res" / name)
+    for name in android_tablet.HOME_FILES:
+        copy_if_new(own / "tablet" / name, src / "chrome/android/java/res" / name)
     copy_if_new(own / "ui/values/kite_look.xml", src / NIGHT_MODE / "java/res/values/kite_look.xml")
     copy_if_new(own / "hub/kite_tabs.xml", src / HUB / "android/res/values/kite_tabs.xml")
     add_photos(own / "java/KiteDailyPhoto.java", src / KITE_JAVA["KiteDailyPhoto.java"] / "KiteDailyPhoto.java", kite)
@@ -1087,7 +1100,8 @@ def redesign(src, kite):
         copy_if_new(own / "ui/font" / name, fonts / name)
     if not (fonts / "kite_ui_variable.ttf").is_file():
         (fonts / "kite_ui_variable.ttf").write_bytes(fetch_font(FONT_URL, FONT_SHA256))
-    for upgrades in (android_phone.UPGRADES, android_glass.UPGRADES):
+    for part in PARTS:
+        upgrades = part.UPGRADES
         for name, edits in upgrades.items():
             text = read(src / name)
             for old, new in edits:
@@ -1097,8 +1111,8 @@ def redesign(src, kite):
     for name, edits in (JAVA_EDITS | MENU_EDITS | BADGE_EDITS | FLOATING_BAR_EDITS | SHAPE_EDITS | TABLET_EDITS | FONT_EDITS | THEME_EDITS | LOCAL_THEME_EDITS | PRIVATE_TAB_EDITS).items():
         for old, new in edits:
             replace_once(src / name, old, new)
-    for later in (android_phone.EDITS, android_glass.EDITS):
-        for name, edits in later.items():
+    for part in PARTS:
+        for name, edits in part.EDITS.items():
             for old, new in edits:
                 replace_once(src / name, old, new)
 

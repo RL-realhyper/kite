@@ -13,14 +13,34 @@ import java.util.List;
 @NullMarked
 final class KiteTileGrid {
     private static final int COLUMNS = 4;
-    private static final int TWO_ROWS = COLUMNS * 2;
+    private static final int MOST_TILES = COLUMNS * 2;
     private static final int SIDE_DP = 14;
+    private static final int ROW_GAP_DP = 4;
+    private static final int ROOMY_FROM_DP = 520;
+    private static final int ROOMY_COLUMN_DP = 84;
+    private static final int ROOMY_GAP_DP = 18;
+    private static final int ROOMY_ROW_GAP_DP = 8;
 
-    private KiteTileGrid() {}
+    private final int mStart;
+    private final int mColumn;
+    private final int mGap;
+    private final int mRowGap;
+
+    private KiteTileGrid(View parent, int width) {
+        float density = parent.getResources().getDisplayMetrics().density;
+        boolean roomy = width >= Math.round(ROOMY_FROM_DP * density);
+        mColumn =
+                roomy
+                        ? Math.round(ROOMY_COLUMN_DP * density)
+                        : (width - 2 * Math.round(SIDE_DP * density)) / COLUMNS;
+        mGap = roomy ? Math.round(ROOMY_GAP_DP * density) : 0;
+        mRowGap = Math.round((roomy ? ROOMY_ROW_GAP_DP : ROW_GAP_DP) * density);
+        mStart = (width - COLUMNS * mColumn - (COLUMNS - 1) * mGap) / 2;
+    }
 
     static int measure(ViewGroup parent, int width) {
+        KiteTileGrid grid = new KiteTileGrid(parent, width);
         List<View> tiles = shownTiles(parent);
-        int column = (width - 2 * side(parent)) / COLUMNS;
         int row = 0;
         for (int place = 0; place < parent.getChildCount(); place++) {
             View child = parent.getChildAt(place);
@@ -29,19 +49,18 @@ final class KiteTileGrid {
                 continue;
             }
             child.measure(
-                    exactly(column), MeasureSpec.makeMeasureSpec(0, MeasureSpec.UNSPECIFIED));
+                    exactly(grid.mColumn), MeasureSpec.makeMeasureSpec(0, MeasureSpec.UNSPECIFIED));
             row = Math.max(row, child.getMeasuredHeight());
         }
         int rows = (tiles.size() + COLUMNS - 1) / COLUMNS;
-        return rows * row;
+        return rows * row + Math.max(0, rows - 1) * grid.mRowGap;
     }
 
     static void layout(ViewGroup parent, int width) {
+        KiteTileGrid grid = new KiteTileGrid(parent, width);
         List<View> tiles = shownTiles(parent);
-        int side = side(parent);
-        int column = (width - 2 * side) / COLUMNS;
-        int row = 0;
-        for (View tile : tiles) row = Math.max(row, tile.getMeasuredHeight());
+        int row = grid.mRowGap;
+        for (View tile : tiles) row = Math.max(row, tile.getMeasuredHeight() + grid.mRowGap);
         boolean mirrored = parent.getLayoutDirection() == View.LAYOUT_DIRECTION_RTL;
         for (int place = 0; place < parent.getChildCount(); place++) {
             View child = parent.getChildAt(place);
@@ -51,9 +70,10 @@ final class KiteTileGrid {
                 continue;
             }
             int across = position % COLUMNS;
-            int left = side + column * (mirrored ? COLUMNS - 1 - across : across);
+            int column = mirrored ? COLUMNS - 1 - across : across;
+            int left = grid.mStart + column * (grid.mColumn + grid.mGap);
             int top = row * (position / COLUMNS);
-            child.layout(left, top, left + column, top + child.getMeasuredHeight());
+            child.layout(left, top, left + grid.mColumn, top + child.getMeasuredHeight());
         }
     }
 
@@ -63,18 +83,14 @@ final class KiteTileGrid {
             View child = parent.getChildAt(place);
             if (child instanceof TileView && child.getVisibility() != View.GONE) tiles.add(child);
         }
-        if (tiles.size() == TWO_ROWS + 1 && isSuggested(tiles.get(TWO_ROWS - 1))) {
-            tiles.remove(TWO_ROWS - 1);
+        while (tiles.size() > MOST_TILES && isSuggested(tiles.get(MOST_TILES - 1))) {
+            tiles.remove(MOST_TILES - 1);
         }
         return tiles;
     }
 
     private static boolean isSuggested(View tile) {
         return tile instanceof SuggestionsTileView && !((SuggestionsTileView) tile).isDraggable();
-    }
-
-    private static int side(View view) {
-        return Math.round(SIDE_DP * view.getResources().getDisplayMetrics().density);
     }
 
     private static int exactly(int size) {

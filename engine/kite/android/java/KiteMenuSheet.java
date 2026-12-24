@@ -6,6 +6,7 @@ import android.content.Context;
 import android.content.res.ColorStateList;
 import android.content.res.Configuration;
 import android.graphics.Color;
+import android.graphics.Insets;
 import android.graphics.Typeface;
 import android.graphics.drawable.Drawable;
 import android.graphics.drawable.GradientDrawable;
@@ -19,7 +20,9 @@ import android.view.MotionEvent;
 import android.view.View;
 import android.view.ViewGroup.LayoutParams;
 import android.view.Window;
+import android.view.WindowInsets;
 import android.view.WindowManager;
+import android.view.WindowMetrics;
 import android.view.animation.AccelerateInterpolator;
 import android.view.animation.DecelerateInterpolator;
 import android.widget.Button;
@@ -35,6 +38,7 @@ import org.chromium.base.supplier.LazyOneshotSupplier;
 import org.chromium.build.annotations.NullMarked;
 import org.chromium.build.annotations.Nullable;
 import org.chromium.chrome.browser.ui.appmenu.AppMenuHandler.AppMenuItemType;
+import org.chromium.chrome.browser.ui.appmenu.internal.R;
 import org.chromium.ui.modelutil.ListObservable;
 import org.chromium.ui.modelutil.ListObservable.ListObserver;
 import org.chromium.ui.modelutil.MVCListAdapter.ListItem;
@@ -65,11 +69,22 @@ class KiteMenuSheet extends Dialog {
     private static final int CLOSE_AFTER_DP = 90;
     private static final float TALLEST = 0.86f;
     private static final float FADED = 0.4f;
+    private static final int CORNER_DP = 36;
+    private static final int POPUP_WIDTH_DP = 330;
+    private static final int POPUP_CORNER_DP = 30;
+    private static final int POPUP_END_DP = 14;
+    private static final int POPUP_TOP_DP = 66;
+    private static final int POPUP_ROOM_DP = 84;
+    private static final int POPUP_SHORTEST_DP = 200;
+    private static final int POPUP_OPENS_MS = 320;
+    private static final int POPUP_CLOSES_MS = 200;
+    private static final float POPUP_SMALLEST = 0.93f;
 
     private final ModelList mItems;
     private final AppMenuPropertiesDelegate.@Nullable KiteMenuLook mLook;
     private final @Nullable Typeface mFont;
     private final boolean mBlurred;
+    private final boolean mIsPopup;
     private final Consumer<PropertyModel> mChoose;
     private final ListObserver<Void> mChanges;
     private final boolean mNight;
@@ -91,8 +106,12 @@ class KiteMenuSheet extends Dialog {
     private boolean mClosing;
     private float mPulledFrom;
 
-    static boolean fits(Context context) {
-        return context.getResources().getConfiguration().smallestScreenWidthDp < PHONE_WIDTH_DP;
+    static boolean fits(Context context, AppMenuPropertiesDelegate.@Nullable KiteMenuLook look) {
+        return look != null || !isTablet(context);
+    }
+
+    private static boolean isTablet(Context context) {
+        return context.getResources().getConfiguration().smallestScreenWidthDp >= PHONE_WIDTH_DP;
     }
 
     KiteMenuSheet(
@@ -100,7 +119,12 @@ class KiteMenuSheet extends Dialog {
             ModelList items,
             AppMenuPropertiesDelegate.@Nullable KiteMenuLook look,
             Consumer<PropertyModel> choose) {
-        super(context, android.R.style.Theme_DeviceDefault_NoActionBar);
+        super(
+                context,
+                isTablet(context)
+                        ? R.style.KiteMenuWindow
+                        : android.R.style.Theme_DeviceDefault_NoActionBar);
+        mIsPopup = isTablet(context);
         mItems = items;
         mLook = look;
         mFont = look == null ? null : context.getResources().getFont(look.font());
@@ -108,15 +132,19 @@ class KiteMenuSheet extends Dialog {
         mChoose = choose;
         int mode =
                 context.getResources().getConfiguration().uiMode & Configuration.UI_MODE_NIGHT_MASK;
-        mNight = mode == Configuration.UI_MODE_NIGHT_YES;
+        boolean isDark = mode == Configuration.UI_MODE_NIGHT_YES;
+        mNight = isDark || (look != null && look.isPrivate());
         mText = mNight ? 0xFFF5F7FF : 0xFF0E1A33;
         mQuietText = mNight ? 0xFFB9C2E3 : 0xFF4A5876;
         mAccent = mNight ? 0xFF6FB1FF : 0xFF2156E8;
         mOnAccent = mNight ? 0xFF070B1C : 0xFFFFFFFF;
         boolean oled =
-                mNight && ContextUtils.getAppSharedPreferences().getBoolean(OLED, false);
+                isDark && ContextUtils.getAppSharedPreferences().getBoolean(OLED, false);
         mSurface = surface(oled);
-        mRaised = oled ? 0x14FFFFFF : mNight ? 0x1AFFFFFF : 0x8FFFFFFF;
+        mRaised =
+                oled
+                        ? 0x14FFFFFF
+                        : mNight ? 0x1AFFFFFF : mIsPopup ? 0xC7FFFFFF : 0x8FFFFFFF;
         mLine = mNight ? 0x1FF5F7FF : 0x140E1A33;
         mChanges =
                 new ListObserver<Void>() {
@@ -133,15 +161,18 @@ class KiteMenuSheet extends Dialog {
     }
 
     private int[] surface(boolean oled) {
+        int[] day =
+                mIsPopup
+                        ? new int[] {0xFFE9F2FF, 0xFFF1F6FF, 0xFFF3F2FF}
+                        : new int[] {0xFFD3E4FB, 0xFFE4E8F7, 0xFFF3E8EF};
         int[] colours =
                 oled
                         ? new int[] {0xFF0A0D18, 0xFF070910}
-                        : mNight
-                                ? new int[] {0xFF1B2550, 0xFF141B3D, 0xFF2A2450}
-                                : new int[] {0xFFD3E4FB, 0xFFE4E8F7, 0xFFF3E8EF};
+                        : mNight ? new int[] {0xFF1B2550, 0xFF141B3D, 0xFF2A2450} : day;
         if (!mBlurred) return colours;
+        int density = oled ? 0xEB000000 : mIsPopup && !mNight ? 0xE6000000 : 0xC7000000;
         for (int i = 0; i < colours.length; i++) {
-            colours[i] = (colours[i] & 0x00FFFFFF) | (oled ? 0xEB000000 : 0xC7000000);
+            colours[i] = (colours[i] & 0x00FFFFFF) | density;
         }
         return colours;
     }
@@ -157,24 +188,100 @@ class KiteMenuSheet extends Dialog {
         super.onCreate(state);
         LinearLayout content = new LinearLayout(getContext());
         content.setOrientation(LinearLayout.VERTICAL);
-        content.setPadding(dp(14), 0, dp(14), dp(14));
+        content.setPadding(dp(14), mIsPopup ? dp(14) : 0, dp(14), dp(14));
         mContent = content;
 
         ScrollView scroll =
                 new ScrollView(getContext()) {
                     @Override
                     protected void onMeasure(int width, int height) {
-                        int screen = getResources().getDisplayMetrics().heightPixels;
                         super.onMeasure(
-                                width,
-                                MeasureSpec.makeMeasureSpec(
-                                        Math.round(screen * TALLEST), MeasureSpec.AT_MOST));
+                                width, MeasureSpec.makeMeasureSpec(tallest(), MeasureSpec.AT_MOST));
                     }
                 };
         scroll.setVerticalScrollBarEnabled(false);
         scroll.addView(content);
         mScroll = scroll;
 
+        if (mIsPopup) {
+            showInCorner(scroll);
+        } else {
+            showAtBottom(scroll);
+        }
+        refresh();
+        mItems.addObserver(mChanges);
+        if (mIsPopup) {
+            popOut();
+        } else if (mCard != null) {
+            flyIn(mCard);
+        }
+    }
+
+    private int tallest() {
+        int screen = getContext().getResources().getDisplayMetrics().heightPixels;
+        if (!mIsPopup) return Math.round(screen * TALLEST);
+        WindowManager windows = getContext().getSystemService(WindowManager.class);
+        if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.R && windows != null) {
+            WindowMetrics window = windows.getCurrentWindowMetrics();
+            Insets bars =
+                    window.getWindowInsets()
+                            .getInsetsIgnoringVisibility(WindowInsets.Type.systemBars());
+            screen = window.getBounds().height() - bars.top - bars.bottom;
+        }
+        return Math.max(dp(POPUP_SHORTEST_DP), screen - dp(POPUP_ROOM_DP));
+    }
+
+    private void showInCorner(ScrollView scroll) {
+        scroll.setBackground(shape(Color.TRANSPARENT, POPUP_CORNER_DP));
+        scroll.setClipToOutline(true);
+        setContentView(
+                scroll, new LayoutParams(LayoutParams.MATCH_PARENT, LayoutParams.WRAP_CONTENT));
+        setCanceledOnTouchOutside(true);
+        Window window = getWindow();
+        if (window == null) return;
+        window.setBackgroundDrawable(outlined(mSurface, POPUP_CORNER_DP));
+        WindowManager.LayoutParams place = window.getAttributes();
+        place.gravity = Gravity.TOP | Gravity.END;
+        place.width = dp(POPUP_WIDTH_DP);
+        place.height = LayoutParams.WRAP_CONTENT;
+        place.x = dp(POPUP_END_DP);
+        place.y = dp(POPUP_TOP_DP);
+        window.setAttributes(place);
+    }
+
+    private void popOut() {
+        Window window = getWindow();
+        if (window == null) return;
+        if (!ValueAnimator.areAnimatorsEnabled()) {
+            frost(1f);
+            return;
+        }
+        View popup = window.getDecorView();
+        boolean isMirrored =
+                getContext().getResources().getConfiguration().getLayoutDirection()
+                        == View.LAYOUT_DIRECTION_RTL;
+        popup.setPivotX(isMirrored ? 0f : dp(POPUP_WIDTH_DP));
+        popup.setPivotY(0f);
+        popup.setAlpha(0f);
+        popup.setScaleX(POPUP_SMALLEST);
+        popup.setScaleY(POPUP_SMALLEST);
+        popup.animate()
+                .alpha(1f)
+                .scaleX(1f)
+                .scaleY(1f)
+                .setDuration(POPUP_OPENS_MS)
+                .setInterpolator(new DecelerateInterpolator(2.4f))
+                .setUpdateListener(animator -> frost(animator.getAnimatedFraction()));
+    }
+
+    private void frost(float shown) {
+        Window window = getWindow();
+        if (window == null || !mBlurred) return;
+        if (Build.VERSION.SDK_INT < Build.VERSION_CODES.S) return;
+        window.setBackgroundBlurRadius(Math.round(dp(BLUR_DP) * shown));
+    }
+
+    private void showAtBottom(ScrollView scroll) {
         View grab = new View(getContext());
         grab.setBackground(shape(mNight ? 0x4DF5F7FF : 0x330E1A33, 3));
         FrameLayout grabArea = new FrameLayout(getContext());
@@ -183,7 +290,7 @@ class KiteMenuSheet extends Dialog {
 
         LinearLayout card = new LinearLayout(getContext());
         card.setOrientation(LinearLayout.VERTICAL);
-        card.setBackground(outlined(mSurface, 36));
+        card.setBackground(outlined(mSurface, CORNER_DP));
         card.setClipToOutline(true);
         card.setElevation(dp(12));
         card.setClickable(true);
@@ -213,9 +320,6 @@ class KiteMenuSheet extends Dialog {
         setContentView(page);
         mCard = card;
         prepareWindow();
-        refresh();
-        mItems.addObserver(mChanges);
-        flyIn(card);
     }
 
     private void prepareWindow() {
@@ -256,14 +360,38 @@ class KiteMenuSheet extends Dialog {
         return true;
     }
 
+    @Override
+    public void cancel() {
+        close();
+    }
+
+    private void fadeAway() {
+        Window window = getWindow();
+        if (window == null) {
+            dismiss();
+            return;
+        }
+        window.getDecorView()
+                .animate()
+                .alpha(0f)
+                .setDuration(POPUP_CLOSES_MS)
+                .setInterpolator(new DecelerateInterpolator())
+                .setUpdateListener(animator -> frost(1f - animator.getAnimatedFraction()))
+                .withEndAction(this::dismiss);
+    }
+
     private void close() {
-        View card = mCard;
         if (mClosing) return;
-        if (card == null || !ValueAnimator.areAnimatorsEnabled()) {
+        View card = mCard;
+        if (!ValueAnimator.areAnimatorsEnabled() || (card == null && !mIsPopup)) {
             dismiss();
             return;
         }
         mClosing = true;
+        if (card == null) {
+            fadeAway();
+            return;
+        }
         card.animate()
                 .translationY(card.getHeight())
                 .setDuration(190)
@@ -498,8 +626,8 @@ class KiteMenuSheet extends Dialog {
                         : isSet(toggle, AppMenuItemProperties.CHECKED);
         LinearLayout tile = new LinearLayout(getContext());
         tile.setOrientation(LinearLayout.VERTICAL);
-        tile.setMinimumHeight(dp(105));
-        tile.setPadding(dp(16), dp(14), dp(16), dp(14));
+        tile.setMinimumHeight(dp(101));
+        tile.setPadding(dp(14), dp(14), dp(14), dp(14));
         tile.setBackground(pressable(on ? mAccent : mRaised, 22));
 
         ImageView icon = new ImageView(getContext());
@@ -508,8 +636,8 @@ class KiteMenuSheet extends Dialog {
 
         TextView title =
                 words(titleOf(model), 15, on ? mOnAccent : mText);
-        title.setTypeface(weight(600));
-        title.setPadding(0, dp(14), 0, 0);
+        title.setTypeface(weight(700));
+        title.setPadding(0, dp(12), 0, 0);
         tile.addView(title);
 
         CharSequence note =
