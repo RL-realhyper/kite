@@ -33,13 +33,15 @@ jobs:
       - id: run
         run: echo "id=$(grep -oE '^[0-9]+' engine/rebuild/phone.txt | tail -n 1)" >> "$GITHUB_OUTPUT"
       - name: Download app
-        uses: actions/download-artifact@v4
-        with:
-          run-id: ${{ steps.run.outputs.id }}
-          github-token: ${{ github.token }}
-          pattern: kite-stable-*-android
-          path: app
-          merge-multiple: true
+        env:
+          GH_TOKEN: ${{ github.token }}
+          GH_REPO: ${{ github.repository }}
+          RUN: ${{ steps.run.outputs.id }}
+        run: |
+          gh run download "${RUN}" -p 'kite-stable-*-android' -D found || gh run download "${RUN}" -p 'android-raw-*' -D found
+          mkdir -p app
+          find found -name '*.apk' -exec mv {} app/ \;
+          ls -la app
       - name: Check signature
         run: |
           tools="$(ls -d "${ANDROID_HOME}"/build-tools/* | sort -V | tail -1)"
