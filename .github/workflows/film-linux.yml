@@ -1,0 +1,63 @@
+name: Film Linux
+
+on:
+  workflow_dispatch:
+  push:
+    branches: [main]
+    paths:
+      - engine/rebuild/film.txt
+
+permissions:
+  contents: write
+  actions: read
+
+concurrency:
+  group: film-linux
+  cancel-in-progress: true
+
+jobs:
+  film:
+    name: Film animations
+    runs-on: ubuntu-latest
+    timeout-minutes: 25
+    steps:
+      - uses: actions/checkout@v4
+      - id: run
+        run: echo "id=$(grep -oE '^[0-9]+' engine/rebuild/film.txt | tail -n 1)" >> "$GITHUB_OUTPUT"
+      - name: Download build
+        uses: actions/download-artifact@v4
+        with:
+          run-id: ${{ steps.run.outputs.id }}
+          github-token: ${{ github.token }}
+          pattern: linux-raw-x86_64
+          path: raw
+          merge-multiple: true
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 24
+      - name: Film
+        run: |
+          sudo apt-get update -qq
+          sudo apt-get install -y -qq xvfb xdotool imagemagick openbox picom ffmpeg fonts-dejavu-core libnss3 libasound2t64 libgtk-3-0t64 libgbm1 > /dev/null
+          mkdir kite
+          tar -xf raw/*.tar.xz -C kite --strip-components=1
+          export DISPLAY=:9
+          Xvfb :9 -screen 0 1280x900x24 > /dev/null 2>&1 &
+          sleep 2
+          openbox > /dev/null 2>&1 &
+          picom --backend xrender --no-fading-openclose > /dev/null 2>&1 &
+          sleep 1
+          timeout 400 node tools/film-browser.mjs "$(realpath "$(find kite -maxdepth 2 -type f -name chrome | head -n 1)")" films
+      - name: Upload films
+        if: ${{ always() }}
+        run: |
+          cp -r films "${RUNNER_TEMP}/films"
+          git checkout -q --orphan films
+          git rm -rqf . > /dev/null
+          rm -rf ./*
+          cp "${RUNNER_TEMP}"/films/* .
+          git config user.name "github-actions[bot]"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          git add -A
+          git commit -qm "Films of the latest finished build"
+          git push -qf origin films
