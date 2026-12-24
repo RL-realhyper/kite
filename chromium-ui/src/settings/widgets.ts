@@ -83,7 +83,7 @@ export class ImportCard extends PrefWidget {
     return html`<button class="tile" @click=${() => this.action('import-pick', 'file')}><span class="badge"><kite-icon name="bookmarks" size="20"></kite-icon></span><span class="name">From a file</span><span class="sub">bookmarks.html or Bookmarks</span></button>`;
   }
   render() {
-    if (currentPlatform() === 'android') return html`<p class="muted">Save your bookmarks to a file in your old browser, then choose that file here. Android keeps apps apart, so Kite can’t read other browsers itself. Everything stays on this phone.</p><div class="grid">${this.renderFileTile()}</div>`;
+    if (currentPlatform() === 'android') return html`<p class="muted">Save your bookmarks to a file in your old browser, then choose that file here. Android keeps apps apart, so Kite can’t read other browsers itself. Everything stays on this device.</p><div class="grid">${this.renderFileTile()}</div>`;
     return html`
       <p class="muted">Move your bookmarks, history and search engines over. Everything stays on this computer.</p>
       <div class="grid">

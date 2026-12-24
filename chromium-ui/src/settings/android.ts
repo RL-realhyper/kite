@@ -22,7 +22,7 @@ const page = (icon: string, label: string, address: string, description?: string
 const choice = (value: string, label: string) => ({ value, label });
 
 const DOORS: Record<string, Section> = {
-  appearance: { title: 'On this phone', rows: [
+  appearance: { title: 'On this device', rows: [
     { kind: 'segmented', key: 'phone.theme', icon: 'sun', label: 'Theme', options: [choice('day', 'Day'), choice('night', 'Night'), choice('black', 'Black'), choice('auto', 'Auto')] },
     { kind: 'toggle', key: 'phone.photo', icon: 'image', label: 'New photo every day', description: 'From Unsplash, which can see your IP address.' },
     { kind: 'segmented', key: 'phone.bar', icon: 'browser', label: 'Address bar', options: [choice('bottom', 'Bottom'), choice('top', 'Top')] },
