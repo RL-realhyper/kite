@@ -45,6 +45,9 @@ jobs:
           app="$(ls app/*.apk | head -n 1)"
           { "${tools}/apksigner" verify --print-certs "${app}" | head -4; "${tools}/aapt2" dump badging "${app}" | grep -E '^(package|sdkVersion|minSdkVersion|targetSdkVersion|application-label:|native-code)'; ls -la app; } > about.txt 2>&1
           "${tools}/aapt2" dump badging "${app}" | grep -oE "uses-permission: name='[^']+'" | cut -d"'" -f2 | sort > permissions.txt
+          "${tools}/aapt2" dump resources "${app}" > resources.txt 2>&1 || true
+          { grep -nE 'font/kite|style/TextAppearance(\.MediumStyle|\.Headline)?$' -A 6 resources.txt | cut -c1-150 | head -n 70; for name in $(grep -E 'font/kite_ui(_medium)?$' -A 2 resources.txt | grep -oE 'res/[^ ]+' | sort -u); do "${tools}/aapt2" dump xmltree --file "${name}" "${app}"; done; unzip -l "${app}" | grep -iE '\.ttf|\.otf'; } > letters.txt 2>&1 || true
+          echo "::notice title=The letters::$(sed -e 's/%/%25/g' letters.txt | awk '{printf "%s%%0A", $0}')"
           echo "::notice title=The app::$(sed -e 's/%/%25/g' about.txt | awk '{printf "%s%%0A", $0}')"
       - name: Start phone
         run: |
