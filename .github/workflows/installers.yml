@@ -267,6 +267,9 @@ jobs:
         run: |
           program="$(find "${RUNNER_TEMP}/copied.app/Contents/MacOS" -maxdepth 1 -type f -perm +111 | head -n 1)"
           (sleep 40; screencapture -x shots/macos-kite.png) &
+          for helper in "${RUNNER_TEMP}"/copied.app/Contents/Frameworks/*.framework/Helpers/*"(Renderer).app"; do
+            echo "::notice title=Pages may use::$(codesign -d --entitlements - --xml "${helper}" 2> /dev/null | grep -o 'com\.apple\.security\.cs[a-z.-]*' | tr '\n' ' ')"
+          done
           node kite/tools/try-desktop.mjs "${program}" shots macos-arm64
       - name: Upload screenshots
         if: ${{ always() }}

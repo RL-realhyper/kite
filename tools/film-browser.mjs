@@ -124,6 +124,7 @@ for (const mode of ['on', 'autohide']) {
       await film('11-sidebar-close-tab', 2.5, () => press('ctrl+w'));
     }
     await film(`9-sidebar-${mode}`, 4, async () => { await move(2, 400); await sleep(1600); await move(700, 500); });
+    if (mode === 'autohide') await film('12-sidebar-pick-tab', 5, async () => { await move(2, 400); await sleep(1500); await click(120, 175); await sleep(1200); await move(700, 500); });
   });
 }
 writeFileSync(join(films, 'notes.txt'), notes.join('\n'));
