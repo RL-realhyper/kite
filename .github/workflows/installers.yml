@@ -177,7 +177,7 @@ jobs:
 
   macos:
     name: Mac disk images
-    runs-on: macos-26
+    runs-on: macos-15
     needs: pick
     if: needs.pick.outputs.macos_intel != ''
     timeout-minutes: 45
