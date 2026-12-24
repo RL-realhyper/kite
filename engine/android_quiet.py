@@ -16,7 +16,18 @@ GOOGLE_PICTURES = "".join(
     f'    "java/res/drawable-{size}/message_translate_compact.png",\n' for size in ("hdpi", "mdpi", "xhdpi", "xxhdpi", "xxxhdpi")
 )
 
-UPGRADES = {}
+UPGRADES = {
+    f"{CHROME}/ui/system/StatusBarColorController.java": [
+        (
+            "        return mCurrentTab != null\n"
+            "                && !mCurrentTab.isIncognitoBranded()\n"
+            '                && "chrome".equals(mCurrentTab.getUrl().getScheme());\n',
+            "        if (mCurrentTab == null || mCurrentTab.isIncognitoBranded()) return false;\n"
+            "        String scheme = mCurrentTab.getUrl().getScheme();\n"
+            '        return "chrome".equals(scheme) || "chrome-native".equals(scheme);\n',
+        ),
+    ],
+}
 
 EDITS = {
     FLAGS: [('"show_tip_bottom_sheet", true);', '"show_tip_bottom_sheet", false);')],
@@ -80,9 +91,9 @@ EDITS = {
         (
             "    private @ColorInt int calculateDefaultStatusBarColor() {\n",
             "    private boolean showsKitePage() {\n"
-            "        return mCurrentTab != null\n"
-            "                && !mCurrentTab.isIncognitoBranded()\n"
-            '                && "chrome".equals(mCurrentTab.getUrl().getScheme());\n'
+            "        if (mCurrentTab == null || mCurrentTab.isIncognitoBranded()) return false;\n"
+            "        String scheme = mCurrentTab.getUrl().getScheme();\n"
+            '        return "chrome".equals(scheme) || "chrome-native".equals(scheme);\n'
             "    }\n\n"
             "    private @ColorInt int calculateDefaultStatusBarColor() {\n",
         ),
