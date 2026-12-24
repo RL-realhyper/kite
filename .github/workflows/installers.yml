@@ -278,10 +278,46 @@ jobs:
           path: shots
           if-no-files-found: ignore
 
+  macos_intel:
+    name: Mac with Intel
+    runs-on: macos-15-intel
+    needs: [pick, macos]
+    if: ${{ !cancelled() && needs.macos.result == 'success' && needs.pick.outputs.macos_intel != '-' }}
+    timeout-minutes: 30
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          path: kite
+          persist-credentials: false
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22
+      - uses: actions/download-artifact@v4
+        with:
+          name: macos-installers
+          path: made
+      - name: Test pages
+        run: |
+          mkdir -p shots
+          hdiutil attach -quiet -nobrowse "$(ls made/*x86_64.dmg)"
+          ditto "$(ls -d /Volumes/Kite*/*.app)" "${RUNNER_TEMP}/copied.app"
+          codesign --verify --deep --strict "${RUNNER_TEMP}/copied.app"
+          program="$(find "${RUNNER_TEMP}/copied.app/Contents/MacOS" -maxdepth 1 -type f -perm +111 | head -n 1)"
+          file "${program}"
+          (sleep 60; screencapture -x shots/macos-intel-kite.png) &
+          node kite/tools/try-desktop.mjs "${program}" shots macos-intel
+      - name: Upload screenshots
+        if: ${{ always() }}
+        uses: actions/upload-artifact@v4
+        with:
+          name: shots-macos-intel
+          path: shots
+          if-no-files-found: ignore
+
   pictures:
     name: Screenshots
     runs-on: ubuntu-latest
-    needs: [windows, windows_arm, macos]
+    needs: [windows, windows_arm, macos, macos_intel]
     if: ${{ always() }}
     timeout-minutes: 10
     permissions:
