@@ -1,0 +1,26 @@
+name: Hide nightlies
+
+on:
+  push:
+    branches: [main]
+    paths:
+      - .github/workflows/hide-nightlies.yml
+
+permissions:
+  contents: write
+
+jobs:
+  hide:
+    name: Hide nightlies
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+    steps:
+      - name: Make drafts
+        env:
+          GH_TOKEN: ${{ github.token }}
+          GH_REPO: ${{ github.repository }}
+        run: |
+          for tag in nightly-linux nightly-macos nightly-windows; do
+            if gh release view "${tag}" > /dev/null 2>&1; then gh release edit "${tag}" --draft; fi
+          done
+          gh release list

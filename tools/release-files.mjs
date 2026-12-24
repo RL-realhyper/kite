@@ -43,7 +43,7 @@ export function manifests(all) {
   const versioned = published.filter((release) => /^v\d+\.\d+\.\d+(-beta\.\d+)?$/.test(release.tag_name));
   const main = versioned.find((release) => !release.tag_name.includes('-')) ?? versioned[0];
   const files = main ? filesOf([main]) : [];
-  const nights = published.filter((release) => /^nightly-(android|linux|macos|windows)$/.test(release.tag_name));
+  const nights = published.filter((release) => /^nightly-(android|linux|macos|windows)$/.test(release.tag_name) && !(main && release.published_at < main.published_at));
   const nightFiles = files.length ? filesOf(nights) : [];
   return {
     releases: files.length
