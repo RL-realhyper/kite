@@ -44,6 +44,14 @@ class KiteFloatingBar {
     private static final @ColorInt int DAY_RIM = 0xFFFFFFFF;
     private static final @ColorInt int DAY_ADDRESS = 0xC7FFFFFF;
     private static final @ColorInt int NIGHT_ADDRESS = 0x24FFFFFF;
+    private static final float FIELD_SIDE_DP = 14f;
+    private static final float FIELD_EDGE_DP = 5f;
+    private static final float FIELD_RING_DP = 1.5f;
+    private static final @ColorInt int DAY_FIELD = 0xFFFFFFFF;
+    private static final @ColorInt int NIGHT_FIELD = 0xFF141B3D;
+    private static final @ColorInt int OLED_FIELD = 0xFF0C0F1B;
+    private static final @ColorInt int DAY_RING = 0xB32F6BFF;
+    private static final @ColorInt int NIGHT_RING = 0xB36FB1FF;
 
     private final Paint mSurface = new Paint(Paint.ANTI_ALIAS_FLAG);
     private final Paint mOutline = new Paint(Paint.ANTI_ALIAS_FLAG);
@@ -125,6 +133,18 @@ class KiteFloatingBar {
         if (visibility <= 0f || bounds.isEmpty()) return;
         mShape.set(bounds);
         fill(canvas, isDark(bar) ? NIGHT_ADDRESS : DAY_ADDRESS, visibility);
+    }
+
+    void drawField(Canvas canvas, int width, int height, @ColorInt int ground, float visibility) {
+        if (visibility <= 0f || width <= 0 || height <= 0) return;
+        boolean dark = isDark(ground);
+        float side = FIELD_SIDE_DP * mDensity;
+        float edge = FIELD_EDGE_DP * mDensity;
+        mShape.set(side, edge, width - side, height - edge);
+        fill(canvas, !dark ? DAY_FIELD : isOled() ? OLED_FIELD : NIGHT_FIELD, visibility);
+        mOutline.setStrokeWidth(FIELD_RING_DP * mDensity);
+        outline(canvas, dark ? NIGHT_RING : DAY_RING, visibility);
+        mOutline.setStrokeWidth(mDensity);
     }
 
     private void shapeWholeBar(int width, int height) {

@@ -33,6 +33,12 @@ export const changelog: ChangelogRelease[] = [
         icon: 'tab',
         days: [
           {
+            date: '2026-12-25',
+            changes: {
+              Fixed: ['Kite’s own pages keep their names in the tab list after a restart on Android'],
+            },
+          },
+          {
             date: '2026-12-24',
             changes: {
               Added: ['Android: the private side is always there, and says so when no private tab is open'],
@@ -142,6 +148,12 @@ export const changelog: ChangelogRelease[] = [
         summary: 'The toolbar, the main menu, zoom and keyboard shortcuts.',
         icon: 'search',
         days: [
+          {
+            date: '2026-12-25',
+            changes: {
+              Changed: ['While you type on a phone, the address field is a round pill and suggestions sit right above it'],
+            },
+          },
           {
             date: '2026-12-24',
             changes: {
@@ -678,6 +690,12 @@ export const changelog: ChangelogRelease[] = [
         summary: 'The design system, themes, the kite mark and app icons.',
         icon: 'sparkle',
         days: [
+          {
+            date: '2026-12-25',
+            changes: {
+              Fixed: ['The page that shows up when a site crashes is dark at night'],
+            },
+          },
           {
             date: '2026-12-24',
             changes: {

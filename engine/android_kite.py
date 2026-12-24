@@ -9,13 +9,14 @@ import android_glass
 import android_home
 import android_lists
 import android_phone
+import android_polish
 import android_quiet
 import android_settings
 import android_tablet
 from kite_font import FONT_SHA256, FONT_URL, fetch_font
 from textfiles import read, write
 
-PARTS = (android_phone, android_glass, android_home, android_tablet, android_lists, android_settings, android_quiet)
+PARTS = (android_phone, android_glass, android_home, android_tablet, android_lists, android_settings, android_quiet, android_polish)
 PALETTE_FILE = "ui/android/java/res/values/color_palette.xml"
 ADDRESS_BAR_FILE = "chrome/browser/ui/android/toolbar/java/src/org/chromium/chrome/browser/toolbar/settings/AddressBarPreference.java"
 TOP_DEFAULT = """    private static final @ToolbarPositionAndSource int DEFAULT_POSITION_AND_SOURCE =
