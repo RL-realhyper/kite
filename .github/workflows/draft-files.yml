@@ -21,6 +21,21 @@ jobs:
           GH_TOKEN: ${{ github.token }}
           GH_REPO: ${{ github.repository }}
         run: |
-          list="$(gh api "repos/${GH_REPO}/releases?per_page=30" --jq '.[] | select(.draft and (.tag_name | startswith("v"))) | .tag_name as $tag | .assets | sort_by(.name)[] | "\($tag) \(.updated_at[5:16]) \(.size / 1048576 | floor) MB \(.name)"')"
+          release="$(gh api "repos/${GH_REPO}/releases?per_page=30" --jq '[.[] | select(.draft and (.tag_name | test("^v[0-9.]+$")))] | first')"
+          tag="$(jq -r .tag_name <<< "${release}")"
+          mkdir -p sums
+          gh release download "${tag}" --pattern 'SHA256SUMS-*' --dir sums
+          cat sums/SHA256SUMS-android sums/SHA256SUMS-linux sums/SHA256SUMS-macos sums/SHA256SUMS-windows > all.txt
+          list=""
+          while IFS=$'\t' read -r name digest changed size; do
+            case "${name}" in
+              SHA256SUMS*) state="list" ;;
+              *) if grep -q "^${digest#sha256:} [ *]${name}$" all.txt; then state="right"; else state="WRONG SUM"; fi ;;
+            esac
+            list+="${state} ${changed} ${size} MB ${name}"$'\n'
+          done < <(jq -r '.assets | sort_by(.name)[] | [.name, .digest, .updated_at[5:16], (.size / 1048576 | floor)] | @tsv' <<< "${release}")
+          while read -r sum name; do
+            jq -e --arg name "${name#\*}" '.assets | any(.name == $name)' <<< "${release}" > /dev/null || list+="MISSING FILE ${name}"$'\n'
+          done < all.txt
           echo "${list}"
-          echo "::notice title=Files in the draft::$(echo "${list}" | sed -e 's/%/%25/g' | awk '{printf "%s%%0A", $0}')"
+          echo "::notice title=Files in ${tag}::$(echo "${list}" | sed -e 's/%/%25/g' | awk '{printf "%s%%0A", $0}')"
