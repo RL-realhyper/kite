@@ -228,7 +228,9 @@ const page = `<!doctype html><meta name=viewport content="width=device-width"><t
 ${Array.from({ length: 8 }, (_, part) => `<section><h2>Part ${part + 2}</h2><p>Colours under the bar show whether the glass lets the page through.</p></section>`).join('')}
 <script src="https://securepubads.g.doubleclick.net/tag/js/gpt.js" onload="document.title='Ad loaded'" onerror="document.title='Ad blocked'+(getComputedStyle(document.getElementById('ad')).display==='none'?', box gone':'')"></script>`;
 const TITLES = { '/clouds': 'Clouds explained', '/briefing': 'Morning briefing', '/storms': 'Storm season', '/coast': 'Coast path, day two' };
-const server = createServer(({ url }, answer) => {
+let browserName = '';
+const server = createServer(({ url, headers }, answer) => {
+  browserName ||= headers['user-agent'] ?? '';
   if (url === '/clouds-poster.png') return answer.writeHead(200, { 'content-type': 'image/png', 'content-disposition': 'attachment' }).end(readFileSync('assets/art/banner.png'));
   answer.writeHead(200, { 'content-type': 'text/html' }).end(TITLES[url] ? `<!doctype html><meta name=viewport content="width=device-width"><title>${TITLES[url]}</title><h1>${TITLES[url]}</h1><p>Kite on a phone</p>` : page);
 }).listen(8099);
@@ -428,6 +430,7 @@ async function phoneTour() {
     const list = show('4-page', await findPageFlags());
     check('A page opens', /Kite on a phone|Test page|10\.0\.2\.2/.test(words(list)) && !/Aw, Snap/.test(words(list)), words(list));
     clean('A page', list);
+    check('Websites see a current version', /Chrome\/1\d\d\./.test(browserName), browserName);
   });
   await step('The bar over a page', async () => {
     await swipeUp(0.7, 0.3);

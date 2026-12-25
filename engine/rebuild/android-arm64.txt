@@ -22,4 +22,4 @@ continue 51460696529 2026-12-24 Glass bar over the page, own letters, new tabs s
 continue 51483350530 2026-12-24 New tablet look, own letters everywhere, crash fix
 continue 51593627956 2026-12-24 New settings page and the letters fix
 continue 51641570056 2026-12-24 New lists, Android settings and the scroll pill
-continue 51652614393 2026-12-25 Site card, no page snapshots, typing pill
+continue 51652614393 2026-12-25 Real engine version for websites, site card, typing pill

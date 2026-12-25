@@ -700,6 +700,7 @@ export const changelog: ChangelogRelease[] = [
           {
             date: '2026-12-25',
             changes: {
+              Changed: ['The version page shows Kite’s own number first'],
               Fixed: [
                 'The glass bar on phones shows the page through it right after loading',
                 'About Kite in Settings shows the kite instead of Chromium’s logo','The page that shows up when a site crashes is dark at night'],
@@ -854,6 +855,12 @@ export const changelog: ChangelogRelease[] = [
         summary: 'How Kite is built for Windows, macOS, Linux and Android, the Beta and Nightly channels, and the source code.',
         icon: 'tools',
         days: [
+          {
+            date: '2026-12-25',
+            changes: {
+              Fixed: ['Kite for Android tells websites its real, current engine version; until now they were told version 1, which many sites refuse'],
+            },
+          },
           {
             date: '2026-12-24',
             changes: {

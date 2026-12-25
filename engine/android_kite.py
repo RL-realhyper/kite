@@ -1102,7 +1102,7 @@ def redesign(src, kite):
         copy_if_new(own / "tablet" / name, src / TOOLBAR / "java/res" / name)
     for name in android_tablet.HOME_FILES:
         copy_if_new(own / "tablet" / name, src / "chrome/android/java/res" / name)
-    for part in (android_lists, android_settings):
+    for part in (android_lists, android_settings, android_quiet, android_polish):
         for name, folder in part.JAVA.items():
             copy_if_new(own / "java" / name, src / folder / name)
         for name, target in part.FILES.items():

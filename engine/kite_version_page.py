@@ -21,6 +21,27 @@ NAMES = {
 }
 
 
+VERSION_UI = "chrome/browser/ui/webui/version/version_ui.cc"
+OWN_NUMBER = [
+    [
+        VERSION_UI,
+        "  html_source->AddString(version_ui::kVersion,\n"
+        "                         version_info::GetVersionNumber());\n",
+        "  html_source->AddString(\n"
+        "      version_ui::kVersion,\n"
+        '      base::StrCat({kite::kKiteVersion, " (", version_info::GetVersionNumber(),\n'
+        '                    ")"}));\n',
+    ],
+    [
+        VERSION_UI,
+        '#include "chrome/browser/browser_process.h"\n',
+        '#include "base/strings/strcat.h"\n'
+        '#include "chrome/browser/browser_process.h"\n'
+        '#include "chrome/browser/kite/kite_version.h"\n',
+    ],
+]
+
+
 def copy(source, target):
     if not target.is_file():
         raise features.FeatureError(f"missing {target}")
@@ -38,6 +59,8 @@ def apply(src, kite):
         copy(icons / f"page/logo-{scale}x.png", images / "product_logo.png")
         copy(icons / f"page/logo-white-{scale}x.png", images / "product_logo_white.png")
         copy(icons / f"png/{slug}-{16 * scale}.png", images / "favicon_product.png")
+    for name, old, new in OWN_NUMBER:
+        features.replace_once(src / name, old, new)
     for name, changes in NAMES.items():
         for old, new in changes:
             features.replace_once(src / name, old, new)

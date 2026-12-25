@@ -4,17 +4,9 @@ TIPS = "chrome/browser/educational_tip/java/src/org/chromium/chrome/browser/educ
 HELP = "chrome/browser/user_education/java/src/org/chromium/chrome/browser/user_education"
 TABS = "chrome/android/features/tab_ui/java/src/org/chromium/chrome/browser/tasks/tab_management"
 
-TRANSLATE = "components/translate/content/android"
-
 JAVA = {}
 
-FILES = {
-    "pages/drawable/message_translate_compact.xml": f"{TRANSLATE}/java/res/drawable/message_translate_compact.xml",
-}
-
-GOOGLE_PICTURES = "".join(
-    f'    "java/res/drawable-{size}/message_translate_compact.png",\n' for size in ("hdpi", "mdpi", "xhdpi", "xxhdpi", "xxxhdpi")
-)
+FILES = {}
 
 UPGRADES = {
     f"{CHROME}/ui/system/StatusBarColorController.java": [
@@ -49,16 +41,6 @@ EDITS = {
             "            return SetupListModuleUtils.isModuleEligible(mModuleType);\n",
             '            return org.chromium.base.CommandLine.getInstance().hasSwitch("kite-tips")\n'
             "                    && SetupListModuleUtils.isModuleEligible(mModuleType);\n",
-        ),
-    ],
-    f"{TRANSLATE}/BUILD.gn": [(GOOGLE_PICTURES, '    "java/res/drawable/message_translate_compact.xml",\n')],
-    f"{TRANSLATE}/java/src/org/chromium/components/translate/TranslateMessage.java": [
-        (
-            "                                    R.drawable.message_translate_compact)\n"
-            "                            .with(\n"
-            "                                    MessageBannerProperties.ICON_TINT_COLOR,\n"
-            "                                    MessageBannerProperties.TINT_NONE)\n",
-            "                                    R.drawable.message_translate_compact)\n",
         ),
     ],
     f"{TABS}/archived_tabs_auto_delete_promo/ArchivedTabsAutoDeletePromoManager.java": [

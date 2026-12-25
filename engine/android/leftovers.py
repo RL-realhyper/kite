@@ -77,7 +77,6 @@ KITE_TAB_NAME = """    void updateTitle(String title) {
         if (title != null) title = title.replaceFirst("^chrome://(kite/)?", "kite://");
 """
 CRASH_PICTURES = "chrome/browser/tab/java/res"
-TAB_CARDS = "chrome/android/features/tab_ui/java/src/org/chromium/chrome/browser/tasks/tab_management/TabListMediator.java"
 CRASH_PAGE = f"chrome/browser/tab/{JAVA}/tab/SadTab.java"
 SIGNIN_PROMO = f"chrome/browser/ui/android/signin/{JAVA}/ui/signin/signin_promo/SigninPromoMediator.java"
 HINT = f"chrome/browser/ui/android/omnibox/{JAVA}/omnibox/HintTextUpdater.java"
@@ -103,11 +102,6 @@ def no_search_result(condition, key):
 
 
 EDITS = [
-    (
-        TAB_CARDS,
-        "            return TextUtils.isEmpty(url) ? \"\" : url;\n",
-        "            return TextUtils.isEmpty(url) ? \"\" : url.replaceFirst(\"^chrome://(kite/)?\", \"kite://\");\n",
-    ),
     (CRASH_PAGE, "        return mSadTabSuccessiveRefreshCounter >= 2;\n", "        return false;\n"),
     (SIGNIN_PROMO, "        return !mMaxImpressionReached && mPromoDelegate.canShowPromo();\n", "        return false;\n"),
     (

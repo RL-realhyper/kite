@@ -10,7 +10,14 @@ JAVA = {}
 
 FILES = {}
 
-UPGRADES = {}
+UPGRADES = {
+    f"{TAB_UI}/TabListMediator.java": [
+        (
+            '            return TextUtils.isEmpty(url) ? "" : url.replaceFirst("^chrome://(kite/)?", "kite://");\n',
+            '            return TextUtils.isEmpty(url) ? "" : url;\n',
+        ),
+    ],
+}
 
 NAME_OF_PAGE = """    private static String nameOfPage(String address) {
         if (!address.matches("^(kite|chrome|chrome-native)://.+")) return address;

@@ -3,6 +3,7 @@ from pathlib import Path
 
 import leftovers
 import android_kite
+import kite_version_page
 
 
 class FixupError(Exception):
@@ -208,26 +209,30 @@ def shield_every_site(src):
     return "Shield blocks ads and trackers on every site"
 
 
-LAST_NUMBER = "current_chrome_version.components()[3]"
-SAFE_LAST_NUMBER = """(current_chrome_version.components().size() > 3
-           ? current_chrome_version.components()[3]
-           : 0u)"""
-VERSION_READERS = (
-    "components/paint_preview/browser/paint_preview_client.cc",
-    "components/paint_preview/player/player_compositor_delegate.cc",
+REAL_NUMBERS = (
+    (
+        "base/version_info/version_info.cc",
+        "  return base::android::apk_info::package_version_name();\n",
+        "  return PRODUCT_VERSION;\n",
+    ),
+    (
+        "chrome/browser/android/preferences/about_settings_bridge.cc",
+        "version_info::GetVersionNumber()},",
+        "base::android::apk_info::package_version_name()},",
+    ),
 )
 
 
-def version_of_three_numbers(src):
-    for name in VERSION_READERS:
+def websites_see_the_real_engine(src):
+    for name, old, new in REAL_NUMBERS + tuple(kite_version_page.OWN_NUMBER):
         path = src / name
         text = path.read_text(encoding="utf-8")
-        if SAFE_LAST_NUMBER in text:
+        if new in text and old not in text.replace(new, ""):
             continue
-        if text.count(LAST_NUMBER) != 1:
-            raise FixupError(f"{name} changed; review how it reads the version")
-        path.write_text(text.replace(LAST_NUMBER, SAFE_LAST_NUMBER), encoding="utf-8", newline="\n")
-    return "page snapshots understand a version of three numbers"
+        if text.count(old) != 1:
+            raise FixupError(f"{name} changed; review the version number")
+        path.write_text(text.replace(old, new), encoding="utf-8", newline="\n")
+    return "websites get the engine's number, the app keeps Kite's"
 
 
 def kite_look(src):
@@ -261,7 +266,7 @@ FIXUPS = [
     own_name_for_update_row,
     tablet_page_root,
     shield_every_site,
-    version_of_three_numbers,
+    websites_see_the_real_engine,
     kite_look,
     google_leftovers,
 ]

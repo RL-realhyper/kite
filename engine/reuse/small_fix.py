@@ -18,6 +18,7 @@ import kite_sidebar
 import kite_tabs
 import kite_translate
 import kite_updates
+import kite_version_page
 import textfiles
 
 import edits
@@ -75,6 +76,7 @@ EDITS = [
     *kite_pages.small_fix(KITE),
     *kite_translate.BUBBLE_EDITS,
     *kite_extensions.SMALL_FIX,
+    *kite_version_page.OWN_NUMBER,
     kite_updates.SMALL_FIX,
     *kite_sidebar.UPGRADES,
     *kite_sidebar.EDITS,

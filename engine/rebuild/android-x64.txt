@@ -6,4 +6,4 @@
 2026-12-23 Kite 1.0.0 for Chromebooks without the Chrome bits
 2026-12-23 Kite 1.0.0 for Chromebooks with the text fix
 continue 51426171244 2026-12-24 New look for phones and tablets
-continue 51657425265 2026-12-25 Site card, no page snapshots, typing pill
+continue 51657425265 2026-12-25 Real engine version for websites, site card, typing pill
