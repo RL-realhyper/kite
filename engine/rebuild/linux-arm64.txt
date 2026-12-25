@@ -21,4 +21,4 @@
 2026-12-24 Glass, tab animations, Autohide and OLED pages, small fix, continue 51445134965
 2026-12-24 Glass, tab animations, Autohide and OLED pages, second try, small fix, continue 51445134965
 2026-12-24 Autohide, sidebar and softer colours, small fix, continue 51477743368
-2026-12-25 The kite mark in Settings, small fix, continue 51661030631
+2026-12-25 The kite mark and Kite's own number, small fix, continue 51684567422
