@@ -396,6 +396,91 @@ async function longPress({ x, y }, name) {
   return list;
 }
 
+const DOOR = 9333;
+const OWN_PAGES = ['settings', 'shield', 'vpn', 'sync', 'workspaces', 'containers', 'whats-new', 'welcome'];
+const READ_PAGE = `(() => {
+  const texts = [];
+  const outside = [];
+  const walk = (root) => {
+    for (const element of root.querySelectorAll('*')) {
+      if (element.shadowRoot) walk(element.shadowRoot);
+      if (/^(SCRIPT|STYLE)$/.test(element.tagName)) continue;
+      const words = [...element.childNodes].filter((node) => node.nodeType === 3).map((node) => node.textContent.trim()).filter(Boolean);
+      if (!words.length) continue;
+      texts.push(...words);
+      const box = element.getBoundingClientRect();
+      if (box.width && (box.right > innerWidth + 1 || box.left < -1) && getComputedStyle(element).visibility !== 'hidden') outside.push(words[0].slice(0, 40));
+    }
+  };
+  walk(document);
+  return { title: document.title, text: texts.join(' ').slice(0, 5000), outside: outside.slice(0, 5), wide: document.documentElement.scrollWidth - innerWidth, theme: document.documentElement.dataset.theme ?? '' };
+})()`;
+
+async function insidePage() {
+  adb('forward', `tcp:${DOOR}`, 'localabstract:chrome_devtools_remote');
+  const list = await (await fetch(`http://127.0.0.1:${DOOR}/json`)).json();
+  const target = list.find(({ type }) => type === 'page');
+  if (!target) throw new Error('no page to look into');
+  const socket = new WebSocket(target.webSocketDebuggerUrl);
+  await new Promise((done, fail) => { socket.onopen = done; socket.onerror = () => fail(new Error('the page did not answer')); });
+  const waiting = new Map();
+  const problems = [];
+  let id = 0;
+  socket.onmessage = ({ data }) => {
+    const message = JSON.parse(data);
+    if (message.method === 'Runtime.exceptionThrown') problems.push(message.params.exceptionDetails.exception?.description ?? message.params.exceptionDetails.text);
+    if (message.method === 'Runtime.consoleAPICalled' && message.params.type === 'error') problems.push(message.params.args.map(({ value, description }) => value ?? description).join(' '));
+    waiting.get(message.id)?.(message.result);
+    waiting.delete(message.id);
+  };
+  const send = (method, params = {}) => Promise.race([
+    new Promise((done) => { waiting.set(++id, done); socket.send(JSON.stringify({ id, method, params })); }),
+    sleep(15000).then(() => null),
+  ]);
+  const run = async (expression) => (await send('Runtime.evaluate', { expression, awaitPromise: true, returnByValue: true, userGesture: true }))?.result?.value;
+  await send('Runtime.enable');
+  return { send, run, problems, go: async (url, wait = 4000) => { problems.length = 0; await send('Page.navigate', { url }); await sleep(wait); }, close: () => socket.close() };
+}
+
+async function lookInside(kind) {
+  await start('', TEST_PAGE);
+  await sleep(4000);
+  const page = await insidePage();
+  const told = await page.run('JSON.stringify({ agent: navigator.userAgent, brands: navigator.userAgentData?.brands, languages: navigator.languages })');
+  check('Pages see a current version', /Chrome\/1\d\d\./.test(told ?? ''), told);
+  const box = await page.run("document.title + ' / ' + getComputedStyle(document.getElementById('ad')).display");
+  check('The page itself says the ad is gone', /ad blocked/i.test(box ?? '') && /none$/.test(box ?? ''), box);
+  await page.go(`${TEST_PAGE}clouds?utm_source=kite&fbclid=abc&x=1`);
+  const address = await page.run('location.href');
+  check('Tracking codes are removed from links on Android', /x=1/.test(address ?? '') && !/fbclid|utm_source/.test(address ?? ''), address);
+  for (const name of OWN_PAGES) {
+    await page.go(`chrome://kite/${name}`);
+    const seen = await page.run(READ_PAGE);
+    check(`Inside ${name}: text is there`, seen && seen.text.length > 60 && !/undefined|\[object|NaN/.test(seen.text), seen ? `${seen.title} | ${seen.text.slice(0, 160)}` : 'no answer');
+    check(`Inside ${name}: nothing sticks out`, seen && !seen.outside.length && seen.wide <= 1, seen ? `${seen.wide} px, ${seen.outside.join(' · ')}` : 'no answer');
+    check(`Inside ${name}: no errors`, !page.problems.length, page.problems.slice(0, 3).join(' | '));
+    picture(`i-${kind}-${name}`);
+  }
+  page.close();
+}
+
+async function listenAlone() {
+  const file = `/data/data/${packageName}/files/net.json`;
+  shell(`am force-stop ${packageName}; pm clear ${packageName}`);
+  await start(`--log-net-log=${file}`);
+  await sleep(45000);
+  await finishFirstStart();
+  await sleep(60000);
+  shell('input keyevent 3');
+  await sleep(3000);
+  shell(`am force-stop ${packageName}`);
+  const log = shell(`cat ${file}`);
+  const hosts = [...new Set([...log.matchAll(/"(?:url|host)":"(?:(?:https?|wss?):\/\/)?([a-z0-9.-]+\.[a-z]{2,})(?=[:/"])/gi)].map(([, host]) => host.toLowerCase()))];
+  const strangers = hosts.filter((host) => !/^(getkite\.pages\.dev|github\.com|(objects|release-assets)\.githubusercontent\.com)$/.test(host));
+  check('A fresh app contacts only Kite’s own addresses', log.length > 2000 && !strangers.length, log.length > 2000 ? hosts.join(', ') || 'nobody' : `the log has only ${log.length} letters`);
+  setFlags('');
+}
+
 async function switchColours(rounds) {
   for (let round = 1; round <= rounds; round++) {
     for (const [colours, setting] of [['dark', 'yes'], ['light', 'no']]) {
@@ -585,6 +670,14 @@ async function phoneTour() {
     check('A private tab opens', found && running() && /private|incognito/i.test(words(list)), words(list));
     clean('A private tab', list);
   });
+  if (!translated) await step('A website on the internet opens', async () => {
+    openPage('https://example.com/');
+    await sleep(9000);
+    const list = await look('9-internet');
+    check('A website on the internet opens', /example\.com/.test(words(list)) && !/Aw, Snap|can.t be reached/i.test(words(list)), words(list));
+  });
+  if (!translated) await step('Kite’s pages from the inside', () => lookInside('phone'));
+  if (!translated) await step('Who Kite talks to by itself', listenAlone);
 }
 
 async function turn(portrait) {
@@ -704,6 +797,7 @@ async function tabletTour() {
     const list = show('t19-plain', await start());
     check('The tablet without test options', running() && list.length > 3, words(list));
   });
+  if (!translated) await step('Kite’s pages from the inside', () => lookInside('tablet'));
 }
 
 if (device === 'tablet') await tabletTour();

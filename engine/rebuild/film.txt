@@ -1,5 +1,1 @@
-51445134915 2026-12-24 See the animations frame by frame
-51477743424 2026-12-24 See the new glass and tab animations
-51477743424 2026-12-24 See Autohide
-51596702572 2026-12-24 The new sidebar and Autohide
-51661030606 2026-12-25 The finished Linux Kite
+51684567362 2026-12-25 The final Linux Kite
