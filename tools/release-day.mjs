@@ -63,7 +63,7 @@ function changes(version, day) {
     ['README.md', '> [!IMPORTANT]\n> Kite isn’t finished, and there’s nothing to download yet. Test builds for all four systems are compiling on GitHub’s free machines right now. [This list]', `> [!NOTE]\n> Kite ${version} is the first release. [Get it here](${SITE}/download/) for Windows, macOS, Linux and Android. [This list]`],
     ['SECURITY.md', 'Only the latest one. Kite has no finished release yet, so please don’t rely on the test builds for anything important.', 'Only the latest one. On a computer Kite looks for updates once a day and installs them when you close it. On Android it tells you when there’s a new version.'],
     ['website/src/pages/security.astro', 'Please report security problems privately rather than in public. A private reporting channel will be listed here, and in <a href="/.well-known/security.txt">security.txt</a>, before the first release. Include what you found', `Please report security problems privately rather than in public: open <a href="${REPORT}">a private report on GitHub</a>. Include what you found`],
-    ['website/public/.well-known/security.txt', `Contact: ${SITE}/security/`, `Contact: ${REPORT}`],
+    ['tools/site-assets.mjs', 'Contact: ${site}/security/\\nExpires', `Contact: ${REPORT}\\nExpires`],
     ['website/src/data/changelog.ts', `    version: '${version}',\n    status: 'In development',\n    date: '2026-12-09',`, `    version: '${version}',\n    status: 'Released',\n    date: '${day}',`],
   ];
 }
