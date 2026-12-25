@@ -1,0 +1,27 @@
+Phone: Android 16, sdk_gphone64_x86_64, x86_64,arm64-v8a
+
+Root: true
+
+Pressed Next
+
+2-start-1: Getting around · The address bar sits at the bottom, close to your thumb. · Swipe it sideways · Moves to the tab next door. · Pull it up · Shows all your tabs. · On a tablet · Your tabs sit in a sidebar. The button next to Back hides it and brings it back. · 2 of 3 · Back · Next
+
+Pressed Next
+
+2-start-2: Pick a search engine · You can change this at any time in Settings. · DuckDuckGo · Brave Search · Startpage · Mojeek · Show suggestions as you type · What you type in the address bar goes to the search engine you picked. Never in private tabs. · 3 of 3 · Back · Start browsing
+
+Pressed Start browsing
+
+2-start-3: Friday, December 25 · Good&#10;morning · Wiki: wikipedia.org · Wiki · Maps: www.openstreetmap.org · Maps · Books: www.gutenberg.org · Books · Photos: commons.wikimedia.org · Photos · Code: codeberg.org · Code · Music: freemusicarchive.org · Music · Archive: archive.org · Archive · Add new shortcut. · Add · 0 trackers blocked this week · See 1 tab · Your connection to this site is not secure · Search or type a site · Customize and control Kite
+
+Connections by itself, user 10216
+172.66.47.155:443 
+
+Requests by itself
+https://getkite.pages.dev/releases.json (76903929)
+https://getkite.pages.dev/releases.json.sig (76903929)
+
+Status bar at the end {"bar":136,"hole":136}
+
+Time per step
+140 s Who Kite talks to by itself

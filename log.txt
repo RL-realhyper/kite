@@ -1,0 +1,59 @@
+12-25 05:36:49.980 E/AppWidgetServiceImpl(  679): clearPreviewsForUidLocked Provider{ProviderId{user:0, app:10216, cmp:ComponentInfo{io.github.rl_realhyper.kite/org.chromium.chrome.browser.quickactionsearchwidget.QuickActionSearchWidgetProvider$QuickActionSearchWidgetProviderSearch}}} changed false
+12-25 05:36:49.980 E/AppWidgetServiceImpl(  679): clearPreviewsForUidLocked Provider{ProviderId{user:0, app:10216, cmp:ComponentInfo{io.github.rl_realhyper.kite/org.chromium.chrome.browser.quickactionsearchwidget.QuickActionSearchWidgetProvider$QuickActionSearchWidgetProviderDino}}} changed false
+12-25 05:36:49.980 E/AppWidgetServiceImpl(  679): clearPreviewsForUidLocked Provider{ProviderId{user:0, app:10216, cmp:ComponentInfo{io.github.rl_realhyper.kite/com.google.android.apps.chrome.appwidget.bookmarks.BookmarkThumbnailWidgetProvider}}} changed false
+12-25 05:36:49.980 E/AppWidgetServiceImpl(  679): clearPreviewsForUidLocked Provider{ProviderId{user:0, app:10216, cmp:ComponentInfo{io.github.rl_realhyper.kite/org.chromium.chrome.browser.searchwidget.SearchWidgetProvider}}} changed false
+12-25 05:36:50.566 W/Monkey  ( 3716): args: [-p, io.github.rl_realhyper.kite, -c, android.intent.category.LAUNCHER, 1]
+12-25 05:36:50.580 W/Monkey  ( 3716):  arg: "io.github.rl_realhyper.kite"
+12-25 05:36:50.580 W/Monkey  ( 3716): data="io.github.rl_realhyper.kite"
+12-25 05:36:50.828 W/_realhyper.kite( 3744): Unexpected CPU variant for x86: x86_64.
+12-25 05:36:50.828 W/_realhyper.kite( 3744): Known variants: atom, sandybridge, silvermont, goldmont, goldmont-plus, goldmont-without-sha-xsaves, tremont, kabylake, alderlake, default
+12-25 05:36:51.812 W/cr_ActivityDispatcher( 3744): CustomTabsIntent#shouldAlwaysUseBrowserUI() = false
+12-25 05:36:52.036 W/cr_ActivityDispatcher( 3744): CustomTabsIntent#shouldAlwaysUseBrowserUI() = false
+12-25 05:36:52.282 W/cr_tabmodel( 3744): Starting to perform legacy migration.
+12-25 05:36:52.298 W/cr_tabmodel( 3744): Finished performing legacy migration.
+12-25 05:36:52.298 W/cr_tabmodel( 3744): Starting to perform multi-instance migration.
+12-25 05:36:52.424 W/cr_tabmodel( 3744): Finished performing multi-instance migration.
+12-25 05:36:52.444 W/cr_ActivityDispatcher( 3744): CustomTabsIntent#shouldAlwaysUseBrowserUI() = false
+12-25 05:36:52.450 W/cr_PartnerCustomize( 3744): Partner homepage must be HTTP(S) or NewTabPage. Got invalid URL ""
+12-25 05:36:53.100 W/per.kite_zygote( 3832): Waiting for a thread to finish unregistering
+12-25 05:36:53.100 W/per.kite_zygote( 3832): Waiting for a thread to finish unregistering
+12-25 05:36:53.623 W/BackupManagerService(  679): [UserID:0] dataChanged but no participant pkg='io.github.rl_realhyper.kite' uid=10216
+12-25 05:36:53.981 W/BackupManagerService(  679): [UserID:0] dataChanged but no participant pkg='io.github.rl_realhyper.kite' uid=10216
+12-25 05:36:53.982 W/BackupManagerService(  679): [UserID:0] dataChanged but no participant pkg='io.github.rl_realhyper.kite' uid=10216
+12-25 05:36:54.348 W/cr_media( 3744): BLUETOOTH_CONNECT permission is missing.
+12-25 05:36:54.350 W/cr_media( 3744): getBluetoothAdapter() requires BLUETOOTH permission
+12-25 05:36:54.350 W/cr_media( 3744): registerBluetoothIntentsIfNeeded: Requires BLUETOOTH permission
+12-25 05:36:54.774 W/PackageConfigPersister(  679): App-specific configuration not found for packageName: io.github.rl_realhyper.kite and userId: 0
+12-25 05:36:56.994 W/PackageConfigPersister(  679): App-specific configuration not found for packageName: io.github.rl_realhyper.kite and userId: 0
+12-25 05:36:57.787 W/cr_SegmentationPlatform( 3744): Signal type not found: 16
+12-25 05:36:58.177 W/PackageConfigPersister(  679): App-specific configuration not found for packageName: io.github.rl_realhyper.kite and userId: 0
+12-25 05:37:33.957 E/chromium( 4910): [ERROR:simple_file_enumerator.cc(21)] opendir /data/user/0/com.google.android.googlequicksearchbox/cache/webview_assistant/Profile 1/HTTP Cache/Code Cache/js: No such file or directory (2)
+12-25 05:37:33.957 E/chromium( 4910): [ERROR:simple_file_enumerator.cc(21)] opendir /data/user/0/com.google.android.googlequicksearchbox/cache/webview_assistant/Profile 1/HTTP Cache/Code Cache/wasm: No such file or directory (2)
+12-25 05:37:33.957 E/chromium( 4910): [ERROR:simple_index_file.cc(613)] Could not reconstruct index from disk
+12-25 05:37:33.958 E/chromium( 4910): [ERROR:simple_index_file.cc(613)] Could not reconstruct index from disk
+12-25 05:37:34.040 W/chromium( 4957): [WARNING:runtime_features.cc(560)] Fenced frames cannot be enabled in this configuration. Use --enable-features=FencedFrames instead.
+12-25 05:37:34.040 W/chromium( 4957): [WARNING:runtime_features.cc(585)] Topics cannot be enabled in this configuration. Use --enable-features=BrowsingTopics in addition.
+12-25 05:37:34.040 W/chromium( 4957): [WARNING:runtime_features.cc(606)] SharedStorage cannot be enabled in this configuration. Use --enable-features=SharedStorageAPI in addition.
+12-25 05:37:34.130 W/chromium( 4910): [WARNING:viz_main_impl.cc(85)] VizNullHypothesis is disabled (not a warning)
+12-25 05:37:34.218 W/chromium( 4910): [1225/053734.218774:WARNING:components/cronet/url_request_context_config.cc:769] Unrecognized Cronet experimental option "enable_telemetry" with params "true
+12-25 05:37:34.218 W/chromium( 4910): 
+12-25 05:37:34.233 W/cr_AWNetworkFetcherTask( 5005): IOException during downloadToFile.
+12-25 05:37:34.233 W/cr_AWNetworkFetcherTask( 5005): java.io.IOException: Cleartext HTTP traffic to edgedl.me.gvt1.com not permitted
+12-25 05:37:34.233 W/cr_AWNetworkFetcherTask( 5005): 	at com.android.okhttp.HttpHandler$CleartextURLFilter.checkURLPermitted(HttpHandler.java:127)
+12-25 05:37:34.233 W/cr_AWNetworkFetcherTask( 5005): 	at com.android.okhttp.internal.huc.HttpURLConnectionImpl.execute(HttpURLConnectionImpl.java:462)
+12-25 05:37:34.233 W/cr_AWNetworkFetcherTask( 5005): 	at com.android.okhttp.internal.huc.HttpURLConnectionImpl.getResponse(HttpURLConnectionImpl.java:411)
+12-25 05:37:34.233 W/cr_AWNetworkFetcherTask( 5005): 	at com.android.okhttp.internal.huc.HttpURLConnectionImpl.getResponseCode(HttpURLConnectionImpl.java:542)
+12-25 05:37:34.233 W/cr_AWNetworkFetcherTask( 5005): 	at org.chromium.android_webview.nonembedded.NetworkFetcherTask.download(chromium-TrichromeWebViewGoogle6432.aab-stable-694313738:58)
+12-25 05:37:34.302 E/chromium( 5005): [1225/053734.301959:ERROR:aw_component_update_service.cc(285)] No directory found for component llkgjffcdpffmhiakmfcdcblohccpfmo
+12-25 05:38:00.191 W/PackageConfigPersister(  679): App-specific configuration not found for packageName: io.github.rl_realhyper.kite and userId: 0
+12-25 05:38:53.958 W/chromium( 3744): [WARNING:net/cert/ev_root_ca_metadata.cc:99] Not implemented
+12-25 05:38:53.963 W/chromium( 3744): [WARNING:net/cert/ev_root_ca_metadata.cc:99] Not implemented
+12-25 05:38:54.040 W/linker64( 5881): type=1400 audit(0.0:37): avc:  denied  { search } for  name="tests" dev="dm-55" ino=196612 scontext=u:r:untrusted_app:s0:c216,c256,c512,c768 tcontext=u:object_r:shell_test_data_file:s0 tclass=dir permissive=0 app=io.github.rl_realhyper.kite
+12-25 05:38:54.040 W/linker64( 5881): type=1400 audit(0.0:38): avc:  denied  { search } for  name="tests" dev="dm-55" ino=196612 scontext=u:r:untrusted_app:s0:c216,c256,c512,c768 tcontext=u:object_r:shell_test_data_file:s0 tclass=dir permissive=0 app=io.github.rl_realhyper.kite
+12-25 05:38:54.040 W/linker64( 5881): type=1400 audit(0.0:39): avc:  denied  { search } for  name="tests" dev="dm-55" ino=196612 scontext=u:r:untrusted_app:s0:c216,c256,c512,c768 tcontext=u:object_r:shell_test_data_file:s0 tclass=dir permissive=0 app=io.github.rl_realhyper.kite
+12-25 05:38:54.040 W/linker64( 5881): type=1400 audit(0.0:40): avc:  denied  { search } for  name="tests" dev="dm-55" ino=196612 scontext=u:r:untrusted_app:s0:c216,c256,c512,c768 tcontext=u:object_r:shell_test_data_file:s0 tclass=dir permissive=0 app=io.github.rl_realhyper.kite
+12-25 05:38:56.066 W/chromium( 5468): [1225/053856.065808:WARNING:url_request_context_config.cc(715)] Unrecognized Cronet experimental option "enable_telemetry" with params "true
+12-25 05:38:56.066 W/chromium( 5468): 
+12-25 05:39:07.404 E/cr_CompositorSurfaceMgr( 3744): surfaceDestroyed format : 4
+12-25 05:39:09.265 W/ActivityTaskManager(  679): Force removing ActivityRecord{75713664 u0 io.github.rl_realhyper.kite/com.google.android.apps.chrome.Main t8 f}}: app died, no saved state
+12-25 05:39:09.265 W/UsageStatsService(  679): Unexpected activity event reported! (io.github.rl_realhyper.kite/org.chromium.chrome.browser.ChromeTabbedActivity event : 23 instanceId : 47449354)
