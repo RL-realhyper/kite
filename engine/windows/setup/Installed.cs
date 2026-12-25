@@ -19,6 +19,7 @@ namespace KiteSetup
         private const string ApplicationFolder = "Application";
         private const long SpaceNeeded = 1L << 30;
         private const uint CloseEvenIfStuck = 1;
+        private const int Patience = 30;
 
         internal readonly string Folder;
 
@@ -78,7 +79,7 @@ namespace KiteSetup
                 foreach (string folder in VersionFolders())
                 {
                     string kept = folder + "-" + Guid.NewGuid().ToString("N");
-                    Directory.Move(folder, kept);
+                    SetAside(folder, kept);
                     aside.Add(folder, kept);
                 }
                 outcome = payload.Install("", report);
@@ -187,6 +188,22 @@ namespace KiteSetup
             string trial = Path.Combine(home, Guid.NewGuid().ToString("N"));
             File.WriteAllText(trial, "");
             File.Delete(trial);
+        }
+
+        private void SetAside(string folder, string kept)
+        {
+            for (int tries = 1; ; tries++)
+            {
+                try
+                {
+                    Directory.Move(folder, kept);
+                    return;
+                }
+                catch (IOException) { if (tries == Patience) throw; }
+                catch (UnauthorizedAccessException) { if (tries == Patience) throw; }
+                Thread.Sleep(500);
+                Close();
+            }
         }
 
         private static bool Remove(string folder)

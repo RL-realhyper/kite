@@ -39,6 +39,12 @@ function Wait-Button([int]$ProcessId, [string]$Name, [int]$Seconds) {
   $null
 }
 
+function Read-Window([int]$ProcessId) {
+  $condition = New-Object Windows.Automation.PropertyCondition ([Windows.Automation.AutomationElement]::ProcessIdProperty, $ProcessId)
+  $parts = [Windows.Automation.AutomationElement]::RootElement.FindAll([Windows.Automation.TreeScope]::Descendants, $condition)
+  (@($parts | ForEach-Object { $_.Current.Name } | Where-Object { $_ } | Select-Object -Unique) -join ', ')
+}
+
 function Press-Button($Button) {
   $Button.GetCurrentPattern([Windows.Automation.InvokePattern]::Pattern).Invoke()
 }
@@ -96,6 +102,7 @@ function Test-Changes {
   Save-Screen 'windows-setup-5-repairing'
   $open = Wait-Button $window.Id 'Open Kite' 240
   $results['Repair closes Kite and puts its files back'] = [bool]$open -and (Test-Path $lost.FullName)
+  $details['Repair closes Kite and puts its files back'] = "file back $(Test-Path $lost.FullName), the window says: $(Read-Window $window.Id)"
   Stop-Process -Id $window.Id -Force
   Start-Sleep 2
 

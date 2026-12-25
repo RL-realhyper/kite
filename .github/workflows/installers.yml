@@ -29,18 +29,20 @@ jobs:
       macos_intel: ${{ steps.read.outputs.macos_intel }}
       macos_arm: ${{ steps.read.outputs.macos_arm }}
       channel: ${{ steps.read.outputs.channel }}
+      draft: ${{ steps.read.outputs.draft }}
     steps:
       - uses: actions/checkout@v4
         with:
           persist-credentials: false
       - id: read
         run: |
-          while read -r os intel arm channel _; do
+          while read -r os intel arm channel _ draft; do
             [ -n "${os}" ] || continue
             {
               echo "${os}_intel=${intel}"
               echo "${os}_arm=${arm}"
               echo "channel=${channel}"
+              echo "draft=${draft}"
             } >> "$GITHUB_OUTPUT"
           done < engine/rebuild/installers.txt
 
@@ -174,6 +176,67 @@ jobs:
           name: shots-windows-arm
           path: shots
           if-no-files-found: ignore
+
+  windows_draft:
+    name: Windows to draft
+    runs-on: ubuntu-latest
+    needs: [pick, windows, windows_arm]
+    if: needs.pick.outputs.draft == 'draft'
+    timeout-minutes: 45
+    permissions:
+      actions: read
+      contents: write
+      id-token: write
+      attestations: write
+    env:
+      GH_TOKEN: ${{ github.token }}
+      GH_REPO: ${{ github.repository }}
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          path: kite
+          persist-credentials: false
+      - name: Download x64
+        uses: actions/download-artifact@v4
+        with:
+          name: windows-raw-x64
+          path: raw
+          run-id: ${{ needs.pick.outputs.windows_intel }}
+          github-token: ${{ github.token }}
+      - name: Download arm64
+        uses: actions/download-artifact@v4
+        with:
+          name: windows-raw-arm64
+          path: raw
+          run-id: ${{ needs.pick.outputs.windows_arm }}
+          github-token: ${{ github.token }}
+      - name: Download installers
+        uses: actions/download-artifact@v4
+        with:
+          name: windows-installers
+          path: raw
+      - name: Name files
+        id: meta
+        run: |
+          version="$(bash kite/engine/version.sh "${{ needs.pick.outputs.channel }}" kite)"
+          bash kite/engine/windows/package.sh raw release "${{ needs.pick.outputs.channel }}" "${version}"
+          (cd release && sha256sum * > ../SHA256SUMS-windows)
+          mv SHA256SUMS-windows release/
+          [ "$(ls release | wc -l)" -eq 7 ] || { echo "::error title=Wrong number of files::$(ls release | tr '\n' ' ')"; exit 1; }
+          echo "version=${version}" >> "$GITHUB_OUTPUT"
+      - name: Attestation
+        uses: actions/attest-build-provenance@v2
+        with:
+          subject-path: release/*
+      - name: Upload to draft
+        env:
+          KITE_UPDATE_KEY: ${{ secrets.KITE_UPDATE_KEY }}
+        run: |
+          tag="v${{ steps.meta.outputs.version }}"
+          [ "$(gh release view "${tag}" --json isDraft --jq .isDraft)" = true ] || { echo "::error title=Not a draft::${tag} is missing or already public, so nothing was changed."; exit 1; }
+          node kite/tools/sign-checksums.mjs release/SHA256SUMS-windows
+          gh release upload "${tag}" release/* --clobber
+          echo "::notice title=In the draft::$(ls release | tr '\n' ' ')"
 
   macos:
     name: Mac disk images
