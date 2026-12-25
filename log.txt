@@ -1,0 +1,181 @@
+12-25 05:37:10.195 W/Monkey  ( 3802): args: [-p, io.github.rl_realhyper.kite, -c, android.intent.category.LAUNCHER, 1]
+12-25 05:37:10.256 W/Monkey  ( 3802):  arg: "io.github.rl_realhyper.kite"
+12-25 05:37:10.257 W/Monkey  ( 3802): data="io.github.rl_realhyper.kite"
+12-25 05:37:10.725 W/_realhyper.kite( 3848): Unexpected CPU variant for x86: x86_64.
+12-25 05:37:10.725 W/_realhyper.kite( 3848): Known variants: atom, sandybridge, silvermont, goldmont, goldmont-plus, goldmont-without-sha-xsaves, tremont, kabylake, alderlake, default
+12-25 05:37:11.042 W/system_server(  679): Long monitor contention with owner binder:679_13 (2021) at int com.android.server.job.JobSchedulerService.scheduleAsPackage(android.app.job.JobInfo, android.app.job.JobWorkItem, int, java.lang.String, int, java.lang.String, java.lang.String)(JobSchedulerService.java:2009) waiters=0 in void com.android.server.job.controllers.BackgroundJobsController$2.updateAllJobs() for 349ms
+12-25 05:37:12.613 W/cr_ActivityDispatcher( 3848): CustomTabsIntent#shouldAlwaysUseBrowserUI() = false
+12-25 05:37:12.664 W/cr_ActivityDispatcher( 3848): CustomTabsIntent#shouldAlwaysUseBrowserUI() = false
+12-25 05:37:12.765 W/cr_tabmodel( 3848): Starting to perform legacy migration.
+12-25 05:37:12.770 W/cr_tabmodel( 3848): Finished performing legacy migration.
+12-25 05:37:12.770 W/cr_tabmodel( 3848): Starting to perform multi-instance migration.
+12-25 05:37:12.797 W/cr_tabmodel( 3848): Finished performing multi-instance migration.
+12-25 05:37:12.887 W/cr_ActivityDispatcher( 3848): CustomTabsIntent#shouldAlwaysUseBrowserUI() = false
+12-25 05:37:12.891 W/cr_PartnerCustomize( 3848): Partner homepage must be HTTP(S) or NewTabPage. Got invalid URL ""
+12-25 05:37:14.683 W/per.kite_zygote( 3922): Waiting for a thread to finish unregistering
+12-25 05:37:14.692 W/BackupManagerService(  679): [UserID:0] dataChanged but no participant pkg='io.github.rl_realhyper.kite' uid=10216
+12-25 05:37:14.765 W/BackupManagerService(  679): [UserID:0] dataChanged but no participant pkg='io.github.rl_realhyper.kite' uid=10216
+12-25 05:37:14.765 W/BackupManagerService(  679): [UserID:0] dataChanged but no participant pkg='io.github.rl_realhyper.kite' uid=10216
+12-25 05:37:14.994 W/cr_media( 3848): BLUETOOTH_CONNECT permission is missing.
+12-25 05:37:14.994 W/cr_media( 3848): getBluetoothAdapter() requires BLUETOOTH permission
+12-25 05:37:14.994 W/cr_media( 3848): registerBluetoothIntentsIfNeeded: Requires BLUETOOTH permission
+12-25 05:37:15.742 W/PackageConfigPersister(  679): App-specific configuration not found for packageName: io.github.rl_realhyper.kite and userId: 0
+12-25 05:37:17.519 W/PackageConfigPersister(  679): App-specific configuration not found for packageName: io.github.rl_realhyper.kite and userId: 0
+12-25 05:37:18.676 W/PackageConfigPersister(  679): App-specific configuration not found for packageName: io.github.rl_realhyper.kite and userId: 0
+12-25 05:37:20.072 W/cr_SegmentationPlatform( 3848): Signal type not found: 16
+12-25 05:37:23.934 W/chromium( 1741): [1225/053723.933839:WARNING:url_request_context_config.cc(715)] Unrecognized Cronet experimental option "enable_telemetry" with params "false
+12-25 05:37:23.934 W/chromium( 1741): 
+12-25 05:37:34.873 W/chbox:googleapp( 4559): Long monitor contention with owner main (4559) at void WV.tZ.run()(chromium-TrichromeWebViewGoogle6432.aab-stable-694313738:14) waiters=1 in java.lang.reflect.InvocationHandler WV.oS.getStatics() for 258ms
+12-25 05:37:34.989 W/chromium( 4616): [WARNING:runtime_features.cc(560)] Fenced frames cannot be enabled in this configuration. Use --enable-features=FencedFrames instead.
+12-25 05:37:35.001 W/chromium( 4616): [WARNING:runtime_features.cc(585)] Topics cannot be enabled in this configuration. Use --enable-features=BrowsingTopics in addition.
+12-25 05:37:35.001 W/chromium( 4616): [WARNING:runtime_features.cc(606)] SharedStorage cannot be enabled in this configuration. Use --enable-features=SharedStorageAPI in addition.
+12-25 05:37:35.042 W/chromium( 4559): [WARNING:viz_main_impl.cc(85)] VizNullHypothesis is disabled (not a warning)
+12-25 05:37:35.259 W/chromium( 4559): [1225/053735.259165:WARNING:components/cronet/url_request_context_config.cc:769] Unrecognized Cronet experimental option "enable_telemetry" with params "true
+12-25 05:37:35.259 W/chromium( 4559): 
+12-25 05:37:35.331 W/cr_AWNetworkFetcherTask( 4675): IOException during downloadToFile.
+12-25 05:37:35.331 W/cr_AWNetworkFetcherTask( 4675): java.io.IOException: Cleartext HTTP traffic to edgedl.me.gvt1.com not permitted
+12-25 05:37:35.331 W/cr_AWNetworkFetcherTask( 4675): 	at com.android.okhttp.HttpHandler$CleartextURLFilter.checkURLPermitted(HttpHandler.java:127)
+12-25 05:37:35.331 W/cr_AWNetworkFetcherTask( 4675): 	at com.android.okhttp.internal.huc.HttpURLConnectionImpl.execute(HttpURLConnectionImpl.java:462)
+12-25 05:37:35.331 W/cr_AWNetworkFetcherTask( 4675): 	at com.android.okhttp.internal.huc.HttpURLConnectionImpl.getResponse(HttpURLConnectionImpl.java:411)
+12-25 05:37:35.331 W/cr_AWNetworkFetcherTask( 4675): 	at com.android.okhttp.internal.huc.HttpURLConnectionImpl.getResponseCode(HttpURLConnectionImpl.java:542)
+12-25 05:37:35.331 W/cr_AWNetworkFetcherTask( 4675): 	at org.chromium.android_webview.nonembedded.NetworkFetcherTask.download(chromium-TrichromeWebViewGoogle6432.aab-stable-694313738:58)
+12-25 05:37:35.467 E/chromium( 4675): [1225/053735.467855:ERROR:aw_component_update_service.cc(285)] No directory found for component llkgjffcdpffmhiakmfcdcblohccpfmo
+12-25 05:37:36.380 W/PackageConfigPersister(  679): App-specific configuration not found for packageName: io.github.rl_realhyper.kite and userId: 0
+12-25 05:37:42.511 W/ActivityTaskManager(  679): Force removing ActivityRecord{181594956 u0 io.github.rl_realhyper.kite/com.google.android.apps.chrome.Main t8 f}}: app died, no saved state
+12-25 05:37:42.530 W/InputDispatcher(  679): channel '660c14e io.github.rl_realhyper.kite/com.google.android.apps.chrome.Main' ~ Consumer closed input channel or an error occurred.  events=0x9
+12-25 05:37:42.530 E/InputDispatcher(  679): channel '660c14e io.github.rl_realhyper.kite/com.google.android.apps.chrome.Main' ~ Channel is unrecoverably broken and will be disposed!
+12-25 05:37:42.594 W/ActivityTaskManager(  679): Unable to send transaction to client proc io.github.rl_realhyper.kite: no app thread
+12-25 05:37:42.992 W/_realhyper.kite( 4933): Unexpected CPU variant for x86: x86_64.
+12-25 05:37:42.992 W/_realhyper.kite( 4933): Known variants: atom, sandybridge, silvermont, goldmont, goldmont-plus, goldmont-without-sha-xsaves, tremont, kabylake, alderlake, default
+12-25 05:37:43.249 W/ActivityTaskManager(  679): Unable to send transaction to client proc io.github.rl_realhyper.kite: no app thread
+12-25 05:37:43.695 W/cr_PartnerCustomize( 4933): Partner homepage must be HTTP(S) or NewTabPage. Got invalid URL ""
+12-25 05:37:43.695 W/cr_ActivityDispatcher( 4933): CustomTabsIntent#shouldAlwaysUseBrowserUI() = false
+12-25 05:37:43.696 W/cr_ActivityDispatcher( 4933): CustomTabsIntent#shouldAlwaysUseBrowserUI() = false
+12-25 05:37:44.026 W/cr_ActivityDispatcher( 4933): CustomTabsIntent#shouldAlwaysUseBrowserUI() = false
+12-25 05:37:44.189 W/cr_ActivityDispatcher( 4933): CustomTabsIntent#shouldAlwaysUseBrowserUI() = false
+12-25 05:37:44.940 W/WindowManager(  679): Exception thrown during dispatchAppVisibility Window{660c14e u0 io.github.rl_realhyper.kite/com.google.android.apps.chrome.Main EXITING}
+12-25 05:37:45.217 W/cr_ActivityDispatcher( 4933): CustomTabsIntent#shouldAlwaysUseBrowserUI() = false
+12-25 05:37:46.072 W/cr_media( 4933): BLUETOOTH_CONNECT permission is missing.
+12-25 05:37:46.078 W/cr_media( 4933): getBluetoothAdapter() requires BLUETOOTH permission
+12-25 05:37:46.078 W/cr_media( 4933): registerBluetoothIntentsIfNeeded: Requires BLUETOOTH permission
+12-25 05:37:46.084 W/cr_tabmodel( 4933): Failed to restore TabState and not reparenting; creating Tab with last known URL.
+12-25 05:37:46.442 E/chromium( 4933): [ERROR:components/segmentation_platform/internal/execution/processing/feature_processor_state.cc:44] Processing error occured: model EphemeralHomeModuleBackend failed with CustomInputError, message: The model expects an input 'is_eligible_to_history_opt_in' which wasn't found in the input context.
+12-25 05:37:46.442 E/chromium( 4933): [ERROR:components/segmentation_platform/internal/execution/processing/feature_processor_state.cc:44] Processing error occured: model EphemeralHomeModuleBackend failed with CustomInputError, message: 
+12-25 05:37:46.442 E/chromium( 4933): [ERROR:components/segmentation_platform/internal/execution/processing/feature_processor_state.cc:44] Processing error occured: model EphemeralHomeModuleBackend failed with CustomInputError, message: 
+12-25 05:37:46.608 W/PackageConfigPersister(  679): App-specific configuration not found for packageName: io.github.rl_realhyper.kite and userId: 0
+12-25 05:37:47.811 W/PackageConfigPersister(  679): App-specific configuration not found for packageName: io.github.rl_realhyper.kite and userId: 0
+12-25 05:37:48.218 W/chromium( 5009): [WARNING:ui/gl/angle_platform_impl.cc:39] ProgramGL.cpp:844 (checkLinkStatus): Program link or binary loading failed with no info log.
+12-25 05:37:48.227 W/chromium( 5009): [WARNING:ui/gl/angle_platform_impl.cc:39] ProgramGL.cpp:844 (checkLinkStatus): Program link or binary loading failed with no info log.
+12-25 05:37:49.513 W/chromium( 5009): [WARNING:ui/gl/angle_platform_impl.cc:39] ProgramGL.cpp:844 (checkLinkStatus): Program link or binary loading failed with no info log.
+12-25 05:37:50.234 W/cr_SegmentationPlatform( 4933): Signal type not found: 16
+12-25 05:37:50.508 E/cr_PartnerBMReader( 4933): ATTENTION: not using partner bookmarks as none were provided
+12-25 05:37:53.847 W/ActivityTaskManager(  679): Force removing ActivityRecord{157678625 u0 io.github.rl_realhyper.kite/org.chromium.chrome.browser.ChromeTabbedActivity t10 f}}: app died, no saved state
+12-25 05:37:53.923 W/ActivityTaskManager(  679): Unable to send transaction to client proc io.github.rl_realhyper.kite: no app thread
+12-25 05:37:54.737 W/WindowManager(  679): Exception thrown during dispatchAppVisibility Window{9510343 u0 io.github.rl_realhyper.kite/org.chromium.chrome.browser.ChromeTabbedActivity EXITING}
+12-25 05:37:55.328 W/_realhyper.kite( 5177): Unexpected CPU variant for x86: x86_64.
+12-25 05:37:55.328 W/_realhyper.kite( 5177): Known variants: atom, sandybridge, silvermont, goldmont, goldmont-plus, goldmont-without-sha-xsaves, tremont, kabylake, alderlake, default
+12-25 05:37:55.804 W/cr_ActivityDispatcher( 5177): CustomTabsIntent#shouldAlwaysUseBrowserUI() = false
+12-25 05:37:55.805 W/cr_ActivityDispatcher( 5177): CustomTabsIntent#shouldAlwaysUseBrowserUI() = false
+12-25 05:37:55.806 W/cr_PartnerCustomize( 5177): Partner homepage must be HTTP(S) or NewTabPage. Got invalid URL ""
+12-25 05:37:55.851 W/cr_ActivityDispatcher( 5177): CustomTabsIntent#shouldAlwaysUseBrowserUI() = false
+12-25 05:37:55.884 W/cr_ActivityDispatcher( 5177): CustomTabsIntent#shouldAlwaysUseBrowserUI() = false
+12-25 05:37:56.307 W/cr_ActivityDispatcher( 5177): CustomTabsIntent#shouldAlwaysUseBrowserUI() = false
+12-25 05:37:57.786 W/cr_media( 5177): BLUETOOTH_CONNECT permission is missing.
+12-25 05:37:57.798 W/cr_media( 5177): getBluetoothAdapter() requires BLUETOOTH permission
+12-25 05:37:57.798 W/cr_media( 5177): registerBluetoothIntentsIfNeeded: Requires BLUETOOTH permission
+12-25 05:37:57.982 W/PackageConfigPersister(  679): App-specific configuration not found for packageName: io.github.rl_realhyper.kite and userId: 0
+12-25 05:37:58.655 W/PackageConfigPersister(  679): App-specific configuration not found for packageName: io.github.rl_realhyper.kite and userId: 0
+12-25 05:37:59.348 W/chromium( 5241): [WARNING:ui/gl/angle_platform_impl.cc:39] ProgramGL.cpp:844 (checkLinkStatus): Program link or binary loading failed with no info log.
+12-25 05:37:59.353 W/chromium( 5241): [WARNING:ui/gl/angle_platform_impl.cc:39] ProgramGL.cpp:844 (checkLinkStatus): Program link or binary loading failed with no info log.
+12-25 05:37:59.850 W/chromium( 5241): [WARNING:ui/gl/angle_platform_impl.cc:39] ProgramGL.cpp:844 (checkLinkStatus): Program link or binary loading failed with no info log.
+12-25 05:37:59.856 W/chromium( 5241): [WARNING:ui/gl/angle_platform_impl.cc:39] ProgramGL.cpp:844 (checkLinkStatus): Program link or binary loading failed with no info log.
+12-25 05:37:59.881 W/chromium( 5241): [WARNING:ui/gl/angle_platform_impl.cc:39] ProgramGL.cpp:844 (checkLinkStatus): Program link or binary loading failed with no info log.
+12-25 05:37:59.887 W/chromium( 5241): [WARNING:ui/gl/angle_platform_impl.cc:39] ProgramGL.cpp:844 (checkLinkStatus): Program link or binary loading failed with no info log.
+12-25 05:37:59.907 W/chromium( 5241): [WARNING:ui/gl/angle_platform_impl.cc:39] ProgramGL.cpp:844 (checkLinkStatus): Program link or binary loading failed with no info log.
+12-25 05:37:59.944 W/chromium( 5241): [WARNING:ui/gl/angle_platform_impl.cc:39] ProgramGL.cpp:844 (checkLinkStatus): Program link or binary loading failed with no info log.
+12-25 05:37:59.950 W/chromium( 5241): [WARNING:ui/gl/angle_platform_impl.cc:39] ProgramGL.cpp:844 (checkLinkStatus): Program link or binary loading failed with no info log.
+12-25 05:37:59.956 W/chromium( 5241): [WARNING:ui/gl/angle_platform_impl.cc:39] ProgramGL.cpp:844 (checkLinkStatus): Program link or binary loading failed with no info log.
+12-25 05:37:59.966 W/chromium( 5241): [WARNING:ui/gl/angle_platform_impl.cc:39] ProgramGL.cpp:844 (checkLinkStatus): Program link or binary loading failed with no info log.
+12-25 05:37:59.975 W/chromium( 5241): [WARNING:ui/gl/angle_platform_impl.cc:39] ProgramGL.cpp:844 (checkLinkStatus): Program link or binary loading failed with no info log.
+12-25 05:37:59.981 W/chromium( 5241): [WARNING:ui/gl/angle_platform_impl.cc:39] ProgramGL.cpp:844 (checkLinkStatus): Program link or binary loading failed with no info log.
+12-25 05:37:59.990 W/chromium( 5241): [WARNING:ui/gl/angle_platform_impl.cc:39] ProgramGL.cpp:844 (checkLinkStatus): Program link or binary loading failed with no info log.
+12-25 05:38:00.456 E/cr_PartnerBMReader( 5177): ATTENTION: not using partner bookmarks as none were provided
+12-25 05:38:00.457 W/cr_SegmentationPlatform( 5177): Signal type not found: 16
+12-25 05:38:04.991 W/ActivityTaskManager(  679): Force removing ActivityRecord{240977901 u0 io.github.rl_realhyper.kite/org.chromium.chrome.browser.ChromeTabbedActivity t12 f}}: app died, no saved state
+12-25 05:38:05.068 W/ActivityTaskManager(  679): Unable to send transaction to client proc io.github.rl_realhyper.kite: no app thread
+12-25 05:38:05.733 W/WindowManager(  679): Exception thrown during dispatchAppVisibility Window{d3f8200 u0 io.github.rl_realhyper.kite/org.chromium.chrome.browser.ChromeTabbedActivity EXITING}
+12-25 05:38:05.834 W/_realhyper.kite( 5349): Unexpected CPU variant for x86: x86_64.
+12-25 05:38:05.834 W/_realhyper.kite( 5349): Known variants: atom, sandybridge, silvermont, goldmont, goldmont-plus, goldmont-without-sha-xsaves, tremont, kabylake, alderlake, default
+12-25 05:38:06.315 W/cr_ActivityDispatcher( 5349): CustomTabsIntent#shouldAlwaysUseBrowserUI() = false
+12-25 05:38:06.321 W/cr_ActivityDispatcher( 5349): CustomTabsIntent#shouldAlwaysUseBrowserUI() = false
+12-25 05:38:06.410 W/cr_PartnerCustomize( 5349): Partner homepage must be HTTP(S) or NewTabPage. Got invalid URL ""
+12-25 05:38:06.579 W/cr_ActivityDispatcher( 5349): CustomTabsIntent#shouldAlwaysUseBrowserUI() = false
+12-25 05:38:06.623 W/cr_ActivityDispatcher( 5349): CustomTabsIntent#shouldAlwaysUseBrowserUI() = false
+12-25 05:38:06.812 W/cr_ActivityDispatcher( 5349): CustomTabsIntent#shouldAlwaysUseBrowserUI() = false
+12-25 05:38:06.812 W/cr_PartnerCustomize( 5349): Another initializeAsync is already in progress.
+12-25 05:38:08.150 W/cr_media( 5349): BLUETOOTH_CONNECT permission is missing.
+12-25 05:38:08.150 W/cr_media( 5349): getBluetoothAdapter() requires BLUETOOTH permission
+12-25 05:38:08.150 W/cr_media( 5349): registerBluetoothIntentsIfNeeded: Requires BLUETOOTH permission
+12-25 05:38:08.322 W/PackageConfigPersister(  679): App-specific configuration not found for packageName: io.github.rl_realhyper.kite and userId: 0
+12-25 05:38:08.828 W/chromium( 5412): [WARNING:ui/gl/angle_platform_impl.cc:39] ProgramGL.cpp:844 (checkLinkStatus): Program link or binary loading failed with no info log.
+12-25 05:38:09.002 W/PackageConfigPersister(  679): App-specific configuration not found for packageName: io.github.rl_realhyper.kite and userId: 0
+12-25 05:38:09.353 W/chromium( 5412): [WARNING:ui/gl/angle_platform_impl.cc:39] ProgramGL.cpp:844 (checkLinkStatus): Program link or binary loading failed with no info log.
+12-25 05:38:09.640 W/chromium( 5412): [WARNING:ui/gl/angle_platform_impl.cc:39] ProgramGL.cpp:844 (checkLinkStatus): Program link or binary loading failed with no info log.
+12-25 05:38:09.649 W/chromium( 5412): [WARNING:ui/gl/angle_platform_impl.cc:39] ProgramGL.cpp:844 (checkLinkStatus): Program link or binary loading failed with no info log.
+12-25 05:38:09.661 W/chromium( 5412): [WARNING:ui/gl/angle_platform_impl.cc:39] ProgramGL.cpp:844 (checkLinkStatus): Program link or binary loading failed with no info log.
+12-25 05:38:09.671 W/chromium( 5412): [WARNING:ui/gl/angle_platform_impl.cc:39] ProgramGL.cpp:844 (checkLinkStatus): Program link or binary loading failed with no info log.
+12-25 05:38:09.678 W/chromium( 5412): [WARNING:ui/gl/angle_platform_impl.cc:39] ProgramGL.cpp:844 (checkLinkStatus): Program link or binary loading failed with no info log.
+12-25 05:38:09.686 W/chromium( 5412): [WARNING:ui/gl/angle_platform_impl.cc:39] ProgramGL.cpp:844 (checkLinkStatus): Program link or binary loading failed with no info log.
+12-25 05:38:10.224 W/chromium( 5412): [WARNING:ui/gl/angle_platform_impl.cc:39] ProgramGL.cpp:844 (checkLinkStatus): Program link or binary loading failed with no info log.
+12-25 05:38:10.405 W/chromium( 5412): [WARNING:ui/gl/angle_platform_impl.cc:39] ProgramGL.cpp:844 (checkLinkStatus): Program link or binary loading failed with no info log.
+12-25 05:38:10.411 W/chromium( 5412): [WARNING:ui/gl/angle_platform_impl.cc:39] ProgramGL.cpp:844 (checkLinkStatus): Program link or binary loading failed with no info log.
+12-25 05:38:10.428 W/chromium( 5412): [WARNING:ui/gl/angle_platform_impl.cc:39] ProgramGL.cpp:844 (checkLinkStatus): Program link or binary loading failed with no info log.
+12-25 05:38:10.437 W/chromium( 5412): [WARNING:ui/gl/angle_platform_impl.cc:39] ProgramGL.cpp:844 (checkLinkStatus): Program link or binary loading failed with no info log.
+12-25 05:38:10.456 W/chromium( 5412): [WARNING:ui/gl/angle_platform_impl.cc:39] ProgramGL.cpp:844 (checkLinkStatus): Program link or binary loading failed with no info log.
+12-25 05:38:10.630 E/cr_PartnerBMReader( 5349): ATTENTION: not using partner bookmarks as none were provided
+12-25 05:38:10.630 W/cr_SegmentationPlatform( 5349): Signal type not found: 16
+12-25 05:38:15.527 W/ActivityTaskManager(  679): Force removing ActivityRecord{191643082 u0 io.github.rl_realhyper.kite/org.chromium.chrome.browser.ChromeTabbedActivity t14 f}}: app died, no saved state
+12-25 05:38:15.594 W/ActivityTaskManager(  679): Unable to send transaction to client proc io.github.rl_realhyper.kite: no app thread
+12-25 05:38:16.184 W/_realhyper.kite( 5522): Unexpected CPU variant for x86: x86_64.
+12-25 05:38:16.184 W/_realhyper.kite( 5522): Known variants: atom, sandybridge, silvermont, goldmont, goldmont-plus, goldmont-without-sha-xsaves, tremont, kabylake, alderlake, default
+12-25 05:38:16.477 W/cr_PartnerCustomize( 5522): Partner homepage must be HTTP(S) or NewTabPage. Got invalid URL ""
+12-25 05:38:16.477 W/cr_ActivityDispatcher( 5522): CustomTabsIntent#shouldAlwaysUseBrowserUI() = false
+12-25 05:38:16.478 W/cr_ActivityDispatcher( 5522): CustomTabsIntent#shouldAlwaysUseBrowserUI() = false
+12-25 05:38:16.674 W/cr_ActivityDispatcher( 5522): CustomTabsIntent#shouldAlwaysUseBrowserUI() = false
+12-25 05:38:16.809 W/cr_ActivityDispatcher( 5522): CustomTabsIntent#shouldAlwaysUseBrowserUI() = false
+12-25 05:38:17.057 W/cr_ActivityDispatcher( 5522): CustomTabsIntent#shouldAlwaysUseBrowserUI() = false
+12-25 05:38:18.505 W/cr_media( 5522): BLUETOOTH_CONNECT permission is missing.
+12-25 05:38:18.505 W/cr_media( 5522): getBluetoothAdapter() requires BLUETOOTH permission
+12-25 05:38:18.505 W/cr_media( 5522): registerBluetoothIntentsIfNeeded: Requires BLUETOOTH permission
+12-25 05:38:18.727 W/PackageConfigPersister(  679): App-specific configuration not found for packageName: io.github.rl_realhyper.kite and userId: 0
+12-25 05:38:19.261 W/PackageConfigPersister(  679): App-specific configuration not found for packageName: io.github.rl_realhyper.kite and userId: 0
+12-25 05:38:19.856 W/chromium( 5584): [WARNING:ui/gl/angle_platform_impl.cc:39] ProgramGL.cpp:844 (checkLinkStatus): Program link or binary loading failed with no info log.
+12-25 05:38:19.864 W/chromium( 5584): [WARNING:ui/gl/angle_platform_impl.cc:39] ProgramGL.cpp:844 (checkLinkStatus): Program link or binary loading failed with no info log.
+12-25 05:38:20.071 W/chromium( 5584): [WARNING:ui/gl/angle_platform_impl.cc:39] ProgramGL.cpp:844 (checkLinkStatus): Program link or binary loading failed with no info log.
+12-25 05:38:20.226 W/chromium( 5584): [WARNING:ui/gl/angle_platform_impl.cc:39] ProgramGL.cpp:844 (checkLinkStatus): Program link or binary loading failed with no info log.
+12-25 05:38:20.430 W/chromium( 5584): [WARNING:ui/gl/angle_platform_impl.cc:39] ProgramGL.cpp:844 (checkLinkStatus): Program link or binary loading failed with no info log.
+12-25 05:38:20.436 W/chromium( 5584): [WARNING:ui/gl/angle_platform_impl.cc:39] ProgramGL.cpp:844 (checkLinkStatus): Program link or binary loading failed with no info log.
+12-25 05:38:20.447 W/chromium( 5584): [WARNING:ui/gl/angle_platform_impl.cc:39] ProgramGL.cpp:844 (checkLinkStatus): Program link or binary loading failed with no info log.
+12-25 05:38:20.488 W/chromium( 5584): [WARNING:ui/gl/angle_platform_impl.cc:39] ProgramGL.cpp:844 (checkLinkStatus): Program link or binary loading failed with no info log.
+12-25 05:38:20.498 W/chromium( 5584): [WARNING:ui/gl/angle_platform_impl.cc:39] ProgramGL.cpp:844 (checkLinkStatus): Program link or binary loading failed with no info log.
+12-25 05:38:20.504 W/chromium( 5584): [WARNING:ui/gl/angle_platform_impl.cc:39] ProgramGL.cpp:844 (checkLinkStatus): Program link or binary loading failed with no info log.
+12-25 05:38:20.514 W/chromium( 5584): [WARNING:ui/gl/angle_platform_impl.cc:39] ProgramGL.cpp:844 (checkLinkStatus): Program link or binary loading failed with no info log.
+12-25 05:38:20.523 W/chromium( 5584): [WARNING:ui/gl/angle_platform_impl.cc:39] ProgramGL.cpp:844 (checkLinkStatus): Program link or binary loading failed with no info log.
+12-25 05:38:20.530 W/chromium( 5584): [WARNING:ui/gl/angle_platform_impl.cc:39] ProgramGL.cpp:844 (checkLinkStatus): Program link or binary loading failed with no info log.
+12-25 05:38:20.538 W/chromium( 5584): [WARNING:ui/gl/angle_platform_impl.cc:39] ProgramGL.cpp:844 (checkLinkStatus): Program link or binary loading failed with no info log.
+12-25 05:38:20.858 E/cr_PartnerBMReader( 5522): ATTENTION: not using partner bookmarks as none were provided
+12-25 05:38:20.866 W/cr_SegmentationPlatform( 5522): Signal type not found: 16
+12-25 05:38:32.566 W/PackageConfigPersister(  679): App-specific configuration not found for packageName: io.github.rl_realhyper.kite and userId: 0
+12-25 05:38:32.997 W/PackageConfigPersister(  679): App-specific configuration not found for packageName: io.github.rl_realhyper.kite and userId: 0
+12-25 05:38:42.950 W/cr_ActivityDispatcher( 5522): CustomTabsIntent#shouldAlwaysUseBrowserUI() = false
+12-25 05:38:42.950 W/cr_ActivityDispatcher( 5522): CustomTabsIntent#shouldAlwaysUseBrowserUI() = false
+12-25 05:38:42.951 W/cr_PartnerCustomize( 5522): Partner homepage must be HTTP(S) or NewTabPage. Got invalid URL ""
+12-25 05:38:43.167 W/PackageConfigPersister(  679): App-specific configuration not found for packageName: io.github.rl_realhyper.kite and userId: 0
+12-25 05:38:43.271 W/PackageConfigPersister(  679): App-specific configuration not found for packageName: io.github.rl_realhyper.kite and userId: 0
+12-25 05:38:43.783 W/PackageConfigPersister(  679): App-specific configuration not found for packageName: io.github.rl_realhyper.kite and userId: 0
+12-25 05:38:45.883 W/cr_SegmentationPlatform( 5522): Signal type not found: 16
+12-25 05:38:57.978 W/PackageConfigPersister(  679): App-specific configuration not found for packageName: io.github.rl_realhyper.kite and userId: 0
+12-25 05:39:00.033 W/WindowManager(  679): container Window{21ea097 u0 io.github.rl_realhyper.kite/org.chromium.chrome.browser.ChromeTabbedActivity}does not have a surface
+12-25 05:39:00.180 W/PackageConfigPersister(  679): App-specific configuration not found for packageName: io.github.rl_realhyper.kite and userId: 0
+12-25 05:39:01.740 W/PackageConfigPersister(  679): App-specific configuration not found for packageName: io.github.rl_realhyper.kite and userId: 0
+12-25 05:39:02.178 W/PackageConfigPersister(  679): App-specific configuration not found for packageName: io.github.rl_realhyper.kite and userId: 0

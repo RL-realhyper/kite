@@ -1,0 +1,18 @@
+WARNING: A restricted method in java.lang.System has been called
+WARNING: java.lang.System::loadLibrary has been called by org.conscrypt.NativeLibraryUtil in an unnamed module (file:/usr/local/lib/android/sdk/build-tools/37.0.0/lib/apksigner.jar)
+WARNING: Use --enable-native-access=ALL-UNNAMED to avoid a warning for callers in this module
+WARNING: Restricted methods will be blocked in a future release unless native access is enabled
+
+V2 Signer: certificate DN: CN=Unknown, OU=Unknown, O=Unknown, L=Unknown, ST=Unknown, C=Unknown
+V2 Signer: certificate SHA-256 digest: 32a2fc74d731105859e5a85df16d95f102d85b22099b8064c5d8915c61dad1e0
+V2 Signer: certificate SHA-1 digest: 33b28eafdf43dea4ff5dc3dbd9e5a523f67f6bb1
+V2 Signer: certificate MD5 digest: d2be3d3da026d504a7ec9f52a2de54a3
+package: name='io.github.rl_realhyper.kite' versionCode='815411208' versionName='1.0.0' platformBuildVersionName='17' platformBuildVersionCode='37' compileSdkVersion='37' compileSdkVersionCodename='17'
+minSdkVersion:'29'
+targetSdkVersion:'37'
+application-label:'Kite'
+native-code: 'x86_64'
+total 386488
+drwxr-xr-x  2 runner runner      4096 Dec 25 05:34 .
+drwxr-xr-x 23 runner runner      4096 Dec 25 05:34 ..
+-rw-r--r--  1 runner runner 395752011 Dec 25 05:34 kite-stable-1.0.0-android-x64.apk

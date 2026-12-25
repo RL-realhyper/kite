@@ -1,0 +1,39 @@
+Phone: Android 16, sdk_gphone64_x86_64, x86_64,arm64-v8a
+
+Root: true
+
+1-first-start: Welcome to Kite · A calm browser that keeps what you do to yourself. · Nothing is sent about you · No usage stats, no crash reports, no account. · Shield is on · Ads and trackers are blocked, and tracking is cleaned out of links. · Harder to recognise · Sites get slightly different details, so they can’t easily follow you. · 1 of 3 · Next
+
+Pressed Next
+
+2-start-1: Getting around · The address bar sits at the bottom, close to your thumb. · Swipe it sideways · Moves to the tab next door. · Pull it up · Shows all your tabs. · On a tablet · Your tabs sit in a sidebar. The button next to Back hides it and brings it back. · 2 of 3 · Back · Next
+
+Pressed Next
+
+2-start-2: Pick a search engine · You can change this at any time in Settings. · DuckDuckGo · Brave Search · Startpage · Mojeek · Show suggestions as you type · What you type in the address bar goes to the search engine you picked. Never in private tabs. · 3 of 3 · Back · Start browsing
+
+Pressed Start browsing
+
+2-start-3: Friday, December 25 · Good&#10;morning · Wiki: wikipedia.org · Wiki · Maps: www.openstreetmap.org · Maps · Books: www.gutenberg.org · Books · Photos: commons.wikimedia.org · Photos · Code: codeberg.org · Code · Music: freemusicarchive.org · Music · Archive: archive.org · Archive · Add new shortcut. · Add · 0 trackers blocked this week · See 1 tab · Your connection to this site is not secure · Search or type a site · Customize and control Kite
+
+Start 1: the page showed 0.9 s after its title
+
+Start 2: the page showed 0.3 s after its title
+
+Start 3: the page showed 0.3 s after its title
+
+Start 4: the page showed 0.3 s after its title
+
+1-before: {"wide":392,"high":708,"scale":2.75,"shown":"visible","body":392.727294921875,"top":0,"zoom":1,"offset":0}, 61 frames
+
+2-turned: {"wide":801,"high":275,"scale":2.75,"shown":"visible","body":801.45458984375,"top":0,"zoom":1,"offset":0}, 62 frames
+
+4-new-page: {"wide":801,"high":275,"scale":2.75,"shown":"visible","body":801.45458984375,"top":0,"zoom":1,"offset":0}, 62 frames
+
+6-back: {"wide":392,"high":708,"scale":2.75,"shown":"visible","body":392.727294921875,"top":0,"zoom":1,"offset":0}, 62 frames
+
+Status bar at the end {"bar":136,"hole":136}
+
+Time per step
+11 s The app opens
+22 s The first start can be finished
