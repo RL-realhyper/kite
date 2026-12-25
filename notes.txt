@@ -1,0 +1,109 @@
+Phone: Android 16, sdk_gphone64_x86_64, x86_64,arm64-v8a
+
+Root: true
+
+1-first-start: Welcome to Kite · A calm browser that keeps what you do to yourself. · Nothing is sent about you · No usage stats, no crash reports, no account. · Shield is on · Ads and trackers are blocked, and tracking is cleaned out of links. · Harder to recognise · Sites get slightly different details, so they can’t easily follow you. · 1 of 3 · Next
+
+Pressed Next
+
+2-start-1: Getting around · The address bar sits at the bottom, close to your thumb. · Swipe it sideways · Moves to the tab next door. · Pull it up · Shows all your tabs. · On a tablet · Your tabs sit in a sidebar. The button next to Back hides it and brings it back. · 2 of 3 · Back · Next
+
+Pressed Next
+
+2-start-2: Pick a search engine · You can change this at any time in Settings. · DuckDuckGo · Brave Search · Startpage · Mojeek · Show suggestions as you type · What you type in the address bar goes to the search engine you picked. Never in private tabs. · 3 of 3 · Back · Start browsing
+
+Pressed Start browsing
+
+2-start-3: Personal · 1 tab · 1 · 0 private tabs · 0 · New tab, Tab · New tab · Close New tab tab · New tab · Bookmarks · History · Downloads · Settings · Friday, December 25 · Good morning · Wiki: wikipedia.org · Wiki · Maps: www.openstreetmap.org · Maps · Books: www.gutenberg.org · Books · Photos: commons.wikimedia.org · Photos · Code: codeberg.org · Code · Music: freemusicarchive.org · Music · Archive: archive.org · Archive · Add new shortcut. · Add · 0 trackers blocked this week · Show or hide the sidebar · Go back · Reload this page · Your connection to this site is not secure · Search or type a site · Split view · Customize and control Kite
+
+t01-home: Personal · 1 tab · 1 · 0 private tabs · 0 · New tab, Tab · New tab · Close New tab tab · New tab · Bookmarks · History · Downloads · Settings · Friday, December 25 · Good morning · Wiki: wikipedia.org · Wiki · Maps: www.openstreetmap.org · Maps · Books: www.gutenberg.org · Books · Photos: commons.wikimedia.org · Photos · Code: codeberg.org · Code · Music: freemusicarchive.org · Music · Archive: archive.org · Archive · Add new shortcut. · Add · 0 trackers blocked this week · Show or hide the sidebar · Go back · Reload this page · Your connection to this site is not secure · Search or type a site · Split view · Customize and control Kite
+
+t01-typing-focus: Personal · 1 tab · 1 · 0 private tabs · 0 · New tab, Tab · New tab · Close New tab tab · New tab · Bookmarks · History · Downloads · Settings · Friday, December 25 · Good morning · Wiki: wikipedia.org · Wiki · Maps: www.openstreetmap.org · Maps · Books: www.gutenberg.org · Books · Photos: commons.wikimedia.org · Photos · Code: codeberg.org · Code · Music: freemusicarchive.org · Music · Archive: archive.org · Archive · Add new shortcut. · Add · 0 trackers blocked this week · Show or hide the sidebar · Go back · Reload this page · Your connection to this site is not secure · Search or type a site · Split view · Customize and control Kite
+
+t01-typing: Personal · 1 tab · 1 · 0 private tabs · 0 · New tab, Tab · New tab · Close New tab tab · New tab · Bookmarks · History · Downloads · Settings · Friday, December 25 · Good morning · Wiki: wikipedia.org · Wiki · Maps: www.openstreetmap.org · Maps · Books: www.gutenberg.org · Books · Photos: commons.wikimedia.org · Photos · Code: codeberg.org · Code · Music: freemusicarchive.org · Music · Archive: archive.org · Archive · Add new shortcut. · Add · 0 trackers blocked this week · Show or hide the sidebar · Go back · Reload this page · Your connection to this site is not secure · cl · Clear input · Split view · Customize and control Kite · 7 suggested items in list below. · cl · clint eastwood · Refine: clint eastwood · claude ai · Refine: claude ai · clever · Refine: clever · cliff booth · Refine: cliff booth · classroom · Refine: classroom · claude · Refine: claude
+
+t02-menu: VPN · Off · Private tab · Leaves no history · Delete data · History and cookies · New tab · Start fresh · Bookmarks · › · History · › · Downloads · › · Make it yours · › · Settings · › · More · ›
+
+Web pages crash on this test phone
+
+t03-page: Web View · Personal · 2 tabs · 2 · 0 private tabs · 0 · New tab, Tab · New tab · Close New tab tab · Ad blocked, box gone, Tab · Ad blocked, box gone · Close http://10.0.2.2:8099/ tab · New tab · Bookmarks · History · Downloads · Settings · Show or hide the sidebar · Go back · Reload this page · Your connection to this site is not secure · 10.0.2.2:8099 · 2 · Split view · Customize and control Kite
+
+t03-site-card: 10.0.2.2:8099 · Close · Connection is not secure · You should not enter any sensitive information on this site (for example, passwords or credit cards), because it could be stolen by attackers. Learn more · Cookies and site data · Third-party cookies blocked · Permissions · Intrusive ads blocked
+
+t04-page-menu: Share · Save · Find · Reload · VPN · Off · Shield · 2 blocked here · Private tab · Leaves no history · Delete data · History and cookies · Bookmarks · › · History · › · Downloads · › · Block an element · › · Make it yours · › · Settings · ›
+
+t05-sidebar-hidden: Web View · Show or hide the sidebar · Go back · Reload this page · Your connection to this site is not secure · 10.0.2.2:8099 · 2 · Split view · Customize and control Kite
+
+t06-sidebar-back: Web View · Personal · 2 tabs · 2 · 0 private tabs · 0 · New tab, Tab · New tab · Close New tab tab · Ad blocked, box gone, Tab · Ad blocked, box gone · Close http://10.0.2.2:8099/ tab · New tab · Bookmarks · History · Downloads · Settings · Show or hide the sidebar · Go back · Reload this page · Your connection to this site is not secure · 10.0.2.2:8099 · 2 · Split view · Customize and control Kite
+
+t07-settings: Back · Settings · Search settings · Look · Theme · Day · Night · Black · Auto · New photo every day · From Unsplash, which can see your IP address. · New photo every day · Home page · Home page · Toolbar shortcut · Toolbar shortcut · Privacy · Shield · Shield · VPN · VPN · Privacy and security · Privacy and security · Passwords · Passwords · Search · Search engine · DuckDuckGo · Show search suggestions as you type · Your search engine sees what you type. · Show search suggestions as you type · Languages · Languages · Browsing · Tabs · Tabs · Downloads · Downloads · Accessibility · Accessibility · Kite · Sync · Sync · Bring your bookmarks · Bring your bookmarks · Save or load your setup · Save or load your setup · System · System · About Kite · About Kite
+
+t08-history: Go back · History · Search · Clear · Today · Ad blocked, box gone · 10.0.2.2 · Remove
+
+t08-bookmarks: Go back · Bookmarks · Sort and view options · Create new folder · Search your bookmarks · Mobile bookmarks No bookmarks · Mobile bookmarks · 0 · Reading list No unread pages · Reading list · 0
+
+t08-downloads: Go back · Downloads · Clear · 0.00 KB used by downloads · You’ll find your downloads here · You can save images and files to view offline or share in other apps
+
+6-vpn: Back · VPN · Sends Kite’s traffic through your own Mullvad account. Other apps on this device aren’t covered. · Not connected · Sign in with your Mullvad account · Kite has no VPN plan of its own. You bring an account from  · mullvad.net · mullvad.net ·  and pay Mullvad directly. · Sign in · Your number is encrypted on this device and only ever sent to Mullvad. · Works with Mullvad VPN. Kite is not affiliated with or endorsed by Mullvad VPN AB.
+
+6-sync: Back · Sync · Share things between your devices without an account. Everything is encrypted with AES-256 before it leaves this device, and there’s no Kite server. · Start with this device · Kite makes a private 12-word code. Type it on your other devices and they’ll share what you choose. · Start syncing · I have a code
+
+6-workspaces: Back · Workspaces · Each one keeps its own tabs. Switching saves the tabs in this window and opens the other set. · Personal Open here · 1tab · Edit · New workspace
+
+6-containers: Back · Containers · Each container has its own cookies and sign-ins, so you can use two accounts on one site, or keep your bank apart from everything else. · Personal · Open here · Edit · Delete · Work · Open here · Edit · Delete · Banking · Open here · Edit · Delete · Shopping · Open here · Edit · Delete · New container · “Open here” opens 10.0.2.2 again in that container.
+
+6-delete-browsing-data: Delete browsing data · Time range · Last 15 minutes · No sites from the last 15 minutes · 2 tabs on this device · Cookies, cache, and other site data · More options · Cancel · Delete data
+
+t09-private: Private · 2 tabs · 2 · 1 private tab · 1 · New private tab, Tab · New private tab · Close New private tab tab · New private tab · Bookmarks · History · Downloads · Settings · New private tab · You’ve gone Incognito · Others who use this device won’t see your activity, so you can browse more privately. This won't change how data is collected by websites you visit and the services they use, including Google. Downloads, bookmarks and reading list items will be saved. Learn more · Kite won’t save:&#10;Your browsing history&#10;Cookies and site data&#10;Information entered in forms · Your activity might still be visible to:&#10;Websites you visit&#10;Your employer or school&#10;Your internet service provider · Third-party cookies are blocked · When you're in Incognito mode, sites can't use third-party cookies. If a site that relies on these cookies isn't working, you can try giving that site 
+
+t10-normal-again: Web View · Personal · 2 tabs · 2 · 1 private tab · 1 · New tab, Tab · New tab · Close New tab tab · Ad blocked, box gone, Tab · Ad blocked, box gone · Close Ad blocked, box gone tab · New tab · Bookmarks · History · Downloads · Settings · Show or hide the sidebar · Go back · Reload this page · Your connection to this site is not secure · 10.0.2.2:8099 · 2 · Split view · Customize and control Kite
+
+t11-dark-page: Web View · Personal · 2 tabs · 2 · 0 private tabs · 0 · New tab, Tab · New tab · Close New tab tab · Ad blocked, box gone, Tab · Ad blocked, box gone · Close Ad blocked, box gone tab · New tab · Bookmarks · History · Downloads · Settings · Show or hide the sidebar · Go back · Reload this page · Your connection to this site is not secure · 10.0.2.2:8099 · 2 · Split view · Customize and control Kite
+
+t12-dark-home: Personal · 2 tabs · 2 · 0 private tabs · 0 · New tab, Tab · New tab · Close New tab tab · Ad blocked, box gone, Tab · Ad blocked, box gone · Close Ad blocked, box gone tab · New tab · Bookmarks · History · Downloads · Settings · Friday, December 25 · Good morning · Wiki: wikipedia.org · Wiki · Maps: www.openstreetmap.org · Maps · Books: www.gutenberg.org · Books · Photos: commons.wikimedia.org · Photos · Code: codeberg.org · Code · Music: freemusicarchive.org · Music · Archive: archive.org · Archive · Add new shortcut. · Add · 2 trackers blocked this week · Show or hide the sidebar · Go back · Reload this page · Your connection to this site is not secure · Search or type a site · Split view · Customize and control Kite
+
+t13-dark-menu: VPN · Off · Private tab · Leaves no history · Delete data · History and cookies · New tab · Start fresh · Bookmarks · › · History · › · Downloads · › · Make it yours · › · Settings · › · More · ›
+
+Black theme: "kite_oled" value="true"
+
+t14-black-home: Personal · 2 tabs · 2 · 0 private tabs · 0 · New tab, Tab · New tab · Close New tab tab · Ad blocked, box gone, Tab · Ad blocked, box gone · Close Ad blocked, box gone tab · New tab · Bookmarks · History · Downloads · Settings · Friday, December 25 · Good morning · Wiki: wikipedia.org · Wiki · Maps: www.openstreetmap.org · Maps · Books: www.gutenberg.org · Books · Photos: commons.wikimedia.org · Photos · Code: codeberg.org · Code · Music: freemusicarchive.org · Music · Archive: archive.org · Archive · Add new shortcut. · Add · 2 trackers blocked this week · Show or hide the sidebar · Go back · Reload this page · Your connection to this site is not secure · Search or type a site · Split view · Customize and control Kite
+
+t15-black-menu: VPN · Off · Private tab · Leaves no history · Delete data · History and cookies · New tab · Start fresh · Bookmarks · › · History · › · Downloads · › · Make it yours · › · Settings · › · More · ›
+
+Black theme: "kite_oled" value="false"
+
+t16-upright: Web View · Personal · 3 tabs · 3 · 0 private tabs · 0 · New tab, Tab · New tab · Close New tab tab · Ad blocked, box gone, Tab · Ad blocked, box gone · Close Ad blocked, box gone tab · Ad blocked, box gone, Tab · Ad blocked, box gone · Close http://10.0.2.2:8099/ tab · New tab · Bookmarks · History · Downloads · Settings · Show or hide the sidebar · Go back · Reload this page · Your connection to this site is not secure · 10.0.2.2:8099 · 2 · Split view · Customize and control Kite
+
+t17-upright-home: Personal · 3 tabs · 3 · 0 private tabs · 0 · New tab, Tab · New tab · Close New tab tab · Ad blocked, box gone, Tab · Ad blocked, box gone · Close Ad blocked, box gone tab · Ad blocked, box gone, Tab · Ad blocked, box gone · Close http://10.0.2.2:8099/ tab · New tab · Bookmarks · History · Downloads · Settings · Friday, December 25 · Good morning · Wiki: wikipedia.org · Wiki · Maps: www.openstreetmap.org · Maps · Books: www.gutenberg.org · Books · Photos: commons.wikimedia.org · Photos · Code: codeberg.org · Code · Music: freemusicarchive.org · Music · Archive: archive.org · Archive · Add new shortcut. · Add · 4 trackers blocked this week · Show or hide the sidebar · Go back · Reload this page · Your connection to this site is not secure · Search or type a site · Split view · Customize and control Kite
+
+t18-split: Personal · 1 tab · 1 · 0 private tabs · 0 · New tab, Tab · New tab · Close New tab tab · New tab · Bookmarks · History · Downloads · Settings · Friday, December 25 · Good morning · Wiki: wikipedia.org · Wiki · Maps: www.openstreetmap.org · Maps · Books: www.gutenberg.org · Books · Photos: commons.wikimedia.org · Photos · Code: codeberg.org · Code · Music: freemusicarchive.org · Music · Archive: archive.org · Archive · Add new shortcut. · Add · 4 trackers blocked this week · Show or hide the sidebar · Go back · Your connection to this site is not secure · Search or type a site · Split view · Customize and control Kite
+
+t19-plain: Personal · 3 tabs · 3 · 0 private tabs · 0 · New tab, Tab · New tab · Close New tab tab · Ad blocked, box gone, Tab · Ad blocked, box gone · Close Ad blocked, box gone tab · Ad blocked, box gone, Tab · Ad blocked, box gone · Close Ad blocked, box gone tab · New tab · Bookmarks · History · Downloads · Settings · Friday, December 25 · Good morning · Wiki: wikipedia.org · Wiki · Maps: www.openstreetmap.org · Maps · Books: www.gutenberg.org · Books · Photos: commons.wikimedia.org · Photos · Code: codeberg.org · Code · Music: freemusicarchive.org · Music · Archive: archive.org · Archive · Add new shortcut. · Add · 4 trackers blocked this week · Show or hide the sidebar · Go back · Reload this page · Your connection to this site is not secure · Search or type a site · Split view · Customize and control Kite
+
+Status bar at the end {"bar":36,"hole":0}
+
+Time per step
+15 s The app opens
+35 s The first start can be finished
+10 s The tablet home page
+34 s Typing on the tablet
+10 s The tablet menu
+62 s A page on the tablet
+13 s The sidebar hides and comes back
+14 s Settings from the sidebar
+12 s History from the sidebar
+13 s Bookmarks from the sidebar
+12 s Downloads from the sidebar
+17 s VPN opens on the tablet
+28 s Sync opens on the tablet
+27 s Workspaces opens on the tablet
+27 s Containers opens on the tablet
+15 s Delete browsing data opens on the tablet
+10 s Private tabs from the sidebar
+7 s Normal tabs from the sidebar
+68 s The tablet in dark
+40 s The tablet in black
+50 s The tablet upright
+20 s Two windows side by side
+15 s The tablet without test options
+123 s Kite’s pages from the inside
