@@ -1,6 +1,8 @@
 CHROME = "chrome/android/java/src/org/chromium/chrome/browser"
 RES = "chrome/android/java/res"
 UI = "ui/android"
+BOOKMARKS = "chrome/browser/bookmarks/android/java/src/org/chromium/chrome/browser/bookmarks"
+DATES = "components/browser_ui/util/android/java/src/org/chromium/components/browser_ui/util/date/StringUtils.java"
 DOWNLOADS = "chrome/browser/download/internal/android"
 DOWNLOADS_HOME = f"{DOWNLOADS}/java/src/org/chromium/chrome/browser/download/home"
 LIST = "java/src/org/chromium/chrome/browser/download/home/list"
@@ -18,6 +20,14 @@ FILES = {
     "panel/anim/kite_panel_out.xml": f"{RES}/anim/kite_panel_out.xml",
 } | {f"pages/drawable/kite_sign_{name}.xml": f"{UI}/java/res/drawable/kite_sign_{name}.xml" for name in SIGNS}
 
+KEPT_TEXT = """        String keptText =
+                itemsSelected.size() == 1
+                        ? "%1$s is off the list. The file stays."
+                        : "%1$s files are off the list. They stay on your device.";
+        snackbar.setTemplateText(
+                isKept ? keptText : UndoUiUtils.getTemplateTextFor(itemsSelected));
+"""
+
 UPGRADES = {
     f"{DOWNLOADS_HOME}/list/DateOrderedListView.java": [
         (
@@ -27,6 +37,15 @@ UPGRADES = {
             "                mView, mModel, ListUtils.ViewType.GENERIC, ListUtils.ViewType.IN_PROGRESS);\n",
         ),
         ("import org.chromium.components.browser_ui.widget.KiteRows;\n", ""),
+    ],
+    f"{DOWNLOADS_HOME}/snackbars/DeleteUndoCoordinator.java": [
+        (
+            "        snackbar.setTemplateText(\n"
+            "                isKept\n"
+            '                        ? "%1$s is off the list. The file stays."\n'
+            "                        : UndoUiUtils.getTemplateTextFor(itemsSelected));\n",
+            KEPT_TEXT,
+        ),
     ],
 }
 
@@ -65,6 +84,52 @@ CLEAR = """    private void addClear(HistoryManager manager) {
         MenuItem item = getMenu().add(R.id.normal_menu_group, Menu.NONE, Menu.NONE, "Clear");
         item.setActionView(clear);
         item.setShowAsAction(MenuItem.SHOW_AS_ACTION_ALWAYS);
+    }
+
+"""
+
+CLEAR_DOWNLOADS = """    private void addClear(Context context) {
+        mToolbar.removeMenuItem(R.id.settings_menu_id);
+        TextView clear = new TextView(context);
+        clear.setText("Clear");
+        KitePage.writeLabel(clear);
+        clear.setTextColor(KitePage.link(context));
+        clear.setGravity(Gravity.CENTER);
+        clear.setMinHeight(KitePage.dp(context, 48));
+        clear.setPadding(KitePage.dp(context, 12), 0, KitePage.dp(context, 14), 0);
+        clear.setOnClickListener(view -> mListActionDelegate.clearList());
+        MenuItem item =
+                mToolbar.getMenu().add(R.id.normal_menu_group, Menu.NONE, Menu.NONE, "Clear");
+        item.setActionView(clear);
+        item.setShowAsAction(MenuItem.SHOW_AS_ACTION_ALWAYS);
+    }
+
+"""
+
+CLEAR_LIST = """    public void clearList() {
+        List<OfflineItem> hidden = new ArrayList<>();
+        List<OfflineItem> kept = new ArrayList<>();
+        for (OfflineItem item : mDeleteUndoFilter.getItems()) {
+            ContentId id = item.id;
+            if (id == null || item.state != OfflineItemState.COMPLETE) continue;
+            OfflineItem copy = item.clone();
+            copy.id = new ContentId(id.namespace, id.id + "#keep");
+            hidden.add(item);
+            kept.add(copy);
+        }
+        if (hidden.isEmpty()) return;
+        mDeleteUndoFilter.addPendingDeletions(hidden);
+        mDeleteController.canDelete(
+                kept,
+                forget -> {
+                    if (!forget) {
+                        mDeleteUndoFilter.removePendingDeletions(hidden);
+                        return;
+                    }
+                    for (OfflineItem copy : kept) {
+                        mProvider.removeItem(assumeNonNull(copy.id));
+                    }
+                });
     }
 
 """
@@ -252,9 +317,18 @@ EDITS = {
             FORGET + "    private void onDeleteItem(OfflineItem item) {\n",
         ),
         (
+            "    private void onForgetItem(OfflineItem item) {\n",
+            CLEAR_LIST + "    private void onForgetItem(OfflineItem item) {\n",
+        ),
+        (
             "import org.chromium.components.offline_items_collection.OfflineItem;\n",
             "import org.chromium.components.offline_items_collection.ContentId;\n"
             "import org.chromium.components.offline_items_collection.OfflineItem;\n",
+        ),
+        (
+            "import org.chromium.components.offline_items_collection.OfflineItem;\n",
+            "import org.chromium.components.offline_items_collection.OfflineItem;\n"
+            "import org.chromium.components.offline_items_collection.OfflineItemState;\n",
         ),
     ],
     f"{DOWNLOADS_HOME}/snackbars/DeleteUndoCoordinator.java": [
@@ -262,10 +336,120 @@ EDITS = {
             "        snackbar.setTemplateText(UndoUiUtils.getTemplateTextFor(itemsSelected));\n",
             "        OfflineItem first = itemsSelected.iterator().next();\n"
             '        boolean isKept = first.id != null && first.id.id.endsWith("#keep");\n'
-            "        snackbar.setTemplateText(\n"
-            "                isKept\n"
-            '                        ? "%1$s is off the list. The file stays."\n'
-            "                        : UndoUiUtils.getTemplateTextFor(itemsSelected));\n",
+            + KEPT_TEXT,
+        ),
+    ],
+    f"{DOWNLOADS_HOME}/list/DateOrderedListCoordinator.java": [
+        (
+            "    @Override\n    public int shareSelectedItems() {\n",
+            "    @Override\n    public void clearList() {\n        mMediator.clearList();\n    }\n\n"
+            "    @Override\n    public int shareSelectedItems() {\n",
+        ),
+    ],
+    f"{DOWNLOADS_HOME}/toolbar/ToolbarCoordinator.java": [
+        (
+            "        int shareSelectedItems();\n",
+            "        int shareSelectedItems();\n\n        void clearList();\n",
+        ),
+        (
+            "        mBackPressStateSupplier.set(mToolbar.isSearching());\n",
+            "        if (config.isSeparateActivity) addClear(context);\n"
+            "        mBackPressStateSupplier.set(mToolbar.isSearching());\n",
+        ),
+        (
+            "    /** Called when the activity/native page is destroyed. */\n",
+            CLEAR_DOWNLOADS + "    /** Called when the activity/native page is destroyed. */\n",
+        ),
+        (
+            "import android.view.LayoutInflater;\nimport android.view.MenuItem;\n",
+            "import android.view.Gravity;\nimport android.view.LayoutInflater;\n"
+            "import android.view.Menu;\nimport android.view.MenuItem;\n",
+        ),
+        (
+            "import android.view.ViewGroup;\n",
+            "import android.view.ViewGroup;\nimport android.widget.TextView;\n",
+        ),
+        (
+            "import org.chromium.components.feature_engagement.Tracker;\n",
+            "import org.chromium.components.feature_engagement.Tracker;\n"
+            "import org.chromium.ui.util.KitePage;\n",
+        ),
+    ],
+    DATES: [
+        (
+            '            builder.append(context.getString(R.string.today)).append(" - ");\n',
+            "            return context.getString(R.string.today);\n",
+        ),
+        (
+            '                builder.append(context.getString(R.string.yesterday)).append(" - ");\n',
+            "                return context.getString(R.string.yesterday);\n",
+        ),
+    ],
+    f"{CHROME}/history/HistoryItemView.java": [
+        (
+            "        mRemoveButton = mEndButtonView;\n        mRemoveButton.setImageResource(R.drawable.btn_delete_24dp);\n",
+            "        mRemoveButton = mEndButtonView;\n        mRemoveButton.setImageResource(R.drawable.btn_close);\n"
+            "        mRemoveButton.setImageAlpha(0x8C);\n",
+        ),
+        (
+            "        } else {\n            mRemoveButton.setImageResource(R.drawable.btn_delete_24dp);\n",
+            "        } else {\n            mRemoveButton.setImageResource(R.drawable.btn_close);\n",
+        ),
+    ],
+    f"{CHROME}/app/bookmarks/BookmarkActivity.java": [
+        (
+            "        @ColorInt int baseColor = SemanticColorUtils.getDefaultBgColor(this);\n",
+            "        @ColorInt int baseColor = KitePage.skyTop(this);\n",
+        ),
+        (
+            "import org.chromium.ui.edge_to_edge.EdgeToEdgeSystemBarColorHelper;\n",
+            "import org.chromium.ui.edge_to_edge.EdgeToEdgeSystemBarColorHelper;\n"
+            "import org.chromium.ui.util.KitePage;\n",
+        ),
+    ],
+    f"{BOOKMARKS}/ImprovedBookmarkRowCoordinator.java": [
+        ('                            "%s (%s)",\n', '                            "%s \\u00b7 %s",\n'),
+        (
+            "                    BookmarkViewUtils.getIconBackground(mContext, mBookmarkModel, item));\n"
+            "            propertyModel.set(\n"
+            "                    ImprovedBookmarkRowProperties.START_ICON_TINT,\n"
+            "                    BookmarkViewUtils.getIconTint(mContext, mBookmarkModel, item));\n",
+            "                    Color.TRANSPARENT);\n"
+            "            propertyModel.set(\n"
+            "                    ImprovedBookmarkRowProperties.START_ICON_TINT,\n"
+            "                    ColorStateList.valueOf(KitePage.link(mContext)));\n",
+        ),
+        (
+            "                    SemanticColorUtils.getColorSurfaceContainerLow(mContext));\n",
+            "                    Color.TRANSPARENT);\n",
+        ),
+        (
+            "import android.content.Context;\n",
+            "import android.content.Context;\nimport android.content.res.ColorStateList;\nimport android.graphics.Color;\n",
+        ),
+        (
+            "import org.chromium.ui.modelutil.PropertyModel;\n",
+            "import org.chromium.ui.modelutil.PropertyModel;\nimport org.chromium.ui.util.KitePage;\n",
+        ),
+    ],
+    f"{BOOKMARKS}/BookmarkViewUtils.java": [
+        (
+            "        boolean useOutline =\n                displayPref == BookmarkRowDisplayPref.VISUAL\n",
+            "        boolean useOutline =\n                displayPref == BookmarkRowDisplayPref.COMPACT\n"
+            "                        || displayPref == BookmarkRowDisplayPref.VISUAL\n",
+        ),
+    ],
+    f"{BOOKMARKS}/BookmarkManagerMediator.java": [
+        (
+            "                bookmarkItem.isEditable() ? ImageVisibility.MENU : ImageVisibility.NONE);\n",
+            "                bookmarkItem.isEditable()\n"
+            "                        ? ImageVisibility.MENU\n"
+            "                        : bookmarkItem.isFolder()\n"
+            "                                ? ImageVisibility.DRAWABLE\n"
+            "                                : ImageVisibility.NONE);\n"
+            "        propertyModel.set(\n"
+            "                ImprovedBookmarkRowProperties.END_IMAGE_RES,\n"
+            "                R.drawable.outline_chevron_right_24dp);\n",
         ),
     ],
     "chrome/browser/download/download_offline_content_provider.cc": [

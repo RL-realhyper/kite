@@ -678,7 +678,8 @@ export const changelog: ChangelogRelease[] = [
           {
             date: '2026-12-25',
             changes: {
-              Added: ['Android: slide a download to the right to open it, or to keep it if it could be harmful. Slide it to the left to take it off the list or delete the file. Both can be undone'],
+              Added: [
+                'Android: “Clear” empties the list of downloads with one tap; your files stay on the device, and you can undo it','Android: slide a download to the right to open it, or to keep it if it could be harmful. Slide it to the left to take it off the list or delete the file. Both can be undone'],
             },
           },
           {
@@ -713,6 +714,7 @@ export const changelog: ChangelogRelease[] = [
             date: '2026-12-25',
             changes: {
               Changed: [
+                'Android: Bookmarks have plain folder icons with the number of pages and an arrow, and History has lighter remove buttons and simply says “Today”',
                 'Android: History has “Clear” next to its title, and the long note above the list is gone',
                 'Android phones: Settings and every Kite page fill the screen with a back arrow and no address bar',
                 'Android tablets: History, Bookmarks, Downloads, Settings, passwords and every Kite page open in a floating card on the right, over the page you were on. Tap next to it and it slides away','The version page shows Kite’s own number first'],

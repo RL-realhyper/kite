@@ -24,3 +24,4 @@ continue 51593627956 2026-12-24 New settings page and the letters fix
 continue 51641570056 2026-12-24 New lists, Android settings and the scroll pill
 continue 51652614393 2026-12-25 Real engine version for websites, site card, typing pill
 continue 51652614393 2026-12-25 Pages in their own window, slide downloads, real engine number
+continue 51652614393 2026-12-25 Cleaner bookmarks and history, Clear on downloads
