@@ -679,6 +679,7 @@ export const changelog: ChangelogRelease[] = [
             date: '2026-12-25',
             changes: {
               Added: [
+                'Android: the downloads page shows how much room your files take and how much is still free, with a small bar',
                 'Android: “Clear” empties the list of downloads with one tap; your files stay on the device, and you can undo it','Android: slide a download to the right to open it, or to keep it if it could be harmful. Slide it to the left to take it off the list or delete the file. Both can be undone'],
             },
           },

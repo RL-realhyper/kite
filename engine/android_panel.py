@@ -6,11 +6,13 @@ DATES = "components/browser_ui/util/android/java/src/org/chromium/components/bro
 DOWNLOADS = "chrome/browser/download/internal/android"
 DOWNLOADS_HOME = f"{DOWNLOADS}/java/src/org/chromium/chrome/browser/download/home"
 LIST = "java/src/org/chromium/chrome/browser/download/home/list"
+STORAGE = "java/src/org/chromium/chrome/browser/download/home/storage"
 
 JAVA = {
     "KitePanelWindow.java": f"{CHROME}/kite",
     "KitePageActivity.java": f"{CHROME}/kite",
     "KiteSlide.java": f"{DOWNLOADS_HOME}/list",
+    "KiteStorageLine.java": f"{DOWNLOADS_HOME}/storage",
 }
 
 SIGNS = ("open", "keep", "remove", "delete", "pause", "resume")
@@ -291,6 +293,10 @@ EDITS = {
             f'    "{LIST}/DateOrderedListView.java",\n',
             f'    "{LIST}/DateOrderedListView.java",\n    "{LIST}/KiteSlide.java",\n',
         ),
+        (
+            f'    "{STORAGE}/StorageCoordinator.java",\n',
+            f'    "{STORAGE}/KiteStorageLine.java",\n    "{STORAGE}/StorageCoordinator.java",\n',
+        ),
     ],
     f"{DOWNLOADS_HOME}/list/ListProperties.java": [
         (
@@ -344,6 +350,35 @@ EDITS = {
             "    @Override\n    public int shareSelectedItems() {\n",
             "    @Override\n    public void clearList() {\n        mMediator.clearList();\n    }\n\n"
             "    @Override\n    public int shareSelectedItems() {\n",
+        ),
+    ],
+    f"{DOWNLOADS_HOME}/storage/StorageCoordinator.java": [
+        (
+            "        mView =\n                (TextView)\n                        LayoutInflater.from(context)\n"
+            "                                .inflate(R.layout.download_storage_summary, null);\n",
+            "        mView = new KiteStorageLine(context);\n",
+        ),
+        ("    private final TextView mView;\n", "    private final KiteStorageLine mView;\n"),
+        (
+            "    private void bind(PropertyModel model, TextView view, PropertyKey propertyKey) {\n",
+            "    private void bind(PropertyModel model, KiteStorageLine view, PropertyKey propertyKey) {\n",
+        ),
+        (
+            "            view.setText(model.get(StorageProperties.STORAGE_INFO_TEXT));\n",
+            "            view.show(model.get(StorageProperties.STORAGE_INFO_TEXT));\n",
+        ),
+    ],
+    f"{DOWNLOADS_HOME}/storage/StorageSummaryProvider.java": [
+        (
+            "                mContext.getString(\n"
+            "                        R.string.download_manager_ui_space_using,\n"
+            "                        DownloadUtils.getStringForBytes(mContext, mTotalDownloadSize),\n"
+            "                        DownloadUtils.getStringForBytes(mContext, mDirectoryOption.totalSpace));\n",
+            "                KiteStorageLine.describe(\n"
+            "                        mContext,\n"
+            "                        mTotalDownloadSize,\n"
+            "                        mDirectoryOption.availableSpace,\n"
+            "                        mDirectoryOption.totalSpace);\n",
         ),
     ],
     f"{DOWNLOADS_HOME}/toolbar/ToolbarCoordinator.java": [
