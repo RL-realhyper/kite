@@ -1,0 +1,63 @@
+name: Network check
+
+on:
+  workflow_dispatch:
+  push:
+    branches: [main]
+    paths:
+      - engine/rebuild/network.txt
+
+permissions:
+  actions: read
+  contents: read
+
+concurrency:
+  group: network-check
+  cancel-in-progress: true
+
+jobs:
+  linux:
+    name: Who Kite talks to
+    runs-on: ubuntu-latest
+    timeout-minutes: 25
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 24
+      - id: run
+        run: echo "id=$(grep -oE '^[0-9]+' engine/rebuild/network.txt | tail -n 1)" >> "$GITHUB_OUTPUT"
+      - name: Download build
+        uses: actions/download-artifact@v4
+        with:
+          run-id: ${{ steps.run.outputs.id }}
+          github-token: ${{ github.token }}
+          pattern: linux-raw-x86_64
+          path: raw
+          merge-multiple: true
+      - name: Record traffic
+        run: |
+          sudo apt-get update -qq
+          sudo apt-get install -y -qq tcpdump xvfb openbox libnss3 libasound2t64 libgtk-3-0t64 libgbm1 x11-xserver-utils > /dev/null
+          sudo useradd -m kite
+          sudo mkdir -p /opt/kite /srv/audit
+          sudo tar -xf raw/*.tar.xz -C /opt/kite --strip-components=1
+          sudo chmod 777 /srv/audit
+          export DISPLAY=:9
+          Xvfb :9 -screen 0 1280x900x24 > /dev/null 2>&1 &
+          sleep 2
+          openbox > /dev/null 2>&1 &
+          xhost +local: > /dev/null
+          sudo iptables -I OUTPUT -m owner --uid-owner kite ! -o lo -j NFLOG --nflog-group 5
+          sudo iptables -I OUTPUT -m owner --uid-owner kite -o lo -p udp --dport 53 -j NFLOG --nflog-group 5
+          sudo iptables -I OUTPUT -m owner --uid-owner kite -o lo -p tcp --dport 53 -j NFLOG --nflog-group 5
+          sudo ip6tables -I OUTPUT -m owner --uid-owner kite ! -o lo -j NFLOG --nflog-group 5 || true
+          program="$(find /opt/kite -maxdepth 2 -type f -name chrome | head -n 1)"
+          node tools/audit-network.mjs "${program}" /srv/audit kite
+      - name: Upload report
+        if: ${{ always() }}
+        uses: actions/upload-artifact@v4
+        with:
+          name: network-report
+          path: /srv/audit
+          if-no-files-found: ignore

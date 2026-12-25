@@ -1,0 +1,64 @@
+import { spawn } from 'node:child_process';
+import { readFileSync, writeFileSync } from 'node:fs';
+import { setTimeout as sleep } from 'node:timers/promises';
+
+const [program, folder, user] = process.argv.slice(2);
+const PORT = 9444;
+const ALLOWED = /^(getkite\.pages\.dev|github\.com|objects\.githubusercontent\.com|release-assets\.githubusercontent\.com)$/;
+const OWN_PAGES = ['chrome://newtab/', 'chrome://kite/settings', 'chrome://kite/shield', 'chrome://kite/vpn', 'chrome://kite/sync', 'chrome://kite/workspaces', 'chrome://kite/welcome', 'chrome://extensions/', 'chrome://history/', 'chrome://bookmarks/', 'chrome://downloads/', 'chrome://settings/', 'chrome://password-manager/passwords', 'chrome://version/', 'chrome://newtab/'];
+const quiet = Number(process.env.QUIET_SECONDS ?? 240);
+
+const results = [];
+const check = (name, passed, detail = '') => {
+  results.push({ name, passed: Boolean(passed), detail: String(detail) });
+  console.log(`${passed ? 'OK' : 'NOT OK'} ${name}${detail ? ` | ${detail}` : ''}`);
+};
+
+const capture = spawn('sudo', ['tcpdump', '-i', 'nflog:5', '-nn', '-l', '-s', '1500', '-A'], { stdio: ['ignore', 'pipe', 'ignore'] });
+let traffic = '';
+capture.stdout.on('data', (data) => { traffic += data.toString('latin1'); });
+await sleep(2500);
+
+const netLog = `${folder}/net-log.json`;
+const kite = spawn('sudo', ['-u', user, 'env', `HOME=/home/${user}`, `DISPLAY=${process.env.DISPLAY}`, program, '--no-sandbox', `--remote-debugging-port=${PORT}`, `--user-data-dir=/home/${user}/profile`, '--window-size=1280,860', `--log-net-log=${netLog}`], { stdio: 'ignore' });
+
+const names = () => new Set([...traffic.matchAll(/ (?:A|AAAA|HTTPS|SRV|PTR)\?? ([a-z0-9_.-]+)\. /gi)].map(([, name]) => name.toLowerCase()));
+const addresses = () => new Set([...traffic.matchAll(/ IP6? \S+ > ([0-9a-f.:]+)\.(\d+):/gi)].map(([, address, port]) => `${address}:${port}`).filter((place) => !place.startsWith('127.') && !place.startsWith('::1')));
+const unknown = (list) => [...list].filter((name) => !ALLOWED.test(name));
+const pages = async () => (await (await fetch(`http://127.0.0.1:${PORT}/json`)).json()).filter(({ type }) => type === 'page');
+
+await sleep(12000);
+check('Kite starts', (await pages().catch(() => [])).length > 0);
+await sleep(quiet * 1000);
+const idle = names();
+check('A fresh start contacts only Kite’s own addresses', unknown(idle).length === 0, [...idle].join(', ') || 'nobody');
+
+const [tab] = await pages();
+const socket = new WebSocket(tab.webSocketDebuggerUrl);
+await new Promise((done) => { socket.onopen = done; });
+let id = 0;
+for (const url of OWN_PAGES) {
+  socket.send(JSON.stringify({ id: ++id, method: 'Page.navigate', params: { url } }));
+  await sleep(6000);
+}
+const opened = names();
+check('Kite’s own pages contact nobody new', unknown(opened).length === 0, [...opened].filter((name) => !idle.has(name)).join(', ') || 'nobody');
+socket.close();
+await sleep(20000);
+
+spawn('sudo', ['pkill', '-u', user]);
+await sleep(4000);
+spawn('sudo', ['pkill', 'tcpdump']);
+kite.kill();
+
+const log = readFileSync(netLog, 'utf8');
+const urls = [...new Set([...log.matchAll(/"url":"((?:https?|wss?):\/\/[^"]+)"/g)].map(([, url]) => url.split(/[?#]/)[0]))].filter((url) => !/^(https?|wss?):\/\/(127\.0\.0\.1|localhost|\[::1\])/.test(url));
+const looked = [...new Set([...log.matchAll(/"host":"([^"]+)"/g)].map(([, host]) => host.replace(/^https?:\/\//, '').replace(/:\d+$/, '')))].filter((host) => !/^(127\.0\.0\.1|localhost|\[::1\])$/.test(host));
+check('The browser itself asked only for Kite’s own addresses', unknown(urls.map((url) => new URL(url).hostname)).length === 0 && unknown(looked).length === 0, [...urls, ...looked].join(', ') || 'nobody');
+
+const all = names();
+writeFileSync(`${folder}/network.txt`, [`Names asked for: ${[...all].join(', ') || 'none'}`, `Places reached: ${[...addresses()].join(', ') || 'none'}`, `Addresses in the browser's own log: ${urls.join(', ') || 'none'}`, '', ...results.map(({ name, passed, detail }) => `${passed ? 'OK' : 'NOT OK'} ${name} | ${detail}`)].join('\n'));
+const report = readFileSync(`${folder}/network.txt`, 'utf8');
+console.log(report);
+console.log(`::notice title=Who Kite talks to::${report.replace(/%/g, '%25').replace(/\n/g, '%0A').slice(0, 5500)}`);
+process.exit(results.every(({ passed }) => passed) ? 0 : 1);

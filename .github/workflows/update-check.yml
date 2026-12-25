@@ -7,6 +7,7 @@ on:
     paths:
       - update-helper/**
       - .github/workflows/update-check.yml
+      - engine/rebuild/checks.txt
 
 permissions:
   contents: read

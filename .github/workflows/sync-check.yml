@@ -8,6 +8,7 @@ on:
       - sync-helper/**
       - tools/build-helpers.mjs
       - .github/workflows/sync-check.yml
+      - engine/rebuild/checks.txt
 
 permissions:
   contents: read

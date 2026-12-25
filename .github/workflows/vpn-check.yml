@@ -8,6 +8,7 @@ on:
       - vpn-helper/**
       - tools/build-helpers.mjs
       - .github/workflows/vpn-check.yml
+      - engine/rebuild/checks.txt
 
 permissions:
   contents: read

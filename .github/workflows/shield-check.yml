@@ -10,6 +10,7 @@ on:
       - tests/native/**
       - tools/shield-*.mjs
       - .github/workflows/shield-check.yml
+      - engine/rebuild/checks.txt
 
 permissions:
   contents: read
