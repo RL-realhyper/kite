@@ -548,6 +548,53 @@ async function switchColours(rounds) {
   }
 }
 
+const SIZES = "JSON.stringify({ wide: innerWidth, high: innerHeight, scale: devicePixelRatio, shown: document.visibilityState, body: document.body.getBoundingClientRect().width, top: scrollY, zoom: visualViewport.scale, offset: visualViewport.offsetTop })";
+
+async function turnedPage(name) {
+  picture(`r-${name}`);
+  const page = await insidePage();
+  const sizes = await page.run(SIZES);
+  const frames = await page.run('new Promise((done) => { let count = 0; const end = Date.now() + 1000; const next = () => { count++; Date.now() < end ? requestAnimationFrame(next) : done(count); }; next(); setTimeout(() => done(count), 2500); })');
+  const shot = await page.send('Page.captureScreenshot', { format: 'png' });
+  if (shot?.data) writeFileSync(join(folder, `r-${name}-inside.png`), Buffer.from(shot.data, 'base64'));
+  page.close();
+  notes.push(`${name}: ${sizes}, ${frames} frames`);
+  await sleep(1500);
+  picture(`r-${name}-after`);
+}
+
+async function turnedTour() {
+  const isWide = device === 'turned';
+  if (isWide) {
+    shell('wm size 1920x1200');
+    shell('wm density 240');
+    await hideCameraHole();
+    await turn(false);
+  }
+  await firstStart();
+  await start('', TEST_PAGE);
+  await until(has(/Kite on a phone|Ad blocked|Your connection/), 25000);
+  await sleep(6000);
+  await turnedPage('1-before');
+  await turn(isWide);
+  await sleep(1500);
+  await turnedPage('2-turned');
+  await swipeUp(0.7, 0.4, 0.7);
+  await sleep(1500);
+  picture('r-3-scrolled');
+  openPage();
+  await sleep(6000);
+  await turnedPage('4-new-page');
+  await openMenu();
+  await sleep(800);
+  picture('r-5-menu');
+  await back(1200);
+  await turn(!isWide);
+  await sleep(1500);
+  await turnedPage('6-back');
+  check('The page can be turned', running(), 'the app stopped');
+}
+
 async function quietTour() {
   setFlags('');
   await step('Who Kite talks to by itself', listenAlone);
@@ -885,6 +932,7 @@ async function tabletTour() {
 
 if (device === 'tablet') await tabletTour();
 else if (device === 'quiet') await quietTour();
+else if (device.startsWith('turned')) await turnedTour();
 else await phoneTour();
 
 notes.push(`Status bar at the end ${JSON.stringify(statusBar())}`);

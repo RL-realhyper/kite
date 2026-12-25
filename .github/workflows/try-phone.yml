@@ -21,8 +21,8 @@ jobs:
       - id: pick
         run: |
           only="$(tail -n 1 engine/rebuild/phone.txt | grep -oE 'only [a-z]+' | cut -d' ' -f2 || true)"
-          tests='[{"kind":"phone","device":"pixel_5","spare":"pixel_4","api":36},{"kind":"tablet","device":"pixel_tablet","spare":"Nexus 10","api":36},{"kind":"quiet","device":"pixel_5","spare":"pixel_4","api":36}]'
-          echo "tests=$(jq -c --arg only "${only}" '[.[] | select($only == "" or .kind == $only)]' <<< "${tests}")" >> "${GITHUB_OUTPUT}"
+          tests='[{"kind":"phone","device":"pixel_5","spare":"pixel_4","api":36},{"kind":"tablet","device":"pixel_tablet","spare":"Nexus 10","api":36},{"kind":"quiet","device":"pixel_5","spare":"pixel_4","api":36},{"kind":"turned","device":"pixel_tablet","spare":"Nexus 10","api":36},{"kind":"turnedphone","device":"pixel_5","spare":"pixel_4","api":36}]'
+          echo "tests=$(jq -c --arg only "${only}" '[.[] | select($only == "" or (.kind | startswith($only)))]' <<< "${tests}")" >> "${GITHUB_OUTPUT}"
   try:
     name: ${{ matrix.kind }}
     needs: pick
