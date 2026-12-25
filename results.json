@@ -1,0 +1,272 @@
+[
+ {
+  "name": "The window opens",
+  "ok": true,
+  "detail": "chrome://kite/welcome"
+ },
+ {
+  "name": "The window goes by the name Kite",
+  "ok": true,
+  "detail": "Kite 4194306, Chromium none"
+ },
+ {
+  "name": "The welcome opens on the first start",
+  "ok": true,
+  "detail": "chrome://kite/welcome"
+ },
+ {
+  "name": "Nothing else opens next to the welcome",
+  "ok": true,
+  "detail": "chrome://kite/welcome"
+ },
+ {
+  "name": "DuckDuckGo is the search engine",
+  "ok": true,
+  "detail": "ecurity Performance AI innovations Appearance Search engine Default browser On startup Languages Downloads "
+ },
+ {
+  "name": "chrome://newtab/ works",
+  "ok": true,
+  "detail": "Good night DuckDuckGo W Wiki M Maps C Code Add 0 trackers blocked this week · stays on this device"
+ },
+ {
+  "name": "chrome://kite/settings works",
+  "ok": true,
+  "detail": "Settings Get started Profiles Appearance New tab Tabs and windows Shield Privacy and security Passwords and autofill VPN Sync Search Extensions Languages Downlo"
+ },
+ {
+  "name": "chrome://kite/shield works",
+  "ok": true,
+  "detail": "Shield Stops known ads and trackers before they load. The lists come with Kite and every check happens on this device. Block ads and trackers Changes apply the "
+ },
+ {
+  "name": "chrome://kite/vpn works",
+  "ok": true,
+  "detail": "VPN Sends Kite’s traffic through your own Mullvad account. Other apps on this device aren’t covered. Not connected Sign in with your Mullvad account Kite has no"
+ },
+ {
+  "name": "chrome://kite/sync works",
+  "ok": true,
+  "detail": "Sync Share things between your devices without an account. Everything is encrypted with AES-256 before it leaves this device, and there’s no Kite server. Start "
+ },
+ {
+  "name": "chrome://kite/workspaces works",
+  "ok": true,
+  "detail": "Workspaces Each one keeps its own tabs. Switching saves the tabs in this window and opens the other set. Personal Open here · 0 tabs Edit New workspace"
+ },
+ {
+  "name": "A normal page loads",
+  "ok": true,
+  "detail": "Test page"
+ },
+ {
+  "name": "Fingerprints differ between sites",
+  "ok": true,
+  "detail": "1371023261 779424092"
+ },
+ {
+  "name": "Tracking codes are removed from links",
+  "ok": true,
+  "detail": "http://other.localhost:8099/land?id=5"
+ },
+ {
+  "name": "Ad servers are blocked",
+  "ok": true,
+  "detail": "blocked, normal page 200"
+ },
+ {
+  "name": "Empty ad boxes are hidden",
+  "ok": true,
+  "detail": "none none block"
+ },
+ {
+  "name": "The scratchpad opens beside the page",
+  "ok": true,
+  "detail": "opened by shortcut button shortcut from the address bar menu"
+ },
+ {
+  "name": "The scratchpad closes again",
+  "ok": true,
+  "detail": ""
+ },
+ {
+  "name": "The Shield card opens under its button",
+  "ok": true,
+  "detail": "Kite Shield is on news.localhost 5 trackers and ads blocked on this page Ads and trackers Blocked on this site Third-party cookies Blocked, so other sites can’t"
+ },
+ {
+  "name": "The VPN card opens under its button",
+  "ok": true,
+  "detail": "VPN Mullvad account Not connected Sign in with your Mullvad account Kite has no VPN plan of its own. You bring an account from mullvad.net and pay Mullvad direc"
+ },
+ {
+  "name": "The Downloads card opens under its button",
+  "ok": true,
+  "detail": "Downloads Show all cloud-atlas.txt 27 KB Done Clear finished Download settings"
+ },
+ {
+  "name": "The Workspaces card opens under its button",
+  "ok": true,
+  "detail": "Workspaces Each one keeps its own tabs and groups. Personal 1 tab New workspace"
+ },
+ {
+  "name": "The Shield card knows the page",
+  "ok": true,
+  "detail": "Kite Shield is on news.localhost 5 trackers and ads blocked on this page Ads and trackers Blocked on this site Third-party cookies Blocked, so other sites can’t"
+ },
+ {
+  "name": "The Downloads card lists the file",
+  "ok": true,
+  "detail": "Downloads Show all cloud-atlas.txt 27 KB Done Clear finished Download settings"
+ },
+ {
+  "name": "The Downloads page is Kite’s own",
+  "ok": true,
+  "detail": "chrome://kite/downloads Downloads Open folder Clear list Today cloud-atlas.txt 27 KB 27 KB/s average Open "
+ },
+ {
+  "name": "A container tab opens",
+  "ok": true,
+  "detail": "http://news.localhost:8099/"
+ },
+ {
+  "name": "Containers keep cookies apart",
+  "ok": true,
+  "detail": ""
+ },
+ {
+  "name": "Links stay in their container",
+  "ok": true,
+  "detail": "who=bank"
+ },
+ {
+  "name": "The normal tab keeps its own cookies",
+  "ok": true,
+  "detail": "who=main"
+ },
+ {
+  "name": "The screenshot tool saves a picture",
+  "ok": true,
+  "detail": "Screenshot 2026-12-25 04.59.39.png"
+ },
+ {
+  "name": "The Chrome Web Store can install",
+  "ok": true,
+  "detail": "chromewebstore.google.com uBlock Origin Lite - Chrome Web Store"
+ },
+ {
+  "name": "YouTube plays without ads",
+  "ok": true,
+  "detail": "1 of 3 played, 0 with ads, visible, UNPLAYABLE, Video unavailable, ready 0, paused, at 0.0, Video unavailable / visible, UNPLAYABLE, Video unavailable, ready 0,"
+ },
+ {
+  "name": "Chrome, Edge and Brave are found",
+  "ok": true,
+  "detail": "[\"Google Chrome - Home\",\"Google Chrome - Work\",\"Microsoft Edge\",\"Brave\",\"Bookmarks HTML File\"]"
+ },
+ {
+  "name": "Bookmarks are imported",
+  "ok": true,
+  "detail": "//Bookmarks bar/Chrome start=https://chrome.example/start | //Bookmarks bar/Wölkchen ☁/Chrome deep=https://chrome.example/deep | //Bookmarks bar/Wölkchen ☁/Empt"
+ },
+ {
+  "name": "Pages only the old browser has are left out",
+  "ok": true,
+  "detail": "//Bookmarks bar/Chrome start=https://chrome.example/start | //Bookmarks bar/Wölkchen ☁/Chrome deep=https://chrome.example/deep | //Bookmarks bar/Wölkchen ☁/Empt"
+ },
+ {
+  "name": "History is imported",
+  "ok": true,
+  "detail": "History Search history Open Delete Kite history Delete browsing data Your Google Account may have other forms of browsing history at myactivity.9oo91e.qjz9zk Yo"
+ },
+ {
+  "name": "Pages are translated on the device",
+  "ok": true,
+  "detail": "visible [\"The weather is nice today.\",\"We go to the beach with our friends and eat an ice cream. Here is the way to the sea.\",\"nicht übersetzen\",\"nice\",\"en\"]"
+ },
+ {
+  "name": "Kite still runs after opening its small boxes",
+  "ok": true,
+  "detail": "Test page"
+ },
+ {
+  "name": "A password can be saved",
+  "ok": true,
+  "detail": "saved"
+ },
+ {
+  "name": "A saved password can be read",
+  "ok": true,
+  "detail": "[\"cloud1=first secret\"]"
+ },
+ {
+  "name": "Saved passwords can be locked",
+  "ok": true,
+  "detail": "true open"
+ },
+ {
+  "name": "Passwords survive being locked",
+  "ok": true,
+  "detail": "[\"cloud1=first secret\"]"
+ },
+ {
+  "name": "Locking works",
+  "ok": true,
+  "detail": "true locked"
+ },
+ {
+  "name": "Locked passwords cannot be read",
+  "ok": true,
+  "detail": "[]"
+ },
+ {
+  "name": "A password can be saved while locked",
+  "ok": true,
+  "detail": "saved"
+ },
+ {
+  "name": "Passwords are locked after a restart",
+  "ok": true,
+  "detail": "false locked"
+ },
+ {
+  "name": "Nothing is deleted while locked",
+  "ok": true,
+  "detail": "[] true open"
+ },
+ {
+  "name": "Unlocking brings every password back",
+  "ok": true,
+  "detail": "[\"cloud1=first secret\",\"cloud2=second secret\"]"
+ },
+ {
+  "name": "The password for the lock can be changed",
+  "ok": true,
+  "detail": "true open"
+ },
+ {
+  "name": "The old password stops working",
+  "ok": true,
+  "detail": "true locked false locked"
+ },
+ {
+  "name": "The lock can be turned off",
+  "ok": true,
+  "detail": "true off"
+ },
+ {
+  "name": "Passwords survive turning it off",
+  "ok": true,
+  "detail": "[\"cloud1=first secret\",\"cloud2=second secret\"]"
+ },
+ {
+  "name": "Closed pages come back at the next start",
+  "ok": true,
+  "detail": "page http://news.localhost:8099/german , page http://news.localhost:8099/?child , page http://news.localhost:8099/"
+ },
+ {
+  "name": "Pages come back after an unexpected close",
+  "ok": true,
+  "detail": "page http://news.localhost:8099/german , page http://news.localhost:8099/?child , page http://news.localhost:8099/"
+ }
+]

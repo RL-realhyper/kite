@@ -1,0 +1,111 @@
+
+DevTools listening on ws://127.0.0.1:9333/devtools/browser/ca2d8832-e828-439c-b12d-cb4420a4e487
+[4948:4948:1225/045706.446636:WARNING:ui/base/idle/idle_linux.cc:111] None of the known D-Bus ScreenSaver services could be used.
+[4982:4982:1225/045706.556988:WARNING:media/gpu/vaapi/vaapi_wrapper.cc:1651] drmGetDevices2() has not found any devices
+[4982:4982:1225/045706.559958:WARNING:sandbox/policy/linux/sandbox_linux.cc:406] InitializeSandbox() called with multiple threads in process gpu-process.
+[4982:4982:1225/045706.562783:WARNING:ui/gfx/linux/gbm_support_x11.cc:48] dri3 extension not supported.
+[4948:4948:1225/045718.242956:WARNING:chrome/browser/signin/account_consistency_mode_manager.cc:73] Desktop Identity Consistency cannot be enabled as no OAuth client ID and client secret have been configured.
+[4948:4963:1225/045718.497121:ERROR:net/cert/ev_root_ca_metadata.cc:136] Failed to decode OID: 0
+[4982:4982:1225/045722.534541:ERROR:gpu/command_buffer/service/context_group.cc:140] ContextResult::kFatalFailure: WebGL1 blocklisted
+[4948:4948:1225/045800.479206:WARNING:ui/aura/window.cc:1519] StackChildLayerRelativeTo called with unmanaged layer(s). child=WebContentsViewAura child_managed=0 target=WebContentsViewAura target_managed=0
+[4948:4948:1225/045800.479367:WARNING:ui/aura/window.cc:1519] StackChildLayerRelativeTo called with unmanaged layer(s). child=WebContentsViewAura child_managed=0 target=WebContentsViewAura target_managed=0
+[4948:4948:1225/045805.582318:WARNING:ui/aura/window.cc:1519] StackChildLayerRelativeTo called with unmanaged layer(s). child=WebContentsViewAura child_managed=0 target=WebContentsViewAura target_managed=0
+[4948:4948:1225/045805.582448:WARNING:ui/aura/window.cc:1519] StackChildLayerRelativeTo called with unmanaged layer(s). child=WebContentsViewAura child_managed=0 target=WebContentsViewAura target_managed=0
+[4948:4948:1225/045811.168272:WARNING:ui/aura/window.cc:1519] StackChildLayerRelativeTo called with unmanaged layer(s). child=WebContentsViewAura child_managed=0 target=WebContentsViewAura target_managed=0
+[4948:4948:1225/045811.168418:WARNING:ui/aura/window.cc:1519] StackChildLayerRelativeTo called with unmanaged layer(s). child=WebContentsViewAura child_managed=0 target=WebContentsViewAura target_managed=0
+[4948:4948:1225/045818.869172:WARNING:ui/aura/window.cc:1519] StackChildLayerRelativeTo called with unmanaged layer(s). child=WebContentsViewAura child_managed=0 target=WebContentsViewAura target_managed=0
+[4948:4948:1225/045818.869319:WARNING:ui/aura/window.cc:1519] StackChildLayerRelativeTo called with unmanaged layer(s). child=WebContentsViewAura child_managed=0 target=WebContentsViewAura target_managed=0
+[4948:4948:1225/045924.953140:WARNING:ui/aura/window.cc:1519] StackChildLayerRelativeTo called with unmanaged layer(s). child=WebContentsViewAura child_managed=0 target=WebContentsViewAura target_managed=0
+[4948:4948:1225/045924.953282:WARNING:ui/aura/window.cc:1519] StackChildLayerRelativeTo called with unmanaged layer(s). child=WebContentsViewAura child_managed=0 target=WebContentsViewAura target_managed=0
+[4948:4948:1225/045927.962484:WARNING:ui/aura/window.cc:1519] StackChildLayerRelativeTo called with unmanaged layer(s). child=WebContentsViewAura child_managed=0 target=WebContentsViewAura target_managed=0
+[4948:4948:1225/045927.962563:WARNING:ui/aura/window.cc:1519] StackChildLayerRelativeTo called with unmanaged layer(s). child=WebContentsViewAura child_managed=0 target=WebContentsViewAura target_managed=0
+[4948:4948:1225/045927.962603:WARNING:ui/aura/window.cc:1519] StackChildLayerRelativeTo called with unmanaged layer(s). child=WebContentsViewAura child_managed=0 target=WebContentsViewAura target_managed=0
+[4948:4948:1225/045931.077817:WARNING:ui/aura/window.cc:1519] StackChildLayerRelativeTo called with unmanaged layer(s). child=WebContentsViewAura child_managed=0 target=WebContentsViewAura target_managed=0
+[4948:4948:1225/045931.077922:WARNING:ui/aura/window.cc:1519] StackChildLayerRelativeTo called with unmanaged layer(s). child=WebContentsViewAura child_managed=0 target=WebContentsViewAura target_managed=0
+[4948:4948:1225/045931.077976:WARNING:ui/aura/window.cc:1519] StackChildLayerRelativeTo called with unmanaged layer(s). child=WebContentsViewAura child_managed=0 target=WebContentsViewAura target_managed=0
+[5719:5719:1225/045952.565231:WARNING:media/audio/linux/audio_manager_linux.cc:53] Falling back to ALSA for audio output. PulseAudio is not available or could not be initialized.
+[4982:4982:1225/045952.583368:ERROR:gpu/command_buffer/service/context_group.cc:140] ContextResult::kFatalFailure: WebGL1 blocklisted
+[4982:4982:1225/045952.585983:ERROR:gpu/command_buffer/service/context_group.cc:140] ContextResult::kFatalFailure: WebGL1 blocklisted
+ALSA lib confmisc.c:855:(parse_card) cannot find card '0'
+ALSA lib conf.c:5208:(_snd_config_evaluate) function snd_func_card_inum returned error: No such file or directory
+ALSA lib confmisc.c:422:(snd_func_concat) error evaluating strings
+ALSA lib conf.c:5208:(_snd_config_evaluate) function snd_func_concat returned error: No such file or directory
+ALSA lib confmisc.c:1342:(snd_func_refer) error evaluating name
+ALSA lib conf.c:5208:(_snd_config_evaluate) function snd_func_refer returned error: No such file or directory
+ALSA lib conf.c:5731:(snd_config_expand) Evaluate error: No such file or directory
+ALSA lib pcm.c:2721:(snd_pcm_open_noupdate) Unknown PCM default
+[5719:5719:1225/045952.591662:ERROR:media/audio/alsa/alsa_util.cc:204] PcmOpen: default,No such file or directory
+ALSA lib confmisc.c:855:(parse_card) cannot find card '0'
+ALSA lib conf.c:5208:(_snd_config_evaluate) function snd_func_card_inum returned error: No such file or directory
+ALSA lib confmisc.c:422:(snd_func_concat) error evaluating strings
+ALSA lib conf.c:5208:(_snd_config_evaluate) function snd_func_concat returned error: No such file or directory
+ALSA lib confmisc.c:1342:(snd_func_refer) error evaluating name
+ALSA lib conf.c:5208:(_snd_config_evaluate) function snd_func_refer returned error: No such file or directory
+ALSA lib conf.c:5731:(snd_config_expand) Evaluate error: No such file or directory
+ALSA lib pcm.c:2721:(snd_pcm_open_noupdate) Unknown PCM default
+[5719:5719:1225/045952.592316:ERROR:media/audio/alsa/alsa_util.cc:204] PcmOpen: plug:default,No such file or directory
+[4948:4948:1225/045952.620819:WARNING:chrome/browser/media/prefs/capture_device_ranking.h:256] Can't initialize the value of media.audio_input.user_preference_ranking because media.default_audio_capture_device isn't registered or is empty
+[4948:4948:1225/045952.620848:WARNING:chrome/browser/media/prefs/capture_device_ranking.h:256] Can't initialize the value of media.video_input.user_preference_ranking because media.default_video_capture_Device isn't registered or is empty
+[4948:4948:1225/050004.328093:WARNING:chrome/browser/media/prefs/capture_device_ranking.h:256] Can't initialize the value of media.audio_input.user_preference_ranking because media.default_audio_capture_device isn't registered or is empty
+[4948:4948:1225/050004.328115:WARNING:chrome/browser/media/prefs/capture_device_ranking.h:256] Can't initialize the value of media.video_input.user_preference_ranking because media.default_video_capture_Device isn't registered or is empty
+[4982:4982:1225/050004.354398:ERROR:gpu/command_buffer/service/context_group.cc:140] ContextResult::kFatalFailure: WebGL1 blocklisted
+[4982:4982:1225/050004.355912:ERROR:gpu/command_buffer/service/context_group.cc:140] ContextResult::kFatalFailure: WebGL1 blocklisted
+ALSA lib confmisc.c:855:(parse_card) cannot find card '0'
+ALSA lib conf.c:5208:(_snd_config_evaluate) function snd_func_card_inum returned error: No such file or directory
+ALSA lib confmisc.c:422:(snd_func_concat) error evaluating strings
+ALSA lib conf.c:5208:(_snd_config_evaluate) function snd_func_concat returned error: No such file or directory
+ALSA lib confmisc.c:1342:(snd_func_refer) error evaluating name
+ALSA lib conf.c:5208:(_snd_config_evaluate) function snd_func_refer returned error: No such file or directory
+ALSA lib conf.c:5731:(snd_config_expand) Evaluate error: No such file or directory
+ALSA lib pcm.c:2721:(snd_pcm_open_noupdate) Unknown PCM default
+[5719:5719:1225/050009.508835:ERROR:media/audio/alsa/alsa_util.cc:204] PcmOpen: default,No such file or directory
+ALSA lib confmisc.c:855:(parse_card) cannot find card '0'
+ALSA lib conf.c:5208:(_snd_config_evaluate) function snd_func_card_inum returned error: No such file or directory
+ALSA lib confmisc.c:422:(snd_func_concat) error evaluating strings
+ALSA lib conf.c:5208:(_snd_config_evaluate) function snd_func_concat returned error: No such file or directory
+ALSA lib confmisc.c:1342:(snd_func_refer) error evaluating name
+ALSA lib conf.c:5208:(_snd_config_evaluate) function snd_func_refer returned error: No such file or directory
+ALSA lib conf.c:5731:(snd_config_expand) Evaluate error: No such file or directory
+ALSA lib pcm.c:2721:(snd_pcm_open_noupdate) Unknown PCM default
+[5719:5719:1225/050009.508940:ERROR:media/audio/alsa/alsa_util.cc:204] PcmOpen: plug:default,No such file or directory
+[5719:5730:1225/050015.761091:WARNING:services/audio/sync_reader.cc:168] ASR: No room in socket buffer.: Broken pipe (32)
+[4982:4982:1225/050017.487195:ERROR:gpu/command_buffer/service/context_group.cc:140] ContextResult::kFatalFailure: WebGL1 blocklisted
+[4948:4948:1225/050017.527770:WARNING:chrome/browser/media/prefs/capture_device_ranking.h:256] Can't initialize the value of media.audio_input.user_preference_ranking because media.default_audio_capture_device isn't registered or is empty
+[4948:4948:1225/050017.527794:WARNING:chrome/browser/media/prefs/capture_device_ranking.h:256] Can't initialize the value of media.video_input.user_preference_ranking because media.default_video_capture_Device isn't registered or is empty
+[4982:4982:1225/050017.594074:ERROR:gpu/command_buffer/service/context_group.cc:140] ContextResult::kFatalFailure: WebGL1 blocklisted
+[4982:4982:1225/050027.470090:ERROR:gpu/command_buffer/service/context_group.cc:140] ContextResult::kFatalFailure: WebGL1 blocklisted
+[4982:4982:1225/050032.179515:ERROR:gpu/command_buffer/service/context_group.cc:140] ContextResult::kFatalFailure: WebGL1 blocklisted
+[4948:4948:1225/050032.210375:WARNING:chrome/browser/media/prefs/capture_device_ranking.h:256] Can't initialize the value of media.audio_input.user_preference_ranking because media.default_audio_capture_device isn't registered or is empty
+[4948:4948:1225/050032.210403:WARNING:chrome/browser/media/prefs/capture_device_ranking.h:256] Can't initialize the value of media.video_input.user_preference_ranking because media.default_video_capture_Device isn't registered or is empty
+[4982:4982:1225/050032.261327:ERROR:gpu/command_buffer/service/context_group.cc:140] ContextResult::kFatalFailure: WebGL1 blocklisted
+[4982:4982:1225/050036.865442:ERROR:gpu/command_buffer/service/context_group.cc:140] ContextResult::kFatalFailure: WebGL1 blocklisted
+[4948:4948:1225/050044.325401:ERROR:CONSOLE:1] "Uncaught (in promise) Error", source: chrome://resources/mojo/mojo/public/js/bindings.js (1)
+[4948:4948:1225/050049.456136:ERROR:CONSOLE:1] "Uncaught (in promise) Error", source: chrome://resources/mojo/mojo/public/js/bindings.js (1)
+[4948:4948:1225/050059.286274:ERROR:CONSOLE:1] "Uncaught (in promise) Error", source: chrome://resources/mojo/mojo/public/js/bindings.js (1)
+[6144:6144:1225/050214.047118:ERROR:printing/backend/print_backend_cups.cc:199] CUPS: Error getting default printer: Bad file descriptor
+[4948:4948:1225/050214.047355:ERROR:components/device_event_log/device_event_log_impl.cc:211] [05:02:14.047] Printer: local_printer_handler_default.cc:286 Failure getting default printer via service, result: kFailed
+
+Kite stopped: code 0, signal null
+
+DevTools listening on ws://127.0.0.1:9333/devtools/browser/e9b1a83d-4cc7-4532-919a-dd99696db365
+[6348:6348:1225/050250.500527:WARNING:media/gpu/vaapi/vaapi_wrapper.cc:1651] drmGetDevices2() has not found any devices
+[6348:6348:1225/050250.503608:WARNING:sandbox/policy/linux/sandbox_linux.cc:406] InitializeSandbox() called with multiple threads in process gpu-process.
+[6348:6348:1225/050250.507009:WARNING:ui/gfx/linux/gbm_support_x11.cc:48] dri3 extension not supported.
+[6314:6314:1225/050250.588284:WARNING:ui/base/idle/idle_linux.cc:111] None of the known D-Bus ScreenSaver services could be used.
+
+Kite stopped: code 0, signal null
+
+DevTools listening on ws://127.0.0.1:9333/devtools/browser/ec51783b-1b48-41c8-9bbe-3263f8cdb9e1
+[6597:6597:1225/050332.449213:WARNING:media/gpu/vaapi/vaapi_wrapper.cc:1651] drmGetDevices2() has not found any devices
+[6597:6597:1225/050332.452280:WARNING:sandbox/policy/linux/sandbox_linux.cc:406] InitializeSandbox() called with multiple threads in process gpu-process.
+[6597:6597:1225/050332.455410:WARNING:ui/gfx/linux/gbm_support_x11.cc:48] dri3 extension not supported.
+[6564:6564:1225/050332.544579:WARNING:ui/base/idle/idle_linux.cc:111] None of the known D-Bus ScreenSaver services could be used.
+
+Kite stopped: code null, signal SIGKILL
+
+DevTools listening on ws://127.0.0.1:9333/devtools/browser/ae742497-3cc7-471d-9e38-9037fd4b62ec
+[6748:6748:1225/050343.459111:WARNING:media/gpu/vaapi/vaapi_wrapper.cc:1651] drmGetDevices2() has not found any devices
+[6748:6748:1225/050343.462172:WARNING:sandbox/policy/linux/sandbox_linux.cc:406] InitializeSandbox() called with multiple threads in process gpu-process.
+[6748:6748:1225/050343.465249:WARNING:ui/gfx/linux/gbm_support_x11.cc:48] dri3 extension not supported.
+[6715:6715:1225/050343.574011:WARNING:ui/base/idle/idle_linux.cc:111] None of the known D-Bus ScreenSaver services could be used.
+[6816:6832:1225/050343.600926:ERROR:gpu/ipc/client/command_buffer_proxy_impl.cc:278] ContextResult::kTransientFailure: Failed to send GpuControl.CreateCommandBuffer.
