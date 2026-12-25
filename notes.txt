@@ -1,0 +1,25 @@
+http://localhost:8099/two http://localhost:8099/one chrome://kite/welcome
+1-switch-tabs: filmed
+2-new-tab: filmed
+3-close-tab: filmed
+4-menu: filmed
+5-right-click: filmed
+6-address-menu: filmed
+7-scratchpad: filmed
+8-inspect: filmed
+Inspect: 1 open, 28 letters, 47 parts
+Black theme: set
+extensions: rgba(0, 0, 0, 0) rgb(0, 0, 0) #0c0f1bff
+Empty list: {"list":true,"hidden":false,"text":"Find extensions and themes in the Chrome Web Store","color":"rgba(245, 247, 255, 0.7)","top":172,"height":20.015625,"apps":0,"extensions":[]}
+history: rgba(0, 0, 0, 0) rgb(0, 0, 0) #0c0f1bff
+bookmarks: rgba(0, 0, 0, 0) rgb(0, 0, 0) #0c0f1bff
+settings: rgba(0, 0, 0, 0) rgb(0, 0, 0) #0c0f1bff
+password-manager/passwords: rgba(0, 0, 0, 0) rgb(0, 0, 0) #0c0f1bff
+13-menu-black: filmed
+Screen 1280 900
+10-sidebar-new-tab: filmed
+11-sidebar-close-tab: filmed
+9-sidebar-on: filmed
+Screen 1280 900
+9-sidebar-autohide: filmed
+12-sidebar-pick-tab: filmed
