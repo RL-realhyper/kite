@@ -1,5 +1,5 @@
-import { spawn } from 'node:child_process';
-import { readFileSync, writeFileSync } from 'node:fs';
+import { execFileSync, spawn } from 'node:child_process';
+import { writeFileSync } from 'node:fs';
 import { setTimeout as sleep } from 'node:timers/promises';
 
 const [program, folder, user] = process.argv.slice(2);
@@ -13,6 +13,12 @@ const check = (name, passed, detail = '') => {
   results.push({ name, passed: Boolean(passed), detail: String(detail) });
   console.log(`${passed ? 'OK' : 'NOT OK'} ${name}${detail ? ` | ${detail}` : ''}`);
 };
+
+process.on('uncaughtException', (error) => {
+  console.log(`::error title=The network test stopped::${String(error.stack).replace(/%/g, '%25').replace(/\n/g, '%0A').slice(0, 900)}`);
+  console.log(`::notice title=Until then::${results.map(({ name, passed, detail }) => `${passed ? 'OK' : 'NOT OK'} ${name} | ${detail}`).join('%0A')}`);
+  process.exit(1);
+});
 
 const capture = spawn('sudo', ['tcpdump', '-i', 'nflog:5', '-nn', '-l', '-s', '1500', '-A'], { stdio: ['ignore', 'pipe', 'ignore'] });
 let traffic = '';
@@ -51,14 +57,14 @@ await sleep(4000);
 spawn('sudo', ['pkill', 'tcpdump']);
 kite.kill();
 
-const log = readFileSync(netLog, 'utf8');
+const log = execFileSync('sudo', ['cat', netLog], { encoding: 'utf8', maxBuffer: 1 << 29 });
 const urls = [...new Set([...log.matchAll(/"url":"((?:https?|wss?):\/\/[^"]+)"/g)].map(([, url]) => url.split(/[?#]/)[0]))].filter((url) => !/^(https?|wss?):\/\/(127\.0\.0\.1|localhost|\[::1\])/.test(url));
 const looked = [...new Set([...log.matchAll(/"host":"([^"]+)"/g)].map(([, host]) => host.replace(/^https?:\/\//, '').replace(/:\d+$/, '')))].filter((host) => !/^(127\.0\.0\.1|localhost|\[::1\])$/.test(host));
 check('The browser itself asked only for Kite’s own addresses', unknown(urls.map((url) => new URL(url).hostname)).length === 0 && unknown(looked).length === 0, [...urls, ...looked].join(', ') || 'nobody');
 
 const all = names();
-writeFileSync(`${folder}/network.txt`, [`Names asked for: ${[...all].join(', ') || 'none'}`, `Places reached: ${[...addresses()].join(', ') || 'none'}`, `Addresses in the browser's own log: ${urls.join(', ') || 'none'}`, '', ...results.map(({ name, passed, detail }) => `${passed ? 'OK' : 'NOT OK'} ${name} | ${detail}`)].join('\n'));
-const report = readFileSync(`${folder}/network.txt`, 'utf8');
+const report = [`Names asked for: ${[...all].join(', ') || 'none'}`, `Places reached: ${[...addresses()].join(', ') || 'none'}`, `Addresses in the browser's own log: ${urls.join(', ') || 'none'}`, '', ...results.map(({ name, passed, detail }) => `${passed ? 'OK' : 'NOT OK'} ${name} | ${detail}`)].join('\n');
+writeFileSync(`${folder}/network.txt`, report);
 console.log(report);
 console.log(`::notice title=Who Kite talks to::${report.replace(/%/g, '%25').replace(/\n/g, '%0A').slice(0, 5500)}`);
 process.exit(results.every(({ passed }) => passed) ? 0 : 1);
