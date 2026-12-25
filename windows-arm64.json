@@ -1,0 +1,245 @@
+{
+ "results": [
+  {
+   "title": "The window opens",
+   "ok": true,
+   "detail": "chrome://kite/welcome"
+  },
+  {
+   "title": "The welcome opens on the first start",
+   "ok": true,
+   "detail": "chrome://kite/welcome"
+  },
+  {
+   "title": "chrome://newtab/ works",
+   "ok": true,
+   "detail": " Good evening DuckDuckGo WWiki MMaps CCode Add 0 trackers blocked this week · stays on this device "
+  },
+  {
+   "title": "chrome://kite/settings works",
+   "ok": true,
+   "detail": " Settings Get startedProfilesAppearanceNew tabTabs and windowsShieldPrivacy and securityPasswords and autofillVPNSyncSearchExtensionsLanguagesDownloadsAccessibilityPerformanceSystem About Kite Get startedBring your stuffYour browser ProfilesKeep work, home and"
+  },
+  {
+   "title": "chrome://kite/shield works",
+   "ok": true,
+   "detail": " Shield Stops known ads and trackers before they load. The lists come with Kite and every check happens on this device. Block ads and trackersChanges apply the next time a page loads. Sites Shield leaves alone Add a site here if it doesn’t work properly. Kite "
+  },
+  {
+   "title": "chrome://kite/vpn works",
+   "ok": true,
+   "detail": " VPN Sends Kite’s traffic through your own Mullvad account. Other apps on this device aren’t covered. Not connected Sign in with your Mullvad account Kite has no VPN plan of its own. You bring an account from mullvad.net and pay Mullvad directly. Sign in Your "
+  },
+  {
+   "title": "chrome://kite/sync works",
+   "ok": true,
+   "detail": " Sync Share things between your devices without an account. Everything is encrypted with AES-256 before it leaves this device, and there’s no Kite server. Start with this device Kite makes a private 12-word code. Type it on your other devices and they’ll share"
+  },
+  {
+   "title": "chrome://kite/workspaces works",
+   "ok": true,
+   "detail": " Workspaces Each one keeps its own tabs. Switching saves the tabs in this window and opens the other set. PersonalOpen here · 0 tabs Edit New workspace "
+  },
+  {
+   "title": "chrome://extensions/ works",
+   "ok": true,
+   "detail": " Drop to install Developer mode Load unpacked Pack extension Update Extensions Search extensions This setting is managed by your administrator. My extensions Site permissions Keyboard shortcuts Find extensions and themes in the Chrome Web Store No search resul"
+  },
+  {
+   "title": "chrome://history/ works",
+   "ok": true,
+   "detail": " Open Delete History Search history Kite history Delete browsing data Your Google Account may have other forms of browsing history at myactivity.9oo91e.qjz9zk Your Google Account may have your Gemini History Your Google Account may have other forms of browsing"
+  },
+  {
+   "title": "chrome://version/ works",
+   "ok": true,
+   "detail": "Vane Labs Copyright 2026 The Kite Authors. All rights reserved. Kite 1.0.0 (159.0.8154.113) (Official Build) (arm64) Revision 320e043c27115e490236803d38a3bac84239eff5-refs/branch-heads/8154@{#3434} OS Windows 11 Version 25H2 (Build 26200.10251) JavaScript V8 1"
+  },
+  {
+   "title": "A normal page loads",
+   "ok": true,
+   "detail": "Test page"
+  },
+  {
+   "title": "Empty ad boxes are hidden",
+   "ok": true,
+   "detail": "none block"
+  },
+  {
+   "title": "Fingerprints differ between sites",
+   "ok": true,
+   "detail": "1312503031 -565615107"
+  },
+  {
+   "title": "Tracking codes are removed from links",
+   "ok": true,
+   "detail": "http://landed.localhost:8098/landed?id=5"
+  },
+  {
+   "title": "A website on the internet opens",
+   "ok": true,
+   "detail": "Example Domain"
+  },
+  {
+   "title": "Ad servers are blocked",
+   "ok": true,
+   "detail": "blocked"
+  },
+  {
+   "title": "Inside settings",
+   "ok": true,
+   "detail": ""
+  },
+  {
+   "title": "Inside shield",
+   "ok": true,
+   "detail": ""
+  },
+  {
+   "title": "Inside vpn",
+   "ok": true,
+   "detail": ""
+  },
+  {
+   "title": "Inside sync",
+   "ok": true,
+   "detail": ""
+  },
+  {
+   "title": "Inside workspaces",
+   "ok": true,
+   "detail": ""
+  },
+  {
+   "title": "Inside containers",
+   "ok": true,
+   "detail": ""
+  },
+  {
+   "title": "Inside whats-new",
+   "ok": true,
+   "detail": ""
+  },
+  {
+   "title": "Inside welcome",
+   "ok": true,
+   "detail": ""
+  },
+  {
+   "title": "Inside settings#start",
+   "ok": true,
+   "detail": ""
+  },
+  {
+   "title": "Inside settings#profiles",
+   "ok": true,
+   "detail": ""
+  },
+  {
+   "title": "Inside settings#appearance",
+   "ok": true,
+   "detail": ""
+  },
+  {
+   "title": "Inside settings#newtab",
+   "ok": true,
+   "detail": ""
+  },
+  {
+   "title": "Inside settings#tabs",
+   "ok": true,
+   "detail": ""
+  },
+  {
+   "title": "Inside settings#shield",
+   "ok": true,
+   "detail": ""
+  },
+  {
+   "title": "Inside settings#privacy",
+   "ok": true,
+   "detail": ""
+  },
+  {
+   "title": "Inside settings#passwords",
+   "ok": true,
+   "detail": ""
+  },
+  {
+   "title": "Inside settings#vpn",
+   "ok": true,
+   "detail": ""
+  },
+  {
+   "title": "Inside settings#sync",
+   "ok": true,
+   "detail": ""
+  },
+  {
+   "title": "Inside settings#search",
+   "ok": true,
+   "detail": ""
+  },
+  {
+   "title": "Inside settings#extensions",
+   "ok": true,
+   "detail": ""
+  },
+  {
+   "title": "Inside settings#languages",
+   "ok": true,
+   "detail": ""
+  },
+  {
+   "title": "Inside settings#downloads",
+   "ok": true,
+   "detail": ""
+  },
+  {
+   "title": "Inside settings#performance",
+   "ok": true,
+   "detail": ""
+  },
+  {
+   "title": "Inside settings#system",
+   "ok": true,
+   "detail": ""
+  },
+  {
+   "title": "Inside settings#about",
+   "ok": true,
+   "detail": ""
+  },
+  {
+   "title": "Inside history/",
+   "ok": true,
+   "detail": ""
+  },
+  {
+   "title": "Inside bookmarks/",
+   "ok": true,
+   "detail": ""
+  },
+  {
+   "title": "Inside downloads/",
+   "ok": true,
+   "detail": ""
+  },
+  {
+   "title": "Inside extensions/",
+   "ok": true,
+   "detail": ""
+  },
+  {
+   "title": "Inside password-manager/passwords",
+   "ok": true,
+   "detail": ""
+  },
+  {
+   "title": "Kite is still running at the end",
+   "ok": true,
+   "detail": ""
+  }
+ ],
+ "log": "\r\nDevTools listening on ws://127.0.0.1:9335/devtools/browser/c7e9e79e-a398-4581-a79a-22e6cb1e752f\r\n[8396:4480:1224/233524.967:ERROR:net\\cert\\ev_root_ca_metadata.cc:136] Failed to decode OID: 0\r\n"
+}

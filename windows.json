@@ -1,0 +1,17 @@
+﻿{
+    "The setup window opens":  true,
+    "Setup installs Kite":  true,
+    "Kite starts on Windows":  true,
+    "A quiet update works":  true,
+    "Setup offers Repair, Change location and Uninstall":  true,
+    "Repair closes Kite and puts its files back":  true,
+    "Kite moves to another folder":  true,
+    "Bookmarks and settings stay after moving":  true,
+    "Shortcuts follow Kite to its new folder":  true,
+    "Kite starts from its new folder":  true,
+    "Updates stay in the new folder":  true,
+    "Setup uninstalls Kite":  true,
+    "Uninstalling keeps your data unless you ask":  true,
+    "The MSI installs Kite":  true,
+    "The MSI uninstalls cleanly":  true
+}

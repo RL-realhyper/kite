@@ -1,0 +1,57 @@
+[
+  {
+    "name": "Kite is installed",
+    "passed": true,
+    "detail": ""
+  },
+  {
+    "name": "A signed newer version is offered",
+    "passed": true,
+    "detail": "\"0.1.0-beta.999\""
+  },
+  {
+    "name": "A changed list is refused",
+    "passed": true,
+    "detail": "bad_signature"
+  },
+  {
+    "name": "The same version is not offered again",
+    "passed": true,
+    "detail": ""
+  },
+  {
+    "name": "A damaged download is refused",
+    "passed": true,
+    "detail": "bad_file"
+  },
+  {
+    "name": "Kite opens",
+    "passed": true,
+    "detail": ""
+  },
+  {
+    "name": "The download is accepted",
+    "passed": true,
+    "detail": ""
+  },
+  {
+    "name": "A restart is planned",
+    "passed": true,
+    "detail": ""
+  },
+  {
+    "name": "Nothing changes while Kite is open",
+    "passed": true,
+    "detail": ""
+  },
+  {
+    "name": "The new version replaces the old one",
+    "passed": true,
+    "detail": ""
+  },
+  {
+    "name": "Kite opens again with the tabs that were open",
+    "passed": true,
+    "detail": ""
+  }
+]
