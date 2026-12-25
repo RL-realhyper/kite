@@ -16,12 +16,12 @@ const desktop = (linux: State, others: State, android: State): State[] => [linux
 
 export const groups: { title: string; rows: { label: string; note?: string; states: State[] }[] }[] = [
   { title: 'The browser', rows: [
-    { label: 'Starts and opens websites', note: 'On Windows and macOS with both kinds of processors, on Android on a phone and a tablet.', states: desktop('works', 'works', 'works') },
+    { label: 'Starts and opens websites', note: 'On Linux, Windows and macOS with both kinds of processors, on Android on a phone and a tablet.', states: desktop('works', 'works', 'works') },
     { label: 'Kite’s own installer', note: 'On a clean Windows computer it installs, updates, repairs, moves and removes Kite. On a Mac the disk image opens and the copied app starts. Linux has packages instead.', states: ['none', 'works', 'works', 'none'] },
     { label: 'Kite’s new tab page', states: desktop('works', 'works', 'works') },
     { label: 'Themes and Kite’s settings page', note: 'Switching between day and night was checked on Linux and Android.', states: desktop('works', 'works', 'works') },
     { label: 'Cards for Shield, the VPN, workspaces and downloads', note: 'They open under their buttons.', states: desktop('works', 'written', 'none') },
-    { label: 'Kite’s downloads page', note: 'The live speed hasn’t been checked yet.', states: ['works', 'works', 'written', 'works'] },
+    { label: 'Kite’s downloads page', note: 'The live speed hasn’t been checked yet.', states: desktop('works', 'works', 'works') },
     { label: 'Workspaces', note: 'The page opens on Linux. Switching between sets of tabs hasn’t been checked yet.', states: desktop('written', 'written', 'written') },
     { label: 'Screenshot tool', states: desktop('works', 'written', 'written') },
     { label: 'Profiles and languages in Kite’s settings', states: desktop('written', 'written', 'none') },
@@ -30,10 +30,10 @@ export const groups: { title: string; rows: { label: string; note?: string; stat
   { title: 'Privacy', rows: [
     { label: 'Talking to nobody but Kite’s own update address', note: 'We recorded everything a fresh Kite sends by itself. On Linux it was only getkite.pages.dev, to look for updates.', states: desktop('works', 'written', 'written') },
     { label: 'Ad and tracker blocking', note: 'Checked with a well-known ad server.', states: desktop('works', 'works', 'works') },
-    { label: 'No empty boxes where ads were', states: desktop('works', 'works', 'written') },
+    { label: 'No empty boxes where ads were', states: desktop('works', 'works', 'works') },
     { label: 'YouTube without ads', note: 'One video played without ads inside Kite on Linux. YouTube refused two others, because it took our test computer for a bot. YouTube changes often, so this can stop working for a while.', states: desktop('works', 'written', 'written') },
     { label: 'Fingerprinting protection', states: desktop('works', 'works', 'written') },
-    { label: 'Tracking codes removed from links', states: desktop('works', 'works', 'written') },
+    { label: 'Tracking codes removed from links', states: desktop('works', 'works', 'works') },
     { label: 'Hiding any part of a page', states: desktop('written', 'written', 'written') },
     { label: 'Mullvad VPN', note: 'The tunnel passes our tests outside the browser. It hasn’t been tried with a real account.', states: desktop('written', 'written', 'written') },
   ] },
