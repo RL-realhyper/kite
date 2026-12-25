@@ -6,6 +6,7 @@ import { bridge, nativeSettings } from '../lib/bridge';
 import { openInBrowser, openTab } from '../lib/embed';
 import { insideKite } from '../lib/runtime';
 import { sendMessage } from '../lib/native-prefs';
+import { inPageWindow, leavePage, openAsTab } from '../lib/page-window';
 import { isPhoneLook, loadPhoneLook, savePhoneLook } from '../lib/phone-look';
 import type { PrefValue, Prefs } from '../lib/prefs';
 import { readSetup } from '../lib/setup';
@@ -19,6 +20,7 @@ import { phoneHome } from './android';
 
 const PHONE = '(max-width: 600px)';
 const PHONE_HOME = 'phone-home';
+const NEEDS_TAB = new Set(['export-settings', 'import-settings']);
 const SOURCE_CODE = 'https://github.com/RL-realhyper/kite';
 
 function rowText(row: Row): string {
@@ -97,8 +99,8 @@ export class SettingsApp extends LitElement {
       animation: lift var(--kite-motion-duration-base) var(--kite-motion-easing-emphasized); }
     @media (max-width: 880px) {
       :host { grid-template-columns: 1fr; }
-      nav { position: fixed; inset: 0 auto 0 0; width: 280px; z-index: 5; transform: translateX(-100%); transition: transform var(--kite-motion-duration-base) var(--kite-motion-easing-emphasized); background: var(--kite-theme-bg-surface-strong); }
-      nav.open { transform: none; box-shadow: 0 0 64px rgb(7 11 28 / 0.35); }
+      nav { position: fixed; inset: 0 auto 0 0; width: 280px; z-index: 5; visibility: hidden; transform: translateX(-100%); transition: transform var(--kite-motion-duration-base) var(--kite-motion-easing-emphasized), visibility 0s var(--kite-motion-duration-base); background: var(--kite-theme-bg-surface-strong); }
+      nav.open { visibility: visible; transform: none; transition-delay: 0s; box-shadow: 0 0 64px rgb(7 11 28 / 0.35); }
       .menu-btn { display: inline-flex; }
       .row { flex-wrap: wrap; }
     }
@@ -173,6 +175,7 @@ export class SettingsApp extends LitElement {
 
   private goBack() {
     if (this.searching) this.leaveSearch();
+    else if (inPageWindow) leavePage();
     else if (history.length > 1) history.back();
     else location.hash = '';
   }
@@ -193,6 +196,7 @@ export class SettingsApp extends LitElement {
   }
 
   private async runAction(name: string, detail?: unknown) {
+    if (inPageWindow && NEEDS_TAB.has(name)) return openAsTab(location.href);
     const importDialog = this.renderRoot.querySelector('kite-import-dialog') as ImportDialog;
     switch (name) {
       case 'clear-data': (this.renderRoot.querySelector('kite-clear-data-dialog') as ClearDataDialog).open(); break;
@@ -336,7 +340,7 @@ export class SettingsApp extends LitElement {
   private renderPhone() {
     const category = this.categories.find((c) => c.id === this.page);
     const sections = category ? category.sections : phoneHome(this.categories);
-    const canLeave = Boolean(category) || this.searching || history.length > 1;
+    const canLeave = Boolean(category) || this.searching || inPageWindow || history.length > 1;
     const move = category ? 'push' : 'pull';
     return keyed(this.page, html`<main class=${this.turned ? move : ''}>
       <div class="phone-top">

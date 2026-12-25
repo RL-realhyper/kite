@@ -24,6 +24,8 @@
 #if BUILDFLAG(IS_ANDROID)
 #include "chrome/browser/android/tab_android.h"
 #include "chrome/browser/tab_list/tab_list_interface.h"
+#include "chrome/browser/ui/android/tab_model/tab_model.h"
+#include "chrome/browser/ui/android/tab_model/tab_model_list.h"
 #include "components/tabs/public/tab_interface.h"
 #else
 #include "chrome/browser/ui/browser_tabstrip.h"
@@ -142,7 +144,21 @@ void SaveTab(base::ListValue& saved, const GURL& url, bool pinned) {
 #if BUILDFLAG(IS_ANDROID)
 BrowserWindowInterface* WindowShowing(content::WebContents* contents) {
   tabs::TabInterface* tab = tabs::TabInterface::MaybeGetFromContents(contents);
-  return tab ? tab->GetBrowserWindowInterface() : nullptr;
+  if (tab) {
+    return tab->GetBrowserWindowInterface();
+  }
+  BrowserWindowInterface* window = nullptr;
+  TabModelList::ForEachAll([&window](TabModel* model) {
+    for (int i = 0; !model->IsOffTheRecord() && i < model->GetTabCount(); ++i) {
+      TabAndroid* open = model->GetTabAt(i);
+      if (open && open->GetBrowserWindowInterface()) {
+        window = open->GetBrowserWindowInterface();
+        return false;
+      }
+    }
+    return true;
+  });
+  return window;
 }
 
 base::ListValue OpenTabs(BrowserWindowInterface* window) {

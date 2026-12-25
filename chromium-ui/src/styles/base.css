@@ -61,6 +61,28 @@ body {
   }
 }
 
+.page-back {
+  position: absolute;
+  top: 12px;
+  left: 16px;
+  z-index: 2;
+  display: grid;
+  place-items: center;
+  width: 48px;
+  height: 48px;
+  padding: 0;
+  border: 0;
+  border-radius: 50%;
+  background: none;
+  color: var(--kite-theme-text-primary);
+  cursor: pointer;
+  transition: background var(--kite-motion-duration-fast), transform var(--kite-motion-duration-fast);
+}
+
+.page-back:active { background: color-mix(in srgb, var(--kite-ui-accent) 14%, transparent); transform: scale(0.94); }
+
+:root[data-page-window='above'] body { box-sizing: border-box; padding-top: 64px; }
+
 :root[data-motion='off'] *, :root[data-motion='off'] *::before, :root[data-motion='off'] *::after {
   animation: none !important;
   transition: none !important;

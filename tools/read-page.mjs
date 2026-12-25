@@ -1,4 +1,5 @@
 export const OWN_PAGES = ['settings', 'shield', 'vpn', 'sync', 'workspaces', 'containers', 'whats-new', 'welcome'].map((name) => `chrome://kite/${name}`);
+export const APP_PAGES = ['settings', 'passwords', 'vpn', 'sync', 'workspaces', 'containers', 'whats-new'].map((name) => `chrome://kite/${name}`);
 export const CATEGORIES = ['start', 'profiles', 'appearance', 'newtab', 'tabs', 'shield', 'privacy', 'passwords', 'vpn', 'sync', 'search', 'extensions', 'languages', 'downloads', 'performance', 'system', 'about'].map((name) => `chrome://kite/settings#${name}`);
 
 export const READ_PAGE = `(() => {
@@ -12,7 +13,9 @@ export const READ_PAGE = `(() => {
       if (!words.length) continue;
       texts.push(...words);
       const box = element.getBoundingClientRect();
-      if (box.width && (box.right > innerWidth + 1 || box.left < -1) && getComputedStyle(element).visibility !== 'hidden') outside.push(words[0].slice(0, 40));
+      const cutRight = box.right > innerWidth + 1 && box.left < innerWidth;
+      const cutLeft = box.left < -1 && box.right > 0;
+      if (box.width && (cutRight || cutLeft) && getComputedStyle(element).visibility !== 'hidden') outside.push(words[0].slice(0, 40));
     }
   };
   walk(document);

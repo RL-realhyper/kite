@@ -39,12 +39,17 @@ public class KitePages {
         String page = pageFor(menuItem);
         if (page == null) return false;
         if (menuItem == R.id.kite_containers_id) KiteBridge.rememberPage(contents);
-        tabs.launchUrl(ADDRESS + page, TabLaunchType.FROM_CHROME_UI);
+        show(page, tabs);
         return true;
     }
 
     public static void openSettings(TabCreator tabs) {
-        tabs.launchUrl(ADDRESS + "settings", TabLaunchType.FROM_CHROME_UI);
+        show("settings", tabs);
+    }
+
+    private static void show(String page, TabCreator tabs) {
+        if (KitePageActivity.open(ADDRESS + page)) return;
+        tabs.launchUrl(ADDRESS + page, TabLaunchType.FROM_CHROME_UI);
     }
 
     public static boolean leaveContainer(Tab tab, String address) {
@@ -60,6 +65,7 @@ public class KitePages {
     }
 
     public static void openSavedPasswords() {
+        if (KitePageActivity.open(ADDRESS + "passwords")) return;
         Intent page = new Intent(Intent.ACTION_VIEW, Uri.parse(ADDRESS + "passwords"));
         IntentHandler.startChromeLauncherActivityForTrustedIntent(page);
     }

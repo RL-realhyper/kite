@@ -1,6 +1,7 @@
 import { css, nothing } from 'lit';
 import { html, phrase, t } from '../lib/i18n';
 import { addNativeListener, sendWithPromise } from '../lib/native-prefs';
+import { inPageWindow, openAsTab } from '../lib/page-window';
 import { readPasswords, writePasswords } from '../lib/password-files';
 import { KitePage, pageStyles } from './page';
 
@@ -139,6 +140,7 @@ class SavedPasswordsPage extends KitePage {
   }
 
   private pickFile() {
+    if (inPageWindow) { openAsTab('passwords'); return; }
     const input = Object.assign(document.createElement('input'), { type: 'file', accept: '.csv,text/csv,text/comma-separated-values,text/plain' });
     input.addEventListener('change', async () => {
       const file = input.files?.[0];
@@ -154,6 +156,7 @@ class SavedPasswordsPage extends KitePage {
   }
 
   private async exportAll() {
+    if (inPageWindow) { openAsTab('passwords'); return; }
     if (!this.exporting) { this.exporting = true; return; }
     this.exporting = false;
     const rows = await this.ask<string[][]>('kiteExportPasswords');

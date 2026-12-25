@@ -358,13 +358,8 @@ EDITS = {
         (
             "        mView.addItemDecoration(new ItemDecorationImpl());\n",
             "        mView.addItemDecoration(new ItemDecorationImpl());\n"
-            "        mView.addItemDecoration(\n"
-            "                new KiteRows(ListUtils.ViewType.GENERIC, ListUtils.ViewType.IN_PROGRESS));\n",
-        ),
-        (
-            "import org.chromium.components.browser_ui.widget.displaystyle.HorizontalDisplayStyle;\n",
-            "import org.chromium.components.browser_ui.widget.KiteRows;\n"
-            "import org.chromium.components.browser_ui.widget.displaystyle.HorizontalDisplayStyle;\n",
+            "        KiteSlide.addTo(\n"
+            "                mView, mModel, ListUtils.ViewType.GENERIC, ListUtils.ViewType.IN_PROGRESS);\n",
         ),
     ],
 }

@@ -2,6 +2,7 @@ import { LitElement, css } from 'lit';
 import '../styles/base.css';
 import '../components/controls';
 import { bridge } from '../lib/bridge';
+import { inPageWindow, showBackArrow } from '../lib/page-window';
 import { applyAppearance, watchSystemAppearance } from '../lib/theme';
 
 export const pageStyles = css`
@@ -23,11 +24,17 @@ export const pageStyles = css`
   :host([embedded]) { max-width: none; padding: 0; }
   :host([embedded]) h1 { display: none; }
   .warn { margin-top: 14px; color: var(--kite-theme-text-primary); }
+  :host([windowed]) { padding: 12px 18px 48px; }
+  :host([windowed]) h1 { display: flex; align-items: center; min-height: 48px; margin-bottom: 12px; padding-left: 54px; font-size: 34px; }
 `;
 
 export class KitePage extends LitElement {
   async connectedCallback() {
     super.connectedCallback();
+    if (inPageWindow && !this.hasAttribute('embedded')) {
+      this.toggleAttribute('windowed', true);
+      showBackArrow();
+    }
     const apply = async () => applyAppearance(await bridge().getPrefs());
     await apply();
     watchSystemAppearance(apply);

@@ -1,0 +1,295 @@
+CHROME = "chrome/android/java/src/org/chromium/chrome/browser"
+RES = "chrome/android/java/res"
+UI = "ui/android"
+DOWNLOADS = "chrome/browser/download/internal/android"
+DOWNLOADS_HOME = f"{DOWNLOADS}/java/src/org/chromium/chrome/browser/download/home"
+LIST = "java/src/org/chromium/chrome/browser/download/home/list"
+
+JAVA = {
+    "KitePanelWindow.java": f"{CHROME}/kite",
+    "KitePageActivity.java": f"{CHROME}/kite",
+    "KiteSlide.java": f"{DOWNLOADS_HOME}/list",
+}
+
+SIGNS = ("open", "keep", "remove", "delete", "pause", "resume")
+
+FILES = {
+    "panel/anim/kite_panel_in.xml": f"{RES}/anim/kite_panel_in.xml",
+    "panel/anim/kite_panel_out.xml": f"{RES}/anim/kite_panel_out.xml",
+} | {f"pages/drawable/kite_sign_{name}.xml": f"{UI}/java/res/drawable/kite_sign_{name}.xml" for name in SIGNS}
+
+UPGRADES = {
+    f"{DOWNLOADS_HOME}/list/DateOrderedListView.java": [
+        (
+            "        mView.addItemDecoration(\n"
+            "                new KiteRows(ListUtils.ViewType.GENERIC, ListUtils.ViewType.IN_PROGRESS));\n",
+            "        KiteSlide.addTo(\n"
+            "                mView, mModel, ListUtils.ViewType.GENERIC, ListUtils.ViewType.IN_PROGRESS);\n",
+        ),
+        ("import org.chromium.components.browser_ui.widget.KiteRows;\n", ""),
+    ],
+}
+
+PANEL_IMPORT = "import org.chromium.chrome.browser.kite.KitePanelWindow;\n"
+PROFILE_IMPORT = "import org.chromium.chrome.browser.profiles.Profile;\n"
+
+NARROW = """    @Override
+    protected boolean applyOverrides(Context baseContext, Configuration overrideConfig) {
+        boolean result = super.applyOverrides(baseContext, overrideConfig);
+        return KitePanelWindow.narrow(baseContext, overrideConfig) || result;
+    }
+
+"""
+
+PAGE_WINDOW = """        <activity android:name="org.chromium.chrome.browser.kite.KitePageActivity"
+            android:theme="@style/Theme.Chromium.Activity.Fullscreen"
+            android:windowSoftInputMode="stateAlwaysHidden|adjustResize"
+            android:exported="false"
+            android:configChanges="orientation|keyboardHidden|keyboard|screenSize|mcc|mnc|screenLayout|smallestScreenSize|uiMode">
+        </activity>
+
+"""
+
+CLEAR = """    private void addClear(HistoryManager manager) {
+        if (!manager.isDisplayedInSeparateActivity()) return;
+        Context context = getContext();
+        TextView clear = new TextView(context);
+        clear.setText("Clear");
+        KitePage.writeLabel(clear);
+        clear.setTextColor(KitePage.link(context));
+        clear.setGravity(Gravity.CENTER);
+        clear.setMinHeight(KitePage.dp(context, 48));
+        clear.setPadding(KitePage.dp(context, 12), 0, KitePage.dp(context, 14), 0);
+        clear.setContentDescription(context.getString(R.string.clear_browsing_data_title));
+        clear.setOnClickListener(view -> manager.onClearBrowsingDataClicked());
+        MenuItem item = getMenu().add(R.id.normal_menu_group, Menu.NONE, Menu.NONE, "Clear");
+        item.setActionView(clear);
+        item.setShowAsAction(MenuItem.SHOW_AS_ACTION_ALWAYS);
+    }
+
+"""
+
+FORGET = """    private void onForgetItem(OfflineItem item) {
+        List<OfflineItem> hidden = Collections.singletonList(item);
+        OfflineItem kept = item.clone();
+        ContentId id = assumeNonNull(item.id);
+        ContentId keptId = new ContentId(id.namespace, id.id + "#keep");
+        kept.id = keptId;
+        mDeleteUndoFilter.addPendingDeletions(hidden);
+        mDeleteController.canDelete(
+                Collections.singletonList(kept),
+                forget -> {
+                    if (forget) {
+                        mProvider.removeItem(keptId);
+                    } else {
+                        mDeleteUndoFilter.removePendingDeletions(hidden);
+                    }
+                });
+    }
+
+"""
+
+EDITS = {
+    "chrome/android/chrome_java_sources.gni": [
+        (
+            '  "java/src/org/chromium/chrome/browser/kite/KitePages.java",\n',
+            '  "java/src/org/chromium/chrome/browser/kite/KitePageActivity.java",\n'
+            '  "java/src/org/chromium/chrome/browser/kite/KitePages.java",\n'
+            '  "java/src/org/chromium/chrome/browser/kite/KitePanelWindow.java",\n',
+        ),
+    ],
+    "chrome/android/chrome_java_resources.gni": [
+        (
+            '  "java/res/anim/fast_fade_out.xml",\n',
+            '  "java/res/anim/fast_fade_out.xml",\n'
+            '  "java/res/anim/kite_panel_in.xml",\n'
+            '  "java/res/anim/kite_panel_out.xml",\n',
+        ),
+    ],
+    "chrome/android/java/AndroidManifest.xml": [
+        (
+            "        <!-- Activities for history. -->\n",
+            PAGE_WINDOW + "        <!-- Activities for history. -->\n",
+        ),
+    ],
+    f"{CHROME}/SnackbarActivity.java": [
+        (
+            "        UiUtils.setStatusBarColor(getWindow(), KitePage.skyTop(this));\n",
+            "        UiUtils.setStatusBarColor(getWindow(), KitePage.skyTop(this));\n"
+            "        KitePanelWindow.fit(this);\n",
+        ),
+        (
+            "    @Override\n    protected void initializeSystemBarColors(",
+            NARROW + "    @Override\n    protected void initializeSystemBarColors(",
+        ),
+        (
+            "import android.os.Bundle;\nimport android.view.View;\n",
+            "import android.content.Context;\nimport android.content.res.Configuration;\n"
+            "import android.os.Bundle;\nimport android.view.View;\n",
+        ),
+        (PROFILE_IMPORT, PANEL_IMPORT + PROFILE_IMPORT),
+    ],
+    f"{CHROME}/settings/SettingsActivity.java": [
+        (
+            "        setContentView(R.layout.settings_activity);\n",
+            "        KitePanelWindow.fit(this);\n        setContentView(R.layout.settings_activity);\n",
+        ),
+        (
+            "        boolean result = super.applyOverrides(baseContext, overrideConfig);\n",
+            "        boolean result = super.applyOverrides(baseContext, overrideConfig);\n"
+            "        if (KitePanelWindow.narrow(baseContext, overrideConfig)) return true;\n",
+        ),
+        (PROFILE_IMPORT, PANEL_IMPORT + PROFILE_IMPORT),
+    ],
+    f"{CHROME}/history/HistoryManagerUtils.java": [
+        (
+            "        if (DeviceFormFactor.isNonMultiDisplayContextOnTablet(activity) || isDesktopWebUiHistory) {\n",
+            "        boolean isTabPage =\n"
+            "                DeviceFormFactor.isNonMultiDisplayContextOnTablet(activity)\n"
+            "                        && !KitePanelWindow.isPanel(activity);\n"
+            "        if (isTabPage || isDesktopWebUiHistory) {\n",
+        ),
+        (PROFILE_IMPORT, PANEL_IMPORT + PROFILE_IMPORT),
+    ],
+    f"{CHROME}/history/HistoryManagerToolbar.java": [
+        (
+            "        mManager = manager;\n",
+            "        mManager = manager;\n        addClear(manager);\n",
+        ),
+        (
+            "    @Override\n    protected void showNormalView() {\n",
+            CLEAR + "    @Override\n    protected void showNormalView() {\n",
+        ),
+        (
+            "import android.util.AttributeSet;\n",
+            "import android.util.AttributeSet;\nimport android.view.Gravity;\n",
+        ),
+        (
+            "import android.view.View;\n",
+            "import android.view.View;\nimport android.widget.TextView;\n",
+        ),
+        (
+            "import org.chromium.components.browser_ui.widget.selectable_list.SelectableListToolbar;\n",
+            "import org.chromium.components.browser_ui.widget.selectable_list.SelectableListToolbar;\n"
+            "import org.chromium.ui.util.KitePage;\n",
+        ),
+    ],
+    f"{CHROME}/history/HistoryManager.java": [
+        (
+            "        return !firstAdapterItemScrolledOff\n",
+            "        return !isDisplayedInSeparateActivity()\n                && !firstAdapterItemScrolledOff\n",
+        ),
+    ],
+    f"{CHROME}/history/HistoryContentManager.java": [
+        (
+            "        return mShouldShowClearDataIfAvailable\n",
+            "        return !mIsSeparateActivity\n                && mShouldShowClearDataIfAvailable\n",
+        ),
+        (
+            "        return mShouldShowPrivacyDisclaimers;\n",
+            "        return !mIsSeparateActivity && mShouldShowPrivacyDisclaimers;\n",
+        ),
+    ],
+    f"{CHROME}/download/DownloadUtils.java": [
+        (
+            "        if (isTablet) {\n            LoadUrlParams params = new LoadUrlParams(UrlConstants.DOWNLOADS_URL);\n",
+            "        if (isTablet && !KitePanelWindow.isPanel(activity)) {\n"
+            "            LoadUrlParams params = new LoadUrlParams(UrlConstants.DOWNLOADS_URL);\n",
+        ),
+        (
+            "import org.chromium.chrome.browser.media.MediaViewerUtils;\n",
+            PANEL_IMPORT + "import org.chromium.chrome.browser.media.MediaViewerUtils;\n",
+        ),
+    ],
+    f"{CHROME}/bookmarks/BookmarkManagerOpenerImpl.java": [
+        (
+            "        if (DeviceFormFactor.isNonMultiDisplayContextOnTablet(activity)) {\n"
+            "            showBookmarkManagerOnTablet(tab, url, profile);\n",
+            "        if (DeviceFormFactor.isNonMultiDisplayContextOnTablet(activity)\n"
+            "                && !KitePanelWindow.isPanel(activity)) {\n"
+            "            showBookmarkManagerOnTablet(tab, url, profile);\n",
+        ),
+        (
+            "import org.chromium.chrome.browser.preferences.ChromePreferenceKeys;\n",
+            PANEL_IMPORT + "import org.chromium.chrome.browser.preferences.ChromePreferenceKeys;\n",
+        ),
+    ],
+    f"{UI}/BUILD.gn": [
+        (
+            '    "java/res/drawable/kite_page_back.xml",\n',
+            '    "java/res/drawable/kite_page_back.xml",\n'
+            + "".join(f'    "java/res/drawable/kite_sign_{name}.xml",\n' for name in SIGNS),
+        ),
+    ],
+    f"{DOWNLOADS}/BUILD.gn": [
+        (
+            f'    "{LIST}/DateOrderedListView.java",\n',
+            f'    "{LIST}/DateOrderedListView.java",\n    "{LIST}/KiteSlide.java",\n',
+        ),
+    ],
+    f"{DOWNLOADS_HOME}/list/ListProperties.java": [
+        (
+            "    WritableObjectPropertyKey<Callback<OfflineItem>> CALLBACK_REMOVE =\n"
+            "            new WritableObjectPropertyKey<>();\n",
+            "    WritableObjectPropertyKey<Callback<OfflineItem>> CALLBACK_REMOVE =\n"
+            "            new WritableObjectPropertyKey<>();\n\n"
+            "    WritableObjectPropertyKey<Callback<OfflineItem>> CALLBACK_FORGET =\n"
+            "            new WritableObjectPropertyKey<>();\n",
+        ),
+        (
+            "                CALLBACK_REMOVE,\n",
+            "                CALLBACK_REMOVE,\n                CALLBACK_FORGET,\n",
+        ),
+    ],
+    f"{DOWNLOADS_HOME}/list/DateOrderedListMediator.java": [
+        (
+            "        mModel.getProperties().set(ListProperties.CALLBACK_REMOVE, this::onDeleteItem);\n",
+            "        mModel.getProperties().set(ListProperties.CALLBACK_REMOVE, this::onDeleteItem);\n"
+            "        mModel.getProperties().set(ListProperties.CALLBACK_FORGET, this::onForgetItem);\n",
+        ),
+        (
+            "    private void onDeleteItem(OfflineItem item) {\n",
+            FORGET + "    private void onDeleteItem(OfflineItem item) {\n",
+        ),
+        (
+            "import org.chromium.components.offline_items_collection.OfflineItem;\n",
+            "import org.chromium.components.offline_items_collection.ContentId;\n"
+            "import org.chromium.components.offline_items_collection.OfflineItem;\n",
+        ),
+    ],
+    f"{DOWNLOADS_HOME}/snackbars/DeleteUndoCoordinator.java": [
+        (
+            "        snackbar.setTemplateText(UndoUiUtils.getTemplateTextFor(itemsSelected));\n",
+            "        OfflineItem first = itemsSelected.iterator().next();\n"
+            '        boolean isKept = first.id != null && first.id.id.endsWith("#keep");\n'
+            "        snackbar.setTemplateText(\n"
+            "                isKept\n"
+            '                        ? "%1$s is off the list. The file stays."\n'
+            "                        : UndoUiUtils.getTemplateTextFor(itemsSelected));\n",
+        ),
+    ],
+    "chrome/browser/download/download_offline_content_provider.cc": [
+        (
+            "  DownloadItem* item = GetDownload(id.id);\n"
+            "  if (item) {\n"
+            "    item->DeleteFile(base::DoNothing());\n"
+            "    item->Remove();\n",
+            "  constexpr std::string_view kKeepsFile = \"#keep\";\n"
+            "  std::string_view guid = id.id;\n"
+            "  const bool keeps_file = guid.ends_with(kKeepsFile);\n"
+            "  if (keeps_file) {\n"
+            "    guid.remove_suffix(kKeepsFile.size());\n"
+            "  }\n"
+            "  DownloadItem* item = GetDownload(std::string(guid));\n"
+            "  if (item) {\n"
+            "    if (!keeps_file) {\n"
+            "      item->DeleteFile(base::DoNothing());\n"
+            "    }\n"
+            "    item->Remove();\n",
+        ),
+        (
+            '#include "chrome/browser/download/download_offline_content_provider.h"\n',
+            '#include "chrome/browser/download/download_offline_content_provider.h"\n\n#include <string>\n#include <string_view>\n',
+        ),
+    ],
+}

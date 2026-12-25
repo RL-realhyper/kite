@@ -26,6 +26,14 @@ class KiteSettings {
     static void open(WebContents contents, String screen) {
         Activity activity = activityOf(contents);
         if (activity == null) return;
+        if (screen.equals("leave")) {
+            if (activity instanceof KitePageActivity) activity.finish();
+            return;
+        }
+        if (screen.startsWith("tab:")) {
+            if (activity instanceof KitePageActivity page) page.openInTab(screen.substring(4));
+            return;
+        }
         SettingsNavigationFactory.createSettingsNavigation(activity)
                 .startSettings(activity, named(screen));
     }

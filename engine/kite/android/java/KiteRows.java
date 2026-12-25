@@ -55,7 +55,7 @@ public class KiteRows extends RecyclerView.ItemDecoration {
         return card;
     }
 
-    private boolean isRow(RecyclerView list, int place) {
+    protected boolean isRow(RecyclerView list, int place) {
         RecyclerView.Adapter<?> adapter = list.getAdapter();
         if (adapter == null || place < 0 || place >= adapter.getItemCount()) return false;
         int type = adapter.getItemViewType(place);

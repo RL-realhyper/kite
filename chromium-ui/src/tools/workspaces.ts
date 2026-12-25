@@ -3,6 +3,7 @@ import { html, t } from '../lib/i18n';
 import { GROUP_COLORS, type GroupColor } from '../browser/model';
 import { WorkspacesPanel } from '../browser/workspaces';
 import { sendWithPromise } from '../lib/native-prefs';
+import { closePage, inPageWindow } from '../lib/page-window';
 import { KitePage, pageStyles } from './page';
 
 interface Space { id: string; name: string; color: GroupColor; icon: string; count: number; elsewhere: boolean }
@@ -50,7 +51,10 @@ class WorkspacesPage extends KitePage {
   protected async open(space: Space) {
     if (this.busy || space.id === this.spaces?.current) return;
     this.busy = true;
-    try { await sendWithPromise('kiteSwitchWorkspace', space.id); }
+    try {
+      await sendWithPromise('kiteSwitchWorkspace', space.id);
+      if (inPageWindow) closePage();
+    }
     catch { this.problem = 'Kite couldn’t open that workspace. It may be open in another window.'; this.busy = false; }
   }
 

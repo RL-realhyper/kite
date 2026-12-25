@@ -2,7 +2,7 @@ import { execFileSync, spawn, spawnSync } from 'node:child_process';
 import { createServer } from 'node:http';
 import { createWriteStream, mkdirSync, readFileSync, writeFileSync } from 'node:fs';
 import { join } from 'node:path';
-import { CATEGORIES, OWN_PAGES, lookInside } from './read-page.mjs';
+import { APP_PAGES, CATEGORIES, READ_PAGE, lookInside } from './read-page.mjs';
 
 const [app, folder, device = 'phone'] = process.argv.slice(2);
 const packageName = 'io.github.rl_realhyper.kite';
@@ -316,14 +316,31 @@ async function findPageFlags() {
   return items();
 }
 
-async function openFromMenu(name, item, expected) {
+async function openFromMenu(name, item, expected, own) {
   await openMenu();
   const found = await pressInList(item);
-  const list = await until((now) => !menuIsOpen(now) && (expected.test(words(now)) || /Aw, Snap/.test(words(now))), 9000);
-  show(`6-${name.toLowerCase().replaceAll(' ', '-')}`, list);
-  check(`${name} opens`, found && running() && expected.test(words(list)) && !/Aw, Snap/.test(words(list)), words(list));
+  const list = await until((now) => !menuIsOpen(now) && (own || expected.test(words(now)) || /Aw, Snap/.test(words(now))), 9000);
+  const inside = own ? await windowText(own) : '';
+  show(`6-${name.toLowerCase().replaceAll(' ', '-')}`, own ? items() : list);
+  const seen = `${words(list)} ${inside}`;
+  check(`${name} opens`, found && running() && expected.test(own ? inside : seen) && !/Aw, Snap/.test(seen), seen.slice(0, 500));
   clean(name, list);
   await back();
+}
+
+async function windowText(own) {
+  adb('forward', `tcp:${DOOR}`, 'localabstract:chrome_devtools_remote');
+  for (let turn = 0; turn < 14; turn++) {
+    await sleep(700);
+    const list = await fetch(`http://127.0.0.1:${DOOR}/json`).then((answer) => answer.json()).catch(() => []);
+    const target = list.find(({ url, webSocketDebuggerUrl }) => webSocketDebuggerUrl && url.startsWith(`chrome://kite/${own}`));
+    if (!target) continue;
+    const page = await insidePage(target);
+    const seen = await page.run(READ_PAGE);
+    page.close();
+    if (seen?.text.length > 60) return seen.text;
+  }
+  return '';
 }
 
 async function fillLists() {
@@ -368,12 +385,38 @@ async function showLists(ending) {
       await back(900);
     }
     if (ending === 'full') check(`${name} shows what was used`, found && /clouds/i.test(seen), seen);
+    if (name === 'Downloads') await slideDownloads(ending);
     if (ending === 'full' && name === 'History') {
       check('Ads are blocked on pages', /ad blocked/i.test(seen) && !/ad loaded/i.test(seen), seen);
       check('Empty ad boxes are hidden', /box gone/i.test(seen), seen);
     }
     await back();
   }
+}
+
+async function slideDownloads(ending) {
+  const file = items().find(({ text }) => /clouds-poster/i.test(text));
+  if (!file) return;
+  const { width } = screen();
+  const place = items().filter(({ y }) => Math.abs(y - file.y) < 60).map(({ x }) => x);
+  const left = Math.min(...place, file.x);
+  const reach = Math.min(width * 0.9, left + width * 0.5);
+  const hold = async (from, to, name) => {
+    shell(`input motionevent DOWN ${Math.round(from)} ${file.y}`);
+    for (let part = 1; part <= 6; part++) shell(`input motionevent MOVE ${Math.round(from + ((to - from) * part) / 6)} ${file.y}`);
+    await sleep(500);
+    picture(`6-downloads-${name}-${ending}`);
+  };
+  await hold(left + 40, left + 40 + width * 0.22, 'open');
+  shell(`input motionevent UP ${Math.round(left + 40)} ${file.y}`);
+  await sleep(900);
+  await hold(reach, reach - width * 0.3, 'delete');
+  shell(`input motionevent UP ${Math.round(reach - width * 0.3)} ${file.y}`);
+  await sleep(900);
+  picture(`6-downloads-buttons-${ending}`);
+  if (ending !== 'full') return back(900);
+  const file2 = items().find(({ text }) => /clouds-poster/i.test(text));
+  check('A download can be slid', Boolean(file2) && file2.x < file.x, `${file.x} → ${file2?.x}`);
 }
 
 const ADDRESS = /^url_bar$|search or type|address bar|search duckduckgo/i;
@@ -398,10 +441,10 @@ async function longPress({ x, y }, name) {
 }
 
 const DOOR = 9333;
-async function insidePage() {
+async function insidePage(wanted) {
   adb('forward', `tcp:${DOOR}`, 'localabstract:chrome_devtools_remote');
-  const list = await (await fetch(`http://127.0.0.1:${DOOR}/json`)).json();
-  const target = list.find(({ type }) => type === 'page');
+  const list = wanted ? [] : await (await fetch(`http://127.0.0.1:${DOOR}/json`)).json();
+  const target = wanted ?? list.find(({ type }) => type === 'page');
   if (!target) throw new Error('no page to look into');
   const socket = new WebSocket(target.webSocketDebuggerUrl);
   await new Promise((done, fail) => { socket.onopen = done; socket.onerror = () => fail(new Error('the page did not answer')); });
@@ -435,7 +478,7 @@ async function lookInsideApp(kind) {
   await page.go(`${TEST_PAGE}clouds?utm_source=kite&fbclid=abc&x=1`);
   const address = await page.run('location.href');
   check('Tracking codes are removed from links on Android', /x=1/.test(address ?? '') && !/fbclid|utm_source/.test(address ?? ''), address);
-  await lookInside({ urls: [...OWN_PAGES, ...CATEGORIES], go: page.go, run: page.run, resize: async () => {}, widths: [0], problems: page.problems, check, picture: (name) => picture(`i-${kind}-${name}`) });
+  await lookInside({ urls: [...APP_PAGES, ...CATEGORIES], go: page.go, run: page.run, resize: async () => {}, widths: [0], problems: page.problems, check, picture: (name) => picture(`i-${kind}-${name}`) });
   page.close();
 }
 
@@ -544,14 +587,14 @@ async function phoneTour() {
     await back(600);
     await back();
   });
-  for (const [name, item, expected] of [
-    ['Settings', /^settings$/i, /make it yours|shield|appearance|search|kite:\/\/settings/i],
-    ['Make it yours', /^make it yours$/i, /look|appearance|theme|colou?r/i],
-    ['Sync', /^sync$/i, /sync|code|device/i],
-    ['VPN', /^vpn$/i, /mullvad|vpn/i],
-    ['Workspaces', /^workspaces$/i, /workspace/i],
-    ['Containers', /^containers$/i, /container/i],
-  ]) await step(`${name} opens`, () => openFromMenu(name, item, expected));
+  for (const [name, item, expected, own] of [
+    ['Settings', /^settings$/i, /shield|appearance|search/i, 'settings'],
+    ['Make it yours', /^make it yours$/i, /look|appearance|theme|colou?r/i, 'settings'],
+    ['Sync', /^sync$/i, /sync|code|device/i, 'sync'],
+    ['VPN', /^vpn$/i, /mullvad|vpn/i, 'vpn'],
+    ['Workspaces', /^workspaces$/i, /workspace/i, 'workspaces'],
+    ['Containers', /^containers$/i, /container/i, 'containers'],
+  ]) await step(`${name} opens`, () => openFromMenu(name, item, expected, own));
   await step('Shield can be switched off for a site', async () => {
     openPage();
     await until(has(/Kite on a phone|Aw, Snap/), 12000);
@@ -679,11 +722,14 @@ async function tabletTour() {
   await hideCameraHole();
   await turn(false);
   await firstStart();
-  const pressInSidebar = async (name, pattern, expected, file) => step(name, async () => {
+  const pressInSidebar = async (name, pattern, expected, file, isWindow = false, own = '') => step(name, async () => {
     const found = await press(pattern, 2000);
-    const list = show(file, await until(has(expected), 9000));
-    check(name, found && expected.test(words(list)), found ? words(list) : `not found on: ${words(list)}`);
+    const list = await until((now) => own || expected.test(words(now)), 9000);
+    const inside = own ? await windowText(own) : '';
+    show(file, own ? items() : list);
+    check(name, found && expected.test(own ? inside : words(list)), found ? `${words(list)} ${inside}`.slice(0, 500) : `not found on: ${words(list)}`);
     clean(name, list);
+    if (isWindow) await back(1500);
   });
   const newTab = async () => { await press(/^new tab$/i, 1500); return until(has(/trackers? blocked/i), 8000); };
 
@@ -726,8 +772,15 @@ async function tabletTour() {
     const shown = await look('t06-sidebar-back');
     check('The sidebar comes back', /personal/i.test(words(shown)), words(shown));
   });
-  await pressInSidebar('Settings from the sidebar', /^settings$/i, /make it yours|shield|Aw, Snap/i, 't07-settings');
-  await pressInSidebar('History from the sidebar', /^history$/i, /history/i, 't08-history');
+  await pressInSidebar('Settings from the sidebar', /^settings$/i, /shield|appearance|search/i, 't07-settings', true, 'settings');
+  await pressInSidebar('History from the sidebar', /^history$/i, /clear/i, 't08-history', true);
+  await pressInSidebar('Bookmarks from the sidebar', /^bookmarks$/i, /bookmark/i, 't08-bookmarks', true);
+  await pressInSidebar('Downloads from the sidebar', /^downloads$/i, /download|files/i, 't08-downloads', true);
+  for (const [name, item, expected, own] of [
+    ['VPN', /^vpn$/i, /mullvad|vpn/i, 'vpn'],
+    ['Sync', /^sync$/i, /sync|code|device/i, 'sync'],
+    ['Workspaces', /^workspaces$/i, /workspace/i, 'workspaces'],
+  ]) await step(`${name} opens on the tablet`, () => openFromMenu(name, item, expected, own));
   await pressInSidebar('Private tabs from the sidebar', /^(\d+|no) private tabs?$|private tabs/i, /new private tab|incognito/i, 't09-private');
   await pressInSidebar('Normal tabs from the sidebar', /^\d+ (standard )?tabs?$/i, /personal/i, 't10-normal-again');
   await step('The tablet in dark', async () => {

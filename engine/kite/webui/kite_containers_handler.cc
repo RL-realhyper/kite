@@ -57,6 +57,14 @@ base::DictValue* Find(base::ListValue& list, const std::string& id) {
 TabModel* WindowOf(content::WebUI* web_ui) {
   TabModel* tabs =
       TabModelList::GetTabModelForWebContents(web_ui->GetWebContents());
+  if (!tabs) {
+    TabModelList::ForEachAll([&tabs](TabModel* model) {
+      if (!model->IsOffTheRecord()) {
+        tabs = model;
+      }
+      return tabs == nullptr;
+    });
+  }
   return tabs && !tabs->IsOffTheRecord() ? tabs : nullptr;
 }
 

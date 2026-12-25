@@ -546,6 +546,12 @@ export const changelog: ChangelogRelease[] = [
         icon: 'settings',
         days: [
           {
+            date: '2026-12-25',
+            changes: {
+              Fixed: ['In narrow windows the Tab key no longer jumps into the closed list of sections in Settings'],
+            },
+          },
+          {
             date: '2026-12-24',
             changes: {
               Changed: ['Settings pages slide in and out on phones'],
@@ -670,6 +676,12 @@ export const changelog: ChangelogRelease[] = [
         icon: 'downloads',
         days: [
           {
+            date: '2026-12-25',
+            changes: {
+              Added: ['Android: slide a download to the right to open it, or to keep it if it could be harmful. Slide it to the left to take it off the list or delete the file. Both can be undone'],
+            },
+          },
+          {
             date: '2026-12-22',
             changes: {
               Changed: ['Downloads save straight to your Downloads folder instead of asking where to save each file. You can turn the question back on in Settings.'],
@@ -700,7 +712,10 @@ export const changelog: ChangelogRelease[] = [
           {
             date: '2026-12-25',
             changes: {
-              Changed: ['The version page shows Kite’s own number first'],
+              Changed: [
+                'Android: History has “Clear” next to its title, and the long note above the list is gone',
+                'Android phones: Settings and every Kite page fill the screen with a back arrow and no address bar',
+                'Android tablets: History, Bookmarks, Downloads, Settings, passwords and every Kite page open in a floating card on the right, over the page you were on. Tap next to it and it slides away','The version page shows Kite’s own number first'],
               Fixed: [
                 'The glass bar on phones shows the page through it right after loading',
                 'About Kite in Settings shows the kite instead of Chromium’s logo','The page that shows up when a site crashes is dark at night'],
@@ -858,6 +873,7 @@ export const changelog: ChangelogRelease[] = [
           {
             date: '2026-12-25',
             changes: {
+              Added: ['Every round of checks now records who Kite talks to by itself. On Linux that is only getkite.pages.dev, for its own updates'],
               Fixed: ['Kite for Android tells websites its real, current engine version; until now they were told version 1, which many sites refuse'],
             },
           },

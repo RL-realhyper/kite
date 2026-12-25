@@ -8,6 +8,7 @@ import { CHANNEL_NAMES, currentChannel } from '../lib/channel';
 import { openInBrowser, openTab } from '../lib/embed';
 import { insideKite } from '../lib/runtime';
 import type { Prefs } from '../lib/prefs';
+import { showBackArrow } from '../lib/page-window';
 import { changelog, type ChangeKind } from '../../../website/src/data/changelog';
 import { cssGradient, paletteFor } from '../../../motion/sky';
 import { KINDS, changeDays, countKinds, pick, type ChangeDay } from './changes';
@@ -114,6 +115,7 @@ export class WhatsNewApp extends LitElement {
     watchSystemAppearance(() => this.dress(this.prefs));
     bridge().onPrefsChanged((prefs) => this.dress(prefs));
     document.title = t('What’s new');
+    showBackArrow('above');
   }
 
   private dress(prefs: Prefs) {

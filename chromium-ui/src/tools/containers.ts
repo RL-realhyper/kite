@@ -2,6 +2,7 @@ import { css, nothing } from 'lit';
 import { html, phrase, t } from '../lib/i18n';
 import { GROUP_COLORS, type GroupColor } from '../browser/model';
 import { addNativeListener, sendMessage, sendWithPromise } from '../lib/native-prefs';
+import { closePage, inPageWindow } from '../lib/page-window';
 import { KitePage, pageStyles } from './page';
 
 interface Container { id: string; name: string; color: GroupColor }
@@ -52,6 +53,11 @@ class ContainersPage extends KitePage {
     if (editing?.name.trim() && await this.send('kiteSaveContainer', editing.id, editing.name.trim(), editing.color)) this.editing = null;
   }
 
+  private openHere(id: string) {
+    sendMessage('kiteOpenContainer', id, '');
+    if (inPageWindow) closePage();
+  }
+
   private erase(id: string) {
     if (this.deleting !== id) { this.deleting = id; return; }
     this.deleting = '';
@@ -78,7 +84,7 @@ class ContainersPage extends KitePage {
       ${this.problem ? html`<p class="warn" role="alert">${this.problem}</p>` : nothing}
       <div class="boxes">${state.items.map((item) => html`<div class="item ${item.id === state.current ? 'here' : ''}" style="--c:${GROUP_COLORS[item.color] ?? GROUP_COLORS.slate}">
         <div class="row"><span class="dot"></span><div class="grow"><strong>${item.name}</strong>${item.id === state.current ? html`<p>This tab is in it</p>` : nothing}</div>
-          ${state.site && item.id !== state.current ? html`<kite-button tone="secondary" @click=${() => sendMessage('kiteOpenContainer', item.id, '')}>Open here</kite-button>` : nothing}</div>
+          ${state.site && item.id !== state.current ? html`<kite-button tone="secondary" @click=${() => this.openHere(item.id)}>Open here</kite-button>` : nothing}</div>
         <div class="tools"><kite-button tone="ghost" @click=${() => (this.editing = item)}>Edit</kite-button><kite-button tone="ghost" @click=${() => this.erase(item.id)}>${this.deleting === item.id ? 'Delete with all its data?' : 'Delete'}</kite-button></div>
       </div>`)}</div>
       ${this.editing ? this.renderEditor(this.editing) : html`<div class="new"><kite-button tone="secondary" icon="plus" @click=${() => (this.editing = { id: '', name: '', color: 'sky' })}>New container</kite-button></div>`}

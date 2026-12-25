@@ -35,6 +35,12 @@ public final class KitePage {
     public static final int CORNER_DP = 22;
     public static final int ROW_DP = 54;
     public static final int ICON_DP = 20;
+    public static final int OPEN = 0;
+    public static final int KEEP = 1;
+    public static final int REMOVE = 2;
+    public static final int DELETE = 3;
+    public static final int PAUSE = 4;
+    public static final int RESUME = 5;
 
     private static final String OLED_SETTING = "kite_oled";
     private static final int DAY = 0;
@@ -110,6 +116,27 @@ public final class KitePage {
         arrow.setTint(text(context));
         arrow.setAutoMirrored(true);
         return arrow;
+    }
+
+    public static Drawable sign(Context context, int sign) {
+        return assumeNonNull(context.getDrawable(signId(sign)));
+    }
+
+    private static @DrawableRes int signId(int sign) {
+        switch (sign) {
+            case OPEN:
+                return R.drawable.kite_sign_open;
+            case KEEP:
+                return R.drawable.kite_sign_keep;
+            case REMOVE:
+                return R.drawable.kite_sign_remove;
+            case DELETE:
+                return R.drawable.kite_sign_delete;
+            case PAUSE:
+                return R.drawable.kite_sign_pause;
+            default:
+                return R.drawable.kite_sign_resume;
+        }
     }
 
     public static @StyleRes int titleStyleId() {

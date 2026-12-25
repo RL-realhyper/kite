@@ -5,6 +5,7 @@ import android.animation.ValueAnimator;
 import android.content.Context;
 import android.graphics.Canvas;
 import android.graphics.Paint;
+import android.graphics.Rect;
 import android.graphics.RectF;
 import android.view.View;
 import android.view.animation.PathInterpolator;
@@ -59,6 +60,23 @@ public final class KitePageFrame extends View {
         setImportantForAccessibility(IMPORTANT_FOR_ACCESSIBILITY_NO);
     }
 
+    @Nullable Rect pageInWindow() {
+        if (!isAttachedToWindow() || getWidth() == 0) return null;
+        int[] spot = new int[2];
+        getLocationInWindow(spot);
+        return new Rect(
+                spot[0] + mLeft,
+                spot[1] + mTop,
+                spot[0] + getWidth() - mRight,
+                spot[1] + getHeight() - mGap);
+    }
+
+    @Override
+    protected void onSizeChanged(int width, int height, int oldWidth, int oldHeight) {
+        super.onSizeChanged(width, height, oldWidth, oldHeight);
+        post(() -> KitePanelWindow.follow(this));
+    }
+
     public int gap() {
         return mGap;
     }
@@ -79,12 +97,14 @@ public final class KitePageFrame extends View {
         if (top == mTop) return;
         mTop = top;
         invalidate();
+        KitePanelWindow.follow(this);
     }
 
     public void setPageSides(int left, int right) {
         stopSliding();
         mRight = right;
         moveTo(left);
+        KitePanelWindow.follow(this);
     }
 
     public void slideTo(int left, IntConsumer follow) {

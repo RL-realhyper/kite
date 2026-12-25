@@ -8,6 +8,7 @@ sys.path.insert(0, str(Path(__file__).resolve().parent))
 import android_glass
 import android_home
 import android_lists
+import android_panel
 import android_phone
 import android_polish
 import android_quiet
@@ -16,7 +17,7 @@ import android_tablet
 from kite_font import FONT_SHA256, FONT_URL, fetch_font
 from textfiles import read, write
 
-PARTS = (android_phone, android_glass, android_home, android_tablet, android_lists, android_settings, android_quiet, android_polish)
+PARTS = (android_phone, android_glass, android_home, android_tablet, android_lists, android_settings, android_quiet, android_polish, android_panel)
 PALETTE_FILE = "ui/android/java/res/values/color_palette.xml"
 ADDRESS_BAR_FILE = "chrome/browser/ui/android/toolbar/java/src/org/chromium/chrome/browser/toolbar/settings/AddressBarPreference.java"
 TOP_DEFAULT = """    private static final @ToolbarPositionAndSource int DEFAULT_POSITION_AND_SOURCE =
@@ -1102,7 +1103,7 @@ def redesign(src, kite):
         copy_if_new(own / "tablet" / name, src / TOOLBAR / "java/res" / name)
     for name in android_tablet.HOME_FILES:
         copy_if_new(own / "tablet" / name, src / "chrome/android/java/res" / name)
-    for part in (android_lists, android_settings, android_quiet, android_polish):
+    for part in (android_lists, android_settings, android_quiet, android_polish, android_panel):
         for name, folder in part.JAVA.items():
             copy_if_new(own / "java" / name, src / folder / name)
         for name, target in part.FILES.items():

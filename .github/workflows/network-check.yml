@@ -55,6 +55,9 @@ jobs:
           sudo ip6tables -I OUTPUT -m owner --uid-owner kite ! -o lo -j NFLOG --nflog-group 5 || true
           program="$(find /opt/kite -maxdepth 2 -type f -name chrome | head -n 1)"
           node tools/audit-network.mjs "${program}" /srv/audit kite
+      - name: Open report
+        if: ${{ always() }}
+        run: sudo chmod -R a+rX /srv/audit
       - name: Upload report
         if: ${{ always() }}
         uses: actions/upload-artifact@v4
