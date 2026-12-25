@@ -16,8 +16,8 @@ Get-FileHash .\kite-&lt;version&gt;-windows-x64-setup.exe -Algorithm SHA256</cod
   <code class="code">gh attestation verify kite-&lt;version&gt;-macos-arm64.dmg --repo RL-realhyper/kite</code>
 
   <h2>3. Check Kite’s signature</h2>
-  <p>Each checksum list has a <code>.sig</code> file next to it, made with Kite’s own key. Download <a href="/kite-signing-key.pem" download>our public key</a>, then use OpenSSL 3:</p>
-  <code class="code">openssl pkeyutl -verify -pubin -inkey kite-signing-key.pem -rawin -in SHA256SUMS-linux -sigfile SHA256SUMS-linux.sig</code>
+  <p>Each checksum list has a <code>.sig</code> file next to it, made with Kite’s own key. Download <a href="/kite-signing-key.pub" download>our public key</a>, then use OpenSSL 3:</p>
+  <code class="code">openssl pkeyutl -verify -pubin -inkey kite-signing-key.pub -rawin -in SHA256SUMS-linux -sigfile SHA256SUMS-linux.sig</code>
   <p>The Android app’s certificate has this SHA-256 fingerprint:</p>
   <code class="code">34:29:4F:15:9E:83:02:4C:64:9A:8D:81:29:0F:B2:E7:9D:D0:16:12:96:9C:19:E1:7C:C7:89:97:3E:18:B9:CA</code>
   <p>The <a href="/docs/signing/">code signing policy</a> says what’s signed and by whom.</p>

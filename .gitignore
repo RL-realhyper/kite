@@ -27,6 +27,7 @@ packaging/**/obj/
 .env.*
 !.env.example
 *.pem
+!website/public/kite-signing-key.pem
 *.key
 *.p12
 *.pfx

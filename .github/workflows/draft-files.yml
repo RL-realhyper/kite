@@ -9,13 +9,15 @@ on:
       - engine/rebuild/draft.txt
 
 permissions:
+  attestations: read
   contents: write
 
 jobs:
   list:
     runs-on: ubuntu-latest
-    timeout-minutes: 5
+    timeout-minutes: 15
     steps:
+      - uses: actions/checkout@v4
       - name: List files
         env:
           GH_TOKEN: ${{ github.token }}
@@ -39,3 +41,26 @@ jobs:
           done < all.txt
           echo "${list}"
           echo "::notice title=Files in ${tag}::$(echo "${list}" | sed -e 's/%/%25/g' | awk '{printf "%s%%0A", $0}')"
+      - name: Follow the guide
+        env:
+          GH_TOKEN: ${{ github.token }}
+          GH_REPO: ${{ github.repository }}
+        run: |
+          tag="$(gh api "repos/${GH_REPO}/releases?per_page=30" --jq '[.[] | select(.draft and (.tag_name | test("^v[0-9.]+$")))] | first | .tag_name')"
+          report=""
+          for list in sums/SHA256SUMS-android sums/SHA256SUMS-linux sums/SHA256SUMS-macos sums/SHA256SUMS-windows; do
+            answer="$(openssl pkeyutl -verify -pubin -inkey website/public/kite-signing-key.pub -rawin -in "${list}" -sigfile "${list}.sig" 2>&1 || true)"
+            report+="$(basename "${list}"): ${answer}"$'\n'
+          done
+          gh release download "${tag}" --pattern '*.apk' --pattern '*-macos-arm64.dmg' --pattern '*-windows-arm64-setup.exe' --dir files
+          wanted="$(grep -oE '([0-9A-F]{2}:){31}[0-9A-F]{2}' website/src/pages/docs/verify.astro | tr -d ':' | tr 'A-F' 'a-f')"
+          signer="$(ls -d "${ANDROID_HOME}"/build-tools/* | sort -V | tail -1)/apksigner"
+          for app in files/*.apk; do
+            found="$("${signer}" verify --print-certs "${app}" 2>/dev/null | grep -oiE 'SHA-256 digest: [0-9a-f]{64}' | head -1 | grep -oE '[0-9a-f]{64}$')"
+            if [ "${found}" = "${wanted}" ]; then report+="$(basename "${app}"): certificate as in the guide"$'\n'; else report+="$(basename "${app}"): WRONG CERTIFICATE ${found}"$'\n'; fi
+          done
+          for file in files/*; do
+            if gh attestation verify "${file}" --repo "${GH_REPO}" > record.txt 2>&1; then report+="$(basename "${file}"): build record found"$'\n'; else report+="$(basename "${file}"): NO BUILD RECORD $(tail -n 2 record.txt | tr '\n' ' ')"$'\n'; fi
+          done
+          echo "${report}"
+          echo "::notice title=The guide on ${tag}::$(echo "${report}" | sed -e 's/%/%25/g' | awk '{printf "%s%%0A", $0}')"

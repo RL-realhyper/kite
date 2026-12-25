@@ -1035,6 +1035,12 @@ export const changelog: ChangelogRelease[] = [
         icon: 'globe',
         days: [
           {
+            date: '2026-12-25',
+            changes: {
+              Fixed: ['The key for checking downloads can be downloaded from the guide'],
+            },
+          },
+          {
             date: '2026-12-24',
             changes: {
               Added: ['Learn more on the site card opens Kite’s own help page'],
