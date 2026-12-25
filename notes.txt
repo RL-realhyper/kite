@@ -1,0 +1,151 @@
+Phone: Android 16, sdk_gphone64_x86_64, x86_64,arm64-v8a
+
+Status bar 136, camera hole 136
+
+Root: true
+
+1-first-start: Welcome to Kite · A calm browser that keeps what you do to yourself. · Nothing is sent about you · No usage stats, no crash reports, no account. · Shield is on · Ads and trackers are blocked, and tracking is cleaned out of links. · Harder to recognise · Sites get slightly different details, so they can’t easily follow you. · 1 of 3 · Next
+
+Pressed Next
+
+2-start-1: Getting around · The address bar sits at the bottom, close to your thumb. · Swipe it sideways · Moves to the tab next door. · Pull it up · Shows all your tabs. · On a tablet · Your tabs sit in a sidebar. The button next to Back hides it and brings it back. · 2 of 3 · Back · Next
+
+Pressed Next
+
+2-start-2: Pick a search engine · You can change this at any time in Settings. · DuckDuckGo · Brave Search · Startpage · Mojeek · Show suggestions as you type · What you type in the address bar goes to the search engine you picked. Never in private tabs. · 3 of 3 · Back · Start browsing
+
+Pressed Start browsing
+
+2-start-3: Friday, December 25 · Good&#10;morning · Wiki: wikipedia.org · Wiki · Maps: www.openstreetmap.org · Maps · Books: www.gutenberg.org · Books · Photos: commons.wikimedia.org · Photos · Code: codeberg.org · Code · Music: freemusicarchive.org · Music · Archive: archive.org · Archive · Add new shortcut. · Add · 0 trackers blocked this week · See 1 tab · Your connection to this site is not secure · Search or type a site · Customize and control Kite
+
+3-new-tab: Friday, December 25 · Good&#10;morning · Wiki: wikipedia.org · Wiki · Maps: www.openstreetmap.org · Maps · Books: www.gutenberg.org · Books · Photos: commons.wikimedia.org · Photos · Code: codeberg.org · Code · Music: freemusicarchive.org · Music · Archive: archive.org · Archive · Add new shortcut. · Add · 0 trackers blocked this week · See 1 tab · Your connection to this site is not secure · Search or type a site · Customize and control Kite
+
+3-typing-focus: Friday, December 25 · Good&#10;morning · Wiki: wikipedia.org · Wiki · Maps: www.openstreetmap.org · Maps · Books: www.gutenberg.org · Books · Photos: commons.wikimedia.org · Photos · Code: codeberg.org · Code · Music: freemusicarchive.org · Music · Archive: archive.org · Archive · Add new shortcut. · Add · 0 trackers blocked this week · Your connection to this site is not secure · Search or type a site · Start voice search
+
+3-typing: Friday, December 25 · Good&#10;morning · Wiki: wikipedia.org · Wiki · Maps: www.openstreetmap.org · Maps · Books: www.gutenberg.org · Books · Photos: commons.wikimedia.org · Photos · Code: codeberg.org · Code · Music: freemusicarchive.org · Music · Archive: archive.org · Archive · Add new shortcut. · Add · 0 trackers blocked this week · 7 suggested items in list below. · cl · clint eastwood · Refine: clint eastwood · claude ai · Refine: claude ai · clever · Refine: clever · classroom · Refine: classroom · claude · Refine: claude · cliff booth · Refine: cliff booth · Your connection to this site is not secure · cl · Clear input
+
+6-history: Go back · History · Clear · You’ll find your history here · You can see the pages you’ve visited or delete them from your history
+
+6-downloads: Go back · Downloads · Clear · 0.00 KB used by downloads · You’ll find your downloads here · You can save images and files to view offline or share in other apps
+
+6-bookmarks: Go back · Bookmarks · Sort and view options · Create new folder · Search your bookmarks · Mobile bookmarks No bookmarks · Mobile bookmarks · 0 · Reading list No unread pages · Reading list · 0
+
+6-delete-browsing-data: Delete browsing data · Time range · Last 15 minutes · No sites from the last 15 minutes · 1 tab on this device · Cookies, cache, and other site data · More options · Cancel · Delete data
+
+Web pages crash on this test phone
+
+4-page: Web View · See 2 tabs · Your connection to this site is not secure · 10.0.2.2:8099 · 2 · Customize and control Kite
+
+4-page-scrolled: Web View · 10.0.2.2
+
+4-page-back-up: Web View · See 2 tabs · Your connection to this site is not secure · 10.0.2.2:8099 · 2 · Customize and control Kite
+
+6-history-full: Go back · History · Search · Clear · Today · Ad blocked, box gone · 10.0.2.2 · Remove · Coast path, day two · 10.0.2.2 · Remove · Storm season · 10.0.2.2 · Remove · Morning briefing · 10.0.2.2 · Remove · Clouds explained · 10.0.2.2 · Remove
+
+6-bookmarks-full: Go back · Bookmarks · Sort and view options · Create new folder · Search your bookmarks · Mobile bookmarks 2 bookmarks · Mobile bookmarks · 2 · Reading list No unread pages · Reading list · 0
+
+6-bookmarks-full-folder: Go back · Mobile bookmarks · Sort and view options · Create new folder · Search your bookmarks · Clouds explained · 10.0.2.2:8099 · Clouds explained Options · Coast path, day two · 10.0.2.2:8099 · Coast path, day two Options
+
+6-downloads-full: Go back · Downloads · Search · Clear · 454.15 KB used by downloads · Just now · clouds-poster.png · 454 kB • 10.0.2.2:8099 · clouds-poster.png Options
+
+4-question: Web View · 10.0.2.2:8099 says · Really? · Cancel · OK · Chrome is loading flags from a command-line file. Stability and security may be affected. · See 6 tabs · Your connection to this site is not secure · 10.0.2.2:8099 · 2 · Customize and control Kite
+
+4-site-info: 10.0.2.2:8099 · Connection is not secure · You should not enter any sensitive information on this site (for example, passwords or credit cards), because it could be stolen by attackers. Learn more · Cookies and site data · Third-party cookies blocked · Permissions · Intrusive ads blocked · Last visited today
+
+4-long-press: Clouds explained · 10.0.2.2:8099/clouds · Open in new tab · Open in new tab in group · Open in private tab · Open in new window · Preview page · Copy link address · Copy link text · Download link · Add to reading list · Share link
+
+4-permission: Web View · http://10.0.2.2:8099 wants to use your device's location · http://10.0.2.2:8099 wants to use your device's location · Precise · Exact location · Approximate · Neighborhood · Allow while visiting the site · Allow this time · Never allow · See 5 tabs · Your connection to this site is not secure · 10.0.2.2:8099 · 2 · Customize and control Kite
+
+4-typing-focus: Web View · 1 suggested items in list below. · Ad blocked, box gone · 10.0.2.2:8099 · Share link to webpage Ad blocked, box gone. Source: 10.0.2.2 · Copy link to webpage Ad blocked, box gone. Source: 10.0.2.2 · Edit URL pointing to page on: 10.0.2.2 · Your connection to this site is not secure · Search or type a site · Start voice search
+
+4-typing: Web View · 8 suggested items in list below. · cl · clint eastwood · Refine: clint eastwood · clever · Refine: clever · claude ai · Refine: claude ai · classlink · Refine: classlink · claude · Refine: claude · cliff booth · Refine: cliff booth · Clouds explained · 10.0.2.2:8099/clouds · Switch to this tab. · Your connection to this site is not secure · cl · Clear input
+
+5-menu: Share · Save · Find · Reload · VPN · Off · Shield · 2 blocked here · Private tab · Leaves no history · Delete data · History and cookies · Bookmarks · › · History · › · Downloads · › · Block an element · › · Make it yours · › · Settings · › · More · ›
+
+5-menu-end: New tab · Add tab to new group · Site controls · Recent tabs · Workspaces · Containers · Sync · Screenshot · Translate… · Show Reading mode · Install and create shortcut · Desktop site · Help
+
+6-settings: Back · Settings · Search settings · Look · Theme · Day · Night · Black · Auto · New photo every day · From Unsplash, which can see your IP address. · New photo every day · Address bar · Bottom · Top · Home page · Home page · Toolbar shortcut · Toolbar shortcut · Privacy · Shield · Shield · VPN · VPN · Privacy and security · Privacy and security · Passwords · Passwords · Search · Search engine · DuckDuckGo · Show search suggestions as you type · Your search engine sees what you type. · Show search suggestions as you type · Languages · Languages · Browsing · Tabs · Tabs · Downloads · Downloads · Accessibility · Accessibility · Kite · Sync · Sync · Bring your bookmarks · Bring your bookmarks · Save or load your setup · Save or load your setup · System · System · About Kite · About Kite
+
+6-make-it-yours: Back · Appearance · Your setup · Save your setup to a file · Theme, layout and every setting in one file. Keep it as a backup or move it to another computer. · Save to file · Load a setup file · Load file · On this device · Theme · Day · Night · Black · Auto · New photo every day · From Unsplash, which can see your IP address. · New photo every day · Address bar · Bottom · Top · Home page What you see when you open Kite. · Home page · What you see when you open Kite. · Toolbar shortcut Choose the button next to the address bar. · Toolbar shortcut · Choose the button next to the address bar.
+
+6-sync: Back · Sync · Share things between your devices without an account. Everything is encrypted with AES-256 before it leaves this device, and there’s no Kite server. · Start with this device · Kite makes a private 12-word code. Type it on your other devices and they’ll share what you choose. · Start syncing · I have a code
+
+6-vpn: Back · VPN · Sends Kite’s traffic through your own Mullvad account. Other apps on this device aren’t covered. · Not connected · Sign in with your Mullvad account · Kite has no VPN plan of its own. You bring an account from  · mullvad.net · mullvad.net ·  and pay Mullvad directly. · Sign in · Your number is encrypted on this device and only ever sent to Mullvad. · Works with Mullvad VPN. Kite is not affiliated with or endorsed by Mullvad VPN AB.
+
+6-workspaces: Back · Workspaces · Each one keeps its own tabs. Switching saves the tabs in this window and opens the other set. · Personal Open here · 5tabs · Edit · New workspace
+
+6-containers: Back · Containers · Each container has its own cookies and sign-ins, so you can use two accounts on one site, or keep your bank apart from everything else. · Personal · Open here · Edit · Delete · Work · Open here · Edit · Delete · Banking · Open here · Edit · Delete · Shopping · Open here · Edit · Delete · New container · “Open here” opens 10.0.2.2 again in that container.
+
+6-shield: Share · Save · Find · Reload · VPN · Off · Shield · Off for this site · Private tab · Leaves no history · Delete data · History and cookies · Bookmarks · › · History · › · Downloads · › · Block an element · › · Make it yours · › · Settings · › · More · ›
+
+9-dark: Web View · See 5 tabs · Your connection to this site is not secure · 10.0.2.2:8099 · 2 · Customize and control Kite
+
+9-dark-menu: Share · Save · Find · Reload · VPN · Off · Shield · 2 blocked here · Private tab · Leaves no history · Delete data · History and cookies · Bookmarks · › · History · › · Downloads · › · Block an element · › · Make it yours · › · Settings · › · More · ›
+
+6-history-dark: Go back · History · Search · Clear · Today · Ad blocked, box gone · 10.0.2.2 · Remove · Coast path, day two · 10.0.2.2 · Remove · Storm season · 10.0.2.2 · Remove · Morning briefing · 10.0.2.2 · Remove · Clouds explained · 10.0.2.2 · Remove
+
+6-bookmarks-dark: Go back · Bookmarks · Sort and view options · Create new folder · Search your bookmarks · Mobile bookmarks 2 bookmarks · Mobile bookmarks · 2 · Reading list No unread pages · Reading list · 0
+
+6-bookmarks-dark-folder: Go back · Mobile bookmarks · Sort and view options · Create new folder · Search your bookmarks · Clouds explained · 10.0.2.2:8099 · Clouds explained Options · Coast path, day two · 10.0.2.2:8099 · Coast path, day two Options
+
+6-downloads-dark: Go back · Downloads · Search · Clear · 454.15 KB used by downloads · Just now · clouds-poster.png · 454 kB • 10.0.2.2:8099 · clouds-poster.png Options
+
+9-dark-typing-focus: Web View · 1 suggested items in list below. · Ad blocked, box gone · 10.0.2.2:8099 · Share link to webpage Ad blocked, box gone. Source: 10.0.2.2 · Copy link to webpage Ad blocked, box gone. Source: 10.0.2.2 · Edit URL pointing to page on: 10.0.2.2 · Your connection to this site is not secure · Search or type a site · Start voice search
+
+9-dark-typing: Web View · 8 suggested items in list below. · cl · clint eastwood · Refine: clint eastwood · clever login · Refine: clever login · claude ai · Refine: claude ai · clever · Refine: clever · claude · Refine: claude · classroom · Refine: classroom · Clouds explained · 10.0.2.2:8099/clouds · Switch to this tab. · Your connection to this site is not secure · cl · Clear input
+
+9-dark-settings: 
+
+7-android-settings-1: Navigate up · Settings · Help · Search settings · Search settings · Basics · Search engine · DuckDuckGo · Show suggestions as you type · Address bar · Bottom · Privacy and security · Safety check · Default browser · Autofill and passwords · Advanced · Tabs and tab groups · Homepage · On
+
+7-android-settings-2: Navigate up · Settings · Help · Search settings · Search settings · Safety check · Default browser · Autofill and passwords · Advanced · Tabs and tab groups · Homepage · On · Notifications · Appearance · Accessibility · Site settings · Languages · Downloads
+
+7-android-settings-3: Navigate up · Settings · Help · Search settings · Search settings · Default browser · Autofill and passwords · Advanced · Tabs and tab groups · Homepage · On · Notifications · Appearance · Accessibility · Site settings · Languages · Downloads · About Kite
+
+7-android-settings-4: Navigate up · Settings · Help · Search settings · Search settings · Default browser · Autofill and passwords · Advanced · Tabs and tab groups · Homepage · On · Notifications · Appearance · Accessibility · Site settings · Languages · Downloads · About Kite
+
+7-about: Navigate up · About Kite · Help · Application version · Kite 1.0.0 · Operating system · Android 16; sdk_gphone64_x86_64 Build/BE2A.250530.026.F3 · Legal information · Copyright 2026 The Kite Authors and The Chromium Authors. All rights reserved.
+
+7-search-suggestions: Navigate up · Show suggestions as you type · Help · Improve search suggestions · When you type in the address bar or search box, Kite sends what you type to your default search engine to get better suggestions. This is off in private tabs.
+
+7-privacy-and-security: Navigate up · Privacy and security · Help · Privacy · Delete browsing data · Delete history, cookies, site data, cache… · Third-party cookies · Third-party cookies are blocked · Send a “Do Not Track” request · Off · Preload pages · No preloading · Lock private tabs when you leave Kite · Turn on screen lock in Android settings · Security · Safe Browsing · Safe Browsing is off · Always use secure connections · Warns you for insecure public sites · Use secure DNS · Off · JavaScript optimization &amp; security · Sites are faster but less secure
+
+8-tabs: 5 tabs · 5 standard tabs · 5 · No private tabs · 0 · Clouds explained · Close Clouds explained tab · Morning briefing · Close Morning briefing tab · Storm season · Close Storm season tab · Coast path, day two · Close Coast path, day two tab · Ad blocked, box gone · Close Ad blocked, box gone tab · Close all · New tab · Done
+
+8-tabs-private: No private tabs · 5 standard tabs · 5 · No private tabs · 0 · Nothing here yet · Pages you open in private tabs aren’t kept in your history. · Private tab · Done
+
+9-private-tab: New private tab · You’ve gone Incognito · Others who use this device won’t see your activity, so you can browse more privately. This won't change how data is collected by websites you visit and the services they use, including Google. Downloads, bookmarks and reading list items will be saved. · Kite won’t save:&#10;Your browsing history&#10;Cookies and site data&#10;Information entered in forms · Your activity might still be visible to:&#10;Websites you visit&#10;Your employer or school&#10;Your internet service provider · Learn more · Third-party cookies are blocked · When you're in Incognito mode, sites can't use third-party cookies. If a site that relies on these cookies isn't working, you can try giving that site temporary access to third-party cookies. · See 1 tab · Your connection to this site is not secure · Search or type a site · Customize and control Kite
+
+9-internet: Web View · See 6 tabs · Connection is secure · example.com · Customize and control Kite
+
+Status bar at the end {"bar":136,"hole":136}
+
+Time per step
+10 s The app opens
+22 s The first start can be finished
+3 s The new tab page shows
+18 s Typing an address
+13 s History opens
+13 s Downloads opens
+14 s Bookmarks opens
+14 s Delete browsing data opens
+37 s A page opens
+8 s The bar over a page
+154 s Lists with content
+15 s Boxes from a page can be closed
+46 s Small windows over a page
+17 s The menu opens
+15 s Settings opens
+15 s Make it yours opens
+25 s Sync opens
+16 s VPN opens
+25 s Workspaces opens
+25 s Containers opens
+42 s Shield can be switched off for a site
+144 s Dark and light with a page open
+58 s Android settings open
+28 s The tab overview opens
+5 s Kite in the app list
+20 s A private tab opens
+11 s A website on the internet opens
+119 s Kite’s pages from the inside

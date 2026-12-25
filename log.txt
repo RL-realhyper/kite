@@ -1,0 +1,400 @@
+12-25 05:45:51.480 W/cr_ContextualSearch( 8144): Warning, the 0 state was aborted.
+12-25 05:45:51.489 W/cr_ActivityDispatcher( 8144): CustomTabsIntent#shouldAlwaysUseBrowserUI() = false
+12-25 05:45:51.497 W/cr_ActivityDispatcher( 8144): CustomTabsIntent#shouldAlwaysUseBrowserUI() = false
+12-25 05:45:51.523 W/cr_ActivityDispatcher( 8144): CustomTabsIntent#shouldAlwaysUseBrowserUI() = false
+12-25 05:45:51.523 W/cr_PartnerCustomize( 8144): Partner homepage must be HTTP(S) or NewTabPage. Got invalid URL ""
+12-25 05:45:51.793 W/PackageConfigPersister(  678): App-specific configuration not found for packageName: io.github.rl_realhyper.kite and userId: 0
+12-25 05:45:51.885 W/cr_SegmentationPlatform( 8144): Signal type not found: 16
+12-25 05:45:54.769 W/PackageConfigPersister(  678): App-specific configuration not found for packageName: io.github.rl_realhyper.kite and userId: 0
+12-25 05:45:54.788 E/cr_ReparentingTask( 8144): WebContents was null when detaching a tab for reparenting.
+12-25 05:45:54.788 E/cr_ReparentingTask( 8144): WebContents was null when detaching a tab for reparenting.
+12-25 05:45:54.788 E/cr_ReparentingTask( 8144): WebContents was null when detaching a tab for reparenting.
+12-25 05:45:54.788 E/cr_ReparentingTask( 8144): WebContents was null when detaching a tab for reparenting.
+12-25 05:45:54.792 W/System.err( 8144): 	at ie0.recreate(chromium-ChromePublic.apk-default-815411208:36)
+12-25 05:45:54.792 W/System.err( 8144): 	at ef2.recreate(chromium-ChromePublic.apk-default-815411208:1)
+12-25 05:45:54.792 W/System.err( 8144): 	at ef2.m2(chromium-ChromePublic.apk-default-815411208:603)
+12-25 05:45:54.792 W/System.err( 8144): 	at ef2.l0(chromium-ChromePublic.apk-default-815411208:9)
+12-25 05:45:54.792 W/System.err( 8144): 	at yh6.g(chromium-ChromePublic.apk-default-815411208:78)
+12-25 05:45:54.792 W/System.err( 8144): 	at yh6.a(chromium-ChromePublic.apk-default-815411208:1)
+12-25 05:45:54.792 W/System.err( 8144): 	at hg2.a(chromium-ChromePublic.apk-default-815411208:50)
+12-25 05:45:54.792 W/System.err( 8144): 	at jre.onConfigurationChanged(chromium-ChromePublic.apk-default-815411208:8)
+12-25 05:45:54.844 E/cr_CompositorSurfaceMgr( 8144): surfaceDestroyed format : 4
+12-25 05:45:54.902 W/PackageConfigPersister(  678): App-specific configuration not found for packageName: io.github.rl_realhyper.kite and userId: 0
+12-25 05:45:55.164 W/cr_ContextualSearch( 8144): Warning, the 0 state was aborted.
+12-25 05:45:55.169 W/cr_ActivityDispatcher( 8144): CustomTabsIntent#shouldAlwaysUseBrowserUI() = false
+12-25 05:45:55.173 W/cr_ActivityDispatcher( 8144): CustomTabsIntent#shouldAlwaysUseBrowserUI() = false
+12-25 05:45:55.192 W/cr_ActivityDispatcher( 8144): CustomTabsIntent#shouldAlwaysUseBrowserUI() = false
+12-25 05:45:55.192 W/cr_PartnerCustomize( 8144): Partner homepage must be HTTP(S) or NewTabPage. Got invalid URL ""
+12-25 05:45:55.263 W/PackageConfigPersister(  678): App-specific configuration not found for packageName: io.github.rl_realhyper.kite and userId: 0
+12-25 05:45:55.567 W/cr_SegmentationPlatform( 8144): Signal type not found: 16
+12-25 05:45:58.368 E/cr_ReparentingTask( 8144): WebContents was null when detaching a tab for reparenting.
+12-25 05:45:58.368 E/cr_ReparentingTask( 8144): WebContents was null when detaching a tab for reparenting.
+12-25 05:45:58.368 E/cr_ReparentingTask( 8144): WebContents was null when detaching a tab for reparenting.
+12-25 05:45:58.368 E/cr_ReparentingTask( 8144): WebContents was null when detaching a tab for reparenting.
+12-25 05:45:58.374 W/System.err( 8144): 	at ie0.recreate(chromium-ChromePublic.apk-default-815411208:36)
+12-25 05:45:58.374 W/System.err( 8144): 	at ef2.recreate(chromium-ChromePublic.apk-default-815411208:1)
+12-25 05:45:58.374 W/System.err( 8144): 	at ef2.m2(chromium-ChromePublic.apk-default-815411208:603)
+12-25 05:45:58.374 W/System.err( 8144): 	at ef2.l0(chromium-ChromePublic.apk-default-815411208:9)
+12-25 05:45:58.374 W/System.err( 8144): 	at yh6.g(chromium-ChromePublic.apk-default-815411208:78)
+12-25 05:45:58.374 W/System.err( 8144): 	at yh6.a(chromium-ChromePublic.apk-default-815411208:1)
+12-25 05:45:58.374 W/System.err( 8144): 	at hg2.a(chromium-ChromePublic.apk-default-815411208:50)
+12-25 05:45:58.374 W/System.err( 8144): 	at jre.onConfigurationChanged(chromium-ChromePublic.apk-default-815411208:8)
+12-25 05:45:58.493 W/PackageConfigPersister(  678): App-specific configuration not found for packageName: io.github.rl_realhyper.kite and userId: 0
+12-25 05:45:58.574 E/cr_CompositorSurfaceMgr( 8144): surfaceDestroyed format : 4
+12-25 05:45:58.580 W/PackageConfigPersister(  678): App-specific configuration not found for packageName: io.github.rl_realhyper.kite and userId: 0
+12-25 05:45:58.799 W/cr_ContextualSearch( 8144): Warning, the 0 state was aborted.
+12-25 05:45:58.845 W/cr_ActivityDispatcher( 8144): CustomTabsIntent#shouldAlwaysUseBrowserUI() = false
+12-25 05:45:58.850 W/cr_ActivityDispatcher( 8144): CustomTabsIntent#shouldAlwaysUseBrowserUI() = false
+12-25 05:45:58.868 W/cr_ActivityDispatcher( 8144): CustomTabsIntent#shouldAlwaysUseBrowserUI() = false
+12-25 05:45:58.868 W/cr_PartnerCustomize( 8144): Partner homepage must be HTTP(S) or NewTabPage. Got invalid URL ""
+12-25 05:45:58.974 W/PackageConfigPersister(  678): App-specific configuration not found for packageName: io.github.rl_realhyper.kite and userId: 0
+12-25 05:45:59.243 W/cr_SegmentationPlatform( 8144): Signal type not found: 16
+12-25 05:46:01.944 E/cr_ReparentingTask( 8144): WebContents was null when detaching a tab for reparenting.
+12-25 05:46:01.944 E/cr_ReparentingTask( 8144): WebContents was null when detaching a tab for reparenting.
+12-25 05:46:01.944 E/cr_ReparentingTask( 8144): WebContents was null when detaching a tab for reparenting.
+12-25 05:46:01.944 E/cr_ReparentingTask( 8144): WebContents was null when detaching a tab for reparenting.
+12-25 05:46:01.954 W/System.err( 8144): 	at ie0.recreate(chromium-ChromePublic.apk-default-815411208:36)
+12-25 05:46:01.954 W/System.err( 8144): 	at ef2.recreate(chromium-ChromePublic.apk-default-815411208:1)
+12-25 05:46:01.954 W/System.err( 8144): 	at ef2.m2(chromium-ChromePublic.apk-default-815411208:603)
+12-25 05:46:01.954 W/System.err( 8144): 	at ef2.l0(chromium-ChromePublic.apk-default-815411208:9)
+12-25 05:46:01.954 W/System.err( 8144): 	at yh6.g(chromium-ChromePublic.apk-default-815411208:78)
+12-25 05:46:01.954 W/System.err( 8144): 	at yh6.a(chromium-ChromePublic.apk-default-815411208:1)
+12-25 05:46:01.954 W/System.err( 8144): 	at hg2.a(chromium-ChromePublic.apk-default-815411208:50)
+12-25 05:46:01.954 W/System.err( 8144): 	at jre.onConfigurationChanged(chromium-ChromePublic.apk-default-815411208:8)
+12-25 05:46:01.965 W/PackageConfigPersister(  678): App-specific configuration not found for packageName: io.github.rl_realhyper.kite and userId: 0
+12-25 05:46:02.129 E/cr_CompositorSurfaceMgr( 8144): surfaceDestroyed format : 4
+12-25 05:46:02.131 W/PackageConfigPersister(  678): App-specific configuration not found for packageName: io.github.rl_realhyper.kite and userId: 0
+12-25 05:46:02.254 W/cr_ContextualSearch( 8144): Warning, the 0 state was aborted.
+12-25 05:46:02.312 W/cr_ActivityDispatcher( 8144): CustomTabsIntent#shouldAlwaysUseBrowserUI() = false
+12-25 05:46:02.317 W/cr_ActivityDispatcher( 8144): CustomTabsIntent#shouldAlwaysUseBrowserUI() = false
+12-25 05:46:02.335 W/cr_ActivityDispatcher( 8144): CustomTabsIntent#shouldAlwaysUseBrowserUI() = false
+12-25 05:46:02.335 W/cr_PartnerCustomize( 8144): Partner homepage must be HTTP(S) or NewTabPage. Got invalid URL ""
+12-25 05:46:02.410 W/PackageConfigPersister(  678): App-specific configuration not found for packageName: io.github.rl_realhyper.kite and userId: 0
+12-25 05:46:02.684 W/cr_SegmentationPlatform( 8144): Signal type not found: 16
+12-25 05:46:12.290 W/PackageConfigPersister(  678): App-specific configuration not found for packageName: io.github.rl_realhyper.kite and userId: 0
+12-25 05:46:15.362 W/WindowManager(  678): container Window{8572a76 u0 io.github.rl_realhyper.kite/org.chromium.chrome.browser.ChromeTabbedActivity}does not have a surface
+12-25 05:46:15.458 W/PackageConfigPersister(  678): App-specific configuration not found for packageName: io.github.rl_realhyper.kite and userId: 0
+12-25 05:46:20.927 W/PackageConfigPersister(  678): App-specific configuration not found for packageName: io.github.rl_realhyper.kite and userId: 0
+12-25 05:46:24.020 W/WindowManager(  678): container Window{92e9d5b u0 io.github.rl_realhyper.kite/org.chromium.chrome.browser.ChromeTabbedActivity}does not have a surface
+12-25 05:46:24.691 W/PackageConfigPersister(  678): App-specific configuration not found for packageName: io.github.rl_realhyper.kite and userId: 0
+12-25 05:46:25.293 E/cr_CompositorSurfaceMgr( 8144): surfaceDestroyed format : 4
+12-25 05:46:27.931 W/cr_ActivityDispatcher( 8144): CustomTabsIntent#shouldAlwaysUseBrowserUI() = false
+12-25 05:46:27.934 W/cr_PartnerCustomize( 8144): Partner homepage must be HTTP(S) or NewTabPage. Got invalid URL ""
+12-25 05:46:28.433 W/PackageConfigPersister(  678): App-specific configuration not found for packageName: io.github.rl_realhyper.kite and userId: 0
+12-25 05:46:33.532 W/PackageConfigPersister(  678): App-specific configuration not found for packageName: io.github.rl_realhyper.kite and userId: 0
+12-25 05:46:36.552 W/WindowManager(  678): container Window{88051ea u0 io.github.rl_realhyper.kite/org.chromium.chrome.browser.ChromeTabbedActivity}does not have a surface
+12-25 05:46:37.322 W/PackageConfigPersister(  678): App-specific configuration not found for packageName: io.github.rl_realhyper.kite and userId: 0
+12-25 05:46:37.742 E/cr_CompositorSurfaceMgr( 8144): surfaceDestroyed format : 4
+12-25 05:46:47.590 W/cr_ActivityDispatcher( 8144): CustomTabsIntent#shouldAlwaysUseBrowserUI() = false
+12-25 05:46:47.592 W/cr_PartnerCustomize( 8144): Partner homepage must be HTTP(S) or NewTabPage. Got invalid URL ""
+12-25 05:46:48.089 W/PackageConfigPersister(  678): App-specific configuration not found for packageName: io.github.rl_realhyper.kite and userId: 0
+12-25 05:46:53.340 W/PackageConfigPersister(  678): App-specific configuration not found for packageName: io.github.rl_realhyper.kite and userId: 0
+12-25 05:46:56.212 W/WindowManager(  678): container Window{3e00e09 u0 io.github.rl_realhyper.kite/org.chromium.chrome.browser.ChromeTabbedActivity}does not have a surface
+12-25 05:46:56.975 W/PackageConfigPersister(  678): App-specific configuration not found for packageName: io.github.rl_realhyper.kite and userId: 0
+12-25 05:46:57.118 E/cr_CompositorSurfaceMgr( 8144): surfaceDestroyed format : 4
+12-25 05:47:08.216 W/cr_ActivityDispatcher( 8144): CustomTabsIntent#shouldAlwaysUseBrowserUI() = false
+12-25 05:47:08.218 W/cr_PartnerCustomize( 8144): Partner homepage must be HTTP(S) or NewTabPage. Got invalid URL ""
+12-25 05:47:08.642 W/PackageConfigPersister(  678): App-specific configuration not found for packageName: io.github.rl_realhyper.kite and userId: 0
+12-25 05:47:09.488 W/PackageConfigPersister(  678): App-specific configuration not found for packageName: io.github.rl_realhyper.kite and userId: 0
+12-25 05:47:09.500 E/ProcessStats(  678): Executing service ServiceState{9b8b5a3 org.chromium.content.app.SandboxedProcessService0 pkg=io.github.rl_realhyper.kite proc=1c066d5} without owner
+12-25 05:47:09.501 E/ProcessStats(  678): Binding service ServiceState{9b8b5a3 org.chromium.content.app.SandboxedProcessService0 pkg=io.github.rl_realhyper.kite proc=1c066d5} without owner
+12-25 05:47:09.501 E/ProcessStats(  678): Starting service ServiceState{9b8b5a3 org.chromium.content.app.SandboxedProcessService0 pkg=io.github.rl_realhyper.kite proc=1c066d5} without owner
+12-25 05:47:09.501 E/ProcessStats(  678): Binding service ServiceState{9b8b5a3 org.chromium.content.app.SandboxedProcessService0 pkg=io.github.rl_realhyper.kite proc=1c066d5} without owner
+12-25 05:47:09.504 W/PackageConfigPersister(  678): App-specific configuration not found for packageName: io.github.rl_realhyper.kite and userId: 0
+12-25 05:47:11.229 W/_realhyper.kite( 8144): Suspending all threads took: 22.099ms
+12-25 05:47:11.826 E/cr_CompositorSurfaceMgr( 8144): surfaceDestroyed format : 4
+12-25 05:47:12.428 W/cr_ActivityDispatcher( 8144): CustomTabsIntent#shouldAlwaysUseBrowserUI() = false
+12-25 05:47:12.428 W/cr_PartnerCustomize( 8144): Partner homepage must be HTTP(S) or NewTabPage. Got invalid URL ""
+12-25 05:47:12.428 W/cr_ActivityDispatcher( 8144): CustomTabsIntent#shouldAlwaysUseBrowserUI() = false
+12-25 05:47:12.452 W/cr_ActivityDispatcher( 8144): CustomTabsIntent#shouldAlwaysUseBrowserUI() = false
+12-25 05:47:12.457 W/cr_PartnerCustomize( 8144): Partner homepage must be HTTP(S) or NewTabPage. Got invalid URL ""
+12-25 05:47:13.471 W/PackageConfigPersister(  678): App-specific configuration not found for packageName: io.github.rl_realhyper.kite and userId: 0
+12-25 05:47:16.445 W/cr_SegmentationPlatform( 8144): Signal type not found: 16
+12-25 05:47:25.335 W/PackageConfigPersister(  678): App-specific configuration not found for packageName: io.github.rl_realhyper.kite and userId: 0
+12-25 05:47:25.367 W/PackageConfigPersister(  678): App-specific configuration not found for packageName: io.github.rl_realhyper.kite and userId: 0
+12-25 05:47:26.098 W/View    ( 8144): requestLayout() improperly called by org.chromium.chrome.browser.omnibox.suggestions.OmniboxSuggestionsDropdown{ad55805 VFED..... ......I. 0,0-1080,253 #7f0108b3 app:id/omnibox_suggestions_dropdown} during layout: running second layout pass
+12-25 05:47:26.660 W/FrameTracker( 8144): Missed SF frame:JANK_COMPOSER, 95568, 304964177, CUJ=J<IME_INSETS_SHOW_ANIMATION::0@1@io.github.rl_realhyper.kite>
+12-25 05:47:34.558 W/View    ( 8144): requestLayout() improperly called by org.chromium.chrome.browser.omnibox.suggestions.OmniboxSuggestionsDropdown{ad55805 VFED..... ......ID 0,0-1080,1265 #7f0108b3 app:id/omnibox_suggestions_dropdown} during layout: running second layout pass
+12-25 05:47:35.261 W/FrameTracker( 8144): Missed SF frame:JANK_COMPOSER, 96270, 359129538, CUJ=J<IME_INSETS_HIDE_ANIMATION::1@1@io.github.rl_realhyper.kite>
+12-25 05:47:37.606 W/PackageConfigPersister(  678): App-specific configuration not found for packageName: io.github.rl_realhyper.kite and userId: 0
+12-25 05:47:43.149 W/PackageConfigPersister(  678): App-specific configuration not found for packageName: io.github.rl_realhyper.kite and userId: 0
+12-25 05:47:46.058 W/WindowManager(  678): container Window{738b529 u0 io.github.rl_realhyper.kite/org.chromium.chrome.browser.ChromeTabbedActivity}does not have a surface
+12-25 05:47:46.588 W/PackageConfigPersister(  678): App-specific configuration not found for packageName: io.github.rl_realhyper.kite and userId: 0
+12-25 05:47:46.801 E/cr_CompositorSurfaceMgr( 8144): surfaceDestroyed format : 4
+12-25 05:47:47.548 E/chromium( 8207): [ERROR:ui/gl/angle_platform_impl.cc:34] SurfaceEGL.cpp:261 (operator()): eglGetFrameTimestampsANDROID failed: 0x00003002
+12-25 05:47:47.676 E/chromium( 8207): [ERROR:ui/gl/angle_platform_impl.cc:34] SurfaceEGL.cpp:261 (operator()): eglGetFrameTimestampsANDROID failed: 0x00003002
+12-25 05:47:47.682 E/chromium( 8207): [ERROR:ui/gl/angle_platform_impl.cc:34] SurfaceEGL.cpp:261 (operator()): eglGetFrameTimestampsANDROID failed: 0x00003002
+12-25 05:47:47.809 E/chromium( 8207): [ERROR:ui/gl/angle_platform_impl.cc:34] SurfaceEGL.cpp:261 (operator()): eglGetFrameTimestampsANDROID failed: 0x00003002
+12-25 05:47:47.872 E/chromium( 8207): [ERROR:ui/gl/angle_platform_impl.cc:34] SurfaceEGL.cpp:261 (operator()): eglGetFrameTimestampsANDROID failed: 0x00003002
+12-25 05:47:47.916 E/chromium( 8207): [ERROR:ui/gl/angle_platform_impl.cc:34] SurfaceEGL.cpp:261 (operator()): eglGetFrameTimestampsANDROID failed: 0x00003002
+12-25 05:47:48.047 E/chromium( 8207): [ERROR:ui/gl/angle_platform_impl.cc:34] SurfaceEGL.cpp:261 (operator()): eglGetFrameTimestampsANDROID failed: 0x00003002
+12-25 05:47:50.400 E/chromium( 8207): [ERROR:ui/gl/angle_platform_impl.cc:34] SurfaceEGL.cpp:261 (operator()): eglGetFrameTimestampsANDROID failed: 0x00003002
+12-25 05:47:52.538 E/chromium( 8207): [ERROR:ui/gl/angle_platform_impl.cc:34] SurfaceEGL.cpp:261 (operator()): eglGetFrameTimestampsANDROID failed: 0x00003002
+12-25 05:47:53.441 W/cr_ActivityDispatcher( 8144): CustomTabsIntent#shouldAlwaysUseBrowserUI() = false
+12-25 05:47:53.443 W/cr_PartnerCustomize( 8144): Partner homepage must be HTTP(S) or NewTabPage. Got invalid URL ""
+12-25 05:47:53.602 E/chromium( 8207): [ERROR:ui/gl/angle_platform_impl.cc:34] SurfaceEGL.cpp:261 (operator()): eglGetFrameTimestampsANDROID failed: 0x00003002
+12-25 05:47:53.874 W/PackageConfigPersister(  678): App-specific configuration not found for packageName: io.github.rl_realhyper.kite and userId: 0
+12-25 05:47:54.615 E/cr_ReparentingTask( 8144): WebContents was null when detaching a tab for reparenting.
+12-25 05:47:54.615 E/cr_ReparentingTask( 8144): WebContents was null when detaching a tab for reparenting.
+12-25 05:47:54.615 E/cr_ReparentingTask( 8144): WebContents was null when detaching a tab for reparenting.
+12-25 05:47:54.623 W/System.err( 8144): 	at ie0.recreate(chromium-ChromePublic.apk-default-815411208:36)
+12-25 05:47:54.623 W/System.err( 8144): 	at ef2.recreate(chromium-ChromePublic.apk-default-815411208:1)
+12-25 05:47:54.623 W/System.err( 8144): 	at ef2.m2(chromium-ChromePublic.apk-default-815411208:603)
+12-25 05:47:54.623 W/System.err( 8144): 	at ef2.l0(chromium-ChromePublic.apk-default-815411208:9)
+12-25 05:47:54.623 W/System.err( 8144): 	at yh6.g(chromium-ChromePublic.apk-default-815411208:78)
+12-25 05:47:54.623 W/System.err( 8144): 	at yh6.a(chromium-ChromePublic.apk-default-815411208:1)
+12-25 05:47:54.623 W/System.err( 8144): 	at hg2.a(chromium-ChromePublic.apk-default-815411208:50)
+12-25 05:47:54.623 W/System.err( 8144): 	at jre.onConfigurationChanged(chromium-ChromePublic.apk-default-815411208:8)
+12-25 05:47:54.651 W/PackageConfigPersister(  678): App-specific configuration not found for packageName: io.github.rl_realhyper.kite and userId: 0
+12-25 05:47:54.699 E/cr_CompositorSurfaceMgr( 8144): surfaceDestroyed format : 4
+12-25 05:47:54.708 W/PackageConfigPersister(  678): App-specific configuration not found for packageName: io.github.rl_realhyper.kite and userId: 0
+12-25 05:47:54.837 W/cr_ContextualSearch( 8144): Warning, the 0 state was aborted.
+12-25 05:47:54.852 W/cr_ActivityDispatcher( 8144): CustomTabsIntent#shouldAlwaysUseBrowserUI() = false
+12-25 05:47:54.861 W/cr_ActivityDispatcher( 8144): CustomTabsIntent#shouldAlwaysUseBrowserUI() = false
+12-25 05:47:54.887 W/cr_ActivityDispatcher( 8144): CustomTabsIntent#shouldAlwaysUseBrowserUI() = false
+12-25 05:47:54.888 W/cr_PartnerCustomize( 8144): Partner homepage must be HTTP(S) or NewTabPage. Got invalid URL ""
+12-25 05:47:54.995 W/PackageConfigPersister(  678): App-specific configuration not found for packageName: io.github.rl_realhyper.kite and userId: 0
+12-25 05:47:55.271 W/cr_SegmentationPlatform( 8144): Signal type not found: 16
+12-25 05:47:57.678 E/chromium( 8144): [ERROR:net/url_request/url_request.cc:691] Block URL in URLRequest: https://t0.95tat1c.qjz9zk/faviconV2?client=chrome&nfrp=2&check_seen=true&size=64&min_size=16&max_size=256&fallback_opts=TYPE,SIZE,URL&url=https://duckduckgo.com/
+12-25 05:47:57.678 E/chromium( 8144): [ERROR:net/url_request/trk_protocol_handler.cc:17] Blocked URL in TrkProtocolHandler: trk:https://t0.95tat1c.qjz9zk/faviconV2?client=chrome&nfrp=2&check_seen=true&size=64&min_size=16&max_size=256&fallback_opts=TYPE,SIZE,URL&url=https://duckduckgo.com/
+12-25 05:47:57.678 E/chromium( 8144): [ERROR:net/url_request/url_request.cc:691] Block URL in URLRequest: https://t0.95tat1c.qjz9zk/faviconV2?client=chrome&nfrp=2&check_seen=true&size=64&min_size=16&max_size=256&fallback_opts=TYPE,SIZE,URL&url=https://search.brave.com/
+12-25 05:47:57.678 E/chromium( 8144): [ERROR:net/url_request/trk_protocol_handler.cc:17] Blocked URL in TrkProtocolHandler: trk:https://t0.95tat1c.qjz9zk/faviconV2?client=chrome&nfrp=2&check_seen=true&size=64&min_size=16&max_size=256&fallback_opts=TYPE,SIZE,URL&url=https://search.brave.com/
+12-25 05:47:57.678 E/chromium( 8144): [ERROR:net/url_request/url_request.cc:691] Block URL in URLRequest: https://t0.95tat1c.qjz9zk/faviconV2?client=chrome&nfrp=2&check_seen=true&size=64&min_size=16&max_size=256&fallback_opts=TYPE,SIZE,URL&url=https://www.startpage.com/
+12-25 05:47:57.678 E/chromium( 8144): [ERROR:net/url_request/trk_protocol_handler.cc:17] Blocked URL in TrkProtocolHandler: trk:https://t0.95tat1c.qjz9zk/faviconV2?client=chrome&nfrp=2&check_seen=true&size=64&min_size=16&max_size=256&fallback_opts=TYPE,SIZE,URL&url=https://www.startpage.com/
+12-25 05:47:57.678 E/chromium( 8144): [ERROR:net/url_request/url_request.cc:691] Block URL in URLRequest: https://t0.95tat1c.qjz9zk/faviconV2?client=chrome&nfrp=2&check_seen=true&size=64&min_size=16&max_size=256&fallback_opts=TYPE,SIZE,URL&url=https://www.mojeek.com/
+12-25 05:47:57.678 E/chromium( 8144): [ERROR:net/url_request/trk_protocol_handler.cc:17] Blocked URL in TrkProtocolHandler: trk:https://t0.95tat1c.qjz9zk/faviconV2?client=chrome&nfrp=2&check_seen=true&size=64&min_size=16&max_size=256&fallback_opts=TYPE,SIZE,URL&url=https://www.mojeek.com/
+12-25 05:47:57.938 E/cr_RecentSearchQueue( 8144): Error restoring recent search from a disk file
+12-25 05:47:58.305 W/PackageConfigPersister(  678): App-specific configuration not found for packageName: io.github.rl_realhyper.kite and userId: 0
+12-25 05:47:58.504 E/cr_CompositorSurfaceMgr( 8144): surfaceDestroyed format : 4
+12-25 05:48:13.532 W/ActivityTaskManager(  678): Force removing ActivityRecord{256828682 u0 io.github.rl_realhyper.kite/org.chromium.chrome.browser.settings.SettingsActivity t21 f}}: app died, no saved state
+12-25 05:48:13.534 W/ActivityTaskManager(  678): Force removing ActivityRecord{216500644 u0 io.github.rl_realhyper.kite/org.chromium.chrome.browser.ChromeTabbedActivity t21 f}}: app died, no saved state
+12-25 05:48:13.538 W/UsageStatsService(  678): Unexpected activity event reported! (io.github.rl_realhyper.kite/org.chromium.chrome.browser.ChromeTabbedActivity event : 23 instanceId : 157823682)
+12-25 05:48:13.697 W/_realhyper.kite(11400): Unexpected CPU variant for x86: x86_64.
+12-25 05:48:13.697 W/_realhyper.kite(11400): Known variants: atom, sandybridge, silvermont, goldmont, goldmont-plus, goldmont-without-sha-xsaves, tremont, kabylake, alderlake, default
+12-25 05:48:13.731 W/ActivityTaskManager(  678): Unable to send transaction to client proc io.github.rl_realhyper.kite: no app thread
+12-25 05:48:14.225 W/ActivityTaskManager(  678): Unable to send transaction to client proc io.github.rl_realhyper.kite: no app thread
+12-25 05:48:14.292 W/ActivityTaskManager(  678): Unable to send transaction to client proc io.github.rl_realhyper.kite: no app thread
+12-25 05:48:14.762 W/WindowManager(  678): Exception thrown during dispatchAppVisibility Window{88c1a2d u0 io.github.rl_realhyper.kite/org.chromium.chrome.browser.settings.SettingsActivity EXITING}
+12-25 05:48:15.195 E/chromium(11400): [ERROR:net/url_request/url_request.cc:691] Block URL in URLRequest: https://t0.95tat1c.qjz9zk/faviconV2?client=chrome&nfrp=2&check_seen=true&size=64&min_size=16&max_size=256&fallback_opts=TYPE,SIZE,URL&url=https://duckduckgo.com/
+12-25 05:48:15.195 E/chromium(11400): [ERROR:net/url_request/trk_protocol_handler.cc:17] Blocked URL in TrkProtocolHandler: trk:https://t0.95tat1c.qjz9zk/faviconV2?client=chrome&nfrp=2&check_seen=true&size=64&min_size=16&max_size=256&fallback_opts=TYPE,SIZE,URL&url=https://duckduckgo.com/
+12-25 05:48:15.195 E/chromium(11400): [ERROR:net/url_request/url_request.cc:691] Block URL in URLRequest: https://t0.95tat1c.qjz9zk/faviconV2?client=chrome&nfrp=2&check_seen=true&size=64&min_size=16&max_size=256&fallback_opts=TYPE,SIZE,URL&url=https://search.brave.com/
+12-25 05:48:15.195 E/chromium(11400): [ERROR:net/url_request/trk_protocol_handler.cc:17] Blocked URL in TrkProtocolHandler: trk:https://t0.95tat1c.qjz9zk/faviconV2?client=chrome&nfrp=2&check_seen=true&size=64&min_size=16&max_size=256&fallback_opts=TYPE,SIZE,URL&url=https://search.brave.com/
+12-25 05:48:15.195 E/chromium(11400): [ERROR:net/url_request/url_request.cc:691] Block URL in URLRequest: https://t0.95tat1c.qjz9zk/faviconV2?client=chrome&nfrp=2&check_seen=true&size=64&min_size=16&max_size=256&fallback_opts=TYPE,SIZE,URL&url=https://www.startpage.com/
+12-25 05:48:15.195 E/chromium(11400): [ERROR:net/url_request/trk_protocol_handler.cc:17] Blocked URL in TrkProtocolHandler: trk:https://t0.95tat1c.qjz9zk/faviconV2?client=chrome&nfrp=2&check_seen=true&size=64&min_size=16&max_size=256&fallback_opts=TYPE,SIZE,URL&url=https://www.startpage.com/
+12-25 05:48:15.195 E/chromium(11400): [ERROR:net/url_request/url_request.cc:691] Block URL in URLRequest: https://t0.95tat1c.qjz9zk/faviconV2?client=chrome&nfrp=2&check_seen=true&size=64&min_size=16&max_size=256&fallback_opts=TYPE,SIZE,URL&url=https://www.mojeek.com/
+12-25 05:48:15.195 E/chromium(11400): [ERROR:net/url_request/trk_protocol_handler.cc:17] Blocked URL in TrkProtocolHandler: trk:https://t0.95tat1c.qjz9zk/faviconV2?client=chrome&nfrp=2&check_seen=true&size=64&min_size=16&max_size=256&fallback_opts=TYPE,SIZE,URL&url=https://www.mojeek.com/
+12-25 05:48:15.317 E/cr_RecentSearchQueue(11400): Error restoring recent search from a disk file
+12-25 05:48:15.404 W/PackageConfigPersister(  678): App-specific configuration not found for packageName: io.github.rl_realhyper.kite and userId: 0
+12-25 05:48:32.286 W/ActivityTaskManager(  678): Force removing ActivityRecord{127168983 u0 io.github.rl_realhyper.kite/org.chromium.chrome.browser.settings.SettingsActivity t25 f}}: app died, no saved state
+12-25 05:48:32.304 W/InputDispatcher(  678): channel '280df37 io.github.rl_realhyper.kite/org.chromium.chrome.browser.settings.SettingsActivity' ~ Consumer closed input channel or an error occurred.  events=0x9
+12-25 05:48:32.304 E/InputDispatcher(  678): channel '280df37 io.github.rl_realhyper.kite/org.chromium.chrome.browser.settings.SettingsActivity' ~ Channel is unrecoverably broken and will be disposed!
+12-25 05:48:32.313 W/ActivityTaskManager(  678): Unable to send transaction to client proc io.github.rl_realhyper.kite: no app thread
+12-25 05:48:32.490 W/WindowManager(  678): Exception thrown during dispatchAppVisibility Window{280df37 u0 io.github.rl_realhyper.kite/org.chromium.chrome.browser.settings.SettingsActivity EXITING}
+12-25 05:48:32.830 W/_realhyper.kite(11602): Unexpected CPU variant for x86: x86_64.
+12-25 05:48:32.830 W/_realhyper.kite(11602): Known variants: atom, sandybridge, silvermont, goldmont, goldmont-plus, goldmont-without-sha-xsaves, tremont, kabylake, alderlake, default
+12-25 05:48:34.994 E/chromium(11602): [ERROR:net/url_request/url_request.cc:691] Block URL in URLRequest: https://t0.95tat1c.qjz9zk/faviconV2?client=chrome&nfrp=2&check_seen=true&size=64&min_size=16&max_size=256&fallback_opts=TYPE,SIZE,URL&url=https://duckduckgo.com/
+12-25 05:48:34.994 E/chromium(11602): [ERROR:net/url_request/trk_protocol_handler.cc:17] Blocked URL in TrkProtocolHandler: trk:https://t0.95tat1c.qjz9zk/faviconV2?client=chrome&nfrp=2&check_seen=true&size=64&min_size=16&max_size=256&fallback_opts=TYPE,SIZE,URL&url=https://duckduckgo.com/
+12-25 05:48:34.994 E/chromium(11602): [ERROR:net/url_request/url_request.cc:691] Block URL in URLRequest: https://t0.95tat1c.qjz9zk/faviconV2?client=chrome&nfrp=2&check_seen=true&size=64&min_size=16&max_size=256&fallback_opts=TYPE,SIZE,URL&url=https://search.brave.com/
+12-25 05:48:34.994 E/chromium(11602): [ERROR:net/url_request/trk_protocol_handler.cc:17] Blocked URL in TrkProtocolHandler: trk:https://t0.95tat1c.qjz9zk/faviconV2?client=chrome&nfrp=2&check_seen=true&size=64&min_size=16&max_size=256&fallback_opts=TYPE,SIZE,URL&url=https://search.brave.com/
+12-25 05:48:34.994 E/chromium(11602): [ERROR:net/url_request/url_request.cc:691] Block URL in URLRequest: https://t0.95tat1c.qjz9zk/faviconV2?client=chrome&nfrp=2&check_seen=true&size=64&min_size=16&max_size=256&fallback_opts=TYPE,SIZE,URL&url=https://www.startpage.com/
+12-25 05:48:34.994 E/chromium(11602): [ERROR:net/url_request/trk_protocol_handler.cc:17] Blocked URL in TrkProtocolHandler: trk:https://t0.95tat1c.qjz9zk/faviconV2?client=chrome&nfrp=2&check_seen=true&size=64&min_size=16&max_size=256&fallback_opts=TYPE,SIZE,URL&url=https://www.startpage.com/
+12-25 05:48:34.994 E/chromium(11602): [ERROR:net/url_request/url_request.cc:691] Block URL in URLRequest: https://t0.95tat1c.qjz9zk/faviconV2?client=chrome&nfrp=2&check_seen=true&size=64&min_size=16&max_size=256&fallback_opts=TYPE,SIZE,URL&url=https://www.mojeek.com/
+12-25 05:48:34.994 E/chromium(11602): [ERROR:net/url_request/trk_protocol_handler.cc:17] Blocked URL in TrkProtocolHandler: trk:https://t0.95tat1c.qjz9zk/faviconV2?client=chrome&nfrp=2&check_seen=true&size=64&min_size=16&max_size=256&fallback_opts=TYPE,SIZE,URL&url=https://www.mojeek.com/
+12-25 05:48:35.063 E/cr_RecentSearchQueue(11602): Error restoring recent search from a disk file
+12-25 05:48:35.317 W/PackageConfigPersister(  678): App-specific configuration not found for packageName: io.github.rl_realhyper.kite and userId: 0
+12-25 05:48:44.018 W/ActivityTaskManager(  678): Force removing ActivityRecord{250010726 u0 io.github.rl_realhyper.kite/org.chromium.chrome.browser.settings.SettingsActivity t26 f}}: app died, no saved state
+12-25 05:48:44.024 W/InputDispatcher(  678): channel '44607be io.github.rl_realhyper.kite/org.chromium.chrome.browser.settings.SettingsActivity' ~ Consumer closed input channel or an error occurred.  events=0x9
+12-25 05:48:44.024 E/InputDispatcher(  678): channel '44607be io.github.rl_realhyper.kite/org.chromium.chrome.browser.settings.SettingsActivity' ~ Channel is unrecoverably broken and will be disposed!
+12-25 05:48:44.194 W/ActivityTaskManager(  678): Unable to send transaction to client proc io.github.rl_realhyper.kite: no app thread
+12-25 05:48:44.204 W/WindowManager(  678): Exception thrown during dispatchAppVisibility Window{44607be u0 io.github.rl_realhyper.kite/org.chromium.chrome.browser.settings.SettingsActivity EXITING}
+12-25 05:48:44.276 W/_realhyper.kite(11743): Unexpected CPU variant for x86: x86_64.
+12-25 05:48:44.276 W/_realhyper.kite(11743): Known variants: atom, sandybridge, silvermont, goldmont, goldmont-plus, goldmont-without-sha-xsaves, tremont, kabylake, alderlake, default
+12-25 05:48:46.534 E/chromium(11743): [ERROR:net/url_request/url_request.cc:691] Block URL in URLRequest: https://t0.95tat1c.qjz9zk/faviconV2?client=chrome&nfrp=2&check_seen=true&size=64&min_size=16&max_size=256&fallback_opts=TYPE,SIZE,URL&url=https://duckduckgo.com/
+12-25 05:48:46.534 E/chromium(11743): [ERROR:net/url_request/trk_protocol_handler.cc:17] Blocked URL in TrkProtocolHandler: trk:https://t0.95tat1c.qjz9zk/faviconV2?client=chrome&nfrp=2&check_seen=true&size=64&min_size=16&max_size=256&fallback_opts=TYPE,SIZE,URL&url=https://duckduckgo.com/
+12-25 05:48:46.534 E/chromium(11743): [ERROR:net/url_request/url_request.cc:691] Block URL in URLRequest: https://t0.95tat1c.qjz9zk/faviconV2?client=chrome&nfrp=2&check_seen=true&size=64&min_size=16&max_size=256&fallback_opts=TYPE,SIZE,URL&url=https://search.brave.com/
+12-25 05:48:46.534 E/chromium(11743): [ERROR:net/url_request/trk_protocol_handler.cc:17] Blocked URL in TrkProtocolHandler: trk:https://t0.95tat1c.qjz9zk/faviconV2?client=chrome&nfrp=2&check_seen=true&size=64&min_size=16&max_size=256&fallback_opts=TYPE,SIZE,URL&url=https://search.brave.com/
+12-25 05:48:46.535 E/chromium(11743): [ERROR:net/url_request/url_request.cc:691] Block URL in URLRequest: https://t0.95tat1c.qjz9zk/faviconV2?client=chrome&nfrp=2&check_seen=true&size=64&min_size=16&max_size=256&fallback_opts=TYPE,SIZE,URL&url=https://www.startpage.com/
+12-25 05:48:46.535 E/chromium(11743): [ERROR:net/url_request/trk_protocol_handler.cc:17] Blocked URL in TrkProtocolHandler: trk:https://t0.95tat1c.qjz9zk/faviconV2?client=chrome&nfrp=2&check_seen=true&size=64&min_size=16&max_size=256&fallback_opts=TYPE,SIZE,URL&url=https://www.startpage.com/
+12-25 05:48:46.535 E/chromium(11743): [ERROR:net/url_request/url_request.cc:691] Block URL in URLRequest: https://t0.95tat1c.qjz9zk/faviconV2?client=chrome&nfrp=2&check_seen=true&size=64&min_size=16&max_size=256&fallback_opts=TYPE,SIZE,URL&url=https://www.mojeek.com/
+12-25 05:48:46.535 E/chromium(11743): [ERROR:net/url_request/trk_protocol_handler.cc:17] Blocked URL in TrkProtocolHandler: trk:https://t0.95tat1c.qjz9zk/faviconV2?client=chrome&nfrp=2&check_seen=true&size=64&min_size=16&max_size=256&fallback_opts=TYPE,SIZE,URL&url=https://www.mojeek.com/
+12-25 05:48:46.567 E/cr_RecentSearchQueue(11743): Error restoring recent search from a disk file
+12-25 05:48:46.840 W/PackageConfigPersister(  678): App-specific configuration not found for packageName: io.github.rl_realhyper.kite and userId: 0
+12-25 05:48:54.847 W/ActivityTaskManager(  678): Force removing ActivityRecord{120859546 u0 io.github.rl_realhyper.kite/org.chromium.chrome.browser.settings.SettingsActivity t27 f}}: app died, no saved state
+12-25 05:48:54.859 W/InputDispatcher(  678): channel 'be08628 io.github.rl_realhyper.kite/org.chromium.chrome.browser.settings.SettingsActivity' ~ Consumer closed input channel or an error occurred.  events=0x9
+12-25 05:48:54.859 E/InputDispatcher(  678): channel 'be08628 io.github.rl_realhyper.kite/org.chromium.chrome.browser.settings.SettingsActivity' ~ Channel is unrecoverably broken and will be disposed!
+12-25 05:48:55.160 W/WindowManager(  678): Exception thrown during dispatchAppVisibility Window{be08628 u0 io.github.rl_realhyper.kite/org.chromium.chrome.browser.settings.SettingsActivity EXITING}
+12-25 05:48:55.372 W/_realhyper.kite(11879): Unexpected CPU variant for x86: x86_64.
+12-25 05:48:55.372 W/_realhyper.kite(11879): Known variants: atom, sandybridge, silvermont, goldmont, goldmont-plus, goldmont-without-sha-xsaves, tremont, kabylake, alderlake, default
+12-25 05:48:55.568 W/cr_ActivityDispatcher(11879): CustomTabsIntent#shouldAlwaysUseBrowserUI() = false
+12-25 05:48:55.569 W/cr_ActivityDispatcher(11879): CustomTabsIntent#shouldAlwaysUseBrowserUI() = false
+12-25 05:48:55.571 W/cr_PartnerCustomize(11879): Partner homepage must be HTTP(S) or NewTabPage. Got invalid URL ""
+12-25 05:48:55.682 W/cr_ActivityDispatcher(11879): CustomTabsIntent#shouldAlwaysUseBrowserUI() = false
+12-25 05:48:55.740 W/cr_ActivityDispatcher(11879): CustomTabsIntent#shouldAlwaysUseBrowserUI() = false
+12-25 05:48:55.981 W/cr_ActivityDispatcher(11879): CustomTabsIntent#shouldAlwaysUseBrowserUI() = false
+12-25 05:48:57.108 W/cr_media(11879): BLUETOOTH_CONNECT permission is missing.
+12-25 05:48:57.108 W/cr_media(11879): getBluetoothAdapter() requires BLUETOOTH permission
+12-25 05:48:57.108 W/cr_media(11879): registerBluetoothIntentsIfNeeded: Requires BLUETOOTH permission
+12-25 05:48:57.243 W/PackageConfigPersister(  678): App-specific configuration not found for packageName: io.github.rl_realhyper.kite and userId: 0
+12-25 05:48:58.145 W/PackageConfigPersister(  678): App-specific configuration not found for packageName: io.github.rl_realhyper.kite and userId: 0
+12-25 05:48:58.491 W/chromium(11955): [WARNING:ui/gl/angle_platform_impl.cc:39] ProgramGL.cpp:844 (checkLinkStatus): Program link or binary loading failed with no info log.
+12-25 05:48:58.529 W/chromium(11955): [WARNING:ui/gl/angle_platform_impl.cc:39] ProgramGL.cpp:844 (checkLinkStatus): Program link or binary loading failed with no info log.
+12-25 05:48:58.881 W/chromium(11955): [WARNING:ui/gl/angle_platform_impl.cc:39] ProgramGL.cpp:844 (checkLinkStatus): Program link or binary loading failed with no info log.
+12-25 05:48:58.941 W/chromium(11955): [WARNING:ui/gl/angle_platform_impl.cc:39] ProgramGL.cpp:844 (checkLinkStatus): Program link or binary loading failed with no info log.
+12-25 05:48:58.959 W/chromium(11955): [WARNING:ui/gl/angle_platform_impl.cc:39] ProgramGL.cpp:844 (checkLinkStatus): Program link or binary loading failed with no info log.
+12-25 05:48:58.963 W/chromium(11955): [WARNING:ui/gl/angle_platform_impl.cc:39] ProgramGL.cpp:844 (checkLinkStatus): Program link or binary loading failed with no info log.
+12-25 05:48:58.984 W/chromium(11955): [WARNING:ui/gl/angle_platform_impl.cc:39] ProgramGL.cpp:844 (checkLinkStatus): Program link or binary loading failed with no info log.
+12-25 05:48:59.013 W/chromium(11955): [WARNING:ui/gl/angle_platform_impl.cc:39] ProgramGL.cpp:844 (checkLinkStatus): Program link or binary loading failed with no info log.
+12-25 05:48:59.018 W/chromium(11955): [WARNING:ui/gl/angle_platform_impl.cc:39] ProgramGL.cpp:844 (checkLinkStatus): Program link or binary loading failed with no info log.
+12-25 05:48:59.023 W/chromium(11955): [WARNING:ui/gl/angle_platform_impl.cc:39] ProgramGL.cpp:844 (checkLinkStatus): Program link or binary loading failed with no info log.
+12-25 05:48:59.030 W/chromium(11955): [WARNING:ui/gl/angle_platform_impl.cc:39] ProgramGL.cpp:844 (checkLinkStatus): Program link or binary loading failed with no info log.
+12-25 05:48:59.037 W/chromium(11955): [WARNING:ui/gl/angle_platform_impl.cc:39] ProgramGL.cpp:844 (checkLinkStatus): Program link or binary loading failed with no info log.
+12-25 05:48:59.042 W/chromium(11955): [WARNING:ui/gl/angle_platform_impl.cc:39] ProgramGL.cpp:844 (checkLinkStatus): Program link or binary loading failed with no info log.
+12-25 05:48:59.048 W/chromium(11955): [WARNING:ui/gl/angle_platform_impl.cc:39] ProgramGL.cpp:844 (checkLinkStatus): Program link or binary loading failed with no info log.
+12-25 05:48:59.400 E/cr_PartnerBMReader(11879): ATTENTION: not using partner bookmarks as none were provided
+12-25 05:48:59.403 W/cr_SegmentationPlatform(11879): Signal type not found: 16
+12-25 05:49:04.391 W/PackageConfigPersister(  678): App-specific configuration not found for packageName: io.github.rl_realhyper.kite and userId: 0
+12-25 05:49:04.746 W/cr_TopControlsStacker(11879): [TopControlsPositioning] Height mismatch observed. [Expected] expectedHeight= 0 expectedMinHeight= 0 [Actual] actualHeight = 187 actualMinHeight= 0
+12-25 05:49:16.405 W/cr_TopControlsStacker(11879): [TopControlsPositioning] Height mismatch observed. [Expected] expectedHeight= 187 expectedMinHeight= 0 [Actual] actualHeight = 0 actualMinHeight= 0
+12-25 05:49:16.405 W/cr_SegmentationPlatform(11879): Signal type not found: 16
+12-25 05:49:16.498 W/PackageConfigPersister(  678): App-specific configuration not found for packageName: io.github.rl_realhyper.kite and userId: 0
+12-25 05:49:23.201 E/cr_CompositorSurfaceMgr(11879): surfaceDestroyed format : 4
+12-25 05:49:27.695 W/ActivityTaskManager(  678): Force removing ActivityRecord{213457231 u0 io.github.rl_realhyper.kite/org.chromium.chrome.browser.ChromeTabbedActivity t29 f}}: app died, no saved state
+12-25 05:49:27.695 W/UsageStatsService(  678): Unexpected activity event reported! (io.github.rl_realhyper.kite/org.chromium.chrome.browser.ChromeTabbedActivity event : 23 instanceId : 117374437)
+12-25 05:49:27.933 W/Monkey  (12219): args: [-p, io.github.rl_realhyper.kite, -c, android.intent.category.LAUNCHER, 1]
+12-25 05:49:27.944 W/Monkey  (12219):  arg: "io.github.rl_realhyper.kite"
+12-25 05:49:27.944 W/Monkey  (12219): data="io.github.rl_realhyper.kite"
+12-25 05:49:28.024 W/_realhyper.kite(12232): Unexpected CPU variant for x86: x86_64.
+12-25 05:49:28.024 W/_realhyper.kite(12232): Known variants: atom, sandybridge, silvermont, goldmont, goldmont-plus, goldmont-without-sha-xsaves, tremont, kabylake, alderlake, default
+12-25 05:49:28.232 W/cr_ActivityDispatcher(12232): CustomTabsIntent#shouldAlwaysUseBrowserUI() = false
+12-25 05:49:28.279 W/cr_ActivityDispatcher(12232): CustomTabsIntent#shouldAlwaysUseBrowserUI() = false
+12-25 05:49:28.491 W/cr_ActivityDispatcher(12232): CustomTabsIntent#shouldAlwaysUseBrowserUI() = false
+12-25 05:49:28.492 W/cr_PartnerCustomize(12232): Partner homepage must be HTTP(S) or NewTabPage. Got invalid URL ""
+12-25 05:49:29.142 W/cr_media(12232): BLUETOOTH_CONNECT permission is missing.
+12-25 05:49:29.142 W/cr_media(12232): getBluetoothAdapter() requires BLUETOOTH permission
+12-25 05:49:29.142 W/cr_media(12232): registerBluetoothIntentsIfNeeded: Requires BLUETOOTH permission
+12-25 05:49:29.295 W/PackageConfigPersister(  678): App-specific configuration not found for packageName: io.github.rl_realhyper.kite and userId: 0
+12-25 05:49:29.679 W/PackageConfigPersister(  678): App-specific configuration not found for packageName: io.github.rl_realhyper.kite and userId: 0
+12-25 05:49:29.975 W/chromium(12295): [WARNING:ui/gl/angle_platform_impl.cc:39] ProgramGL.cpp:844 (checkLinkStatus): Program link or binary loading failed with no info log.
+12-25 05:49:30.126 W/chromium(12295): [WARNING:ui/gl/angle_platform_impl.cc:39] ProgramGL.cpp:844 (checkLinkStatus): Program link or binary loading failed with no info log.
+12-25 05:49:30.261 W/chromium(12295): [WARNING:ui/gl/angle_platform_impl.cc:39] ProgramGL.cpp:844 (checkLinkStatus): Program link or binary loading failed with no info log.
+12-25 05:49:30.351 W/chromium(12295): [WARNING:ui/gl/angle_platform_impl.cc:39] ProgramGL.cpp:844 (checkLinkStatus): Program link or binary loading failed with no info log.
+12-25 05:49:30.426 W/chromium(12295): [WARNING:ui/gl/angle_platform_impl.cc:39] ProgramGL.cpp:844 (checkLinkStatus): Program link or binary loading failed with no info log.
+12-25 05:49:30.432 W/chromium(12295): [WARNING:ui/gl/angle_platform_impl.cc:39] ProgramGL.cpp:844 (checkLinkStatus): Program link or binary loading failed with no info log.
+12-25 05:49:30.470 W/chromium(12295): [WARNING:ui/gl/angle_platform_impl.cc:39] ProgramGL.cpp:844 (checkLinkStatus): Program link or binary loading failed with no info log.
+12-25 05:49:30.475 W/chromium(12295): [WARNING:ui/gl/angle_platform_impl.cc:39] ProgramGL.cpp:844 (checkLinkStatus): Program link or binary loading failed with no info log.
+12-25 05:49:30.480 W/chromium(12295): [WARNING:ui/gl/angle_platform_impl.cc:39] ProgramGL.cpp:844 (checkLinkStatus): Program link or binary loading failed with no info log.
+12-25 05:49:30.490 W/chromium(12295): [WARNING:ui/gl/angle_platform_impl.cc:39] ProgramGL.cpp:844 (checkLinkStatus): Program link or binary loading failed with no info log.
+12-25 05:49:30.499 W/chromium(12295): [WARNING:ui/gl/angle_platform_impl.cc:39] ProgramGL.cpp:844 (checkLinkStatus): Program link or binary loading failed with no info log.
+12-25 05:49:30.507 W/chromium(12295): [WARNING:ui/gl/angle_platform_impl.cc:39] ProgramGL.cpp:844 (checkLinkStatus): Program link or binary loading failed with no info log.
+12-25 05:49:30.512 W/chromium(12295): [WARNING:ui/gl/angle_platform_impl.cc:39] ProgramGL.cpp:844 (checkLinkStatus): Program link or binary loading failed with no info log.
+12-25 05:49:30.787 E/cr_PartnerBMReader(12232): ATTENTION: not using partner bookmarks as none were provided
+12-25 05:49:30.788 W/cr_SegmentationPlatform(12232): Signal type not found: 16
+12-25 05:49:40.012 W/PackageConfigPersister(  678): App-specific configuration not found for packageName: io.github.rl_realhyper.kite and userId: 0
+12-25 05:49:42.674 W/ShortcutService(  678): reportShortcutUsed: package io.github.rl_realhyper.kite doesn't have shortcut new-incognito-tab-shortcut
+12-25 05:49:42.682 W/WindowManager(  678): container Window{520db08 u0 io.github.rl_realhyper.kite/com.google.android.apps.chrome.Main}does not have a surface
+12-25 05:49:43.065 W/PackageConfigPersister(  678): App-specific configuration not found for packageName: io.github.rl_realhyper.kite and userId: 0
+12-25 05:49:43.873 W/PackageConfigPersister(  678): App-specific configuration not found for packageName: io.github.rl_realhyper.kite and userId: 0
+12-25 05:49:47.417 W/cr_ActivityDispatcher(12232): CustomTabsIntent#shouldAlwaysUseBrowserUI() = false
+12-25 05:49:47.417 W/cr_ActivityDispatcher(12232): CustomTabsIntent#shouldAlwaysUseBrowserUI() = false
+12-25 05:49:47.419 W/cr_PartnerCustomize(12232): Partner homepage must be HTTP(S) or NewTabPage. Got invalid URL ""
+12-25 05:49:47.718 W/PackageConfigPersister(  678): App-specific configuration not found for packageName: io.github.rl_realhyper.kite and userId: 0
+12-25 05:49:47.722 W/PackageConfigPersister(  678): App-specific configuration not found for packageName: io.github.rl_realhyper.kite and userId: 0
+12-25 05:49:47.733 W/cr_SegmentationPlatform(12232): Signal type not found: 16
+12-25 05:49:47.733 W/PackageConfigPersister(  678): App-specific configuration not found for packageName: io.github.rl_realhyper.kite and userId: 0
+12-25 05:49:48.167 W/PackageConfigPersister(  678): App-specific configuration not found for packageName: io.github.rl_realhyper.kite and userId: 0
+12-25 05:49:48.477 W/chromium(12232): [WARNING:net/cert/ev_root_ca_metadata.cc:99] Not implemented
+12-25 05:49:48.478 W/chromium(12232): [WARNING:net/cert/ev_root_ca_metadata.cc:99] Not implemented
+12-25 05:49:48.845 W/chromium(12232): [WARNING:net/cert/ev_root_ca_metadata.cc:99] Not implemented
+12-25 05:49:48.845 W/chromium(12232): [WARNING:net/cert/ev_root_ca_metadata.cc:99] Not implemented
+12-25 05:49:49.721 W/chromium(12295): [WARNING:ui/gl/angle_platform_impl.cc:39] ProgramGL.cpp:844 (checkLinkStatus): Program link or binary loading failed with no info log.
+12-25 05:49:49.730 W/chromium(12295): [WARNING:ui/gl/angle_platform_impl.cc:39] ProgramGL.cpp:844 (checkLinkStatus): Program link or binary loading failed with no info log.
+12-25 05:49:49.734 W/chromium(12295): [WARNING:ui/gl/angle_platform_impl.cc:39] ProgramGL.cpp:844 (checkLinkStatus): Program link or binary loading failed with no info log.
+12-25 05:49:49.738 W/chromium(12295): [WARNING:ui/gl/angle_platform_impl.cc:39] ProgramGL.cpp:844 (checkLinkStatus): Program link or binary loading failed with no info log.
+12-25 05:49:49.750 W/chromium(12295): [WARNING:ui/gl/angle_platform_impl.cc:39] ProgramGL.cpp:844 (checkLinkStatus): Program link or binary loading failed with no info log.
+12-25 05:49:49.824 W/cr_SegmentationPlatform(12232): Signal type not found: 16
+12-25 05:49:58.622 W/ActivityTaskManager(  678): Force removing ActivityRecord{123879817 u0 io.github.rl_realhyper.kite/com.google.android.apps.chrome.Main t30 f}}: app died, no saved state
+12-25 05:49:58.662 W/InputDispatcher(  678): channel 'b006e81 io.github.rl_realhyper.kite/com.google.android.apps.chrome.Main' ~ Consumer closed input channel or an error occurred.  events=0x9
+12-25 05:49:58.662 E/InputDispatcher(  678): channel 'b006e81 io.github.rl_realhyper.kite/com.google.android.apps.chrome.Main' ~ Channel is unrecoverably broken and will be disposed!
+12-25 05:49:59.155 W/ActivityTaskManager(  678): Unable to send transaction to client proc io.github.rl_realhyper.kite: no app thread
+12-25 05:49:59.168 W/WindowManager(  678): Exception thrown during dispatchAppVisibility Window{b006e81 u0 io.github.rl_realhyper.kite/com.google.android.apps.chrome.Main EXITING}
+12-25 05:49:59.444 W/_realhyper.kite(12550): Unexpected CPU variant for x86: x86_64.
+12-25 05:49:59.444 W/_realhyper.kite(12550): Known variants: atom, sandybridge, silvermont, goldmont, goldmont-plus, goldmont-without-sha-xsaves, tremont, kabylake, alderlake, default
+12-25 05:49:59.540 W/cr_PartnerCustomize(12550): Partner homepage must be HTTP(S) or NewTabPage. Got invalid URL ""
+12-25 05:49:59.540 W/cr_ActivityDispatcher(12550): CustomTabsIntent#shouldAlwaysUseBrowserUI() = false
+12-25 05:49:59.540 W/cr_ActivityDispatcher(12550): CustomTabsIntent#shouldAlwaysUseBrowserUI() = false
+12-25 05:49:59.720 W/cr_ActivityDispatcher(12550): CustomTabsIntent#shouldAlwaysUseBrowserUI() = false
+12-25 05:49:59.767 W/cr_ActivityDispatcher(12550): CustomTabsIntent#shouldAlwaysUseBrowserUI() = false
+12-25 05:49:59.963 W/cr_ActivityDispatcher(12550): CustomTabsIntent#shouldAlwaysUseBrowserUI() = false
+12-25 05:50:00.839 W/cr_media(12550): BLUETOOTH_CONNECT permission is missing.
+12-25 05:50:00.839 W/cr_media(12550): getBluetoothAdapter() requires BLUETOOTH permission
+12-25 05:50:00.839 W/cr_media(12550): registerBluetoothIntentsIfNeeded: Requires BLUETOOTH permission
+12-25 05:50:01.005 W/PackageConfigPersister(  678): App-specific configuration not found for packageName: io.github.rl_realhyper.kite and userId: 0
+12-25 05:50:01.813 W/chromium(12612): [WARNING:ui/gl/angle_platform_impl.cc:39] ProgramGL.cpp:844 (checkLinkStatus): Program link or binary loading failed with no info log.
+12-25 05:50:02.004 W/chromium(12612): [WARNING:ui/gl/angle_platform_impl.cc:39] ProgramGL.cpp:844 (checkLinkStatus): Program link or binary loading failed with no info log.
+12-25 05:50:02.034 W/PackageConfigPersister(  678): App-specific configuration not found for packageName: io.github.rl_realhyper.kite and userId: 0
+12-25 05:50:02.169 W/chromium(12612): [WARNING:ui/gl/angle_platform_impl.cc:39] ProgramGL.cpp:844 (checkLinkStatus): Program link or binary loading failed with no info log.
+12-25 05:50:02.175 W/chromium(12612): [WARNING:ui/gl/angle_platform_impl.cc:39] ProgramGL.cpp:844 (checkLinkStatus): Program link or binary loading failed with no info log.
+12-25 05:50:02.196 W/chromium(12612): [WARNING:ui/gl/angle_platform_impl.cc:39] ProgramGL.cpp:844 (checkLinkStatus): Program link or binary loading failed with no info log.
+12-25 05:50:02.200 W/chromium(12612): [WARNING:ui/gl/angle_platform_impl.cc:39] ProgramGL.cpp:844 (checkLinkStatus): Program link or binary loading failed with no info log.
+12-25 05:50:02.214 W/chromium(12612): [WARNING:ui/gl/angle_platform_impl.cc:39] ProgramGL.cpp:844 (checkLinkStatus): Program link or binary loading failed with no info log.
+12-25 05:50:02.243 W/chromium(12612): [WARNING:ui/gl/angle_platform_impl.cc:39] ProgramGL.cpp:844 (checkLinkStatus): Program link or binary loading failed with no info log.
+12-25 05:50:02.249 W/chromium(12612): [WARNING:ui/gl/angle_platform_impl.cc:39] ProgramGL.cpp:844 (checkLinkStatus): Program link or binary loading failed with no info log.
+12-25 05:50:02.255 W/chromium(12612): [WARNING:ui/gl/angle_platform_impl.cc:39] ProgramGL.cpp:844 (checkLinkStatus): Program link or binary loading failed with no info log.
+12-25 05:50:02.279 W/chromium(12612): [WARNING:ui/gl/angle_platform_impl.cc:39] ProgramGL.cpp:844 (checkLinkStatus): Program link or binary loading failed with no info log.
+12-25 05:50:02.288 W/chromium(12612): [WARNING:ui/gl/angle_platform_impl.cc:39] ProgramGL.cpp:844 (checkLinkStatus): Program link or binary loading failed with no info log.
+12-25 05:50:02.294 W/chromium(12612): [WARNING:ui/gl/angle_platform_impl.cc:39] ProgramGL.cpp:844 (checkLinkStatus): Program link or binary loading failed with no info log.
+12-25 05:50:02.299 W/chromium(12612): [WARNING:ui/gl/angle_platform_impl.cc:39] ProgramGL.cpp:844 (checkLinkStatus): Program link or binary loading failed with no info log.
+12-25 05:50:02.745 E/cr_PartnerBMReader(12550): ATTENTION: not using partner bookmarks as none were provided
+12-25 05:50:02.745 W/cr_SegmentationPlatform(12550): Signal type not found: 16
+12-25 05:50:11.471 W/cr_SegmentationPlatform(12550): Signal type not found: 16
+12-25 05:50:16.106 W/chromium(12612): [WARNING:ui/gl/angle_platform_impl.cc:39] ProgramGL.cpp:844 (checkLinkStatus): Program link or binary loading failed with no info log.
+12-25 05:50:16.614 W/chromium(12612): [WARNING:ui/gl/angle_platform_impl.cc:39] ProgramGL.cpp:844 (checkLinkStatus): Program link or binary loading failed with no info log.
+12-25 05:50:16.618 W/chromium(12612): [WARNING:ui/gl/angle_platform_impl.cc:39] ProgramGL.cpp:844 (checkLinkStatus): Program link or binary loading failed with no info log.
+12-25 05:50:16.624 W/chromium(12612): [WARNING:ui/gl/angle_platform_impl.cc:39] ProgramGL.cpp:844 (checkLinkStatus): Program link or binary loading failed with no info log.
+12-25 05:50:16.639 W/chromium(12612): [WARNING:ui/gl/angle_platform_impl.cc:39] ProgramGL.cpp:844 (checkLinkStatus): Program link or binary loading failed with no info log.
+12-25 05:50:16.658 W/chromium(12612): [WARNING:ui/gl/angle_platform_impl.cc:39] ProgramGL.cpp:844 (checkLinkStatus): Program link or binary loading failed with no info log.
+12-25 05:50:16.664 W/chromium(12612): [WARNING:ui/gl/angle_platform_impl.cc:39] ProgramGL.cpp:844 (checkLinkStatus): Program link or binary loading failed with no info log.
+12-25 05:50:16.671 W/chromium(12612): [WARNING:ui/gl/angle_platform_impl.cc:39] ProgramGL.cpp:844 (checkLinkStatus): Program link or binary loading failed with no info log.
+12-25 05:50:16.675 W/chromium(12612): [WARNING:ui/gl/angle_platform_impl.cc:39] ProgramGL.cpp:844 (checkLinkStatus): Program link or binary loading failed with no info log.
+12-25 05:50:16.681 W/chromium(12612): [WARNING:ui/gl/angle_platform_impl.cc:39] ProgramGL.cpp:844 (checkLinkStatus): Program link or binary loading failed with no info log.
+12-25 05:50:16.685 W/chromium(12612): [WARNING:ui/gl/angle_platform_impl.cc:39] ProgramGL.cpp:844 (checkLinkStatus): Program link or binary loading failed with no info log.
+12-25 05:50:16.731 W/chromium(12612): [WARNING:ui/gl/angle_platform_impl.cc:39] ProgramGL.cpp:844 (checkLinkStatus): Program link or binary loading failed with no info log.
+12-25 05:50:16.733 W/chromium(12612): [WARNING:ui/gl/angle_platform_impl.cc:39] ProgramGL.cpp:844 (checkLinkStatus): Program link or binary loading failed with no info log.
+12-25 05:50:16.789 W/chromium(12612): [WARNING:ui/gl/angle_platform_impl.cc:39] ProgramGL.cpp:844 (checkLinkStatus): Program link or binary loading failed with no info log.
+12-25 05:50:16.794 W/chromium(12612): [WARNING:ui/gl/angle_platform_impl.cc:39] ProgramGL.cpp:844 (checkLinkStatus): Program link or binary loading failed with no info log.
+12-25 05:50:16.868 W/chromium(12612): [WARNING:ui/gl/angle_platform_impl.cc:39] ProgramGL.cpp:844 (checkLinkStatus): Program link or binary loading failed with no info log.
+12-25 05:50:17.016 W/chromium(12612): [WARNING:ui/gl/angle_platform_impl.cc:39] ProgramGL.cpp:844 (checkLinkStatus): Program link or binary loading failed with no info log.
+12-25 05:50:17.034 W/chromium(12612): [WARNING:ui/gl/angle_platform_impl.cc:39] ProgramGL.cpp:844 (checkLinkStatus): Program link or binary loading failed with no info log.
+12-25 05:50:17.040 W/chromium(12612): [WARNING:ui/gl/angle_platform_impl.cc:39] ProgramGL.cpp:844 (checkLinkStatus): Program link or binary loading failed with no info log.
+12-25 05:50:17.048 W/chromium(12612): [WARNING:ui/gl/angle_platform_impl.cc:39] ProgramGL.cpp:844 (checkLinkStatus): Program link or binary loading failed with no info log.
+12-25 05:50:17.056 W/chromium(12612): [WARNING:ui/gl/angle_platform_impl.cc:39] ProgramGL.cpp:844 (checkLinkStatus): Program link or binary loading failed with no info log.
+12-25 05:50:17.164 W/cr_SegmentationPlatform(12550): Signal type not found: 16
+12-25 05:50:17.331 W/chromium(12612): [WARNING:ui/gl/angle_platform_impl.cc:39] ProgramGL.cpp:844 (checkLinkStatus): Program link or binary loading failed with no info log.
+12-25 05:50:17.409 W/chromium(12612): [WARNING:ui/gl/angle_platform_impl.cc:39] ProgramGL.cpp:844 (checkLinkStatus): Program link or binary loading failed with no info log.
+12-25 05:50:17.425 W/chromium(12612): [WARNING:ui/gl/angle_platform_impl.cc:39] ProgramGL.cpp:844 (checkLinkStatus): Program link or binary loading failed with no info log.
+12-25 05:50:20.313 W/chromium(12612): [WARNING:ui/gl/angle_platform_impl.cc:39] ProgramGL.cpp:844 (checkLinkStatus): Program link or binary loading failed with no info log.
+12-25 05:50:20.442 W/chromium(12612): [WARNING:ui/gl/angle_platform_impl.cc:39] ProgramGL.cpp:844 (checkLinkStatus): Program link or binary loading failed with no info log.
+12-25 05:50:20.456 W/chromium(12612): [WARNING:ui/gl/angle_platform_impl.cc:39] ProgramGL.cpp:844 (checkLinkStatus): Program link or binary loading failed with no info log.
+12-25 05:50:20.557 W/cr_SegmentationPlatform(12550): Signal type not found: 16
+12-25 05:50:24.656 W/chromium(12612): [WARNING:ui/gl/angle_platform_impl.cc:39] ProgramGL.cpp:844 (checkLinkStatus): Program link or binary loading failed with no info log.
+12-25 05:50:24.820 W/chromium(12612): [WARNING:ui/gl/angle_platform_impl.cc:39] ProgramGL.cpp:844 (checkLinkStatus): Program link or binary loading failed with no info log.
+12-25 05:50:24.830 W/chromium(12612): [WARNING:ui/gl/angle_platform_impl.cc:39] ProgramGL.cpp:844 (checkLinkStatus): Program link or binary loading failed with no info log.
+12-25 05:50:24.834 W/chromium(12612): [WARNING:ui/gl/angle_platform_impl.cc:39] ProgramGL.cpp:844 (checkLinkStatus): Program link or binary loading failed with no info log.
+12-25 05:50:24.838 W/chromium(12612): [WARNING:ui/gl/angle_platform_impl.cc:39] ProgramGL.cpp:844 (checkLinkStatus): Program link or binary loading failed with no info log.
+12-25 05:50:24.843 W/chromium(12612): [WARNING:ui/gl/angle_platform_impl.cc:39] ProgramGL.cpp:844 (checkLinkStatus): Program link or binary loading failed with no info log.
+12-25 05:50:24.847 W/chromium(12612): [WARNING:ui/gl/angle_platform_impl.cc:39] ProgramGL.cpp:844 (checkLinkStatus): Program link or binary loading failed with no info log.
+12-25 05:50:24.859 W/chromium(12612): [WARNING:ui/gl/angle_platform_impl.cc:39] ProgramGL.cpp:844 (checkLinkStatus): Program link or binary loading failed with no info log.
+12-25 05:50:24.877 W/chromium(12612): [WARNING:ui/gl/angle_platform_impl.cc:39] ProgramGL.cpp:844 (checkLinkStatus): Program link or binary loading failed with no info log.
+12-25 05:50:24.885 W/chromium(12612): [WARNING:ui/gl/angle_platform_impl.cc:39] ProgramGL.cpp:844 (checkLinkStatus): Program link or binary loading failed with no info log.
+12-25 05:50:25.143 W/cr_SegmentationPlatform(12550): Signal type not found: 16
+12-25 05:50:28.909 W/chromium(12612): [WARNING:ui/gl/angle_platform_impl.cc:39] ProgramGL.cpp:844 (checkLinkStatus): Program link or binary loading failed with no info log.
+12-25 05:50:29.268 W/cr_SegmentationPlatform(12550): Signal type not found: 16
+12-25 05:50:33.470 W/cr_SegmentationPlatform(12550): Signal type not found: 16
+12-25 05:50:33.569 W/chromium(12612): [WARNING:ui/gl/angle_platform_impl.cc:39] ProgramGL.cpp:844 (checkLinkStatus): Program link or binary loading failed with no info log.
+12-25 05:50:33.575 W/chromium(12612): [WARNING:ui/gl/angle_platform_impl.cc:39] ProgramGL.cpp:844 (checkLinkStatus): Program link or binary loading failed with no info log.
+12-25 05:50:33.593 W/chromium(12612): [WARNING:ui/gl/angle_platform_impl.cc:39] ProgramGL.cpp:844 (checkLinkStatus): Program link or binary loading failed with no info log.
+12-25 05:50:37.550 W/cr_SegmentationPlatform(12550): Signal type not found: 16
+12-25 05:50:43.015 W/cr_SegmentationPlatform(12550): Signal type not found: 16
+12-25 05:50:46.471 W/cr_SegmentationPlatform(12550): Signal type not found: 16
+12-25 05:51:06.814 W/chromium(12612): [WARNING:ui/gl/angle_platform_impl.cc:39] ProgramGL.cpp:844 (checkLinkStatus): Program link or binary loading failed with no info log.
+12-25 05:51:06.818 W/chromium(12612): [WARNING:ui/gl/angle_platform_impl.cc:39] ProgramGL.cpp:844 (checkLinkStatus): Program link or binary loading failed with no info log.

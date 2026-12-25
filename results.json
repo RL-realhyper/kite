@@ -1,0 +1,566 @@
+[
+ {
+  "name": "The app installs",
+  "ok": true,
+  "untestable": false,
+  "detail": "Performing Streamed Install\nSuccess"
+ },
+ {
+  "name": "The app opens",
+  "ok": true,
+  "untestable": false,
+  "detail": "Welcome to Kite · A calm browser that keeps what you do to yourself. · Nothing is sent about you · No usage stats, no crash reports, no account. · Shield is on · Ads and trackers are blocked, and tracking is cleaned out of links. · Harder to recognise · Sites get slightly different details, so they "
+ },
+ {
+  "name": "The new tab page shows",
+  "ok": true,
+  "untestable": false,
+  "detail": "Friday, December 25 · Good&#10;morning · Wiki: wikipedia.org · Wiki · Maps: www.openstreetmap.org · Maps · Books: www.gutenberg.org · Books · Photos: commons.wikimedia.org · Photos · Code: codeberg.org · Code · Music: freemusicarchive.org · Music · Archive: archive.org · Archive · Add new shortcut. "
+ },
+ {
+  "name": "The new tab page only names Kite",
+  "ok": true,
+  "untestable": false,
+  "detail": ""
+ },
+ {
+  "name": "Typing an address shows suggestions",
+  "ok": true,
+  "untestable": false,
+  "detail": "Friday, December 25 · Good&#10;morning · Wiki: wikipedia.org · Wiki · Maps: www.openstreetmap.org · Maps · Books: www.gutenberg.org · Books · Photos: commons.wikimedia.org · Photos · Code: codeberg.org · Code · Music: freemusicarchive.org · Music · Archive: archive.org · Archive · Add new shortcut. "
+ },
+ {
+  "name": "The suggestions only names Kite",
+  "ok": true,
+  "untestable": false,
+  "detail": ""
+ },
+ {
+  "name": "History opens",
+  "ok": true,
+  "untestable": false,
+  "detail": "Go back · History · Clear · You’ll find your history here · You can see the pages you’ve visited or delete them from your history "
+ },
+ {
+  "name": "History only names Kite",
+  "ok": true,
+  "untestable": false,
+  "detail": ""
+ },
+ {
+  "name": "Downloads opens",
+  "ok": true,
+  "untestable": false,
+  "detail": "Go back · Downloads · Clear · 0.00 KB used by downloads · You’ll find your downloads here · You can save images and files to view offline or share in other apps "
+ },
+ {
+  "name": "Downloads only names Kite",
+  "ok": true,
+  "untestable": false,
+  "detail": ""
+ },
+ {
+  "name": "Bookmarks opens",
+  "ok": true,
+  "untestable": false,
+  "detail": "Go back · Bookmarks · Sort and view options · Create new folder · Search your bookmarks · Mobile bookmarks No bookmarks · Mobile bookmarks · 0 · Reading list No unread pages · Reading list · 0 "
+ },
+ {
+  "name": "Bookmarks only names Kite",
+  "ok": true,
+  "untestable": false,
+  "detail": ""
+ },
+ {
+  "name": "Delete browsing data opens",
+  "ok": true,
+  "untestable": false,
+  "detail": "Delete browsing data · Time range · Last 15 minutes · No sites from the last 15 minutes · 1 tab on this device · Cookies, cache, and other site data · More options · Cancel · Delete data "
+ },
+ {
+  "name": "Delete browsing data only names Kite",
+  "ok": true,
+  "untestable": false,
+  "detail": ""
+ },
+ {
+  "name": "A page opens",
+  "ok": true,
+  "untestable": false,
+  "detail": "Web View · See 2 tabs · Your connection to this site is not secure · 10.0.2.2:8099 · 2 · Customize and control Kite"
+ },
+ {
+  "name": "A page only names Kite",
+  "ok": true,
+  "untestable": false,
+  "detail": ""
+ },
+ {
+  "name": "Websites see a current version",
+  "ok": true,
+  "untestable": false,
+  "detail": "Mozilla/5.0 (Linux; Android 10; K) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/159.0.0.0 Mobile Safari/537.36"
+ },
+ {
+  "name": "History shows what was used",
+  "ok": true,
+  "untestable": false,
+  "detail": "Go back · History · Search · Clear · Today · Ad blocked, box gone · 10.0.2.2 · Remove · Coast path, day two · 10.0.2.2 · Remove · Storm season · 10.0.2.2 · Remove · Morning briefing · 10.0.2.2 · Remove · Clouds explained · 10.0.2.2 · Remove"
+ },
+ {
+  "name": "Ads are blocked on pages",
+  "ok": true,
+  "untestable": false,
+  "detail": "Go back · History · Search · Clear · Today · Ad blocked, box gone · 10.0.2.2 · Remove · Coast path, day two · 10.0.2.2 · Remove · Storm season · 10.0.2.2 · Remove · Morning briefing · 10.0.2.2 · Remove · Clouds explained · 10.0.2.2 · Remove"
+ },
+ {
+  "name": "Empty ad boxes are hidden",
+  "ok": true,
+  "untestable": false,
+  "detail": "Go back · History · Search · Clear · Today · Ad blocked, box gone · 10.0.2.2 · Remove · Coast path, day two · 10.0.2.2 · Remove · Storm season · 10.0.2.2 · Remove · Morning briefing · 10.0.2.2 · Remove · Clouds explained · 10.0.2.2 · Remove"
+ },
+ {
+  "name": "Bookmarks shows what was used",
+  "ok": true,
+  "untestable": false,
+  "detail": "Go back · Bookmarks · Sort and view options · Create new folder · Search your bookmarks · Mobile bookmarks 2 bookmarks · Mobile bookmarks · 2 · Reading list No unread pages · Reading list · 0Go back · Mobile bookmarks · Sort and view options · Create new folder · Search your bookmarks · Clouds expla"
+ },
+ {
+  "name": "Downloads shows what was used",
+  "ok": true,
+  "untestable": false,
+  "detail": "Go back · Downloads · Search · Clear · 454.15 KB used by downloads · Just now · clouds-poster.png · 454 kB • 10.0.2.2:8099 · clouds-poster.png Options"
+ },
+ {
+  "name": "A download can be slid",
+  "ok": true,
+  "untestable": false,
+  "detail": "567.5 → 237.5"
+ },
+ {
+  "name": "Boxes from a page can be closed",
+  "ok": true,
+  "untestable": false,
+  "detail": "Web View · 10.0.2.2:8099 says · Really? · Cancel · OK · Chrome is loading flags from a command-line file. Stability and security may be affected. · See 6 tabs · Your connection to this site is not secure · 10.0.2.2:8099 · 2 · Customize and control Kite"
+ },
+ {
+  "name": "The site info opens",
+  "ok": true,
+  "untestable": false,
+  "detail": "tapped: 10.0.2.2:8099 · Connection is not secure · You should not enter any sensitive information on this site (for example, passwords or credit cards), because it could be stolen by attackers. Learn more · Cookies and site data · Third-party cookies blocked · Permissions · Intrusive ads blocked · L"
+ },
+ {
+  "name": "A long press opens a menu",
+  "ok": true,
+  "untestable": false,
+  "detail": "Clouds explained · 10.0.2.2:8099/clouds · Open in new tab · Open in new tab in group · Open in private tab · Open in new window · Preview page · Copy link address · Copy link text · Download link · Add to reading list · Share link"
+ },
+ {
+  "name": "A permission question shows",
+  "ok": true,
+  "untestable": false,
+  "detail": "Web View · http://10.0.2.2:8099 wants to use your device's location · http://10.0.2.2:8099 wants to use your device's location · Precise · Exact location · Approximate · Neighborhood · Allow while visiting the site · Allow this time · Never allow · See 5 tabs · Your connection to this site is not se"
+ },
+ {
+  "name": "The menu only names Kite",
+  "ok": true,
+  "untestable": false,
+  "detail": ""
+ },
+ {
+  "name": "The menu opens",
+  "ok": true,
+  "untestable": false,
+  "detail": "Share · Save · Find · Reload · VPN · Off · Shield · 2 blocked here · Private tab · Leaves no history · Delete data · History and cookies · Bookmarks · › · History · › · Downloads · › · Block an element · › · Make it yours · › · Settings · › · More · › / New tab · Add tab to new group · Site controls · Recent tabs · Workspaces · Containers · Sync · Screenshot · Translate… · Show Reading mode · Install and create shortcut · Desktop site · Help"
+ },
+ {
+  "name": "The end of the menu only names Kite",
+  "ok": true,
+  "untestable": false,
+  "detail": ""
+ },
+ {
+  "name": "Settings opens",
+  "ok": true,
+  "untestable": false,
+  "detail": " Settings Settings Look Theme Day Night Black Auto New photo every day From Unsplash, which can see your IP address. Address bar Bottom Top Home page Toolbar shortcut Privacy Shield VPN Privacy and security Passwords Search Search engine DuckDuckGo Brave Search Startpage Mojeek Show search suggestio"
+ },
+ {
+  "name": "Settings only names Kite",
+  "ok": true,
+  "untestable": false,
+  "detail": ""
+ },
+ {
+  "name": "Make it yours opens",
+  "ok": true,
+  "untestable": false,
+  "detail": " Settings Appearance Your setup Save your setup to a file Theme, layout and every setting in one file. Keep it as a backup or move it to another computer. Save to file Load a setup file Load file On this device Theme Day Night Black Auto New photo every day From Unsplash, which can see your IP addre"
+ },
+ {
+  "name": "Make it yours only names Kite",
+  "ok": true,
+  "untestable": false,
+  "detail": ""
+ },
+ {
+  "name": "Sync opens",
+  "ok": true,
+  "untestable": false,
+  "detail": " Sync Sync Share things between your devices without an account. Everything is encrypted with AES-256 before it leaves this device, and there’s no Kite server. Start with this device Kite makes a private 12-word code. Type it on your other devices and they’ll share what you choose. Start syncing I h"
+ },
+ {
+  "name": "Sync only names Kite",
+  "ok": true,
+  "untestable": false,
+  "detail": ""
+ },
+ {
+  "name": "VPN opens",
+  "ok": true,
+  "untestable": false,
+  "detail": " VPN VPN Sends Kite’s traffic through your own Mullvad account. Other apps on this device aren’t covered. Not connected Sign in with your Mullvad account Kite has no VPN plan of its own. You bring an account from and pay Mullvad directly. mullvad.net Sign in Your number is encrypted on this device a"
+ },
+ {
+  "name": "VPN only names Kite",
+  "ok": true,
+  "untestable": false,
+  "detail": ""
+ },
+ {
+  "name": "Workspaces opens",
+  "ok": true,
+  "untestable": false,
+  "detail": " Workspaces Workspaces Each one keeps its own tabs. Switching saves the tabs in this window and opens the other set. Personal Open here · 5 tabs Edit New workspace"
+ },
+ {
+  "name": "Workspaces only names Kite",
+  "ok": true,
+  "untestable": false,
+  "detail": ""
+ },
+ {
+  "name": "Containers opens",
+  "ok": true,
+  "untestable": false,
+  "detail": " Containers Containers Each container has its own cookies and sign-ins, so you can use two accounts on one site, or keep your bank apart from everything else. Personal Open here Edit Delete Work Open here Edit Delete Banking Open here Edit Delete Shopping Open here Edit Delete New container “Open he"
+ },
+ {
+  "name": "Containers only names Kite",
+  "ok": true,
+  "untestable": false,
+  "detail": ""
+ },
+ {
+  "name": "Shield can be switched off for a site",
+  "ok": true,
+  "untestable": false,
+  "detail": "2 blocked here → Off for this site"
+ },
+ {
+  "name": "A page stays open when the phone turns dark, round 1",
+  "ok": true,
+  "untestable": false,
+  "detail": "the app was started again"
+ },
+ {
+  "name": "A page stays open when the phone turns light, round 1",
+  "ok": true,
+  "untestable": false,
+  "detail": "the app was started again"
+ },
+ {
+  "name": "A page stays open when the phone turns dark, round 2",
+  "ok": true,
+  "untestable": false,
+  "detail": "the app was started again"
+ },
+ {
+  "name": "A page stays open when the phone turns light, round 2",
+  "ok": true,
+  "untestable": false,
+  "detail": "the app was started again"
+ },
+ {
+  "name": "Android settings open",
+  "ok": true,
+  "untestable": false,
+  "detail": "Navigate up · Settings · Help · Search settings · Search settings · Basics · Search engine · DuckDuckGo · Show suggestions as you type · Address bar · Bottom · Privacy and security · Safety check · Default browser · Autofill and passwords · Advanced · Tabs and tab groups · Homepage · On"
+ },
+ {
+  "name": "Android settings, part 1 only names Kite",
+  "ok": true,
+  "untestable": false,
+  "detail": ""
+ },
+ {
+  "name": "Android settings, part 2 only names Kite",
+  "ok": true,
+  "untestable": false,
+  "detail": ""
+ },
+ {
+  "name": "Android settings, part 3 only names Kite",
+  "ok": true,
+  "untestable": false,
+  "detail": ""
+ },
+ {
+  "name": "About opens",
+  "ok": true,
+  "untestable": false,
+  "detail": "Navigate up · About Kite · Help · Application version · Kite 1.0.0 · Operating system · Android 16; sdk_gphone64_x86_64 Build/BE2A.250530.026.F3 · Legal information · Copyright 2026 The Kite Authors and The Chromium Authors. All rights reserved."
+ },
+ {
+  "name": "About only names Kite",
+  "ok": true,
+  "untestable": false,
+  "detail": ""
+ },
+ {
+  "name": "Search suggestions opens",
+  "ok": true,
+  "untestable": false,
+  "detail": "Navigate up · Show suggestions as you type · Help · Improve search suggestions · When you type in the address bar or search box, Kite sends what you type to your default search engine to get better suggestions. This is off in private tabs."
+ },
+ {
+  "name": "Search suggestions only names Kite",
+  "ok": true,
+  "untestable": false,
+  "detail": ""
+ },
+ {
+  "name": "Privacy and security opens",
+  "ok": true,
+  "untestable": false,
+  "detail": "Navigate up · Privacy and security · Help · Privacy · Delete browsing data · Delete history, cookies, site data, cache… · Third-party cookies · Third-party cookies are blocked · Send a “Do Not Track” request · Off · Preload pages · No preloading · Lock private tabs when you leave Kite · Turn on scre"
+ },
+ {
+  "name": "Privacy and security only names Kite",
+  "ok": true,
+  "untestable": false,
+  "detail": ""
+ },
+ {
+  "name": "The tab overview opens",
+  "ok": true,
+  "untestable": false,
+  "detail": "5 tabs · 5 standard tabs · 5 · No private tabs · 0 · Clouds explained · Close Clouds explained tab · Morning briefing · Close Morning briefing tab · Storm season · Close Storm season tab · Coast path, day two · Close Coast path, day two tab · Ad blocked, box gone · Close Ad blocked, box gone tab · C"
+ },
+ {
+  "name": "The tab overview only names Kite",
+  "ok": true,
+  "untestable": false,
+  "detail": ""
+ },
+ {
+  "name": "The private tabs only names Kite",
+  "ok": true,
+  "untestable": false,
+  "detail": ""
+ },
+ {
+  "name": "Done leaves the tab overview",
+  "ok": true,
+  "untestable": false,
+  "detail": "Web View · See 5 tabs · Your connection to this site is not secure · 10.0.2.2:8099 · 2 · Customize and control Kite"
+ },
+ {
+  "name": "A private tab opens",
+  "ok": true,
+  "untestable": false,
+  "detail": "New private tab · You’ve gone Incognito · Others who use this device won’t see your activity, so you can browse more privately. This won't change how data is collected by websites you visit and the services they use, including Google. Downloads, bookmarks and reading list items will be saved. · Kite"
+ },
+ {
+  "name": "A private tab only names Kite",
+  "ok": true,
+  "untestable": false,
+  "detail": ""
+ },
+ {
+  "name": "A website on the internet opens",
+  "ok": true,
+  "untestable": false,
+  "detail": "Web View · See 6 tabs · Connection is secure · example.com · Customize and control Kite"
+ },
+ {
+  "name": "Pages see a current version",
+  "ok": true,
+  "untestable": false,
+  "detail": "{\"agent\":\"Mozilla/5.0 (Linux; Android 10; K) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/159.0.0.0 Mobile Safari/537.36\",\"languages\":[\"en-US\",\"en\"]}"
+ },
+ {
+  "name": "The page itself says the ad is gone",
+  "ok": true,
+  "untestable": false,
+  "detail": "Ad blocked, box gone / none"
+ },
+ {
+  "name": "Tracking codes are removed from links on Android",
+  "ok": true,
+  "untestable": false,
+  "detail": "http://10.0.2.2:8099/clouds?x=1"
+ },
+ {
+  "name": "Inside settings",
+  "ok": true,
+  "untestable": false,
+  "detail": ""
+ },
+ {
+  "name": "Inside passwords",
+  "ok": true,
+  "untestable": false,
+  "detail": ""
+ },
+ {
+  "name": "Inside vpn",
+  "ok": true,
+  "untestable": false,
+  "detail": ""
+ },
+ {
+  "name": "Inside sync",
+  "ok": true,
+  "untestable": false,
+  "detail": ""
+ },
+ {
+  "name": "Inside workspaces",
+  "ok": true,
+  "untestable": false,
+  "detail": ""
+ },
+ {
+  "name": "Inside containers",
+  "ok": true,
+  "untestable": false,
+  "detail": ""
+ },
+ {
+  "name": "Inside whats-new",
+  "ok": true,
+  "untestable": false,
+  "detail": ""
+ },
+ {
+  "name": "Inside settings#start",
+  "ok": true,
+  "untestable": false,
+  "detail": ""
+ },
+ {
+  "name": "Inside settings#profiles",
+  "ok": true,
+  "untestable": false,
+  "detail": ""
+ },
+ {
+  "name": "Inside settings#appearance",
+  "ok": true,
+  "untestable": false,
+  "detail": ""
+ },
+ {
+  "name": "Inside settings#newtab",
+  "ok": true,
+  "untestable": false,
+  "detail": ""
+ },
+ {
+  "name": "Inside settings#tabs",
+  "ok": true,
+  "untestable": false,
+  "detail": ""
+ },
+ {
+  "name": "Inside settings#shield",
+  "ok": true,
+  "untestable": false,
+  "detail": ""
+ },
+ {
+  "name": "Inside settings#privacy",
+  "ok": true,
+  "untestable": false,
+  "detail": ""
+ },
+ {
+  "name": "Inside settings#passwords",
+  "ok": true,
+  "untestable": false,
+  "detail": ""
+ },
+ {
+  "name": "Inside settings#vpn",
+  "ok": true,
+  "untestable": false,
+  "detail": ""
+ },
+ {
+  "name": "Inside settings#sync",
+  "ok": true,
+  "untestable": false,
+  "detail": ""
+ },
+ {
+  "name": "Inside settings#search",
+  "ok": true,
+  "untestable": false,
+  "detail": ""
+ },
+ {
+  "name": "Inside settings#extensions",
+  "ok": true,
+  "untestable": false,
+  "detail": ""
+ },
+ {
+  "name": "Inside settings#languages",
+  "ok": true,
+  "untestable": false,
+  "detail": ""
+ },
+ {
+  "name": "Inside settings#downloads",
+  "ok": true,
+  "untestable": false,
+  "detail": ""
+ },
+ {
+  "name": "Inside settings#performance",
+  "ok": true,
+  "untestable": false,
+  "detail": ""
+ },
+ {
+  "name": "Inside settings#system",
+  "ok": true,
+  "untestable": false,
+  "detail": ""
+ },
+ {
+  "name": "Inside settings#about",
+  "ok": true,
+  "untestable": false,
+  "detail": ""
+ },
+ {
+  "name": "The app itself never crashed",
+  "ok": true,
+  "untestable": false,
+  "detail": "0 times"
+ },
+ {
+  "name": "Kite always answered",
+  "ok": true,
+  "untestable": false,
+  "detail": ""
+ },
+ {
+  "name": "No page crashed",
+  "ok": true,
+  "untestable": false,
+  "detail": "0 page crashes"
+ }
+]
