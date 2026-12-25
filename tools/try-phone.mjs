@@ -928,6 +928,10 @@ async function tabletTour() {
     await look('t11-dark-page');
     for (const [name, pattern] of [['settings', /^settings$/i], ['history', /^history$/i], ['downloads', /^downloads$/i]]) {
       await press(pattern, 3500);
+      if (name === 'settings') {
+        check('Dark settings on the tablet', /privacy/i.test(await windowText(name)), 'the card stayed empty');
+        await sleep(1000);
+      }
       picture(`t11-dark-${name}`);
       await back(1500);
     }

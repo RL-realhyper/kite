@@ -12,3 +12,4 @@ continue 51691065385 2026-12-25 Pages in their own window, slide downloads
 continue 51691065385 2026-12-25 All pages as in the prototype, with the storage line
 continue 51691065385 2026-12-25 Every download as a row, pages slide in
 continue 51699369856 2026-12-25 No request to Google at the first start
+continue 51699369856 2026-12-25 Draw websites on tablets after every start

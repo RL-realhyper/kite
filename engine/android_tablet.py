@@ -153,9 +153,50 @@ TABS_BUTTON = """        <org.chromium.chrome.browser.toolbar.top.ToggleTabStack
             android:id="@+id/tab_switcher_button"
 """
 
-UPGRADES = {}
+ROUND_PAGE_INCLUDES = """#include "ui/base/device_form_factor.h"
+#include "ui/gfx/geometry/rounded_corners_f.h"
+#include "ui/gfx/geometry/size.h"
+"""
+ROUND_PAGE = """constexpr float kTabletPageCorner = 22.f;
+
+void RoundTabletPage(cc::slim::Layer* page,
+                     cc::slim::Layer* window,
+                     TabAndroid* tab,
+                     float x,
+                     float y) {
+  if (ui::GetDeviceFormFactor() != ui::DEVICE_FORM_FACTOR_TABLET || !window ||
+      !tab || !tab->web_contents() || !tab->web_contents()->GetNativeView()) {
+    return;
+  }
+  const float radius =
+      kTabletPageCorner * tab->web_contents()->GetNativeView()->GetDipScale();
+  page->SetBounds(gfx::Size(window->bounds().width() - static_cast<int>(x),
+                            window->bounds().height() - static_cast<int>(y)));
+  page->SetRoundedCorner(gfx::RoundedCornersF(radius, radius, 0.f, 0.f));
+}
+
+"""
+ROUND_PAGE_CALL = """  RoundTabletPage(content_layer_->layer().get(), layer_->RootLayer(),
+                  tab_content_manager_->GetTab(id), x, y);
+"""
+
+UPGRADES = {
+    "chrome/browser/android/compositor/scene_layer/static_tab_scene_layer.cc": [
+        (ROUND_PAGE_INCLUDES, ""),
+        (ROUND_PAGE, ""),
+        (ROUND_PAGE_CALL, ""),
+    ],
+}
 
 EDITS = {
+    f"{HOME}/compositor/CompositorView.java": [
+        (
+            "    private boolean shouldUseFluidResize() {\n"
+            "        return DeviceFormFactor.isNonMultiDisplayContextOnTablet(getContext());\n",
+            "    private boolean shouldUseFluidResize() {\n        return false;\n",
+        ),
+        ("import org.chromium.ui.base.DeviceFormFactor;\n", ""),
+    ],
     f"{HOME}/compositor/CompositorViewHolder.java": [
         (
             "import org.chromium.chrome.browser.layouts.EventFilter.EventType;\n",

@@ -723,6 +723,7 @@ export const changelog: ChangelogRelease[] = [
                 'Android phones: Settings and every Kite page fill the screen with a back arrow and no address bar',
                 'Android tablets: History, Bookmarks, Downloads, Settings, passwords and every Kite page open in a floating card on the right, over the page you were on. Tap next to it and it slides away','The version page shows Kite’s own number first'],
               Fixed: [
+                'Android: the site card has round corners at the bottom too',
                 'Android tablets: the floating pages have exactly the same corners as the page behind them',
                 'The glass bar on phones shows the page through it right after loading',
                 'About Kite in Settings shows the kite instead of Chromium’s logo','The page that shows up when a site crashes is dark at night'],
@@ -881,7 +882,8 @@ export const changelog: ChangelogRelease[] = [
             date: '2026-12-25',
             changes: {
               Added: ['Every round of checks now records who Kite talks to by itself. On Linux that is only getkite.pages.dev, for its own updates'],
-              Fixed: ['Kite for Android tells websites its real, current engine version; until now they were told version 1, which many sites refuse'],
+              Fixed: [
+                'Android tablets: websites could stay empty after Kite started or after the tablet was turned','Kite for Android tells websites its real, current engine version; until now they were told version 1, which many sites refuse'],
             },
           },
           {

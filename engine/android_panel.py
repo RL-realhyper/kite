@@ -31,6 +31,16 @@ KEPT_TEXT = """        String keptText =
 """
 
 UPGRADES = {
+    "chrome/android/chrome_java_sources.gni": [
+        (
+            '  "java/src/org/chromium/chrome/browser/kite/KiteNearby.java",\n'
+            '  "java/src/org/chromium/chrome/browser/kite/KitePageActivity.java",\n'
+            '  "java/src/org/chromium/chrome/browser/kite/KitePages.java",\n'
+            '  "java/src/org/chromium/chrome/browser/kite/KitePanelWindow.java",\n',
+            '  "java/src/org/chromium/chrome/browser/kite/KiteNearby.java",\n'
+            '  "java/src/org/chromium/chrome/browser/kite/KitePages.java",\n',
+        ),
+    ],
     f"{DOWNLOADS_HOME}/list/DateOrderedListView.java": [
         (
             "        mView.addItemDecoration(\n"
@@ -159,10 +169,10 @@ FORGET = """    private void onForgetItem(OfflineItem item) {
 EDITS = {
     "chrome/android/chrome_java_sources.gni": [
         (
-            '  "java/src/org/chromium/chrome/browser/kite/KitePages.java",\n',
+            '  "java/src/org/chromium/chrome/browser/ntp/IncognitoDescriptionView.java",\n',
             '  "java/src/org/chromium/chrome/browser/kite/KitePageActivity.java",\n'
-            '  "java/src/org/chromium/chrome/browser/kite/KitePages.java",\n'
-            '  "java/src/org/chromium/chrome/browser/kite/KitePanelWindow.java",\n',
+            '  "java/src/org/chromium/chrome/browser/kite/KitePanelWindow.java",\n'
+            '  "java/src/org/chromium/chrome/browser/ntp/IncognitoDescriptionView.java",\n',
         ),
     ],
     "chrome/android/chrome_java_resources.gni": [

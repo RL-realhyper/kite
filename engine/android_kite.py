@@ -18,6 +18,7 @@ from kite_font import FONT_SHA256, FONT_URL, fetch_font
 from textfiles import read, write
 
 PARTS = (android_phone, android_glass, android_home, android_tablet, android_lists, android_settings, android_quiet, android_polish, android_panel)
+FILE_LISTS = ("chrome/android/chrome_java_sources.gni", "chrome/android/chrome_java_resources.gni")
 PALETTE_FILE = "ui/android/java/res/values/color_palette.xml"
 ADDRESS_BAR_FILE = "chrome/browser/ui/android/toolbar/java/src/org/chromium/chrome/browser/toolbar/settings/AddressBarPreference.java"
 TOP_DEFAULT = """    private static final @ToolbarPositionAndSource int DEFAULT_POSITION_AND_SOURCE =
@@ -534,48 +535,9 @@ SHAPE_EDITS = {
     ],
 }
 
-PAGE_LAYER = "chrome/browser/android/compositor/scene_layer/static_tab_scene_layer.cc"
 PAGE_LAYOUT = "chrome/android/java/src/org/chromium/chrome/browser/compositor/layouts/StaticLayout.java"
 PAGE_HOLDER = "chrome/android/java/src/org/chromium/chrome/browser/compositor/CompositorViewHolder.java"
 TABLET_EDITS = {
-    PAGE_LAYER: [
-        (
-            '#include "ui/android/view_android.h"\n',
-            '#include "ui/android/view_android.h"\n#include "ui/base/device_form_factor.h"\n'
-            '#include "ui/gfx/geometry/rounded_corners_f.h"\n#include "ui/gfx/geometry/size.h"\n',
-        ),
-        (
-            "namespace {\n\nstatic bool LayerDraws(",
-            """namespace {
-
-constexpr float kTabletPageCorner = 22.f;
-
-void RoundTabletPage(cc::slim::Layer* page,
-                     cc::slim::Layer* window,
-                     TabAndroid* tab,
-                     float x,
-                     float y) {
-  if (ui::GetDeviceFormFactor() != ui::DEVICE_FORM_FACTOR_TABLET || !window ||
-      !tab || !tab->web_contents() || !tab->web_contents()->GetNativeView()) {
-    return;
-  }
-  const float radius =
-      kTabletPageCorner * tab->web_contents()->GetNativeView()->GetDipScale();
-  page->SetBounds(gfx::Size(window->bounds().width() - static_cast<int>(x),
-                            window->bounds().height() - static_cast<int>(y)));
-  page->SetRoundedCorner(gfx::RoundedCornersF(radius, radius, 0.f, 0.f));
-}
-
-static bool LayerDraws(""",
-        ),
-        (
-            "  content_layer_->layer()->SetIsDrawable(true);\n",
-            """  content_layer_->layer()->SetIsDrawable(true);
-  RoundTabletPage(content_layer_->layer().get(), layer_->RootLayer(),
-                  tab_content_manager_->GetTab(id), x, y);
-""",
-        ),
-    ],
     PAGE_LAYOUT: [
         (
             "        mModel.set(LayoutTab.BACKGROUND_COLOR, ThemeUtils.getBackgroundColor(tab));\n",
@@ -1133,6 +1095,11 @@ def redesign(src, kite):
         for name, edits in part.EDITS.items():
             for old, new in edits:
                 replace_once(src / name, old, new)
+    for name in FILE_LISTS:
+        lines = [line for line in read(src / name).splitlines() if line.strip().startswith('"java/')]
+        twice = sorted({line.strip() for line in lines if lines.count(line) > 1})
+        if twice:
+            raise AndroidKiteError(f"{name} names a file twice: {' '.join(twice)[:300]}")
 
 
 def use_translate_drawing(src, kite):

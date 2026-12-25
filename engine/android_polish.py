@@ -10,7 +10,19 @@ JAVA = {}
 
 FILES = {}
 
+ROUND_CARD = """                    setBackground(new InsetDrawable(background, gap));
+                    setClipToOutline(true);
+                    setPadding(gap, gap + corner / 2, gap, gap + corner / 2);
+"""
+
 UPGRADES = {
+    SITE_CARD: [
+        (
+            "                    setBackground(new InsetDrawable(background, gap));\n"
+            "                    setPadding(gap, gap + corner / 2, gap, gap + corner / 2);\n",
+            ROUND_CARD,
+        ),
+    ],
     f"{TAB_UI}/TabListMediator.java": [
         (
             '            return TextUtils.isEmpty(url) ? "" : url.replaceFirst("^chrome://(kite/)?", "kite://");\n',
@@ -121,8 +133,7 @@ EDITS = {
             "                    background.setColor(KitePage.card(getContext()));\n"
             "                    background.setStroke(\n"
             "                            KitePage.dp(getContext(), 1), KitePage.line(getContext()));\n"
-            "                    setBackground(new InsetDrawable(background, gap));\n"
-            "                    setPadding(gap, gap + corner / 2, gap, gap + corner / 2);\n",
+            + ROUND_CARD,
         ),
         (
             "import android.graphics.drawable.GradientDrawable;\n",
