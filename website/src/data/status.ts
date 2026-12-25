@@ -1,6 +1,6 @@
 export type State = 'works' | 'broken' | 'written' | 'planned' | 'none';
 
-export const updated = '23 December 2026';
+export const updated = '25 December 2026';
 
 export const systems = ['Linux', 'Windows', 'macOS', 'Android'] as const;
 
@@ -16,23 +16,24 @@ const desktop = (linux: State, others: State, android: State): State[] => [linux
 
 export const groups: { title: string; rows: { label: string; note?: string; states: State[] }[] }[] = [
   { title: 'The browser', rows: [
-    { label: 'Starts and opens websites', note: 'On Windows we have seen it install and start. Opening websites there hasn’t been checked yet.', states: desktop('works', 'written', 'written') },
-    { label: 'Kite’s own installer', note: 'On a clean Windows computer it installs, updates and repairs Kite. Moving Kite to another folder failed in our last test. Linux has packages instead.', states: ['none', 'broken', 'written', 'none'] },
-    { label: 'Kite’s new tab page', states: desktop('works', 'written', 'written') },
-    { label: 'Themes and Kite’s settings page', states: desktop('works', 'written', 'written') },
+    { label: 'Starts and opens websites', note: 'On Windows and macOS with both kinds of processors, on Android on a phone and a tablet.', states: desktop('works', 'works', 'works') },
+    { label: 'Kite’s own installer', note: 'On a clean Windows computer it installs, updates, repairs, moves and removes Kite. On a Mac the disk image opens and the copied app starts. Linux has packages instead.', states: ['none', 'works', 'works', 'none'] },
+    { label: 'Kite’s new tab page', states: desktop('works', 'works', 'works') },
+    { label: 'Themes and Kite’s settings page', note: 'Switching between day and night was checked on Linux and Android.', states: desktop('works', 'works', 'works') },
     { label: 'Cards for Shield, the VPN, workspaces and downloads', note: 'They open under their buttons.', states: desktop('works', 'written', 'none') },
-    { label: 'Kite’s downloads page', note: 'The live speed hasn’t been checked yet.', states: desktop('works', 'written', 'planned') },
+    { label: 'Kite’s downloads page', note: 'The live speed hasn’t been checked yet.', states: ['works', 'works', 'written', 'works'] },
     { label: 'Workspaces', note: 'The page opens on Linux. Switching between sets of tabs hasn’t been checked yet.', states: desktop('written', 'written', 'written') },
-    { label: 'Screenshot tool', states: desktop('written', 'written', 'written') },
+    { label: 'Screenshot tool', states: desktop('works', 'written', 'written') },
     { label: 'Profiles and languages in Kite’s settings', states: desktop('written', 'written', 'none') },
     { label: 'Kite’s pages in other languages', states: desktop('written', 'written', 'written') },
   ] },
   { title: 'Privacy', rows: [
-    { label: 'Ad and tracker blocking', note: 'Checked with a well-known ad server.', states: desktop('works', 'written', 'written') },
-    { label: 'No empty boxes where ads were', states: desktop('works', 'written', 'written') },
+    { label: 'Talking to nobody but Kite’s own update address', note: 'We recorded everything a fresh Kite sends by itself. On Linux it was only getkite.pages.dev, to look for updates.', states: desktop('works', 'written', 'written') },
+    { label: 'Ad and tracker blocking', note: 'Checked with a well-known ad server.', states: desktop('works', 'works', 'works') },
+    { label: 'No empty boxes where ads were', states: desktop('works', 'works', 'written') },
     { label: 'YouTube without ads', note: 'It worked in our tests in another Chromium browser, not inside Kite yet.', states: desktop('written', 'written', 'written') },
-    { label: 'Fingerprinting protection', states: desktop('works', 'written', 'written') },
-    { label: 'Tracking codes removed from links', states: desktop('works', 'written', 'written') },
+    { label: 'Fingerprinting protection', states: desktop('works', 'works', 'written') },
+    { label: 'Tracking codes removed from links', states: desktop('works', 'works', 'written') },
     { label: 'Hiding any part of a page', states: desktop('written', 'written', 'written') },
     { label: 'Mullvad VPN', note: 'The tunnel passes our tests outside the browser. It hasn’t been tried with a real account.', states: desktop('written', 'written', 'written') },
   ] },
@@ -41,9 +42,9 @@ export const groups: { title: string; rows: { label: string; note?: string; stat
     { label: 'Sync without an account', states: desktop('written', 'written', 'written') },
     { label: 'Chrome Web Store extensions', note: 'The store opens on Linux and is allowed to install. We haven’t installed an extension in a test yet.', states: desktop('written', 'written', 'none') },
     { label: 'Translating pages', note: 'In our last test on Linux a German page turned into English on the device. You can’t use it yet, because we haven’t put the language files online.', states: desktop('works', 'written', 'written') },
-    { label: 'Container tabs', note: 'Containers keep their cookies apart. In our last test a link that opened in a new tab left its container. The fix is in the next build and still has to be tested.', states: desktop('broken', 'written', 'written') },
+    { label: 'Container tabs', note: 'Containers keep their cookies apart, also for links that open in a new tab.', states: desktop('works', 'written', 'written') },
     { label: 'Password saving', states: desktop('works', 'written', 'written') },
     { label: 'Saving your settings to a file', states: desktop('written', 'written', 'written') },
-    { label: 'Automatic updates', note: 'On Android, Kite tells you about a new version and you tap to install it.', states: desktop('written', 'written', 'written') },
+    { label: 'Automatic updates', note: 'On Windows a signed update arrives, a changed one is refused, and your tabs come back. On Android, Kite tells you about a new version and you tap to install it.', states: ['written', 'works', 'written', 'written'] },
   ] },
 ];

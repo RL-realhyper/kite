@@ -1055,6 +1055,7 @@ export const changelog: ChangelogRelease[] = [
           {
             date: '2026-12-25',
             changes: {
+              Changed: ['The status page shows what tonight’s checks on Windows, macOS, Linux and Android proved'],
               Fixed: ['The key for checking downloads can be downloaded from the guide'],
             },
           },
