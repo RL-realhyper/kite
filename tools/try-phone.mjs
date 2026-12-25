@@ -446,7 +446,7 @@ const DOOR = 9333;
 async function insidePage(wanted) {
   adb('forward', `tcp:${DOOR}`, 'localabstract:chrome_devtools_remote');
   const list = wanted ? [] : await (await fetch(`http://127.0.0.1:${DOOR}/json`)).json();
-  const target = wanted ?? list.find(({ type }) => type === 'page');
+  const target = wanted ?? list.find(({ type, url }) => type === 'page' && url.startsWith(TEST_PAGE)) ?? list.find(({ type }) => type === 'page');
   if (!target) throw new Error('no page to look into');
   const socket = new WebSocket(target.webSocketDebuggerUrl);
   await new Promise((done, fail) => { socket.onopen = done; socket.onerror = () => fail(new Error('the page did not answer')); });
@@ -550,8 +550,55 @@ async function switchColours(rounds) {
 
 const SIZES = "JSON.stringify({ wide: innerWidth, high: innerHeight, scale: devicePixelRatio, shown: document.visibilityState, body: document.body.getBoundingClientRect().width, top: scrollY, zoom: visualViewport.scale, offset: visualViewport.offsetTop })";
 
+const PAGE_GREEN = [29, 122, 95];
+const STARTS = 4;
+
+function pageIsDrawn() {
+  const raw = execFileSync('adb', ['exec-out', 'screencap'], { maxBuffer: 1 << 27 });
+  const first = raw.length - raw.readUInt32LE(0) * raw.readUInt32LE(4) * 4;
+  let green = 0;
+  let seen = 0;
+  for (let at = first; at < raw.length - 3; at += 388) {
+    seen++;
+    if (PAGE_GREEN.every((value, index) => Math.abs(raw[at + index] - value) < 8)) green++;
+  }
+  return green / seen > 0.02;
+}
+
+async function lookAtEmptyPage(name) {
+  picture(`r-${name}-empty`);
+  writeFileSync(join(folder, `r-${name}-layers.txt`), shell('dumpsys SurfaceFlinger'));
+  const attempts = [
+    ['the sidebar button', () => press(/show or hide the sidebar/i, 2500)],
+    ['the sidebar button again', () => press(/show or hide the sidebar/i, 2500)],
+    ['leaving and coming back', async () => {
+      shell('input keyevent 3');
+      await sleep(2500);
+      shell(`monkey -p ${packageName} -c android.intent.category.LAUNCHER 1`);
+      await sleep(5000);
+    }],
+  ];
+  for (const [what, attempt] of attempts) {
+    await attempt();
+    notes.push(`${name}, after ${what}: ${pageIsDrawn() ? 'drawn' : 'still empty'}`);
+  }
+}
+
+async function startAgainAndAgain() {
+  let drawn = 0;
+  for (let turn = 1; turn <= STARTS; turn++) {
+    await start('', TEST_PAGE);
+    await until(has(/Kite on a phone|Ad blocked|Your connection/), 25000);
+    await sleep(4000);
+    if (pageIsDrawn()) drawn++;
+    else await lookAtEmptyPage(`start-${turn}`);
+  }
+  check('The page shows after every start', drawn === STARTS, `${drawn} of ${STARTS}`);
+}
+
 async function turnedPage(name) {
   picture(`r-${name}`);
+  check(`The page shows: ${name}`, pageIsDrawn(), 'the page area is empty');
   const page = await insidePage();
   const sizes = await page.run(SIZES);
   const frames = await page.run('new Promise((done) => { let count = 0; const end = Date.now() + 1000; const next = () => { count++; Date.now() < end ? requestAnimationFrame(next) : done(count); }; next(); setTimeout(() => done(count), 2500); })');
@@ -572,9 +619,7 @@ async function turnedTour() {
     await turn(false);
   }
   await firstStart();
-  await start('', TEST_PAGE);
-  await until(has(/Kite on a phone|Ad blocked|Your connection/), 25000);
-  await sleep(6000);
+  await startAgainAndAgain();
   await turnedPage('1-before');
   await turn(isWide);
   await sleep(1500);
@@ -650,8 +695,8 @@ async function phoneTour() {
     check('Boxes from a page can be closed', /Really/.test(words(asked)) && !/Really/.test(words(items())), words(asked));
   });
   if (!translated) await step('Small windows over a page', async () => {
-    openPage();
-    await sleep(5000);
+    await start(`--unsafely-treat-insecure-origin-as-secure=${TEST_PAGE.replace(/\/$/, '')}`, TEST_PAGE);
+    await sleep(4000);
     const hasIcon = await pressSiteIcon();
     const info = await look('4-site-info');
     const isOpen = /permissions|cookies|site settings/i.test(words(info));
@@ -661,8 +706,9 @@ async function phoneTour() {
     check('A long press opens a menu', /new tab|copy/i.test(words(held)), words(held));
     await tap(spotOnPage('find'), 2500);
     const asked = await look('4-permission');
-    check('A permission question shows', /location/i.test(words(asked)), words(asked));
-    await back(1200);
+    const isAsking = /location/i.test(words(asked));
+    check('A permission question shows', isAsking, words(asked));
+    if (isAsking) await back(1200);
     await typeAddress('4-typing');
   });
   await step('The menu opens', async () => {
