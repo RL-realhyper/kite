@@ -21,8 +21,42 @@ concurrency:
   cancel-in-progress: false
 
 jobs:
+  late:
+    name: Late builds
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    continue-on-error: true
+    env:
+      GH_TOKEN: ${{ github.token }}
+      GH_REPO: ${{ github.repository }}
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          ref: main
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 24
+      - name: Read plan
+        id: plan
+        run: node tools/release-day.mjs plan
+      - name: Stop builds
+        if: steps.plan.outputs.version != ''
+        run: |
+          stopped=no
+          for build in linux-x64 linux-arm64 windows-x64 windows-arm64 macos-x64 macos-arm64 android-x64 android-arm64; do
+            for run in $(gh api "repos/${GH_REPO}/actions/workflows/kite-${build}.yml/runs?per_page=5" --jq '.workflow_runs[] | select(.status != "completed") | .id'); do
+              if [ "${{ steps.plan.outputs.mode }}" = real ]; then
+                gh run cancel "${run}" && stopped=yes
+                echo "::notice title=Stopped::${build} ${run} was too late for this release"
+              else
+                echo "::notice title=Still building::${build} ${run} would be stopped on the day"
+              fi
+            done
+          done
+          [ "${stopped}" = no ] || sleep 90
   draft:
     name: Check files
+    needs: late
     uses: ./.github/workflows/draft-files.yml
   release:
     name: Release
