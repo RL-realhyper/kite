@@ -26,7 +26,9 @@ capture.stdout.on('data', (data) => { traffic += data.toString('latin1'); });
 await sleep(2500);
 
 const netLog = `${folder}/net-log.json`;
-const kite = spawn('sudo', ['-u', user, 'env', `HOME=/home/${user}`, `DISPLAY=${process.env.DISPLAY}`, program, '--no-sandbox', '--enable-logging=stderr', '--log-level=0', `--remote-debugging-port=${PORT}`, `--user-data-dir=/home/${user}/profile`, '--window-size=1280,860', `--log-net-log=${netLog}`], { stdio: ['ignore', 'pipe', 'pipe'] });
+const home = `/home/${user}`;
+const places = [`HOME=${home}`, `XDG_CONFIG_HOME=${home}/.config`, `XDG_CACHE_HOME=${home}/.cache`, `XDG_DATA_HOME=${home}/.local/share`, `DISPLAY=${process.env.DISPLAY}`];
+const kite = spawn('sudo', ['-u', user, 'env', ...places, program, '--no-sandbox', '--enable-logging=stderr', '--log-level=0', `--remote-debugging-port=${PORT}`, `--user-data-dir=${home}/profile`, '--window-size=1280,860', `--log-net-log=${netLog}`], { stdio: ['ignore', 'pipe', 'pipe'] });
 let said = '';
 for (const stream of [kite.stdout, kite.stderr]) stream.on('data', (data) => { said = (said + data).slice(-3000); });
 kite.on('exit', (code, signal) => { said += `\nstopped: ${code} ${signal}`; });

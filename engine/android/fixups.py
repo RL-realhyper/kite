@@ -209,22 +209,32 @@ def shield_every_site(src):
     return "Shield blocks ads and trackers on every site"
 
 
-REAL_NUMBERS = (
-    (
-        "base/version_info/version_info.cc",
-        "  return base::android::apk_info::package_version_name();\n",
-        "  return PRODUCT_VERSION;\n",
-    ),
-    (
-        "chrome/browser/android/preferences/about_settings_bridge.cc",
-        "version_info::GetVersionNumber()},",
-        "base::android::apk_info::package_version_name()},",
-    ),
+ENGINE_NUMBER = "base/version_info/version_info.cc"
+APP_NUMBERS = ("base::android::apk_info::package_version_name()", "PRODUCT_VERSION")
+ABOUT_NUMBER = (
+    "chrome/browser/android/preferences/about_settings_bridge.cc",
+    "version_info::GetVersionNumber()},",
+    "base::android::apk_info::package_version_name()},",
 )
 
 
+def engine_number(src):
+    lines = (src / "chrome/VERSION").read_text(encoding="utf-8").split()
+    parts = dict(line.split("=", 1) for line in lines)
+    return ".".join(parts[name] for name in ("MAJOR", "MINOR", "BUILD", "PATCH"))
+
+
 def websites_see_the_real_engine(src):
-    for name, old, new in REAL_NUMBERS + tuple(kite_version_page.OWN_NUMBER):
+    path = src / ENGINE_NUMBER
+    text = path.read_text(encoding="utf-8")
+    number = f'  return "{engine_number(src)}";\n'
+    for name in APP_NUMBERS:
+        text = text.replace(f"  return {name};\n", number)
+    if text.count(number) != 1:
+        raise FixupError("version_info.cc changed; review the version number")
+    if text != path.read_text(encoding="utf-8"):
+        path.write_text(text, encoding="utf-8", newline="\n")
+    for name, old, new in (ABOUT_NUMBER, *kite_version_page.OWN_NUMBER):
         path = src / name
         text = path.read_text(encoding="utf-8")
         if new in text and old not in text.replace(new, ""):

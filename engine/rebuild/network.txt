@@ -1,1 +1,2 @@
 51684567362 2026-12-25 Who Kite talks to by itself, with its log
+51684567362 2026-12-25 Who Kite talks to, with its own home folder
