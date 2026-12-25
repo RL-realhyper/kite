@@ -883,7 +883,7 @@ export const changelog: ChangelogRelease[] = [
             changes: {
               Added: ['Every round of checks now records who Kite talks to by itself. On Linux that is only getkite.pages.dev, for its own updates'],
               Fixed: [
-                'Android tablets: websites could stay empty after Kite started or after the tablet was turned','Kite for Android tells websites its real, current engine version; until now they were told version 1, which many sites refuse'],
+                'Android tablets: websites could stay empty after a start, in a new tab or after turning the tablet','Kite for Android tells websites its real, current engine version; until now they were told version 1, which many sites refuse'],
             },
           },
           {
