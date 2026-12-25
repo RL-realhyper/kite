@@ -3,6 +3,7 @@ import { mkdirSync, mkdtempSync, writeFileSync } from 'node:fs';
 import { createServer } from 'node:http';
 import { tmpdir } from 'node:os';
 import { join } from 'node:path';
+import { CATEGORIES, OWN_PAGES, lookInside } from './read-page.mjs';
 
 const [program, shots = 'shots', name = 'desktop'] = process.argv.slice(2);
 const PORT = 9335;
@@ -35,7 +36,14 @@ async function connect(target) {
   await new Promise((done, fail) => { socket.onopen = done; socket.onerror = fail; });
   let id = 0;
   const waiting = new Map();
-  socket.onmessage = ({ data }) => { const message = JSON.parse(data); waiting.get(message.id)?.(message.result); waiting.delete(message.id); };
+  const problems = [];
+  socket.onmessage = ({ data }) => {
+    const message = JSON.parse(data);
+    if (message.method === 'Runtime.exceptionThrown') problems.push(message.params.exceptionDetails.exception?.description ?? message.params.exceptionDetails.text);
+    if (message.method === 'Runtime.consoleAPICalled' && message.params.type === 'error') problems.push(message.params.args.map(({ value, description }) => value ?? description).join(' '));
+    waiting.get(message.id)?.(message.result);
+    waiting.delete(message.id);
+  };
   const send = (method, params = {}) => new Promise((done) => {
     const mine = ++id;
     waiting.set(mine, done);
@@ -51,7 +59,13 @@ async function connect(target) {
     const reply = await send('Page.captureScreenshot', { format: 'png' });
     if (reply?.data) writeFileSync(join(shots, `${name}-${title}.png`), Buffer.from(reply.data, 'base64'));
   };
-  return { run, go, picture };
+  await send('Runtime.enable');
+  const resize = async (width) => {
+    if (width) await send('Emulation.setDeviceMetricsOverride', { width, height: 860, deviceScaleFactor: 0, mobile: false });
+    else await send('Emulation.clearDeviceMetricsOverride');
+    await sleep(700);
+  };
+  return { run, go, picture, resize, problems };
 }
 
 const TEXT = `(()=>{const read=(root)=>[...root.querySelectorAll('*')].reduce((all,each)=>all+(each.shadowRoot?read(each.shadowRoot):''),root.innerText??root.textContent??'');return read(document.body??document.documentElement)})()`;
@@ -122,6 +136,10 @@ if (open.length) {
     const reply = await tab.run(`new Promise(d=>{const s=document.createElement('script');s.src='https://securepubads.g.doubleclick.net/tag/js/gpt.js';s.onload=()=>d('loaded');s.onerror=()=>d('blocked');document.head.append(s);setTimeout(()=>d('no answer'),9000)})`);
     check('Ad servers are blocked', reply === 'blocked', reply);
   });
+  await step('Every Kite page from the inside', () => lookInside({
+    urls: [...OWN_PAGES, ...CATEGORIES, 'chrome://history/', 'chrome://bookmarks/', 'chrome://downloads/', 'chrome://extensions/', 'chrome://password-manager/passwords'],
+    go: (url) => tab.go(url, 2200), run: tab.run, resize: tab.resize, widths: [0, 900, 620], problems: tab.problems, check, picture: (title) => tab.picture(`inside-${title}`),
+  }));
   await step('Kite is still running at the end', async () => check('Kite is still running at the end', !stopped, stopped));
 }
 child.kill();

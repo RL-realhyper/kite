@@ -2,6 +2,7 @@ import { execFileSync, spawn, spawnSync } from 'node:child_process';
 import { createServer } from 'node:http';
 import { createWriteStream, mkdirSync, readFileSync, writeFileSync } from 'node:fs';
 import { join } from 'node:path';
+import { CATEGORIES, OWN_PAGES, lookInside } from './read-page.mjs';
 
 const [app, folder, device = 'phone'] = process.argv.slice(2);
 const packageName = 'io.github.rl_realhyper.kite';
@@ -397,25 +398,6 @@ async function longPress({ x, y }, name) {
 }
 
 const DOOR = 9333;
-const OWN_PAGES = ['settings', 'shield', 'vpn', 'sync', 'workspaces', 'containers', 'whats-new', 'welcome'];
-const READ_PAGE = `(() => {
-  const texts = [];
-  const outside = [];
-  const walk = (root) => {
-    for (const element of root.querySelectorAll('*')) {
-      if (element.shadowRoot) walk(element.shadowRoot);
-      if (/^(SCRIPT|STYLE)$/.test(element.tagName)) continue;
-      const words = [...element.childNodes].filter((node) => node.nodeType === 3).map((node) => node.textContent.trim()).filter(Boolean);
-      if (!words.length) continue;
-      texts.push(...words);
-      const box = element.getBoundingClientRect();
-      if (box.width && (box.right > innerWidth + 1 || box.left < -1) && getComputedStyle(element).visibility !== 'hidden') outside.push(words[0].slice(0, 40));
-    }
-  };
-  walk(document);
-  return { title: document.title, text: texts.join(' ').slice(0, 5000), outside: outside.slice(0, 5), wide: document.documentElement.scrollWidth - innerWidth, theme: document.documentElement.dataset.theme ?? '' };
-})()`;
-
 async function insidePage() {
   adb('forward', `tcp:${DOOR}`, 'localabstract:chrome_devtools_remote');
   const list = await (await fetch(`http://127.0.0.1:${DOOR}/json`)).json();
@@ -442,7 +424,7 @@ async function insidePage() {
   return { send, run, problems, go: async (url, wait = 4000) => { problems.length = 0; await send('Page.navigate', { url }); await sleep(wait); }, close: () => socket.close() };
 }
 
-async function lookInside(kind) {
+async function lookInsideApp(kind) {
   await start('', TEST_PAGE);
   await sleep(4000);
   const page = await insidePage();
@@ -453,14 +435,7 @@ async function lookInside(kind) {
   await page.go(`${TEST_PAGE}clouds?utm_source=kite&fbclid=abc&x=1`);
   const address = await page.run('location.href');
   check('Tracking codes are removed from links on Android', /x=1/.test(address ?? '') && !/fbclid|utm_source/.test(address ?? ''), address);
-  for (const name of OWN_PAGES) {
-    await page.go(`chrome://kite/${name}`);
-    const seen = await page.run(READ_PAGE);
-    check(`Inside ${name}: text is there`, seen && seen.text.length > 60 && !/undefined|\[object|NaN/.test(seen.text), seen ? `${seen.title} | ${seen.text.slice(0, 160)}` : 'no answer');
-    check(`Inside ${name}: nothing sticks out`, seen && !seen.outside.length && seen.wide <= 1, seen ? `${seen.wide} px, ${seen.outside.join(' · ')}` : 'no answer');
-    check(`Inside ${name}: no errors`, !page.problems.length, page.problems.slice(0, 3).join(' | '));
-    picture(`i-${kind}-${name}`);
-  }
+  await lookInside({ urls: [...OWN_PAGES, ...CATEGORIES], go: page.go, run: page.run, resize: async () => {}, widths: [0], problems: page.problems, check, picture: (name) => picture(`i-${kind}-${name}`) });
   page.close();
 }
 
@@ -676,7 +651,7 @@ async function phoneTour() {
     const list = await look('9-internet');
     check('A website on the internet opens', /example\.com/.test(words(list)) && !/Aw, Snap|can.t be reached/i.test(words(list)), words(list));
   });
-  if (!translated) await step('Kite’s pages from the inside', () => lookInside('phone'));
+  if (!translated) await step('Kite’s pages from the inside', () => lookInsideApp('phone'));
   if (!translated) await step('Who Kite talks to by itself', listenAlone);
 }
 
@@ -797,7 +772,7 @@ async function tabletTour() {
     const list = show('t19-plain', await start());
     check('The tablet without test options', running() && list.length > 3, words(list));
   });
-  if (!translated) await step('Kite’s pages from the inside', () => lookInside('tablet'));
+  if (!translated) await step('Kite’s pages from the inside', () => lookInsideApp('tablet'));
 }
 
 if (device === 'tablet') await tabletTour();
