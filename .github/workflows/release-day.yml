@@ -1,0 +1,84 @@
+name: Release day
+
+on:
+  workflow_dispatch:
+  push:
+    branches: [main]
+    paths:
+      - engine/rebuild/release.txt
+  schedule:
+    - cron: '7 10 25 12 *'
+    - cron: '21 10 25 12 *'
+    - cron: '36 10 25 12 *'
+
+permissions:
+  actions: write
+  attestations: read
+  contents: write
+
+concurrency:
+  group: release-day
+  cancel-in-progress: false
+
+jobs:
+  draft:
+    name: Check files
+    uses: ./.github/workflows/draft-files.yml
+  release:
+    name: Release
+    needs: draft
+    runs-on: ubuntu-latest
+    timeout-minutes: 150
+    env:
+      GH_TOKEN: ${{ github.token }}
+      GH_REPO: ${{ github.repository }}
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          ref: main
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 24
+      - name: Read plan
+        id: plan
+        run: node tools/release-day.mjs plan
+      - name: Compare names
+        if: steps.plan.outputs.version != ''
+        run: gh release view "v${{ steps.plan.outputs.version }}" --json assets --jq '.assets[].name' | node tools/release-day.mjs files
+      - name: Try texts
+        if: steps.plan.outputs.version != ''
+        run: node tools/release-day.mjs try-texts
+      - name: Wait
+        if: steps.plan.outputs.mode == 'real'
+        run: node tools/release-day.mjs wait 20
+      - name: Ask again
+        id: still
+        if: steps.plan.outputs.mode == 'real'
+        run: |
+          before="$(tail -n 1 engine/rebuild/release.txt)"
+          git fetch -q origin main
+          now="$(git show origin/main:engine/rebuild/release.txt | tail -n 1)"
+          draft="$(gh release view "v${{ steps.plan.outputs.version }}" --json isDraft --jq .isDraft)"
+          if [ "${before}" = "${now}" ] && [ "${draft}" = true ]; then echo "go=yes" >> "${GITHUB_OUTPUT}"; else echo "::notice title=Not released::The plan changed or the release is already public."; fi
+      - name: Publish
+        if: steps.still.outputs.go == 'yes'
+        run: |
+          node tools/release-day.mjs wait
+          gh release edit "v${{ steps.plan.outputs.version }}" --title "Kite ${{ steps.plan.outputs.version }}" --notes-file packaging/release-notes.md --target main --draft=false --prerelease=false --latest
+          echo "::notice title=Public::$(gh release view "v${{ steps.plan.outputs.version }}" --json publishedAt,url --jq '.publishedAt + " " + .url')"
+      - name: Update texts
+        if: steps.still.outputs.go == 'yes'
+        run: |
+          git reset -q --hard origin/main
+          node tools/release-day.mjs texts
+          echo "1.0.1" > engine/version.txt
+          git config user.name RL-realhyper
+          git config user.email RL-realhyper@users.noreply.github.com
+          git commit -q -am "Release Kite ${{ steps.plan.outputs.version }}"
+          git push -q origin HEAD:main
+      - name: Update website
+        if: steps.still.outputs.go == 'yes'
+        run: gh workflow run website.yml --ref main
+      - name: Look online
+        if: steps.still.outputs.go == 'yes'
+        run: node tools/release-day.mjs look

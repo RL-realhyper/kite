@@ -2,6 +2,7 @@ name: Draft files
 
 on:
   workflow_dispatch:
+  workflow_call:
   push:
     branches: [main]
     paths:
@@ -25,6 +26,7 @@ jobs:
         run: |
           release="$(gh api "repos/${GH_REPO}/releases?per_page=30" --jq '[.[] | select(.draft and (.tag_name | test("^v[0-9.]+$")))] | first')"
           tag="$(jq -r .tag_name <<< "${release}")"
+          if [ "${tag}" = null ]; then echo "::notice title=Files::There is no draft."; exit 0; fi
           mkdir -p sums
           gh release download "${tag}" --pattern 'SHA256SUMS-*' --dir sums
           cat sums/SHA256SUMS-android sums/SHA256SUMS-linux sums/SHA256SUMS-macos sums/SHA256SUMS-windows > all.txt
@@ -41,12 +43,14 @@ jobs:
           done < all.txt
           echo "${list}"
           echo "::notice title=Files in ${tag}::$(echo "${list}" | sed -e 's/%/%25/g' | awk '{printf "%s%%0A", $0}')"
+          if grep -E 'WRONG|MISSING' <<< "${list}"; then exit 1; fi
       - name: Follow the guide
         env:
           GH_TOKEN: ${{ github.token }}
           GH_REPO: ${{ github.repository }}
         run: |
           tag="$(gh api "repos/${GH_REPO}/releases?per_page=30" --jq '[.[] | select(.draft and (.tag_name | test("^v[0-9.]+$")))] | first | .tag_name')"
+          if [ -z "${tag}" ] || [ "${tag}" = null ]; then exit 0; fi
           report=""
           for list in sums/SHA256SUMS-android sums/SHA256SUMS-linux sums/SHA256SUMS-macos sums/SHA256SUMS-windows; do
             answer="$(openssl pkeyutl -verify -pubin -inkey website/public/kite-signing-key.pub -rawin -in "${list}" -sigfile "${list}.sig" 2>&1 || true)"
@@ -64,3 +68,5 @@ jobs:
           done
           echo "${report}"
           echo "::notice title=The guide on ${tag}::$(echo "${report}" | sed -e 's/%/%25/g' | awk '{printf "%s%%0A", $0}')"
+          if grep -E 'WRONG|NO BUILD RECORD' <<< "${report}"; then exit 1; fi
+          [ "$(grep -c 'Verified Successfully' <<< "${report}")" = 4 ]
