@@ -48,7 +48,7 @@ int main(int argc, char** argv) {
   Expect(kite::BuildSiteCss(kite::FindPageRules(sites, {"z.com"})) ==
              ".x{top:0!important}\n",
          "the last line is found");
-  rules = kite::FindPageRules(sites, kite::NamesForHost("www.e.org", 4));
+  rules = kite::FindPageRules(sites, kite::NamesForHost("www.e.org", 3));
   Expect(kite::BuildPageScript("lib", rules) == "(lib)([[\"prune\",{}]]);",
          "any-ending names carry tasks");
   Expect(kite::BuildPageScript("lib", kite::FindPageRules(sites, {"q.com"}))
