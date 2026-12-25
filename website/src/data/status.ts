@@ -31,7 +31,7 @@ export const groups: { title: string; rows: { label: string; note?: string; stat
     { label: 'Talking to nobody but Kite’s own update address', note: 'We recorded everything a fresh Kite sends by itself. On Linux it was only getkite.pages.dev, to look for updates.', states: desktop('works', 'written', 'written') },
     { label: 'Ad and tracker blocking', note: 'Checked with a well-known ad server.', states: desktop('works', 'works', 'works') },
     { label: 'No empty boxes where ads were', states: desktop('works', 'works', 'written') },
-    { label: 'YouTube without ads', note: 'It worked in our tests in another Chromium browser, not inside Kite yet.', states: desktop('written', 'written', 'written') },
+    { label: 'YouTube without ads', note: 'A video played without ads inside Kite on Linux. YouTube changes often, so this can stop working for a while.', states: desktop('works', 'written', 'written') },
     { label: 'Fingerprinting protection', states: desktop('works', 'works', 'written') },
     { label: 'Tracking codes removed from links', states: desktop('works', 'works', 'written') },
     { label: 'Hiding any part of a page', states: desktop('written', 'written', 'written') },
