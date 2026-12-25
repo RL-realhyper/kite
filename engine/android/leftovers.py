@@ -18,6 +18,8 @@ class LeftoverError(Exception):
 
 
 JAVA = "java/src/org/chromium/chrome/browser"
+FIRST_START = f"chrome/android/{JAVA}/init/AsyncInitTaskRunner.java"
+GOOGLE_UPDATER = f"chrome/browser/omaha/android/{JAVA}/omaha/OmahaBase.java"
 SIGNIN_DISC = f"chrome/android/{JAVA}/identity_disc/IdentityDiscController.java"
 SIGNIN_BUTTON = f"chrome/browser/ui/android/toolbar/{JAVA}/toolbar/signin_button/SigninButtonMediator.java"
 NOTIFICATIONS = f"chrome/browser/notifications/android/{JAVA}/notifications/permissions/NotificationPermissionController.java"
@@ -102,6 +104,17 @@ def no_search_result(condition, key):
 
 
 EDITS = [
+    (FIRST_START, "        return VersionInfo.isOfficialBuild();\n", "        return false;\n"),
+    (
+        "media/base/media_switches.cc",
+        "BASE_FEATURE(kMediaDrmPreprovisioningAtStartup,\n             base::FEATURE_ENABLED_BY_DEFAULT);\n",
+        "BASE_FEATURE(kMediaDrmPreprovisioningAtStartup,\n             base::FEATURE_DISABLED_BY_DEFAULT);\n",
+    ),
+    (
+        GOOGLE_UPDATER,
+        "        if (!VersionInfo.isOfficialBuild() || isDisabled()) return;\n",
+        "        if (VersionInfo.isOfficialBuild() || isDisabled()) return;\n",
+    ),
     (CRASH_PAGE, "        return mSadTabSuccessiveRefreshCounter >= 2;\n", "        return false;\n"),
     (SIGNIN_PROMO, "        return !mMaxImpressionReached && mPromoDelegate.canShowPromo();\n", "        return false;\n"),
     (

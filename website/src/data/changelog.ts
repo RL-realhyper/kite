@@ -354,6 +354,8 @@ export const changelog: ChangelogRelease[] = [
           {
             date: '2026-12-25',
             changes: {
+              Security: [
+                'Android: Kite no longer asks Google for a video licence at every fresh start, only when a site really plays protected video','Android: Kite no longer asks Google for Chromium’s settings list on the very first start'],
               Changed: ['The Android app no longer saves pictures of your pages when you leave it, which also made it crash in the background'],
             },
           },
@@ -721,6 +723,7 @@ export const changelog: ChangelogRelease[] = [
                 'Android phones: Settings and every Kite page fill the screen with a back arrow and no address bar',
                 'Android tablets: History, Bookmarks, Downloads, Settings, passwords and every Kite page open in a floating card on the right, over the page you were on. Tap next to it and it slides away','The version page shows Kite’s own number first'],
               Fixed: [
+                'Android tablets: the floating pages have exactly the same corners as the page behind them',
                 'The glass bar on phones shows the page through it right after loading',
                 'About Kite in Settings shows the kite instead of Chromium’s logo','The page that shows up when a site crashes is dark at night'],
             },

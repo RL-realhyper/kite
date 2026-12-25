@@ -24,9 +24,9 @@ import java.util.WeakHashMap;
 @NullMarked
 public class KitePanelWindow {
     private static final int WIDTH_DP = 400;
-    private static final int CORNER_DP = 26;
+    private static final int CORNER_DP = 22;
     private static final int LIFT_DP = 22;
-    private static final int GAP_DP = 8;
+    private static final int GAP_DP = 12;
     private static final int TOP_DP = 90;
 
     private static final Set<Activity> sOpen = Collections.newSetFromMap(new WeakHashMap<>());
