@@ -29,3 +29,4 @@ continue 51652614393 2026-12-25 All pages as in the prototype, with the storage 
 continue 51652614393 2026-12-25 Every download as a row, pages slide in
 continue 51699369934 2026-12-25 No request to Google at the first start
 continue 51699369934 2026-12-25 Draw websites on tablets after every start
+continue 51699369934 2026-12-25 Tell tablets the page size right away

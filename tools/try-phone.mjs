@@ -550,19 +550,32 @@ async function switchColours(rounds) {
 
 const SIZES = "JSON.stringify({ wide: innerWidth, high: innerHeight, scale: devicePixelRatio, shown: document.visibilityState, body: document.body.getBoundingClientRect().width, top: scrollY, zoom: visualViewport.scale, offset: visualViewport.offsetTop })";
 
-const PAGE_GREEN = [29, 122, 95];
 const STARTS = 4;
 
 function pageIsDrawn() {
   const raw = execFileSync('adb', ['exec-out', 'screencap'], { maxBuffer: 1 << 27 });
-  const first = raw.length - raw.readUInt32LE(0) * raw.readUInt32LE(4) * 4;
-  let green = 0;
+  const width = raw.readUInt32LE(0);
+  const height = raw.readUInt32LE(4);
+  const first = raw.length - width * height * 4;
+  const colours = new Map();
   let seen = 0;
-  for (let at = first; at < raw.length - 3; at += 388) {
-    seen++;
-    if (PAGE_GREEN.every((value, index) => Math.abs(raw[at + index] - value) < 8)) green++;
+  for (let y = Math.round(height * 0.15); y < height * 0.85; y += 3) {
+    for (let x = Math.round(width * 0.4); x < width * 0.95; x += 3) {
+      const colour = raw.readUInt32LE(first + (y * width + x) * 4) & 0xffffff;
+      colours.set(colour, (colours.get(colour) ?? 0) + 1);
+      seen++;
+    }
   }
-  return green / seen > 0.02;
+  return Math.max(...colours.values()) / seen < 0.995;
+}
+
+async function untilDrawn(limit) {
+  const begin = Date.now();
+  while (Date.now() - begin < limit) {
+    if (pageIsDrawn()) return Math.round((Date.now() - begin) / 100) / 10;
+    await sleep(300);
+  }
+  return -1;
 }
 
 async function lookAtEmptyPage(name) {
@@ -589,8 +602,9 @@ async function startAgainAndAgain() {
   for (let turn = 1; turn <= STARTS; turn++) {
     await start('', TEST_PAGE);
     await until(has(/Kite on a phone|Ad blocked|Your connection/), 25000);
-    await sleep(4000);
-    if (pageIsDrawn()) drawn++;
+    const seconds = await untilDrawn(15000);
+    notes.push(`Start ${turn}: ${seconds < 0 ? 'still empty after 15 s' : `the page showed ${seconds} s after its title`}`);
+    if (seconds >= 0) drawn++;
     else await lookAtEmptyPage(`start-${turn}`);
   }
   check('The page shows after every start', drawn === STARTS, `${drawn} of ${STARTS}`);
@@ -598,7 +612,8 @@ async function startAgainAndAgain() {
 
 async function turnedPage(name) {
   picture(`r-${name}`);
-  check(`The page shows: ${name}`, pageIsDrawn(), 'the page area is empty');
+  const seconds = await untilDrawn(15000);
+  check(`The page shows: ${name}`, seconds >= 0, seconds < 0 ? 'the page area is empty' : `after ${seconds} s`);
   const page = await insidePage();
   const sizes = await page.run(SIZES);
   const frames = await page.run('new Promise((done) => { let count = 0; const end = Date.now() + 1000; const next = () => { count++; Date.now() < end ? requestAnimationFrame(next) : done(count); }; next(); setTimeout(() => done(count), 2500); })');

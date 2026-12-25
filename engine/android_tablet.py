@@ -189,6 +189,13 @@ UPGRADES = {
 }
 
 EDITS = {
+    "content/public/common/content_features.cc": [
+        (
+            "  return base::android::device_info::is_tablet() ||\n"
+            "         base::android::device_info::is_desktop();\n",
+            "  return false;\n",
+        ),
+    ],
     f"{HOME}/compositor/CompositorView.java": [
         (
             "    private boolean shouldUseFluidResize() {\n"
