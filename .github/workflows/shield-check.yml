@@ -29,6 +29,7 @@ jobs:
         with:
           persist-credentials: false
       - name: Compile and run
+        shell: bash
         run: |
           mkdir -p build/chrome/renderer/kite
           cp engine/kite/native/page_rules.* build/chrome/renderer/kite/
