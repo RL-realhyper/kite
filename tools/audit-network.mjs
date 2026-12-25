@@ -26,15 +26,26 @@ capture.stdout.on('data', (data) => { traffic += data.toString('latin1'); });
 await sleep(2500);
 
 const netLog = `${folder}/net-log.json`;
-const kite = spawn('sudo', ['-u', user, 'env', `HOME=/home/${user}`, `DISPLAY=${process.env.DISPLAY}`, program, '--no-sandbox', `--remote-debugging-port=${PORT}`, `--user-data-dir=/home/${user}/profile`, '--window-size=1280,860', `--log-net-log=${netLog}`], { stdio: 'ignore' });
+const kite = spawn('sudo', ['-u', user, 'env', `HOME=/home/${user}`, `DISPLAY=${process.env.DISPLAY}`, program, '--no-sandbox', `--remote-debugging-port=${PORT}`, `--user-data-dir=/home/${user}/profile`, '--window-size=1280,860', `--log-net-log=${netLog}`], { stdio: ['ignore', 'pipe', 'pipe'] });
+let said = '';
+for (const stream of [kite.stdout, kite.stderr]) stream.on('data', (data) => { said = (said + data).slice(-3000); });
+kite.on('exit', (code, signal) => { said += `\nstopped: ${code} ${signal}`; });
 
 const names = () => new Set([...traffic.matchAll(/ (?:A|AAAA|HTTPS|SRV|PTR)\?? ([a-z0-9_.-]+)\. /gi)].map(([, name]) => name.toLowerCase()));
 const addresses = () => new Set([...traffic.matchAll(/ IP6? \S+ > ([0-9a-f.:]+)\.(\d+):/gi)].map(([, address, port]) => `${address}:${port}`).filter((place) => !place.startsWith('127.') && !place.startsWith('::1')));
 const unknown = (list) => [...list].filter((name) => !ALLOWED.test(name));
 const pages = async () => (await (await fetch(`http://127.0.0.1:${PORT}/json`)).json()).filter(({ type }) => type === 'page');
 
-await sleep(12000);
-check('Kite starts', (await pages().catch(() => [])).length > 0);
+let started = false;
+for (let turn = 0; turn < 30 && !started; turn++) {
+  await sleep(2000);
+  started = (await pages().catch(() => [])).length > 0;
+}
+check('Kite starts', started, started ? '' : said.replace(/\s+/g, ' ').slice(-900));
+if (!started) {
+  console.log(`::error title=Kite did not start::${said.replace(/%/g, '%25').replace(/\n/g, '%0A').slice(-2500)}`);
+  process.exit(1);
+}
 await sleep(quiet * 1000);
 const idle = names();
 check('A fresh start contacts only Kite’s own addresses', unknown(idle).length === 0, [...idle].join(', ') || 'nobody');

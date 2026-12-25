@@ -43,6 +43,7 @@ jobs:
           sudo mkdir -p /opt/kite /srv/audit
           sudo tar -xf raw/*.tar.xz -C /opt/kite --strip-components=1
           sudo chmod 777 /srv/audit
+          sudo chmod -R a+rX /opt/kite
           export DISPLAY=:9
           Xvfb :9 -screen 0 1280x900x24 > /dev/null 2>&1 &
           sleep 2
