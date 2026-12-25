@@ -86,7 +86,7 @@ async function press(pattern, wait) {
 }
 
 function clean(place, list) {
-  const left = list.map(({ text, label }) => text || label).filter((each) => /\b(chrome|chromium|google|gemini|sign in)\b/i.test(each) && !/^chrome:\/\//.test(each) && !/Kite Authors and The Chromium Authors|gone Incognito|won.t see your activity|command-line file/.test(each));
+  const left = list.map(({ text, label }) => text || label).filter((each) => /\b(chrome|chromium|google|gemini|sign in)\b/i.test(each) && !/^chrome:\/\//.test(each) && !/Kite Authors and The Chromium Authors|with your Mullvad account|^Sign in$|gone Incognito|won.t see your activity|command-line file/.test(each));
   check(`${place} only names Kite`, !left.length, left.join(' · '));
 }
 
@@ -98,9 +98,9 @@ function screen() {
   return { width: Number(width), height: Number(height) };
 }
 
-const swipeUp = async (from = 0.8, to = 0.35) => {
+const swipeUp = async (from = 0.8, to = 0.35, across = 0.5) => {
   const { width, height } = screen();
-  shell(`input swipe ${Math.round(width / 2)} ${Math.round(height * from)} ${Math.round(width / 2)} ${Math.round(height * to)} 300`);
+  shell(`input swipe ${Math.round(width * across)} ${Math.round(height * from)} ${Math.round(width * across)} ${Math.round(height * to)} 300`);
   await sleep(900);
 };
 
@@ -132,7 +132,7 @@ async function pressInList(pattern) {
   for (let turn = 0; turn < 5; turn++) {
     if (await press(pattern, 1800)) return true;
     if (turn === 1) await press(/^more$/i, 1200);
-    await swipeUp();
+    await swipeUp(0.8, 0.45, device === 'tablet' ? 0.86 : 0.5);
   }
   return false;
 }
@@ -325,7 +325,7 @@ async function openFromMenu(name, item, expected, own) {
   const seen = `${words(list)} ${inside}`;
   check(`${name} opens`, found && running() && expected.test(own ? inside : seen) && !/Aw, Snap/.test(seen), seen.slice(0, 500));
   clean(name, list);
-  await back();
+  if (found || menuIsOpen(items())) await back();
 }
 
 async function windowText(own) {
@@ -367,8 +367,9 @@ function spotOnPage(name) {
 }
 
 async function pressSiteIcon() {
-  const address = items().find(({ text, label }) => /connection is/i.test(`${text} ${label}`));
-  if (address) await tap({ x: screen().width * 0.193, y: address.y }, 2500);
+  const icon = items().find(({ text, label }) => /your connection to this|connection is/i.test(`${text} ${label}`));
+  if (icon) await tap({ x: screen().width * 0.193, y: icon.y }, 2500);
+  return Boolean(icon);
 }
 
 const LISTS = [['History', /^history$/i, /history/i], ['Bookmarks', /^bookmarks$/i, /bookmark/i], ['Downloads', /^downloads$/i, /download/i]];
@@ -494,8 +495,11 @@ async function listenAlone() {
   shell(`am force-stop ${packageName}`);
   const log = shell(`cat ${file}`);
   const hosts = [...new Set([...log.matchAll(/"(?:url|host)":"(?:(?:https?|wss?):\/\/)?([a-z0-9.-]+\.[a-z]{2,})(?=[:/"])/gi)].map(([, host]) => host.toLowerCase()))];
+  const asked = [...new Set(log.split('\n').map((line) => [line.match(/"url":"([^"]+)"/)?.[1], line.match(/"traffic_annotation":(\d+)/)?.[1]]).filter(([url, reason]) => url && reason).map(([url, reason]) => `${url.slice(0, 200)} (${reason})`))];
+  notes.push(`Requests by itself\n${asked.join('\n')}`);
   const strangers = hosts.filter((host) => !/^(getkite\.pages\.dev|github\.com|(objects|release-assets)\.githubusercontent\.com)$/.test(host));
-  check('A fresh app contacts only Kite’s own addresses', log.length > 2000 && !strangers.length, log.length > 2000 ? hosts.join(', ') || 'nobody' : `the log has only ${log.length} letters`);
+  check('A fresh app contacts only Kite’s own addresses', log.length > 2000 && !strangers.length, log.length > 2000 ? `${hosts.join(', ') || 'nobody'} / ${asked.join(' ')}` : `the log has only ${log.length} letters`);
+  for (const host of strangers) notes.push(`Lines about ${host}\n${log.split('\n').filter((line) => line.includes(host)).slice(0, 14).map((line) => line.slice(0, 420)).join('\n')}`);
   setFlags('');
 }
 
@@ -508,6 +512,11 @@ async function switchColours(rounds) {
       check(`A page stays open when the phone turns ${colours}, round ${round}`, running() && running() === before, before ? 'the app was started again' : 'the app was not running');
     }
   }
+}
+
+async function quietTour() {
+  setFlags('');
+  await step('Who Kite talks to by itself', listenAlone);
 }
 
 async function phoneTour() {
@@ -562,10 +571,11 @@ async function phoneTour() {
   if (!translated) await step('Small windows over a page', async () => {
     openPage();
     await sleep(5000);
-    await pressSiteIcon();
+    const hasIcon = await pressSiteIcon();
     const info = await look('4-site-info');
-    check('The site info opens', /permissions|cookies|site settings/i.test(words(info)), words(info));
-    await back(1200);
+    const isOpen = /permissions|cookies|site settings/i.test(words(info));
+    check('The site info opens', isOpen, `${hasIcon ? 'tapped' : 'no icon found'}: ${words(info)}`);
+    if (isOpen) await back(1200);
     const held = await longPress(spotOnPage('link'), '4-long-press');
     check('A long press opens a menu', /new tab|copy/i.test(words(held)), words(held));
     await tap(spotOnPage('find'), 2500);
@@ -695,7 +705,6 @@ async function phoneTour() {
     check('A website on the internet opens', /example\.com/.test(words(list)) && !/Aw, Snap|can.t be reached/i.test(words(list)), words(list));
   });
   if (!translated) await step('Kite’s pages from the inside', () => lookInsideApp('phone'));
-  if (!translated) await step('Who Kite talks to by itself', listenAlone);
 }
 
 async function turn(portrait) {
@@ -780,6 +789,8 @@ async function tabletTour() {
     ['VPN', /^vpn$/i, /mullvad|vpn/i, 'vpn'],
     ['Sync', /^sync$/i, /sync|code|device/i, 'sync'],
     ['Workspaces', /^workspaces$/i, /workspace/i, 'workspaces'],
+    ['Containers', /^containers$/i, /container/i, 'containers'],
+    ['Delete browsing data', /^delete data$/i, /history|cookies/i, ''],
   ]) await step(`${name} opens on the tablet`, () => openFromMenu(name, item, expected, own));
   await pressInSidebar('Private tabs from the sidebar', /^(\d+|no) private tabs?$|private tabs/i, /new private tab|incognito/i, 't09-private');
   await pressInSidebar('Normal tabs from the sidebar', /^\d+ (standard )?tabs?$/i, /personal/i, 't10-normal-again');
@@ -788,6 +799,11 @@ async function tabletTour() {
     shell('cmd uimode night yes');
     await sleep(3500);
     await look('t11-dark-page');
+    for (const [name, pattern] of [['settings', /^settings$/i], ['history', /^history$/i], ['downloads', /^downloads$/i]]) {
+      await press(pattern, 3500);
+      picture(`t11-dark-${name}`);
+      await back(1500);
+    }
     await newTab();
     await look('t12-dark-home');
     await openMenu();
@@ -811,6 +827,11 @@ async function tabletTour() {
     await turn(true);
     await sleep(2500);
     const list = await look('t16-upright');
+    await sleep(5000);
+    picture('t16-upright-later');
+    await press(/^history$/i, 3500);
+    picture('t16-upright-history');
+    await back(1500);
     check('The tablet upright', running() && list.length > 3, words(list));
     await newTab();
     await look('t17-upright-home');
@@ -829,6 +850,7 @@ async function tabletTour() {
 }
 
 if (device === 'tablet') await tabletTour();
+else if (device === 'quiet') await quietTour();
 else await phoneTour();
 
 notes.push(`Status bar at the end ${JSON.stringify(statusBar())}`);
