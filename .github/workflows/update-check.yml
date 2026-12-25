@@ -27,7 +27,7 @@ jobs:
     strategy:
       fail-fast: false
       matrix:
-        os: [ubuntu-latest, windows-latest, macos-latest]
+        os: [ubuntu-latest, windows-latest, macos-15]
     runs-on: ${{ matrix.os }}
     timeout-minutes: 20
     env:
@@ -38,7 +38,7 @@ jobs:
         with:
           persist-credentials: false
       - name: Install Go on the Mac
-        if: matrix.os == 'macos-latest'
+        if: matrix.os == 'macos-15'
         working-directory: .
         run: brew install --quiet go
       - name: Vet and test
