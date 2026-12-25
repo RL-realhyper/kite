@@ -352,6 +352,28 @@ EDITS = {
             "    @Override\n    public int shareSelectedItems() {\n",
         ),
     ],
+    "chrome/browser/download/android/java/src/org/chromium/chrome/browser/download/home/DownloadManagerUiConfig.java": [
+        (
+            "        useGenericViewTypes = builder.mUseGenericViewTypes;\n",
+            "        useGenericViewTypes = true;\n",
+        ),
+    ],
+    f"{DOWNLOADS_HOME}/list/holder/GenericViewHolder.java": [
+        (
+            "            drawable.setCircular(true);\n",
+            "            drawable.setCornerRadius(drawable.getIntrinsicWidth() * 0.32f);\n",
+        ),
+        (
+            "            Drawable background =\n"
+            "                    AppCompatResources.getDrawable(\n"
+            "                            itemView.getContext(), R.drawable.list_item_icon_modern_bg);\n",
+            "            Drawable background = KitePage.tile(itemView.getContext());\n",
+        ),
+        (
+            "import org.chromium.ui.modelutil.PropertyModel;\n",
+            "import org.chromium.ui.modelutil.PropertyModel;\nimport org.chromium.ui.util.KitePage;\n",
+        ),
+    ],
     f"{DOWNLOADS_HOME}/storage/StorageCoordinator.java": [
         (
             "        mView =\n                (TextView)\n                        LayoutInflater.from(context)\n"

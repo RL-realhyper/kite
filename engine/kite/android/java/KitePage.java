@@ -15,12 +15,14 @@ import android.graphics.Rect;
 import android.graphics.Shader;
 import android.graphics.Typeface;
 import android.graphics.drawable.Drawable;
+import android.graphics.drawable.GradientDrawable;
 import android.graphics.drawable.RippleDrawable;
 import android.util.TypedValue;
 import android.view.View;
 import android.widget.TextView;
 
 import androidx.annotation.ColorInt;
+import androidx.annotation.DrawableRes;
 import androidx.annotation.FontRes;
 import androidx.annotation.StyleRes;
 
@@ -35,6 +37,7 @@ public final class KitePage {
     public static final int CORNER_DP = 22;
     public static final int ROW_DP = 54;
     public static final int ICON_DP = 20;
+    public static final int TILE_CORNER_DP = 13;
     public static final int OPEN = 0;
     public static final int KEEP = 1;
     public static final int REMOVE = 2;
@@ -116,6 +119,13 @@ public final class KitePage {
         arrow.setTint(text(context));
         arrow.setAutoMirrored(true);
         return arrow;
+    }
+
+    public static Drawable tile(Context context) {
+        GradientDrawable tile = new GradientDrawable();
+        tile.setColor(0x21000000 | (accent(context) & 0xFFFFFF));
+        tile.setCornerRadius(dp(context, TILE_CORNER_DP));
+        return tile;
     }
 
     public static Drawable sign(Context context, int sign) {

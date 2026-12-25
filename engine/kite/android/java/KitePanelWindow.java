@@ -48,17 +48,10 @@ public class KitePanelWindow {
     }
 
     public static void fit(Activity activity) {
+        slide(activity);
         if (Build.VERSION.SDK_INT < Build.VERSION_CODES.R || !isPanel(activity)) return;
         activity.setTranslucent(true);
         activity.setFinishOnTouchOutside(true);
-        if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.UPSIDE_DOWN_CAKE) {
-            activity.overrideActivityTransition(
-                    Activity.OVERRIDE_TRANSITION_OPEN, R.anim.kite_panel_in, 0);
-            activity.overrideActivityTransition(
-                    Activity.OVERRIDE_TRANSITION_CLOSE, 0, R.anim.kite_panel_out);
-        } else {
-            activity.overridePendingTransition(R.anim.kite_panel_in, 0);
-        }
         GradientDrawable card = new GradientDrawable();
         card.setColor(KitePage.ground(activity));
         card.setCornerRadius(KitePage.dp(activity, CORNER_DP));
@@ -69,6 +62,17 @@ public class KitePanelWindow {
         window.clearFlags(WindowManager.LayoutParams.FLAG_DIM_BEHIND);
         sOpen.add(activity);
         place(activity);
+    }
+
+    private static void slide(Activity activity) {
+        if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.UPSIDE_DOWN_CAKE) {
+            activity.overrideActivityTransition(
+                    Activity.OVERRIDE_TRANSITION_OPEN, R.anim.kite_panel_in, 0);
+            activity.overrideActivityTransition(
+                    Activity.OVERRIDE_TRANSITION_CLOSE, 0, R.anim.kite_panel_out);
+        } else {
+            activity.overridePendingTransition(R.anim.kite_panel_in, 0);
+        }
     }
 
     static void follow(KitePageFrame frame) {
