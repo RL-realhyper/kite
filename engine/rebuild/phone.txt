@@ -15,3 +15,4 @@
 51657425265 2026-12-25 Small windows over a page, second try
 51699369856 2026-12-25 Pages in their own window, slide downloads
 51699369856 2026-12-25 Who Android talks to, site card, dark and upright tablet
+51699369856 2026-12-25 only quiet: every connection of the app

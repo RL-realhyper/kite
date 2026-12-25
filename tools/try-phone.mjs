@@ -1,3 +1,4 @@
+import { reverse } from 'node:dns/promises';
 import { execFileSync, spawn, spawnSync } from 'node:child_process';
 import { createServer } from 'node:http';
 import { createWriteStream, mkdirSync, readFileSync, writeFileSync } from 'node:fs';
@@ -483,17 +484,50 @@ async function lookInsideApp(kind) {
   page.close();
 }
 
+const OWN_NETWORK = /^(172\.(6[4-9]|7[01])\.|104\.(1[6-9]|2[0-7])\.|188\.114\.(9[6-9]|1[01]\d)\.|2606:4700:|2a06:98c1:)/;
+
+function readAddress(hex) {
+  const bytes = hex.match(/.{8}/g).flatMap((word) => word.match(/../g).reverse()).map((byte) => parseInt(byte, 16));
+  if (bytes.length === 4) return bytes.join('.');
+  if (bytes.slice(0, 10).every((byte) => !byte) && bytes[10] === 255) return bytes.slice(12).join('.');
+  return Array.from({ length: 8 }, (_, group) => (bytes[group * 2] * 256 + bytes[group * 2 + 1]).toString(16)).join(':');
+}
+
+function watchConnections() {
+  const user = shell(`dumpsys package ${packageName}`).match(/(?:appId|userId)=(\d+)/)?.[1];
+  const places = new Map();
+  const peek = () => {
+    for (const line of shell('cat /proc/net/tcp /proc/net/tcp6 /proc/net/udp /proc/net/udp6').split('\n')) {
+      const part = line.trim().split(/\s+/);
+      if (part[7] !== user || /^0+:/.test(part[2])) continue;
+      const [address, port] = part[2].split(':');
+      const place = readAddress(address);
+      if (!/^(127\.|10\.0\.2\.|0:0:0:0:0:0:0:1$)/.test(place)) places.set(place, parseInt(port, 16));
+    }
+  };
+  return {
+    listen: async (time) => { for (const end = Date.now() + time; Date.now() < end; await sleep(400)) peek(); },
+    judge: async () => {
+      const named = await Promise.all([...places].map(async ([place, port]) => `${place}:${port} ${(await reverse(place).catch(() => [])).join(' ')}`));
+      const strangers = [...places.keys()].filter((place) => !OWN_NETWORK.test(place));
+      notes.push(`Connections by itself, user ${user}\n${named.join('\n')}`);
+      check('A fresh app connects only to Kite’s own address', Boolean(user) && places.size > 0 && !strangers.length, named.join(' / ') || `no connection seen for user ${user}`);
+    },
+  };
+}
+
 async function listenAlone() {
   const file = `/data/data/${packageName}/files/net.json`;
   shell(`am force-stop ${packageName}; pm clear ${packageName}`);
-  await start(`--log-net-log=${file}`);
-  await sleep(45000);
+  const connections = watchConnections();
+  await Promise.all([start(`--log-net-log=${file}`), connections.listen(55000)]);
   await finishFirstStart();
-  await sleep(60000);
+  await connections.listen(60000);
   shell('input keyevent 3');
   await sleep(3000);
   shell(`am force-stop ${packageName}`);
   const log = shell(`cat ${file}`);
+  await connections.judge();
   const hosts = [...new Set([...log.matchAll(/"(?:url|host)":"(?:(?:https?|wss?):\/\/)?([a-z0-9.-]+\.[a-z]{2,})(?=[:/"])/gi)].map(([, host]) => host.toLowerCase()))];
   const asked = [...new Set(log.split('\n').map((line) => [line.match(/"url":"([^"]+)"/)?.[1], line.match(/"traffic_annotation":(\d+)/)?.[1]]).filter(([url, reason]) => url && reason).map(([url, reason]) => `${url.slice(0, 200)} (${reason})`))];
   notes.push(`Requests by itself\n${asked.join('\n')}`);
