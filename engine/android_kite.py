@@ -1051,6 +1051,21 @@ def show_kite_in_icon(src):
             write(path, KITE_ICON)
 
 
+def name_files_once(path):
+    text = read(path)
+    named = set()
+    kept = []
+    for line in text.splitlines(keepends=True):
+        entry = line.strip()
+        if entry.startswith('"java/'):
+            if entry in named:
+                continue
+            named.add(entry)
+        kept.append(line)
+    if len(kept) < len(text.splitlines()):
+        write(path, "".join(kept))
+
+
 def redesign(src, kite):
     show_kite_in_icon(src)
     own = kite / "engine/kite/android"
@@ -1096,10 +1111,7 @@ def redesign(src, kite):
             for old, new in edits:
                 replace_once(src / name, old, new)
     for name in FILE_LISTS:
-        lines = [line for line in read(src / name).splitlines() if line.strip().startswith('"java/')]
-        twice = sorted({line.strip() for line in lines if lines.count(line) > 1})
-        if twice:
-            raise AndroidKiteError(f"{name} names a file twice: {' '.join(twice)[:300]}")
+        name_files_once(src / name)
 
 
 def use_translate_drawing(src, kite):
