@@ -438,6 +438,10 @@ CALL_SETTINGS = """  if (pref_service->IsManagedPreference(
           prefs::kWebRTCPostQuantumKeyAgreement)) {
 """
 
+CALL_RULES = """  for (const base::Value& entry :
+       pref_service->GetList(prefs::kWebRTCIPHandlingUrl)) {
+"""
+
 KITE_CALL_SETTINGS = """  if (kite::VpnIsOn()) {
     prefs->webrtc_ip_handling_policy =
         blink::mojom::WebRtcIpHandlingPolicy::kDisableNonProxiedUdp;
@@ -1140,6 +1144,7 @@ def add_vpn(src):
     calls = browser / "renderer_preferences_util.cc"
     add_include(calls, "chrome/browser/browser_process.h", "chrome/browser/kite/vpn_route.h")
     replace_once(calls, CALL_SETTINGS, KITE_CALL_SETTINGS + CALL_SETTINGS)
+    replace_once(calls, CALL_RULES, "  prefs->webrtc_ip_handling_urls.clear();\n" + CALL_RULES)
     client = browser / "chrome_content_browser_client.cc"
     add_include(client, "chrome/browser/browser_process.h", "chrome/browser/kite/vpn_route.h")
     first_line, rest = LOGIN_START.split("\n", 1)

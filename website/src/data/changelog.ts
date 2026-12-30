@@ -360,6 +360,7 @@ export const changelog: ChangelogRelease[] = [
           {
             date: '2026-12-30',
             changes: {
+              Fixed: ['Turning the WebRTC leak protection back on for a site also works in tabs that are already open'],
               Added: ['WebRTC leak protection in Shield: websites can’t use calls to find your real IP address. You can allow single sites on the Shield card'],
             },
           },
