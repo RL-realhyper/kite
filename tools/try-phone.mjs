@@ -512,6 +512,31 @@ async function lookInsideApp(kind) {
   page.close();
 }
 
+const ANDROID_PAGES = ['theme', 'homepage', 'address-bar', 'toolbar-shortcut', 'tabs', 'clear-data', 'sites', 'privacy', 'languages', 'downloads', 'accessibility', 'all'];
+const inFront = () => shell('dumpsys activity activities').match(/ResumedActivity[^\n]*?\/([\w.$]+)/)?.[1] ?? 'nothing';
+
+async function openEveryRow() {
+  const openSettings = async () => {
+    await start('', TEST_PAGE);
+    await sleep(3000);
+    const page = await insidePage();
+    await page.go('chrome://kite/settings');
+    return page;
+  };
+  let page = await openSettings();
+  for (const name of ANDROID_PAGES) {
+    const before = running();
+    await page.run(`chrome.send('kiteOpenAndroidSettings', ['${name}'])`);
+    await sleep(2000);
+    const isAlive = running() === before;
+    check(`The settings row "${name}" opens`, isAlive && /Settings/.test(inFront()), isAlive ? `${inFront()}: ${words(items())}` : 'Kite closed');
+    picture(`7-row-${name}`);
+    if (isAlive) await back(1000);
+    else page = await openSettings();
+  }
+  page.close();
+}
+
 const OWN_NETWORK = /^(172\.(6[4-9]|7[01])\.|104\.(1[6-9]|2[0-7])\.|188\.114\.(9[6-9]|1[01]\d)\.|2606:4700:|2a06:98c1:)/;
 
 function readAddress(hex) {
@@ -743,6 +768,7 @@ async function smallTour() {
     check(`The site info opens, round ${turn}`, isOpen, words(info));
     if (isOpen) await back(1500);
   }
+  await step('Every settings row opens', openEveryRow);
 }
 
 async function quietTour() {
@@ -940,6 +966,7 @@ async function phoneTour() {
   });
   if (!translated) await step('Calls keep your IP address to themselves', tryCalls);
   if (!translated) await step('Kite’s pages from the inside', () => lookInsideApp('phone'));
+  if (!translated) await step('Every settings row opens', openEveryRow);
 }
 
 async function turn(portrait) {

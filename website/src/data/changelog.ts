@@ -562,7 +562,8 @@ export const changelog: ChangelogRelease[] = [
           {
             date: '2026-12-30',
             changes: {
-              Fixed: ['About shows the same engine number as the version page'],
+              Fixed: [
+                'Toolbar shortcut in Kite’s settings on Android opens its page instead of closing the app','About shows the same engine number as the version page'],
             },
           },
           {

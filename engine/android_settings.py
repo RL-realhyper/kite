@@ -1,6 +1,10 @@
 SETTINGS = "chrome/android/java/src/org/chromium/chrome/browser/settings"
 SIZES = "components/browser_ui/widget/android/java/res/values/dimens.xml"
 ROWS = "components/browser_ui/widget/android/java/src/org/chromium/components/browser_ui/widget/containment"
+TOOLBAR_SHORTCUT = (
+    "chrome/browser/ui/android/toolbar/java/src/org/chromium/chrome/browser/toolbar/adaptive/settings/"
+    "AdaptiveToolbarSettingsFragment.java"
+)
 
 JAVA = {}
 
@@ -15,6 +19,12 @@ def size(name, old, new):
 
 
 EDITS = {
+    TOOLBAR_SHORTCUT: [
+        (
+            "        if (!args.containsKey(ARG_UI_STATE_CAN_SHOW_UI)) return;\n",
+            "        if (args == null || !args.containsKey(ARG_UI_STATE_CAN_SHOW_UI)) return;\n",
+        ),
+    ],
     SIZES: [
         size("item_rounded_corner_radius_default", "16dp", "22dp"),
         size("item_rounded_corner_radius_inner", "4dp", "0dp"),
