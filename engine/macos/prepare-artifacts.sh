@@ -7,7 +7,8 @@ src="${root}/build/src"
 
 if [[ -f "${root}/build_finished_${target_cpu}.log" ]]; then
   bash "${root}/kite/engine/macos/package.sh" "${root}" "${target_cpu}"
-  exit 0
+  [[ "${KITE_CHANNEL:-stable}" == stable ]] || exit 0
+  tail -n 1 "${root}/kite/engine/rebuild/macos-${target_cpu/x86_/x}.txt" | grep -q ', keep,' || exit 0
 fi
 
 command -v gtar >/dev/null || brew install gnu-tar

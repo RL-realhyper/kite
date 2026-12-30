@@ -562,10 +562,13 @@ ${last ? `      - name: Check build
         run: |
           test -f "build_finished_${arch}.log" || { echo "::error title=${label} needs more parts::Still compiling after ${parts} parts."; exit 1; }
 ` : ''}      - name: Package
-        run: ./github_prepare_artifacts.sh ${arch} 2>&1 | tee -a "\${RUNNER_TEMP}/engine.log"
+        id: package
+        run: |
+          ./github_prepare_artifacts.sh ${arch} 2>&1 | tee -a "\${RUNNER_TEMP}/engine.log"
+          [ ! -d upload_part_build ] || echo "saved=yes" >> "$GITHUB_OUTPUT"
 ${failureReport(`${label} part ${part}`)}
 ${last ? '' : `      - name: Upload build
-        if: \${{ steps.build.outputs.status == 'running' }}
+        if: \${{ steps.package.outputs.saved == 'yes' }}
         uses: actions/upload-artifact@v4
         with:
           name: macos-build-${arch}

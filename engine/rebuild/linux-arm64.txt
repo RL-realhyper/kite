@@ -24,3 +24,4 @@
 2026-12-25 The kite mark and Kite's own number, small fix, continue 51684567422
 2026-12-30 WebRTC leak protection, only what changed, continue 51693485064
 2026-12-30 Kite's name in every text, only what changed, continue 51693485064
+2026-12-30 The leak switch and the Vane account, only what changed, continue 52753807152

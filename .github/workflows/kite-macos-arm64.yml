@@ -236,7 +236,10 @@ jobs:
           progress="$(grep -o '\[[0-9]*/[0-9]*\]' "${RUNNER_TEMP}/engine.log" | tail -1 || true)"
           echo "::notice title=macOS arm64 progress::Compiled ${progress:-nothing yet} in part 1. Free disk: $(df -h . | tail -1 | awk '{print $4}')"
       - name: Package
-        run: ./github_prepare_artifacts.sh arm64 2>&1 | tee -a "${RUNNER_TEMP}/engine.log"
+        id: package
+        run: |
+          ./github_prepare_artifacts.sh arm64 2>&1 | tee -a "${RUNNER_TEMP}/engine.log"
+          [ ! -d upload_part_build ] || echo "saved=yes" >> "$GITHUB_OUTPUT"
       - name: Show errors
         if: ${{ failure() }}
         run: |
@@ -247,7 +250,7 @@ jobs:
             echo "::error title=macOS arm64 part 1 failed (last lines)::${body}"
           fi
       - name: Upload build
-        if: ${{ steps.build.outputs.status == 'running' }}
+        if: ${{ steps.package.outputs.saved == 'yes' }}
         uses: actions/upload-artifact@v4
         with:
           name: macos-build-arm64
@@ -328,7 +331,10 @@ jobs:
           progress="$(grep -o '\[[0-9]*/[0-9]*\]' "${RUNNER_TEMP}/engine.log" | tail -1 || true)"
           echo "::notice title=macOS arm64 progress::Compiled ${progress:-nothing yet} in part 2. Free disk: $(df -h . | tail -1 | awk '{print $4}')"
       - name: Package
-        run: ./github_prepare_artifacts.sh arm64 2>&1 | tee -a "${RUNNER_TEMP}/engine.log"
+        id: package
+        run: |
+          ./github_prepare_artifacts.sh arm64 2>&1 | tee -a "${RUNNER_TEMP}/engine.log"
+          [ ! -d upload_part_build ] || echo "saved=yes" >> "$GITHUB_OUTPUT"
       - name: Show errors
         if: ${{ failure() }}
         run: |
@@ -339,7 +345,7 @@ jobs:
             echo "::error title=macOS arm64 part 2 failed (last lines)::${body}"
           fi
       - name: Upload build
-        if: ${{ steps.build.outputs.status == 'running' }}
+        if: ${{ steps.package.outputs.saved == 'yes' }}
         uses: actions/upload-artifact@v4
         with:
           name: macos-build-arm64
@@ -420,7 +426,10 @@ jobs:
           progress="$(grep -o '\[[0-9]*/[0-9]*\]' "${RUNNER_TEMP}/engine.log" | tail -1 || true)"
           echo "::notice title=macOS arm64 progress::Compiled ${progress:-nothing yet} in part 3. Free disk: $(df -h . | tail -1 | awk '{print $4}')"
       - name: Package
-        run: ./github_prepare_artifacts.sh arm64 2>&1 | tee -a "${RUNNER_TEMP}/engine.log"
+        id: package
+        run: |
+          ./github_prepare_artifacts.sh arm64 2>&1 | tee -a "${RUNNER_TEMP}/engine.log"
+          [ ! -d upload_part_build ] || echo "saved=yes" >> "$GITHUB_OUTPUT"
       - name: Show errors
         if: ${{ failure() }}
         run: |
@@ -431,7 +440,7 @@ jobs:
             echo "::error title=macOS arm64 part 3 failed (last lines)::${body}"
           fi
       - name: Upload build
-        if: ${{ steps.build.outputs.status == 'running' }}
+        if: ${{ steps.package.outputs.saved == 'yes' }}
         uses: actions/upload-artifact@v4
         with:
           name: macos-build-arm64
@@ -512,7 +521,10 @@ jobs:
           progress="$(grep -o '\[[0-9]*/[0-9]*\]' "${RUNNER_TEMP}/engine.log" | tail -1 || true)"
           echo "::notice title=macOS arm64 progress::Compiled ${progress:-nothing yet} in part 4. Free disk: $(df -h . | tail -1 | awk '{print $4}')"
       - name: Package
-        run: ./github_prepare_artifacts.sh arm64 2>&1 | tee -a "${RUNNER_TEMP}/engine.log"
+        id: package
+        run: |
+          ./github_prepare_artifacts.sh arm64 2>&1 | tee -a "${RUNNER_TEMP}/engine.log"
+          [ ! -d upload_part_build ] || echo "saved=yes" >> "$GITHUB_OUTPUT"
       - name: Show errors
         if: ${{ failure() }}
         run: |
@@ -523,7 +535,7 @@ jobs:
             echo "::error title=macOS arm64 part 4 failed (last lines)::${body}"
           fi
       - name: Upload build
-        if: ${{ steps.build.outputs.status == 'running' }}
+        if: ${{ steps.package.outputs.saved == 'yes' }}
         uses: actions/upload-artifact@v4
         with:
           name: macos-build-arm64
@@ -604,7 +616,10 @@ jobs:
           progress="$(grep -o '\[[0-9]*/[0-9]*\]' "${RUNNER_TEMP}/engine.log" | tail -1 || true)"
           echo "::notice title=macOS arm64 progress::Compiled ${progress:-nothing yet} in part 5. Free disk: $(df -h . | tail -1 | awk '{print $4}')"
       - name: Package
-        run: ./github_prepare_artifacts.sh arm64 2>&1 | tee -a "${RUNNER_TEMP}/engine.log"
+        id: package
+        run: |
+          ./github_prepare_artifacts.sh arm64 2>&1 | tee -a "${RUNNER_TEMP}/engine.log"
+          [ ! -d upload_part_build ] || echo "saved=yes" >> "$GITHUB_OUTPUT"
       - name: Show errors
         if: ${{ failure() }}
         run: |
@@ -615,7 +630,7 @@ jobs:
             echo "::error title=macOS arm64 part 5 failed (last lines)::${body}"
           fi
       - name: Upload build
-        if: ${{ steps.build.outputs.status == 'running' }}
+        if: ${{ steps.package.outputs.saved == 'yes' }}
         uses: actions/upload-artifact@v4
         with:
           name: macos-build-arm64
@@ -696,7 +711,10 @@ jobs:
           progress="$(grep -o '\[[0-9]*/[0-9]*\]' "${RUNNER_TEMP}/engine.log" | tail -1 || true)"
           echo "::notice title=macOS arm64 progress::Compiled ${progress:-nothing yet} in part 6. Free disk: $(df -h . | tail -1 | awk '{print $4}')"
       - name: Package
-        run: ./github_prepare_artifacts.sh arm64 2>&1 | tee -a "${RUNNER_TEMP}/engine.log"
+        id: package
+        run: |
+          ./github_prepare_artifacts.sh arm64 2>&1 | tee -a "${RUNNER_TEMP}/engine.log"
+          [ ! -d upload_part_build ] || echo "saved=yes" >> "$GITHUB_OUTPUT"
       - name: Show errors
         if: ${{ failure() }}
         run: |
@@ -707,7 +725,7 @@ jobs:
             echo "::error title=macOS arm64 part 6 failed (last lines)::${body}"
           fi
       - name: Upload build
-        if: ${{ steps.build.outputs.status == 'running' }}
+        if: ${{ steps.package.outputs.saved == 'yes' }}
         uses: actions/upload-artifact@v4
         with:
           name: macos-build-arm64
@@ -788,7 +806,10 @@ jobs:
           progress="$(grep -o '\[[0-9]*/[0-9]*\]' "${RUNNER_TEMP}/engine.log" | tail -1 || true)"
           echo "::notice title=macOS arm64 progress::Compiled ${progress:-nothing yet} in part 7. Free disk: $(df -h . | tail -1 | awk '{print $4}')"
       - name: Package
-        run: ./github_prepare_artifacts.sh arm64 2>&1 | tee -a "${RUNNER_TEMP}/engine.log"
+        id: package
+        run: |
+          ./github_prepare_artifacts.sh arm64 2>&1 | tee -a "${RUNNER_TEMP}/engine.log"
+          [ ! -d upload_part_build ] || echo "saved=yes" >> "$GITHUB_OUTPUT"
       - name: Show errors
         if: ${{ failure() }}
         run: |
@@ -799,7 +820,7 @@ jobs:
             echo "::error title=macOS arm64 part 7 failed (last lines)::${body}"
           fi
       - name: Upload build
-        if: ${{ steps.build.outputs.status == 'running' }}
+        if: ${{ steps.package.outputs.saved == 'yes' }}
         uses: actions/upload-artifact@v4
         with:
           name: macos-build-arm64
@@ -880,7 +901,10 @@ jobs:
           progress="$(grep -o '\[[0-9]*/[0-9]*\]' "${RUNNER_TEMP}/engine.log" | tail -1 || true)"
           echo "::notice title=macOS arm64 progress::Compiled ${progress:-nothing yet} in part 8. Free disk: $(df -h . | tail -1 | awk '{print $4}')"
       - name: Package
-        run: ./github_prepare_artifacts.sh arm64 2>&1 | tee -a "${RUNNER_TEMP}/engine.log"
+        id: package
+        run: |
+          ./github_prepare_artifacts.sh arm64 2>&1 | tee -a "${RUNNER_TEMP}/engine.log"
+          [ ! -d upload_part_build ] || echo "saved=yes" >> "$GITHUB_OUTPUT"
       - name: Show errors
         if: ${{ failure() }}
         run: |
@@ -891,7 +915,7 @@ jobs:
             echo "::error title=macOS arm64 part 8 failed (last lines)::${body}"
           fi
       - name: Upload build
-        if: ${{ steps.build.outputs.status == 'running' }}
+        if: ${{ steps.package.outputs.saved == 'yes' }}
         uses: actions/upload-artifact@v4
         with:
           name: macos-build-arm64
@@ -972,7 +996,10 @@ jobs:
           progress="$(grep -o '\[[0-9]*/[0-9]*\]' "${RUNNER_TEMP}/engine.log" | tail -1 || true)"
           echo "::notice title=macOS arm64 progress::Compiled ${progress:-nothing yet} in part 9. Free disk: $(df -h . | tail -1 | awk '{print $4}')"
       - name: Package
-        run: ./github_prepare_artifacts.sh arm64 2>&1 | tee -a "${RUNNER_TEMP}/engine.log"
+        id: package
+        run: |
+          ./github_prepare_artifacts.sh arm64 2>&1 | tee -a "${RUNNER_TEMP}/engine.log"
+          [ ! -d upload_part_build ] || echo "saved=yes" >> "$GITHUB_OUTPUT"
       - name: Show errors
         if: ${{ failure() }}
         run: |
@@ -983,7 +1010,7 @@ jobs:
             echo "::error title=macOS arm64 part 9 failed (last lines)::${body}"
           fi
       - name: Upload build
-        if: ${{ steps.build.outputs.status == 'running' }}
+        if: ${{ steps.package.outputs.saved == 'yes' }}
         uses: actions/upload-artifact@v4
         with:
           name: macos-build-arm64
@@ -1064,7 +1091,10 @@ jobs:
           progress="$(grep -o '\[[0-9]*/[0-9]*\]' "${RUNNER_TEMP}/engine.log" | tail -1 || true)"
           echo "::notice title=macOS arm64 progress::Compiled ${progress:-nothing yet} in part 10. Free disk: $(df -h . | tail -1 | awk '{print $4}')"
       - name: Package
-        run: ./github_prepare_artifacts.sh arm64 2>&1 | tee -a "${RUNNER_TEMP}/engine.log"
+        id: package
+        run: |
+          ./github_prepare_artifacts.sh arm64 2>&1 | tee -a "${RUNNER_TEMP}/engine.log"
+          [ ! -d upload_part_build ] || echo "saved=yes" >> "$GITHUB_OUTPUT"
       - name: Show errors
         if: ${{ failure() }}
         run: |
@@ -1075,7 +1105,7 @@ jobs:
             echo "::error title=macOS arm64 part 10 failed (last lines)::${body}"
           fi
       - name: Upload build
-        if: ${{ steps.build.outputs.status == 'running' }}
+        if: ${{ steps.package.outputs.saved == 'yes' }}
         uses: actions/upload-artifact@v4
         with:
           name: macos-build-arm64
@@ -1156,7 +1186,10 @@ jobs:
           progress="$(grep -o '\[[0-9]*/[0-9]*\]' "${RUNNER_TEMP}/engine.log" | tail -1 || true)"
           echo "::notice title=macOS arm64 progress::Compiled ${progress:-nothing yet} in part 11. Free disk: $(df -h . | tail -1 | awk '{print $4}')"
       - name: Package
-        run: ./github_prepare_artifacts.sh arm64 2>&1 | tee -a "${RUNNER_TEMP}/engine.log"
+        id: package
+        run: |
+          ./github_prepare_artifacts.sh arm64 2>&1 | tee -a "${RUNNER_TEMP}/engine.log"
+          [ ! -d upload_part_build ] || echo "saved=yes" >> "$GITHUB_OUTPUT"
       - name: Show errors
         if: ${{ failure() }}
         run: |
@@ -1167,7 +1200,7 @@ jobs:
             echo "::error title=macOS arm64 part 11 failed (last lines)::${body}"
           fi
       - name: Upload build
-        if: ${{ steps.build.outputs.status == 'running' }}
+        if: ${{ steps.package.outputs.saved == 'yes' }}
         uses: actions/upload-artifact@v4
         with:
           name: macos-build-arm64
@@ -1248,7 +1281,10 @@ jobs:
           progress="$(grep -o '\[[0-9]*/[0-9]*\]' "${RUNNER_TEMP}/engine.log" | tail -1 || true)"
           echo "::notice title=macOS arm64 progress::Compiled ${progress:-nothing yet} in part 12. Free disk: $(df -h . | tail -1 | awk '{print $4}')"
       - name: Package
-        run: ./github_prepare_artifacts.sh arm64 2>&1 | tee -a "${RUNNER_TEMP}/engine.log"
+        id: package
+        run: |
+          ./github_prepare_artifacts.sh arm64 2>&1 | tee -a "${RUNNER_TEMP}/engine.log"
+          [ ! -d upload_part_build ] || echo "saved=yes" >> "$GITHUB_OUTPUT"
       - name: Show errors
         if: ${{ failure() }}
         run: |
@@ -1259,7 +1295,7 @@ jobs:
             echo "::error title=macOS arm64 part 12 failed (last lines)::${body}"
           fi
       - name: Upload build
-        if: ${{ steps.build.outputs.status == 'running' }}
+        if: ${{ steps.package.outputs.saved == 'yes' }}
         uses: actions/upload-artifact@v4
         with:
           name: macos-build-arm64
@@ -1340,7 +1376,10 @@ jobs:
           progress="$(grep -o '\[[0-9]*/[0-9]*\]' "${RUNNER_TEMP}/engine.log" | tail -1 || true)"
           echo "::notice title=macOS arm64 progress::Compiled ${progress:-nothing yet} in part 13. Free disk: $(df -h . | tail -1 | awk '{print $4}')"
       - name: Package
-        run: ./github_prepare_artifacts.sh arm64 2>&1 | tee -a "${RUNNER_TEMP}/engine.log"
+        id: package
+        run: |
+          ./github_prepare_artifacts.sh arm64 2>&1 | tee -a "${RUNNER_TEMP}/engine.log"
+          [ ! -d upload_part_build ] || echo "saved=yes" >> "$GITHUB_OUTPUT"
       - name: Show errors
         if: ${{ failure() }}
         run: |
@@ -1351,7 +1390,7 @@ jobs:
             echo "::error title=macOS arm64 part 13 failed (last lines)::${body}"
           fi
       - name: Upload build
-        if: ${{ steps.build.outputs.status == 'running' }}
+        if: ${{ steps.package.outputs.saved == 'yes' }}
         uses: actions/upload-artifact@v4
         with:
           name: macos-build-arm64
@@ -1432,7 +1471,10 @@ jobs:
           progress="$(grep -o '\[[0-9]*/[0-9]*\]' "${RUNNER_TEMP}/engine.log" | tail -1 || true)"
           echo "::notice title=macOS arm64 progress::Compiled ${progress:-nothing yet} in part 14. Free disk: $(df -h . | tail -1 | awk '{print $4}')"
       - name: Package
-        run: ./github_prepare_artifacts.sh arm64 2>&1 | tee -a "${RUNNER_TEMP}/engine.log"
+        id: package
+        run: |
+          ./github_prepare_artifacts.sh arm64 2>&1 | tee -a "${RUNNER_TEMP}/engine.log"
+          [ ! -d upload_part_build ] || echo "saved=yes" >> "$GITHUB_OUTPUT"
       - name: Show errors
         if: ${{ failure() }}
         run: |
@@ -1443,7 +1485,7 @@ jobs:
             echo "::error title=macOS arm64 part 14 failed (last lines)::${body}"
           fi
       - name: Upload build
-        if: ${{ steps.build.outputs.status == 'running' }}
+        if: ${{ steps.package.outputs.saved == 'yes' }}
         uses: actions/upload-artifact@v4
         with:
           name: macos-build-arm64
@@ -1524,7 +1566,10 @@ jobs:
           progress="$(grep -o '\[[0-9]*/[0-9]*\]' "${RUNNER_TEMP}/engine.log" | tail -1 || true)"
           echo "::notice title=macOS arm64 progress::Compiled ${progress:-nothing yet} in part 15. Free disk: $(df -h . | tail -1 | awk '{print $4}')"
       - name: Package
-        run: ./github_prepare_artifacts.sh arm64 2>&1 | tee -a "${RUNNER_TEMP}/engine.log"
+        id: package
+        run: |
+          ./github_prepare_artifacts.sh arm64 2>&1 | tee -a "${RUNNER_TEMP}/engine.log"
+          [ ! -d upload_part_build ] || echo "saved=yes" >> "$GITHUB_OUTPUT"
       - name: Show errors
         if: ${{ failure() }}
         run: |
@@ -1535,7 +1580,7 @@ jobs:
             echo "::error title=macOS arm64 part 15 failed (last lines)::${body}"
           fi
       - name: Upload build
-        if: ${{ steps.build.outputs.status == 'running' }}
+        if: ${{ steps.package.outputs.saved == 'yes' }}
         uses: actions/upload-artifact@v4
         with:
           name: macos-build-arm64
@@ -1616,7 +1661,10 @@ jobs:
           progress="$(grep -o '\[[0-9]*/[0-9]*\]' "${RUNNER_TEMP}/engine.log" | tail -1 || true)"
           echo "::notice title=macOS arm64 progress::Compiled ${progress:-nothing yet} in part 16. Free disk: $(df -h . | tail -1 | awk '{print $4}')"
       - name: Package
-        run: ./github_prepare_artifacts.sh arm64 2>&1 | tee -a "${RUNNER_TEMP}/engine.log"
+        id: package
+        run: |
+          ./github_prepare_artifacts.sh arm64 2>&1 | tee -a "${RUNNER_TEMP}/engine.log"
+          [ ! -d upload_part_build ] || echo "saved=yes" >> "$GITHUB_OUTPUT"
       - name: Show errors
         if: ${{ failure() }}
         run: |
@@ -1627,7 +1675,7 @@ jobs:
             echo "::error title=macOS arm64 part 16 failed (last lines)::${body}"
           fi
       - name: Upload build
-        if: ${{ steps.build.outputs.status == 'running' }}
+        if: ${{ steps.package.outputs.saved == 'yes' }}
         uses: actions/upload-artifact@v4
         with:
           name: macos-build-arm64
@@ -1708,7 +1756,10 @@ jobs:
           progress="$(grep -o '\[[0-9]*/[0-9]*\]' "${RUNNER_TEMP}/engine.log" | tail -1 || true)"
           echo "::notice title=macOS arm64 progress::Compiled ${progress:-nothing yet} in part 17. Free disk: $(df -h . | tail -1 | awk '{print $4}')"
       - name: Package
-        run: ./github_prepare_artifacts.sh arm64 2>&1 | tee -a "${RUNNER_TEMP}/engine.log"
+        id: package
+        run: |
+          ./github_prepare_artifacts.sh arm64 2>&1 | tee -a "${RUNNER_TEMP}/engine.log"
+          [ ! -d upload_part_build ] || echo "saved=yes" >> "$GITHUB_OUTPUT"
       - name: Show errors
         if: ${{ failure() }}
         run: |
@@ -1719,7 +1770,7 @@ jobs:
             echo "::error title=macOS arm64 part 17 failed (last lines)::${body}"
           fi
       - name: Upload build
-        if: ${{ steps.build.outputs.status == 'running' }}
+        if: ${{ steps.package.outputs.saved == 'yes' }}
         uses: actions/upload-artifact@v4
         with:
           name: macos-build-arm64
@@ -1800,7 +1851,10 @@ jobs:
           progress="$(grep -o '\[[0-9]*/[0-9]*\]' "${RUNNER_TEMP}/engine.log" | tail -1 || true)"
           echo "::notice title=macOS arm64 progress::Compiled ${progress:-nothing yet} in part 18. Free disk: $(df -h . | tail -1 | awk '{print $4}')"
       - name: Package
-        run: ./github_prepare_artifacts.sh arm64 2>&1 | tee -a "${RUNNER_TEMP}/engine.log"
+        id: package
+        run: |
+          ./github_prepare_artifacts.sh arm64 2>&1 | tee -a "${RUNNER_TEMP}/engine.log"
+          [ ! -d upload_part_build ] || echo "saved=yes" >> "$GITHUB_OUTPUT"
       - name: Show errors
         if: ${{ failure() }}
         run: |
@@ -1811,7 +1865,7 @@ jobs:
             echo "::error title=macOS arm64 part 18 failed (last lines)::${body}"
           fi
       - name: Upload build
-        if: ${{ steps.build.outputs.status == 'running' }}
+        if: ${{ steps.package.outputs.saved == 'yes' }}
         uses: actions/upload-artifact@v4
         with:
           name: macos-build-arm64
@@ -1892,7 +1946,10 @@ jobs:
           progress="$(grep -o '\[[0-9]*/[0-9]*\]' "${RUNNER_TEMP}/engine.log" | tail -1 || true)"
           echo "::notice title=macOS arm64 progress::Compiled ${progress:-nothing yet} in part 19. Free disk: $(df -h . | tail -1 | awk '{print $4}')"
       - name: Package
-        run: ./github_prepare_artifacts.sh arm64 2>&1 | tee -a "${RUNNER_TEMP}/engine.log"
+        id: package
+        run: |
+          ./github_prepare_artifacts.sh arm64 2>&1 | tee -a "${RUNNER_TEMP}/engine.log"
+          [ ! -d upload_part_build ] || echo "saved=yes" >> "$GITHUB_OUTPUT"
       - name: Show errors
         if: ${{ failure() }}
         run: |
@@ -1903,7 +1960,7 @@ jobs:
             echo "::error title=macOS arm64 part 19 failed (last lines)::${body}"
           fi
       - name: Upload build
-        if: ${{ steps.build.outputs.status == 'running' }}
+        if: ${{ steps.package.outputs.saved == 'yes' }}
         uses: actions/upload-artifact@v4
         with:
           name: macos-build-arm64
@@ -1984,7 +2041,10 @@ jobs:
           progress="$(grep -o '\[[0-9]*/[0-9]*\]' "${RUNNER_TEMP}/engine.log" | tail -1 || true)"
           echo "::notice title=macOS arm64 progress::Compiled ${progress:-nothing yet} in part 20. Free disk: $(df -h . | tail -1 | awk '{print $4}')"
       - name: Package
-        run: ./github_prepare_artifacts.sh arm64 2>&1 | tee -a "${RUNNER_TEMP}/engine.log"
+        id: package
+        run: |
+          ./github_prepare_artifacts.sh arm64 2>&1 | tee -a "${RUNNER_TEMP}/engine.log"
+          [ ! -d upload_part_build ] || echo "saved=yes" >> "$GITHUB_OUTPUT"
       - name: Show errors
         if: ${{ failure() }}
         run: |
@@ -1995,7 +2055,7 @@ jobs:
             echo "::error title=macOS arm64 part 20 failed (last lines)::${body}"
           fi
       - name: Upload build
-        if: ${{ steps.build.outputs.status == 'running' }}
+        if: ${{ steps.package.outputs.saved == 'yes' }}
         uses: actions/upload-artifact@v4
         with:
           name: macos-build-arm64
@@ -2076,7 +2136,10 @@ jobs:
           progress="$(grep -o '\[[0-9]*/[0-9]*\]' "${RUNNER_TEMP}/engine.log" | tail -1 || true)"
           echo "::notice title=macOS arm64 progress::Compiled ${progress:-nothing yet} in part 21. Free disk: $(df -h . | tail -1 | awk '{print $4}')"
       - name: Package
-        run: ./github_prepare_artifacts.sh arm64 2>&1 | tee -a "${RUNNER_TEMP}/engine.log"
+        id: package
+        run: |
+          ./github_prepare_artifacts.sh arm64 2>&1 | tee -a "${RUNNER_TEMP}/engine.log"
+          [ ! -d upload_part_build ] || echo "saved=yes" >> "$GITHUB_OUTPUT"
       - name: Show errors
         if: ${{ failure() }}
         run: |
@@ -2087,7 +2150,7 @@ jobs:
             echo "::error title=macOS arm64 part 21 failed (last lines)::${body}"
           fi
       - name: Upload build
-        if: ${{ steps.build.outputs.status == 'running' }}
+        if: ${{ steps.package.outputs.saved == 'yes' }}
         uses: actions/upload-artifact@v4
         with:
           name: macos-build-arm64
@@ -2168,7 +2231,10 @@ jobs:
           progress="$(grep -o '\[[0-9]*/[0-9]*\]' "${RUNNER_TEMP}/engine.log" | tail -1 || true)"
           echo "::notice title=macOS arm64 progress::Compiled ${progress:-nothing yet} in part 22. Free disk: $(df -h . | tail -1 | awk '{print $4}')"
       - name: Package
-        run: ./github_prepare_artifacts.sh arm64 2>&1 | tee -a "${RUNNER_TEMP}/engine.log"
+        id: package
+        run: |
+          ./github_prepare_artifacts.sh arm64 2>&1 | tee -a "${RUNNER_TEMP}/engine.log"
+          [ ! -d upload_part_build ] || echo "saved=yes" >> "$GITHUB_OUTPUT"
       - name: Show errors
         if: ${{ failure() }}
         run: |
@@ -2179,7 +2245,7 @@ jobs:
             echo "::error title=macOS arm64 part 22 failed (last lines)::${body}"
           fi
       - name: Upload build
-        if: ${{ steps.build.outputs.status == 'running' }}
+        if: ${{ steps.package.outputs.saved == 'yes' }}
         uses: actions/upload-artifact@v4
         with:
           name: macos-build-arm64
@@ -2260,7 +2326,10 @@ jobs:
           progress="$(grep -o '\[[0-9]*/[0-9]*\]' "${RUNNER_TEMP}/engine.log" | tail -1 || true)"
           echo "::notice title=macOS arm64 progress::Compiled ${progress:-nothing yet} in part 23. Free disk: $(df -h . | tail -1 | awk '{print $4}')"
       - name: Package
-        run: ./github_prepare_artifacts.sh arm64 2>&1 | tee -a "${RUNNER_TEMP}/engine.log"
+        id: package
+        run: |
+          ./github_prepare_artifacts.sh arm64 2>&1 | tee -a "${RUNNER_TEMP}/engine.log"
+          [ ! -d upload_part_build ] || echo "saved=yes" >> "$GITHUB_OUTPUT"
       - name: Show errors
         if: ${{ failure() }}
         run: |
@@ -2271,7 +2340,7 @@ jobs:
             echo "::error title=macOS arm64 part 23 failed (last lines)::${body}"
           fi
       - name: Upload build
-        if: ${{ steps.build.outputs.status == 'running' }}
+        if: ${{ steps.package.outputs.saved == 'yes' }}
         uses: actions/upload-artifact@v4
         with:
           name: macos-build-arm64
@@ -2353,7 +2422,10 @@ jobs:
         run: |
           test -f "build_finished_arm64.log" || { echo "::error title=macOS arm64 needs more parts::Still compiling after 24 parts."; exit 1; }
       - name: Package
-        run: ./github_prepare_artifacts.sh arm64 2>&1 | tee -a "${RUNNER_TEMP}/engine.log"
+        id: package
+        run: |
+          ./github_prepare_artifacts.sh arm64 2>&1 | tee -a "${RUNNER_TEMP}/engine.log"
+          [ ! -d upload_part_build ] || echo "saved=yes" >> "$GITHUB_OUTPUT"
       - name: Show errors
         if: ${{ failure() }}
         run: |
