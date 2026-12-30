@@ -2,3 +2,4 @@
 51693485083 2026-12-25 The last Linux Kite
 51693485064 2026-12-25 The last Linux Kite on ARM
 52753807288 2026-12-30 Linux with the leak protection
+52753807152 2026-12-30 Linux on ARM with the leak protection
