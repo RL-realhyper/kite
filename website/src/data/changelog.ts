@@ -727,6 +727,13 @@ export const changelog: ChangelogRelease[] = [
         icon: 'sparkle',
         days: [
           {
+            date: '2026-12-30',
+            changes: {
+              Fixed: [
+                'The page menu on Android tablets no longer lists things that need a Google account','Texts that still called the browser Chrome now say Kite, on every system and in every language'],
+            },
+          },
+          {
             date: '2026-12-25',
             changes: {
               Changed: [
@@ -893,7 +900,11 @@ export const changelog: ChangelogRelease[] = [
           {
             date: '2026-12-30',
             changes: {
-              Fixed: ['Test results lose every key and token before they go online. One of them contained a key of Google’s own video software, which is inside every Android phone'],
+              Fixed: [
+                'A Linux build that goes on from an earlier one keeps its compiler',
+                'On Android, the bar on the home page could keep a white strip behind it after the first start',
+                'The welcome screen on Android no longer has black bars above and below',
+                'On Android, opening a page from Settings, VPN or Containers could close the app','Test results lose every key and token before they go online. One of them contained a key of Google’s own video software, which is inside every Android phone'],
               Security: ['Updated the tools that build the website and the icons, because nine known problems were found in them. Kite itself wasn’t affected'],
             },
           },

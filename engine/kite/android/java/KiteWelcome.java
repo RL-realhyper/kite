@@ -3,6 +3,7 @@ package org.chromium.chrome.browser.ntp;
 import android.app.Activity;
 import android.app.Dialog;
 import android.content.res.ColorStateList;
+import android.content.res.Configuration;
 import android.graphics.Color;
 import android.graphics.Typeface;
 import android.graphics.drawable.GradientDrawable;
@@ -89,14 +90,49 @@ public class KiteWelcome extends Dialog {
         page.setFillViewport(true);
         page.setBackground(new KiteSky(getContext()));
         page.addView(middle);
+        page.setClipToPadding(false);
+        keepClearOfSystemBars(page);
         setContentView(page);
 
         Window window = getWindow();
         if (window != null) {
             window.setLayout(LayoutParams.MATCH_PARENT, LayoutParams.MATCH_PARENT);
             window.clearFlags(WindowManager.LayoutParams.FLAG_DIM_BEHIND);
+            drawBehindSystemBars(window);
         }
         show(0);
+    }
+
+    private static void keepClearOfSystemBars(View page) {
+        page.setOnApplyWindowInsetsListener(
+                (view, insets) -> {
+                    view.setPadding(
+                            insets.getSystemWindowInsetLeft(),
+                            insets.getSystemWindowInsetTop(),
+                            insets.getSystemWindowInsetRight(),
+                            insets.getSystemWindowInsetBottom());
+                    return insets.consumeSystemWindowInsets();
+                });
+    }
+
+    private void drawBehindSystemBars(Window window) {
+        int night =
+                getContext().getResources().getConfiguration().uiMode
+                        & Configuration.UI_MODE_NIGHT_MASK;
+        int layout =
+                View.SYSTEM_UI_FLAG_LAYOUT_STABLE
+                        | View.SYSTEM_UI_FLAG_LAYOUT_HIDE_NAVIGATION
+                        | View.SYSTEM_UI_FLAG_LAYOUT_FULLSCREEN;
+        int darkIcons =
+                night == Configuration.UI_MODE_NIGHT_YES
+                        ? 0
+                        : View.SYSTEM_UI_FLAG_LIGHT_STATUS_BAR
+                                | View.SYSTEM_UI_FLAG_LIGHT_NAVIGATION_BAR;
+        window.addFlags(WindowManager.LayoutParams.FLAG_DRAWS_SYSTEM_BAR_BACKGROUNDS);
+        window.getDecorView().setSystemUiVisibility(layout | darkIcons);
+        window.setStatusBarColor(Color.TRANSPARENT);
+        window.setNavigationBarColor(Color.TRANSPARENT);
+        window.setNavigationBarContrastEnforced(false);
     }
 
     private void show(int step) {

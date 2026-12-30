@@ -19,3 +19,4 @@
 2026-12-24 Autohide, sidebar and softer colours, small fix, continue 51477743429
 2026-12-25 The kite mark and Kite's own number, keep, small fix, continue 51596702589
 2026-12-30 WebRTC leak protection, keep, only what changed, continue 51693485004
+2026-12-30 Kite's name in every text, keep, only what changed, continue 51693485004

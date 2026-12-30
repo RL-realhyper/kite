@@ -43,6 +43,39 @@ NAME_OF_PAGE = """    private static String nameOfPage(String address) {
 """
 
 EDITS = {
+    "components/send_tab_to_self/entry_point_display_reason.cc": [
+        (
+            "#if BUILDFLAG(IS_CHROMEOS)\n  // In-browser sign-in is not supported on ChromeOS",
+            "#if BUILDFLAG(IS_CHROMEOS) || BUILDFLAG(IS_ANDROID)\n"
+            "  // In-browser sign-in is not supported on ChromeOS",
+        ),
+    ],
+    f"{CHROME}/contextmenu/ChromeContextMenuPopulator.java": [
+        (
+            "                shareGroup.add(\n"
+            "                        createListItem(\n"
+            "                                Item.SEND_TAB_TO_SELF,\n"
+            "                                /* showInProductHelp= */ false,\n"
+            "                                sendTabToSelfDisplayReason != null));\n",
+            "                if (sendTabToSelfDisplayReason != null) {\n"
+            "                    shareGroup.add(createListItem(Item.SEND_TAB_TO_SELF, false, true));\n"
+            "                }\n",
+        ),
+        (
+            "                ModelList utilGroup = new ModelList();\n"
+            "                utilGroup.add(\n"
+            "                        createListItem(\n"
+            "                                Item.TRANSLATE,\n"
+            "                                /* showInProductHelp= */ false,\n"
+            "                                shouldEnableTranslateItem()));\n"
+            "                groupedItems.add(utilGroup);\n",
+            "                if (shouldEnableTranslateItem()) {\n"
+            "                    ModelList utilGroup = new ModelList();\n"
+            "                    utilGroup.add(createListItem(Item.TRANSLATE, false, true));\n"
+            "                    groupedItems.add(utilGroup);\n"
+            "                }\n",
+        ),
+    ],
     f"{TOOLBAR_TOP}/ToolbarPhone.java": [
         (
             "                mLocationBarBackground.draw(canvas);\n            }\n\n"

@@ -8,7 +8,32 @@ OLD_BAR = """    private void drawFloatingBar(Canvas canvas) {
         if (isBarAtBottom()) {
 """
 
-BAR = """    private boolean isOverPage() {
+BAR = """    @Override
+    protected void onAttachedToWindow() {
+        super.onAttachedToWindow();
+        getViewTreeObserver().addOnPreDrawListener(mHomeColourKeeper);
+    }
+
+    @Override
+    protected void onDetachedFromWindow() {
+        getViewTreeObserver().removeOnPreDrawListener(mHomeColourKeeper);
+        super.onDetachedFromWindow();
+    }
+
+    private boolean keepHomeColour() {
+        if (mToolbarBackground.getColor() != mToolbarBackgroundColorForNtp
+                && mVisualState == VisualState.NEW_TAB_SEARCH_ENGINE_NO_LOGO
+                && mTabSwitcherState == STATIC_TAB
+                && !urlHasFocus()
+                && !mUrlFocusChangeInProgress
+                && !mBrandColorTransitionActive
+                && isLocationBarShownInGeneralNtp()) {
+            updateToolbarBackground(mToolbarBackgroundColorForNtp);
+        }
+        return true;
+    }
+
+    private boolean isOverPage() {
         return !mIsGone
                 && isBarAtBottom()
                 && isFloatingBarShown()
@@ -360,7 +385,9 @@ EDITS = {
             "    protected boolean mForceDrawLocationBarBackground;\n",
             "    protected boolean mForceDrawLocationBarBackground;\n"
             + MORE_GLASS_FIELDS
-            + "    private String mShieldInPicture = \"\";\n"
+            + "    private final android.view.ViewTreeObserver.OnPreDrawListener mHomeColourKeeper =\n"
+            "            this::keepHomeColour;\n"
+            "    private String mShieldInPicture = \"\";\n"
             "    private long mPictureTime;\n"
             "    private long mClearSince;\n",
         ),

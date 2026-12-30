@@ -7,7 +7,7 @@ sys.path.insert(0, str(Path(__file__).resolve().parent))
 
 from textfiles import read, write
 
-CHROME = re.compile(r"\b(?:Google )?Chrome(?!OS|book|cast|driver|Vox|\s+(?:OS|Web Store|Enterprise)\b)")
+CHROME = re.compile(r"\b(?:Google )?Chrome(?!OS|book|cast|driver|Vox|\s+(?:OS|Web Store|Enterprise|Root Store|Remote Desktop|for Testing)\b)")
 PRIVATE = re.compile(r"(>\s*|[.!?]\s+)?(\b[Aa]n )?\bIncognito ([Tt]ab|[Ww]indow)(s?)\b")
 GOOGLE_COPYRIGHT = re.compile(r"(Copyright <ph name=\"year\"[^>]*(?:/>|>[^<]*<ex>[^<]*</ex></ph>) )Google LLC\b", re.I)
 MESSAGE = re.compile(r"(<message [^>]*>)(.*?)(</message>)", re.S)
@@ -28,7 +28,14 @@ STRING_TABLES = [
     "components/components_chromium_strings.grd",
     "components/components_strings.grd",
     "chrome/browser/ui/android/strings/android_chromium_strings.grd",
+    "chrome/app/generated_resources.grd",
+    "extensions/strings/extensions_strings.grd",
 ]
+TABLES_NAMING_CHROME = {
+    "components/components_strings.grd",
+    "chrome/app/generated_resources.grd",
+    "extensions/strings/extensions_strings.grd",
+}
 TRANSLATION = re.compile(r'(<translation id=")(\d+)(">)(.*?)(</translation>)', re.S)
 TRANSLATION_FILE = re.compile(r'<file path="([^"]+\.xtb)"')
 PART_FILE = re.compile(r'<part file="([^"]+)"')
@@ -42,6 +49,10 @@ def rename(text, product):
     return NAME.sub(product, text)
 
 
+def rename_browser(text, product):
+    return CHROME.sub(product, rename(text, product))
+
+
 def private(match):
     start, article, thing, plural = match.groups()
     word = "Private" if start is not None and not article else "private"
@@ -51,7 +62,7 @@ def private(match):
 
 def rename_android(text, product):
     text = GOOGLE_COPYRIGHT.sub(rf"\1The {product} Authors and The Chromium Authors", text)
-    return PRIVATE.sub(private, CHROME.sub(product, rename(text, product)))
+    return PRIVATE.sub(private, rename_browser(text, product))
 
 
 def name_private_tabs(message):
@@ -106,6 +117,18 @@ def message_ids(grd_reader, path, defines):
     return ids
 
 
+def with_parts(grd):
+    texts = {}
+    waiting = [grd]
+    while waiting:
+        path = waiting.pop(0)
+        if path in texts or not path.is_file():
+            continue
+        texts[path] = read(path)
+        waiting += [path.parent / part for part in PART_FILE.findall(texts[path])]
+    return texts
+
+
 def rebrand_table(src, grd_reader, relative, product, rename=rename, rename_source=None):
     rename_source = rename_source or rename
     grd = src / relative
@@ -114,8 +137,7 @@ def rebrand_table(src, grd_reader, relative, product, rename=rename, rename_sour
             raise StringsError(f"missing {relative}")
         return 0, 0
     original = read(grd)
-    sources = [grd] + [grd.parent / part for part in PART_FILE.findall(original)]
-    texts = {path: read(path) for path in sources if path.is_file()}
+    texts = with_parts(grd)
     if all(rename_source(text, product) == text for text in texts.values()):
         return 0, 0
     defines = conditions(texts.values())
@@ -155,7 +177,8 @@ def rebrand_strings(src, product):
     grd_reader = grit_modules(src)
     report = []
     for relative in STRING_TABLES:
-        messages, files = rebrand_table(src, grd_reader, relative, product)
+        naming = rename_browser if relative in TABLES_NAMING_CHROME else rename
+        messages, files = rebrand_table(src, grd_reader, relative, product, naming)
         report.append(f"{relative}: {messages} messages renamed, {files} translation files updated")
     return report
 

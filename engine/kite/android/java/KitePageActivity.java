@@ -116,6 +116,7 @@ public class KitePageActivity extends SnackbarActivity {
     void openInTab(String address) {
         if (!address.matches("^(https?|chrome)://.+")) return;
         Intent page = new Intent(Intent.ACTION_VIEW, Uri.parse(address));
+        page.addFlags(Intent.FLAG_ACTIVITY_NEW_TASK);
         IntentHandler.startChromeLauncherActivityForTrustedIntent(page);
         finish();
     }
