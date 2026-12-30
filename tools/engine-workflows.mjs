@@ -420,7 +420,13 @@ ${last ? '' : `      - name: Pack build
           set -e
           grep -iE "warning|cannot|error" "\${RUNNER_TEMP}/7z.log" | head -20 || true
           echo "Archive: $(du -h C:/ungoogled-chromium-windows/artifacts.zip | cut -f1). Free disk: $(df -h . | tail -1 | awk '{print $4}')"
-          [ "\${code}" -le 1 ] || { echo "::error title=Could not save the build tree::7-Zip stopped with code \${code}."; tail -20 "\${RUNNER_TEMP}/7z.log"; exit "\${code}"; }
+          if [ "\${code}" -gt 1 ]; then
+            tail -20 "\${RUNNER_TEMP}/7z.log"
+            rm -f C:/ungoogled-chromium-windows/artifacts.zip*
+            if [ "\${{ steps.build.outputs.status }}" != running ]; then echo "::warning title=No copy for later::7-Zip stopped with code \${code}."; exit 0; fi
+            echo "::error title=Could not save the build tree::7-Zip stopped with code \${code}."
+            exit "\${code}"
+          fi
       - name: Upload build
         if: \${{ ${worthSaving} }}
         uses: actions/upload-artifact@v4
