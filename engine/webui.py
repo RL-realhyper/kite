@@ -232,6 +232,8 @@ ANDROID_HOST_FILES = [
     "kite_ui_android.cc",
     "kite_update_handler.cc",
     "kite_update_handler.h",
+    "kite_vane_handler.cc",
+    "kite_vane_handler.h",
     "kite_vpn_handler.cc",
     "kite_vpn_handler.h",
     "kite_workspaces_handler.cc",
@@ -301,6 +303,8 @@ KITE_HOST_FILES = [
     "kite_ui.h",
     "kite_update_handler.cc",
     "kite_update_handler.h",
+    "kite_vane_handler.cc",
+    "kite_vane_handler.h",
     "kite_vpn_handler.cc",
     "kite_vpn_handler.h",
     "kite_workspaces_handler.cc",
@@ -343,6 +347,7 @@ def add_kite_host(src, kite):
         '    "//chrome/browser/ui/webui/kite/kite_prefs_handler.h",\n'
         '    "//chrome/browser/ui/webui/kite/kite_sites_handler.h",\n'
         '    "//chrome/browser/ui/webui/kite/kite_start_handler.h",\n'
+        '    "//chrome/browser/ui/webui/kite/kite_vane_handler.h",\n'
         '    "//chrome/browser/ui/webui/kite/kite_vpn_handler.h",\n'
         '    "//chrome/browser/kite/helper_process.h",\n'
         '    "//chrome/browser/kite/secret_box.h",\n'
@@ -354,6 +359,7 @@ def add_kite_host(src, kite):
         '    "//chrome/browser/kite/update_service.h",\n'
         '    "//chrome/browser/ui/webui/kite/kite_translator_handler.h",\n'
         '    "//chrome/browser/ui/webui/kite/kite_update_handler.h",\n'
+        '    "//chrome/browser/kite/vane_account.h",\n'
         '    "//chrome/browser/kite/vpn_service.h",\n'
         '    "//chrome/browser/ui/webui/kite/kite_workspaces_handler.h",\n'
         '    "//chrome/browser/ui/webui/kite/kite_ui.h",\n  ]\n',
@@ -372,6 +378,7 @@ def add_kite_host(src, kite):
         '    "//chrome/browser/ui/webui/kite/kite_prefs_handler.cc",\n'
         '    "//chrome/browser/ui/webui/kite/kite_sites_handler.cc",\n'
         '    "//chrome/browser/ui/webui/kite/kite_start_handler.cc",\n'
+        '    "//chrome/browser/ui/webui/kite/kite_vane_handler.cc",\n'
         '    "//chrome/browser/ui/webui/kite/kite_vpn_handler.cc",\n'
         '    "//chrome/browser/kite/helper_process.cc",\n'
         '    "//chrome/browser/kite/secret_box.cc",\n'
@@ -383,6 +390,7 @@ def add_kite_host(src, kite):
         '    "//chrome/browser/kite/update_service.cc",\n'
         '    "//chrome/browser/ui/webui/kite/kite_translator_handler.cc",\n'
         '    "//chrome/browser/ui/webui/kite/kite_update_handler.cc",\n'
+        '    "//chrome/browser/kite/vane_account.cc",\n'
         '    "//chrome/browser/kite/vpn_service.cc",\n'
         '    "//chrome/browser/ui/webui/kite/kite_workspaces_handler.cc",\n'
         '    "//chrome/browser/ui/webui/kite/kite_ui.cc",\n  ]\n',

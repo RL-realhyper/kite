@@ -12,7 +12,7 @@ const KEYS = new Set([
   'languages.translate', 'languages.translateAuto',
   'system.updatesCheck',
 ]);
-const WIDGETS = new Set(['kite-import-card', 'kite-about-card']);
+const WIDGETS = new Set(['kite-import-card', 'kite-about-card', 'kite-vane-account']);
 const ACTIONS = new Set(['default-browser', 'export-settings', 'import-settings']);
 const PAGES: Record<string, string> = { vpn: 'kite-vpn-page', sync: 'kite-sync-page' };
 
@@ -90,7 +90,7 @@ export function phoneHome(categories: Category[]): Section[] {
     { title: 'Privacy', rows: [...open('shield'), ...open('vpn'), ...open('privacy'), ...open('passwords', 'Passwords')] },
     { title: 'Search', rows: [...engine, ...suggestions, ...open('languages')] },
     { title: 'Browsing', rows: [...open('tabs', 'Tabs'), ...open('downloads'), ...open('a11y')] },
-    { title: 'Kite', rows: [...open('sync'), ...open('start', 'Bring your bookmarks', 'bookmarks'), ...open('appearance', 'Save or load your setup', 'folder'), ...open('system'), ...open('about')] },
+    { title: 'Kite', rows: [...open('sync'), ...open('vane'), ...open('start', 'Bring your bookmarks', 'bookmarks'), ...open('appearance', 'Save or load your setup', 'folder'), ...open('system'), ...open('about')] },
   ];
   return groups.filter(({ rows }) => rows.length > 0);
 }

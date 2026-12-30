@@ -4,6 +4,7 @@ import { createServer } from 'node:http';
 import { tmpdir } from 'node:os';
 import { join } from 'node:path';
 import { inWords, isTight, tryCall } from './call-leak.mjs';
+import { VANE_FLAG, tryVane } from './fake-vane.mjs';
 import { CATEGORIES, OWN_PAGES, lookInside } from './read-page.mjs';
 
 const [program, shots = 'shots', name = 'desktop'] = process.argv.slice(2);
@@ -26,7 +27,7 @@ const server = createServer((_, reply) => {
 const profile = mkdtempSync(join(tmpdir(), 'kite-desktop-'));
 let log = '';
 let stopped = '';
-const child = spawn(program, ['--enable-logging=stderr', '--log-level=1', `--remote-debugging-port=${PORT}`, `--user-data-dir=${profile}`, '--window-size=1280,860', '--window-position=0,0', ...(process.platform === 'darwin' ? ['--use-mock-keychain'] : [])], { stdio: ['ignore', 'ignore', 'pipe'] });
+const child = spawn(program, ['--enable-logging=stderr', '--log-level=1', `--remote-debugging-port=${PORT}`, `--user-data-dir=${profile}`, '--window-size=1280,860', '--window-position=0,0', VANE_FLAG, ...(process.platform === 'darwin' ? ['--use-mock-keychain'] : [])], { stdio: ['ignore', 'ignore', 'pipe'] });
 child.stderr.on('data', (data) => { log = (log + data).slice(-20000); });
 child.on('exit', (code, signal) => { stopped = `code ${code}, signal ${signal}`; });
 
@@ -146,6 +147,7 @@ if (open.length) {
     const again = await tryCall(tab.run);
     check('The site is protected again afterwards', isTight(again), inWords(again));
   });
+  await step('A Vane account can be added', () => tryVane({ ...tab, check, addresses: async () => (await pages()).map(({ url }) => url) }));
   await step('A website on the internet opens', async () => {
     await tab.go('https://example.com/', 5000);
     const title = await tab.run('document.title');

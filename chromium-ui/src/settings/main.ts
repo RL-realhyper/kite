@@ -1,6 +1,7 @@
 import '../styles/base.css';
 import '../components/controls';
 import './widgets';
+import './vane';
 import './languages';
 import './profiles';
 import './dialogs';

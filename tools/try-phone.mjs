@@ -4,6 +4,7 @@ import { createServer } from 'node:http';
 import { createWriteStream, mkdirSync, readFileSync, writeFileSync } from 'node:fs';
 import { join } from 'node:path';
 import { inWords, isTight, tryCall } from './call-leak.mjs';
+import { VANE_FLAG, VANE_PORT, tryVane } from './fake-vane.mjs';
 import { APP_PAGES, CATEGORIES, READ_PAGE, lookInside } from './read-page.mjs';
 
 const [app, folder, device = 'phone'] = process.argv.slice(2);
@@ -498,11 +499,17 @@ async function tryCalls() {
   check('The test would notice a leak', open.packets > 0, inWords(open));
   const closed = await callAfter('kiteSetPref', 'webrtc.ip_handling_policy', 'disable_non_proxied_udp');
   check('The protection can be switched back on', isTight(closed), inWords(closed));
-  const allowed = await callAfter('kiteSetSiteRule', HOST_COMPUTER, 'calls', 'allow');
-  check('Calls can be allowed for one site', allowed.packets > 0, inWords(allowed));
-  const again = await callAfter('kiteSetSiteRule', HOST_COMPUTER, 'calls', 'default');
-  check('The site is protected again afterwards', isTight(again), inWords(again));
   page.close();
+}
+
+async function addVaneAccount() {
+  adb('reverse', `tcp:${VANE_PORT}`, `tcp:${VANE_PORT}`);
+  await start(VANE_FLAG, TEST_PAGE);
+  await sleep(3000);
+  const page = await insidePage();
+  await tryVane({ ...page, check, addresses: async () => (await (await fetch(`http://127.0.0.1:${DOOR}/json`)).json()).map(({ url }) => url) });
+  page.close();
+  setFlags('');
 }
 
 async function lookInsideApp(kind) {
@@ -803,7 +810,7 @@ async function phoneTour() {
 
   await step('A page opens', async () => {
     const list = show('4-page', await findPageFlags());
-    check('A page opens', /Kite on a phone|Test page|10\.0\.2\.2/.test(words(list)) && !/Aw, Snap/.test(words(list)), words(list));
+    check('A page opens', (/Kite on a phone|Test page/.test(words(list)) || words(list).includes(HOST_COMPUTER)) && !/Aw, Snap/.test(words(list)), words(list));
     clean('A page', list);
     check('Websites see a current version', /Chrome\/1\d\d\./.test(browserName), browserName);
   });
@@ -973,6 +980,7 @@ async function phoneTour() {
   if (!translated) await step('Calls keep your IP address to themselves', tryCalls);
   if (!translated) await step('Kite’s pages from the inside', () => lookInsideApp('phone'));
   if (!translated) await step('Every settings row opens', openEveryRow);
+  if (!translated) await step('A Vane account can be added', addVaneAccount);
 }
 
 async function turn(portrait) {

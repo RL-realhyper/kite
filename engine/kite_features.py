@@ -123,6 +123,8 @@ NATIVE_FILES = {
     "translator_service.cc": "chrome/browser/kite",
     "translator_service.h": "chrome/browser/kite",
     "update_service.h": "chrome/browser/kite",
+    "vane_account.cc": "chrome/browser/kite",
+    "vane_account.h": "chrome/browser/kite",
     "vpn_route.cc": "chrome/browser/kite",
     "vpn_route.h": "chrome/browser/kite",
     "vpn_service.cc": "chrome/browser/kite",
@@ -1440,6 +1442,7 @@ def register_prefs(src):
         + '  registry->RegisterTimePref("kite.restored_after_crash_at", base::Time());\n'
         + '  registry->RegisterBooleanPref("kite.updates.install", true);\n'
         + '  registry->RegisterBooleanPref("kite.updates.tell", true);\n'
+        + '  registry->RegisterStringPref("kite.vane.account", std::string());\n'
         + '  registry->RegisterListPref("kite.containers", kite::DefaultContainers());\n'
         + '  registry->RegisterDictionaryPref("kite.site_identity");\n'
         + '  registry->RegisterDictionaryPref("kite.workspaces");\n',
@@ -1462,7 +1465,7 @@ ADS_MESSAGE = """#if BUILDFLAG(IS_ANDROID)
 
 ANDROID_FILES = ("android_bridge.cc", "android_bridge.h", "keystore_key_provider.cc", "keystore_key_provider.h")
 
-ANDROID_SERVICES = ("containers", "helper_process", "page_translator", "secret_box", "sync_bookmarks", "sync_service", "translator_service", "update_service", "vpn_service")
+ANDROID_SERVICES = ("containers", "helper_process", "page_translator", "secret_box", "sync_bookmarks", "sync_service", "translator_service", "update_service", "vane_account", "vpn_service")
 
 PROFILE_READY = (
     "void ChromeBrowserMainParts::PostProfileInit(Profile* profile,\n"
@@ -1540,6 +1543,7 @@ def apply_android(src, kite):
         + '  registry->RegisterDictionaryPref("kite.hidden_parts");\n'
         + '  registry->RegisterBooleanPref("kite.fingerprinting_protection", true);\n'
         + '  registry->RegisterBooleanPref("kite.updates.tell", true);\n'
+        + '  registry->RegisterStringPref("kite.vane.account", std::string());\n'
         + '  registry->RegisterDictionaryPref("kite.workspaces");\n',
     )
     import kite_suggestions

@@ -382,6 +382,11 @@
       "sha256": "d4fcaf9222bf786408931261bc1195ccf52f83c73eaaac49211ad33c7033acaf"
     },
     {
+      "id": "vane",
+      "file": "vane.svg",
+      "sha256": "dd2ea15c6be8dacbade4fe55866f8465d29ca83f11c0c4951bf74c583ae3099f"
+    },
+    {
       "id": "volume",
       "file": "volume.svg",
       "sha256": "9e82df26481330d1713b346f7906d07b0798e80dd8604697420fcc48e4ba3f4c"

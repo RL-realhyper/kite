@@ -247,6 +247,12 @@ export const CATEGORIES: Category[] = [
     ],
   },
   {
+    id: 'vane', title: 'Vane account', icon: 'vane',
+    sections: [
+      { title: 'Your account', rows: [{ kind: 'widget', widget: 'kite-vane-account', keywords: 'vane account sign in login luma void profile' }] },
+    ],
+  },
+  {
     id: 'search', title: 'Search', icon: 'search',
     sections: [
       { title: 'Search engine', rows: [

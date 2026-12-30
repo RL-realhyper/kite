@@ -5,6 +5,7 @@ import { homedir, tmpdir } from 'node:os';
 import { dirname, join } from 'node:path';
 import { writeSampleProfiles } from './sample-profiles.mjs';
 import { inWords, isTight, tryCall } from './call-leak.mjs';
+import { VANE_FLAG, tryVane } from './fake-vane.mjs';
 
 const [program, shots = 'shots'] = process.argv.slice(2);
 const starter = join(dirname(program), 'kite');
@@ -31,7 +32,7 @@ const notes = [];
 const kiteLines = [];
 
 function start() {
-  const started = spawn(existsSync(starter) ? starter : program, ['--no-sandbox', '--enable-logging=stderr', '--log-level=1', `--remote-debugging-port=${PORT}`, `--user-data-dir=${profile}`, '--window-size=1280,860', '--window-position=0,0'], { stdio: ['ignore', 'ignore', 'pipe'], env: { ...process.env, XDG_CONFIG_HOME: settings } });
+  const started = spawn(existsSync(starter) ? starter : program, ['--no-sandbox', '--enable-logging=stderr', '--log-level=1', `--remote-debugging-port=${PORT}`, `--user-data-dir=${profile}`, '--window-size=1280,860', '--window-position=0,0', VANE_FLAG], { stdio: ['ignore', 'ignore', 'pipe'], env: { ...process.env, XDG_CONFIG_HOME: settings } });
   started.stderr.on('data', (data) => { for (const line of String(data).split('\n')) if (/Kite /.test(line)) kiteLines.push(line.slice(0, 300)); log = (log + String(data).split('\n').filter((line) => !NOISE.test(line)).join('\n')).slice(-20000); });
   started.on('exit', (code, signal) => { log += `\nKite stopped: code ${code}, signal ${signal}\n`; });
   return started;
@@ -248,6 +249,7 @@ try {
       const again = await tryCall(tab.run);
       check('The site is protected again afterwards', isTight(again), inWords(again));
     });
+    await step('A Vane account can be added', () => tryVane({ ...tab, check, savedIn: join(profile, 'Default', 'Preferences'), addresses: async () => (await (await fetch(`http://127.0.0.1:${PORT}/json`)).json()).map(({ url }) => url) }));
     await step('Ad servers are blocked', async () => {
       await tab.go('https://example.com/', 4000);
       const reply = await tab.run(`new Promise(d=>{const s=document.createElement('script');s.src='https://securepubads.g.doubleclick.net/tag/js/gpt.js';s.onload=()=>d('loaded');s.onerror=()=>d('blocked');document.head.append(s);setTimeout(()=>d('no answer'),8000)})`);

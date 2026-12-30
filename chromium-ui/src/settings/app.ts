@@ -5,7 +5,8 @@ import { keyed } from 'lit/directives/keyed.js';
 import { bridge, nativeSettings } from '../lib/bridge';
 import { openInBrowser, openTab } from '../lib/embed';
 import { insideKite } from '../lib/runtime';
-import { sendMessage } from '../lib/native-prefs';
+import { sendMessage, sendWithPromise } from '../lib/native-prefs';
+import type { VaneSnapshot } from '../lib/vane';
 import { inPageWindow, leavePage, openAsTab } from '../lib/page-window';
 import { isPhoneLook, loadPhoneLook, savePhoneLook } from '../lib/phone-look';
 import type { PrefValue, Prefs } from '../lib/prefs';
@@ -139,7 +140,7 @@ export class SettingsApp extends LitElement {
     this.prefs = await bridge().getPrefs();
     const native = nativeSettings();
     if (native) {
-      this.categories = liveCategories(CATEGORIES, native);
+      this.categories = liveCategories(CATEGORIES.filter(({ id }) => id !== 'vane'), native);
       native.loadProfile().catch(() => undefined);
     }
     bridge().onPrefsChanged((p) => { this.prefs = p; applyAppearance(p); });
@@ -161,8 +162,17 @@ export class SettingsApp extends LitElement {
     small.addEventListener('change', fit);
     fit();
     fromHash();
+    if (native) this.showVaneWhenReady(native, fromHash);
     this.addEventListener('pref-change', (e: Event) => { const { key, value } = (e as CustomEvent).detail; this.setPref(key, value); });
     this.addEventListener('settings-action', (e: Event) => { const { name, detail } = (e as CustomEvent).detail; this.runAction(name, detail); });
+  }
+
+  private showVaneWhenReady(native: NonNullable<ReturnType<typeof nativeSettings>>, turnTo: () => void) {
+    sendWithPromise<VaneSnapshot>('kiteVaneGet').then(({ available }) => {
+      if (!available) return;
+      this.categories = liveCategories(CATEGORIES, native);
+      turnTo();
+    }, () => undefined);
   }
 
   private turned = false;

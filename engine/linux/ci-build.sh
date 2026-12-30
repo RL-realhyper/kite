@@ -105,6 +105,7 @@ kite_files=(
   chrome/browser/kite/tab_grouping.cc
   chrome/browser/kite/toolbar_buttons.cc
   chrome/browser/kite/update_service.cc
+  chrome/browser/kite/vane_account.cc
   chrome/browser/kite/vpn_route.cc
   chrome/browser/kite/vpn_service.cc
   chrome/browser/net/proxy_config_monitor.cc
@@ -159,6 +160,7 @@ kite_files=(
   chrome/browser/ui/webui/kite/kite_sync_handler.cc
   chrome/browser/ui/webui/kite/kite_ui.cc
   chrome/browser/ui/webui/kite/kite_update_handler.cc
+  chrome/browser/ui/webui/kite/kite_vane_handler.cc
   chrome/browser/ui/webui/kite/kite_vpn_handler.cc
   chrome/browser/ui/webui/kite/kite_workspaces_handler.cc
   chrome/browser/ui/webui/new_tab_page_third_party/new_tab_page_third_party_ui.cc

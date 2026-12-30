@@ -562,6 +562,7 @@ export const changelog: ChangelogRelease[] = [
           {
             date: '2026-12-30',
             changes: {
+              Added: ['The groundwork for adding a Vane account in Settings. It stays hidden until Vane accounts are online.'],
               Fixed: [
                 'Toolbar shortcut in Kite’s settings on Android opens its page instead of closing the app','About shows the same engine number as the version page'],
             },
