@@ -14,10 +14,13 @@ export const VANE_FLAG = `--kite-vane-address=${ADDRESS}`;
 export async function pretendVane() {
   const calls = [];
   let mood = 'authorization_pending';
+  let knowsPeople = true;
+  let usesApi = false;
   const server = createServer(async (request, response) => {
     let body = '';
     for await (const part of request) body += part;
     const place = new URL(request.url, ADDRESS).pathname.replace(/^\/api(?=\/)/, '');
+    usesApi ||= request.url.startsWith('/api/');
     calls.push({ place, body: decodeURIComponent(body.replaceAll('+', ' ')), cookie: request.headers.cookie ?? '' });
     const say = (status, details) => {
       response.writeHead(status, { 'Content-Type': 'application/json' });
@@ -25,13 +28,14 @@ export async function pretendVane() {
     };
     if (place === '/device' && request.method === 'POST') return say(200, { device_code: 'ticket', user_code: CODE, verification_uri_complete: `${ADDRESS}device?code=${CODE}`, expires_in: 600, interval: 1 });
     if (place === '/token') return mood === 'yes' ? say(200, { access_token: TOKEN, token_type: 'Bearer' }) : say(400, { error: mood });
+    if (place === '/userinfo' && !knowsPeople) return say(500, { error: 'our_fault' });
     if (place === '/userinfo') return request.headers.authorization === `Bearer ${TOKEN}` ? say(200, PERSON) : say(401, { error: 'invalid_token' });
     if (place === '/revoke') return say(200, {});
     response.writeHead(200, { 'Content-Type': 'text/html; charset=utf-8' });
     response.end('<!doctype html><title>Vane sign-in</title><h1>Add Kite to your account?</h1>');
   });
   await new Promise((done, fail) => { server.once('error', fail); server.listen(PORT, done); });
-  return { calls, answer: (word) => { mood = word; }, close: () => server.close() };
+  return { calls, answer: (word) => { mood = word; }, forgetPeople: (yes) => { knowsPeople = !yes; }, isNew: () => usesApi, close: () => server.close() };
 }
 
 const CARD = `(() => {
@@ -66,6 +70,17 @@ export async function tryVane({ run, go, check, addresses, savedIn }) {
     await sleep(2500);
     const denied = await read();
     check('Saying no leaves Kite without an account', /You said no/.test(denied) && /Add your Vane account/.test(denied), denied);
+    if (vane.isNew()) {
+      vane.forgetPeople(true);
+      vane.answer('yes');
+      await press('Add account');
+      await sleep(3500);
+      const broken = await read();
+      const signedOut = vane.calls.some(({ place, body }) => place === '/revoke' && body.includes(TOKEN));
+      check('A sign-in that breaks halfway is signed out again', /had a problem/.test(broken) && signedOut, `${broken} / ${signedOut ? 'signed out' : 'still signed in'}`);
+      vane.forgetPeople(false);
+      vane.calls.length = 0;
+    }
     vane.answer('authorization_pending');
     await press('Add account');
     await sleep(1500);

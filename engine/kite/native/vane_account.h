@@ -53,6 +53,7 @@ class VaneAccount : public base::SupportsUserData::Data {
   void OnToken(int status, std::optional<base::DictValue> details);
   void OnPerson(int status, std::optional<base::DictValue> details);
   void Save();
+  void SignOut();
   void Forget();
   void Change(const std::string& state, const std::string& problem = "");
 

@@ -6,7 +6,6 @@
 
 #include "base/command_line.h"
 #include "base/functional/bind.h"
-#include "base/functional/callback_helpers.h"
 #include "base/json/json_reader.h"
 #include "base/json/json_writer.h"
 #include "base/location.h"
@@ -29,6 +28,7 @@
 #include "services/network/public/mojom/fetch_api.mojom.h"
 #include "services/network/public/mojom/url_response_head.mojom.h"
 #include "url/origin.h"
+#include "url/url_constants.h"
 
 namespace kite {
 
@@ -49,6 +49,7 @@ constexpr int kLongestPause = 60;
 constexpr int kUsualTime = 600;
 constexpr int kLongestTime = 1800;
 constexpr base::TimeDelta kLongestWait = base::Seconds(20);
+constexpr base::TimeDelta kBetweenChecks = base::Days(1);
 
 constexpr char kDeviceName[] =
 #if BUILDFLAG(IS_WIN)
@@ -69,8 +70,8 @@ constexpr net::NetworkTrafficAnnotationTag kTraffic =
           "Signs Kite in to the person's Vane account and reads the name and "
           "email address on it."
         trigger:
-          "The person adds a Vane account in Settings, or opens Settings "
-          "after adding one."
+          "The person adds or removes a Vane account in Settings. With an "
+          "account, opening Settings checks it at most once a day."
         data: "A sign-in code or token for the account, and the system's name."
         destination: WEBSITE
       }
@@ -85,7 +86,11 @@ using Field = std::pair<std::string_view, std::string_view>;
 GURL Address() {
   const GURL local(base::CommandLine::ForCurrentProcess()->GetSwitchValueASCII(
       kAddressSwitch));
-  return local.is_valid() && net::IsLocalhost(local) ? local : GURL(kAddress);
+  if (local.is_valid() && net::IsLocalhost(local)) {
+    return local;
+  }
+  const GURL address(kAddress);
+  return address.SchemeIs(url::kHttpsScheme) ? address : GURL();
 }
 
 std::string Form(std::initializer_list<Field> fields) {
@@ -105,6 +110,35 @@ std::string Text(const std::optional<base::DictValue>& details,
 
 std::string Short(const std::string& text) {
   return text.size() <= kLongestText ? text : std::string();
+}
+
+std::unique_ptr<network::SimpleURLLoader> LoaderFor(const GURL& address,
+                                                    const std::string& form,
+                                                    const std::string& token) {
+  auto request = std::make_unique<network::ResourceRequest>();
+  request->url = address;
+  request->credentials_mode = network::mojom::CredentialsMode::kOmit;
+  request->redirect_mode = network::mojom::RedirectMode::kError;
+  request->load_flags = net::LOAD_BYPASS_CACHE | net::LOAD_DISABLE_CACHE;
+  if (form.empty()) {
+    request->headers.SetHeader(net::HttpRequestHeaders::kAuthorization,
+                               base::StrCat({"Bearer ", token}));
+  } else {
+    request->method = net::HttpRequestHeaders::kPostMethod;
+  }
+  auto loader =
+      network::SimpleURLLoader::Create(std::move(request), kTraffic);
+  loader->SetAllowHttpErrorResults(true);
+  loader->SetTimeoutDuration(kLongestWait);
+  if (!form.empty()) {
+    loader->AttachStringForUpload(form, kFormType);
+  }
+  return loader;
+}
+
+scoped_refptr<network::SharedURLLoaderFactory> Network() {
+  return g_browser_process->system_network_context_manager()
+      ->GetSharedURLLoaderFactory();
 }
 
 std::string ProblemOf(int status) {
@@ -173,7 +207,9 @@ void VaneAccount::OnSecretsReady() {
       saved = base::JSONReader::ReadDict(*opened, base::JSON_PARSE_RFC);
     }
   }
-  token_ = Text(saved, "token");
+  if (Text(saved, "address") == address_.spec()) {
+    token_ = Text(saved, "token");
+  }
   if (token_.empty()) {
     Change("none");
     return;
@@ -181,33 +217,22 @@ void VaneAccount::OnSecretsReady() {
   name_ = Text(saved, "name");
   email_ = Text(saved, "email");
   Change("added");
-  Ask("userinfo", std::string(),
-      base::BindOnce(&VaneAccount::OnPerson, base::Unretained(this)));
+  const base::TimeDelta since =
+      base::Time::Now() - base::Time::FromSecondsSinceUnixEpoch(
+                              saved->FindDouble("checked").value_or(0));
+  if (since < base::TimeDelta() || since >= kBetweenChecks) {
+    Ask("userinfo", std::string(),
+        base::BindOnce(&VaneAccount::OnPerson, base::Unretained(this)));
+  }
 }
 
 void VaneAccount::Ask(std::string_view place,
                       const std::string& form,
                       Answer answer) {
-  auto request = std::make_unique<network::ResourceRequest>();
-  request->url = address_.Resolve(base::StrCat({"/api/", place}));
-  request->credentials_mode = network::mojom::CredentialsMode::kOmit;
-  request->load_flags = net::LOAD_BYPASS_CACHE | net::LOAD_DISABLE_CACHE;
-  if (form.empty()) {
-    request->headers.SetHeader(net::HttpRequestHeaders::kAuthorization,
-                               base::StrCat({"Bearer ", token_}));
-  } else {
-    request->method = net::HttpRequestHeaders::kPostMethod;
-  }
-  loader_ = network::SimpleURLLoader::Create(std::move(request), kTraffic);
-  loader_->SetAllowHttpErrorResults(true);
-  loader_->SetTimeoutDuration(kLongestWait);
-  if (!form.empty()) {
-    loader_->AttachStringForUpload(form, kFormType);
-  }
+  loader_ =
+      LoaderFor(address_.Resolve(base::StrCat({"/api/", place})), form, token_);
   loader_->DownloadToString(
-      g_browser_process->system_network_context_manager()
-          ->GetSharedURLLoaderFactory()
-          .get(),
+      Network().get(),
       base::BindOnce(&VaneAccount::OnAnswer, base::Unretained(this),
                      std::move(answer)),
       kLongestAnswer);
@@ -307,6 +332,7 @@ void VaneAccount::OnPerson(int status, std::optional<base::DictValue> details) {
     Forget();
     Change("none", "signed_out");
   } else if (state_ != "added") {
+    SignOut();
     Forget();
     Change("none", ProblemOf(status));
   }
@@ -317,22 +343,39 @@ void VaneAccount::Cancel() {
     return;
   }
   loader_.reset();
+  SignOut();
   Forget();
   Change("none");
 }
 
 void VaneAccount::Remove() {
-  if (!token_.empty()) {
-    Ask("revoke", Form({{"token", token_}, {"client_id", kClient}}),
-        base::DoNothing());
-  }
+  loader_.reset();
+  SignOut();
   Forget();
   Change("none");
 }
 
+void VaneAccount::SignOut() {
+  if (token_.empty()) {
+    return;
+  }
+  auto loader = LoaderFor(
+      address_.Resolve("/api/revoke"),
+      Form({{"token", token_}, {"client_id", kClient}}), std::string());
+  network::SimpleURLLoader* sender = loader.get();
+  sender->DownloadToString(
+      Network().get(),
+      base::BindOnce([](std::unique_ptr<network::SimpleURLLoader>,
+                        std::optional<std::string>) {},
+                     std::move(loader)),
+      kLongestAnswer);
+}
+
 void VaneAccount::Save() {
   base::DictValue details;
+  details.Set("address", address_.spec());
   details.Set("token", token_);
+  details.Set("checked", base::Time::Now().InSecondsFSinceUnixEpoch());
   details.Set("name", name_);
   details.Set("email", email_);
   const std::optional<std::string> opened = base::WriteJson(details);
