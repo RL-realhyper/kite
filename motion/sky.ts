@@ -100,7 +100,7 @@ vec3 orbit(vec2 uv, float ar){
   float haze = 0.8 + 0.4 * fbm(vec2(p.x * 2.4 + t * 0.012, air * 7.0 - t * 0.008));
   vec3 sky = low * exp(-air * 5.2) * (0.35 + 0.65 * lobe) * haze;
   sky += glow * exp(-air * 17.0) * 0.62 * lobe * haze;
-  sky += mix(glow, vec3(1.0), 0.55) * exp(-air * 120.0) * 0.9 * lobe;
+  sky += mix(glow, vec3(1.0), 0.55) * exp(-air * 120.0) * 0.9 * lobe * step(0.01, glow.r + glow.g + glow.b);
   vec3 ground = glow * exp(min(d, 0.0) * 46.0) * 0.2 * lobe;
   vec2 grid = vec2(uv.x * ar, uv.y) * 74.0;
   vec2 cell = floor(grid);

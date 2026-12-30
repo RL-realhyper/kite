@@ -97,8 +97,8 @@ const groups = isOut
   .planned { margin-top: 40px; background: var(--kite-theme-bg-sky-top); }
   .planned .wrap { border: none; padding-block: 96px; }
   .planned dd { color: var(--kite-theme-text-primary); }
-  :global([data-dark]) .planned { background: radial-gradient(90% 120% at 100% 100%, color-mix(in srgb, var(--kite-color-twilight-rose-glow) 55%, transparent), transparent 60%), linear-gradient(180deg, var(--kite-color-day-deep-sky-ink), var(--kite-color-twilight-violet-haze)); }
-  :global([data-theme='oled']) .planned { background: radial-gradient(70% 90% at 100% 100%, var(--kite-color-twilight-violet-haze), #000 75%); }
+  :global([data-dark]) .planned { background: var(--kite-color-twilight-dusk-indigo); }
+  :global([data-theme='oled']) .planned { background: color-mix(in srgb, var(--kite-color-twilight-dusk-indigo) 55%, #000); }
   @media (max-width: 860px) {
     .group .wrap { grid-template-columns: minmax(0, 1fr); padding-block: 44px; }
     .group h2 { position: static; }

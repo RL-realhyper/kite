@@ -14,14 +14,12 @@ const { height = '100vh' } = Astro.props;
     background:
       radial-gradient(60% 40% at 15% 85%, rgb(255 255 255 / 0.9), transparent 70%),
       radial-gradient(55% 35% at 85% 90%, rgb(255 255 255 / 0.85), transparent 70%),
-      radial-gradient(40% 30% at 78% 18%, color-mix(in srgb, var(--kite-theme-accent-halo) 55%, transparent), transparent 70%),
       linear-gradient(180deg, #9FCBFF 0%, #D6E9FF 45%, #FFE3EC 80%, #FFE8C2 100%);
   }
   :global([data-theme='twilight']) .poster {
     background:
       radial-gradient(1.2px 1.2px at 12% 18%, #fff, transparent), radial-gradient(1px 1px at 52% 22%, #fff, transparent), radial-gradient(1.2px 1.2px at 84% 30%, #fff, transparent),
-      radial-gradient(55% 35% at 20% 90%, rgb(58 52 112 / 0.9), transparent 70%),
-      linear-gradient(180deg, #070B1C 0%, #141B3D 55%, #3A3470 100%);
+      linear-gradient(180deg, #070B1C 0%, #0E1430 55%, #1A2148 100%);
   }
   :global([data-theme='oled']) .poster { background: #000; }
   :global([data-theme='oled']) .sky { -webkit-mask-image: linear-gradient(#000 55%, transparent); mask-image: linear-gradient(#000 55%, transparent); }
@@ -34,12 +32,16 @@ const { height = '100vh' } = Astro.props;
 
   const SNOWY: SkyPalette = { top: hex('#7FA8E0'), mid: hex('#BCD5F5'), low: hex('#F1E9F6'), cloud: hex('#FFFFFF'), glow: hex('#FFE2B8'), stars: 0, aurora: 0 };
 
+  const DAY: SkyPalette = { ...SKIES.day, glow: hex('#000000') };
+  const NIGHT: SkyPalette = { top: hex('#070B1C'), mid: hex('#0E1430'), low: hex('#1A2148'), cloud: hex('#20264F'), glow: hex('#000000'), stars: 1, aurora: 0 };
+  const BLACK: SkyPalette = { ...OLED_SKIES.night, low: hex('#000000'), glow: hex('#000000') };
+
   const palette = () => {
     const { christmas, theme } = document.documentElement.dataset;
     const isChristmas = christmas !== undefined;
-    if (theme === 'twilight') return isChristmas ? SKIES.aurora : SKIES.night;
-    if (theme === 'oled') return isChristmas ? OLED_SKIES.aurora : OLED_SKIES.night;
-    return isChristmas ? SNOWY : SKIES.day;
+    if (theme === 'twilight') return isChristmas ? SKIES.aurora : NIGHT;
+    if (theme === 'oled') return isChristmas ? OLED_SKIES.aurora : BLACK;
+    return isChristmas ? SNOWY : DAY;
   };
 
   let active: SkyHandle | null = null;

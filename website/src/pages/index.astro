@@ -111,7 +111,7 @@ const count = (state: string) => progress.filter((item) => item === state).lengt
       <p class="reveal">One dot for each thing on our list for Linux, the version that’s furthest along.</p>
       <p class="reveal"><a href="/status/">See the whole list, for every system</a></p>
     </div>
-    <div class="glow"><div class="glass count">
+    <div><div class="glass count">
       <div class="dots" data-seen aria-hidden="true">{progress.map((state, i) => <i class={state} style={`--i:${i}`}></i>)}</div>
       <ul class="key">
         <li><i class="works"></i>{count('works')} passed our checks in a finished build</li>
@@ -126,7 +126,7 @@ const count = (state: string) => progress.filter((item) => item === state).lengt
       <h2 class="display">Things people ask</h2>
       <p class="reveal"><a href="/docs/faq/">More answers and troubleshooting</a></p>
     </div>
-    <div class="glow"><Faq questions={mainQuestions} name="home" /></div>
+    <div><Faq questions={mainQuestions} name="home" /></div>
   </section>
 
   <section class="off" id="download">
@@ -159,7 +159,7 @@ const count = (state: string) => progress.filter((item) => item === state).lengt
   .plain { font: 600 16px/1.4 var(--font-ui); color: var(--kite-theme-text-primary); text-decoration-thickness: 1.5px; text-underline-offset: 6px; }
   .plain:hover { text-decoration-style: wavy; text-decoration-thickness: 1px; }
   .kite-wrap { position: absolute; z-index: 1; right: 9%; top: 14%; scale: 1.45; will-change: transform; }
-  .kite-wrap :global(svg#hero-kite) { color: #0E1A33; filter: drop-shadow(0 20px 30px rgb(47 107 255 / 0.25)); transform: rotate(-10deg); transform-origin: 50% 46%; will-change: transform; }
+  .kite-wrap :global(svg#hero-kite) { color: #0E1A33; transform: rotate(-10deg); transform-origin: 50% 46%; will-change: transform; }
   :global([data-dark]) .kite-wrap :global(svg#hero-kite) { color: #F5F7FF; }
   .string { position: absolute; left: 0; top: 150px; width: 300px; height: 700px; max-width: none; overflow: visible; }
   .string path { fill: none; stroke: url(#string-fade); stroke-width: 1.2; stroke-linecap: round; opacity: 0.45; }
@@ -182,8 +182,8 @@ const count = (state: string) => progress.filter((item) => item === state).lengt
   .n2 { right: calc(100% + 20px); top: 58%; width: 8em; text-align: right; } .n2 svg { right: -34px; top: 100%; }
   .n3 { left: calc(100% + 30px); bottom: 14%; width: 8em; } .n3 svg { right: calc(100% - 20px); bottom: 14px; }
 
-  .bill { padding-block: clamp(80px, 10vw, 150px); background: radial-gradient(80% 110% at 100% 100%, color-mix(in srgb, var(--kite-color-twilight-rose-glow) 70%, transparent), transparent 62%), linear-gradient(175deg, var(--kite-color-day-deep-sky-ink), var(--kite-color-twilight-violet-haze) 78%); }
-  :global([data-theme='oled']) .bill { background: radial-gradient(46% 60% at 78% 52%, var(--kite-color-day-deep-sky-ink), color-mix(in srgb, var(--kite-color-twilight-violet-haze) 80%, #000) 45%, #000 100%); }
+  .bill { padding-block: clamp(80px, 10vw, 150px); background: var(--kite-color-twilight-dusk-indigo); }
+  :global([data-theme='oled']) .bill { background: color-mix(in srgb, var(--kite-color-twilight-dusk-indigo) 55%, #000); }
   :global(:root:not([data-dark])) .bill { background: var(--kite-theme-bg-sky-top); }
   .bill .say p { color: var(--kite-theme-text-primary); }
   .bill .say > p:first-of-type { margin-top: 26px; }
@@ -224,7 +224,6 @@ const count = (state: string) => progress.filter((item) => item === state).lengt
   .rest p { margin: 0; max-width: 52ch; font-size: 17px; color: var(--kite-theme-text-secondary); }
 
   .letter { padding-block: clamp(80px, 10vw, 150px); color: var(--kite-color-day-slate-navy); background: var(--kite-color-day-halo-gold); }
-  :global([data-dark]) .letter { background: linear-gradient(100deg, var(--kite-color-day-halo-gold), var(--kite-color-twilight-rose-glow)); }
   :global([data-theme='oled']) .letter { --edge: clamp(28px, 5.4vw, 84px); width: min(1200px + 2 * var(--edge), calc(100% - 32px)); margin-inline: auto; padding: var(--edge); border-radius: clamp(28px, 3.4vw, 48px); }
   :global([data-theme='oled']) .letter .wrap { width: 100%; }
   .letter .pair { align-items: start; }
@@ -239,7 +238,7 @@ const count = (state: string) => progress.filter((item) => item === state).lengt
   .far i { display: inline-block; flex: none; width: 34px; height: 34px; border-radius: 50%; }
   .dots { display: flex; flex-wrap: wrap; gap: 12px; }
   i.works { background: var(--kite-theme-accent-strong); }
-  :global([data-dark]) i.works { background: linear-gradient(135deg, var(--kite-color-day-halo-gold), var(--kite-color-twilight-rose-glow)); }
+  :global([data-dark]) i.works { background: var(--kite-color-day-halo-gold); }
   i.written { background: repeating-linear-gradient(-45deg, var(--kite-theme-accent-strong) 0 2px, transparent 2px 7px); box-shadow: inset 0 0 0 2px var(--kite-theme-accent-strong); }
   i.planned { box-shadow: inset 0 0 0 2px color-mix(in srgb, var(--kite-theme-text-secondary) 55%, transparent); }
   .key { display: grid; gap: 10px; margin: 32px 0 0; padding: 0; list-style: none; font-size: 16px; }
@@ -250,20 +249,9 @@ const count = (state: string) => progress.filter((item) => item === state).lengt
   .ask .say { position: sticky; top: 130px; }
   .ask :global(.faq summary) { padding: 22px 28px; font-size: 18px; }
   .ask :global(.faq p) { padding-inline: 28px; }
-  .glow { position: relative; isolation: isolate; }
-  .glow::before { content: ''; position: absolute; z-index: -1; inset: -9% -12%; border-radius: 50%; filter: blur(60px); background: radial-gradient(42% 46% at 24% 30%, var(--kite-theme-accent-blush), transparent), radial-gradient(46% 50% at 78% 66%, var(--kite-color-day-sky), transparent); }
-  :global([data-dark]) .glow::before { opacity: 0.72; background: radial-gradient(40% 44% at 22% 28%, var(--kite-color-twilight-rose-glow), transparent), radial-gradient(52% 56% at 74% 66%, var(--kite-color-day-deep-sky-ink), transparent); }
   .count { padding: clamp(24px, 3vw, 40px); }
 
   .off { padding-block: clamp(80px, 10vw, 150px); overflow-x: clip; }
-  .off::before, .off::after { content: ''; position: absolute; z-index: -1; left: 50%; pointer-events: none; }
-  .off::before { bottom: -640px; width: 100vw; height: 1240px; translate: -50% 0; background: linear-gradient(180deg, transparent, var(--dusk) 52%, transparent); }
-  .off::after { bottom: -330px; width: max(130vw, 1300px); height: 700px; translate: -50% 0;
-    background: radial-gradient(closest-side, var(--glow), color-mix(in srgb, var(--glow) 74%, transparent) 22%, color-mix(in srgb, var(--glow) 40%, transparent) 46%, color-mix(in srgb, var(--glow) 13%, transparent) 72%, transparent); }
-  .off { --dusk: color-mix(in srgb, var(--kite-theme-bg-sky-top) 62%, transparent); --glow: color-mix(in srgb, var(--kite-theme-accent-blush) 88%, transparent); }
-  :global([data-theme='twilight']) .off { --dusk: color-mix(in srgb, var(--kite-color-twilight-violet-haze) 74%, transparent); --glow: color-mix(in srgb, var(--kite-color-twilight-rose-glow) 46%, transparent); }
-  :global([data-theme='oled']) .off { --dusk: color-mix(in srgb, var(--kite-color-twilight-violet-haze) 46%, transparent); --glow: color-mix(in srgb, var(--kite-color-twilight-rose-glow) 30%, transparent); }
-  :global(main:has(.off) + .footer.footer.footer) { background: none; border-top-color: transparent; }
   .off h2 { font-size: clamp(64px, 12vw, 180px); letter-spacing: -0.03em; }
   .off ul { margin: 30px 0 0; padding: 0; list-style: none; }
   .off a { display: grid; grid-template-columns: 5fr 5fr auto; gap: 6px 24px; align-items: baseline; padding: 20px 0; border-top: 1px solid var(--kite-theme-text-primary); color: inherit; text-decoration: none; }
