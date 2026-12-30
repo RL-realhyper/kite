@@ -52,13 +52,13 @@ constexpr base::TimeDelta kLongestWait = base::Seconds(20);
 
 constexpr char kDeviceName[] =
 #if BUILDFLAG(IS_WIN)
-    "Kite on Windows";
+    "Windows";
 #elif BUILDFLAG(IS_MAC)
-    "Kite on macOS";
+    "macOS";
 #elif BUILDFLAG(IS_ANDROID)
-    "Kite on Android";
+    "Android";
 #else
-    "Kite on Linux";
+    "Linux";
 #endif
 
 constexpr net::NetworkTrafficAnnotationTag kTraffic =
@@ -285,7 +285,7 @@ void VaneAccount::OnToken(int status, std::optional<base::DictValue> details) {
   const std::string error = Text(details, "error");
   if (error == "access_denied") {
     Change("none", "denied");
-  } else if (error == "expired_token") {
+  } else if (error == "expired_token" || error == "invalid_grant") {
     Change("none", "expired");
   } else {
     if (error == "slow_down") {

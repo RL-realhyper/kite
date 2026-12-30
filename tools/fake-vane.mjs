@@ -23,7 +23,7 @@ export async function pretendVane() {
       response.writeHead(status, { 'Content-Type': 'application/json' });
       response.end(JSON.stringify(details));
     };
-    if (place === '/device') return say(200, { device_code: 'ticket', user_code: CODE, verification_uri_complete: `${ADDRESS}add?code=${CODE}`, expires_in: 600, interval: 1 });
+    if (place === '/device' && request.method === 'POST') return say(200, { device_code: 'ticket', user_code: CODE, verification_uri_complete: `${ADDRESS}device?code=${CODE}`, expires_in: 600, interval: 1 });
     if (place === '/token') return mood === 'yes' ? say(200, { access_token: TOKEN, token_type: 'Bearer' }) : say(400, { error: mood });
     if (place === '/userinfo') return request.headers.authorization === `Bearer ${TOKEN}` ? say(200, PERSON) : say(401, { error: 'invalid_token' });
     if (place === '/revoke') return say(200, {});
@@ -60,7 +60,7 @@ export async function tryVane({ run, go, check, addresses, savedIn }) {
     await press('Add account');
     await sleep(2500);
     const waiting = await read();
-    const opened = (await addresses()).some((address) => address.startsWith(`${ADDRESS}add`));
+    const opened = (await addresses()).some((address) => address.startsWith(`${ADDRESS}device`));
     check('Adding it shows the code and opens the sign-in page', waiting.includes(CODE) && opened, `${waiting} / the page is ${opened ? 'open' : 'missing'}`);
     vane.answer('access_denied');
     await sleep(2500);
@@ -73,8 +73,8 @@ export async function tryVane({ run, go, check, addresses, savedIn }) {
     await sleep(3500);
     const added = await read();
     check('Saying yes adds the account', added.includes(PERSON.name) && added.includes(PERSON.email), added);
-    const extra = vane.calls.filter(({ cookie, place }) => cookie && place !== '/add');
-    check('Kite sends only the sign-in', !extra.length && vane.calls.every(({ place }) => /^\/(device|token|userinfo|add|favicon\.ico)$/.test(place)), vane.calls.map(({ place }) => place).join(' '));
+    const extra = vane.calls.filter(({ cookie, place }) => cookie && place !== '/device');
+    check('Kite sends only the sign-in', !extra.length && vane.calls.every(({ place }) => /^\/(device|token|userinfo|favicon\.ico)$/.test(place)), vane.calls.map(({ place }) => place).join(' '));
     if (savedIn) {
       await sleep(11000);
       const saved = readFileSync(savedIn, 'utf8');
