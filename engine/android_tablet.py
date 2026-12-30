@@ -186,6 +186,15 @@ UPGRADES = {
         (ROUND_PAGE, ""),
         (ROUND_PAGE_CALL, ""),
     ],
+    f"{TOOLBAR}/{JAVA}/toolbar/top/ToolbarTablet.java": [
+        (
+            "    private static int widthOf(View button) {\n"
+            "        var place = ",
+            "    private static int widthOf(View button) {\n"
+            "        if (button.getVisibility() == View.GONE) return 0;\n"
+            "        var place = ",
+        ),
+    ],
 }
 
 EDITS = {

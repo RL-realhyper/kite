@@ -909,7 +909,9 @@ export const changelog: ChangelogRelease[] = [
           {
             date: '2026-12-30',
             changes: {
+              Changed: ['The test on Intel Macs opens the disk image again if it fails and says where it stopped'],
               Fixed: [
+                'The last Android build takes over an edit that was improved after the big build had started',
                 'A Linux build that goes on from an earlier one keeps its compiler',
                 'On Android, the bar on the home page could keep a white strip behind it after the first start',
                 'The welcome screen on Android no longer has black bars above and below',

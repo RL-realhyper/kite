@@ -362,7 +362,11 @@ jobs:
       - name: Test pages
         run: |
           mkdir -p shots
-          hdiutil attach -quiet -nobrowse "$(ls made/*x86_64.dmg)"
+          trap 'echo "::error title=Stopped at::$(printf %s "${BASH_COMMAND}" | tr "\n" " " | cut -c1-300) $(tail -n 3 "${RUNNER_TEMP}/attach.log" | tr "\n" " ")"' ERR
+          for turn in 1 2 3; do
+            hdiutil attach -nobrowse "$(ls made/*x86_64.dmg)" > "${RUNNER_TEMP}/attach.log" 2>&1 && break
+            sleep 10
+          done
           ditto "$(ls -d /Volumes/Kite*/*.app)" "${RUNNER_TEMP}/copied.app"
           codesign --verify --deep --strict "${RUNNER_TEMP}/copied.app"
           program="$(find "${RUNNER_TEMP}/copied.app/Contents/MacOS" -maxdepth 1 -type f -perm +111 | head -n 1)"
