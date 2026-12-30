@@ -531,6 +531,7 @@ EDITS = {
             "        int margins = lp != null ? lp.leftMargin + lp.rightMargin : 0;\n"
             "        return margins + widthOf(mKiteSidebarButton) + widthOf(mKiteSplitButton);\n    }\n\n"
             "    private static int widthOf(View button) {\n"
+            "        if (button.getVisibility() == View.GONE) return 0;\n"
             "        var place = (MarginLayoutParams) button.getLayoutParams();\n"
             "        return place.leftMargin + place.width + place.rightMargin;\n    }\n",
         ),

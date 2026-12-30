@@ -68,7 +68,7 @@ jobs:
           sudo apt-get update -qq
           sudo apt-get install -y -qq adb > /dev/null
           sudo modprobe binder_linux devices=binder,hwbinder,vndbinder
-          docker run -d --name phone --privileged -p 127.0.0.1:6555:5555 "${ANDROID_${{ matrix.android }}}" androidboot.redroid_width=1080 androidboot.redroid_height=2340 androidboot.redroid_dpi=440 androidboot.redroid_fps=60 androidboot.redroid_gpu_mode=guest androidboot.use_memfd=true
+          docker run -d --name phone --privileged -p 127.0.0.1:6555:5555 "${ANDROID_${{ matrix.android }}}" androidboot.redroid_width=1080 androidboot.redroid_height=2340 androidboot.redroid_dpi=440 androidboot.redroid_fps=60 androidboot.redroid_gpu_mode=guest androidboot.use_memfd=true ro.vendor.api_level=202604
           for turn in $(seq 100); do
             adb connect "${ANDROID_SERIAL}" > /dev/null 2>&1 || true
             [ "$(adb shell getprop sys.boot_completed 2>/dev/null | tr -d '\r')" = 1 ] && break
@@ -79,7 +79,7 @@ jobs:
           adb connect "${ANDROID_SERIAL}"
           adb shell settings put global window_animation_scale 0
           echo "KITE_HOST=$(docker network inspect bridge --format '{{(index .IPAM.Config 0).Gateway}}')" >> "${GITHUB_ENV}"
-          echo "::notice title=Memory::$(adb shell getprop sys.use_memfd | tr -d '\r'), $(adb shell ls -d /dev/ashmem* 2>&1 | tr -d '\r' | head -n 1)"
+          echo "::notice title=Memory::$(adb shell getprop sys.use_memfd | tr -d '\r'), level $(adb shell getprop ro.vendor.api_level | tr -d '\r'), $(adb shell ls -d /dev/ashmem* 2>&1 | tr -d '\r' | head -n 1)"
           echo "::notice title=The phone::Android $(adb shell getprop ro.build.version.release), $(adb shell getprop ro.product.cpu.abi), $(adb shell wm size | tr -d '\r'), kernel $(uname -r)"
       - name: Why it did not start
         if: ${{ failure() }}

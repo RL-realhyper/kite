@@ -6,6 +6,7 @@ import android.graphics.Typeface;
 import android.graphics.drawable.ColorDrawable;
 import android.graphics.drawable.GradientDrawable;
 import android.graphics.drawable.RippleDrawable;
+import android.os.Build;
 import android.util.TypedValue;
 import android.view.Gravity;
 import android.view.View;
@@ -146,8 +147,16 @@ public final class KiteSidebar {
 
         onPress(R.id.kite_sidebar_button, this::showOrHide);
         onPress(R.id.kite_split_button, () -> run(R.id.new_window_menu_id));
+        hideSplitButtonOnOldAndroid();
         mTabs.getCurrentTabModelSupplier().addSyncObserverAndPostIfNonNull(tabs -> refresh());
         refresh();
+    }
+
+    private void hideSplitButtonOnOldAndroid() {
+        View split = mActivity.findViewById(R.id.kite_split_button);
+        if (split != null && Build.VERSION.SDK_INT < Build.VERSION_CODES.S_V2) {
+            split.setVisibility(View.GONE);
+        }
     }
 
     private void onPress(int button, Runnable action) {

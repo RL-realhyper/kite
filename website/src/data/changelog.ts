@@ -33,6 +33,12 @@ export const changelog: ChangelogRelease[] = [
         icon: 'tab',
         days: [
           {
+            date: '2026-12-30',
+            changes: {
+              Fixed: ['Tablets with an Android older than 12L no longer show a split button that can’t work there'],
+            },
+          },
+          {
             date: '2026-12-25',
             changes: {
               Fixed: ['Kite’s own pages keep their names in the tab list after a restart on Android'],

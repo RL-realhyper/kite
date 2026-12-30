@@ -714,6 +714,27 @@ async function wildTour() {
   });
 }
 
+async function smallTour() {
+  await firstStart();
+  await start('', TEST_PAGE);
+  await sleep(6000);
+  const during = async (name, action) => {
+    shell('logcat -c');
+    const list = await action();
+    writeFileSync(join(folder, `${name}-log.txt`), shell('logcat -d -v time').split('\n').filter((line) => !/AccessibilityNode|OPArchive|removeWindowToken/.test(line)).slice(-1500).join('\n'));
+    writeFileSync(join(folder, `${name}-windows.txt`), shell('dumpsys window windows'));
+    return list;
+  };
+  for (let turn = 1; turn <= 3; turn++) {
+    const held = await during(`s-hold-${turn}`, () => longPress(spotOnPage('link'), `s-hold-${turn}`));
+    check(`A long press opens a menu, round ${turn}`, /new tab|copy link/i.test(words(held)), words(held));
+    const info = await during(`s-info-${turn}`, async () => { await pressSiteIcon(); return look(`s-info-${turn}`); });
+    const isOpen = /permissions|cookies|site settings/i.test(words(info));
+    check(`The site info opens, round ${turn}`, isOpen, words(info));
+    if (isOpen) await back(1500);
+  }
+}
+
 async function quietTour() {
   setFlags('');
   await step('Who Kite talks to by itself', listenAlone);
@@ -769,7 +790,7 @@ async function phoneTour() {
     check('Boxes from a page can be closed', /Really/.test(words(asked)) && !/Really/.test(words(items())), words(asked));
   });
   if (!translated) await step('Small windows over a page', async () => {
-    await start(`--unsafely-treat-insecure-origin-as-secure=${TEST_PAGE.replace(/\/$/, '')}`, TEST_PAGE);
+    await start('', TEST_PAGE);
     await sleep(4000);
     const hasIcon = await pressSiteIcon();
     const info = await look('4-site-info');
@@ -778,6 +799,8 @@ async function phoneTour() {
     if (isOpen) await back(1200);
     const held = await longPress(spotOnPage('link'), '4-long-press');
     check('A long press opens a menu', /new tab|copy/i.test(words(held)), words(held));
+    await start(`--unsafely-treat-insecure-origin-as-secure=${TEST_PAGE.replace(/\/$/, '')}`, TEST_PAGE);
+    await sleep(6000);
     await tap(spotOnPage('find'), 2500);
     const asked = await look('4-permission');
     const isAsking = /location/i.test(words(asked));
@@ -984,16 +1007,22 @@ async function tabletTour() {
     check('The sidebar comes back', /personal/i.test(words(shown)), words(shown));
   });
   await step('Quick taps on the sidebar button', async () => {
-    const button = items().find(({ text, label }) => /show or hide the sidebar/i.test(`${text} ${label}`));
-    for (const taps of [3, 3, 2, 5, 5]) {
-      shell(Array.from({ length: taps }, () => `input tap ${Math.round(button.x)} ${Math.round(button.y)}`).join('; '));
+    const button = /show or hide the sidebar/i;
+    const place = () => items().find(({ text, label }) => button.test(`${text} ${label}`));
+    const whenShown = place();
+    await press(button, 2000);
+    const whenHidden = place();
+    await press(button, 2000);
+    for (const taps of [2, 3, 4, 5, 3]) {
+      const isHiddenFirst = !/personal/i.test(words(items()));
+      const places = Array.from({ length: taps }, (_, tap) => ((tap % 2 === 1) === isHiddenFirst ? whenShown : whenHidden));
+      shell(places.map(({ x, y }) => `input tap ${Math.round(x)} ${Math.round(y)}`).join('; '));
       await sleep(5000);
       const isHidden = !/personal/i.test(words(items()));
-      const filled = pageFillsItsRoom(isHidden);
       picture(`t06-after-${taps}-taps-${isHidden ? 'hidden' : 'shown'}`);
-      check(`The page fills its room after ${taps} quick taps`, filled, isHidden ? 'hidden' : 'shown');
+      check(`The page fills its room after ${taps} quick taps`, pageFillsItsRoom(isHidden), isHidden ? 'hidden' : 'shown');
     }
-    if (!/personal/i.test(words(items()))) await press(/show or hide the sidebar/i, 1500);
+    if (!/personal/i.test(words(items()))) await press(button, 1500);
   });
   await pressInSidebar('Settings from the sidebar', /^settings$/i, /shield|appearance|search/i, 't07-settings', true, 'settings');
   await pressInSidebar('History from the sidebar', /^history$/i, /clear/i, 't08-history', true);
@@ -1068,6 +1097,7 @@ async function tabletTour() {
 }
 
 if (device === 'tablet') await tabletTour();
+else if (device === 'small') await smallTour();
 else if (device === 'quiet') await quietTour();
 else if (device.startsWith('turned')) await turnedTour();
 else if (device.startsWith('wild')) await wildTour();
