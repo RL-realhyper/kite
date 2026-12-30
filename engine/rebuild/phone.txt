@@ -28,3 +28,4 @@
 51727572218 2026-12-30 only tablet api 29,34,36: quick taps where the button really is
 51727572218 2026-12-30 only small api 29,31: where the finger lands
 51727572218 2026-12-30 only small api 31,34: site info and every settings row
+51727572218 2026-12-30 only small api 31,34: site info and every settings row, again

@@ -513,7 +513,7 @@ async function lookInsideApp(kind) {
 }
 
 const ANDROID_PAGES = ['theme', 'homepage', 'address-bar', 'toolbar-shortcut', 'tabs', 'clear-data', 'sites', 'privacy', 'languages', 'downloads', 'accessibility', 'all'];
-const inFront = () => shell('dumpsys activity activities').match(/ResumedActivity[^\n]*?\/([\w.$]+)/)?.[1] ?? 'nothing';
+const pageInFront = () => shell('dumpsys activity activities').match(/ResumedActivity[^\n]*?\/([\w.$]+)/)?.[1] ?? 'nothing';
 
 async function openEveryRow() {
   const openSettings = async () => {
@@ -529,7 +529,7 @@ async function openEveryRow() {
     await page.run(`chrome.send('kiteOpenAndroidSettings', ['${name}'])`);
     await sleep(2000);
     const isAlive = running() === before;
-    check(`The settings row "${name}" opens`, isAlive && /Settings/.test(inFront()), isAlive ? `${inFront()}: ${words(items())}` : 'Kite closed');
+    check(`The settings row "${name}" opens`, isAlive && /Settings/.test(pageInFront()), isAlive ? `${pageInFront()}: ${words(items())}` : 'Kite closed');
     picture(`7-row-${name}`);
     if (isAlive) await back(1000);
     else page = await openSettings();
