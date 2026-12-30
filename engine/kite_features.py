@@ -1144,7 +1144,7 @@ def add_vpn(src):
     calls = browser / "renderer_preferences_util.cc"
     add_include(calls, "chrome/browser/browser_process.h", "chrome/browser/kite/vpn_route.h")
     replace_once(calls, CALL_SETTINGS, KITE_CALL_SETTINGS + CALL_SETTINGS)
-    replace_once(calls, CALL_RULES, "  prefs->webrtc_ip_handling_urls.clear();\n" + CALL_RULES)
+    forget_old_call_rules(src)
     client = browser / "chrome_content_browser_client.cc"
     add_include(client, "chrome/browser/browser_process.h", "chrome/browser/kite/vpn_route.h")
     first_line, rest = LOGIN_START.split("\n", 1)
@@ -1472,6 +1472,8 @@ ANDROID_FILES = ("android_bridge.cc", "android_bridge.h", "keystore_key_provider
 
 ANDROID_SERVICES = ("containers", "helper_process", "page_translator", "secret_box", "sync_bookmarks", "sync_service", "translator_service", "update_service", "vane_account", "vpn_service")
 
+ANDROID_SHARED = {"element_blocker", "farbling_key", "kite_blocked_count", "kite_page_activation_throttle", "link_cleaner", "page_rules", "page_shield", "screenshot_tool", "vpn_route"}
+
 PROFILE_READY = (
     "void ChromeBrowserMainParts::PostProfileInit(Profile* profile,\n"
     "                                             bool is_initial_profile) {\n"
@@ -1483,6 +1485,20 @@ BROWSER_STARTED = (
 )
 
 PROFILE_PREFS = '  TRACE_EVENT0("browser", "chrome::RegisterProfilePrefs");\n'
+
+ANDROID_PREFS = (
+    "  registry->RegisterListPref(kite::kContainersPrefName, kite::DefaultContainers());\n",
+    '  registry->RegisterDictionaryPref("kite.blocked_days");\n',
+    '  registry->RegisterStringPref("kite.blocked_days_text", std::string());\n',
+    '  registry->RegisterDictionaryPref("kite.ui");\n',
+    '  registry->RegisterBooleanPref("kite.clean_links", true);\n',
+    '  registry->RegisterDictionaryPref("kite.fingerprinting_off_sites");\n',
+    '  registry->RegisterDictionaryPref("kite.hidden_parts");\n',
+    '  registry->RegisterBooleanPref("kite.fingerprinting_protection", true);\n',
+    '  registry->RegisterBooleanPref("kite.updates.tell", true);\n',
+    '  registry->RegisterStringPref("kite.vane.account", std::string());\n',
+    '  registry->RegisterDictionaryPref("kite.workspaces");\n',
+)
 
 
 def quiet_shield_on_android(src):
@@ -1506,23 +1522,48 @@ def shield_every_site(src):
     replace_once(manager, GOOGLE_DECIDES, KITE_DECIDES)
 
 
+def android_sources():
+    services = [f"{name}.{kind}" for name in ANDROID_SERVICES for kind in ("cc", "h")]
+    return [f'      "kite/{name}",\n' for name in [*ANDROID_FILES, *services]]
+
+
 def add_android_bridge(src, kite):
     folder = src / "chrome/browser/kite"
     folder.mkdir(parents=True, exist_ok=True)
     for name in ANDROID_FILES:
         shutil.copyfile(kite / "engine/kite/android/native" / name, folder / name)
     first = '      "incognito/android/incognito_utils_android.h",\n'
-    services = [f"{name}.{kind}" for name in ANDROID_SERVICES for kind in ("cc", "h")]
-    sources = "".join(f'      "kite/{name}",\n' for name in [*ANDROID_FILES, *services])
-    replace_once(src / "chrome/browser/BUILD.gn", first, first + sources)
+    replace_once(src / "chrome/browser/BUILD.gn", first, first + "".join(android_sources()))
     main = src / "chrome/browser/chrome_browser_main.cc"
     add_include(main, "chrome/browser/browser_process.h", "chrome/browser/kite/android_bridge.h")
     replace_once(main, BROWSER_STARTED, BROWSER_STARTED + "  kite::StartAndroidBridge();\n")
 
 
+def add_missing_lines(path, lines):
+    for before, line in zip(lines, lines[1:]):
+        if line not in read(path):
+            replace_once(path, before, before + line)
+
+
+def forget_old_call_rules(src):
+    calls = src / "chrome/browser/renderer_preferences_util.cc"
+    replace_once(calls, CALL_RULES, "  prefs->webrtc_ip_handling_urls.clear();\n" + CALL_RULES)
+
+
+def catch_up_android(src, kite):
+    for name, folder in NATIVE_FILES.items():
+        source, target = kite / "engine/kite/native" / name, src / folder / name
+        if name.rsplit(".", 1)[0] not in ANDROID_SHARED.union(ANDROID_SERVICES):
+            continue
+        if not target.is_file() or target.read_bytes() != source.read_bytes():
+            shutil.copyfile(source, target)
+    add_missing_lines(src / "chrome/browser/BUILD.gn", android_sources())
+    add_missing_lines(src / "chrome/browser/prefs/browser_prefs.cc", ANDROID_PREFS)
+    forget_old_call_rules(src)
+
+
 def apply_android(src, kite):
-    shared = {"element_blocker", "farbling_key", "kite_blocked_count", "kite_page_activation_throttle", "link_cleaner", "page_rules", "page_shield", "screenshot_tool", "vpn_route"}
-    copy_native_files(src, kite, shared.union(ANDROID_SERVICES))
+    copy_native_files(src, kite, ANDROID_SHARED.union(ANDROID_SERVICES))
     rules = add_shield(src, kite, android=True)
     quiet_shield_on_android(src)
     shield_every_site(src)
@@ -1538,18 +1579,7 @@ def apply_android(src, kite):
     replace_once(
         preferences,
         PROFILE_PREFS,
-        PROFILE_PREFS
-        + "  registry->RegisterListPref(kite::kContainersPrefName, kite::DefaultContainers());\n"
-        + '  registry->RegisterDictionaryPref("kite.blocked_days");\n'
-        + '  registry->RegisterStringPref("kite.blocked_days_text", std::string());\n'
-        + '  registry->RegisterDictionaryPref("kite.ui");\n'
-        + '  registry->RegisterBooleanPref("kite.clean_links", true);\n'
-        + '  registry->RegisterDictionaryPref("kite.fingerprinting_off_sites");\n'
-        + '  registry->RegisterDictionaryPref("kite.hidden_parts");\n'
-        + '  registry->RegisterBooleanPref("kite.fingerprinting_protection", true);\n'
-        + '  registry->RegisterBooleanPref("kite.updates.tell", true);\n'
-        + '  registry->RegisterStringPref("kite.vane.account", std::string());\n'
-        + '  registry->RegisterDictionaryPref("kite.workspaces");\n',
+        PROFILE_PREFS + "".join(ANDROID_PREFS),
     )
     import kite_suggestions
     kite_suggestions.apply(src)

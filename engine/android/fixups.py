@@ -209,6 +209,16 @@ def shield_every_site(src):
     return "Shield blocks ads and trackers on every site"
 
 
+def kite_services(src):
+    if not (src / "chrome/browser/kite/vpn_service.cc").is_file():
+        return "come with the features"
+    try:
+        leftovers.kite_features.catch_up_android(src, leftovers.KITE)
+    except leftovers.kite_features.FeatureError as error:
+        raise FixupError(str(error)) from error
+    return "Kite's own services are up to date"
+
+
 ENGINE_NUMBER = "base/version_info/version_info.cc"
 APP_NUMBERS = ("base::android::apk_info::package_version_name()", "PRODUCT_VERSION")
 ABOUT_NUMBER = (
@@ -276,6 +286,7 @@ FIXUPS = [
     own_name_for_update_row,
     tablet_page_root,
     shield_every_site,
+    kite_services,
     websites_see_the_real_engine,
     kite_look,
     google_leftovers,

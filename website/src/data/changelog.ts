@@ -907,6 +907,12 @@ export const changelog: ChangelogRelease[] = [
         icon: 'tools',
         days: [
           {
+            date: '2026-12-31',
+            changes: {
+              Fixed: ['Continuing a finished Android build also brings in Kite’s newest services, not only its pages and looks'],
+            },
+          },
+          {
             date: '2026-12-30',
             changes: {
               Changed: ['The test on Intel Macs opens the disk image again if it fails and says where it stopped'],
