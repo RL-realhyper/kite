@@ -62,7 +62,11 @@ jobs:
       - name: Start phone
         run: |
           sudo apt-get update -qq
-          sudo apt-get install -y -qq adb "linux-modules-extra-$(uname -r)" > /dev/null
+          sudo apt-get install -y -qq adb > /dev/null
+          kernel="$(uname -r)"
+          extra="$(apt-cache pkgnames linux-modules-extra | grep -F "${kernel}" || true)"
+          [ -z "${extra}" ] || sudo apt-get install -y -qq "${extra}" > /dev/null
+          echo "::notice title=Binder::${kernel}, extra package ${extra:-none}, $(grep -i binder "/boot/config-${kernel}" 2>/dev/null | tr '\n' ' '), modules: $(find "/lib/modules/${kernel}" -name '*binder*' | tr '\n' ' '), newest extras: $(apt-cache pkgnames linux-modules-extra | grep azure | sort -V | tail -n 3 | tr '\n' ' '), file systems: $(grep -c binder /proc/filesystems)"
           sudo modprobe binder_linux devices=binder,hwbinder,vndbinder
           docker run -d --name phone --privileged -p 127.0.0.1:5555:5555 "${ANDROID}" androidboot.redroid_width=1080 androidboot.redroid_height=2340 androidboot.redroid_dpi=440 androidboot.redroid_fps=60 androidboot.redroid_gpu_mode=guest
           for turn in $(seq 80); do
