@@ -155,6 +155,7 @@ export const CATEGORIES: Category[] = [
       ] },
       { title: 'Tracking', rows: [
         { kind: 'select', key: 'shield.fingerprinting', label: 'Fingerprinting', description: 'Randomizing makes it harder for sites to recognise you across visits. No browser can make you impossible to fingerprint. Restart Kite after changing this so it applies to every tab.', options: [o('randomize', 'Randomize'), o('strict', 'Strict (may break sites)'), o('off', 'Off')] },
+        { kind: 'select', key: 'privacy.webrtcPolicy', label: 'WebRTC leak protection', description: 'Sites can use call features to find your real IP address, even behind a VPN. Kite stops that. Some calls may not connect while this is on.', keywords: 'webrtc ip address leak calls video vpn', options: [o('disable_non_proxied_udp', 'On (recommended)'), o('default_public_interface_only', 'Only hide my home network'), o('default', 'Off')] },
         { kind: 'select', key: 'shield.cookies', label: 'Cookies', options: [o('block-third-party', 'Block cross-site cookies'), o('block-all', 'Block all cookies (breaks most sign-ins)'), o('allow', 'Allow all cookies')] },
         { kind: 'toggle', key: 'shield.stripTrackingParams', label: 'Remove tracking from links', description: 'Strips things like utm_source and fbclid from links you open and copy.' },
         { kind: 'toggle', key: 'shield.redirectAmp', label: 'Skip AMP pages', description: 'Go straight to the publisher’s own page.' },
@@ -188,7 +189,6 @@ export const CATEGORIES: Category[] = [
       { title: 'Connection', rows: [
         { kind: 'select', key: 'privacy.secureDns', label: 'Secure DNS', description: 'Encrypts the list of sites you look up. If the server you choose can’t be reached, pages won’t load until you switch back.', options: [o('mullvad', 'Mullvad DNS'), o('quad9', 'Quad9'), o('custom', 'Custom'), o('system', 'Use my system’s DNS')] },
         { kind: 'text', key: 'privacy.secureDnsCustom', label: 'Custom DNS-over-HTTPS address', placeholder: 'https://dns.example/dns-query', requires: 'privacy.secureDns=custom' },
-        { kind: 'select', key: 'privacy.webrtcPolicy', label: 'WebRTC IP handling', description: 'Controls whether video-call features can reveal your IP address.', options: [o('disable_non_proxied_udp', 'Never reveal my IP (recommended)'), o('default_public_interface_only', 'Public address only'), o('default', 'Default')] },
       ] },
       { title: 'Security', rows: [
         { kind: 'radio', key: 'privacy.safeBrowsing', options: [o('local', 'Local protection', 'Checks sites against a list stored on your device. Nothing is sent anywhere.'), o('off', 'Off')] },

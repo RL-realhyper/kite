@@ -4,6 +4,7 @@ import { createServer } from 'node:http';
 import { homedir, tmpdir } from 'node:os';
 import { dirname, join } from 'node:path';
 import { writeSampleProfiles } from './sample-profiles.mjs';
+import { inWords, isTight, tryCall } from './call-leak.mjs';
 
 const [program, shots = 'shots'] = process.argv.slice(2);
 const starter = join(dirname(program), 'kite');
@@ -228,6 +229,24 @@ try {
       await sleep(2500);
       const address = await tab.run('location.href');
       check('Tracking codes are removed from links', /\?id=5$/.test(address), address);
+    });
+    await step('Calls keep your IP address to themselves', async () => {
+      const page = 'http://news.localhost:8099/';
+      const setCalls = async (choice) => {
+        await tab.go('chrome://kite/shield');
+        await tab.run(`chrome.send('kiteSetSiteRule', ['calls-test', 'news.localhost', 'calls', '${choice}'])`);
+        await sleep(800);
+        await tab.go(page);
+      };
+      await tab.go(page);
+      const strict = await tryCall(tab.run);
+      check('Calls keep your IP address to themselves', isTight(strict), inWords(strict));
+      await setCalls('allow');
+      const allowed = await tryCall(tab.run);
+      check('Calls can be allowed for one site', allowed.packets > 0, inWords(allowed));
+      await setCalls('default');
+      const again = await tryCall(tab.run);
+      check('The site is protected again afterwards', isTight(again), inWords(again));
     });
     await step('Ad servers are blocked', async () => {
       await tab.go('https://example.com/', 4000);

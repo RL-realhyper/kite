@@ -3,6 +3,7 @@ import { execFileSync, spawn, spawnSync } from 'node:child_process';
 import { createServer } from 'node:http';
 import { createWriteStream, mkdirSync, readFileSync, writeFileSync } from 'node:fs';
 import { join } from 'node:path';
+import { inWords, isTight, tryCall } from './call-leak.mjs';
 import { APP_PAGES, CATEGORIES, READ_PAGE, lookInside } from './read-page.mjs';
 
 const [app, folder, device = 'phone'] = process.argv.slice(2);
@@ -469,6 +470,25 @@ async function insidePage(wanted) {
   return { send, run, problems, go: async (url, wait = 4000) => { problems.length = 0; await send('Page.navigate', { url }); await sleep(wait); }, close: () => socket.close() };
 }
 
+const HOST_COMPUTER = '10.0.2.2';
+
+async function callFromPage(flags = '') {
+  await start(flags, TEST_PAGE);
+  await sleep(4000);
+  const page = await insidePage();
+  const result = await tryCall(page.run, HOST_COMPUTER);
+  page.close();
+  return result;
+}
+
+async function tryCalls() {
+  const strict = await callFromPage();
+  check('Calls keep your IP address to themselves', isTight(strict), inWords(strict));
+  const open = await callFromPage('--force-webrtc-ip-handling-policy=default');
+  check('The test would notice a leak', open.packets > 0, inWords(open));
+  setFlags('');
+}
+
 async function lookInsideApp(kind) {
   await start('', TEST_PAGE);
   await sleep(4000);
@@ -653,6 +673,29 @@ async function turnedTour() {
   await sleep(1500);
   await turnedPage('6-back');
   check('The page can be turned', running(), 'the app stopped');
+}
+
+const SEEDS = [11, 23, 42, 77];
+const TAPS = 3000;
+
+async function wildTour() {
+  if (device === 'wildtablet') {
+    shell('wm size 1920x1200');
+    shell('wm density 240');
+    await hideCameraHole();
+    await turn(false);
+  }
+  await firstStart();
+  for (const seed of SEEDS) await step(`Wild tapping, round ${seed}`, async () => {
+    await start('', TEST_PAGE);
+    const said = shell(`monkey -p ${packageName} -s ${seed} --throttle 60 --pct-syskeys 0 --pct-anyevent 0 --pct-appswitch 4 --ignore-crashes --ignore-timeouts --ignore-security-exceptions ${TAPS} 2>&1 | tail -n 4`);
+    await sleep(3000);
+    picture(`w-${seed}`);
+    notes.push(`Round ${seed}: ${said.trim().replace(/\s+/g, ' ')}`);
+    shell('input keyevent 3');
+    const list = await start();
+    check(`Kite still opens after wild tapping, round ${seed}`, running() && list.length > 3, words(list));
+  });
 }
 
 async function quietTour() {
@@ -846,6 +889,7 @@ async function phoneTour() {
     const list = await look('9-internet');
     check('A website on the internet opens', /example\.com/.test(words(list)) && !/Aw, Snap|can.t be reached/i.test(words(list)), words(list));
   });
+  if (!translated) await step('Calls keep your IP address to themselves', tryCalls);
   if (!translated) await step('Kite’s pages from the inside', () => lookInsideApp('phone'));
 }
 
@@ -998,6 +1042,7 @@ async function tabletTour() {
 if (device === 'tablet') await tabletTour();
 else if (device === 'quiet') await quietTour();
 else if (device.startsWith('turned')) await turnedTour();
+else if (device.startsWith('wild')) await wildTour();
 else await phoneTour();
 
 notes.push(`Status bar at the end ${JSON.stringify(statusBar())}`);

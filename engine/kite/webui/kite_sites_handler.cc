@@ -12,6 +12,7 @@
 #include "chrome/browser/kite/farbling_key.h"
 #include "chrome/browser/kite/site_identity.h"
 #include "chrome/browser/profiles/profile.h"
+#include "chrome/common/pref_names.h"
 #include "components/content_settings/core/browser/cookie_settings.h"
 #include "components/content_settings/core/browser/host_content_settings_map.h"
 #include "components/content_settings/core/common/content_settings.h"
@@ -28,6 +29,9 @@ constexpr size_t kMaxRules = 500;
 constexpr size_t kMaxHostLength = 253;
 constexpr char kCookieModePrefName[] = "profile.cookie_controls_mode";
 constexpr int kBlockOtherSitesCookies = 1;
+constexpr char kCallsSite[] = "url";
+constexpr char kCallsPolicy[] = "handling";
+constexpr char kCallsWithPublicAddress[] = "default_public_interface_only";
 
 std::optional<GURL> SiteFrom(const base::Value& value) {
   if (!value.is_string() || value.GetString().size() > kMaxHostLength) {
@@ -38,6 +42,12 @@ std::optional<GURL> SiteFrom(const base::Value& value) {
     return std::nullopt;
   }
   return url;
+}
+
+bool IsCallsRuleFor(const base::Value& entry, const std::string& host) {
+  const base::DictValue* rule = entry.GetIfDict();
+  const std::string* site = rule ? rule->FindString(kCallsSite) : nullptr;
+  return site && *site == host;
 }
 
 bool LetsOtherSitesIn(const ContentSettingPatternSource& rule,
@@ -238,12 +248,14 @@ base::DictValue KiteSitesHandler::Rules(const std::string& host,
       identity ? identity->FindString("preset") : nullptr;
   const bool traceable =
       profile()->GetPrefs()->GetDict(kite::kFarblingOffPrefName).contains(host);
+  const bool calls = AllowsCalls(host);
   const base::ListValue* hidden =
       profile()->GetPrefs()->GetDict(kite::kHiddenPartsPrefName).FindList(host);
   base::DictValue rules;
   rules.Set("hidden", hidden ? static_cast<int>(hidden->size()) : 0);
   rules.Set("scripts", scripts);
   rules.Set("fingerprint", !traceable);
+  rules.Set("calls", !calls);
   rules.Set("cookies", cookies == CONTENT_SETTING_BLOCK ? "all"
                        : open                           ? "none"
                                                         : "default");
@@ -251,7 +263,7 @@ base::DictValue KiteSitesHandler::Rules(const std::string& host,
                               (!open && BlocksOtherSitesByDefault()));
   rules.Set("forget", cookies == CONTENT_SETTING_SESSION_ONLY);
   rules.Set("identity", preset ? *preset : "default");
-  rules.Set("custom", scripts || open || preset || traceable ||
+  rules.Set("custom", scripts || open || preset || traceable || calls ||
                           cookies == CONTENT_SETTING_BLOCK ||
                           cookies == CONTENT_SETTING_SESSION_ONLY);
   return rules;
@@ -268,6 +280,30 @@ bool KiteSitesHandler::SetFingerprinting(const std::string& host, bool off) {
     return false;
   }
   update->Set(host, true);
+  return true;
+}
+
+bool KiteSitesHandler::AllowsCalls(const std::string& host) {
+  return std::ranges::any_of(
+      profile()->GetPrefs()->GetList(prefs::kWebRTCIPHandlingUrl),
+      [&host](const base::Value& entry) { return IsCallsRuleFor(entry, host); });
+}
+
+bool KiteSitesHandler::AllowCalls(const std::string& host, bool allow) {
+  ScopedListPrefUpdate update(profile()->GetPrefs(),
+                              prefs::kWebRTCIPHandlingUrl);
+  update->EraseIf(
+      [&host](const base::Value& entry) { return IsCallsRuleFor(entry, host); });
+  if (!allow) {
+    return true;
+  }
+  if (update->size() >= kMaxRules) {
+    return false;
+  }
+  base::DictValue rule;
+  rule.Set(kCallsSite, host);
+  rule.Set(kCallsPolicy, kCallsWithPublicAddress);
+  update->Append(std::move(rule));
   return true;
 }
 
@@ -331,11 +367,17 @@ void KiteSitesHandler::HandleSetRule(const base::ListValue& args) {
       RejectJavascriptCallback(args[0], base::Value("refused"));
       return;
     }
+  } else if (rule == "calls") {
+    if (!AllowCalls(args[1].GetString(), choice == "allow")) {
+      RejectJavascriptCallback(args[0], base::Value("refused"));
+      return;
+    }
   } else if (rule == "hidden") {
     kite::ElementBlocker::ShowAllAgain(profile()->GetPrefs(),
                                        args[1].GetString());
   } else if (rule == "all") {
     SetFingerprinting(args[1].GetString(), false);
+    AllowCalls(args[1].GetString(), false);
     AcceptOtherSites(*site, false);
     set(ContentSettingsType::JAVASCRIPT, CONTENT_SETTING_DEFAULT);
     set(ContentSettingsType::COOKIES, CONTENT_SETTING_DEFAULT);

@@ -3,6 +3,7 @@ import { mkdirSync, mkdtempSync, writeFileSync } from 'node:fs';
 import { createServer } from 'node:http';
 import { tmpdir } from 'node:os';
 import { join } from 'node:path';
+import { inWords, isTight, tryCall } from './call-leak.mjs';
 import { CATEGORIES, OWN_PAGES, lookInside } from './read-page.mjs';
 
 const [program, shots = 'shots', name = 'desktop'] = process.argv.slice(2);
@@ -126,6 +127,24 @@ if (open.length) {
     await sleep(2500);
     const address = await tab.run('location.href');
     check('Tracking codes are removed from links', /\?id=5$/.test(address), address);
+  });
+  await step('Calls keep your IP address to themselves', async () => {
+    const page = 'http://shop.localhost:8098/';
+    const setCalls = async (choice) => {
+      await tab.go('chrome://kite/shield');
+      await tab.run(`chrome.send('kiteSetSiteRule', ['calls-test', 'shop.localhost', 'calls', '${choice}'])`);
+      await sleep(800);
+      await tab.go(page);
+    };
+    await tab.go(page);
+    const strict = await tryCall(tab.run);
+    check('Calls keep your IP address to themselves', isTight(strict), inWords(strict));
+    await setCalls('allow');
+    const allowed = await tryCall(tab.run);
+    check('Calls can be allowed for one site', allowed.packets > 0, inWords(allowed));
+    await setCalls('default');
+    const again = await tryCall(tab.run);
+    check('The site is protected again afterwards', isTight(again), inWords(again));
   });
   await step('A website on the internet opens', async () => {
     await tab.go('https://example.com/', 5000);

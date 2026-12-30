@@ -39,6 +39,8 @@ class KiteSitesHandler : public content::WebUIMessageHandler {
   void AcceptOtherSites(const GURL& site, bool accept);
   bool BlocksOtherSitesByDefault();
   bool SetFingerprinting(const std::string& host, bool off);
+  bool AllowsCalls(const std::string& host);
+  bool AllowCalls(const std::string& host, bool allow);
   base::DictValue Rules(const std::string& host, const GURL& site);
 };
 

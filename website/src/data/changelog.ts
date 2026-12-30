@@ -352,6 +352,12 @@ export const changelog: ChangelogRelease[] = [
         icon: 'shield-check',
         days: [
           {
+            date: '2026-12-30',
+            changes: {
+              Added: ['WebRTC leak protection in Shield: websites can’t use calls to find your real IP address. You can allow single sites on the Shield card'],
+            },
+          },
+          {
             date: '2026-12-25',
             changes: {
               Security: [
@@ -879,6 +885,13 @@ export const changelog: ChangelogRelease[] = [
         icon: 'tools',
         days: [
           {
+            date: '2026-12-30',
+            changes: {
+              Fixed: ['Test results lose every key and token before they go online. One of them contained a key of Google’s own video software, which is inside every Android phone'],
+              Security: ['Updated the tools that build the website and the icons, because nine known problems were found in them. Kite itself wasn’t affected'],
+            },
+          },
+          {
             date: '2026-12-25',
             changes: {
               Added: [
@@ -1061,6 +1074,12 @@ export const changelog: ChangelogRelease[] = [
         summary: 'The download page, docs, changelog and the rest of this site.',
         icon: 'globe',
         days: [
+          {
+            date: '2026-12-30',
+            changes: {
+              Changed: ['A calmer website without glowing colours, halos and shine'],
+            },
+          },
           {
             date: '2026-12-25',
             changes: {

@@ -6,7 +6,7 @@ import { USER_AGENT_PRESETS } from '../lib/user-agent';
 import { KitePage } from './page';
 
 interface SiteState { site: string; blocked: number; shield: boolean; protected: boolean }
-interface SiteRules { scripts: boolean; fingerprint: boolean; cookies: 'default' | 'all' | 'none'; thirdParty: boolean; forget: boolean; identity: string; hidden: number; custom: boolean }
+interface SiteRules { scripts: boolean; fingerprint: boolean; calls: boolean; cookies: 'default' | 'all' | 'none'; thirdParty: boolean; forget: boolean; identity: string; hidden: number; custom: boolean }
 
 class ShieldPopover extends KitePage {
   static properties = { page: { state: true }, rules: { state: true }, open: { state: true }, problem: { state: true } };
@@ -103,6 +103,8 @@ class ShieldPopover extends KitePage {
         html`<kite-switch label="Block scripts" ?checked=${rules.scripts} @change=${(event: CustomEvent) => this.rule('scripts', event.detail ? 'block' : 'default')}></kite-switch>`)}
       ${this.control('fingerprint', 'Fingerprint protection', 'Gives this site slightly different details each time you start Kite. Reopen the site after a change.',
         html`<kite-switch label="Fingerprint protection" ?checked=${rules.fingerprint} @change=${(event: CustomEvent) => this.rule('fingerprint', event.detail ? 'default' : 'off')}></kite-switch>`)}
+      ${this.control('camera', 'WebRTC leak protection', 'Keeps calls from showing this site your real IP address. Turn it off here if a call on this site doesn’t connect.',
+        html`<kite-switch label="WebRTC leak protection" ?checked=${rules.calls} @change=${(event: CustomEvent) => this.rule('calls', event.detail ? 'default' : 'allow')}></kite-switch>`)}
       ${this.control('cookie', 'Block every cookie', 'Blocks this site’s own cookies too. You may be signed out.',
         html`<kite-switch label="Block every cookie" ?checked=${rules.cookies === 'all'} @change=${(event: CustomEvent) => this.rule('cookies', event.detail ? 'all' : 'default')}></kite-switch>`)}
       ${this.control('broom', 'Forget this site when Kite closes', 'Deletes its cookies and saved data when you quit Kite.',
