@@ -8,7 +8,7 @@ import { accentSet } from '../lib/color';
 import { focusRing } from '../components/controls';
 import { currentPlatform } from '../lib/platform';
 import { OLED_SKIES, type SkyPalette } from '../../../motion/sky';
-import chromiumVersion from '../../../CHROMIUM_VERSION?raw';
+import { engineVersion, pinnedEngine } from '../lib/engine-version';
 import { CHANNEL_NAMES, currentChannel } from '../lib/channel';
 import { installedVersion, type UpdateInfo } from '../lib/updates';
 import { hasNativeSettings } from '../lib/native-prefs';
@@ -472,7 +472,8 @@ export class DownloadLocation extends PrefWidget {
 
 export class AboutCard extends PrefWidget {
   static styles = widgetStyles;
-  static properties = { ...PrefWidget.properties, checking: { state: true }, result: { state: true }, news: { state: true } };
+  static properties = { ...PrefWidget.properties, checking: { state: true }, result: { state: true }, news: { state: true }, engine: { state: true } };
+  engine = pinnedEngine;
   checking = false;
   result: UpdateInfo | null = null;
   news: UpdateState | null = null;
@@ -480,6 +481,7 @@ export class AboutCard extends PrefWidget {
 
   async connectedCallback() {
     super.connectedCallback();
+    engineVersion().then((engine) => (this.engine = engine));
     if (!hasNativeSettings()) return;
     this.stopListening = onUpdate((news) => (this.news = news));
     this.news = await readUpdate().catch(() => null);
@@ -521,7 +523,7 @@ export class AboutCard extends PrefWidget {
     const channel = currentChannel();
     return html`<div class="card"><kite-icon name="kite" size="40"></kite-icon><div class="grow">
       <div class="label" style="font-size:18px">${CHANNEL_NAMES[channel]}</div>
-      <div class="muted">${t('Version {0}', this.news?.current || installedVersion(channel))} · Chromium ${chromiumVersion.trim()}</div>
+      <div class="muted">${t('Version {0}', this.news?.current || installedVersion(channel))} · Chromium ${this.engine}</div>
       <div class="muted">Kite is free and open source under the Mozilla Public License 2.0.</div>
       ${this.status()}
       <div class="actions"><kite-button icon="reload" ?disabled=${this.busy} @click=${() => this.check()}>Check for updates</kite-button><kite-button tone="ghost" @click=${() => this.action('open-whats-new')}>What’s new</kite-button><kite-button tone="ghost" @click=${() => this.action('open-source')}>Source code</kite-button><kite-button tone="ghost" @click=${() => this.action('open-licenses')}>Open-source licences</kite-button></div>

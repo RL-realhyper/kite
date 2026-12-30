@@ -554,6 +554,12 @@ export const changelog: ChangelogRelease[] = [
         icon: 'settings',
         days: [
           {
+            date: '2026-12-30',
+            changes: {
+              Fixed: ['About shows the same engine number as the version page'],
+            },
+          },
+          {
             date: '2026-12-25',
             changes: {
               Fixed: ['In narrow windows the Tab key no longer jumps into the closed list of sections in Settings'],
