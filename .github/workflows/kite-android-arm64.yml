@@ -71,7 +71,7 @@ jobs:
           path: tree/
           overwrite: true
           compression-level: 0
-          retention-days: 3
+          retention-days: 10
       - name: Prepare source
         if: ${{ steps.earlier.outputs.run == '' }}
         run: bash kite/engine/android/ci.sh prepare 2>&1 | tee -a "${RUNNER_TEMP}/engine.log"
@@ -95,7 +95,7 @@ jobs:
           path: tree/
           overwrite: true
           compression-level: 0
-          retention-days: 3
+          retention-days: 10
 
   android_arm64_01:
     name: Android arm64, part 1 of 8
@@ -167,7 +167,7 @@ jobs:
           path: tree/
           overwrite: true
           compression-level: 0
-          retention-days: 3
+          retention-days: 10
 
   android_arm64_02:
     name: Android arm64, part 2 of 8
@@ -240,7 +240,7 @@ jobs:
           path: tree/
           overwrite: true
           compression-level: 0
-          retention-days: 3
+          retention-days: 10
 
   android_arm64_03:
     name: Android arm64, part 3 of 8
@@ -313,7 +313,7 @@ jobs:
           path: tree/
           overwrite: true
           compression-level: 0
-          retention-days: 3
+          retention-days: 10
 
   android_arm64_04:
     name: Android arm64, part 4 of 8
@@ -386,7 +386,7 @@ jobs:
           path: tree/
           overwrite: true
           compression-level: 0
-          retention-days: 3
+          retention-days: 10
 
   android_arm64_05:
     name: Android arm64, part 5 of 8
@@ -459,7 +459,7 @@ jobs:
           path: tree/
           overwrite: true
           compression-level: 0
-          retention-days: 3
+          retention-days: 10
 
   android_arm64_06:
     name: Android arm64, part 6 of 8
@@ -532,7 +532,7 @@ jobs:
           path: tree/
           overwrite: true
           compression-level: 0
-          retention-days: 3
+          retention-days: 10
 
   android_arm64_07:
     name: Android arm64, part 7 of 8
@@ -605,7 +605,7 @@ jobs:
           path: tree/
           overwrite: true
           compression-level: 0
-          retention-days: 3
+          retention-days: 10
 
   android_arm64_08:
     name: Android arm64, part 8 of 8

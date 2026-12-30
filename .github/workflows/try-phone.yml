@@ -22,7 +22,8 @@ jobs:
         run: |
           only="$(tail -n 1 engine/rebuild/phone.txt | grep -oE 'only [a-z]+' | cut -d' ' -f2 || true)"
           tests='[{"kind":"phone","device":"pixel_5","spare":"pixel_4","api":36},{"kind":"tablet","device":"pixel_tablet","spare":"Nexus 10","api":36},{"kind":"quiet","device":"pixel_5","spare":"pixel_4","api":36},{"kind":"turned","device":"pixel_tablet","spare":"Nexus 10","api":36},{"kind":"turnedphone","device":"pixel_5","spare":"pixel_4","api":36},{"kind":"wild","device":"pixel_5","spare":"pixel_4","api":36},{"kind":"wildtablet","device":"pixel_tablet","spare":"Nexus 10","api":36}]'
-          echo "tests=$(jq -c --arg only "${only}" '[.[] | select($only == "" or (.kind | startswith($only)))]' <<< "${tests}")" >> "${GITHUB_OUTPUT}"
+          apis="$(tail -n 1 engine/rebuild/phone.txt | grep -oE 'api [0-9,]+' | cut -d' ' -f2 || true)"
+          echo "tests=$(jq -c --arg only "${only}" --arg apis "${apis:-36}" '[.[] | select($only == "" or (.kind | startswith($only))) as $test | ($apis | split(",") | .[] | tonumber) as $api | $test + {api: $api}]' <<< "${tests}")" >> "${GITHUB_OUTPUT}"
   try:
     name: ${{ matrix.kind }}
     needs: pick

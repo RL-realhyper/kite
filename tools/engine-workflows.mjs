@@ -653,7 +653,7 @@ function androidChain(arch, gated, alone) {
           path: tree/
           overwrite: true
           compression-level: 0
-          retention-days: 3
+          retention-days: 10
 `;
   const resume = `      - name: Free disk space
         run: bash kite/engine/android/ci.sh free
@@ -684,7 +684,7 @@ function androidChain(arch, gated, alone) {
           path: tree/
           overwrite: true
           compression-level: 0
-          retention-days: 3
+          retention-days: 10
 ` : '';
   const fresh = alone ? "steps.earlier.outputs.run == ''" : '';
   let jobs = `
