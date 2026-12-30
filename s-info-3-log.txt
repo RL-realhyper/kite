@@ -1,0 +1,5 @@
+12-30 13:34:05.500 D/EGL_emulation( 6134): app_time_stats: avg=2340.56ms min=134.36ms max=4546.75ms count=2
+12-30 13:34:05.515 V/PhoneWindow( 6134): addContentView does not support content transitions
+12-30 13:34:06.530 D/EGL_emulation( 6134): app_time_stats: avg=242.95ms min=32.49ms max=692.12ms count=4
+12-30 13:34:06.868 D/EGL_emulation( 6134): app_time_stats: avg=272.03ms min=124.88ms max=622.98ms count=4
+12-30 13:34:08.055 D/EGL_emulation( 6134): app_time_stats: avg=107.27ms min=2.49ms max=326.44ms count=6
