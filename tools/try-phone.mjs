@@ -471,21 +471,28 @@ async function insidePage(wanted) {
   return { send, run, problems, go: async (url, wait = 4000) => { problems.length = 0; await send('Page.navigate', { url }); await sleep(wait); }, close: () => socket.close() };
 }
 
-async function callFromPage(flags = '') {
-  await start(flags, TEST_PAGE);
+async function tryCalls() {
+  await start('', TEST_PAGE);
   await sleep(4000);
   const page = await insidePage();
-  const result = await tryCall(page.run, HOST_COMPUTER);
-  page.close();
-  return result;
-}
-
-async function tryCalls() {
-  const strict = await callFromPage();
+  const callAfter = async (message, ...rest) => {
+    await page.go('chrome://kite/shield');
+    await page.run(`chrome.send('${message}', ${JSON.stringify(['calls-test', ...rest])})`);
+    await sleep(1000);
+    await page.go(TEST_PAGE);
+    return tryCall(page.run, HOST_COMPUTER);
+  };
+  const strict = await tryCall(page.run, HOST_COMPUTER);
   check('Calls keep your IP address to themselves', isTight(strict), inWords(strict));
-  const open = await callFromPage('--force-webrtc-ip-handling-policy=default');
+  const open = await callAfter('kiteSetPref', 'webrtc.ip_handling_policy', 'default');
   check('The test would notice a leak', open.packets > 0, inWords(open));
-  setFlags('');
+  const closed = await callAfter('kiteSetPref', 'webrtc.ip_handling_policy', 'disable_non_proxied_udp');
+  check('The protection can be switched back on', isTight(closed), inWords(closed));
+  const allowed = await callAfter('kiteSetSiteRule', HOST_COMPUTER, 'calls', 'allow');
+  check('Calls can be allowed for one site', allowed.packets > 0, inWords(allowed));
+  const again = await callAfter('kiteSetSiteRule', HOST_COMPUTER, 'calls', 'default');
+  check('The site is protected again afterwards', isTight(again), inWords(again));
+  page.close();
 }
 
 async function lookInsideApp(kind) {

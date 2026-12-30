@@ -41,6 +41,7 @@ jobs:
       actions: read
       contents: read
     env:
+      ANDROID_SERIAL: 127.0.0.1:6555
       ANDROID_13: redroid/redroid@sha256:c815ac1b1d5bd0a099b74c3e3e0eeea3b32bed8d7ab1f788c20fb74e35891716
       ANDROID_14: redroid/redroid@sha256:46478a567194aed24cd0877d4434a9e58b534d4aad30931eb21999a52f2ce131
       ANDROID_15: redroid/redroid@sha256:dc2024a999dd0acb1112a23cddc9537ec8cb60a0dbe5a87ce9fbd75a2f5e94d2
@@ -66,20 +67,16 @@ jobs:
         run: |
           sudo apt-get update -qq
           sudo apt-get install -y -qq adb > /dev/null
-          kernel="$(uname -r)"
-          extra="$(apt-cache pkgnames linux-modules-extra | grep -F "${kernel}" || true)"
-          [ -z "${extra}" ] || sudo apt-get install -y -qq "${extra}" > /dev/null
-          echo "::notice title=Binder::${kernel}, extra package ${extra:-none}, $(grep -i binder "/boot/config-${kernel}" 2>/dev/null | tr '\n' ' '), modules: $(find "/lib/modules/${kernel}" -name '*binder*' | tr '\n' ' '), newest extras: $(apt-cache pkgnames linux-modules-extra | grep azure | sort -V | tail -n 3 | tr '\n' ' '), file systems: $(grep -c binder /proc/filesystems)"
           sudo modprobe binder_linux devices=binder,hwbinder,vndbinder
-          docker run -d --name phone --privileged -p 127.0.0.1:5555:5555 "${ANDROID_${{ matrix.android }}}" androidboot.redroid_width=1080 androidboot.redroid_height=2340 androidboot.redroid_dpi=440 androidboot.redroid_fps=60 androidboot.redroid_gpu_mode=guest
+          docker run -d --name phone --privileged -p 127.0.0.1:6555:5555 "${ANDROID_${{ matrix.android }}}" androidboot.redroid_width=1080 androidboot.redroid_height=2340 androidboot.redroid_dpi=440 androidboot.redroid_fps=60 androidboot.redroid_gpu_mode=guest
           for turn in $(seq 100); do
-            adb connect 127.0.0.1:5555 > /dev/null 2>&1 || true
+            adb connect "${ANDROID_SERIAL}" > /dev/null 2>&1 || true
             [ "$(adb shell getprop sys.boot_completed 2>/dev/null | tr -d '\r')" = 1 ] && break
             sleep 3
           done
           adb root || true
           sleep 3
-          adb connect 127.0.0.1:5555
+          adb connect "${ANDROID_SERIAL}"
           adb shell settings put global window_animation_scale 0
           echo "KITE_HOST=$(docker network inspect bridge --format '{{(index .IPAM.Config 0).Gateway}}')" >> "${GITHUB_ENV}"
           echo "::notice title=The phone::Android $(adb shell getprop ro.build.version.release), $(adb shell getprop ro.product.cpu.abi), $(adb shell wm size | tr -d '\r'), kernel $(uname -r)"
@@ -119,10 +116,12 @@ jobs:
           pattern: shots-*
           path: ${{ runner.temp }}/shots
       - run: |
+          mkdir -p "${RUNNER_TEMP}/shots"
           node tools/secret-scan.mjs --clean "${RUNNER_TEMP}/shots"
           git config user.name "github-actions[bot]"
           git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
           for folder in "${RUNNER_TEMP}"/shots/shots-*; do
+            [ -d "${folder}" ] || continue
             kind="${folder##*/shots-}"
             git checkout -q --orphan "${kind}-pictures-arm"
             git rm -rqf . > /dev/null
