@@ -1,6 +1,6 @@
 export type State = 'works' | 'broken' | 'written' | 'planned' | 'none';
 
-export const updated = '25 December 2026';
+export const updated = '31 December 2026';
 
 export const systems = ['Linux', 'Windows', 'macOS', 'Android'] as const;
 
@@ -33,6 +33,7 @@ export const groups: { title: string; rows: { label: string; note?: string; stat
     { label: 'No empty boxes where ads were', states: desktop('works', 'works', 'works') },
     { label: 'YouTube without ads', note: 'One video played without ads inside Kite on Linux. YouTube refused two others, because it took our test computer for a bot. YouTube changes often, so this can stop working for a while.', states: desktop('works', 'written', 'written') },
     { label: 'Fingerprinting protection', states: desktop('works', 'works', 'written') },
+    { label: 'WebRTC leak protection', note: 'Websites can’t read your IP address through the part of the browser made for calls. You can allow it for one site on a computer, or for all sites on Android.', states: desktop('works', 'works', 'written') },
     { label: 'Tracking codes removed from links', states: desktop('works', 'works', 'works') },
     { label: 'Hiding any part of a page', states: desktop('written', 'written', 'written') },
     { label: 'Mullvad VPN', note: 'The tunnel passes our tests outside the browser. It hasn’t been tried with a real account.', states: desktop('written', 'written', 'written') },

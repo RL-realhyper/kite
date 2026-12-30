@@ -1109,6 +1109,12 @@ export const changelog: ChangelogRelease[] = [
         icon: 'globe',
         days: [
           {
+            date: '2026-12-31',
+            changes: {
+              Added: ['WebRTC leak protection on the feature list and the status page'],
+            },
+          },
+          {
             date: '2026-12-30',
             changes: {
               Changed: [
