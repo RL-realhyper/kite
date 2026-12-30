@@ -1,0 +1,42 @@
+Phone: Android 14, sdk_gphone64_x86_64, x86_64,arm64-v8a
+
+Root: true
+
+1-first-start: Welcome to Kite · A calm browser that keeps what you do to yourself. · Nothing is sent about you · No usage stats, no crash reports, no account. · Shield is on · Ads and trackers are blocked, and tracking is cleaned out of links. · Harder to recognise · Sites get slightly different details, so they can’t easily follow you. · 1 of 3 · Next
+
+Pressed Next
+
+2-start-1: Getting around · The address bar sits at the bottom, close to your thumb. · Swipe it sideways · Moves to the tab next door. · Pull it up · Shows all your tabs. · On a tablet · Your tabs sit in a sidebar. The button next to Back hides it and brings it back. · 2 of 3 · Back · Next
+
+Pressed Next
+
+2-start-2: Pick a search engine · You can change this at any time in Settings. · DuckDuckGo · Brave Search · Startpage · Mojeek · Show suggestions as you type · What you type in the address bar goes to the search engine you picked. Never in private tabs. · 3 of 3 · Back · Start browsing
+
+Pressed Start browsing
+
+2-start-3: Wednesday, December 30 · Good&#10;afternoon · Wiki: wikipedia.org · Wiki · Maps: www.openstreetmap.org · Maps · Books: www.gutenberg.org · Books · Photos: commons.wikimedia.org · Photos · Code: codeberg.org · Code · Music: freemusicarchive.org · Music · Archive: archive.org · Archive · Add new shortcut. · Add · 0 trackers blocked this week · See 1 tab · Your connection to this site is not secure · Search or type a site · Customize and control Kite
+
+s-hold-1: Clouds explained · 10.0.2.2:8099/clouds · Open in new tab · Open in new tab in group · Open in private tab · Open in new window · Preview page · Copy link address · Copy link text · Download link · Add to reading list · Share link
+
+Site icon, round 1: box 176 2147 242 2213, finger 208 2180
+
+s-info-1: 10.0.2.2:8099 · Connection is not secure · You should not enter any sensitive information on this site (for example, passwords or credit cards), because it could be stolen by attackers. Learn more · Cookies and site data · Third-party cookies blocked · Permissions · Intrusive ads blocked
+
+s-hold-2: Clouds explained · 10.0.2.2:8099/clouds · Open in new tab · Open in new tab in group · Open in private tab · Open in new window · Preview page · Copy link address · Copy link text · Download link · Add to reading list · Share link
+
+Site icon, round 2: box 176 2147 242 2213, finger 209 2180
+
+s-info-2: 10.0.2.2:8099 · Connection is not secure · You should not enter any sensitive information on this site (for example, passwords or credit cards), because it could be stolen by attackers. Learn more · Cookies and site data · Third-party cookies blocked · Permissions · Intrusive ads blocked
+
+s-hold-3: Clouds explained · 10.0.2.2:8099/clouds · Open in new tab · Open in new tab in group · Open in private tab · Open in new window · Preview page · Copy link address · Copy link text · Download link · Add to reading list · Share link
+
+Site icon, round 3: box 176 2147 242 2213, finger 208 2180
+
+s-info-3: 10.0.2.2:8099 · Connection is not secure · You should not enter any sensitive information on this site (for example, passwords or credit cards), because it could be stolen by attackers. Learn more · Cookies and site data · Third-party cookies blocked · Permissions · Intrusive ads blocked
+
+Status bar at the end {"bar":136,"hole":136}
+
+Time per step
+8 s The app opens
+21 s The first start can be finished
+94 s Every settings row opens

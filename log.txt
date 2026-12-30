@@ -1,0 +1,400 @@
+12-30 13:31:28.919 E/cr_CronetUrlRequestContext( 1898): 	at com.google.android.apps.gsa.s3.o.c(PG:2)
+12-30 13:31:28.919 E/cr_CronetUrlRequestContext( 1898): 	at com.google.android.apps.gsa.s3.r.a(PG:1)
+12-30 13:31:28.919 E/cr_CronetUrlRequestContext( 1898): 	at com.google.android.apps.gsa.staticplugins.dc.a.c.e(PG:2)
+12-30 13:31:28.919 E/cr_CronetUrlRequestContext( 1898): 	at com.google.android.apps.gsa.staticplugins.dc.a.c.c(PG:3)
+12-30 13:31:28.919 E/cr_CronetUrlRequestContext( 1898): 	at com.google.android.apps.gsa.staticplugins.dc.a.e.a(PG:5)
+12-30 13:31:28.919 E/cr_CronetUrlRequestContext( 1898): 	at com.google.android.apps.gsa.s3.n.hh(PG:1)
+12-30 13:31:28.919 E/cr_CronetUrlRequestContext( 1898): 	at com.google.cd.g.a.f.e(PG:2)
+12-30 13:31:28.919 E/cr_CronetUrlRequestContext( 1898): 	at com.google.android.apps.gsa.speech.k.a.g.d(PG:22)
+12-30 13:31:28.919 E/cr_CronetUrlRequestContext( 1898): 	at com.google.android.apps.gsa.speech.k.a.g.ks(PG:6)
+12-30 13:31:28.919 E/cr_CronetUrlRequestContext( 1898): 	at com.google.android.apps.gsa.s3.o.e(PG:14)
+12-30 13:31:28.919 E/cr_CronetUrlRequestContext( 1898): 	at com.google.android.apps.gsa.s3.p.run(PG:1)
+12-30 13:31:28.919 E/cr_CronetUrlRequestContext( 1898): 	at java.util.concurrent.Executors$RunnableAdapter.call(Executors.java:487)
+12-30 13:31:28.919 E/cr_CronetUrlRequestContext( 1898): 	at java.util.concurrent.FutureTask.run(FutureTask.java:264)
+12-30 13:31:28.919 E/cr_CronetUrlRequestContext( 1898): 	at com.google.android.apps.gsa.shared.util.c.a.e.run(PG:2)
+12-30 13:31:28.919 E/cr_CronetUrlRequestContext( 1898): 	at com.google.android.apps.gsa.shared.util.c.a.bi.run(PG:1)
+12-30 13:31:28.919 E/cr_CronetUrlRequestContext( 1898): 	at com.google.android.apps.gsa.shared.util.c.a.bi.run(PG:1)
+12-30 13:31:28.919 E/cr_CronetUrlRequestContext( 1898): 	at java.util.concurrent.ThreadPoolExecutor.runWorker(ThreadPoolExecutor.java:1145)
+12-30 13:31:28.919 E/cr_CronetUrlRequestContext( 1898): 	at java.util.concurrent.ThreadPoolExecutor$Worker.run(ThreadPoolExecutor.java:644)
+12-30 13:31:28.919 E/cr_CronetUrlRequestContext( 1898): 	at java.lang.Thread.run(Thread.java:1012)
+12-30 13:31:28.919 E/cr_CronetUrlRequestContext( 1898): 	at com.google.android.apps.gsa.shared.util.c.a.l.run(PG:5)
+12-30 13:31:33.881 W/ActivityTaskManager(  547): Force removing ActivityRecord{ac58566 u0 io.github.rl_realhyper.kite/com.google.android.apps.chrome.Main t8 f}}: app died, no saved state
+12-30 13:31:33.896 W/InputManager-JNI(  547): Input channel object 'aa7d6f5 io.github.rl_realhyper.kite/com.google.android.apps.chrome.Main (client)' was disposed without first being removed with the input manager!
+12-30 13:31:33.919 W/WindowManager(  547): Failed to deliver inset control state change to w=Window{aa7d6f5 u0 io.github.rl_realhyper.kite/com.google.android.apps.chrome.Main EXITING}
+12-30 13:31:34.167 W/_realhyper.kite( 6029): Unexpected CPU variant for x86: x86_64.
+12-30 13:31:34.167 W/_realhyper.kite( 6029): Known variants: atom, sandybridge, silvermont, goldmont, goldmont-plus, tremont, kabylake, default
+12-30 13:31:34.238 W/WindowManager(  547): Failed to deliver inset control state change to w=Window{aa7d6f5 u0 io.github.rl_realhyper.kite/com.google.android.apps.chrome.Main EXITING}
+12-30 13:31:34.654 W/cr_ActivityDispatcher( 6029): CustomTabsIntent#shouldAlwaysUseBrowserUI() = false
+12-30 13:31:34.655 W/cr_PartnerCustomize( 6029): Partner homepage must be HTTP(S) or NewTabPage. Got invalid URL ""
+12-30 13:31:34.665 W/cr_ActivityDispatcher( 6029): CustomTabsIntent#shouldAlwaysUseBrowserUI() = false
+12-30 13:31:34.715 W/cr_ActivityDispatcher( 6029): CustomTabsIntent#shouldAlwaysUseBrowserUI() = false
+12-30 13:31:34.747 W/cr_ActivityDispatcher( 6029): CustomTabsIntent#shouldAlwaysUseBrowserUI() = false
+12-30 13:31:35.440 W/cr_ActivityDispatcher( 6029): CustomTabsIntent#shouldAlwaysUseBrowserUI() = false
+12-30 13:31:35.529 W/WindowManager(  547): Failed to deliver inset control state change to w=Window{aa7d6f5 u0 io.github.rl_realhyper.kite/com.google.android.apps.chrome.Main EXITING}
+12-30 13:31:35.878 W/WindowManager(  547): Exception thrown during dispatchAppVisibility Window{aa7d6f5 u0 io.github.rl_realhyper.kite/com.google.android.apps.chrome.Main EXITING}
+12-30 13:31:36.223 W/InputManager-JNI(  547): Input channel object 'a17b3b0 Splash Screen io.github.rl_realhyper.kite (client)' was disposed without first being removed with the input manager!
+12-30 13:31:36.555 W/cr_media( 6029): BLUETOOTH_CONNECT permission is missing.
+12-30 13:31:36.555 W/cr_media( 6029): getBluetoothAdapter() requires BLUETOOTH permission
+12-30 13:31:36.556 W/cr_media( 6029): registerBluetoothIntentsIfNeeded: Requires BLUETOOTH permission
+12-30 13:31:36.580 W/cr_tabmodel( 6029): Failed to restore TabState and not reparenting; creating Tab with last known URL.
+12-30 13:31:36.601 E/chromium( 6114): [ERROR:ui/gl/egl_util.cc:92] EGL Driver message (Error) eglDestroyContext: eglMakeCurrent failed
+12-30 13:31:36.601 E/chromium( 6114): [ERROR:ui/gl/gl_context_egl.cc:418] eglDestroyContext failed with error EGL_BAD_MATCH
+12-30 13:31:36.967 E/chromium( 6029): [ERROR:components/segmentation_platform/internal/execution/processing/feature_processor_state.cc:44] Processing error occured: model EphemeralHomeModuleBackend failed with CustomInputError, message: The model expects an input 'is_eligible_to_history_opt_in' which wasn't found in the input context.
+12-30 13:31:36.967 E/chromium( 6029): [ERROR:components/segmentation_platform/internal/execution/processing/feature_processor_state.cc:44] Processing error occured: model EphemeralHomeModuleBackend failed with CustomInputError, message: 
+12-30 13:31:36.967 E/chromium( 6029): [ERROR:components/segmentation_platform/internal/execution/processing/feature_processor_state.cc:44] Processing error occured: model EphemeralHomeModuleBackend failed with CustomInputError, message: 
+12-30 13:31:37.553 W/chromium( 6114): [WARNING:ui/gl/angle_platform_impl.cc:39] ProgramGL.cpp:844 (checkLinkStatus): Program link or binary loading failed with no info log.
+12-30 13:31:37.869 W/PackageConfigPersister(  547): App-specific configuration not found for packageName: io.github.rl_realhyper.kite and userId: 0
+12-30 13:31:38.201 W/chromium( 6114): [WARNING:ui/gl/angle_platform_impl.cc:39] ProgramGL.cpp:844 (checkLinkStatus): Program link or binary loading failed with no info log.
+12-30 13:31:39.138 W/chromium( 6114): [WARNING:ui/gl/angle_platform_impl.cc:39] ProgramGL.cpp:844 (checkLinkStatus): Program link or binary loading failed with no info log.
+12-30 13:31:39.595 E/cr_PartnerBMReader( 6029): ATTENTION: not using partner bookmarks as none were provided
+12-30 13:31:39.596 W/cr_SegmentationPlatform( 6029): Signal type not found: 16
+12-30 13:31:53.034 W/InputManager-JNI(  547): Input channel object '11d7ad4 io.github.rl_realhyper.kite/org.chromium.chrome.browser.ChromeTabbedActivity (client)' was disposed without first being removed with the input manager!
+12-30 13:32:01.063 W/InputManager-JNI(  547): Input channel object 'dea284 io.github.rl_realhyper.kite/org.chromium.chrome.browser.ChromeTabbedActivity (client)' was disposed without first being removed with the input manager!
+12-30 13:32:08.117 W/InputManager-JNI(  547): Input channel object 'd878ad3 io.github.rl_realhyper.kite/org.chromium.chrome.browser.ChromeTabbedActivity (client)' was disposed without first being removed with the input manager!
+12-30 13:32:12.862 E/cr_CronetUrlRequestContext( 1898): Exception in upload method
+12-30 13:32:12.862 E/cr_CronetUrlRequestContext( 1898): com.google.android.apps.gsa.shared.r.d: Error code: 262182
+12-30 13:32:12.862 E/cr_CronetUrlRequestContext( 1898): 	at com.google.android.apps.gsa.shared.ab.bk.d(PG:5)
+12-30 13:32:12.862 E/cr_CronetUrlRequestContext( 1898): 	at com.google.android.libraries.gsa.c.a.ar.d(PG:1)
+12-30 13:32:12.862 E/cr_CronetUrlRequestContext( 1898): 	at com.google.android.libraries.gsa.c.a.bo.b(PG:5)
+12-30 13:32:12.862 E/cr_CronetUrlRequestContext( 1898): 	at com.google.android.libraries.gsa.c.a.e.a(PG:2)
+12-30 13:32:12.862 E/cr_CronetUrlRequestContext( 1898): 	at com.google.android.libraries.gsa.c.a.a.run(PG:2)
+12-30 13:32:12.862 E/cr_CronetUrlRequestContext( 1898): 	at com.google.common.util.concurrent.bf.execute(PG:1)
+12-30 13:32:12.862 E/cr_CronetUrlRequestContext( 1898): 	at com.google.common.util.concurrent.d.i(PG:1)
+12-30 13:32:12.862 E/cr_CronetUrlRequestContext( 1898): 	at com.google.common.util.concurrent.d.l(PG:12)
+12-30 13:32:12.862 E/cr_CronetUrlRequestContext( 1898): 	at com.google.common.util.concurrent.d.cancel(PG:8)
+12-30 13:32:12.862 E/cr_CronetUrlRequestContext( 1898): 	at com.google.common.util.concurrent.d.m(PG:2)
+12-30 13:32:12.862 E/cr_CronetUrlRequestContext( 1898): 	at com.google.common.util.concurrent.j.a(PG:1)
+12-30 13:32:12.862 E/cr_CronetUrlRequestContext( 1898): 	at com.google.common.util.concurrent.d.l(PG:3)
+12-30 13:32:12.862 E/cr_CronetUrlRequestContext( 1898): 	at com.google.common.util.concurrent.d.cancel(PG:8)
+12-30 13:32:12.862 E/cr_CronetUrlRequestContext( 1898): 	at com.google.common.util.concurrent.d.m(PG:2)
+12-30 13:32:12.862 E/cr_CronetUrlRequestContext( 1898): 	at com.google.common.util.concurrent.j.a(PG:1)
+12-30 13:32:12.862 E/cr_CronetUrlRequestContext( 1898): 	at com.google.common.util.concurrent.d.l(PG:3)
+12-30 13:32:12.862 E/cr_CronetUrlRequestContext( 1898): 	at com.google.common.util.concurrent.d.cancel(PG:8)
+12-30 13:32:12.862 E/cr_CronetUrlRequestContext( 1898): 	at com.google.common.util.concurrent.d.m(PG:2)
+12-30 13:32:12.862 E/cr_CronetUrlRequestContext( 1898): 	at com.google.common.util.concurrent.j.a(PG:1)
+12-30 13:32:12.862 E/cr_CronetUrlRequestContext( 1898): 	at com.google.common.util.concurrent.d.l(PG:3)
+12-30 13:32:12.862 E/cr_CronetUrlRequestContext( 1898): 	at com.google.common.util.concurrent.d.cancel(PG:8)
+12-30 13:32:12.862 E/cr_CronetUrlRequestContext( 1898): 	at com.google.common.util.concurrent.d.m(PG:2)
+12-30 13:32:12.862 E/cr_CronetUrlRequestContext( 1898): 	at com.google.common.util.concurrent.j.a(PG:1)
+12-30 13:32:12.862 E/cr_CronetUrlRequestContext( 1898): 	at com.google.common.util.concurrent.d.l(PG:3)
+12-30 13:32:12.862 E/cr_CronetUrlRequestContext( 1898): 	at com.google.common.util.concurrent.d.cancel(PG:8)
+12-30 13:32:12.862 E/cr_CronetUrlRequestContext( 1898): 	at com.google.common.util.concurrent.d.m(PG:2)
+12-30 13:32:12.862 E/cr_CronetUrlRequestContext( 1898): 	at com.google.common.util.concurrent.c.a(PG:1)
+12-30 13:32:12.862 E/cr_CronetUrlRequestContext( 1898): 	at com.google.common.util.concurrent.d.l(PG:3)
+12-30 13:32:12.862 E/cr_CronetUrlRequestContext( 1898): 	at com.google.common.util.concurrent.d.cancel(PG:8)
+12-30 13:32:12.862 E/cr_CronetUrlRequestContext( 1898): 	at com.google.common.util.concurrent.bu.cancel(PG:1)
+12-30 13:32:12.862 E/cr_CronetUrlRequestContext( 1898): 	at com.google.common.util.concurrent.d.cancel(PG:17)
+12-30 13:32:12.862 E/cr_CronetUrlRequestContext( 1898): 	at com.google.android.apps.gsa.staticplugins.bk.b.h.run(PG:2)
+12-30 13:32:12.862 E/cr_CronetUrlRequestContext( 1898): 	at com.google.common.util.concurrent.bf.execute(PG:1)
+12-30 13:32:12.862 E/cr_CronetUrlRequestContext( 1898): 	at com.google.common.util.concurrent.d.i(PG:1)
+12-30 13:32:12.862 E/cr_CronetUrlRequestContext( 1898): 	at com.google.common.util.concurrent.d.l(PG:12)
+12-30 13:32:12.862 E/cr_CronetUrlRequestContext( 1898): 	at com.google.common.util.concurrent.d.cancel(PG:8)
+12-30 13:32:12.862 E/cr_CronetUrlRequestContext( 1898): 	at com.google.common.util.concurrent.d.m(PG:2)
+12-30 13:32:12.862 E/cr_CronetUrlRequestContext( 1898): 	at com.google.common.util.concurrent.j.a(PG:1)
+12-30 13:32:12.862 E/cr_CronetUrlRequestContext( 1898): 	at com.google.common.util.concurrent.d.l(PG:3)
+12-30 13:32:12.862 E/cr_CronetUrlRequestContext( 1898): 	at com.google.common.util.concurrent.d.cancel(PG:8)
+12-30 13:32:12.862 E/cr_CronetUrlRequestContext( 1898): 	at com.google.android.apps.gsa.shared.util.c.aj.a(PG:2)
+12-30 13:32:12.862 E/cr_CronetUrlRequestContext( 1898): 	at com.google.common.util.concurrent.d.l(PG:3)
+12-30 13:32:12.862 E/cr_CronetUrlRequestContext( 1898): 	at com.google.common.util.concurrent.d.cancel(PG:8)
+12-30 13:32:12.862 E/cr_CronetUrlRequestContext( 1898): 	at com.google.common.util.concurrent.d.m(PG:2)
+12-30 13:32:12.862 E/cr_CronetUrlRequestContext( 1898): 	at com.google.common.util.concurrent.c.a(PG:1)
+12-30 13:32:12.862 E/cr_CronetUrlRequestContext( 1898): 	at com.google.common.util.concurrent.d.l(PG:3)
+12-30 13:32:12.862 E/cr_CronetUrlRequestContext( 1898): 	at com.google.common.util.concurrent.d.cancel(PG:8)
+12-30 13:32:12.862 E/cr_CronetUrlRequestContext( 1898): 	at com.google.android.apps.gsa.s3.o.c(PG:2)
+12-30 13:32:12.862 E/cr_CronetUrlRequestContext( 1898): 	at com.google.android.apps.gsa.s3.r.a(PG:1)
+12-30 13:32:12.862 E/cr_CronetUrlRequestContext( 1898): 	at com.google.android.apps.gsa.staticplugins.dc.a.c.e(PG:2)
+12-30 13:32:12.862 E/cr_CronetUrlRequestContext( 1898): 	at com.google.android.apps.gsa.staticplugins.dc.a.c.c(PG:3)
+12-30 13:32:12.862 E/cr_CronetUrlRequestContext( 1898): 	at com.google.android.apps.gsa.staticplugins.dc.a.e.a(PG:5)
+12-30 13:32:12.862 E/cr_CronetUrlRequestContext( 1898): 	at com.google.android.apps.gsa.s3.n.hh(PG:1)
+12-30 13:32:12.862 E/cr_CronetUrlRequestContext( 1898): 	at com.google.cd.g.a.f.e(PG:2)
+12-30 13:32:12.862 E/cr_CronetUrlRequestContext( 1898): 	at com.google.android.apps.gsa.speech.k.a.g.d(PG:22)
+12-30 13:32:12.862 E/cr_CronetUrlRequestContext( 1898): 	at com.google.android.apps.gsa.speech.k.a.g.ks(PG:6)
+12-30 13:32:12.862 E/cr_CronetUrlRequestContext( 1898): 	at com.google.android.apps.gsa.s3.o.e(PG:14)
+12-30 13:32:12.862 E/cr_CronetUrlRequestContext( 1898): 	at com.google.android.apps.gsa.s3.p.run(PG:1)
+12-30 13:32:12.862 E/cr_CronetUrlRequestContext( 1898): 	at java.util.concurrent.Executors$RunnableAdapter.call(Executors.java:487)
+12-30 13:32:12.862 E/cr_CronetUrlRequestContext( 1898): 	at java.util.concurrent.FutureTask.run(FutureTask.java:264)
+12-30 13:32:12.862 E/cr_CronetUrlRequestContext( 1898): 	at com.google.android.apps.gsa.shared.util.c.a.e.run(PG:2)
+12-30 13:32:12.862 E/cr_CronetUrlRequestContext( 1898): 	at com.google.android.apps.gsa.shared.util.c.a.bi.run(PG:1)
+12-30 13:32:12.862 E/cr_CronetUrlRequestContext( 1898): 	at com.google.android.apps.gsa.shared.util.c.a.bi.run(PG:1)
+12-30 13:32:12.862 E/cr_CronetUrlRequestContext( 1898): 	at java.util.concurrent.ThreadPoolExecutor.runWorker(ThreadPoolExecutor.java:1145)
+12-30 13:32:12.862 E/cr_CronetUrlRequestContext( 1898): 	at java.util.concurrent.ThreadPoolExecutor$Worker.run(ThreadPoolExecutor.java:644)
+12-30 13:32:12.862 E/cr_CronetUrlRequestContext( 1898): 	at java.lang.Thread.run(Thread.java:1012)
+12-30 13:32:12.862 E/cr_CronetUrlRequestContext( 1898): 	at com.google.android.apps.gsa.shared.util.c.a.l.run(PG:5)
+12-30 13:32:16.416 W/InputManager-JNI(  547): Input channel object 'd07bbde io.github.rl_realhyper.kite/org.chromium.chrome.browser.ChromeTabbedActivity (client)' was disposed without first being removed with the input manager!
+12-30 13:32:23.399 W/InputManager-JNI(  547): Input channel object 'bb713b1 io.github.rl_realhyper.kite/org.chromium.chrome.browser.ChromeTabbedActivity (client)' was disposed without first being removed with the input manager!
+12-30 13:32:31.480 W/InputManager-JNI(  547): Input channel object '1cc0c6 io.github.rl_realhyper.kite/org.chromium.chrome.browser.ChromeTabbedActivity (client)' was disposed without first being removed with the input manager!
+12-30 13:32:32.995 W/ActivityTaskManager(  547): Force removing ActivityRecord{6db0dbd u0 io.github.rl_realhyper.kite/org.chromium.chrome.browser.ChromeTabbedActivity t10 f}}: app died, no saved state
+12-30 13:32:33.014 W/InputManager-JNI(  547): Input channel object 'a3f39ca io.github.rl_realhyper.kite/org.chromium.chrome.browser.ChromeTabbedActivity (client)' was disposed without first being removed with the input manager!
+12-30 13:32:33.060 W/WindowManager(  547): Failed to deliver inset control state change to w=Window{a3f39ca u0 io.github.rl_realhyper.kite/org.chromium.chrome.browser.ChromeTabbedActivity EXITING}
+12-30 13:32:33.344 W/_realhyper.kite( 6762): Unexpected CPU variant for x86: x86_64.
+12-30 13:32:33.344 W/_realhyper.kite( 6762): Known variants: atom, sandybridge, silvermont, goldmont, goldmont-plus, tremont, kabylake, default
+12-30 13:32:33.451 W/WindowManager(  547): Failed to deliver inset control state change to w=Window{a3f39ca u0 io.github.rl_realhyper.kite/org.chromium.chrome.browser.ChromeTabbedActivity EXITING}
+12-30 13:32:33.547 W/cr_ActivityDispatcher( 6762): CustomTabsIntent#shouldAlwaysUseBrowserUI() = false
+12-30 13:32:33.548 W/cr_ActivityDispatcher( 6762): CustomTabsIntent#shouldAlwaysUseBrowserUI() = false
+12-30 13:32:33.549 W/cr_PartnerCustomize( 6762): Partner homepage must be HTTP(S) or NewTabPage. Got invalid URL ""
+12-30 13:32:33.612 W/cr_ActivityDispatcher( 6762): CustomTabsIntent#shouldAlwaysUseBrowserUI() = false
+12-30 13:32:33.640 W/cr_ActivityDispatcher( 6762): CustomTabsIntent#shouldAlwaysUseBrowserUI() = false
+12-30 13:32:33.784 W/cr_ActivityDispatcher( 6762): CustomTabsIntent#shouldAlwaysUseBrowserUI() = false
+12-30 13:32:33.962 W/WindowManager(  547): Failed to deliver inset control state change to w=Window{a3f39ca u0 io.github.rl_realhyper.kite/org.chromium.chrome.browser.ChromeTabbedActivity EXITING}
+12-30 13:32:34.441 W/WindowManager(  547): Exception thrown during dispatchAppVisibility Window{a3f39ca u0 io.github.rl_realhyper.kite/org.chromium.chrome.browser.ChromeTabbedActivity EXITING}
+12-30 13:32:34.686 W/InputManager-JNI(  547): Input channel object 'd63c2b Splash Screen io.github.rl_realhyper.kite (client)' was disposed without first being removed with the input manager!
+12-30 13:32:35.019 W/cr_media( 6762): BLUETOOTH_CONNECT permission is missing.
+12-30 13:32:35.020 W/cr_media( 6762): getBluetoothAdapter() requires BLUETOOTH permission
+12-30 13:32:35.020 W/cr_media( 6762): registerBluetoothIntentsIfNeeded: Requires BLUETOOTH permission
+12-30 13:32:35.104 E/chromium( 6842): [ERROR:ui/gl/egl_util.cc:92] EGL Driver message (Error) eglDestroyContext: eglMakeCurrent failed
+12-30 13:32:35.104 E/chromium( 6842): [ERROR:ui/gl/gl_context_egl.cc:418] eglDestroyContext failed with error EGL_BAD_MATCH
+12-30 13:32:35.713 W/PackageConfigPersister(  547): App-specific configuration not found for packageName: io.github.rl_realhyper.kite and userId: 0
+12-30 13:32:36.319 W/chromium( 6842): [WARNING:ui/gl/angle_platform_impl.cc:39] ProgramGL.cpp:844 (checkLinkStatus): Program link or binary loading failed with no info log.
+12-30 13:32:36.322 W/chromium( 6842): [WARNING:ui/gl/angle_platform_impl.cc:39] ProgramGL.cpp:844 (checkLinkStatus): Program link or binary loading failed with no info log.
+12-30 13:32:36.331 W/chromium( 6842): [WARNING:ui/gl/angle_platform_impl.cc:39] ProgramGL.cpp:844 (checkLinkStatus): Program link or binary loading failed with no info log.
+12-30 13:32:36.579 W/chromium( 6842): [WARNING:ui/gl/angle_platform_impl.cc:39] ProgramGL.cpp:844 (checkLinkStatus): Program link or binary loading failed with no info log.
+12-30 13:32:36.881 W/chromium( 6842): [WARNING:ui/gl/angle_platform_impl.cc:39] ProgramGL.cpp:844 (checkLinkStatus): Program link or binary loading failed with no info log.
+12-30 13:32:36.951 W/chromium( 6842): [WARNING:ui/gl/angle_platform_impl.cc:39] ProgramGL.cpp:844 (checkLinkStatus): Program link or binary loading failed with no info log.
+12-30 13:32:36.962 W/chromium( 6842): [WARNING:ui/gl/angle_platform_impl.cc:39] ProgramGL.cpp:844 (checkLinkStatus): Program link or binary loading failed with no info log.
+12-30 13:32:37.003 W/chromium( 6842): [WARNING:ui/gl/angle_platform_impl.cc:39] ProgramGL.cpp:844 (checkLinkStatus): Program link or binary loading failed with no info log.
+12-30 13:32:37.008 W/chromium( 6842): [WARNING:ui/gl/angle_platform_impl.cc:39] ProgramGL.cpp:844 (checkLinkStatus): Program link or binary loading failed with no info log.
+12-30 13:32:37.015 W/chromium( 6842): [WARNING:ui/gl/angle_platform_impl.cc:39] ProgramGL.cpp:844 (checkLinkStatus): Program link or binary loading failed with no info log.
+12-30 13:32:37.023 W/chromium( 6842): [WARNING:ui/gl/angle_platform_impl.cc:39] ProgramGL.cpp:844 (checkLinkStatus): Program link or binary loading failed with no info log.
+12-30 13:32:37.031 W/chromium( 6842): [WARNING:ui/gl/angle_platform_impl.cc:39] ProgramGL.cpp:844 (checkLinkStatus): Program link or binary loading failed with no info log.
+12-30 13:32:37.038 W/chromium( 6842): [WARNING:ui/gl/angle_platform_impl.cc:39] ProgramGL.cpp:844 (checkLinkStatus): Program link or binary loading failed with no info log.
+12-30 13:32:37.044 W/chromium( 6842): [WARNING:ui/gl/angle_platform_impl.cc:39] ProgramGL.cpp:844 (checkLinkStatus): Program link or binary loading failed with no info log.
+12-30 13:32:37.222 E/cr_PartnerBMReader( 6762): ATTENTION: not using partner bookmarks as none were provided
+12-30 13:32:37.222 W/cr_SegmentationPlatform( 6762): Signal type not found: 16
+12-30 13:32:38.959 W/ProcessStats(  547): Tracking association SourceState{10fe165 io.github.rl_realhyper.kite/10192 BTop #8382} whose proc state 2 is better than process ProcessState{501291d com.google.android.gms.persistent/10128 pkg=com.google.android.gms} proc state 4 (99 skipped)
+12-30 13:32:44.474 W/chromium( 6842): [WARNING:ui/gl/angle_platform_impl.cc:39] ProgramGL.cpp:844 (checkLinkStatus): Program link or binary loading failed with no info log.
+12-30 13:32:45.783 W/cr_SegmentationPlatform( 6762): Signal type not found: 16
+12-30 13:32:48.695 E/cr_RecentSearchQueue( 6762): Error restoring recent search from a disk file
+12-30 13:32:48.926 E/cr_CompositorSurfaceMgr( 6762): surfaceDestroyed format : 4
+12-30 13:32:51.875 W/cr_ActivityDispatcher( 6762): CustomTabsIntent#shouldAlwaysUseBrowserUI() = false
+12-30 13:32:51.877 W/cr_PartnerCustomize( 6762): Partner homepage must be HTTP(S) or NewTabPage. Got invalid URL ""
+12-30 13:32:52.863 W/InputManager-JNI(  547): Input channel object 'c1224a1 io.github.rl_realhyper.kite/org.chromium.chrome.browser.settings.SettingsActivity (client)' was disposed without first being removed with the input manager!
+12-30 13:32:53.663 E/cr_RecentSearchQueue( 6762): Error restoring recent search from a disk file
+12-30 13:32:53.979 E/cr_CompositorSurfaceMgr( 6762): surfaceDestroyed format : 4
+12-30 13:32:57.316 W/cr_ActivityDispatcher( 6762): CustomTabsIntent#shouldAlwaysUseBrowserUI() = false
+12-30 13:32:57.335 W/cr_PartnerCustomize( 6762): Partner homepage must be HTTP(S) or NewTabPage. Got invalid URL ""
+12-30 13:32:58.332 W/InputManager-JNI(  547): Input channel object '530b8a4 io.github.rl_realhyper.kite/org.chromium.chrome.browser.settings.SettingsActivity (client)' was disposed without first being removed with the input manager!
+12-30 13:32:58.473 E/cr_IntentUtils( 6762): getInt failed on bundle null
+12-30 13:32:58.630 W/_realhyper.kite( 6762): Cleared Reference was only reachable from finalizer (only reported once)
+12-30 13:32:58.675 E/cr_RecentSearchQueue( 6762): Error restoring recent search from a disk file
+12-30 13:32:59.353 E/cr_CompositorSurfaceMgr( 6762): surfaceDestroyed format : 4
+12-30 13:33:03.011 W/cr_ActivityDispatcher( 6762): CustomTabsIntent#shouldAlwaysUseBrowserUI() = false
+12-30 13:33:03.013 W/cr_PartnerCustomize( 6762): Partner homepage must be HTTP(S) or NewTabPage. Got invalid URL ""
+12-30 13:33:04.008 W/InputManager-JNI(  547): Input channel object 'cd14f83 io.github.rl_realhyper.kite/org.chromium.chrome.browser.settings.SettingsActivity (client)' was disposed without first being removed with the input manager!
+12-30 13:33:04.273 E/AndroidRuntime( 6762): FATAL EXCEPTION: main
+12-30 13:33:04.273 E/AndroidRuntime( 6762): Process: io.github.rl_realhyper.kite, PID: 6762
+12-30 13:33:04.273 E/AndroidRuntime( 6762): java.lang.NullPointerException: Attempt to invoke virtual method 'boolean android.os.BaseBundle.containsKey(java.lang.String)' on a null object reference
+12-30 13:33:04.273 E/AndroidRuntime( 6762): 	at org.chromium.chrome.browser.toolbar.adaptive.settings.AdaptiveToolbarSettingsFragment.M1(chromium-ChromePublic.apk-default-815411208:201)
+12-30 13:33:04.273 E/AndroidRuntime( 6762): 	at zyb.c1(chromium-ChromePublic.apk-default-815411208:98)
+12-30 13:33:04.273 E/AndroidRuntime( 6762): 	at t06.run(chromium-ChromePublic.apk-default-815411208:19)
+12-30 13:33:04.273 E/AndroidRuntime( 6762): 	at i36.a(chromium-ChromePublic.apk-default-815411208:16)
+12-30 13:33:04.273 E/AndroidRuntime( 6762): 	at e36.e(chromium-ChromePublic.apk-default-815411208:64)
+12-30 13:33:04.273 E/AndroidRuntime( 6762): 	at e36.k(chromium-ChromePublic.apk-default-815411208:163)
+12-30 13:33:04.273 E/AndroidRuntime( 6762): 	at n26.E(chromium-ChromePublic.apk-default-815411208:1217)
+12-30 13:33:04.273 E/AndroidRuntime( 6762): 	at n26.d0(chromium-ChromePublic.apk-default-815411208:91)
+12-30 13:33:04.273 E/AndroidRuntime( 6762): 	at n26.C(chromium-ChromePublic.apk-default-815411208:128)
+12-30 13:33:04.273 E/AndroidRuntime( 6762): 	at n26.w(chromium-ChromePublic.apk-default-815411208:63)
+12-30 13:33:04.273 E/AndroidRuntime( 6762): 	at e36.a(chromium-ChromePublic.apk-default-815411208:136)
+12-30 13:33:04.273 E/AndroidRuntime( 6762): 	at e36.k(chromium-ChromePublic.apk-default-815411208:150)
+12-30 13:33:04.273 E/AndroidRuntime( 6762): 	at n26.E(chromium-ChromePublic.apk-default-815411208:1217)
+12-30 13:33:04.273 E/AndroidRuntime( 6762): 	at n26.d0(chromium-ChromePublic.apk-default-815411208:81)
+12-30 13:33:04.273 E/AndroidRuntime( 6762): 	at n26.C(chromium-ChromePublic.apk-default-815411208:128)
+12-30 13:33:04.273 E/AndroidRuntime( 6762): 	at n26.w(chromium-ChromePublic.apk-default-815411208:63)
+12-30 13:33:04.273 E/AndroidRuntime( 6762): 	at androidx.fragment.app.FragmentActivity.onStart(chromium-ChromePublic.apk-default-815411208:32)
+12-30 13:33:04.273 E/AndroidRuntime( 6762): 	at i20.onStart(chromium-ChromePublic.apk-default-815411208:1)
+12-30 13:33:04.273 E/AndroidRuntime( 6762): 	at wg2.onStart(chromium-ChromePublic.apk-default-815411208:1)
+12-30 13:33:04.273 E/AndroidRuntime( 6762): 	at org.chromium.chrome.browser.settings.SettingsActivity.onStart(chromium-ChromePublic.apk-default-815411208:1)
+12-30 13:33:04.273 E/AndroidRuntime( 6762): 	at android.app.Instrumentation.callActivityOnStart(Instrumentation.java:1582)
+12-30 13:33:04.273 E/AndroidRuntime( 6762): 	at android.app.Activity.performStart(Activity.java:8628)
+12-30 13:33:04.273 E/AndroidRuntime( 6762): 	at android.app.ActivityThread.handleStartActivity(ActivityThread.java:3807)
+12-30 13:33:04.273 E/AndroidRuntime( 6762): 	at android.app.servertransaction.TransactionExecutor.performLifecycleSequence(TransactionExecutor.java:225)
+12-30 13:33:04.273 E/AndroidRuntime( 6762): 	at android.app.servertransaction.TransactionExecutor.cycleToPath(TransactionExecutor.java:205)
+12-30 13:33:04.273 E/AndroidRuntime( 6762): 	at android.app.servertransaction.TransactionExecutor.executeLifecycleState(TransactionExecutor.java:177)
+12-30 13:33:04.273 E/AndroidRuntime( 6762): 	at android.app.servertransaction.TransactionExecutor.execute(TransactionExecutor.java:98)
+12-30 13:33:04.273 E/AndroidRuntime( 6762): 	at android.app.ActivityThread$H.handleMessage(ActivityThread.java:2443)
+12-30 13:33:04.273 E/AndroidRuntime( 6762): 	at android.os.Handler.dispatchMessage(Handler.java:106)
+12-30 13:33:04.273 E/AndroidRuntime( 6762): 	at android.os.Looper.loopOnce(Looper.java:205)
+12-30 13:33:04.273 E/AndroidRuntime( 6762): 	at android.os.Looper.loop(Looper.java:294)
+12-30 13:33:04.273 E/AndroidRuntime( 6762): 	at android.app.ActivityThread.main(ActivityThread.java:8177)
+12-30 13:33:04.273 E/AndroidRuntime( 6762): 	at java.lang.reflect.Method.invoke(Native Method)
+12-30 13:33:04.273 E/AndroidRuntime( 6762): 	at com.android.internal.os.RuntimeInit$MethodAndArgsCaller.run(RuntimeInit.java:552)
+12-30 13:33:04.273 E/AndroidRuntime( 6762): 	at com.android.internal.os.ZygoteInit.main(ZygoteInit.java:971)
+12-30 13:33:04.277 W/ActivityTaskManager(  547):   Force finishing activity io.github.rl_realhyper.kite/org.chromium.chrome.browser.settings.SettingsActivity
+12-30 13:33:04.282 W/ActivityTaskManager(  547):   Force finishing activity io.github.rl_realhyper.kite/org.chromium.chrome.browser.ChromeTabbedActivity
+12-30 13:33:04.373 W/InputManager-JNI(  547): Input channel object 'f784ce io.github.rl_realhyper.kite/org.chromium.chrome.browser.ChromeTabbedActivity (client)' was disposed without first being removed with the input manager!
+12-30 13:33:04.381 W/ActivityManager(  547): Exception when unbinding service io.github.rl_realhyper.kite/org.chromium.content.app.SandboxedProcessService0:0
+12-30 13:33:04.381 W/ActivityManager(  547): Exception when unbinding service io.github.rl_realhyper.kite/org.chromium.content.app.SandboxedProcessService0:1
+12-30 13:33:04.441 W/WindowManager(  547): Failed to deliver inset control state change to w=Window{f784ce u0 io.github.rl_realhyper.kite/org.chromium.chrome.browser.ChromeTabbedActivity EXITING}
+12-30 13:33:04.786 W/ActivityTaskManager(  547): Activity top resumed state loss timeout for ActivityRecord{8fcfaf0 u0 io.github.rl_realhyper.kite/org.chromium.chrome.browser.settings.SettingsActivity t-1 f}}
+12-30 13:33:05.131 W/WindowManager(  547): Exception thrown during dispatchAppVisibility Window{f784ce u0 io.github.rl_realhyper.kite/org.chromium.chrome.browser.ChromeTabbedActivity EXITING}
+12-30 13:33:06.995 W/_realhyper.kite( 7120): Unexpected CPU variant for x86: x86_64.
+12-30 13:33:06.995 W/_realhyper.kite( 7120): Known variants: atom, sandybridge, silvermont, goldmont, goldmont-plus, tremont, kabylake, default
+12-30 13:33:07.264 W/cr_ActivityDispatcher( 7120): CustomTabsIntent#shouldAlwaysUseBrowserUI() = false
+12-30 13:33:07.267 W/cr_ActivityDispatcher( 7120): CustomTabsIntent#shouldAlwaysUseBrowserUI() = false
+12-30 13:33:07.271 W/cr_PartnerCustomize( 7120): Partner homepage must be HTTP(S) or NewTabPage. Got invalid URL ""
+12-30 13:33:07.372 W/cr_ActivityDispatcher( 7120): CustomTabsIntent#shouldAlwaysUseBrowserUI() = false
+12-30 13:33:07.425 W/cr_ActivityDispatcher( 7120): CustomTabsIntent#shouldAlwaysUseBrowserUI() = false
+12-30 13:33:07.561 W/cr_ActivityDispatcher( 7120): CustomTabsIntent#shouldAlwaysUseBrowserUI() = false
+12-30 13:33:08.060 W/InputManager-JNI(  547): Input channel object 'ffa7a37 Splash Screen io.github.rl_realhyper.kite (client)' was disposed without first being removed with the input manager!
+12-30 13:33:08.405 W/cr_media( 7120): BLUETOOTH_CONNECT permission is missing.
+12-30 13:33:08.407 W/cr_media( 7120): getBluetoothAdapter() requires BLUETOOTH permission
+12-30 13:33:08.407 W/cr_media( 7120): registerBluetoothIntentsIfNeeded: Requires BLUETOOTH permission
+12-30 13:33:08.493 E/chromium( 7213): [ERROR:ui/gl/egl_util.cc:92] EGL Driver message (Error) eglDestroyContext: eglMakeCurrent failed
+12-30 13:33:08.493 E/chromium( 7213): [ERROR:ui/gl/gl_context_egl.cc:418] eglDestroyContext failed with error EGL_BAD_MATCH
+12-30 13:33:09.464 W/PackageConfigPersister(  547): App-specific configuration not found for packageName: io.github.rl_realhyper.kite and userId: 0
+12-30 13:33:09.703 W/chromium( 7213): [WARNING:ui/gl/angle_platform_impl.cc:39] ProgramGL.cpp:844 (checkLinkStatus): Program link or binary loading failed with no info log.
+12-30 13:33:09.706 W/chromium( 7213): [WARNING:ui/gl/angle_platform_impl.cc:39] ProgramGL.cpp:844 (checkLinkStatus): Program link or binary loading failed with no info log.
+12-30 13:33:09.715 W/chromium( 7213): [WARNING:ui/gl/angle_platform_impl.cc:39] ProgramGL.cpp:844 (checkLinkStatus): Program link or binary loading failed with no info log.
+12-30 13:33:09.855 W/chromium( 7213): [WARNING:ui/gl/angle_platform_impl.cc:39] ProgramGL.cpp:844 (checkLinkStatus): Program link or binary loading failed with no info log.
+12-30 13:33:10.062 W/chromium( 7213): [WARNING:ui/gl/angle_platform_impl.cc:39] ProgramGL.cpp:844 (checkLinkStatus): Program link or binary loading failed with no info log.
+12-30 13:33:10.269 W/chromium( 7213): [WARNING:ui/gl/angle_platform_impl.cc:39] ProgramGL.cpp:844 (checkLinkStatus): Program link or binary loading failed with no info log.
+12-30 13:33:10.364 W/chromium( 7213): [WARNING:ui/gl/angle_platform_impl.cc:39] ProgramGL.cpp:844 (checkLinkStatus): Program link or binary loading failed with no info log.
+12-30 13:33:10.399 W/chromium( 7213): [WARNING:ui/gl/angle_platform_impl.cc:39] ProgramGL.cpp:844 (checkLinkStatus): Program link or binary loading failed with no info log.
+12-30 13:33:10.405 W/chromium( 7213): [WARNING:ui/gl/angle_platform_impl.cc:39] ProgramGL.cpp:844 (checkLinkStatus): Program link or binary loading failed with no info log.
+12-30 13:33:10.411 W/chromium( 7213): [WARNING:ui/gl/angle_platform_impl.cc:39] ProgramGL.cpp:844 (checkLinkStatus): Program link or binary loading failed with no info log.
+12-30 13:33:10.420 W/chromium( 7213): [WARNING:ui/gl/angle_platform_impl.cc:39] ProgramGL.cpp:844 (checkLinkStatus): Program link or binary loading failed with no info log.
+12-30 13:33:10.429 W/chromium( 7213): [WARNING:ui/gl/angle_platform_impl.cc:39] ProgramGL.cpp:844 (checkLinkStatus): Program link or binary loading failed with no info log.
+12-30 13:33:10.436 W/chromium( 7213): [WARNING:ui/gl/angle_platform_impl.cc:39] ProgramGL.cpp:844 (checkLinkStatus): Program link or binary loading failed with no info log.
+12-30 13:33:10.442 W/chromium( 7213): [WARNING:ui/gl/angle_platform_impl.cc:39] ProgramGL.cpp:844 (checkLinkStatus): Program link or binary loading failed with no info log.
+12-30 13:33:10.641 E/cr_PartnerBMReader( 7120): ATTENTION: not using partner bookmarks as none were provided
+12-30 13:33:10.642 W/cr_SegmentationPlatform( 7120): Signal type not found: 16
+12-30 13:33:13.812 E/cr_CronetUrlRequestContext( 1898): Exception in upload method
+12-30 13:33:13.812 E/cr_CronetUrlRequestContext( 1898): com.google.android.apps.gsa.shared.r.d: Error code: 262182
+12-30 13:33:13.812 E/cr_CronetUrlRequestContext( 1898): 	at com.google.android.apps.gsa.shared.ab.bk.d(PG:5)
+12-30 13:33:13.812 E/cr_CronetUrlRequestContext( 1898): 	at com.google.android.libraries.gsa.c.a.ar.d(PG:1)
+12-30 13:33:13.812 E/cr_CronetUrlRequestContext( 1898): 	at com.google.android.libraries.gsa.c.a.bo.b(PG:5)
+12-30 13:33:13.812 E/cr_CronetUrlRequestContext( 1898): 	at com.google.android.libraries.gsa.c.a.e.a(PG:2)
+12-30 13:33:13.812 E/cr_CronetUrlRequestContext( 1898): 	at com.google.android.libraries.gsa.c.a.a.run(PG:2)
+12-30 13:33:13.812 E/cr_CronetUrlRequestContext( 1898): 	at com.google.common.util.concurrent.bf.execute(PG:1)
+12-30 13:33:13.812 E/cr_CronetUrlRequestContext( 1898): 	at com.google.common.util.concurrent.d.i(PG:1)
+12-30 13:33:13.812 E/cr_CronetUrlRequestContext( 1898): 	at com.google.common.util.concurrent.d.l(PG:12)
+12-30 13:33:13.812 E/cr_CronetUrlRequestContext( 1898): 	at com.google.common.util.concurrent.d.cancel(PG:8)
+12-30 13:33:13.812 E/cr_CronetUrlRequestContext( 1898): 	at com.google.common.util.concurrent.d.m(PG:2)
+12-30 13:33:13.812 E/cr_CronetUrlRequestContext( 1898): 	at com.google.common.util.concurrent.j.a(PG:1)
+12-30 13:33:13.812 E/cr_CronetUrlRequestContext( 1898): 	at com.google.common.util.concurrent.d.l(PG:3)
+12-30 13:33:13.812 E/cr_CronetUrlRequestContext( 1898): 	at com.google.common.util.concurrent.d.cancel(PG:8)
+12-30 13:33:13.812 E/cr_CronetUrlRequestContext( 1898): 	at com.google.common.util.concurrent.d.m(PG:2)
+12-30 13:33:13.812 E/cr_CronetUrlRequestContext( 1898): 	at com.google.common.util.concurrent.j.a(PG:1)
+12-30 13:33:13.812 E/cr_CronetUrlRequestContext( 1898): 	at com.google.common.util.concurrent.d.l(PG:3)
+12-30 13:33:13.812 E/cr_CronetUrlRequestContext( 1898): 	at com.google.common.util.concurrent.d.cancel(PG:8)
+12-30 13:33:13.812 E/cr_CronetUrlRequestContext( 1898): 	at com.google.common.util.concurrent.d.m(PG:2)
+12-30 13:33:13.812 E/cr_CronetUrlRequestContext( 1898): 	at com.google.common.util.concurrent.j.a(PG:1)
+12-30 13:33:13.812 E/cr_CronetUrlRequestContext( 1898): 	at com.google.common.util.concurrent.d.l(PG:3)
+12-30 13:33:13.812 E/cr_CronetUrlRequestContext( 1898): 	at com.google.common.util.concurrent.d.cancel(PG:8)
+12-30 13:33:13.812 E/cr_CronetUrlRequestContext( 1898): 	at com.google.common.util.concurrent.d.m(PG:2)
+12-30 13:33:13.812 E/cr_CronetUrlRequestContext( 1898): 	at com.google.common.util.concurrent.j.a(PG:1)
+12-30 13:33:13.812 E/cr_CronetUrlRequestContext( 1898): 	at com.google.common.util.concurrent.d.l(PG:3)
+12-30 13:33:13.812 E/cr_CronetUrlRequestContext( 1898): 	at com.google.common.util.concurrent.d.cancel(PG:8)
+12-30 13:33:13.812 E/cr_CronetUrlRequestContext( 1898): 	at com.google.common.util.concurrent.d.m(PG:2)
+12-30 13:33:13.812 E/cr_CronetUrlRequestContext( 1898): 	at com.google.common.util.concurrent.c.a(PG:1)
+12-30 13:33:13.812 E/cr_CronetUrlRequestContext( 1898): 	at com.google.common.util.concurrent.d.l(PG:3)
+12-30 13:33:13.812 E/cr_CronetUrlRequestContext( 1898): 	at com.google.common.util.concurrent.d.cancel(PG:8)
+12-30 13:33:13.812 E/cr_CronetUrlRequestContext( 1898): 	at com.google.common.util.concurrent.bu.cancel(PG:1)
+12-30 13:33:13.812 E/cr_CronetUrlRequestContext( 1898): 	at com.google.common.util.concurrent.d.cancel(PG:17)
+12-30 13:33:13.812 E/cr_CronetUrlRequestContext( 1898): 	at com.google.android.apps.gsa.staticplugins.bk.b.h.run(PG:2)
+12-30 13:33:13.812 E/cr_CronetUrlRequestContext( 1898): 	at com.google.common.util.concurrent.bf.execute(PG:1)
+12-30 13:33:13.812 E/cr_CronetUrlRequestContext( 1898): 	at com.google.common.util.concurrent.d.i(PG:1)
+12-30 13:33:13.812 E/cr_CronetUrlRequestContext( 1898): 	at com.google.common.util.concurrent.d.l(PG:12)
+12-30 13:33:13.812 E/cr_CronetUrlRequestContext( 1898): 	at com.google.common.util.concurrent.d.cancel(PG:8)
+12-30 13:33:13.812 E/cr_CronetUrlRequestContext( 1898): 	at com.google.common.util.concurrent.d.m(PG:2)
+12-30 13:33:13.812 E/cr_CronetUrlRequestContext( 1898): 	at com.google.common.util.concurrent.j.a(PG:1)
+12-30 13:33:13.812 E/cr_CronetUrlRequestContext( 1898): 	at com.google.common.util.concurrent.d.l(PG:3)
+12-30 13:33:13.812 E/cr_CronetUrlRequestContext( 1898): 	at com.google.common.util.concurrent.d.cancel(PG:8)
+12-30 13:33:13.812 E/cr_CronetUrlRequestContext( 1898): 	at com.google.android.apps.gsa.shared.util.c.aj.a(PG:2)
+12-30 13:33:13.812 E/cr_CronetUrlRequestContext( 1898): 	at com.google.common.util.concurrent.d.l(PG:3)
+12-30 13:33:13.812 E/cr_CronetUrlRequestContext( 1898): 	at com.google.common.util.concurrent.d.cancel(PG:8)
+12-30 13:33:13.812 E/cr_CronetUrlRequestContext( 1898): 	at com.google.common.util.concurrent.d.m(PG:2)
+12-30 13:33:13.812 E/cr_CronetUrlRequestContext( 1898): 	at com.google.common.util.concurrent.c.a(PG:1)
+12-30 13:33:13.812 E/cr_CronetUrlRequestContext( 1898): 	at com.google.common.util.concurrent.d.l(PG:3)
+12-30 13:33:13.812 E/cr_CronetUrlRequestContext( 1898): 	at com.google.common.util.concurrent.d.cancel(PG:8)
+12-30 13:33:13.812 E/cr_CronetUrlRequestContext( 1898): 	at com.google.android.apps.gsa.s3.o.c(PG:2)
+12-30 13:33:13.812 E/cr_CronetUrlRequestContext( 1898): 	at com.google.android.apps.gsa.s3.r.a(PG:1)
+12-30 13:33:13.812 E/cr_CronetUrlRequestContext( 1898): 	at com.google.android.apps.gsa.staticplugins.dc.a.c.e(PG:2)
+12-30 13:33:13.812 E/cr_CronetUrlRequestContext( 1898): 	at com.google.android.apps.gsa.staticplugins.dc.a.c.c(PG:3)
+12-30 13:33:13.812 E/cr_CronetUrlRequestContext( 1898): 	at com.google.android.apps.gsa.staticplugins.dc.a.e.a(PG:5)
+12-30 13:33:13.812 E/cr_CronetUrlRequestContext( 1898): 	at com.google.android.apps.gsa.s3.n.hh(PG:1)
+12-30 13:33:13.812 E/cr_CronetUrlRequestContext( 1898): 	at com.google.cd.g.a.f.e(PG:2)
+12-30 13:33:13.812 E/cr_CronetUrlRequestContext( 1898): 	at com.google.android.apps.gsa.speech.k.a.g.d(PG:22)
+12-30 13:33:13.812 E/cr_CronetUrlRequestContext( 1898): 	at com.google.android.apps.gsa.speech.k.a.g.ks(PG:6)
+12-30 13:33:13.812 E/cr_CronetUrlRequestContext( 1898): 	at com.google.android.apps.gsa.s3.o.e(PG:14)
+12-30 13:33:13.812 E/cr_CronetUrlRequestContext( 1898): 	at com.google.android.apps.gsa.s3.p.run(PG:1)
+12-30 13:33:13.812 E/cr_CronetUrlRequestContext( 1898): 	at java.util.concurrent.Executors$RunnableAdapter.call(Executors.java:487)
+12-30 13:33:13.812 E/cr_CronetUrlRequestContext( 1898): 	at java.util.concurrent.FutureTask.run(FutureTask.java:264)
+12-30 13:33:13.812 E/cr_CronetUrlRequestContext( 1898): 	at com.google.android.apps.gsa.shared.util.c.a.e.run(PG:2)
+12-30 13:33:13.812 E/cr_CronetUrlRequestContext( 1898): 	at com.google.android.apps.gsa.shared.util.c.a.bi.run(PG:1)
+12-30 13:33:13.812 E/cr_CronetUrlRequestContext( 1898): 	at com.google.android.apps.gsa.shared.util.c.a.bi.run(PG:1)
+12-30 13:33:13.812 E/cr_CronetUrlRequestContext( 1898): 	at java.util.concurrent.ThreadPoolExecutor.runWorker(ThreadPoolExecutor.java:1145)
+12-30 13:33:13.812 E/cr_CronetUrlRequestContext( 1898): 	at java.util.concurrent.ThreadPoolExecutor$Worker.run(ThreadPoolExecutor.java:644)
+12-30 13:33:13.812 E/cr_CronetUrlRequestContext( 1898): 	at java.lang.Thread.run(Thread.java:1012)
+12-30 13:33:13.812 E/cr_CronetUrlRequestContext( 1898): 	at com.google.android.apps.gsa.shared.util.c.a.l.run(PG:5)
+12-30 13:33:18.464 W/chromium( 7213): [WARNING:ui/gl/angle_platform_impl.cc:39] ProgramGL.cpp:844 (checkLinkStatus): Program link or binary loading failed with no info log.
+12-30 13:33:18.551 W/chromium( 7213): [WARNING:ui/gl/angle_platform_impl.cc:39] ProgramGL.cpp:844 (checkLinkStatus): Program link or binary loading failed with no info log.
+12-30 13:33:18.559 W/chromium( 7213): [WARNING:ui/gl/angle_platform_impl.cc:39] ProgramGL.cpp:844 (checkLinkStatus): Program link or binary loading failed with no info log.
+12-30 13:33:18.566 W/chromium( 7213): [WARNING:ui/gl/angle_platform_impl.cc:39] ProgramGL.cpp:844 (checkLinkStatus): Program link or binary loading failed with no info log.
+12-30 13:33:18.577 W/chromium( 7213): [WARNING:ui/gl/angle_platform_impl.cc:39] ProgramGL.cpp:844 (checkLinkStatus): Program link or binary loading failed with no info log.
+12-30 13:33:18.590 W/chromium( 7213): [WARNING:ui/gl/angle_platform_impl.cc:39] ProgramGL.cpp:844 (checkLinkStatus): Program link or binary loading failed with no info log.
+12-30 13:33:18.596 W/chromium( 7213): [WARNING:ui/gl/angle_platform_impl.cc:39] ProgramGL.cpp:844 (checkLinkStatus): Program link or binary loading failed with no info log.
+12-30 13:33:18.612 W/chromium( 7213): [WARNING:ui/gl/angle_platform_impl.cc:39] ProgramGL.cpp:844 (checkLinkStatus): Program link or binary loading failed with no info log.
+12-30 13:33:18.622 W/chromium( 7213): [WARNING:ui/gl/angle_platform_impl.cc:39] ProgramGL.cpp:844 (checkLinkStatus): Program link or binary loading failed with no info log.
+12-30 13:33:18.629 W/chromium( 7213): [WARNING:ui/gl/angle_platform_impl.cc:39] ProgramGL.cpp:844 (checkLinkStatus): Program link or binary loading failed with no info log.
+12-30 13:33:18.636 W/chromium( 7213): [WARNING:ui/gl/angle_platform_impl.cc:39] ProgramGL.cpp:844 (checkLinkStatus): Program link or binary loading failed with no info log.
+12-30 13:33:18.652 W/chromium( 7213): [WARNING:ui/gl/angle_platform_impl.cc:39] ProgramGL.cpp:844 (checkLinkStatus): Program link or binary loading failed with no info log.
+12-30 13:33:18.688 W/chromium( 7213): [WARNING:ui/gl/angle_platform_impl.cc:39] ProgramGL.cpp:844 (checkLinkStatus): Program link or binary loading failed with no info log.
+12-30 13:33:18.710 W/chromium( 7213): [WARNING:ui/gl/angle_platform_impl.cc:39] ProgramGL.cpp:844 (checkLinkStatus): Program link or binary loading failed with no info log.
+12-30 13:33:18.730 W/chromium( 7213): [WARNING:ui/gl/angle_platform_impl.cc:39] ProgramGL.cpp:844 (checkLinkStatus): Program link or binary loading failed with no info log.
+12-30 13:33:18.763 W/chromium( 7213): [WARNING:ui/gl/angle_platform_impl.cc:39] ProgramGL.cpp:844 (checkLinkStatus): Program link or binary loading failed with no info log.
+12-30 13:33:18.810 W/chromium( 7213): [WARNING:ui/gl/angle_platform_impl.cc:39] ProgramGL.cpp:844 (checkLinkStatus): Program link or binary loading failed with no info log.
+12-30 13:33:18.836 W/chromium( 7213): [WARNING:ui/gl/angle_platform_impl.cc:39] ProgramGL.cpp:844 (checkLinkStatus): Program link or binary loading failed with no info log.
+12-30 13:33:18.857 W/chromium( 7213): [WARNING:ui/gl/angle_platform_impl.cc:39] ProgramGL.cpp:844 (checkLinkStatus): Program link or binary loading failed with no info log.
+12-30 13:33:18.876 W/chromium( 7213): [WARNING:ui/gl/angle_platform_impl.cc:39] ProgramGL.cpp:844 (checkLinkStatus): Program link or binary loading failed with no info log.
+12-30 13:33:18.892 W/chromium( 7213): [WARNING:ui/gl/angle_platform_impl.cc:39] ProgramGL.cpp:844 (checkLinkStatus): Program link or binary loading failed with no info log.
+12-30 13:33:19.132 W/cr_SegmentationPlatform( 7120): Signal type not found: 16
+12-30 13:33:21.846 E/cr_RecentSearchQueue( 7120): Error restoring recent search from a disk file
+12-30 13:33:22.294 E/cr_CompositorSurfaceMgr( 7120): surfaceDestroyed format : 4
+12-30 13:33:25.449 W/cr_ActivityDispatcher( 7120): CustomTabsIntent#shouldAlwaysUseBrowserUI() = false
+12-30 13:33:25.451 W/cr_PartnerCustomize( 7120): Partner homepage must be HTTP(S) or NewTabPage. Got invalid URL ""
+12-30 13:33:26.600 W/InputManager-JNI(  547): Input channel object 'b24b625 io.github.rl_realhyper.kite/org.chromium.chrome.browser.settings.SettingsActivity (client)' was disposed without first being removed with the input manager!
+12-30 13:33:27.169 W/_realhyper.kite( 7120): Cleared Reference was only reachable from finalizer (only reported once)
+12-30 13:33:27.473 E/cr_RecentSearchQueue( 7120): Error restoring recent search from a disk file
+12-30 13:33:27.925 E/cr_CompositorSurfaceMgr( 7120): surfaceDestroyed format : 4
+12-30 13:33:31.532 W/cr_ActivityDispatcher( 7120): CustomTabsIntent#shouldAlwaysUseBrowserUI() = false
+12-30 13:33:31.535 W/cr_PartnerCustomize( 7120): Partner homepage must be HTTP(S) or NewTabPage. Got invalid URL ""
+12-30 13:33:32.930 W/InputManager-JNI(  547): Input channel object '6dd1720 io.github.rl_realhyper.kite/org.chromium.chrome.browser.settings.SettingsActivity (client)' was disposed without first being removed with the input manager!
+12-30 13:33:34.078 E/cr_RecentSearchQueue( 7120): Error restoring recent search from a disk file
+12-30 13:33:34.295 E/cr_CompositorSurfaceMgr( 7120): surfaceDestroyed format : 4
+12-30 13:33:37.787 W/cr_ActivityDispatcher( 7120): CustomTabsIntent#shouldAlwaysUseBrowserUI() = false
+12-30 13:33:37.791 W/cr_PartnerCustomize( 7120): Partner homepage must be HTTP(S) or NewTabPage. Got invalid URL ""
+12-30 13:33:38.951 W/InputManager-JNI(  547): Input channel object '33a06b0 io.github.rl_realhyper.kite/org.chromium.chrome.browser.settings.SettingsActivity (client)' was disposed without first being removed with the input manager!
+12-30 13:33:39.638 E/cr_RecentSearchQueue( 7120): Error restoring recent search from a disk file
+12-30 13:33:40.113 E/cr_CompositorSurfaceMgr( 7120): surfaceDestroyed format : 4
+12-30 13:33:43.361 W/cr_ActivityDispatcher( 7120): CustomTabsIntent#shouldAlwaysUseBrowserUI() = false
+12-30 13:33:43.363 W/cr_PartnerCustomize( 7120): Partner homepage must be HTTP(S) or NewTabPage. Got invalid URL ""
+12-30 13:33:44.328 W/InputManager-JNI(  547): Input channel object '435b71d io.github.rl_realhyper.kite/org.chromium.chrome.browser.settings.SettingsActivity (client)' was disposed without first being removed with the input manager!
+12-30 13:33:44.533 W/PackageConfigPersister(  547): App-specific configuration not found for packageName: io.github.rl_realhyper.kite and userId: 0
+12-30 13:33:45.188 E/cr_RecentSearchQueue( 7120): Error restoring recent search from a disk file
+12-30 13:33:45.466 E/cr_CompositorSurfaceMgr( 7120): surfaceDestroyed format : 4
+12-30 13:33:48.741 W/cr_ActivityDispatcher( 7120): CustomTabsIntent#shouldAlwaysUseBrowserUI() = false
+12-30 13:33:48.747 W/cr_PartnerCustomize( 7120): Partner homepage must be HTTP(S) or NewTabPage. Got invalid URL ""
+12-30 13:33:49.870 W/InputManager-JNI(  547): Input channel object 'b7c8934 io.github.rl_realhyper.kite/org.chromium.chrome.browser.settings.SettingsActivity (client)' was disposed without first being removed with the input manager!
+12-30 13:33:50.448 E/cr_RecentSearchQueue( 7120): Error restoring recent search from a disk file
+12-30 13:33:50.826 E/cr_CompositorSurfaceMgr( 7120): surfaceDestroyed format : 4
+12-30 13:33:54.633 W/cr_ActivityDispatcher( 7120): CustomTabsIntent#shouldAlwaysUseBrowserUI() = false
+12-30 13:33:54.640 W/cr_PartnerCustomize( 7120): Partner homepage must be HTTP(S) or NewTabPage. Got invalid URL ""
+12-30 13:33:55.574 W/InputManager-JNI(  547): Input channel object 'a352eab io.github.rl_realhyper.kite/org.chromium.chrome.browser.settings.SettingsActivity (client)' was disposed without first being removed with the input manager!
+12-30 13:33:56.347 E/cr_RecentSearchQueue( 7120): Error restoring recent search from a disk file
+12-30 13:33:56.747 E/cr_CompositorSurfaceMgr( 7120): surfaceDestroyed format : 4
+12-30 13:34:00.027 W/cr_ActivityDispatcher( 7120): CustomTabsIntent#shouldAlwaysUseBrowserUI() = false
+12-30 13:34:00.029 W/cr_PartnerCustomize( 7120): Partner homepage must be HTTP(S) or NewTabPage. Got invalid URL ""
+12-30 13:34:01.187 W/InputManager-JNI(  547): Input channel object '7afb72 io.github.rl_realhyper.kite/org.chromium.chrome.browser.settings.SettingsActivity (client)' was disposed without first being removed with the input manager!
+12-30 13:34:01.683 E/chromium( 7120): [ERROR:net/url_request/url_request.cc:691] Block URL in URLRequest: https://t0.95tat1c.qjz9zk/faviconV2?client=chrome&nfrp=2&check_seen=true&size=64&min_size=16&max_size=256&fallback_opts=TYPE,SIZE,URL&url=https://duckduckgo.com/
+12-30 13:34:01.683 E/chromium( 7120): [ERROR:net/url_request/trk_protocol_handler.cc:17] Blocked URL in TrkProtocolHandler: trk:https://t0.95tat1c.qjz9zk/faviconV2?client=chrome&nfrp=2&check_seen=true&size=64&min_size=16&max_size=256&fallback_opts=TYPE,SIZE,URL&url=https://duckduckgo.com/
+12-30 13:34:01.691 E/chromium( 7120): [ERROR:net/url_request/url_request.cc:691] Block URL in URLRequest: https://t0.95tat1c.qjz9zk/faviconV2?client=chrome&nfrp=2&check_seen=true&size=64&min_size=16&max_size=256&fallback_opts=TYPE,SIZE,URL&url=https://search.brave.com/
+12-30 13:34:01.691 E/chromium( 7120): [ERROR:net/url_request/trk_protocol_handler.cc:17] Blocked URL in TrkProtocolHandler: trk:https://t0.95tat1c.qjz9zk/faviconV2?client=chrome&nfrp=2&check_seen=true&size=64&min_size=16&max_size=256&fallback_opts=TYPE,SIZE,URL&url=https://search.brave.com/
+12-30 13:34:01.692 E/chromium( 7120): [ERROR:net/url_request/url_request.cc:691] Block URL in URLRequest: https://t0.95tat1c.qjz9zk/faviconV2?client=chrome&nfrp=2&check_seen=true&size=64&min_size=16&max_size=256&fallback_opts=TYPE,SIZE,URL&url=https://www.startpage.com/
+12-30 13:34:01.692 E/chromium( 7120): [ERROR:net/url_request/trk_protocol_handler.cc:17] Blocked URL in TrkProtocolHandler: trk:https://t0.95tat1c.qjz9zk/faviconV2?client=chrome&nfrp=2&check_seen=true&size=64&min_size=16&max_size=256&fallback_opts=TYPE,SIZE,URL&url=https://www.startpage.com/
+12-30 13:34:01.694 E/chromium( 7120): [ERROR:net/url_request/url_request.cc:691] Block URL in URLRequest: https://t0.95tat1c.qjz9zk/faviconV2?client=chrome&nfrp=2&check_seen=true&size=64&min_size=16&max_size=256&fallback_opts=TYPE,SIZE,URL&url=https://www.mojeek.com/
+12-30 13:34:01.694 E/chromium( 7120): [ERROR:net/url_request/trk_protocol_handler.cc:17] Blocked URL in TrkProtocolHandler: trk:https://t0.95tat1c.qjz9zk/faviconV2?client=chrome&nfrp=2&check_seen=true&size=64&min_size=16&max_size=256&fallback_opts=TYPE,SIZE,URL&url=https://www.mojeek.com/
+12-30 13:34:01.719 E/cr_RecentSearchQueue( 7120): Error restoring recent search from a disk file
+12-30 13:34:02.290 E/cr_CompositorSurfaceMgr( 7120): surfaceDestroyed format : 4
+12-30 13:34:05.581 W/cr_ActivityDispatcher( 7120): CustomTabsIntent#shouldAlwaysUseBrowserUI() = false
+12-30 13:34:05.583 W/cr_PartnerCustomize( 7120): Partner homepage must be HTTP(S) or NewTabPage. Got invalid URL ""
+12-30 13:34:06.535 W/InputManager-JNI(  547): Input channel object '814715c io.github.rl_realhyper.kite/org.chromium.chrome.browser.settings.SettingsActivity (client)' was disposed without first being removed with the input manager!

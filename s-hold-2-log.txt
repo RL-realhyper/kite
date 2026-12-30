@@ -1,0 +1,5 @@
+12-30 13:32:03.209 E/OpenGLRenderer( 6029): Unable to match the desired swap behavior.
+12-30 13:32:03.748 D/EGL_emulation( 6029): app_time_stats: avg=1220.34ms min=46.04ms max=2394.65ms count=2
+12-30 13:32:08.102 W/WindowOnBackDispatcher( 6029): sendCancelIfRunning: isInProgress=falsecallback=android.app.Dialog$$ExternalSyntheticLambda2@7e749b7
+12-30 13:32:08.103 D/EGL_emulation( 6029): app_time_stats: avg=1163.38ms min=156.92ms max=3766.14ms count=4
+12-30 13:32:08.345 D/EGL_emulation( 6029): app_time_stats: avg=2270.23ms min=194.59ms max=4345.87ms count=2

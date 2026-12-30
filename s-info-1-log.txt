@@ -1,0 +1,5 @@
+12-30 13:31:56.031 D/EGL_emulation( 6029): app_time_stats: avg=1376.53ms min=105.41ms max=2647.65ms count=2
+12-30 13:31:56.032 V/PhoneWindow( 6029): addContentView does not support content transitions
+12-30 13:31:56.233 E/OpenGLRenderer( 6029): Unable to match the desired swap behavior.
+12-30 13:31:57.096 D/EGL_emulation( 6029): app_time_stats: avg=216.57ms min=25.23ms max=649.32ms count=4
+12-30 13:31:57.852 D/EGL_emulation( 6029): app_time_stats: avg=290.63ms min=133.52ms max=480.14ms count=5

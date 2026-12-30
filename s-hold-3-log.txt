@@ -1,0 +1,6 @@
+12-30 13:32:18.562 E/OpenGLRenderer( 6029): Unable to match the desired swap behavior.
+12-30 13:32:19.013 D/EGL_emulation( 6029): app_time_stats: avg=1144.27ms min=34.37ms max=2254.17ms count=2
+12-30 13:32:23.385 W/WindowOnBackDispatcher( 6029): sendCancelIfRunning: isInProgress=falsecallback=android.app.Dialog$$ExternalSyntheticLambda2@bf099a3
+12-30 13:32:23.386 D/EGL_emulation( 6029): app_time_stats: avg=1157.59ms min=121.14ms max=3803.28ms count=4
+12-30 13:32:23.407 V/WindowManager(  547): Unknown focus tokens, dropping reportFocusChanged
+12-30 13:32:23.610 D/EGL_emulation( 6029): app_time_stats: avg=2280.59ms min=165.67ms max=4395.52ms count=2
