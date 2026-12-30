@@ -28,7 +28,7 @@ jobs:
           echo "run=${run}" >> "${GITHUB_OUTPUT}"
           echo "kinds=$(jq -Rc 'split(" ")' <<< "${kinds:-phone tablet wild}")" >> "${GITHUB_OUTPUT}"
   try:
-    name: ${{ matrix.kind }}
+    name: ${{ matrix.kind }}, Android ${{ matrix.android }}
     needs: pick
     runs-on: ubuntu-24.04-arm
     timeout-minutes: 60
@@ -36,11 +36,14 @@ jobs:
       fail-fast: false
       matrix:
         kind: ${{ fromJSON(needs.pick.outputs.kinds) }}
+        android: [13, 14, 15]
     permissions:
       actions: read
       contents: read
     env:
-      ANDROID: redroid/redroid@sha256:46478a567194aed24cd0877d4434a9e58b534d4aad30931eb21999a52f2ce131
+      ANDROID_13: redroid/redroid@sha256:c815ac1b1d5bd0a099b74c3e3e0eeea3b32bed8d7ab1f788c20fb74e35891716
+      ANDROID_14: redroid/redroid@sha256:46478a567194aed24cd0877d4434a9e58b534d4aad30931eb21999a52f2ce131
+      ANDROID_15: redroid/redroid@sha256:dc2024a999dd0acb1112a23cddc9537ec8cb60a0dbe5a87ce9fbd75a2f5e94d2
     steps:
       - uses: actions/checkout@v4
         with:
@@ -68,8 +71,8 @@ jobs:
           [ -z "${extra}" ] || sudo apt-get install -y -qq "${extra}" > /dev/null
           echo "::notice title=Binder::${kernel}, extra package ${extra:-none}, $(grep -i binder "/boot/config-${kernel}" 2>/dev/null | tr '\n' ' '), modules: $(find "/lib/modules/${kernel}" -name '*binder*' | tr '\n' ' '), newest extras: $(apt-cache pkgnames linux-modules-extra | grep azure | sort -V | tail -n 3 | tr '\n' ' '), file systems: $(grep -c binder /proc/filesystems)"
           sudo modprobe binder_linux devices=binder,hwbinder,vndbinder
-          docker run -d --name phone --privileged -p 127.0.0.1:5555:5555 "${ANDROID}" androidboot.redroid_width=1080 androidboot.redroid_height=2340 androidboot.redroid_dpi=440 androidboot.redroid_fps=60 androidboot.redroid_gpu_mode=guest
-          for turn in $(seq 80); do
+          docker run -d --name phone --privileged -p 127.0.0.1:5555:5555 "${ANDROID_${{ matrix.android }}}" androidboot.redroid_width=1080 androidboot.redroid_height=2340 androidboot.redroid_dpi=440 androidboot.redroid_fps=60 androidboot.redroid_gpu_mode=guest
+          for turn in $(seq 100); do
             adb connect 127.0.0.1:5555 > /dev/null 2>&1 || true
             [ "$(adb shell getprop sys.boot_completed 2>/dev/null | tr -d '\r')" = 1 ] && break
             sleep 3
@@ -83,10 +86,8 @@ jobs:
       - name: Why it did not start
         if: ${{ failure() }}
         run: |
-          docker ps -a
-          docker logs phone 2>&1 | tail -n 30
-          sudo dmesg | tail -n 30
-          echo "::error title=The phone did not start::$( { ls -la /dev/binder* ; docker ps -a; sudo dmesg | tail -n 12; } 2>&1 | cut -c1-220 | sed -e 's/%/%25/g' | awk '{printf "%s%%0A", $0}')"
+          { adb devices; docker exec phone getprop sys.boot_completed; docker exec phone getprop init.svc.bootanim; docker exec phone getprop init.svc.zygote; docker exec phone logcat -d -b crash | tail -n 25; docker exec phone logcat -d '*:E' | tail -n 25; } > why.txt 2>&1 || true
+          echo "::error title=The phone did not start::$(cut -c1-230 why.txt | sed -e 's/%/%25/g' | awk '{printf "%s%%0A", $0}')"
       - name: Run test
         run: node tools/try-phone.mjs "$(ls app/*.apk | head -n 1)" shots ${{ matrix.kind }}
       - name: Name crashes
@@ -100,7 +101,7 @@ jobs:
       - uses: actions/upload-artifact@v4
         if: ${{ always() }}
         with:
-          name: shots-${{ matrix.kind }}
+          name: shots-${{ matrix.kind }}-${{ matrix.android }}
           path: shots
           if-no-files-found: ignore
   pictures:
