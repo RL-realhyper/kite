@@ -5,6 +5,8 @@ const PLAN = 'engine/rebuild/release.txt';
 const PLANNED = /^release (\d+\.\d+\.\d+) at (\S+)$/;
 const EARLIEST_MINUTES = 100;
 const LATEST_MINUTES = -180;
+const WAKE_MINUTES = 90;
+const LONGEST_NAP_MINUTES = 300;
 const REPORT = 'https://github.com/RL-realhyper/kite/security/advisories/new';
 const SITE = 'https://getkite.pages.dev';
 
@@ -33,6 +35,12 @@ function showPlan() {
   if (process.env.GITHUB_OUTPUT) appendFileSync(process.env.GITHUB_OUTPUT, `mode=${mode}\nversion=${version}\n`);
   const words = { stopped: 'No release is planned.', over: 'The planned time is long over.', trial: `Trial only. Kite ${version} goes public on ${inBerlin(time)} CET.`, real: `Kite ${version} goes public on ${inBerlin(time)} CET.` };
   say('Plan', words[mode]);
+}
+
+async function nap() {
+  const until = Math.min(Date.parse(plan().time) - WAKE_MINUTES * 60000, Date.now() + LONGEST_NAP_MINUTES * 60000);
+  say('Waiting', `This run waits until ${inBerlin(until)} CET, then a new one takes over.`);
+  while (Date.now() < until) await sleep(Math.min(until - Date.now(), 30000));
 }
 
 async function wait() {
@@ -99,5 +107,5 @@ async function look() {
   if (!answers.length || broken.length) process.exit(1);
 }
 
-const commands = { plan: showPlan, wait, files, 'try-texts': () => texts(true), texts: () => texts(false), look };
+const commands = { plan: showPlan, nap, wait, files, 'try-texts': () => texts(true), texts: () => texts(false), look };
 await commands[process.argv[2]]();

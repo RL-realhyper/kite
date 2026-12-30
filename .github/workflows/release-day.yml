@@ -6,10 +6,6 @@ on:
     branches: [main]
     paths:
       - engine/rebuild/release.txt
-  schedule:
-    - cron: '7 10 25 12 *'
-    - cron: '21 10 25 12 *'
-    - cron: '36 10 25 12 *'
 
 permissions:
   actions: write
@@ -18,7 +14,7 @@ permissions:
 
 concurrency:
   group: release-day
-  cancel-in-progress: false
+  cancel-in-progress: true
 
 jobs:
   late:
@@ -62,7 +58,7 @@ jobs:
     name: Release
     needs: draft
     runs-on: ubuntu-latest
-    timeout-minutes: 150
+    timeout-minutes: 350
     env:
       GH_TOKEN: ${{ github.token }}
       GH_REPO: ${{ github.repository }}
@@ -82,6 +78,12 @@ jobs:
       - name: Try texts
         if: steps.plan.outputs.version != ''
         run: node tools/release-day.mjs try-texts
+      - name: Sleep
+        if: steps.plan.outputs.mode == 'trial'
+        run: node tools/release-day.mjs nap
+      - name: Start again
+        if: steps.plan.outputs.mode == 'trial'
+        run: gh workflow run release-day.yml --ref main
       - name: Wait
         if: steps.plan.outputs.mode == 'real'
         run: node tools/release-day.mjs wait 20
