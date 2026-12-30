@@ -1,0 +1,7 @@
+12-30 13:33:47.553 W/Parcel  ( 6167): Expecting binder but got null!
+12-30 13:33:47.610 E/OpenGLRenderer( 6167): Unable to match the desired swap behavior.
+12-30 13:33:48.209 D/EGL_emulation( 6167): app_time_stats: avg=1226.43ms min=115.77ms max=2337.09ms count=2
+12-30 13:33:48.964 D/EGL_emulation( 6167): app_time_stats: avg=404.97ms min=47.53ms max=913.34ms count=3
+12-30 13:33:52.484 D/EGL_emulation( 6167): app_time_stats: avg=3473.23ms min=3473.23ms max=3473.23ms count=1
+12-30 13:33:52.504 V/WindowManager(  517): Unknown focus tokens, dropping reportFocusChanged
+12-30 13:33:52.756 D/EGL_emulation( 6167): app_time_stats: avg=2255.27ms min=249.67ms max=4260.87ms count=2

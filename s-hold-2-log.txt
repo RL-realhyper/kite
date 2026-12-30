@@ -1,0 +1,7 @@
+12-30 13:33:29.405 W/Parcel  ( 6167): Expecting binder but got null!
+12-30 13:33:29.520 E/OpenGLRenderer( 6167): Unable to match the desired swap behavior.
+12-30 13:33:30.123 D/EGL_emulation( 6167): app_time_stats: avg=1373.80ms min=127.86ms max=2619.75ms count=2
+12-30 13:33:30.373 I/OpenGLRenderer( 6167): Davey! duration=739ms; Flags=0, FrameTimelineVsyncId=15384, IntendedVsync=121727355518, Vsync=121927355510, InputEventId=0, HandleInputStart=121941855494, AnimationStart=121941856025, PerformTraversalsStart=121942000279, DrawStart=121942028351, FrameDeadline=122077355504, FrameInterval=121941851598, FrameStartTime=16666666, SyncQueued=121942230050, SyncStart=121987335912, IssueDrawCommandsStart=121987634436, SwapBuffers=122052169881, FrameCompleted=122512048901, DequeueBufferDuration=4477, QueueBufferDuration=312574, GpuCompleted=122512048901, SwapBuffersCompleted=122177427138, DisplayPresentTime=0, CommandSubmissionCompleted=122052169881, 
+12-30 13:33:34.952 D/EGL_emulation( 6167): app_time_stats: avg=1220.26ms min=60.49ms max=3967.90ms count=4
+12-30 13:33:35.168 V/WindowManager(  517): Unknown focus tokens, dropping reportFocusChanged
+12-30 13:33:35.281 D/EGL_emulation( 6167): app_time_stats: avg=2555.91ms min=204.84ms max=4906.99ms count=2

@@ -1,0 +1,8 @@
+12-30 13:33:11.418 W/Parcel  ( 6167): Expecting binder but got null!
+12-30 13:33:11.538 E/OpenGLRenderer( 6167): Unable to match the desired swap behavior.
+12-30 13:33:11.763 I/cr_BindingManager( 6167): onTrimMemory: level=5, size=0
+12-30 13:33:12.298 D/EGL_emulation( 6167): app_time_stats: avg=1828.32ms min=5.46ms max=7135.48ms count=4
+12-30 13:33:12.878 I/Choreographer( 6167): Skipped 33 frames!  The application may be doing too much work on its main thread.
+12-30 13:33:16.552 D/EGL_emulation( 6167): app_time_stats: avg=1120.66ms min=51.50ms max=3307.06ms count=4
+12-30 13:33:16.751 V/WindowManager(  517): Unknown focus tokens, dropping reportFocusChanged
+12-30 13:33:16.848 D/EGL_emulation( 6167): app_time_stats: avg=2114.64ms min=44.06ms max=4185.22ms count=2

@@ -1,0 +1,8 @@
+12-30 13:33:21.640 V/PhoneWindow( 6167): addContentView does not support content transitions
+12-30 13:33:21.664 D/EGL_emulation( 6167): app_time_stats: avg=2391.46ms min=142.37ms max=4640.54ms count=2
+12-30 13:33:21.670 W/Parcel  ( 6167): Expecting binder but got null!
+12-30 13:33:21.972 E/OpenGLRenderer( 6167): Unable to match the desired swap behavior.
+12-30 13:33:22.638 I/OpenGLRenderer( 6167): Davey! duration=700ms; Flags=0, FrameTimelineVsyncId=14534, IntendedVsync=113910689164, Vsync=114160689154, InputEventId=0, HandleInputStart=114176619310, AnimationStart=114176619820, PerformTraversalsStart=114180431861, DrawStart=114180509967, FrameDeadline=114327355814, FrameInterval=114176616355, FrameStartTime=16666666, SyncQueued=114181816367, SyncStart=114181848094, IssueDrawCommandsStart=114182185455, SwapBuffers=114471659114, FrameCompleted=114610844143, DequeueBufferDuration=2824, QueueBufferDuration=158636, GpuCompleted=114610844143, SwapBuffersCompleted=114478623626, DisplayPresentTime=0, CommandSubmissionCompleted=114471659114, 
+12-30 13:33:22.855 D/EGL_emulation( 6167): app_time_stats: avg=215.98ms min=2.76ms max=572.12ms count=4
+12-30 13:33:23.698 D/EGL_emulation( 6167): app_time_stats: avg=234.94ms min=61.48ms max=526.80ms count=5
+12-30 13:33:23.951 I/cr_BindingManager( 6167): onTrimMemory: level=5, size=0
