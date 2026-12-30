@@ -1,7 +1,7 @@
 #!/usr/bin/env node
 import { execFileSync } from 'node:child_process';
-import { readFileSync, existsSync, statSync } from 'node:fs';
-import { basename } from 'node:path';
+import { readFileSync, existsSync, readdirSync, statSync, writeFileSync } from 'node:fs';
+import { basename, join } from 'node:path';
 
 const ALLOW_MARKER = 'secret-scan:allow';
 
@@ -153,6 +153,31 @@ export function scanAll(cwd = process.cwd()) {
   try { return scanFiles(files); } finally { process.chdir(prev); }
 }
 
+const REMOVED = '[removed]';
+const SECRET_IN_ADDRESS = /([?&](?:key|api_?key|token|access_token|sig|signature|signedRequest)=)[^&\s"'<>\\]+/gi;
+
+export function cleanText(text) {
+  let cleaned = text.replace(SECRET_IN_ADDRESS, `$1${REMOVED}`);
+  for (const { re } of RULES) cleaned = cleaned.replace(new RegExp(re.source, `${re.flags}g`), REMOVED);
+  return cleaned;
+}
+
+export function cleanFolder(folder) {
+  const changed = [];
+  for (const entry of readdirSync(folder, { recursive: true })) {
+    const path = join(folder, String(entry));
+    if (!statSync(path).isFile()) continue;
+    const buf = readFileSync(path);
+    if (isProbablyBinary(buf)) continue;
+    const text = buf.toString('utf8');
+    const cleaned = cleanText(text);
+    if (cleaned === text) continue;
+    writeFileSync(path, cleaned);
+    changed.push(path);
+  }
+  return changed;
+}
+
 function report(findings) {
   if (findings.length === 0) {
     console.log('secret-scan: clean');
@@ -170,11 +195,16 @@ const isMain = process.argv[1] && import.meta.url.endsWith(basename(process.argv
 if (isMain) {
   try {
     const args = process.argv.slice(2);
+    if (args[0] === '--clean' && args[1]) {
+      const changed = cleanFolder(args[1]);
+      console.log(changed.length ? `secret-scan: took secrets out of ${changed.map((path) => basename(path)).join(', ')}` : 'secret-scan: clean');
+      process.exit(0);
+    }
     let findings;
     if (args[0] === '--staged') findings = scanStaged();
     else if (args[0] === '--all') findings = scanAll();
     else if (args.length > 0) findings = scanFiles(args);
-    else { console.error('usage: secret-scan.mjs --staged | --all | FILE...'); process.exit(2); }
+    else { console.error('usage: secret-scan.mjs --staged | --all | --clean FOLDER | FILE...'); process.exit(2); }
     process.exit(report(findings));
   } catch (err) {
     console.error(`secret-scan: error: ${err.message}`);

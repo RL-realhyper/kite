@@ -1,11 +1,11 @@
 import { test } from 'node:test';
 import assert from 'node:assert/strict';
-import { mkdtempSync, writeFileSync, rmSync, mkdirSync, copyFileSync } from 'node:fs';
+import { mkdtempSync, writeFileSync, readFileSync, rmSync, mkdirSync, copyFileSync } from 'node:fs';
 import { tmpdir } from 'node:os';
 import { join, dirname } from 'node:path';
 import { execFileSync, spawnSync } from 'node:child_process';
 import { fileURLToPath } from 'node:url';
-import { scanText, checkFileName } from '../../tools/secret-scan.mjs';
+import { scanText, checkFileName, cleanFolder } from '../../tools/secret-scan.mjs';
 
 const here = dirname(fileURLToPath(import.meta.url));
 const scanner = join(here, '..', '..', 'tools', 'secret-scan.mjs');
@@ -23,6 +23,23 @@ function rulesFor(text) {
 test('detects a 16-digit account number, plain and grouped', () => {
   assert.ok(rulesFor(`account = ${FAKE_ACCOUNT}`).includes('mullvad-account-number'));
   assert.ok(rulesFor(`account: ${FAKE_ACCOUNT_SPACED}`).includes('mullvad-account-number'));
+});
+
+test('takes keys out of test results before they go online', () => {
+  const folder = mkdtempSync(join(tmpdir(), 'kite-clean-'));
+  const key = 'AI' + 'za' + 'b'.repeat(35);
+  mkdirSync(join(folder, 'inside'));
+  writeFileSync(join(folder, 'notes.txt'), `https://example.com/create?key=${key}&signedRequest=abc.def&x=1\nnothing here`);
+  writeFileSync(join(folder, 'inside', 'log.json'), `{"text":"${FAKE_GH}"}`);
+  writeFileSync(join(folder, 'plain.txt'), 'nothing to hide');
+  try {
+    assert.equal(cleanFolder(folder).length, 2);
+    assert.equal(readFileSync(join(folder, 'notes.txt'), 'utf8'), 'https://example.com/create?key=[removed]&signedRequest=[removed]&x=1\nnothing here');
+    assert.equal(readFileSync(join(folder, 'inside', 'log.json'), 'utf8'), '{"text":"[removed]"}');
+    assert.equal(readFileSync(join(folder, 'plain.txt'), 'utf8'), 'nothing to hide');
+  } finally {
+    rmSync(folder, { recursive: true, force: true });
+  }
 });
 
 test('does not flag longer digit runs or short numbers', () => {

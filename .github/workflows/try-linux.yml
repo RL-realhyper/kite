@@ -116,6 +116,7 @@ jobs:
         if: ${{ always() }}
         run: |
           cp -r shots "${RUNNER_TEMP}/shots"
+          node tools/secret-scan.mjs --clean "${RUNNER_TEMP}/shots"
           git checkout -q --orphan pictures
           git rm -rqf . > /dev/null
           rm -rf ./*

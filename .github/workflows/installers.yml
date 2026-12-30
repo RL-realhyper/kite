@@ -393,6 +393,7 @@ jobs:
           path: ${{ runner.temp }}/shots
           merge-multiple: true
       - run: |
+          node tools/secret-scan.mjs --clean "${RUNNER_TEMP}/shots"
           git checkout -q --orphan installer-pictures
           git rm -rqf . > /dev/null
           rm -rf ./*

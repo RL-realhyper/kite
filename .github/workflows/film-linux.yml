@@ -52,6 +52,7 @@ jobs:
         if: ${{ always() }}
         run: |
           cp -r films "${RUNNER_TEMP}/films"
+          node tools/secret-scan.mjs --clean "${RUNNER_TEMP}/films"
           git checkout -q --orphan films
           git rm -rqf . > /dev/null
           rm -rf ./*
