@@ -814,8 +814,8 @@ function msiJob(channel, ends) {
     name: Windows installers
     runs-on: windows-2022
     timeout-minutes: 360
-    needs: [${ends.join(', ')}]
-    if: \${{ !cancelled() }}
+    needs: [${(channel === 'nightly' ? ['changes', ...ends] : ends).join(', ')}]
+    if: \${{ !cancelled()${channel === 'nightly' ? " && needs.changes.outputs.build == 'true'" : ''} }}
     steps:
 ${checkoutKite}
       - name: Download builds

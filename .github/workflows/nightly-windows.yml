@@ -3273,8 +3273,8 @@ jobs:
     name: Windows installers
     runs-on: windows-2022
     timeout-minutes: 360
-    needs: [windows_x64_16, windows_arm64_16]
-    if: ${{ !cancelled() }}
+    needs: [changes, windows_x64_16, windows_arm64_16]
+    if: ${{ !cancelled() && needs.changes.outputs.build == 'true' }}
     steps:
       - name: Checkout
         uses: actions/checkout@v4
