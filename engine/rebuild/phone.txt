@@ -25,3 +25,4 @@
 51727572218 2026-12-30 only phone api 29,31,34: again with the new leak test
 51727572218 2026-12-30 only tablet api 29,34,36: quick taps on the sidebar button
 51727572218 2026-12-30 only small api 29,31: link menu and site info
+51727572218 2026-12-30 only tablet api 29,34,36: quick taps where the button really is
