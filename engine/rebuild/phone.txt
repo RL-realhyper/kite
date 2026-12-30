@@ -29,3 +29,4 @@
 51727572218 2026-12-30 only small api 29,31: where the finger lands
 51727572218 2026-12-30 only small api 31,34: site info and every settings row
 51727572218 2026-12-30 only small api 31,34: site info and every settings row, again
+51727572218 2026-12-30 only small api 31,33: site info beside the address

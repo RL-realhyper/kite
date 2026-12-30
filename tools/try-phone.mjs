@@ -371,9 +371,17 @@ function spotOnPage(name) {
   return { x: PAGE_SPOTS[name][0] * scale, y: top + PAGE_SPOTS[name][1] * scale };
 }
 
+const hasPlace = ({ box }) => box[2] > box[0] && box[3] > box[1];
+function siteIcon() {
+  const list = items();
+  const icon = list.find(({ text, label }) => /your connection to this|connection is/i.test(`${text} ${label}`));
+  const line = [icon, list.find(({ id }) => id === 'url_bar'), list.find(({ label }) => /^customize and control/i.test(label))].filter(Boolean).find(hasPlace);
+  return icon && line ? { x: screen().width * 0.193, y: line.y } : null;
+}
+
 async function pressSiteIcon() {
-  const icon = items().find(({ text, label }) => /your connection to this|connection is/i.test(`${text} ${label}`));
-  if (icon) await tap({ x: screen().width * 0.193, y: icon.y }, 2500);
+  const icon = siteIcon();
+  if (icon) await tap(icon, 2500);
   return Boolean(icon);
 }
 
@@ -756,11 +764,9 @@ async function smallTour() {
     const held = await during(`s-hold-${turn}`, () => longPress(spotOnPage('link'), `s-hold-${turn}`));
     check(`A long press opens a menu, round ${turn}`, /new tab|copy link/i.test(words(held)), words(held));
     const info = await during(`s-info-${turn}`, async () => {
-      const icon = items().find(({ label }) => /your connection to this/i.test(label));
-      const x = turn === 2 ? icon.x : screen().width * 0.193;
-      notes.push(`Site icon, round ${turn}: box ${icon.box.join(' ')}, finger ${Math.round(x)} ${Math.round(icon.y)}`);
-      if (turn === 3) shell(`input swipe ${Math.round(x)} ${Math.round(icon.y)} ${Math.round(x)} ${Math.round(icon.y)} 120`);
-      else await tap({ x, y: icon.y }, 100);
+      const icon = siteIcon();
+      notes.push(`Places in the bar, round ${turn}: ${items().filter(({ text, label }) => text || label).map(({ text, label, box }) => `${(label || text).slice(0, 30)} [${box.join(' ')}]`).join(' · ')}`);
+      if (icon) await tap(icon, 100);
       await sleep(2500);
       return look(`s-info-${turn}`);
     });
