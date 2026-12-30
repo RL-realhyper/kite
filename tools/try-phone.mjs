@@ -207,7 +207,8 @@ const phoneIsOn = () => adb('get-state').stdout?.trim() === 'device';
 const statusBar = () => {
   const bars = shell('dumpsys window').match(/type=statusBars[^\n]*?frame=\[0,0\]\[\d+,(\d+)\]/);
   const hole = shell('dumpsys display').match(/DisplayCutout\{insets=Rect\(\d+, (\d+)/);
-  return { bar: Number(bars?.[1] ?? 0), hole: Number(hole?.[1] ?? 0) };
+  const stable = shell('dumpsys window displays').match(/mStable=\[\d+,(\d+)\]/);
+  return { bar: Number(bars?.[1] ?? stable?.[1] ?? 0), hole: Number(hole?.[1] ?? 0) };
 };
 const cameraHole = () => (shell('dumpsys display').match(/DisplayCutout\{insets=Rect\((\d+), (\d+) - (\d+), (\d+)\)/) ?? []).slice(1).some((side) => Number(side) > 0);
 
@@ -365,7 +366,8 @@ async function fillLists() {
 const PAGE_SPOTS = { ask: [70, 205], find: [172, 205], link: [92, 263] };
 function spotOnPage(name) {
   const scale = Number(shell('wm density').match(/(\d+)\s*$/)?.[1] ?? 440) / 160;
-  const top = Math.max(statusBar().bar, statusBar().hole);
+  const { bar, hole } = statusBar();
+  const top = Math.max(bar, hole) || 24 * scale;
   return { x: PAGE_SPOTS[name][0] * scale, y: top + PAGE_SPOTS[name][1] * scale };
 }
 
@@ -721,14 +723,22 @@ async function smallTour() {
   const during = async (name, action) => {
     shell('logcat -c');
     const list = await action();
-    writeFileSync(join(folder, `${name}-log.txt`), shell('logcat -d -v time').split('\n').filter((line) => !/AccessibilityNode|OPArchive|removeWindowToken/.test(line)).slice(-1500).join('\n'));
+    writeFileSync(join(folder, `${name}-log.txt`), shell(`logcat -d -v time | grep -E '\\( *(${running().split(/\s+/).join('|')})\\)|InputDispatcher|WindowManager'`).split('\n').slice(-1500).join('\n'));
     writeFileSync(join(folder, `${name}-windows.txt`), shell('dumpsys window windows'));
     return list;
   };
   for (let turn = 1; turn <= 3; turn++) {
     const held = await during(`s-hold-${turn}`, () => longPress(spotOnPage('link'), `s-hold-${turn}`));
     check(`A long press opens a menu, round ${turn}`, /new tab|copy link/i.test(words(held)), words(held));
-    const info = await during(`s-info-${turn}`, async () => { await pressSiteIcon(); return look(`s-info-${turn}`); });
+    const info = await during(`s-info-${turn}`, async () => {
+      const icon = items().find(({ label }) => /your connection to this/i.test(label));
+      const x = turn === 2 ? icon.x : screen().width * 0.193;
+      notes.push(`Site icon, round ${turn}: box ${icon.box.join(' ')}, finger ${Math.round(x)} ${Math.round(icon.y)}`);
+      if (turn === 3) shell(`input swipe ${Math.round(x)} ${Math.round(icon.y)} ${Math.round(x)} ${Math.round(icon.y)} 120`);
+      else await tap({ x, y: icon.y }, 100);
+      await sleep(2500);
+      return look(`s-info-${turn}`);
+    });
     const isOpen = /permissions|cookies|site settings/i.test(words(info));
     check(`The site info opens, round ${turn}`, isOpen, words(info));
     if (isOpen) await back(1500);
