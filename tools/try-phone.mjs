@@ -637,14 +637,16 @@ function pageIsDrawn() {
   return Math.max(...colours.values()) / seen < 0.995;
 }
 
-function pageFillsItsRoom(isSidebarHidden) {
+function isEvenAcross() {
   const raw = execFileSync('adb', ['exec-out', 'screencap'], { maxBuffer: 1 << 27 });
   const width = raw.readUInt32LE(0);
   const height = raw.readUInt32LE(4);
   const first = raw.length - width * height * 4;
-  const y = Math.round(height * 0.9);
-  const isGreen = (x) => raw[first + (y * width + Math.round(x)) * 4 + 1] - raw[first + (y * width + Math.round(x)) * 4] > 40;
-  return isGreen(width * (isSidebarHidden ? 0.04 : 0.24)) && isGreen(width * 0.96);
+  const colour = (x, y) => [0, 1, 2].map((part) => raw[first + (Math.round(height * y) * width + Math.round(width * x)) * 4 + part]);
+  return [0.27, 0.29, 0.31].every((y) => {
+    const left = colour(0.03, y);
+    return colour(0.21, y).every((part, index) => Math.abs(part - left[index]) < 14);
+  });
 }
 
 async function untilDrawn(limit) {
@@ -1057,23 +1059,19 @@ async function tabletTour() {
     const shown = await look('t06-sidebar-back');
     check('The sidebar comes back', /personal/i.test(words(shown)), words(shown));
   });
-  await step('Quick taps on the sidebar button', async () => {
+  if (!translated) await step('A heavy page fills the room of the sidebar', async () => {
     const button = /show or hide the sidebar/i;
-    const place = () => items().find(({ text, label }) => button.test(`${text} ${label}`));
-    const whenShown = place();
-    await press(button, 2000);
-    const whenHidden = place();
-    await press(button, 2000);
-    for (const taps of [2, 3, 4, 5, 3]) {
-      const isHiddenFirst = !/personal/i.test(words(items()));
-      const places = Array.from({ length: taps }, (_, tap) => ((tap % 2 === 1) === isHiddenFirst ? whenShown : whenHidden));
-      shell(places.map(({ x, y }) => `input tap ${Math.round(x)} ${Math.round(y)}`).join('; '));
-      await sleep(5000);
-      const isHidden = !/personal/i.test(words(items()));
-      picture(`t06-after-${taps}-taps-${isHidden ? 'hidden' : 'shown'}`);
-      check(`The page fills its room after ${taps} quick taps`, pageFillsItsRoom(isHidden), isHidden ? 'hidden' : 'shown');
-    }
-    if (!/personal/i.test(words(items()))) await press(button, 1500);
+    openPage('https://getkite.pages.dev/docs/');
+    await sleep(10000);
+    await press(button, 1200);
+    picture('t06-heavy-soon');
+    const soon = isEvenAcross();
+    await sleep(5000);
+    picture('t06-heavy-later');
+    check('A heavy page fills the room of the sidebar', isEvenAcross(), soon ? 'right away' : 'after a moment');
+    await press(button, 1500);
+    openPage();
+    await sleep(5000);
   });
   await pressInSidebar('Settings from the sidebar', /^settings$/i, /shield|appearance|search/i, 't07-settings', true, 'settings');
   await pressInSidebar('History from the sidebar', /^history$/i, /clear/i, 't08-history', true);
