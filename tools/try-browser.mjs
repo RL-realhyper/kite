@@ -251,7 +251,7 @@ try {
       const again = await tryCall(tab.run);
       check('The site is protected again afterwards', isTight(again), inWords(again));
     });
-    await step('A Vane account can be added', () => tryVane({ ...tab, check, savedIn: join(profile, 'Default', 'Preferences'), addresses: async () => (await (await fetch(`http://127.0.0.1:${PORT}/json`)).json()).map(({ url }) => url) }));
+    await step('A Vane account can be added', () => tryVane({ ...tab, check, savedIn: join(profile, 'Default', 'Preferences'), port: PORT }));
     await step('Ad servers are blocked', async () => {
       await tab.go('https://example.com/', 4000);
       const reply = await tab.run(`new Promise(d=>{const s=document.createElement('script');s.src='https://securepubads.g.doubleclick.net/tag/js/gpt.js';s.onload=()=>d('loaded');s.onerror=()=>d('blocked');document.head.append(s);setTimeout(()=>d('no answer'),8000)})`);

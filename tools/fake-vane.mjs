@@ -50,7 +50,9 @@ const CARD = `(() => {
   return find(document);
 })()`;
 
-export async function tryVane({ run, go, check, addresses, savedIn }) {
+export async function tryVane({ run, go, check, port, savedIn }) {
+  const signInPages = async () => (await (await fetch(`http://127.0.0.1:${port}/json`)).json()).filter(({ type, url }) => type === 'page' && url.startsWith(`${ADDRESS}device`));
+  const closeSignInPages = async () => { for (const { id } of await signInPages()) await fetch(`http://127.0.0.1:${port}/json/close/${id}`, { method: 'PUT' }).catch(() => undefined); };
   await go('chrome://kite/settings', 3000);
   if (!(await run("Boolean(customElements.get('kite-vane-account'))"))) return;
   const vane = await pretendVane();
@@ -64,7 +66,7 @@ export async function tryVane({ run, go, check, addresses, savedIn }) {
     await press('Add account');
     await sleep(2500);
     const waiting = await read();
-    const opened = (await addresses()).some((address) => address.startsWith(`${ADDRESS}device`));
+    const opened = (await signInPages()).length > 0;
     check('Adding it shows the code and opens the sign-in page', waiting.includes(CODE) && opened, `${waiting} / the page is ${opened ? 'open' : 'missing'}`);
     vane.answer('access_denied');
     await sleep(2500);
@@ -102,6 +104,7 @@ export async function tryVane({ run, go, check, addresses, savedIn }) {
     const removed = await read();
     check('Removing it signs Kite out', /Add your Vane account/.test(removed) && vane.calls.some(({ place, body }) => place === '/revoke' && body.includes(TOKEN)), removed);
   } finally {
+    await closeSignInPages();
     vane.close();
   }
 }

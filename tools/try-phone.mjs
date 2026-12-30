@@ -507,7 +507,7 @@ async function addVaneAccount() {
   await start(VANE_FLAG, TEST_PAGE);
   await sleep(3000);
   const page = await insidePage();
-  await tryVane({ ...page, check, addresses: async () => (await (await fetch(`http://127.0.0.1:${DOOR}/json`)).json()).map(({ url }) => url) });
+  await tryVane({ ...page, check, port: DOOR });
   page.close();
   setFlags('');
 }

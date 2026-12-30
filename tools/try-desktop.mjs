@@ -147,7 +147,7 @@ if (open.length) {
     const again = await tryCall(tab.run);
     check('The site is protected again afterwards', isTight(again), inWords(again));
   });
-  await step('A Vane account can be added', () => tryVane({ ...tab, check, addresses: async () => (await pages()).map(({ url }) => url) }));
+  await step('A Vane account can be added', () => tryVane({ ...tab, check, port: PORT }));
   await step('A website on the internet opens', async () => {
     await tab.go('https://example.com/', 5000);
     const title = await tab.run('document.title');
