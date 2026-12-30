@@ -1094,7 +1094,8 @@ export const changelog: ChangelogRelease[] = [
           {
             date: '2026-12-30',
             changes: {
-              Changed: ['A calmer website without glowing colours, halos and shine'],
+              Changed: [
+                'Soft shadows on the website are grey instead of blue','A calmer website without glowing colours, halos and shine'],
             },
           },
           {

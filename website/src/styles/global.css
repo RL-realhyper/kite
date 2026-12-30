@@ -18,6 +18,7 @@
   color: var(--kite-theme-text-primary);
 }
 
+:root:not([data-dark]) { --kite-theme-shadow-color: rgb(14 26 51 / 0.2); }
 :root[data-dark] { color-scheme: dark;
   --head-sky: linear-gradient(180deg, var(--kite-color-twilight-dusk-indigo), var(--kite-theme-bg-canvas) 92%); }
 :root[data-theme='oled'] { --head-sky: none; }
