@@ -23,3 +23,4 @@
 51727572218 2026-12-30 only wild: tapping around for bugs
 51727572218 2026-12-30 only phone api 29,31,34: older Android versions
 51727572218 2026-12-30 only phone api 29,31,34: again with the new leak test
+51727572218 2026-12-30 only tablet api 29,34,36: quick taps on the sidebar button

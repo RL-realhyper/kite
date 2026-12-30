@@ -117,14 +117,14 @@ async function start(flags = '', address = '') {
   shell(`am force-stop ${packageName}`);
   setFlags(flags);
   if (address) openPage(address);
-  else shell(`monkey -p ${packageName} -c android.intent.category.LAUNCHER 1`);
+  else shell(`monkey -p ${packageName} --pct-syskeys 0 -c android.intent.category.LAUNCHER 1`);
   await sleep(5000);
   return until((list) => list.length > 3, 45000);
 }
 
 async function openMenu() {
   if (!inFront()) {
-    shell(`monkey -p ${packageName} -c android.intent.category.LAUNCHER 1`);
+    shell(`monkey -p ${packageName} --pct-syskeys 0 -c android.intent.category.LAUNCHER 1`);
     await sleep(3000);
   }
   await until((list) => list.some(({ label, id }) => MENU_BUTTON.test(label) || MENU_BUTTON.test(id)), 8000);
@@ -595,6 +595,16 @@ function pageIsDrawn() {
   return Math.max(...colours.values()) / seen < 0.995;
 }
 
+function pageFillsItsRoom(isSidebarHidden) {
+  const raw = execFileSync('adb', ['exec-out', 'screencap'], { maxBuffer: 1 << 27 });
+  const width = raw.readUInt32LE(0);
+  const height = raw.readUInt32LE(4);
+  const first = raw.length - width * height * 4;
+  const y = Math.round(height * 0.9);
+  const isGreen = (x) => raw[first + (y * width + Math.round(x)) * 4 + 1] - raw[first + (y * width + Math.round(x)) * 4] > 40;
+  return isGreen(width * (isSidebarHidden ? 0.04 : 0.24)) && isGreen(width * 0.96);
+}
+
 async function untilDrawn(limit) {
   const begin = Date.now();
   while (Date.now() - begin < limit) {
@@ -613,7 +623,7 @@ async function lookAtEmptyPage(name) {
     ['leaving and coming back', async () => {
       shell('input keyevent 3');
       await sleep(2500);
-      shell(`monkey -p ${packageName} -c android.intent.category.LAUNCHER 1`);
+      shell(`monkey -p ${packageName} --pct-syskeys 0 -c android.intent.category.LAUNCHER 1`);
       await sleep(5000);
     }],
   ];
@@ -972,6 +982,18 @@ async function tabletTour() {
     await press(button, 1500);
     const shown = await look('t06-sidebar-back');
     check('The sidebar comes back', /personal/i.test(words(shown)), words(shown));
+  });
+  await step('Quick taps on the sidebar button', async () => {
+    const button = items().find(({ text, label }) => /show or hide the sidebar/i.test(`${text} ${label}`));
+    for (const taps of [3, 3, 2, 5, 5]) {
+      shell(Array.from({ length: taps }, () => `input tap ${Math.round(button.x)} ${Math.round(button.y)}`).join('; '));
+      await sleep(5000);
+      const isHidden = !/personal/i.test(words(items()));
+      const filled = pageFillsItsRoom(isHidden);
+      picture(`t06-after-${taps}-taps-${isHidden ? 'hidden' : 'shown'}`);
+      check(`The page fills its room after ${taps} quick taps`, filled, isHidden ? 'hidden' : 'shown');
+    }
+    if (!/personal/i.test(words(items()))) await press(/show or hide the sidebar/i, 1500);
   });
   await pressInSidebar('Settings from the sidebar', /^settings$/i, /shield|appearance|search/i, 't07-settings', true, 'settings');
   await pressInSidebar('History from the sidebar', /^history$/i, /clear/i, 't08-history', true);
