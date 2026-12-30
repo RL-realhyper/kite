@@ -8,7 +8,8 @@ import { APP_PAGES, CATEGORIES, READ_PAGE, lookInside } from './read-page.mjs';
 
 const [app, folder, device = 'phone'] = process.argv.slice(2);
 const packageName = 'io.github.rl_realhyper.kite';
-const TEST_PAGE = 'http://10.0.2.2:8099/';
+const HOST_COMPUTER = process.env.KITE_HOST ?? '10.0.2.2';
+const TEST_PAGE = `http://${HOST_COMPUTER}:8099/`;
 const FLAGS_FILE = '/data/local/tmp/chrome-command-line';
 const PAGE_FLAGS = ['--enable-low-end-device-mode', '--enable-low-end-device-mode --js-flags=--jitless'];
 const results = [];
@@ -20,7 +21,7 @@ mkdirSync(folder, { recursive: true });
 const sleep = (ms) => new Promise((done) => setTimeout(done, ms));
 const adb = (...args) => spawnSync('adb', args, { encoding: 'utf8', maxBuffer: 1 << 28, timeout: 240000 });
 const shell = (command) => adb('shell', command).stdout ?? '';
-const translated = app.includes('arm64');
+const translated = app.includes('arm64') && !shell('getprop ro.product.cpu.abi').startsWith('arm64');
 function check(name, ok, detail = '', room = 300) {
   const untestable = !ok && translated && /Aw, Snap/.test(String(detail));
   results.push({ name, ok: Boolean(ok), untestable, detail: String(detail).slice(0, room) });
@@ -469,8 +470,6 @@ async function insidePage(wanted) {
   await send('Runtime.enable');
   return { send, run, problems, go: async (url, wait = 4000) => { problems.length = 0; await send('Page.navigate', { url }); await sleep(wait); }, close: () => socket.close() };
 }
-
-const HOST_COMPUTER = '10.0.2.2';
 
 async function callFromPage(flags = '') {
   await start(flags, TEST_PAGE);
