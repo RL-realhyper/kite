@@ -17,7 +17,7 @@ export async function pretendVane() {
   const server = createServer(async (request, response) => {
     let body = '';
     for await (const part of request) body += part;
-    const place = new URL(request.url, ADDRESS).pathname;
+    const place = new URL(request.url, ADDRESS).pathname.replace(/^\/api(?=\/)/, '');
     calls.push({ place, body: decodeURIComponent(body.replaceAll('+', ' ')), cookie: request.headers.cookie ?? '' });
     const say = (status, details) => {
       response.writeHead(status, { 'Content-Type': 'application/json' });

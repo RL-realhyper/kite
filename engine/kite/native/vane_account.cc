@@ -139,7 +139,9 @@ base::DictValue VaneAccount::Snapshot() const {
   result.Set("state", loaded_ ? state_ : "starting");
   result.Set("problem", problem_);
   result.Set("code", code_);
-  result.Set("page", state_ == "waiting" ? page_ : address_.possibly_invalid_spec());
+  result.Set("page", state_ == "waiting" || !address_.is_valid()
+                         ? page_
+                         : address_.Resolve("/account").spec());
   result.Set("name", name_);
   result.Set("email", email_);
   return result;
@@ -187,7 +189,7 @@ void VaneAccount::Ask(std::string_view place,
                       const std::string& form,
                       Answer answer) {
   auto request = std::make_unique<network::ResourceRequest>();
-  request->url = address_.Resolve(place);
+  request->url = address_.Resolve(base::StrCat({"/api/", place}));
   request->credentials_mode = network::mojom::CredentialsMode::kOmit;
   request->load_flags = net::LOAD_BYPASS_CACHE | net::LOAD_DISABLE_CACHE;
   if (form.empty()) {
