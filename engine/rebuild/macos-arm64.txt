@@ -16,3 +16,4 @@
 2026-12-23 The finished Kite 1.0.0
 2026-12-24 Autohide, sidebar and the new signing, small fix, continue 51481410595
 2026-12-25 The kite mark and Kite's own number, small fix, continue 51481410595
+2026-12-30 WebRTC leak protection, only what changed, continue 51481410595

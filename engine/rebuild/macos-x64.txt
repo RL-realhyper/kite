@@ -15,3 +15,4 @@
 2026-12-22 Kite's own translate icon and two compile fixes, and everything from the last start
 2026-12-22 Sites opened in a container are protected from the first second, and everything from the last start
 2026-12-25 The kite mark and Kite's own number, small fix, continue 51621145048
+2026-12-30 WebRTC leak protection, only what changed, continue 51621145048
