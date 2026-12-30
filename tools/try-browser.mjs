@@ -190,7 +190,9 @@ try {
   for (let i = 0; i < 120 && !open.length; i++) { await sleep(500); try { open = await pages(); } catch { open = []; } }
   check('The window opens', open.length > 0, open.map(({ url }) => url).join(' '));
   const named = (pattern) => (spawnSync('xdotool', ['search', '--onlyvisible', '--class', pattern], { encoding: 'utf8' }).stdout ?? '').trim();
-  check('The window goes by the name Kite', named('^kite') && !named('chromium'), `Kite ${named('^kite') || 'none'}, Chromium ${named('chromium') || 'none'}`);
+  let mine = '';
+  for (let i = 0; i < 40 && !(mine = named('^kite')); i++) await sleep(250);
+  check('The window goes by the name Kite', mine && !named('chromium'), `Kite ${mine || 'none'}, Chromium ${named('chromium') || 'none'}`);
   if (open.length) {
     await sleep(4000);
     await screen('1-first-start');
