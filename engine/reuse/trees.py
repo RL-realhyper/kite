@@ -7,6 +7,8 @@ LEFT_ALONE = (
     "uc_staging/",
     "content/test/data/",
     "buildtools/",
+    "rustup/",
+    "crubit/",
     "third_party/rust-toolchain",
     "third_party/llvm-build/",
     "third_party/node/",
