@@ -1,5 +1,5 @@
 import { readdir, mkdir, writeFile } from 'node:fs/promises';
-import { dirname, join, basename, resolve } from 'node:path';
+import { dirname, join, basename, sep } from 'node:path';
 import { fileURLToPath, pathToFileURL } from 'node:url';
 import StyleDictionary from 'style-dictionary';
 
@@ -13,23 +13,26 @@ const FIGMA_MODE_NAMES = { day: 'Day', twilight: 'Twilight', 'high-contrast': 'H
 
 const SD_OPTS = { log: { verbosity: 'silent', warnings: 'disabled' } };
 
+const asPattern = (path) => path.split(sep).join('/');
+
 async function resolveTokens({ source, include = [] }) {
   const sd = new StyleDictionary({
     ...SD_OPTS,
     usesDtcg: true,
-    include,
-    source,
+    include: include.map(asPattern),
+    source: source.map(asPattern),
     platforms: { raw: { transforms: [] } },
   });
   await sd.hasInitialized;
   const { allTokens } = await sd.getPlatformTokens('raw');
+  if (!allTokens.length) throw new Error(`No tokens found in ${source.join(', ')}`);
   return allTokens.map((t) => ({
     path: t.path,
     type: t.$type,
     value: t.$value,
     original: t.original.$value,
     description: t.$description ?? t.original.$description,
-    filePath: t.filePath,
+    isSource: t.isSource,
   }));
 }
 
@@ -43,7 +46,7 @@ export async function loadTokens() {
     if (!names.includes(name)) throw new Error(`Missing theme file themes/${name}.tokens.json`);
     const file = join(THEMES_DIR, `${name}.tokens.json`);
     const all = await resolveTokens({ include: [PRIMITIVES_FILE], source: [file] });
-    themes[name] = all.filter((t) => resolve(t.filePath) === resolve(file));
+    themes[name] = all.filter((t) => t.isSource);
   }
   return { primitives, themes };
 }
