@@ -130,7 +130,12 @@ async function openMenu() {
     shell(`monkey -p ${packageName} --pct-syskeys 0 -c android.intent.category.LAUNCHER 1`);
     await sleep(3000);
   }
-  await until((list) => list.some(({ label, id }) => MENU_BUTTON.test(label) || MENU_BUTTON.test(id)), 8000);
+  const hasButton = (list) => list.some(({ label, id }) => MENU_BUTTON.test(label) || MENU_BUTTON.test(id));
+  if (!hasButton(await until(hasButton, 8000))) {
+    const { width, height } = screen();
+    shell(`input swipe ${Math.round(width / 2)} ${Math.round(height * 0.4)} ${Math.round(width / 2)} ${Math.round(height * 0.7)} 300`);
+    await until(hasButton, 4000);
+  }
   return press(MENU_BUTTON, 1300);
 }
 
@@ -432,7 +437,14 @@ async function slideDownloads(ending) {
   await sleep(900);
   picture(`6-downloads-buttons-${ending}`);
   if (ending !== 'full') return back(900);
-  const file2 = items().find(({ text }) => /clouds-poster/i.test(text));
+  const findFile = () => items().find(({ text }) => /clouds-poster/i.test(text));
+  if (!(findFile()?.x < file.x)) {
+    if (items().some(({ text }) => /^\d+ selected$/i.test(text))) await back(900);
+    shell(`input swipe ${Math.round(reach)} ${file.y} ${Math.round(reach - width * 0.3)} ${file.y} 700`);
+    await sleep(900);
+    picture('6-downloads-slid');
+  }
+  const file2 = findFile();
   check('A download can be slid', Boolean(file2) && file2.x < file.x, `${file.x} → ${file2?.x}`);
 }
 
