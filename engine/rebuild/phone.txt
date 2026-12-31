@@ -31,3 +31,4 @@
 51727572218 2026-12-30 only small api 31,34: site info and every settings row, again
 51727572218 2026-12-30 only small api 31,33: site info beside the address
 52861362208 2026-12-31: the finished app
+52861362208 2026-12-31 only phone api 29,31,34: older phones
