@@ -40,3 +40,4 @@
 52871978152 2026-12-31 only small api 29,36: small screen
 52871978152 2026-12-31 only wildtablet api 36: wild tapping again
 52961747357 2026-12-31 : everything
+52961747357 2026-12-31 only phone api 29,30,31,34: older phones
