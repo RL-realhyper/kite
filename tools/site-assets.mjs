@@ -23,7 +23,7 @@ copyFileSync(join(art, 'link-preview.png'), join(pub, 'og.png'));
 
 const site = (process.env.SITE_URL || brand.siteUrl).replace(/\/$/, '');
 const expires = new Date(Date.now() + 180 * 86_400_000).toISOString().replace(/\.\d+Z$/, 'Z');
-writeFileSync(join(pub, '.well-known', 'security.txt'), `Contact: ${site}/security/\nExpires: ${expires}\nPreferred-Languages: en\nCanonical: ${site}/.well-known/security.txt\nPolicy: ${site}/security/\n`);
+writeFileSync(join(pub, '.well-known', 'security.txt'), `Contact: https://github.com/RL-realhyper/kite/security/advisories/new\nExpires: ${expires}\nPreferred-Languages: en\nCanonical: ${site}/.well-known/security.txt\nPolicy: ${site}/security/\n`);
 writeFileSync(join(pub, 'robots.txt'), `User-agent: *\nAllow: /\nSitemap: ${site}/sitemap.xml\n`);
 writeFileSync(join(pub, '_headers'), `/*
   Content-Security-Policy: default-src 'self'; script-src 'self' 'unsafe-inline'; style-src 'self' 'unsafe-inline'; img-src 'self' data: blob:; font-src 'self'; connect-src 'self'; frame-ancestors 'self'; base-uri 'self'; form-action 'self'

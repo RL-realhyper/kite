@@ -10,7 +10,7 @@ If the problem is in Chromium itself and not in Kite, please [report it to the C
 
 ## Which versions get fixes
 
-Only the latest one. Kite has no finished release yet, so please don’t rely on the test builds for anything important.
+Only the latest one. On a computer Kite looks for updates once a day and installs them when you close it. On Android it tells you when there’s a new version.
 
 ## Keeping up with Chromium
 

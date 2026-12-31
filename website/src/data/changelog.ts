@@ -23,8 +23,8 @@ export interface ChangelogRelease {
 export const changelog: ChangelogRelease[] = [
   {
     version: '1.0.0',
-    status: 'In development',
-    date: '2026-12-09',
+    status: 'Released',
+    date: '2026-12-31',
     categories: [
       {
         id: 'tabs',

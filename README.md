@@ -18,8 +18,8 @@ You can already make a browser private. It takes an evening, six extensions and 
   <img src="assets/readme/window-day.webp" alt="Kite’s window: tabs, the address bar and a new tab page with a greeting, a search box, shortcuts and a kite flying in the sky">
 </picture>
 
-> [!IMPORTANT]
-> Kite isn’t finished, and there’s nothing to download yet. Test builds for all four systems are compiling on GitHub’s free machines right now. [This list](https://getkite.pages.dev/status/) says what has been checked and what hasn’t.
+> [!NOTE]
+> Kite 1.0.0 is the first release. [Get it here](https://getkite.pages.dev/download/) for Windows, macOS, Linux and Android. [This list](https://getkite.pages.dev/status/) says what has been checked and what hasn’t.
 
 ## What it does
 
