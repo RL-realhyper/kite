@@ -25,3 +25,4 @@
 2026-12-30 Kite's name in every text, only what changed, continue 51693485083
 2026-12-30 The leak switch and the Vane account, only what changed, continue 52753807288
 2026-12-31 Kite 1.0.1, only what changed, continue 52812307588
+2026-12-31 Kite 1.0.2, only what changed, continue 52961747256
