@@ -38,3 +38,4 @@
 52871978152 2026-12-31 only phone api 29,30,31,34: older phones
 52871978152 2026-12-31 only tablet api 29,31,34: older tablets
 52871978152 2026-12-31 only small api 29,36: small screen
+52871978152 2026-12-31 only wildtablet api 36: wild tapping again
