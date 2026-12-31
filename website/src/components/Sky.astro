@@ -36,9 +36,13 @@ const { height = '100vh' } = Astro.props;
   const NIGHT: SkyPalette = { top: hex('#070B1C'), mid: hex('#0E1430'), low: hex('#1A2148'), cloud: hex('#20264F'), glow: hex('#000000'), stars: 1, aurora: 0 };
   const BLACK: SkyPalette = { ...OLED_SKIES.night, low: hex('#000000'), glow: hex('#000000') };
 
+  const FIRST_MORNING: SkyPalette = { top: hex('#86AEEA'), mid: hex('#CBDCF7'), low: hex('#FFE6C4'), cloud: hex('#FFFFFF'), glow: hex('#000000'), stars: 0, aurora: 0 };
+  const MIDNIGHT: SkyPalette = { ...NIGHT, low: hex('#2A2456') };
+
   const palette = () => {
-    const { christmas, theme } = document.documentElement.dataset;
+    const { christmas, newyear, theme } = document.documentElement.dataset;
     const isChristmas = christmas !== undefined;
+    if (newyear !== undefined && theme !== 'oled') return theme === 'twilight' ? MIDNIGHT : FIRST_MORNING;
     if (theme === 'twilight') return isChristmas ? SKIES.aurora : NIGHT;
     if (theme === 'oled') return isChristmas ? OLED_SKIES.aurora : BLACK;
     return isChristmas ? SNOWY : DAY;

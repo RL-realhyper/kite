@@ -1,7 +1,7 @@
 const STORAGE_KEY = 'kite-cursor';
 const GRID = 16;
 const TRAIL_PIXEL = 4;
-const PALETTE: Record<string, string> = { o: '#0E1A33', w: '#FFFFFF', b: '#6FB1FF', d: '#2F6BFF', y: '#FFD98A', r: '#F3A6C8', c: '#D0303F', s: '#D9E6F8' };
+const PALETTE: Record<string, string> = { o: '#0E1A33', w: '#FFFFFF', b: '#6FB1FF', d: '#2F6BFF', y: '#FFD98A', r: '#F3A6C8', c: '#D0303F', s: '#D9E6F8', g: '#E0A021' };
 
 const ARROW = [
   'oo..............', 'obo.............', 'obbo............', 'obbbo...........', 'obbbbo..........', 'obbbbbo.........',
@@ -73,7 +73,21 @@ const CHRISTMAS: Costume = {
   snows: true,
 };
 
-const costumeOfToday = () => (document.documentElement.hasAttribute('data-christmas') ? CHRISTMAS : RETRO);
+const goldLeaf = (x: number, y: number) => ((x + y) % 6 < 2 ? 'w' : (x + y) % 6 < 4 ? 'y' : 'g');
+
+const NEW_YEAR: Costume = {
+  ...RETRO,
+  arrow: recolour(ARROW, goldLeaf),
+  pressed: recolour(ARROW_DOWN, goldLeaf),
+  trail: ['#FFD98A', '#FFFFFF', '#E0A021'],
+  burst: ['#FFD98A', '#F3A6C8', '#6FB1FF', '#FFFFFF'],
+};
+
+const costumeOfToday = () => {
+  const page = document.documentElement;
+  if (page.hasAttribute('data-christmas')) return CHRISTMAS;
+  return page.hasAttribute('data-newyear') ? NEW_YEAR : RETRO;
+};
 
 function paint(rows: string[], scale: number): string {
   const canvas = document.createElement('canvas');
