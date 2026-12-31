@@ -478,6 +478,12 @@ export const changelog: ChangelogRelease[] = [
         icon: 'vpn',
         days: [
           {
+            date: '2026-12-31',
+            changes: {
+              Fixed: ['Kite no longer closes on Android 10 when the VPN or Sync helper ends'],
+            },
+          },
+          {
             date: '2026-12-22',
             changes: {
               Fixed: ['Long labels on the VPN page no longer break in the middle of a word on narrow screens.'],

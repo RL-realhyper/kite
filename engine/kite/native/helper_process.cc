@@ -37,9 +37,12 @@
 
 #if BUILDFLAG(IS_ANDROID)
 #include <dlfcn.h>
+#include <sys/wait.h>
 
+#include "base/posix/eintr_wrapper.h"
 #include "base/strings/strcat.h"
 #include "base/strings/string_util.h"
+#include "base/threading/platform_thread.h"
 #endif
 
 #if BUILDFLAG(IS_MAC)
@@ -58,6 +61,7 @@ namespace {
 
 constexpr size_t kReadSize = 16 * 1024;
 constexpr size_t kMaxLine = 64 * 1024 * 1024;
+constexpr base::TimeDelta kTimeToEnd = base::Seconds(5);
 
 #if BUILDFLAG(IS_ANDROID)
 base::CommandLine HelperCommand(const std::string& name) {
@@ -141,6 +145,23 @@ std::unique_ptr<HelperProcess::Launched> Launch(const std::string& name) {
   return launched;
 }
 
+#if BUILDFLAG(IS_ANDROID)
+bool HasEnded(const base::Process& process) {
+  const base::TimeTicks latest = base::TimeTicks::Now() + kTimeToEnd;
+  while (HANDLE_EINTR(waitpid(process.Pid(), nullptr, WNOHANG)) == 0) {
+    if (base::TimeTicks::Now() >= latest) {
+      return false;
+    }
+    base::PlatformThread::Sleep(base::Milliseconds(50));
+  }
+  return true;
+}
+#else
+bool HasEnded(const base::Process& process) {
+  return process.WaitForExitWithTimeout(kTimeToEnd, nullptr);
+}
+#endif
+
 void ReadLines(base::File output,
                base::Process process,
                base::RepeatingCallback<void(const std::string&)> on_line,
@@ -163,7 +184,7 @@ void ReadLines(base::File output,
     pending.erase(0, start);
   }
   output.Close();
-  if (!process.WaitForExitWithTimeout(base::Seconds(5), nullptr)) {
+  if (!HasEnded(process)) {
     process.Terminate(0, false);
   }
   std::move(on_end).Run();

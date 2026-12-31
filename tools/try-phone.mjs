@@ -22,6 +22,8 @@ mkdirSync(folder, { recursive: true });
 const sleep = (ms) => new Promise((done) => setTimeout(done, ms));
 const adb = (...args) => spawnSync('adb', args, { encoding: 'utf8', maxBuffer: 1 << 28, timeout: 240000 });
 const shell = (command) => adb('shell', command).stdout ?? '';
+const FIRST_ANDROID_WITH_SPLIT = 32;
+const canSplit = () => Number(shell('getprop ro.build.version.sdk')) >= FIRST_ANDROID_WITH_SPLIT;
 const translated = app.includes('arm64') && !shell('getprop ro.product.cpu.abi').startsWith('arm64');
 function check(name, ok, detail = '', room = 300) {
   const untestable = !ok && translated && /Aw, Snap/.test(String(detail));
@@ -165,7 +167,7 @@ function crashes() {
       continue;
     }
     if (!current) continue;
-    const name = text.match(/^Process: ([^,]+), PID/)?.[1] ?? text.match(/^Cmdline: (\S+)/)?.[1];
+    const name = text.match(/^Process: ([^,]+), PID/)?.[1] ?? text.match(/^Cmdline: (\S+)/)?.[1] ?? text.match(/^pid: .*>>> (\S+) <<</)?.[1];
     if (name) current.name = name;
     if (/libndk_translation/.test(text)) current.translator = true;
     if (current.lines.length < 9 && /^(at |#0|Caused by|signal |Abort message|[\w.$]+(Exception|Error)\b)/.test(text)) current.lines.push(text.slice(0, 190));
@@ -1024,7 +1026,7 @@ async function tabletTour() {
     const list = await look('t01-home');
     check('The sidebar shows its room and the add button', /personal/i.test(words(list)) && /new tab/i.test(words(list)), words(list), 600);
     check('The sidebar has its four buttons', ['bookmarks', 'history', 'downloads', 'settings'].every((name) => list.some(({ text, label }) => new RegExp(`^${name}$`, 'i').test(text || label))), words(list), 600);
-    check('The bar has the sidebar and split buttons', /show or hide the sidebar/i.test(words(list)) && /split view/i.test(words(list)), words(list), 600);
+    check('The bar has the sidebar and split buttons', /show or hide the sidebar/i.test(words(list)) && /split view/i.test(words(list)) === canSplit(), words(list), 600);
     clean('The tablet home page', list);
   });
   await step('Typing on the tablet', async () => {
@@ -1074,7 +1076,7 @@ async function tabletTour() {
     await sleep(5000);
   });
   await pressInSidebar('Settings from the sidebar', /^settings$/i, /shield|appearance|search/i, 't07-settings', true, 'settings');
-  await pressInSidebar('History from the sidebar', /^history$/i, /clear/i, 't08-history', true);
+  await pressInSidebar('History from the sidebar', /^history$/i, /clear|delete browsing data/i, 't08-history', true);
   await pressInSidebar('Bookmarks from the sidebar', /^bookmarks$/i, /bookmark/i, 't08-bookmarks', true);
   await pressInSidebar('Downloads from the sidebar', /^downloads$/i, /download|files/i, 't08-downloads', true);
   for (const [name, item, expected, own] of [
@@ -1133,7 +1135,7 @@ async function tabletTour() {
     await look('t17-upright-home');
     await turn(false);
   });
-  await step('Two windows side by side', async () => {
+  if (canSplit()) await step('Two windows side by side', async () => {
     const found = await press(/split view/i, 6000);
     const list = show('t18-split', items());
     check('Two windows side by side', found && running() && /mode=multi-window|windowingMode=multi-window/.test(shell('dumpsys activity activities')), words(list));

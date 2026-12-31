@@ -5,7 +5,7 @@ import sys
 import zipfile
 from pathlib import Path
 
-from PIL import Image, ImageChops, ImageDraw, ImageFont, ImageOps, ImageStat
+from PIL import Image, ImageChops, ImageDraw, ImageFont, ImageOps, ImageStat, UnidentifiedImageError
 
 BIG = 120
 WEIGHTS = (400, 500, 600, 700)
@@ -64,6 +64,14 @@ def distance(seen, font, text):
     return ImageStat.Stat(ImageChops.difference(seen, same_size)).mean[0] / 255 + 1.5 * stretch
 
 
+def opened(path):
+    try:
+        return Image.open(path).convert("RGB")
+    except UnidentifiedImageError:
+        print(f"{path.name} is empty, because Android keeps private tabs out of pictures")
+        return None
+
+
 def main():
     folder, app, phone_font = Path(sys.argv[1]), sys.argv[2], sys.argv[3]
     fonts = candidates(app, phone_font)
@@ -77,7 +85,9 @@ def main():
             continue
         seen_texts.add(key)
         if item["picture"] not in pictures:
-            pictures[item["picture"]] = Image.open(folder / item["picture"]).convert("RGB")
+            pictures[item["picture"]] = opened(folder / item["picture"])
+        if pictures[item["picture"]] is None:
+            continue
         left, top, right, bottom = item["box"]
         if right - left < 40 or not 18 <= bottom - top <= 260:
             continue
