@@ -3,6 +3,7 @@ name: Website
 on:
   push:
     branches: [main]
+    paths-ignore: ['engine/rebuild/**']
   release:
     types: [published, edited, unpublished, deleted]
   schedule:
