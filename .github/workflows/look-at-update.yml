@@ -1,0 +1,24 @@
+name: Look at update
+
+on:
+  workflow_dispatch:
+  push:
+    branches: [main]
+    paths:
+      - tools/look-at-update.ps1
+
+permissions:
+  contents: read
+
+jobs:
+  look:
+    name: Windows
+    runs-on: windows-2022
+    timeout-minutes: 20
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          persist-credentials: false
+      - name: Compare files
+        shell: powershell
+        run: tools/look-at-update.ps1 -From 1.0.0 -To 1.0.1
