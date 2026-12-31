@@ -16,6 +16,9 @@ import android.widget.ImageView;
 import android.widget.LinearLayout;
 import android.widget.TextView;
 
+import androidx.core.view.ViewCompat;
+import androidx.core.view.WindowInsetsCompat;
+
 import org.chromium.base.Callback;
 import org.chromium.build.annotations.NullMarked;
 import org.chromium.chrome.R;
@@ -145,11 +148,26 @@ public final class KiteSidebar {
         window.addView(
                 mColumn, new ViewGroup.LayoutParams(LayoutParams.MATCH_PARENT, LayoutParams.MATCH_PARENT));
 
+        mColumn.addOnLayoutChangeListener(
+                (view, left, top, right, bottom, oldLeft, oldTop, oldRight, oldBottom) ->
+                        view.post(this::stayAboveTaskbar));
+
         onPress(R.id.kite_sidebar_button, this::showOrHide);
         onPress(R.id.kite_split_button, () -> run(R.id.new_window_menu_id));
         hideSplitButtonOnOldAndroid();
         mTabs.getCurrentTabModelSupplier().addSyncObserverAndPostIfNonNull(tabs -> refresh());
         refresh();
+    }
+
+    private void stayAboveTaskbar() {
+        WindowInsetsCompat insets = ViewCompat.getRootWindowInsets(mColumn);
+        if (insets == null) return;
+        int taskbar = insets.getInsets(WindowInsetsCompat.Type.systemBars()).bottom;
+        int[] place = new int[2];
+        mColumn.getLocationInWindow(place);
+        int bottom = place[1] + mColumn.getHeight();
+        int hidden = Math.max(0, bottom - (mColumn.getRootView().getHeight() - taskbar));
+        if (hidden != mColumn.getPaddingBottom()) mColumn.setPadding(0, 0, 0, hidden);
     }
 
     private void hideSplitButtonOnOldAndroid() {

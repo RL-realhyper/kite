@@ -27,6 +27,38 @@ export const changelog: ChangelogRelease[] = [
     date: '2026-12-31',
     categories: [
       {
+        id: 'tabs',
+        title: 'Tabs and windows',
+        summary: 'The tab strip, tab groups, sidebar, private windows and crash restore.',
+        icon: 'tab',
+        days: [
+          {
+            date: '2026-12-31',
+            changes: {
+              Fixed: [
+                'Android tablets: the buttons at the bottom of the sidebar stay above the taskbar, also after switching between light and dark',
+              ],
+            },
+          },
+        ],
+      },
+      {
+        id: 'settings',
+        title: 'Settings and personalization',
+        summary: 'Settings, themes, accessibility, languages and importing from other browsers.',
+        icon: 'settings',
+        days: [
+          {
+            date: '2026-12-31',
+            changes: {
+              Fixed: [
+                'Settings no longer says that the filter lists update from Kite’s servers. They come with Kite',
+              ],
+            },
+          },
+        ],
+      },
+      {
         id: 'downloads',
         title: 'Downloads',
         summary: 'The downloads page and its live speeds.',
@@ -54,6 +86,7 @@ export const changelog: ChangelogRelease[] = [
               Changed: [
                 'Kite looks for a new version every hour instead of once a day, so updates arrive soon after they’re released',
                 'An update that couldn’t be installed is downloaded again after a day at the earliest, so it doesn’t use up your data',
+                'Android: before an update, Kite explains what your phone will ask, and a notification tells you when the new version is installed',
               ],
             },
           },
