@@ -66,3 +66,4 @@ html[data-newyear] .hero .kite-wrap { top: calc(14% + 104px); }
 
 @media (prefers-reduced-motion: reduce) { .party-lights g { animation: none; } }
 @media print { .fireworks, .party-lights, .city { display: none; } }
+html[data-newyear] :is(.btn.primary, .jump a.current, .picker button[aria-pressed='true']) { background: #FFC24A; color: #1A1405; }
