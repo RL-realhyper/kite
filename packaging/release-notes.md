@@ -1,4 +1,4 @@
-Kite 1.0.1 brings the Android app for ARM phones and tablets up to date: it no longer closes on Android 10 when the VPN or Sync helper ends, or when you open the page for the toolbar shortcut. On computers only small things changed.
+Kite 1.0.2 looks for updates every hour instead of once a day, so new versions reach you soon after they’re released. On computers the downloads panel shows your downloads again. On Android, Kite explains what your phone asks before an update, and tells you when the new version is installed.
 
 Kite is a private browser with its own ad blocker, no account and no telemetry.
 
