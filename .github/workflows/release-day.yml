@@ -74,7 +74,7 @@ jobs:
         run: node tools/release-day.mjs plan
       - name: Compare names
         if: steps.plan.outputs.version != ''
-        run: gh release view "v${{ steps.plan.outputs.version }}" --json assets --jq '.assets[].name' | node tools/release-day.mjs files
+        run: gh release view "v${{ steps.plan.outputs.version }}" --json assets --jq '.assets[] | .name + " " + .updatedAt' | node tools/release-day.mjs files
       - name: Try texts
         if: steps.plan.outputs.version != ''
         run: node tools/release-day.mjs try-texts

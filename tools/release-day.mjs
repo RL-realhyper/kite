@@ -2,7 +2,7 @@ import { appendFileSync, readFileSync, writeFileSync } from 'node:fs';
 import { setTimeout as sleep } from 'node:timers/promises';
 
 const PLAN = 'engine/rebuild/release.txt';
-const PLANNED = /^release (\d+\.\d+\.\d+) at (\S+)$/;
+const PLANNED = /^release (\d+\.\d+\.\d+) at (\S+)(?: with apps since (\S+))?$/;
 const EARLIEST_MINUTES = 100;
 const LATEST_MINUTES = -180;
 const WAKE_MINUTES = 90;
@@ -22,12 +22,13 @@ const say = (title, text) => console.log(`::notice title=${title}::${text.replac
 const inBerlin = (time) => new Date(time).toLocaleString('en-GB', { timeZone: 'Europe/Berlin', dateStyle: 'medium', timeStyle: 'medium' });
 
 function plan() {
-  const [, version = '', time = ''] = lastLine().match(PLANNED) ?? [];
-  if (!version) return { mode: 'stopped', version, time };
+  const [, version = '', time = '', since = ''] = lastLine().match(PLANNED) ?? [];
+  if (!version) return { mode: 'stopped', version, time, since };
   const minutes = minutesUntil(time);
   if (Number.isNaN(minutes)) throw new Error(`unreadable time: ${time}`);
-  if (minutes > EARLIEST_MINUTES) return { mode: 'trial', version, time };
-  return { mode: minutes < LATEST_MINUTES ? 'over' : 'real', version, time };
+  if (since && Number.isNaN(Date.parse(since))) throw new Error(`unreadable time: ${since}`);
+  if (minutes > EARLIEST_MINUTES) return { mode: 'trial', version, time, since };
+  return { mode: minutes < LATEST_MINUTES ? 'over' : 'real', version, time, since };
 }
 
 function showPlan() {
@@ -57,13 +58,15 @@ function expected(version) {
 }
 
 function files() {
-  const { version } = plan();
-  const found = new Set(readFileSync(0, 'utf8').split('\n').map((name) => name.trim()).filter(Boolean));
+  const { mode, version, since } = plan();
+  const listed = readFileSync(0, 'utf8').split('\n').map((line) => line.trim().split(/\s+/)).filter(([name]) => name);
+  const found = new Set(listed.map(([name]) => name));
+  const old = since ? listed.filter(([name, changed]) => name.endsWith('.apk') && !(Date.parse(changed) >= Date.parse(since))).map(([name]) => name) : [];
   const wanted = expected(version);
   const missing = wanted.filter((name) => !found.has(name));
   const extra = [...found].filter((name) => !wanted.includes(name));
-  say('Files', `${wanted.length - missing.length} of ${wanted.length} files are there${missing.length ? `\nMISSING ${missing.join(', ')}` : ''}${extra.length ? `\nNOT EXPECTED ${extra.join(', ')}` : ''}`);
-  if (missing.length) process.exit(1);
+  say('Files', `${wanted.length - missing.length} of ${wanted.length} files are there${missing.length ? `\nMISSING ${missing.join(', ')}` : ''}${extra.length ? `\nNOT EXPECTED ${extra.join(', ')}` : ''}${old.length ? `\nTOO OLD ${old.join(', ')}` : ''}`);
+  if (missing.length || (mode === 'real' && old.length)) process.exit(1);
 }
 
 function changes(version, day) {
