@@ -1,0 +1,109 @@
+name: Android update
+
+on:
+  workflow_dispatch:
+  push:
+    branches: [main]
+    paths:
+      - engine/rebuild/update-android.txt
+
+permissions:
+  contents: read
+
+concurrency:
+  group: try-android-update
+
+jobs:
+  emulator:
+    name: Android API ${{ matrix.api }}
+    runs-on: ubuntu-latest
+    timeout-minutes: 45
+    strategy:
+      fail-fast: false
+      matrix:
+        api: [30, 34, 36]
+    permissions:
+      contents: write
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 24
+      - name: Start phone
+        run: |
+          echo 'KERNEL=="kvm", GROUP="kvm", MODE="0666", OPTIONS+="static_node=kvm"' | sudo tee /etc/udev/rules.d/99-kvm.rules
+          sudo udevadm control --reload-rules
+          sudo udevadm trigger --name-match=kvm
+          export PATH="${ANDROID_HOME}/cmdline-tools/latest/bin:${ANDROID_HOME}/platform-tools:${ANDROID_HOME}/emulator:${PATH}"
+          image='system-images;android-${{ matrix.api }};google_apis;x86_64'
+          export ANDROID_AVD_HOME="${RUNNER_TEMP}/phones"
+          mkdir -p "${ANDROID_AVD_HOME}"
+          sdkmanager --install emulator platform-tools "${image}" > /dev/null < /dev/null
+          echo no | avdmanager create avd -n kite -k "${image}" -d pixel_5 || echo no | avdmanager create avd -n kite -k "${image}" -d pixel_4
+          echo 'hw.keyboard=no' >> "${ANDROID_AVD_HOME}/kite.avd/config.ini"
+          nohup emulator -avd kite -no-window -no-audio -no-boot-anim -no-snapshot -gpu swangle_indirect -memory 4096 -cores 4 -partition-size 8192 > emulator.log 2>&1 &
+          sleep 8
+          timeout 300 adb wait-for-device
+          timeout 400 bash -c 'until [ "$(adb shell getprop sys.boot_completed | tr -d "\r")" = 1 ]; do sleep 3; done'
+          adb shell settings put global window_animation_scale 0
+          echo "${ANDROID_HOME}/platform-tools" >> "$GITHUB_PATH"
+      - name: Update Kite
+        run: |
+          read -r from to _ < <(tail -n 1 engine/rebuild/update-android.txt)
+          node tools/try-android-update.mjs "${from}" "${to}" x64 shots
+      - name: Upload pictures
+        if: ${{ always() }}
+        run: |
+          mkdir -p shots
+          cp -r shots "${RUNNER_TEMP}/shots"
+          node tools/secret-scan.mjs --clean "${RUNNER_TEMP}/shots"
+          git checkout -q --orphan update-pictures-${{ matrix.api }}
+          git rm -rqf . > /dev/null
+          rm -rf ./*
+          cp "${RUNNER_TEMP}"/shots/* .
+          git config user.name "github-actions[bot]"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          git add -A
+          git commit -qm "Pictures of an update on Android"
+          git push -qf origin update-pictures-${{ matrix.api }}
+  arm:
+    name: ARM, Android ${{ matrix.android }}
+    runs-on: ubuntu-24.04-arm
+    timeout-minutes: 45
+    strategy:
+      fail-fast: false
+      matrix:
+        android: [13, 15]
+    env:
+      ANDROID_SERIAL: 127.0.0.1:6555
+      ANDROID_13: redroid/redroid@sha256:c815ac1b1d5bd0a099b74c3e3e0eeea3b32bed8d7ab1f788c20fb74e35891716
+      ANDROID_15: redroid/redroid@sha256:dc2024a999dd0acb1112a23cddc9537ec8cb60a0dbe5a87ce9fbd75a2f5e94d2
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          persist-credentials: false
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 24
+      - name: Start phone
+        run: |
+          sudo apt-get update -qq
+          sudo apt-get install -y -qq adb > /dev/null
+          sudo modprobe binder_linux devices=binder,hwbinder,vndbinder
+          docker run -d --name phone --privileged -p 127.0.0.1:6555:5555 "${ANDROID_${{ matrix.android }}}" androidboot.redroid_width=1080 androidboot.redroid_height=2340 androidboot.redroid_dpi=440 androidboot.redroid_fps=60 androidboot.redroid_gpu_mode=guest androidboot.use_memfd=true ro.vendor.api_level=202604
+          for turn in $(seq 100); do
+            adb connect "${ANDROID_SERIAL}" > /dev/null 2>&1 || true
+            [ "$(adb shell getprop sys.boot_completed 2>/dev/null | tr -d '\r')" = 1 ] && break
+            sleep 3
+          done
+          adb shell settings put global window_animation_scale 0
+      - name: Update Kite
+        run: |
+          read -r from to _ < <(tail -n 1 engine/rebuild/update-android.txt)
+          node tools/try-android-update.mjs "${from}" "${to}" arm64 shots
+      - uses: actions/upload-artifact@v4
+        if: ${{ always() }}
+        with:
+          name: update-${{ matrix.android }}
+          path: shots
+          if-no-files-found: ignore
