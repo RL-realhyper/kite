@@ -67,15 +67,21 @@ note(`Android ${shell('getprop ro.build.version.release').trim()}, ${shell('getp
 const installed = adb('install', '-r', file);
 check(`The public ${from} installs`, /Success/.test(installed.stdout), `${installed.stdout}${installed.stderr}`.trim().slice(0, 200));
 check('It is the published file', installedFile() === oldSum, about());
-shell('logcat -c; logcat -b crash -c');
+shell('logcat -c; logcat -b crash -c; settings put global animator_duration_scale 0; settings put global transition_animation_scale 0');
+const MENU = /menu_button$|customi[sz]e and control|more options/i;
 await open();
-for (let turn = 0; turn < 6; turn++) {
-  if (!(await press(/^(get started|start|next|continue|accept.*|skip|done|finish|no thanks|not now|open kite|start browsing|don.t allow)$/i, 1800))) break;
-}
+await until(() => words(nodes()).length > 20, 90);
 look('opened');
+const ready = await until(async () => {
+  const list = nodes();
+  const next = find(list, /^(get started|start|next|continue|accept.*|skip|done|finish|no thanks|not now|open kite|start browsing|don.t allow)$/i);
+  if (next) { note(`Pressed ${next.text}`); await tap(next, 2000); return null; }
+  return find(list, MENU);
+}, 120, 1500);
+check('The welcome pages can be finished', ready);
+look('started');
 
 const started = Date.now();
-const MENU = /menu_button$|customi[sz]e and control|more options/i;
 const row = await until(async () => {
   if (!running()) { note(`Kite is not running after ${Math.round((Date.now() - started) / 1000)} s`); await open(); }
   if (!(await press(MENU, 1800))) return null;
