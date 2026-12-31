@@ -54,6 +54,7 @@ async function until(test, seconds, pause = 3000) {
   return null;
 }
 
+const mayInstall = () => /allow/.test(shell(`appops get ${APP} REQUEST_INSTALL_PACKAGES`));
 const installedFile = () => shell(`sha256sum $(pm path ${APP} | grep base.apk | cut -d: -f2)`).split(' ')[0];
 const about = () => shell(`dumpsys package ${APP}`).match(/versionCode=\d+|versionName=\S+|installerPackageName=\S+/g)?.slice(0, 3).join(', ') ?? 'unknown';
 const listed = async (version) => (await (await fetch(address(version).replace(/[^/]+$/, 'SHA256SUMS-android'))).text()).split('\n').find((line) => line.includes(`android-${chip}.apk`))?.split(' ')[0];
@@ -116,11 +117,12 @@ if (row) {
     const list = nodes();
     const all = words(list);
     const button = find(list, /^(update|install|update anyway)$/i);
-    const toggle = list.find(({ kind }) => /Switch/.test(kind));
+    const toggle = find(list, /^allow from this source$/i);
     if (list.some(({ owner }) => /packageinstaller/.test(owner)) && button) { note(`Pressed ${button.text}`); await tap(button, 12000); }
-    else if (toggle && UNKNOWN_APPS.test(all)) {
+    else if (toggle) {
       look(`source-${turn}`, list);
-      if (!toggle.checked) { note('Allowed this source'); await tap(toggle, 2500); }
+      if (!mayInstall()) await tap(toggle, 2500);
+      note(`Allowed this source: ${mayInstall()}`);
       note(`Kite ${running() ? 'still runs' : 'was closed by Android'} after allowing`);
       shell('input keyevent 4');
       await sleep(2500);
@@ -143,6 +145,7 @@ check('Kite never crashed', !crash.trim(), crash.replace(/\s+/g, ' ').slice(0, 9
 writeFileSync(join(folder, 'log.txt'), shell('logcat -d | grep -i -E "PackageInstaller|kite|ActivityTaskManager" | tail -n 1500'));
 writeFileSync(join(folder, 'notes.txt'), `${results.join('\n')}\n\n${notes.join('\n')}\n`);
 const failed = results.some((line) => line.startsWith('NOT'));
-const escaped = [...results, '', ...notes].join('\n').replace(/%/g, '%25').replace(/\n/g, '%0A').slice(0, 7000);
-console.log(`::${failed ? 'error' : 'notice'} title=Android update from ${from} to ${to}::${escaped}`);
+const announce = (kind, title, lines) => console.log(`::${kind} title=${title}::${lines.join('\n').replace(/%/g, '%25').replace(/\n/g, '%0A').slice(0, 3900)}`);
+announce(failed ? 'error' : 'notice', `Android update from ${from} to ${to}`, results);
+announce('notice', 'What happened', notes.slice(Math.max(0, notes.findIndex((line) => line.startsWith('menu:')) + 1)).map((line) => line.slice(0, 260)));
 process.exit(failed ? 1 : 0);

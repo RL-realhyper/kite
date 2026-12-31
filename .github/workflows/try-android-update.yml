@@ -70,6 +70,8 @@ jobs:
     name: ARM, Android ${{ matrix.android }}
     runs-on: ubuntu-24.04-arm
     timeout-minutes: 45
+    permissions:
+      contents: write
     strategy:
       fail-fast: false
       matrix:
@@ -80,8 +82,6 @@ jobs:
       ANDROID_15: redroid/redroid@sha256:dc2024a999dd0acb1112a23cddc9537ec8cb60a0dbe5a87ce9fbd75a2f5e94d2
     steps:
       - uses: actions/checkout@v4
-        with:
-          persist-credentials: false
       - uses: actions/setup-node@v4
         with:
           node-version: 24
@@ -101,9 +101,18 @@ jobs:
         run: |
           read -r from to _ < <(tail -n 1 engine/rebuild/update-android.txt)
           node tools/try-android-update.mjs "${from}" "${to}" arm64 shots
-      - uses: actions/upload-artifact@v4
+      - name: Upload pictures
         if: ${{ always() }}
-        with:
-          name: update-${{ matrix.android }}
-          path: shots
-          if-no-files-found: ignore
+        run: |
+          mkdir -p shots
+          cp -r shots "${RUNNER_TEMP}/shots"
+          node tools/secret-scan.mjs --clean "${RUNNER_TEMP}/shots"
+          git checkout -q --orphan update-pictures-arm-${{ matrix.android }}
+          git rm -rqf . > /dev/null
+          rm -rf ./*
+          cp "${RUNNER_TEMP}"/shots/* .
+          git config user.name "github-actions[bot]"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          git add -A
+          git commit -qm "Pictures of an update on Android"
+          git push -qf origin update-pictures-arm-${{ matrix.android }}
