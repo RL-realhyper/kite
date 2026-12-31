@@ -300,6 +300,7 @@ try {
       await tab.run(`Promise.all([4,5].map(n=>new Promise(d=>{const s=document.createElement('script');s.src='https://securepubads.g.doubleclick.net/tag/js/gpt.js?'+n;s.onload=s.onerror=d;document.head.append(s)})))`);
       await sleep(1500);
       const seen = new Map();
+      let listHeight = 0;
       const places = [[95, 20]];
       for (let x = 1264; x >= 940; x -= 15) places.push([x, 65]);
       for (const [x, y] of places) {
@@ -312,6 +313,7 @@ try {
           await screen(`14-card-${name}`);
           const view = await connect(card);
           seen.set(name, String(await view.run(READ_PAGE)));
+          if (name === 'downloads') listHeight = Number(await view.run("document.querySelector('kite-panel').shadowRoot.querySelector('kite-downloads-bubble').shadowRoot.querySelector('ul')?.offsetHeight ?? 0"));
           view.close();
         }
         await press('Escape');
@@ -321,6 +323,7 @@ try {
       for (const [name, title] of [['shield', 'Shield'], ['vpn', 'VPN'], ['downloads', 'Downloads'], ['workspaces', 'Workspaces']]) check(`The ${title} card opens under its button`, seen.has(name), seen.get(name) ?? [...seen.keys()].join(' '));
       if (seen.has('shield')) check('The Shield card knows the page', seen.get('shield').includes('news.localhost'), seen.get('shield'));
       if (seen.has('downloads')) check('The Downloads card lists the file', seen.get('downloads').includes('cloud-atlas'), seen.get('downloads'));
+      if (seen.has('downloads')) check('The list in the Downloads card can be seen', listHeight > 40, `${listHeight} pixels high`);
     });
     await step('The Downloads page is Kite’s own', async () => {
       await press('ctrl+j');
