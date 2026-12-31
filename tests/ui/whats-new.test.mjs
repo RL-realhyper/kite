@@ -38,7 +38,7 @@ test('filters work together', () => {
 });
 
 test('no phone-only change is listed on a computer', () => {
-  const texts = changeDays(changelog[0], false).flatMap((day) => day.changes.map((change) => change.text));
+  const texts = changelog.flatMap((release) => changeDays(release, false)).flatMap((day) => day.changes.map((change) => change.text));
   assert.ok(texts.length > 50);
   assert.deepEqual(texts.filter((text) => /^Android|^On Android/.test(text)), []);
 });

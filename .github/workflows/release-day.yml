@@ -107,7 +107,8 @@ jobs:
         run: |
           git reset -q --hard origin/main
           node tools/release-day.mjs texts
-          echo "1.0.1" > engine/version.txt
+          next="$(node tools/release-day.mjs next)"
+          echo "${next}" > engine/version.txt
           git config user.name RL-realhyper
           git config user.email RL-realhyper@users.noreply.github.com
           git commit -q -am "Release Kite ${{ steps.plan.outputs.version }}"

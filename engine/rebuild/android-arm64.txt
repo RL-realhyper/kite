@@ -33,3 +33,4 @@ continue 51699369934 2026-12-25 Tell tablets the page size right away
 continue 51699369934 2026-12-25 List every Android file once
 2026-12-30 The robot's finds fixed, built from zero
 continue 52753807143 2026-12-31 The fixes since the big build
+continue 52753807143 2026-12-31 Kite 1.0.1

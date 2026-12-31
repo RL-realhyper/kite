@@ -1,4 +1,6 @@
-The first release of Kite, a private browser with its own ad blocker, no account and no telemetry.
+Kite 1.0.1 brings the Android app for ARM phones and tablets up to date: it no longer closes on Android 10 when the VPN or Sync helper ends, or when you open the page for the toolbar shortcut. On computers only small things changed.
+
+Kite is a private browser with its own ad blocker, no account and no telemetry.
 
 **Windows:** get the setup.exe. Windows shows "More info", then "Run anyway", because Kite has no paid certificate.
 **macOS:** open the .dmg and drag Kite into Applications. The first start needs "Open Anyway" in System Settings.

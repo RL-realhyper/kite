@@ -6,6 +6,7 @@ import { changelog, type ChangeKind, type ChangelogDay } from '../data/changelog
 const ORDER: ChangeKind[] = ['Added', 'Changed', 'Fixed', 'Security'];
 const long = (iso: string) => new Date(`${iso}T12:00:00Z`).toLocaleDateString('en-GB', { day: 'numeric', month: 'long', year: 'numeric', timeZone: 'UTC' });
 const count = (days: ChangelogDay[]) => days.reduce((sum, day) => sum + Object.values(day.changes).reduce((n, list) => n + (list?.length ?? 0), 0), 0);
+const anchor = (version: string, index: number, id: string) => (index ? `${version}-${id}` : id);
 const items = (day: ChangelogDay) => ORDER.flatMap((kind) => (day.changes[kind] ?? []).map((text) => ({ kind, text })));
 ---
 <Base title="Changelog" description="Every change to Kite, grouped by the part of the browser it touches, with the date of each change.">
@@ -32,12 +33,12 @@ const items = (day: ChangelogDay) => ORDER.flatMap((kind) => (day.changes[kind] 
           <div class="layout">
             <nav class="toc" aria-label={`${release.version} categories`}>
               {sorted.map((c) => (
-                <a href={`#${c.id}`}><Icon name={c.icon} size={18} /><span>{c.title}</span><span class="n">{count(c.days)}</span></a>
+                <a href={`#${anchor(release.version, releaseIndex, c.id)}`}><Icon name={c.icon} size={18} /><span>{c.title}</span><span class="n">{count(c.days)}</span></a>
               ))}
             </nav>
             <div class="groups">
               {sorted.map((c) => (
-                <details class="group glass" id={c.id} open={releaseIndex === 0}>
+                <details class="group glass" id={anchor(release.version, releaseIndex, c.id)} open={releaseIndex === 0}>
                   <summary class="group-head">
                     <span class="badge"><Icon name={c.icon} /></span>
                     <div>

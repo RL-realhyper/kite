@@ -7,7 +7,6 @@ const EARLIEST_MINUTES = 100;
 const LATEST_MINUTES = -180;
 const WAKE_MINUTES = 90;
 const LONGEST_NAP_MINUTES = 300;
-const REPORT = 'https://github.com/RL-realhyper/kite/security/advisories/new';
 const SITE = 'https://getkite.pages.dev';
 
 const SYSTEMS = {
@@ -69,29 +68,25 @@ function files() {
   if (missing.length || (mode === 'real' && old.length)) process.exit(1);
 }
 
-function changes(version, day) {
-  return [
-    ['README.md', '> [!IMPORTANT]\n> Kite isn’t finished, and there’s nothing to download yet. Test builds for all four systems are compiling on GitHub’s free machines right now. [This list]', `> [!NOTE]\n> Kite ${version} is the first release. [Get it here](${SITE}/download/) for Windows, macOS, Linux and Android. [This list]`],
-    ['SECURITY.md', 'Only the latest one. Kite has no finished release yet, so please don’t rely on the test builds for anything important.', 'Only the latest one. On a computer Kite looks for updates once a day and installs them when you close it. On Android it tells you when there’s a new version.'],
-    ['website/src/pages/security.astro', 'Please report security problems privately rather than in public. A private reporting channel will be listed here, and in <a href="/.well-known/security.txt">security.txt</a>, before the first release. Include what you found', `Please report security problems privately rather than in public: open <a href="${REPORT}">a private report on GitHub</a>. Include what you found`],
-    ['website/src/pages/privacy.astro', 'by using HTTPS wherever a site has it. Support for your own Mullvad VPN is on its way.', 'by using HTTPS wherever a site has it. You can also connect your own Mullvad VPN account.'],
-    ['tools/site-assets.mjs', 'Contact: ${site}/security/\\nExpires', `Contact: ${REPORT}\\nExpires`],
-    ['website/src/data/changelog.ts', `    version: '${version}',\n    status: 'In development',\n    date: '2026-12-09',`, `    version: '${version}',\n    status: 'Released',\n    date: '${day}',`],
-  ];
-}
+const CHANGELOG = 'website/src/data/changelog.ts';
 
 function texts(isTrial) {
   const { version, time } = plan();
   const day = new Date(time).toLocaleDateString('sv-SE', { timeZone: 'Europe/Berlin' });
-  const report = changes(version, day).map(([name, old, next]) => {
-    const text = readFileSync(name, 'utf8').replace(/\r\n/g, '\n');
-    if (text.includes(next)) return `already new: ${name}`;
-    if (text.split(old).length !== 2) return `NOT FOUND: ${name}`;
-    if (!isTrial) writeFileSync(name, text.replace(old, () => next));
-    return `${isTrial ? 'ready' : 'written'}: ${name}`;
-  });
-  say(isTrial ? 'Texts, trial' : 'Texts', report.join('\n'));
-  if (isTrial && report.some((line) => line.startsWith('NOT FOUND'))) process.exit(1);
+  const text = readFileSync(CHANGELOG, 'utf8').replace(/\r\n/g, '\n');
+  const entry = new RegExp(`(    version: '${version.replaceAll('.', '\\.')}',\n    status: )'In development'(,\n    date: )'[^']+'`);
+  if (text.includes(`    version: '${version}',\n    status: 'Released',`)) return say('Texts', `${version} is already marked as released`);
+  if (!entry.test(text)) {
+    say('Texts', `${version} is NOT in the changelog`);
+    process.exit(1);
+  }
+  if (!isTrial) writeFileSync(CHANGELOG, text.replace(entry, (_, before, between) => `${before}'Released'${between}'${day}'`));
+  return say(isTrial ? 'Texts, trial' : 'Texts', `${version} in the changelog ${isTrial ? 'can be' : 'is'} marked as released`);
+}
+
+function next() {
+  const [major, minor, patch] = plan().version.split('.').map(Number);
+  console.log(`${major}.${minor}.${patch + 1}`);
 }
 
 async function look() {
@@ -110,5 +105,5 @@ async function look() {
   if (!answers.length || broken.length) process.exit(1);
 }
 
-const commands = { plan: showPlan, nap, wait, files, 'try-texts': () => texts(true), texts: () => texts(false), look };
+const commands = { plan: showPlan, nap, wait, files, 'try-texts': () => texts(true), texts: () => texts(false), next, look };
 await commands[process.argv[2]]();

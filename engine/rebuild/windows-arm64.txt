@@ -21,3 +21,4 @@
 2026-12-30 WebRTC leak protection, keep, only what changed, continue 51693485004
 2026-12-30 Kite's name in every text, keep, only what changed, continue 51693485004
 2026-12-30 The leak switch and the Vane account, keep, only what changed, continue 52753807142
+2026-12-31 Kite 1.0.1, keep, only what changed, continue 52753807142

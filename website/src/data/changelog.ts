@@ -22,6 +22,78 @@ export interface ChangelogRelease {
 
 export const changelog: ChangelogRelease[] = [
   {
+    version: '1.0.1',
+    status: 'In development',
+    date: '2026-12-31',
+    categories: [
+      {
+        id: 'vpn',
+        title: 'VPN',
+        summary: 'The VPN panel for your own Mullvad account.',
+        icon: 'vpn',
+        days: [
+          {
+            date: '2026-12-31',
+            changes: {
+              Fixed: [
+                'Kite no longer closes on Android 10 when the VPN or Sync helper ends, now on ARM phones and tablets too',
+              ],
+            },
+          },
+        ],
+      },
+      {
+        id: 'settings',
+        title: 'Settings and personalization',
+        summary: 'Settings, themes, accessibility, languages and importing from other browsers.',
+        icon: 'settings',
+        days: [
+          {
+            date: '2026-12-31',
+            changes: {
+              Fixed: [
+                'Android on ARM: the page for the toolbar shortcut no longer closes Kite',
+                'What’s new no longer says that a finished version is still being worked on',
+              ],
+            },
+          },
+        ],
+      },
+      {
+        id: 'privacy',
+        title: 'Privacy and security',
+        summary: 'Tracker blocking, encryption on your device, sync without an account and clearing data.',
+        icon: 'shield-check',
+        days: [
+          {
+            date: '2026-12-31',
+            changes: {
+              Fixed: [
+                'Android on ARM: open tabs no longer keep an old permission to show your IP address in calls',
+              ],
+            },
+          },
+        ],
+      },
+      {
+        id: 'builds',
+        title: 'Builds and source code',
+        summary: 'How Kite is built for Windows, macOS, Linux and Android, the Beta and Nightly channels, and the source code.',
+        icon: 'tools',
+        days: [
+          {
+            date: '2026-12-31',
+            changes: {
+              Fixed: [
+                'The Android app for ARM has every fix from 30 and 31 December, which 1.0.0 left out',
+              ],
+            },
+          },
+        ],
+      },
+    ],
+  },
+  {
     version: '1.0.0',
     status: 'Released',
     date: '2026-12-31',

@@ -138,7 +138,7 @@ export class WhatsNewApp extends LitElement {
     return html`<header class="hero ${dark ? 'dark' : ''}" style="background:${dark ? `${SHADE}, ${sky}` : sky}">
       <div class="fly" aria-hidden="true">${kiteDrawing()}</div>
       <div class="words-side">
-        <span class="pill">${t(release.status === 'In development' ? 'Version {0}, still being worked on' : 'Version {0}', release.version)}</span>
+        <span class="pill">${t('Version {0}', release.version)}</span>
         <h1>${t('What’s new in {0}', CHANNEL_NAMES[channel])}</h1>
         <div class="totals">${KIND_LABELS.filter(([kind]) => counts[kind]).map(([kind, name]) => html`<span><b>${counts[kind]}</b>${name}</span>`)}</div>
       </div>
