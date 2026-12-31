@@ -1,0 +1,126 @@
+name: Windows installers
+
+on:
+  workflow_dispatch:
+  push:
+    branches: [main]
+    paths:
+      - engine/rebuild/repack.txt
+
+permissions:
+  contents: read
+  actions: read
+
+concurrency:
+  group: repack-windows
+
+defaults:
+  run:
+    shell: bash
+
+jobs:
+  make:
+    name: Make installers
+    runs-on: windows-2022
+    timeout-minutes: 30
+    outputs:
+      version: ${{ steps.plan.outputs.version }}
+      publish: ${{ steps.plan.outputs.publish }}
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          path: kite
+          persist-credentials: false
+      - id: plan
+        run: |
+          read -r intel arm version _ publish < <(tail -n 1 kite/engine/rebuild/repack.txt)
+          { echo "intel=${intel}"; echo "arm=${arm}"; echo "version=${version}"; echo "publish=${publish}"; } >> "$GITHUB_OUTPUT"
+      - name: Download x64
+        uses: actions/download-artifact@v4
+        with:
+          name: windows-raw-x64
+          path: raw
+          run-id: ${{ steps.plan.outputs.intel }}
+          github-token: ${{ github.token }}
+      - name: Download arm64
+        uses: actions/download-artifact@v4
+        with:
+          name: windows-raw-arm64
+          path: raw
+          run-id: ${{ steps.plan.outputs.arm }}
+          github-token: ${{ github.token }}
+      - name: Make setup
+        run: |
+          bash kite/engine/windows/setup.sh raw made stable "${{ steps.plan.outputs.version }}"
+          ls -la made
+      - uses: actions/upload-artifact@v4
+        with:
+          name: repacked
+          path: made
+          compression-level: 0
+          retention-days: 14
+  test:
+    name: Update on ${{ matrix.chip }}
+    needs: make
+    runs-on: ${{ matrix.os }}
+    timeout-minutes: 25
+    strategy:
+      fail-fast: false
+      matrix:
+        include:
+          - { chip: x64, os: windows-2022 }
+          - { chip: arm64, os: windows-11-arm }
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          persist-credentials: false
+      - uses: actions/download-artifact@v4
+        with:
+          name: repacked
+          path: made
+      - name: Update from 1.0.0
+        shell: powershell
+        run: tools/look-at-update.ps1 -From 1.0.0 -To ${{ needs.make.outputs.version }} -Chip ${{ matrix.chip }} -New (Get-Item made/*-${{ matrix.chip }}-setup.exe).FullName -MustWork
+  swap:
+    name: Replace files
+    needs: [make, test]
+    if: needs.make.outputs.publish == 'publish'
+    runs-on: ubuntu-latest
+    timeout-minutes: 20
+    permissions:
+      actions: write
+      attestations: write
+      contents: write
+      id-token: write
+    env:
+      GH_TOKEN: ${{ github.token }}
+      GH_REPO: ${{ github.repository }}
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          path: kite
+          persist-credentials: false
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 24
+      - uses: actions/download-artifact@v4
+        with:
+          name: repacked
+          path: release
+      - name: Attestation
+        uses: actions/attest-build-provenance@v2
+        with:
+          subject-path: release/*
+      - name: Replace in release
+        env:
+          KITE_UPDATE_KEY: ${{ secrets.KITE_UPDATE_KEY }}
+        run: |
+          tag="v${{ needs.make.outputs.version }}"
+          gh release download "${tag}" --pattern SHA256SUMS-windows --dir before
+          (cd release && sha256sum *-setup.exe) > new.txt
+          awk 'FNR == NR { sum[$2] = $1; next } { name = $2; sub(/^\*/, "", name); if (name in sum) print sum[name] "  " name; else print }' new.txt before/SHA256SUMS-windows > release/SHA256SUMS-windows
+          [ "$(wc -l < release/SHA256SUMS-windows)" -eq "$(wc -l < before/SHA256SUMS-windows)" ]
+          node kite/tools/sign-checksums.mjs release/SHA256SUMS-windows
+          gh release upload "${tag}" release/* --clobber
+          gh workflow run website.yml --ref main
+          echo "::notice title=Replaced::$(ls release | tr '\n' ' ')"

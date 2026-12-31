@@ -20,6 +20,7 @@ namespace KiteSetup
     internal static class Program
     {
         private const string MoveOption = "--move-to=";
+        private const string QuietOption = "--do-not-launch-chrome";
 
         private static string ArgumentsAsTyped()
         {
@@ -36,10 +37,12 @@ namespace KiteSetup
             if (arguments.Length > 0)
             {
                 string place = Environment.GetCommandLineArgs().FirstOrDefault(argument => argument.StartsWith(MoveOption));
-                Installed kite = place == null ? null : Installed.Find();
+                Installed kite = place != null || arguments.Contains(QuietOption) ? Installed.Find() : null;
                 Outcome outcome = kite == null
                     ? payload.Install(arguments, delegate { })
-                    : kite.MoveTo(Installed.HomeIn(place.Substring(MoveOption.Length)), payload, delegate { });
+                    : place == null
+                        ? kite.UpdateWhenClosed(arguments, payload)
+                        : kite.MoveTo(Installed.HomeIn(place.Substring(MoveOption.Length)), payload, delegate { });
                 return outcome.Worked ? 0 : outcome.Code;
             }
             bool first;

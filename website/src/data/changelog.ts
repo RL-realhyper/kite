@@ -85,6 +85,7 @@ export const changelog: ChangelogRelease[] = [
             date: '2026-12-31',
             changes: {
               Fixed: [
+                'Updating Kite on Windows replaces the browser even when both versions have the same engine',
                 'The Android app for ARM has every fix from 30 and 31 December, which 1.0.0 left out',
               ],
             },

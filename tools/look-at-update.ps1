@@ -1,11 +1,11 @@
-param([string]$From, [string]$To)
+param([string]$From, [string]$To, [string]$New = '', [string]$Chip = 'x64', [switch]$MustWork)
 $ErrorActionPreference = 'Stop'
 $ProgressPreference = 'SilentlyContinue'
 $application = Join-Path $env:LOCALAPPDATA 'Kite\Application'
 $lines = @()
 function Get-Setup($version) {
-  $target = Join-Path $env:RUNNER_TEMP "kite-$version-windows-x64-setup.exe"
-  Invoke-WebRequest "https://github.com/RL-realhyper/kite/releases/download/v$version/kite-$version-windows-x64-setup.exe" -OutFile $target
+  $target = Join-Path $env:RUNNER_TEMP "kite-$version-windows-$Chip-setup.exe"
+  Invoke-WebRequest "https://github.com/RL-realhyper/kite/releases/download/v$version/kite-$version-windows-$Chip-setup.exe" -OutFile $target
   $target
 }
 function Read-Files {
@@ -20,7 +20,7 @@ function Compare-Files($title, $one, $two) {
   "${title}: $($different.Count) of $($two.Count) files differ, $($sizes.Count) also in size: $(($sizes | Select-Object -First 12) -join ' ')"
 }
 $old = Get-Setup $From
-$new = Get-Setup $To
+$new = if ($New) { (Resolve-Path $New).Path } else { Get-Setup $To }
 $lines += "install $From : exit $((Start-Process $old '--do-not-launch-chrome' -Wait -PassThru).ExitCode)"
 $first = Read-Files
 Remove-Item "$env:TEMP\*installer*.log" -ErrorAction SilentlyContinue
@@ -35,5 +35,8 @@ $lines += "install $To fresh : exit $((Start-Process $new '--do-not-launch-chrom
 $third = Read-Files
 $lines += Compare-Files "a fresh $To, against $From" $first $third
 $lines += "chrome.dll $From $($first['\chrome.dll']), updated $($second['\chrome.dll']), fresh $To $($third['\chrome.dll'])"
+$replaced = $second['\chrome.dll'] -eq $third['\chrome.dll']
+$lines += "the update replaced the browser: $replaced"
 $lines | Write-Output
 Write-Output "::notice title=What the update did::$(($lines -join '%0A'))"
+if ($MustWork -and -not $replaced) { Write-Output '::error title=Not updated::The old browser is still there after the update.'; exit 1 }

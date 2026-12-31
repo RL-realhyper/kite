@@ -20,6 +20,8 @@ namespace KiteSetup
         private const long SpaceNeeded = 1L << 30;
         private const uint CloseEvenIfStuck = 1;
         private const int Patience = 30;
+        private static readonly TimeSpan LongestWait = TimeSpan.FromHours(6);
+        private static readonly string[] NotNeededToRun = { "eventlog_provider.dll", "chrome_wer.dll", "vk_swiftshader_icd.json" };
 
         internal readonly string Folder;
 
@@ -66,7 +68,49 @@ namespace KiteSetup
         internal Outcome Update(Payload payload, Action<double> report)
         {
             Close();
-            return payload.Install("", report);
+            return ReplaceSameVersion("", payload, report);
+        }
+
+        internal Outcome UpdateWhenClosed(string arguments, Payload payload)
+        {
+            DateTime latest = DateTime.UtcNow + LongestWait;
+            while (Running().Length > 0 && DateTime.UtcNow < latest) Thread.Sleep(2000);
+            return ReplaceSameVersion(arguments, payload, delegate { });
+        }
+
+        private Outcome ReplaceSameVersion(string arguments, Payload payload, Action<double> report)
+        {
+            Dictionary<string, string> aside = MakeVersionsDiffer();
+            Outcome outcome = payload.Install(arguments, report);
+            if (outcome.Worked) return outcome;
+            foreach (KeyValuePair<string, string> file in aside)
+            {
+                try { if (File.Exists(file.Value) && !File.Exists(file.Key)) File.Move(file.Value, file.Key); }
+                catch (IOException) { }
+                catch (UnauthorizedAccessException) { }
+            }
+            return outcome;
+        }
+
+        private Dictionary<string, string> MakeVersionsDiffer()
+        {
+            Dictionary<string, string> aside = new Dictionary<string, string>();
+            foreach (string folder in VersionFolders())
+            {
+                foreach (string file in NotNeededToRun.Select(name => Path.Combine(folder, name)).Where(File.Exists))
+                {
+                    string kept = file + "." + Guid.NewGuid().ToString("N");
+                    try
+                    {
+                        File.Move(file, kept);
+                        aside.Add(file, kept);
+                        break;
+                    }
+                    catch (IOException) { }
+                    catch (UnauthorizedAccessException) { }
+                }
+            }
+            return aside;
         }
 
         internal Outcome Repair(Payload payload, Action<double> report)
