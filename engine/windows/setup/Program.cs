@@ -48,11 +48,22 @@ namespace KiteSetup
             }
         }
 
+        private static bool HasNewerPlan()
+        {
+            string own = Path.Combine(Here, Plan);
+            if (!File.Exists(own)) return false;
+            DateTime made = File.GetLastWriteTimeUtc(own);
+            return Directory.GetDirectories(Path.GetDirectoryName(Here))
+                .Select(folder => Path.Combine(folder, Plan))
+                .Any(plan => File.Exists(plan) && File.GetLastWriteTimeUtc(plan) > made);
+        }
+
         private static Outcome UpdateQuietly(Installed kite, string arguments, Payload payload)
         {
             FreeVersionFolder();
-            Outcome outcome = kite.UpdateWhenClosed(arguments, payload);
-            if (File.Exists(Path.Combine(Here, Plan)) && File.Exists(Path.Combine(Here, OpenAgain)))
+            Outcome outcome = kite.UpdateWhenClosed(arguments, payload, HasNewerPlan);
+            bool wanted = File.Exists(Path.Combine(Here, Plan)) && File.Exists(Path.Combine(Here, OpenAgain));
+            if (wanted && !kite.WasReopened && !kite.IsRunning)
             {
                 Process.Start(new ProcessStartInfo(kite.Program, "--restore-last-session") { UseShellExecute = false, WorkingDirectory = kite.Folder });
             }

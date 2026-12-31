@@ -12,6 +12,7 @@ namespace KiteSetup
     internal sealed class Outcome
     {
         internal bool Worked;
+        internal bool Replaced;
         internal int Code;
         internal string Reason = "";
 

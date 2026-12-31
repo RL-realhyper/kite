@@ -28,7 +28,7 @@ if (onWindows) {
   program = join(process.env.LOCALAPPDATA, 'Kite', 'Application', 'chrome.exe');
 } else chmodSync(program, 0o755);
 
-const installing = () => (onWindows ? execFileSync('powershell', ['-NoProfile', '-Command', "Get-CimInstance Win32_Process | Where-Object { $_.Name -match '^(kite-update|setup|kite-[0-9].*setup)' } | ForEach-Object { $_.Name }"], { encoding: 'utf8' }).split(/\r?\n/).filter(Boolean) : []);
+const installing = () => (onWindows ? execFileSync('powershell', ['-NoProfile', '-Command', "Get-CimInstance Win32_Process | Where-Object { $_.Name -match '^(kite-update|kite-installer|setup|kite-[0-9].*setup)' } | ForEach-Object { $_.Name }"], { encoding: 'utf8' }).split(/\r?\n/).filter(Boolean) : []);
 const open = () => spawn(program, ['--no-first-run', `--remote-debugging-port=${PORT}`, `--user-data-dir=${profile}`, 'about:blank'], { detached: true, stdio: 'ignore' }).unref();
 const isOpen = () => fetch(`http://127.0.0.1:${PORT}/json/version`).then((answer) => answer.json()).catch(() => null);
 
@@ -97,12 +97,13 @@ if (from !== to && found) {
   let now = await version();
   if (manner !== 'patient' && now !== to) {
     console.log(`opened too soon, still ${now}`);
-    await until(() => !installing().length, 420);
+    await until(() => !installing().some((name) => /^(kite-installer|setup)/.test(name)), 420);
     const during = await version();
     check('Kite keeps working while the installer runs', during === from || during === to, during);
     await call((await isOpen()).webSocketDebuggerUrl, 'Browser.close').catch(() => {});
     await until(async () => !(await isOpen()), 60);
     await sleep(5000);
+    check('The update finishes after Kite closes again', await until(() => !installing().length, 420));
     open();
     await until(isOpen, 90);
     now = await version();

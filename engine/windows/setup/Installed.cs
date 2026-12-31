@@ -20,7 +20,8 @@ namespace KiteSetup
         private const long SpaceNeeded = 1L << 30;
         private const uint CloseEvenIfStuck = 1;
         private const int Patience = 30;
-        private static readonly TimeSpan LongestWait = TimeSpan.FromHours(6);
+        private static readonly TimeSpan LongestWait = TimeSpan.FromHours(20);
+        private const int MostFailures = 3;
         private static readonly string[] NotNeededToRun = { "eventlog_provider.dll", "chrome_wer.dll", "vk_swiftshader_icd.json" };
 
         internal readonly string Folder;
@@ -29,6 +30,8 @@ namespace KiteSetup
 
         internal string Home { get { return Path.GetDirectoryName(Folder); } }
         internal string Program { get { return Path.Combine(Folder, "chrome.exe"); } }
+        internal bool IsRunning { get { return Running().Length > 0; } }
+        internal bool WasReopened { get; private set; }
 
         internal static Installed Find()
         {
@@ -71,18 +74,29 @@ namespace KiteSetup
             return ReplaceSameVersion("", payload, report);
         }
 
-        internal Outcome UpdateWhenClosed(string arguments, Payload payload)
+        internal Outcome UpdateWhenClosed(string arguments, Payload payload, Func<bool> isOutdated)
         {
             DateTime latest = DateTime.UtcNow + LongestWait;
-            while (Running().Length > 0 && DateTime.UtcNow < latest) Thread.Sleep(2000);
-            return ReplaceSameVersion(arguments, payload, delegate { });
+            for (int failures = 0; ;)
+            {
+                while (IsRunning && DateTime.UtcNow < latest) Thread.Sleep(2000);
+                if (isOutdated()) return Failed("A newer update is already waiting.");
+                Outcome outcome = ReplaceSameVersion(arguments, payload, delegate { });
+                if (outcome.Replaced) return outcome;
+                bool reopened = IsRunning;
+                WasReopened |= reopened;
+                if (!reopened) failures++;
+                if (outcome.IsFinal || failures == MostFailures || DateTime.UtcNow >= latest) return outcome;
+            }
         }
 
         private Outcome ReplaceSameVersion(string arguments, Payload payload, Action<double> report)
         {
+            string[] before = VersionFolders();
             Dictionary<string, string> aside = MakeVersionsDiffer();
             Outcome outcome = payload.Install(arguments, report);
-            if (outcome.Worked) return outcome;
+            outcome.Replaced = outcome.Worked && (!aside.Values.Any(File.Exists) || VersionFolders().Except(before).Any());
+            if (outcome.Replaced) return outcome;
             foreach (KeyValuePair<string, string> file in aside)
             {
                 try { if (File.Exists(file.Value) && !File.Exists(file.Key)) File.Move(file.Value, file.Key); }

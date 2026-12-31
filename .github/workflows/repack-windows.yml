@@ -60,13 +60,15 @@ jobs:
           compression-level: 0
           retention-days: 14
   test:
-    name: Update on ${{ matrix.chip }}
+    name: Update on ${{ matrix.chip }}, ${{ matrix.manner }}
     needs: make
     runs-on: ${{ matrix.os }}
     timeout-minutes: 25
     strategy:
       fail-fast: false
       matrix:
+        chip: [x64, arm64]
+        manner: [patient, hurried]
         include:
           - { chip: x64, os: windows-2022 }
           - { chip: arm64, os: windows-11-arm }
@@ -80,7 +82,7 @@ jobs:
           path: made
       - name: Update from 1.0.0
         shell: powershell
-        run: tools/look-at-update.ps1 -From 1.0.0 -To ${{ needs.make.outputs.version }} -Chip ${{ matrix.chip }} -New (Get-Item made/*-${{ matrix.chip }}-setup.exe).FullName -MustWork -AsKiteDoes
+        run: tools/look-at-update.ps1 -From 1.0.0 -To ${{ needs.make.outputs.version }} -Chip ${{ matrix.chip }} -New (Get-Item made/*-${{ matrix.chip }}-setup.exe).FullName -MustWork -AsKiteDoes -Hurried:('${{ matrix.manner }}' -eq 'hurried')
   swap:
     name: Replace files
     needs: [make, test]
