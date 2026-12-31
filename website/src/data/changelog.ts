@@ -22,6 +22,30 @@ export interface ChangelogRelease {
 
 export const changelog: ChangelogRelease[] = [
   {
+    version: '1.0.2',
+    status: 'In development',
+    date: '2026-12-31',
+    categories: [
+      {
+        id: 'builds',
+        title: 'Builds and source code',
+        summary: 'How Kite is built for Windows, macOS, Linux and Android, the Beta and Nightly channels, and the source code.',
+        icon: 'tools',
+        days: [
+          {
+            date: '2026-12-31',
+            changes: {
+              Changed: [
+                'Kite looks for a new version every hour instead of once a day, so updates arrive soon after they’re released',
+                'An update that couldn’t be installed is downloaded again after a day at the earliest, so it doesn’t use up your data',
+              ],
+            },
+          },
+        ],
+      },
+    ],
+  },
+  {
     version: '1.0.1',
     status: 'Released',
     date: '2026-12-31',

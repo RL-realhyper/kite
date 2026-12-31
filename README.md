@@ -70,7 +70,7 @@ The VPN, sync and YouTube blocking are written but haven’t been tested in a fi
 
 Kite is written to contact only two places by itself:
 
-- **Our website**, once a day, to see if there’s a new version. New versions come from GitHub. You can turn this off.
+- **Our website**, once a day up to Kite 1.0.1 and every hour from 1.0.2, to see if there’s a new version. New versions come from GitHub. You can turn this off.
 - **Your search engine**, for suggestions while you type in the address bar. No cookies are sent, private windows never ask, and one switch turns it off.
 
 Everything else starts with something you do: Mullvad when you sign in to the VPN, Google’s store when you use its extensions, Mullvad’s or Quad9’s encrypted DNS when you pick one, Unsplash when you choose daily photos, the Wayback Machine when you ask for an older copy, and GitHub for the files of a language you translate. We haven’t measured this in a finished build yet.

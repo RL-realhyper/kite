@@ -39,6 +39,8 @@ namespace kite {
 namespace {
 
 constexpr char kCheckedPrefName[] = "kite.updates.checked";
+constexpr char kFetchedPrefName[] = "kite.updates.fetched";
+constexpr char kFetchedAtPrefName[] = "kite.updates.fetched_at";
 constexpr char kTellPrefName[] = "kite.updates.tell";
 constexpr char kInstallPrefName[] = "kite.updates.install";
 constexpr char kSite[] = "https://getkite.pages.dev/";
@@ -49,8 +51,9 @@ constexpr char kAsksFirst[] = "confirm";
 constexpr char kAsksFirst[] = "password";
 #endif
 constexpr base::TimeDelta kFirstCheck = base::Minutes(2);
-constexpr base::TimeDelta kBetweenLooks = base::Hours(1);
-constexpr base::TimeDelta kBetweenChecks = base::Hours(24);
+constexpr base::TimeDelta kBetweenLooks = base::Minutes(15);
+constexpr base::TimeDelta kBetweenChecks = base::Hours(1);
+constexpr base::TimeDelta kBetweenSameDownloads = base::Hours(24);
 
 constexpr net::NetworkTrafficAnnotationTag kTraffic =
     net::DefineNetworkTrafficAnnotation("kite_updates", R"(
@@ -59,7 +62,7 @@ constexpr net::NetworkTrafficAnnotationTag kTraffic =
         description:
           "Reads the signed list of Kite versions from Kite's website and "
           "downloads the new version from GitHub."
-        trigger: "Once a day, or when the user checks for updates."
+        trigger: "Once an hour, or when the user checks for updates."
         data: "None."
         destination: WEBSITE
       }
@@ -72,6 +75,18 @@ constexpr net::NetworkTrafficAnnotationTag kTraffic =
 bool Wants(const char* name) {
   Profile* profile = ProfileManager::GetLastUsedProfileIfLoaded();
   return profile && profile->GetPrefs()->GetBoolean(name);
+}
+
+bool IsRecent(const char* name, base::TimeDelta limit) {
+  const base::TimeDelta since =
+      base::Time::Now() - g_browser_process->local_state()->GetTime(name);
+  return since >= base::TimeDelta() && since < limit;
+}
+
+bool WasJustFetched(const std::string& version) {
+  return g_browser_process->local_state()->GetString(kFetchedPrefName) ==
+             version &&
+         IsRecent(kFetchedAtPrefName, kBetweenSameDownloads);
 }
 
 std::unique_ptr<network::SimpleURLLoader> LoaderFor(const GURL& address) {
@@ -114,6 +129,8 @@ UpdateService& UpdateService::Get() {
 
 void UpdateService::RegisterPrefs(PrefRegistrySimple* registry) {
   registry->RegisterTimePref(kCheckedPrefName, base::Time());
+  registry->RegisterStringPref(kFetchedPrefName, std::string());
+  registry->RegisterTimePref(kFetchedAtPrefName, base::Time());
 }
 
 void UpdateService::Start() {
@@ -161,12 +178,8 @@ bool UpdateService::IsBusy() const {
 }
 
 void UpdateService::CheckIfDue() {
-  const base::Time checked =
-      g_browser_process->local_state()->GetTime(kCheckedPrefName);
-  const base::TimeDelta since = base::Time::Now() - checked;
   if (IsBusy() || (BUILDFLAG(IS_ANDROID) && IsOffering()) ||
-      !Wants(kTellPrefName) ||
-      (since >= base::TimeDelta() && since < kBetweenChecks)) {
+      !Wants(kTellPrefName) || IsRecent(kCheckedPrefName, kBetweenChecks)) {
     return;
   }
   wanted_ = false;
@@ -245,7 +258,7 @@ void UpdateService::OnLooked(const std::string& problem, base::Value result) {
   size_ = static_cast<int64_t>(offer->FindDouble("size").value_or(0));
   automatic_ = offer->FindBool("automatic").value_or(false);
   password_ = offer->FindBool("password").value_or(false);
-  if (automatic_ && Wants(kInstallPrefName)) {
+  if (automatic_ && Wants(kInstallPrefName) && !WasJustFetched(version_)) {
     Download();
     return;
   }
@@ -306,6 +319,9 @@ void UpdateService::OnDownloaded(base::FilePath file) {
     SetState("problem", "offline");
     return;
   }
+  g_browser_process->local_state()->SetString(kFetchedPrefName, version_);
+  g_browser_process->local_state()->SetTime(kFetchedAtPrefName,
+                                            base::Time::Now());
   SetState("installing");
   base::DictValue details = List();
   details.Set("file", file.AsUTF8Unsafe());
