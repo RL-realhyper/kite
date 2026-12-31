@@ -1,7 +1,9 @@
 package install
 
 import (
+	"os"
 	"os/exec"
+	"path/filepath"
 	"syscall"
 )
 
@@ -14,6 +16,7 @@ const (
 
 func startAlone(program string, arguments ...string) error {
 	command := exec.Command(program, arguments...)
+	command.Dir = filepath.Dir(program)
 	command.SysProcAttr = &syscall.SysProcAttr{HideWindow: true, CreationFlags: detachedProcess | newProcessGroup}
 	if err := command.Start(); err != nil {
 		return err
@@ -32,6 +35,7 @@ func waitFor(process int) {
 
 func runQuietly(program string, arguments ...string) error {
 	command := exec.Command(program, arguments...)
+	command.Dir = os.TempDir()
 	command.SysProcAttr = &syscall.SysProcAttr{HideWindow: true, CreationFlags: noWindow}
 	return command.Run()
 }

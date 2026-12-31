@@ -21,4 +21,4 @@ jobs:
           persist-credentials: false
       - name: Compare files
         shell: powershell
-        run: tools/look-at-update.ps1 -From 1.0.0 -To 1.0.1
+        run: tools/look-at-update.ps1 -From 1.0.0 -To 1.0.1 -AsKiteDoes

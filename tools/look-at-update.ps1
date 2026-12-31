@@ -1,4 +1,4 @@
-param([string]$From, [string]$To, [string]$New = '', [string]$Chip = 'x64', [switch]$MustWork)
+param([string]$From, [string]$To, [string]$New = '', [string]$Chip = 'x64', [switch]$MustWork, [switch]$AsKiteDoes)
 $ErrorActionPreference = 'Stop'
 $ProgressPreference = 'SilentlyContinue'
 $application = Join-Path $env:LOCALAPPDATA 'Kite\Application'
@@ -24,7 +24,30 @@ $new = if ($New) { (Resolve-Path $New).Path } else { Get-Setup $To }
 $lines += "install $From : exit $((Start-Process $old '--do-not-launch-chrome' -Wait -PassThru).ExitCode)"
 $first = Read-Files
 Remove-Item "$env:TEMP\*installer*.log" -ErrorAction SilentlyContinue
-$lines += "install $To over it : exit $((Start-Process $new '--do-not-launch-chrome','--verbose-logging' -Wait -PassThru).ExitCode)"
+function Update-AsKiteDoes {
+  $folder = Get-ChildItem $application -Directory | Where-Object Name -match '^\d+(\.\d+){3}$' | Select-Object -First 1 -ExpandProperty FullName
+  $plan = Join-Path $env:LOCALAPPDATA "kite-update\$([Guid]::NewGuid().ToString('N').Substring(0, 16))"
+  New-Item -ItemType Directory $plan -Force | Out-Null
+  $setup = Join-Path $plan "kite-$To-windows-$Chip-setup.exe"
+  Copy-Item $new $setup
+  Copy-Item (Join-Path $folder 'kite-update.exe') $plan
+  $program = Join-Path $application 'chrome.exe'
+  [IO.File]::WriteAllText((Join-Path $plan 'plan.json'), (@{ kind = 'setup'; target = $program; program = $program; file = $setup; browser = 0 } | ConvertTo-Json))
+  New-Item -ItemType File (Join-Path $plan 'relaunch') | Out-Null
+  $watch = [Diagnostics.Stopwatch]::StartNew()
+  Start-Process (Join-Path $plan 'kite-update.exe') -ArgumentList 'apply', "`"$plan`"" -WorkingDirectory $folder
+  do {
+    Start-Sleep 2
+    $busy = @(Get-Process | Where-Object { $_.ProcessName -match '^(kite-update|kite-installer|setup|kite-[0-9].*setup)$' })
+  } while ($busy.Count -and $watch.Elapsed.TotalSeconds -lt 300)
+  Start-Sleep 6
+  $open = @(Get-Process chrome -ErrorAction SilentlyContinue | Where-Object { $_.Path -eq $program }).Count -gt 0
+  Get-Process chrome -ErrorAction SilentlyContinue | Where-Object { $_.Path -eq $program } | Stop-Process -Force
+  Start-Sleep 3
+  "update to $To the way Kite does it : $([int]$watch.Elapsed.TotalSeconds) s, Kite opened again: $open"
+}
+if ($AsKiteDoes) { $lines += Update-AsKiteDoes }
+else { $lines += "install $To over it : exit $((Start-Process $new '--do-not-launch-chrome','--verbose-logging' -Wait -PassThru).ExitCode)" }
 $second = Read-Files
 $lines += Compare-Files 'after the update, against before' $first $second
 $logs = @(Get-ChildItem $env:TEMP -Filter '*nstaller*.log' -ErrorAction SilentlyContinue)

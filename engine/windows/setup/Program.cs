@@ -1,4 +1,7 @@
 using System;
+using System.ComponentModel;
+using System.Diagnostics;
+using System.IO;
 using System.Linq;
 using System.Reflection;
 using System.Threading;
@@ -22,6 +25,40 @@ namespace KiteSetup
         private const string MoveOption = "--move-to=";
         private const string QuietOption = "--do-not-launch-chrome";
 
+        private const string WaitingHelper = "kite-update";
+        private const string Plan = "plan.json";
+        private const string OpenAgain = "relaunch";
+
+        private static readonly string Here = Path.GetDirectoryName(Assembly.GetExecutingAssembly().Location);
+
+        private static void FreeVersionFolder()
+        {
+            Directory.SetCurrentDirectory(Path.GetTempPath());
+            if (!File.Exists(Path.Combine(Here, Plan))) return;
+            foreach (Process helper in Process.GetProcessesByName(WaitingHelper))
+            {
+                try
+                {
+                    if (!Path.GetDirectoryName(helper.MainModule.FileName).Equals(Here, StringComparison.OrdinalIgnoreCase)) continue;
+                    helper.Kill();
+                    helper.WaitForExit(5000);
+                }
+                catch (Win32Exception) { }
+                catch (InvalidOperationException) { }
+            }
+        }
+
+        private static Outcome UpdateQuietly(Installed kite, string arguments, Payload payload)
+        {
+            FreeVersionFolder();
+            Outcome outcome = kite.UpdateWhenClosed(arguments, payload);
+            if (File.Exists(Path.Combine(Here, Plan)) && File.Exists(Path.Combine(Here, OpenAgain)))
+            {
+                Process.Start(new ProcessStartInfo(kite.Program, "--restore-last-session") { UseShellExecute = false, WorkingDirectory = kite.Folder });
+            }
+            return outcome;
+        }
+
         private static string ArgumentsAsTyped()
         {
             string line = Environment.CommandLine.TrimStart();
@@ -41,7 +78,7 @@ namespace KiteSetup
                 Outcome outcome = kite == null
                     ? payload.Install(arguments, delegate { })
                     : place == null
-                        ? kite.UpdateWhenClosed(arguments, payload)
+                        ? UpdateQuietly(kite, arguments, payload)
                         : kite.MoveTo(Installed.HomeIn(place.Substring(MoveOption.Length)), payload, delegate { });
                 return outcome.Worked ? 0 : outcome.Code;
             }

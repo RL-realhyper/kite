@@ -80,7 +80,7 @@ jobs:
           path: made
       - name: Update from 1.0.0
         shell: powershell
-        run: tools/look-at-update.ps1 -From 1.0.0 -To ${{ needs.make.outputs.version }} -Chip ${{ matrix.chip }} -New (Get-Item made/*-${{ matrix.chip }}-setup.exe).FullName -MustWork
+        run: tools/look-at-update.ps1 -From 1.0.0 -To ${{ needs.make.outputs.version }} -Chip ${{ matrix.chip }} -New (Get-Item made/*-${{ matrix.chip }}-setup.exe).FullName -MustWork -AsKiteDoes
   swap:
     name: Replace files
     needs: [make, test]
