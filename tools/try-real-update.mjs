@@ -6,7 +6,7 @@ import { join } from 'node:path';
 import { setTimeout as sleep } from 'node:timers/promises';
 import { READ_PAGE } from './read-page.mjs';
 
-const [from, to] = process.argv.slice(2);
+const [from, to, manner = 'patient'] = process.argv.slice(2);
 const PORT = 9447;
 const onWindows = process.platform === 'win32';
 const file = onWindows ? 'windows-x64-setup.exe' : 'x86_64.AppImage';
@@ -28,6 +28,7 @@ if (onWindows) {
   program = join(process.env.LOCALAPPDATA, 'Kite', 'Application', 'chrome.exe');
 } else chmodSync(program, 0o755);
 
+const installing = () => (onWindows ? execFileSync('powershell', ['-NoProfile', '-Command', "Get-CimInstance Win32_Process | Where-Object { $_.Name -match '^(kite-update|setup|kite-[0-9].*setup)' } | ForEach-Object { $_.Name }"], { encoding: 'utf8' }).split(/\r?\n/).filter(Boolean) : []);
 const open = () => spawn(program, ['--no-first-run', `--remote-debugging-port=${PORT}`, `--user-data-dir=${profile}`, 'about:blank'], { detached: true, stdio: 'ignore' }).unref();
 const isOpen = () => fetch(`http://127.0.0.1:${PORT}/json/version`).then((answer) => answer.json()).catch(() => null);
 
@@ -78,19 +79,39 @@ if (from !== to && found) {
   const before = onWindows ? '' : sha(program);
   await call((await isOpen()).webSocketDebuggerUrl, 'Browser.close').catch(() => {});
   check('Kite closes', await until(async () => !(await isOpen()), 60));
-  await sleep(onWindows ? 60000 : 20000);
+  if (onWindows) {
+    const closed = Date.now();
+    const seen = new Set();
+    if (manner === 'patient') {
+      await sleep(3000);
+      const done = await until(() => { const names = installing(); names.forEach((name) => seen.add(name)); return !names.length; }, 420);
+      check('The installer finishes', done, `${Math.round((Date.now() - closed) / 1000)} s after closing, saw ${[...seen].join(', ') || 'nothing'}`);
+    } else await sleep(8000);
+  } else await sleep(20000);
   if (!onWindows) {
     const listed = (await (await fetch(`${address(to)}/SHA256SUMS-linux`)).text()).split('\n').find((line) => line.endsWith(`kite-${to}-${file}`))?.split(' ')[0];
     check('The file was replaced by the published one', sha(program) !== before && sha(program) === listed);
   }
   if (!(await isOpen())) open();
   check('Kite opens again', await until(isOpen, 90));
-  const now = await version();
+  let now = await version();
+  if (manner !== 'patient' && now !== to) {
+    console.log(`opened too soon, still ${now}`);
+    await until(() => !installing().length, 420);
+    const during = await version();
+    check('Kite keeps working while the installer runs', during === from || during === to, during);
+    await call((await isOpen()).webSocketDebuggerUrl, 'Browser.close').catch(() => {});
+    await until(async () => !(await isOpen()), 60);
+    await sleep(5000);
+    open();
+    await until(isOpen, 90);
+    now = await version();
+  }
   check(`It is ${to} now`, now === to, now);
 }
 await call((await isOpen())?.webSocketDebuggerUrl ?? '', 'Browser.close').catch(() => {});
 mkdirSync('shots', { recursive: true });
 writeFileSync('shots/real-update.txt', `${results.join('\n')}\n`);
 const failed = results.some((line) => line.startsWith('NOT'));
-console.log(`::${failed ? 'error' : 'notice'} title=From ${from} to ${to} on ${process.platform}::${results.join('%0A')}`);
+console.log(`::${failed ? 'error' : 'notice'} title=From ${from} to ${to} on ${process.platform}, ${manner}::${results.join('%0A')}`);
 process.exit(failed ? 1 : 0);

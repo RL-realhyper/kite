@@ -15,13 +15,17 @@ concurrency:
 
 jobs:
   update:
-    name: Update on ${{ matrix.os }}
+    name: ${{ matrix.os }}, ${{ matrix.manner }}
     runs-on: ${{ matrix.os }}
     timeout-minutes: 25
     strategy:
       fail-fast: false
       matrix:
         os: [windows-2022, ubuntu-latest]
+        manner: [patient, hurried]
+        exclude:
+          - os: ubuntu-latest
+            manner: hurried
     defaults:
       run:
         shell: bash
@@ -42,7 +46,7 @@ jobs:
         run: |
           read -r from to _ < <(tail -n 1 engine/rebuild/update.txt)
           if [ "${RUNNER_OS}" = Linux ]; then
-            xvfb-run -a -s "-screen 0 1280x860x24" node tools/try-real-update.mjs "${from}" "${to}"
+            xvfb-run -a -s "-screen 0 1280x860x24" node tools/try-real-update.mjs "${from}" "${to}" "${{ matrix.manner }}"
           else
-            node tools/try-real-update.mjs "${from}" "${to}"
+            node tools/try-real-update.mjs "${from}" "${to}" "${{ matrix.manner }}"
           fi
