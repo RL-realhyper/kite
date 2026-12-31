@@ -36,3 +36,4 @@
 52861362208 2026-12-31 only small api 36: small screen
 52871978152 2026-12-31: the finished app
 52871978152 2026-12-31 only phone api 29,30,31,34: older phones
+52871978152 2026-12-31 only tablet api 29,31,34: older tablets
