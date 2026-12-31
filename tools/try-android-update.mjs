@@ -124,8 +124,8 @@ if (row) {
       if (!mayInstall()) await tap(toggle, 2500);
       note(`Allowed this source: ${mayInstall()}`);
       note(`Kite ${running() ? 'still runs' : 'was closed by Android'} after allowing`);
-      shell('input keyevent 4');
-      await sleep(2500);
+      await sleep(3000);
+      if (!nodes().some(({ owner }) => /packageinstaller/.test(owner))) { note('Went back'); shell('input keyevent 4'); await sleep(2500); }
     } else if (find(list, /^settings$/i) && UNKNOWN_APPS.test(all)) { note('Pressed Settings'); await press(/^settings$/i, 3000); }
     else { look(`waiting-${turn}`, list); await sleep(6000); }
   }

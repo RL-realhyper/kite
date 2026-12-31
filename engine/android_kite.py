@@ -750,6 +750,13 @@ KITE_FEED_COLOUR = """    private void setBackgroundColor(@ColorInt int backgrou
 """
 
 JAVA_EDITS = {
+    f"{CHROME_JAVA}/upgrade/PackageReplacedBroadcastReceiver.java": [
+        (
+            "        final PendingResult result = goAsync();\n",
+            "        org.chromium.chrome.browser.kite.KiteUpdater.sayDone(context);\n\n"
+            "        final PendingResult result = goAsync();\n",
+        ),
+    ],
     f"{CHROME_JAVA}/tabmodel/ChromeTabCreator.java": [
         (
             "            } else if ((!openInForeground && SysUtils.isLowEndDevice())\n"

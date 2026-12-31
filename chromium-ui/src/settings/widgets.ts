@@ -240,7 +240,7 @@ export class FilterLists extends PrefWidget {
     const on = this.list('shield.lists');
     return html`${LISTS.map(([id, name, what]) => html`<div class="row"><span class="grow"><div class="label">${name}</div><div class="muted">${what}</div></span>
       <kite-switch label=${name} ?checked=${on.includes(id)} @change=${(e: CustomEvent) => this.set('shield.lists', e.detail ? [...on, id] : on.filter((x) => x !== id))}></kite-switch></div>`)}
-      <p class="muted">Lists update quietly from Kite’s own servers and are signature-checked.</p>`;
+      <p class="muted">The lists come with Kite. Nothing is downloaded for them while you browse.</p>`;
   }
 }
 

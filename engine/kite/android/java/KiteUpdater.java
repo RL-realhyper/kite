@@ -1,5 +1,8 @@
 package org.chromium.chrome.browser.kite;
 
+import android.app.Notification;
+import android.app.NotificationChannel;
+import android.app.NotificationManager;
 import android.app.PendingIntent;
 import android.content.BroadcastReceiver;
 import android.content.Context;
@@ -14,6 +17,7 @@ import org.chromium.base.IntentUtils;
 import org.chromium.base.task.PostTask;
 import org.chromium.base.task.TaskTraits;
 import org.chromium.build.annotations.NullMarked;
+import org.chromium.chrome.R;
 
 import java.io.File;
 import java.io.FileInputStream;
@@ -22,12 +26,40 @@ import java.io.InputStream;
 import java.io.OutputStream;
 
 @NullMarked
-class KiteUpdater {
+public class KiteUpdater {
     private static final int COPY_BYTES = 1 << 16;
+    private static final String DONE = "kite_updated";
 
     private static boolean sListening;
 
     private KiteUpdater() {}
+
+    public static void sayDone(Context context) {
+        NotificationManager notices = context.getSystemService(NotificationManager.class);
+        Intent open = context.getPackageManager().getLaunchIntentForPackage(context.getPackageName());
+        if (notices == null || open == null || !notices.areNotificationsEnabled()) return;
+        notices.createNotificationChannel(
+                new NotificationChannel(
+                        DONE,
+                        context.getString(R.string.kite_updated_channel),
+                        NotificationManager.IMPORTANCE_DEFAULT));
+        notices.notify(
+                DONE,
+                0,
+                new Notification.Builder(context, DONE)
+                        .setSmallIcon(R.drawable.kite_update)
+                        .setContentTitle(context.getString(R.string.kite_updated))
+                        .setContentText(context.getString(R.string.kite_updated_note))
+                        .setContentIntent(
+                                PendingIntent.getActivity(
+                                        context,
+                                        0,
+                                        open,
+                                        PendingIntent.FLAG_UPDATE_CURRENT
+                                                | PendingIntent.FLAG_IMMUTABLE))
+                        .setAutoCancel(true)
+                        .build());
+    }
 
     static void install(String path) {
         listen();

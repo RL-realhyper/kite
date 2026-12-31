@@ -18,6 +18,8 @@ test('every step of an update has a text and the right button', () => {
   assert.match(updateText(update('downloading')), /0\.1\.0-beta\.2.*40/);
   assert.match(updateText(update('problem', 'bad_signature')), /wasn’t signed by Kite/);
   assert.match(updateText(update('problem', 'helper_problem')), /didn’t work/);
+  assert.doesNotMatch(updateText(update('available'), false), /Android/);
+  for (const state of ['available', 'installing']) assert.match(updateText(update(state), true), /0\.1\.0-beta\.2.*Android.*open it again/);
 });
 
 test('the release list is signed with the key that is inside Kite', () => {
