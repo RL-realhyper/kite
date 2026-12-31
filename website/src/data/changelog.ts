@@ -27,6 +27,22 @@ export const changelog: ChangelogRelease[] = [
     date: '2026-12-31',
     categories: [
       {
+        id: 'downloads',
+        title: 'Downloads',
+        summary: 'The downloads page and its live speeds.',
+        icon: 'downloads',
+        days: [
+          {
+            date: '2026-12-31',
+            changes: {
+              Fixed: [
+                'On computers the downloads panel shows your downloads again. Before, the list could shrink until nothing was left of it',
+              ],
+            },
+          },
+        ],
+      },
+      {
         id: 'builds',
         title: 'Builds and source code',
         summary: 'How Kite is built for Windows, macOS, Linux and Android, the Beta and Nightly channels, and the source code.',

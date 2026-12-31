@@ -28,6 +28,7 @@ export class DownloadsBubble extends LitElement {
     .pill { all: unset; flex: none; cursor: pointer; padding: 8px 12px; border-radius: 999px; font: 600 12.5px/1 var(--kite-font-family-ui); background: var(--kite-theme-bg-surface-strong); box-shadow: inset 0 0 0 1px var(--kite-theme-border-subtle); }
     .pill:hover { box-shadow: inset 0 0 0 1px var(--kite-theme-accent-default); }
     ul { list-style: none; margin: 8px 0 0; padding: 0; max-height: min(560px, calc(100vh - 230px)); overflow-y: auto; }
+    :host([framed]) ul { max-height: 470px; }
     ul::-webkit-scrollbar { width: 6px; }
     ul::-webkit-scrollbar-thumb { border-radius: 3px; background: color-mix(in srgb, var(--kite-theme-text-secondary) 45%, transparent); }
     li { display: grid; grid-template-columns: 40px minmax(0, 1fr) auto; align-items: center; column-gap: 12px; padding: 8px 4px 8px 6px; border-radius: 16px; transition: background var(--kite-motion-duration-fast); }
