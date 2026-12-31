@@ -92,6 +92,22 @@ export const changelog: ChangelogRelease[] = [
           },
         ],
       },
+      {
+        id: 'website',
+        title: 'Website',
+        summary: 'The download page, docs, changelog and the rest of this site.',
+        icon: 'globe',
+        days: [
+          {
+            date: '2027-01-01',
+            changes: {
+              Added: [
+                'The website celebrates New Year until 15 January, with fireworks, a city at midnight and a party hat for the kite',
+              ],
+            },
+          },
+        ],
+      },
     ],
   },
   {
