@@ -126,6 +126,7 @@ export const changelog: ChangelogRelease[] = [
             changes: {
               Fixed: [
                 'Kite on Windows really changes to the new version when it updates itself',
+                'Windows: an update also installs when you opened Kite again before it was finished. It waits until you close Kite',
                 'The Android app for ARM has every fix from 30 and 31 December, which 1.0.0 left out',
               ],
             },
