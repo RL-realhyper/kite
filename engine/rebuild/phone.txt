@@ -43,3 +43,4 @@
 52961747357 2026-12-31 only phone api 29,30,31,34: older phones
 52961747357 2026-12-31 only tablet api 29,31,34: older tablets
 52961747357 2026-12-31 only small api 29,36: small screen
+53043678445 2026-12-31 : everything
