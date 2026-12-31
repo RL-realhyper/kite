@@ -27,22 +27,6 @@ export const changelog: ChangelogRelease[] = [
     date: '2026-12-31',
     categories: [
       {
-        id: 'tabs',
-        title: 'Tabs and windows',
-        summary: 'The tab strip, tab groups, sidebar, private windows and crash restore.',
-        icon: 'tab',
-        days: [
-          {
-            date: '2026-12-31',
-            changes: {
-              Fixed: [
-                'Android tablets: the buttons at the bottom of the sidebar stay above the taskbar, also after switching between light and dark',
-              ],
-            },
-          },
-        ],
-      },
-      {
         id: 'settings',
         title: 'Settings and personalization',
         summary: 'Settings, themes, accessibility, languages and importing from other browsers.',
@@ -53,6 +37,7 @@ export const changelog: ChangelogRelease[] = [
             changes: {
               Fixed: [
                 'Settings no longer says that the filter lists update from Kite’s servers. They come with Kite',
+                'Android: opening the page zoom at an unlucky moment no longer closes Kite',
               ],
             },
           },

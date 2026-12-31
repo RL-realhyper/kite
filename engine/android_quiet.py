@@ -4,6 +4,16 @@ TIPS = "chrome/browser/educational_tip/java/src/org/chromium/chrome/browser/educ
 HELP = "chrome/browser/user_education/java/src/org/chromium/chrome/browser/user_education"
 TABS = "chrome/android/features/tab_ui/java/src/org/chromium/chrome/browser/tasks/tab_management"
 
+ALWAYS_A_PROFILE = (
+    "                                if (profile == null) {\n"
+    "                                    profile =\n"
+    "                                            org.chromium.chrome.browser.profiles.ProfileManager\n"
+    "                                                    .getLastUsedRegularProfile();\n"
+    "                                }\n"
+)
+ZOOM_OF_PROFILE = "                                return profile.getOriginalProfile();\n"
+ZOOM_LISTENER = "                                HostZoomListenerFactory.getForProfile(profile.getOriginalProfile())\n                                        .addObserver(observer);\n"
+
 JAVA = {}
 
 FILES = {}
@@ -79,6 +89,10 @@ EDITS = {
             "    }\n\n"
             "    private @ColorInt int calculateDefaultStatusBarColor() {\n",
         ),
+    ],
+    f"{CHROME}/ui/RootUiCoordinator.java": [
+        ("                                assumeNonNull(profile);\n" + ending, ALWAYS_A_PROFILE + ending)
+        for ending in (ZOOM_OF_PROFILE, ZOOM_LISTENER)
     ],
     f"{CHROME}/tabbed_mode/TabbedRootUiCoordinator.java": [
         (
