@@ -1,0 +1,48 @@
+name: Real update
+
+on:
+  workflow_dispatch:
+  push:
+    branches: [main]
+    paths:
+      - engine/rebuild/update.txt
+
+permissions:
+  contents: read
+
+concurrency:
+  group: try-update
+
+jobs:
+  update:
+    name: Update on ${{ matrix.os }}
+    runs-on: ${{ matrix.os }}
+    timeout-minutes: 25
+    strategy:
+      fail-fast: false
+      matrix:
+        os: [windows-2022, ubuntu-latest]
+    defaults:
+      run:
+        shell: bash
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          persist-credentials: false
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 24
+      - name: Prepare Linux
+        if: runner.os == 'Linux'
+        run: |
+          sudo apt-get update -qq
+          sudo apt-get install -y -qq xvfb openbox libfuse2t64 libnss3 libasound2t64 libgtk-3-0t64 libgbm1 > /dev/null
+          sudo sysctl -q kernel.apparmor_restrict_unprivileged_userns=0 || true
+      - name: Update Kite
+        run: |
+          read -r from to _ < <(tail -n 1 engine/rebuild/update.txt)
+          if [ "${RUNNER_OS}" = Linux ]; then
+            xvfb-run -a -s "-screen 0 1280x860x24" node tools/try-real-update.mjs "${from}" "${to}"
+          else
+            node tools/try-real-update.mjs "${from}" "${to}"
+          fi
