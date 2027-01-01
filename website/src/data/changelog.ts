@@ -49,23 +49,6 @@ export const changelog: ChangelogRelease[] = [
         ],
       },
       {
-        id: 'toolbar',
-        title: 'Address bar, menu and shortcuts',
-        summary: 'The toolbar, the main menu, zoom and keyboard shortcuts.',
-        icon: 'search',
-        days: [
-          {
-            date: '2027-01-01',
-            changes: {
-              Fixed: [
-                'Android: the address bar is frosted glass on every phone, also before you scroll for the first time',
-                'Android: no more black line or white strip around the address bar on the home page',
-              ],
-            },
-          },
-        ],
-      },
-      {
         id: 'website',
         title: 'Website',
         summary: 'The download page, docs, changelog and the rest of this site.',
