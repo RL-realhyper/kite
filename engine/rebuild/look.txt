@@ -9,3 +9,4 @@ v1.0.2 2027-01-01 motion again
 53173178046 2027-01-01 record a tiny scroll
 53173178046 2027-01-01 record both ways
 53173178046 2027-01-01 record moving pages
+53191145971 2027-01-01 glass, search and motion
