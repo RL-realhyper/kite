@@ -818,6 +818,7 @@
  "Version {0} is downloaded. Your system asks for your password to install it.": "Version {0} ist heruntergeladen. Dein System fragt zum Installieren nach deinem Passwort.",
  "Version {0} is installed. Restart Kite to use it.": "Version {0} ist installiert. Starte Kite neu, um sie zu nutzen.",
  "Version {0} is out.": "Version {0} ist da.",
+ "The download stopped before it was finished. Check your connection and try again.": "Der Download wurde unterbrochen. Prüfe deine Verbindung und versuche es noch einmal.",
  "Version {0} is out. The first time, Android asks if Kite may install apps: allow it, then tap Update. Kite closes when it’s done, so open it again.": "Version {0} ist da. Beim ersten Mal fragt Android, ob Kite Apps installieren darf: Erlaube es und tippe dann auf „Aktualisieren“. Kite schließt sich, wenn es fertig ist. Öffne es dann wieder.",
  "Preparing version {0}. Android asks you to confirm it next. Kite closes when it’s done, so open it again.": "Version {0} wird vorbereitet. Gleich bittet dich Android um eine Bestätigung. Kite schließt sich, wenn es fertig ist. Öffne es dann wieder.",
  "Version {0} is ready. It installs when you close Kite.": "Version {0} ist bereit. Sie wird installiert, wenn du Kite schließt.",

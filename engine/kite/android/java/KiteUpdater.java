@@ -8,12 +8,14 @@ import android.content.BroadcastReceiver;
 import android.content.Context;
 import android.content.Intent;
 import android.content.IntentFilter;
+import android.content.pm.PackageInfo;
 import android.content.pm.PackageInstaller;
 import android.content.pm.PackageInstaller.SessionParams;
 import android.os.Build;
 
 import org.chromium.base.ContextUtils;
 import org.chromium.base.IntentUtils;
+import org.chromium.base.PackageUtils;
 import org.chromium.base.task.PostTask;
 import org.chromium.base.task.TaskTraits;
 import org.chromium.build.annotations.NullMarked;
@@ -33,6 +35,11 @@ public class KiteUpdater {
     private static boolean sListening;
 
     private KiteUpdater() {}
+
+    static boolean wasUpdated() {
+        PackageInfo app = PackageUtils.getApplicationPackageInfo(0);
+        return app.lastUpdateTime > app.firstInstallTime;
+    }
 
     public static void sayDone(Context context) {
         NotificationManager notices = context.getSystemService(NotificationManager.class);

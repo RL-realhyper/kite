@@ -71,6 +71,7 @@ constexpr auto kNativePrefs = std::to_array<std::string_view>({
     "kite.restore_after_crash",
     "kite.translate_automatically",
     "kite.updates.install",
+    "kite.updates.news",
     "kite.updates.tell",
     "net.network_prediction_options",
     "payments.can_make_payment_enabled",

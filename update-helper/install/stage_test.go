@@ -83,6 +83,35 @@ func TestReplacesTheFileOnlyAfterKiteCloses(t *testing.T) {
 	}
 }
 
+func TestOnlyTheNewestWaitingUpdateIsInstalled(t *testing.T) {
+	folder := t.TempDir()
+	t.Setenv("XDG_CACHE_HOME", filepath.Join(folder, "cache"))
+	t.Setenv("HOME", folder)
+	target := filepath.Join(folder, "Kite.AppImage")
+	put(t, target, "old")
+	browser := exec.Command("sleep", "3")
+	if err := browser.Start(); err != nil {
+		t.Fatal(err)
+	}
+	place := Place{Kind: "appimage", Target: target, Program: target, Automatic: true}
+	for _, text := range []string{"first update", "second update"} {
+		fresh := filepath.Join(folder, "download")
+		put(t, fresh, text)
+		if _, err := Stage(place, describe(text), fresh, browser.Process.Pid); err != nil {
+			t.Fatal(err)
+		}
+		time.Sleep(1100 * time.Millisecond)
+	}
+	_ = browser.Wait()
+	time.Sleep(1500 * time.Millisecond)
+	if text, _ := os.ReadFile(target); string(text) != "second update" {
+		t.Fatalf("an older update was installed: %q", text)
+	}
+	if left, _ := filepath.Glob(filepath.Join(folder, ".Kite.AppImage.*")); len(left) != 0 {
+		t.Fatalf("an older update was left behind: %v", left)
+	}
+}
+
 func TestRefusesChangedFiles(t *testing.T) {
 	folder := t.TempDir()
 	t.Setenv("XDG_CACHE_HOME", filepath.Join(folder, "cache"))

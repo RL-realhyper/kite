@@ -10,7 +10,7 @@ const KEYS = new Set([
   'passwords.offerToSave', 'passwords.autoSignIn', 'autofill.addresses', 'autofill.cards',
   'search.engine', 'search.suggestions',
   'languages.translate', 'languages.translateAuto',
-  'system.updatesCheck',
+  'system.updatesCheck', 'system.whatsNew',
 ]);
 const WIDGETS = new Set(['kite-import-card', 'kite-about-card', 'kite-vane-account']);
 const ACTIONS = new Set(['default-browser', 'export-settings', 'import-settings']);

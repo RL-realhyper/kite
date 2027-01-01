@@ -52,13 +52,17 @@ class UpdateService {
 
   bool IsBusy() const;
   void CheckIfDue();
+  void ShowNews();
+  void ReadListNow();
   void ReadList();
+  void Fail(const std::string& problem);
   void Fetch(const GURL& address,
              base::OnceCallback<void(std::optional<std::string>)> done);
   void OnList(std::optional<std::string> list);
   void OnSignature(std::optional<std::string> signature);
   void OnLooked(const std::string& problem, base::Value result);
   void Download();
+  void InstallStaged();
   void OnProgress(uint64_t received);
   void OnDownloaded(base::FilePath file);
   void OnStaged(const base::FilePath& file,
@@ -85,13 +89,18 @@ class UpdateService {
   std::string version_;
   std::string address_;
   std::string plan_;
+  std::string staged_;
   int64_t size_ = 0;
   int percent_ = 0;
   bool automatic_ = false;
   bool password_ = false;
   bool wanted_ = false;
+  bool quiet_ = false;
+  bool reading_ = false;
+  base::TimeTicks looked_;
   base::OneShotTimer first_check_;
   base::RepeatingTimer later_checks_;
+  base::RepeatingTimer news_;
   base::RepeatingClosureList callbacks_;
   base::WeakPtrFactory<UpdateService> weak_factory_{this};
 };

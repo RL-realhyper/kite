@@ -1,5 +1,6 @@
 #include "chrome/browser/kite/update_service.h"
 
+#include <string_view>
 #include <utility>
 
 #include "base/files/file_util.h"
@@ -32,6 +33,9 @@
 #include "chrome/browser/kite/android_bridge.h"
 #else
 #include "chrome/browser/lifetime/application_lifetime.h"
+#include "chrome/browser/ui/browser_window/public/browser_window_interface.h"
+#include "chrome/browser/ui/browser_window/public/browser_window_interface_iterator.h"
+#include "chrome/browser/ui/singleton_tabs.h"
 #endif
 
 namespace kite {
@@ -43,6 +47,8 @@ constexpr char kFetchedPrefName[] = "kite.updates.fetched";
 constexpr char kFetchedAtPrefName[] = "kite.updates.fetched_at";
 constexpr char kTellPrefName[] = "kite.updates.tell";
 constexpr char kInstallPrefName[] = "kite.updates.install";
+constexpr char kNewsPrefName[] = "kite.updates.news";
+constexpr char kSeenPrefName[] = "kite.updates.seen";
 constexpr char kSite[] = "https://getkite.pages.dev/";
 constexpr size_t kMaxList = 256 * 1024;
 #if BUILDFLAG(IS_ANDROID)
@@ -54,6 +60,7 @@ constexpr base::TimeDelta kFirstCheck = base::Minutes(2);
 constexpr base::TimeDelta kBetweenLooks = base::Minutes(15);
 constexpr base::TimeDelta kBetweenChecks = base::Hours(1);
 constexpr base::TimeDelta kBetweenSameDownloads = base::Hours(24);
+constexpr base::TimeDelta kBetweenNewsTries = base::Seconds(3);
 
 constexpr net::NetworkTrafficAnnotationTag kTraffic =
     net::DefineNetworkTrafficAnnotation("kite_updates", R"(
@@ -108,6 +115,38 @@ void DeleteLater(const base::FilePath& file) {
       base::BindOnce(base::IgnoreResult(&base::DeleteFile), file));
 }
 
+bool IsTestVersion() {
+  return std::string_view(kKiteVersion).find('-') != std::string_view::npos;
+}
+
+bool WasUsedBefore() {
+  const PrefService* state = g_browser_process->local_state();
+#if BUILDFLAG(IS_ANDROID)
+  if (WasAppUpdated()) {
+    return true;
+  }
+#endif
+  return !state->GetString(kSeenPrefName).empty() ||
+         !state->GetTime(kCheckedPrefName).is_null() ||
+         !state->GetTime(kFetchedAtPrefName).is_null();
+}
+
+bool OpenNews() {
+#if BUILDFLAG(IS_ANDROID)
+  return ShowWhatsNew();
+#else
+  BrowserWindowInterface* browser =
+      GetLastActiveBrowserWindowInterfaceWithAnyProfile();
+  if (!browser ||
+      browser->GetType() != BrowserWindowInterface::Type::TYPE_NORMAL ||
+      browser->GetProfile()->IsOffTheRecord()) {
+    return false;
+  }
+  ShowSingletonTabOverwritingNTP(browser, GURL("chrome://kite/whats-new"));
+  return true;
+#endif
+}
+
 #if BUILDFLAG(IS_ANDROID)
 base::FilePath DownloadedFile() {
   base::FilePath folder;
@@ -131,6 +170,7 @@ void UpdateService::RegisterPrefs(PrefRegistrySimple* registry) {
   registry->RegisterTimePref(kCheckedPrefName, base::Time());
   registry->RegisterStringPref(kFetchedPrefName, std::string());
   registry->RegisterTimePref(kFetchedAtPrefName, base::Time());
+  registry->RegisterStringPref(kSeenPrefName, std::string());
 }
 
 void UpdateService::Start() {
@@ -143,6 +183,26 @@ void UpdateService::Start() {
   later_checks_.Start(FROM_HERE, kBetweenLooks,
                       base::BindRepeating(&UpdateService::CheckIfDue,
                                           base::Unretained(this)));
+  PrefService* state = g_browser_process->local_state();
+  if (IsTestVersion() || state->GetString(kSeenPrefName) == kKiteVersion) {
+    return;
+  }
+  if (!WasUsedBefore()) {
+    state->SetString(kSeenPrefName, kKiteVersion);
+    return;
+  }
+  news_.Start(FROM_HERE, kBetweenNewsTries,
+              base::BindRepeating(&UpdateService::ShowNews,
+                                  base::Unretained(this)));
+}
+
+void UpdateService::ShowNews() {
+  Profile* profile = ProfileManager::GetLastUsedProfileIfLoaded();
+  if (!profile || (Wants(kNewsPrefName) && !OpenNews())) {
+    return;
+  }
+  news_.Stop();
+  g_browser_process->local_state()->SetString(kSeenPrefName, kKiteVersion);
 }
 
 base::CallbackListSubscription UpdateService::AddCallback(
@@ -171,24 +231,47 @@ void UpdateService::SetState(const std::string& state,
   callbacks_.Notify();
 }
 
+void UpdateService::Fail(const std::string& problem) {
+  reading_ = false;
+  if (staged_.empty()) {
+    if (!quiet_) {
+      SetState("problem", problem);
+    }
+  } else if (wanted_) {
+    InstallStaged();
+  } else {
+    SetState(password_ ? kAsksFirst : "ready");
+  }
+}
+
 bool UpdateService::IsBusy() const {
-  return state_ == "checking" || state_ == "downloading" ||
-         state_ == "installing" || state_ == "ready" || state_ == kAsksFirst ||
-         state_ == "installed";
+  return reading_ || state_ == "checking" || state_ == "downloading" ||
+         state_ == "installing" || state_ == "installed";
 }
 
 void UpdateService::CheckIfDue() {
-  if (IsBusy() || (BUILDFLAG(IS_ANDROID) && IsOffering()) ||
-      !Wants(kTellPrefName) || IsRecent(kCheckedPrefName, kBetweenChecks)) {
+  const bool looked_lately =
+      !looked_.is_null() && base::TimeTicks::Now() - looked_ < kBetweenChecks;
+  if (IsBusy() || looked_lately || !Wants(kTellPrefName) ||
+      IsRecent(kCheckedPrefName, kBetweenChecks)) {
     return;
   }
   wanted_ = false;
+  quiet_ = true;
   ReadList();
 }
 
 void UpdateService::Check() {
-  if (!IsBusy()) {
+  if (reading_ || !IsBusy()) {
     wanted_ = false;
+    ReadListNow();
+  }
+}
+
+void UpdateService::ReadListNow() {
+  quiet_ = false;
+  SetState("checking");
+  if (!reading_) {
     ReadList();
   }
 }
@@ -201,14 +284,14 @@ void UpdateService::Fetch(
 }
 
 void UpdateService::ReadList() {
-  SetState("checking");
+  reading_ = true;
   Fetch(GURL(base::StrCat({kSite, kKiteReleaseList})),
         base::BindOnce(&UpdateService::OnList, base::Unretained(this)));
 }
 
 void UpdateService::OnList(std::optional<std::string> list) {
   if (!list) {
-    SetState("problem", "offline");
+    Fail("offline");
     return;
   }
   list_ = *std::move(list);
@@ -227,7 +310,7 @@ base::DictValue UpdateService::List() const {
 void UpdateService::OnSignature(std::optional<std::string> signature) {
   loader_.reset();
   if (!signature) {
-    SetState("problem", "offline");
+    Fail("offline");
     return;
   }
   signature_ = *std::move(signature);
@@ -239,15 +322,18 @@ void UpdateService::OnLooked(const std::string& problem, base::Value result) {
   CloseHelper();
   const base::DictValue* offer = result.GetIfDict();
   if (!problem.empty() || !offer) {
-    SetState("problem", problem.empty() ? kHelperProblem : problem);
+    Fail(problem.empty() ? kHelperProblem : problem);
     return;
   }
+  reading_ = false;
+  looked_ = base::TimeTicks::Now();
   const bool newer = offer->FindBool("newer").value_or(false);
   if (!BUILDFLAG(IS_ANDROID) || !newer) {
     g_browser_process->local_state()->SetTime(kCheckedPrefName,
                                               base::Time::Now());
   }
   if (!newer) {
+    staged_.clear();
     SetState("current");
     return;
   }
@@ -258,7 +344,17 @@ void UpdateService::OnLooked(const std::string& problem, base::Value result) {
   size_ = static_cast<int64_t>(offer->FindDouble("size").value_or(0));
   automatic_ = offer->FindBool("automatic").value_or(false);
   password_ = offer->FindBool("password").value_or(false);
-  if (automatic_ && Wants(kInstallPrefName) && !WasJustFetched(version_)) {
+  if (version_ == staged_) {
+    if (wanted_) {
+      InstallStaged();
+    } else {
+      SetState(password_ ? kAsksFirst : "ready");
+    }
+    return;
+  }
+  const bool by_itself =
+      automatic_ && Wants(kInstallPrefName) && !WasJustFetched(version_);
+  if (by_itself || (wanted_ && (automatic_ || password_))) {
     Download();
     return;
   }
@@ -266,20 +362,27 @@ void UpdateService::OnLooked(const std::string& problem, base::Value result) {
 }
 
 void UpdateService::Install() {
-  if (state_ == "available" && (automatic_ || password_)) {
+  if (IsOffering() && (automatic_ || password_)) {
     wanted_ = true;
-    Download();
-  } else if (state_ == kAsksFirst) {
-    SetState("installing");
-#if BUILDFLAG(IS_ANDROID)
-    InstallUpdate(plan_);
-#else
-    base::DictValue details;
-    details.Set("plan", plan_);
-    Ask("password", std::move(details),
-        base::BindOnce(&UpdateService::OnPassword, weak_factory_.GetWeakPtr()));
-#endif
+    ReadListNow();
   }
+}
+
+void UpdateService::InstallStaged() {
+  wanted_ = false;
+  if (!password_) {
+    SetState("ready");
+    return;
+  }
+  SetState("installing");
+#if BUILDFLAG(IS_ANDROID)
+  InstallUpdate(plan_);
+#else
+  base::DictValue details;
+  details.Set("plan", plan_);
+  Ask("password", std::move(details),
+      base::BindOnce(&UpdateService::OnPassword, weak_factory_.GetWeakPtr()));
+#endif
 }
 
 void UpdateService::Download() {
@@ -290,6 +393,7 @@ void UpdateService::Download() {
     return;
   }
   percent_ = 0;
+  staged_.clear();
   SetState("downloading");
   loader_ = LoaderFor(address);
   loader_->SetOnDownloadProgressCallback(base::BindRepeating(
@@ -316,7 +420,7 @@ void UpdateService::OnProgress(uint64_t received) {
 void UpdateService::OnDownloaded(base::FilePath file) {
   loader_.reset();
   if (file.empty()) {
-    SetState("problem", "offline");
+    SetState(wanted_ ? "available" : "problem", "broken_download");
     return;
   }
   g_browser_process->local_state()->SetString(kFetchedPrefName, version_);
@@ -344,13 +448,11 @@ void UpdateService::OnStaged(const base::FilePath& file,
     return;
   }
   plan_ = result.GetString();
-  if (!password_) {
-    SetState("ready");
-    return;
-  }
-  SetState(kAsksFirst);
-  if (wanted_) {
-    Install();
+  staged_ = version_;
+  if (password_ && !wanted_) {
+    SetState(kAsksFirst);
+  } else {
+    InstallStaged();
   }
 }
 

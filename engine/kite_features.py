@@ -1446,6 +1446,7 @@ def register_prefs(src):
         + '  registry->RegisterBooleanPref("kite.restore_after_crash", true);\n'
         + '  registry->RegisterTimePref("kite.restored_after_crash_at", base::Time());\n'
         + '  registry->RegisterBooleanPref("kite.updates.install", true);\n'
+        + '  registry->RegisterBooleanPref("kite.updates.news", true);\n'
         + '  registry->RegisterBooleanPref("kite.updates.tell", true);\n'
         + '  registry->RegisterStringPref("kite.vane.account", std::string());\n'
         + '  registry->RegisterListPref("kite.containers", kite::DefaultContainers());\n'
@@ -1496,6 +1497,7 @@ ANDROID_PREFS = (
     '  registry->RegisterDictionaryPref("kite.hidden_parts");\n',
     '  registry->RegisterBooleanPref("kite.fingerprinting_protection", true);\n',
     '  registry->RegisterBooleanPref("kite.updates.tell", true);\n',
+    '  registry->RegisterBooleanPref("kite.updates.news", true);\n',
     '  registry->RegisterStringPref("kite.vane.account", std::string());\n',
     '  registry->RegisterDictionaryPref("kite.workspaces");\n',
 )

@@ -216,12 +216,30 @@ func readPlan(folder string) (Plan, error) {
 	return plan, json.Unmarshal(text, &plan)
 }
 
+func hasNewerPlan(folder string) bool {
+	own, err := os.Stat(filepath.Join(folder, planName))
+	if err != nil {
+		return false
+	}
+	plans, _ := filepath.Glob(filepath.Join(filepath.Dir(folder), "*", planName))
+	for _, path := range plans {
+		if other, err := os.Stat(path); err == nil && other.ModTime().After(own.ModTime()) {
+			return true
+		}
+	}
+	return false
+}
+
 func Apply(folder string) error {
 	plan, err := readPlan(folder)
 	if err != nil {
 		return err
 	}
 	waitFor(plan.Browser)
+	if hasNewerPlan(folder) {
+		_ = os.RemoveAll(plan.File)
+		return os.Remove(filepath.Join(folder, planName))
+	}
 	_, asked := os.Stat(filepath.Join(folder, relaunchName))
 	err = swap(plan)
 	if asked == nil {

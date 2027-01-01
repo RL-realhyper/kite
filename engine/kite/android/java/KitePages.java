@@ -4,6 +4,8 @@ import android.app.Activity;
 import android.content.Intent;
 import android.net.Uri;
 
+import org.chromium.base.ActivityState;
+import org.chromium.base.ApplicationStatus;
 import org.chromium.build.annotations.NullMarked;
 import org.chromium.build.annotations.Nullable;
 import org.chromium.chrome.R;
@@ -45,6 +47,16 @@ public class KitePages {
 
     public static void openSettings(TabCreator tabs) {
         show("settings", tabs);
+    }
+
+    static boolean showWhatsNew() {
+        Activity activity = ApplicationStatus.getLastTrackedFocusedActivity();
+        if (!(activity instanceof ChromeActivity)
+                || ApplicationStatus.getStateForActivity(activity) != ActivityState.RESUMED
+                || !activity.hasWindowFocus()) {
+            return false;
+        }
+        return KitePageActivity.open(ADDRESS + "whats-new");
     }
 
     private static void show(String page, TabCreator tabs) {

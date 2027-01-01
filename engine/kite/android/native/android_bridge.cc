@@ -79,6 +79,14 @@ void InstallUpdate(const std::string& file) {
   Java_KiteBridge_installUpdate(base::android::AttachCurrentThread(), file);
 }
 
+bool WasAppUpdated() {
+  return Java_KiteBridge_wasUpdated(base::android::AttachCurrentThread());
+}
+
+bool ShowWhatsNew() {
+  return Java_KiteBridge_showWhatsNew(base::android::AttachCurrentThread());
+}
+
 void OpenAndroidSettings(content::WebContents* contents,
                          const std::string& screen) {
   Java_KiteBridge_openSettings(base::android::AttachCurrentThread(),

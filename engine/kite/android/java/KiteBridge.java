@@ -106,6 +106,16 @@ public class KiteBridge {
     }
 
     @CalledByNative
+    private static boolean wasUpdated() {
+        return KiteUpdater.wasUpdated();
+    }
+
+    @CalledByNative
+    private static boolean showWhatsNew() {
+        return KitePages.showWhatsNew();
+    }
+
+    @CalledByNative
     private static void lookNearby(boolean wanted) {
         KiteNearby.look(wanted);
     }

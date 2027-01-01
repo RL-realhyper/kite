@@ -9,6 +9,7 @@ const PROBLEMS: Record<string, string> = texts({
   bad_signature: 'The list of versions wasn’t signed by Kite, so nothing was installed.',
   bad_manifest: 'The list of versions couldn’t be read. Try again later.',
   bad_file: 'The download was damaged or changed, so it wasn’t installed.',
+  broken_download: 'The download stopped before it was finished. Check your connection and try again.',
   cannot_install_here: 'Kite can’t replace itself in this folder. Download the new version from the website.',
   not_allowed: 'Your system didn’t allow the installation. Try again, or download the new version from the website.',
 });

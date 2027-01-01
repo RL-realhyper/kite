@@ -140,6 +140,7 @@ export const NATIVE_PREFS: Record<string, NativeMapping> = {
   'tabs.groups.autoGroup': flag('kite.group_tabs'),
   'system.updatesCheck': flag('kite.updates.tell'),
   'system.updatesAuto': flag('kite.updates.install'),
+  'system.whatsNew': flag('kite.updates.news'),
   'shield.httpsMode': table('https_only_mode_enabled', { only: true, upgrade: false }),
   'shield.cookies': table('profile.cookie_controls_mode', { 'block-third-party': 1, allow: 0 }),
   'shield.fingerprinting': table('kite.fingerprinting_protection', { randomize: true, off: false }),
@@ -187,7 +188,7 @@ export const NATIVE_PREFS: Record<string, NativeMapping> = {
 export const KITE_PAGE_PREFS = new Set([
   'ntp.greeting', 'ntp.name', 'ntp.clock', 'ntp.shortcuts', 'ntp.kite', 'ntp.searchPosition',
   'a11y.reduceTransparency', 'a11y.forceHighContrast', 'a11y.readableFont', 'a11y.underlineLinks',
-  'system.whatsNew', 'profile.name', 'privacy.secureDnsCustom',
+  'profile.name', 'privacy.secureDnsCustom',
 ]);
 
 export const KITE_WIDGETS = new Set(['kite-import-card', 'kite-profile-color', 'kite-profile-list', 'kite-ui-language', 'kite-language-list', 'kite-spellcheck-langs', 'kite-spelling-words', 'kite-theme-picker', 'kite-accent-picker', 'kite-sky-picker', 'kite-about-card', 'kite-vane-account']);

@@ -14,6 +14,8 @@ std::string LockInKeystore(const std::string& opened);
 std::string OpenFromKeystore(const std::string& locked);
 void SetLookingNearby(bool wanted);
 void InstallUpdate(const std::string& file);
+bool WasAppUpdated();
+bool ShowWhatsNew();
 void OpenAndroidSettings(content::WebContents* contents,
                          const std::string& screen);
 std::string AndroidLook();
