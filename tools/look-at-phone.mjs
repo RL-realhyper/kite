@@ -2,6 +2,7 @@ import { execFileSync, spawnSync } from 'node:child_process';
 import { createServer } from 'node:http';
 import { mkdirSync, writeFileSync } from 'node:fs';
 import { join } from 'node:path';
+import { gzipSync } from 'node:zlib';
 import { setTimeout as sleep } from 'node:timers/promises';
 
 const [app, folder] = process.argv.slice(2);
@@ -44,7 +45,8 @@ async function inPage(code, path = '') {
   return answer;
 }
 
-const RECORDED = ['viz', 'Java', 'disabled-by-default-viz.quads'];
+const RECORDED = ['viz', 'cc', 'Java', 'android', 'ui', 'benchmark', 'disabled-by-default-viz.quads', 'disabled-by-default-viz.surface_id_flow'];
+const SIZES = "JSON.stringify([innerHeight,visualViewport.height,document.documentElement.clientHeight,screen.height,devicePixelRatio])";
 const REPAINT = "document.querySelector('h2').style.color='#c00';'done'";
 
 async function connect(address) {
@@ -79,30 +81,40 @@ async function record(name, seconds, action) {
   for (let part = {}; !part.eof; text += part.data ?? '') part = await kite.ask('IO.read', { handle: stream, size: 1 << 22 });
   kite.close();
   const events = JSON.parse(text).traceEvents;
-  const drawn = events.filter(({ cat = '' }) => cat.includes('viz.quads'));
-  const java = events.filter(({ cat = '' }) => cat === 'Java').filter((event) => /toolbar|ViewResource|Bitmap|capture|Compositor|LayoutDriver/i.test(event.name));
-  note(`${name}: started ${JSON.stringify(started)}, ${events.length} events, ${drawn.length} drawn frames`);
-  writeFileSync(join(folder, `${name}-last.json`), JSON.stringify(drawn.slice(-2), null, 1));
-  writeFileSync(join(folder, `${name}-times.txt`), [...drawn, ...java].sort((one, two) => one.ts - two.ts).map(({ ts, name: what, dur }) => `${Math.round(ts / 1000)} ${what} ${dur ?? ''}`).join('\n'));
+  note(`${name}: started ${JSON.stringify(started)}, ${events.length} events`);
+  writeFileSync(join(folder, `${name}.json.gz`), gzipSync(JSON.stringify(events)));
+}
+
+async function watchSizes(path, seconds) {
+  const begin = Date.now();
+  const seen = [];
+  while (Date.now() - begin < seconds * 1000) {
+    const sizes = await inPage(SIZES, path).catch((problem) => String(problem));
+    if (seen.at(-1)?.sizes !== sizes) seen.push({ at: Date.now() - begin, sizes });
+    await sleep(120);
+  }
+  note(`${path}: ${seen.map(({ at, sizes }) => `${at} ms ${sizes}`).join(' | ')}`);
 }
 
 async function findGlass() {
-  for (const wait of [1, 4, 6]) {
-    await sleep(wait * 1000);
-    picture(`home-${wait}`);
-  }
-  shell('input tap 540 1500');
+  await film('load-film', 9, () => open(`http://${HOST}:8099/one`));
+  picture('one-loaded');
+  note(`one before: ${await inPage(SIZES, 'one')}`);
+  await inPage("requestAnimationFrame(() => 0);'done'", 'one');
   await sleep(1500);
-  picture('home-touched');
-  shell('input tap 97 2047');
-  await sleep(2500);
-  shell('input keyevent 4');
-  await sleep(2500);
-  picture('home-after-tabs');
-  await record('load', 8, () => open(`http://${HOST}:8099/one`));
-  picture('page-loaded');
-  await record('repaint', 2, () => inPage(REPAINT, 'one'));
-  picture('page-repainted');
+  picture('one-after-empty-frame');
+  await inPage(REPAINT, 'one');
+  await sleep(1500);
+  picture('one-after-repaint');
+  note(`one after: ${await inPage(SIZES, 'one')}`);
+  open(`http://${HOST}:8099/two`);
+  await sleep(900);
+  await watchSizes('two', 6);
+  picture('two-loaded');
+  await record('load', 7, () => open(`http://${HOST}:8099/three`));
+  picture('three-loaded');
+  await record('repaint', 2, () => inPage(REPAINT, 'three'));
+  picture('three-repainted');
 }
 
 const page = `<!doctype html><meta name=viewport content="width=device-width"><meta name=theme-color content="#fbfdff"><title>Test page</title><style>body{margin:0;font:18px/1.6 sans-serif}section{padding:28px 24px;min-height:60vh}section:nth-of-type(even){background:#1d7a5f;color:#fff}section:nth-of-type(3n){background:#b4532a;color:#fff}</style>${[1, 2, 3, 4, 5].map((part) => `<section><h2>Part ${part}</h2><p>Colours under the bar show whether the glass lets the page through.</p></section>`).join('')}`;

@@ -53,7 +53,8 @@ jobs:
         run: |
           for film in shots/*.mp4; do
             [ -e "${film}" ] || continue
-            ffmpeg -loglevel error -y -i "${film}" -vf "fps=20,scale=180:-1,tile=20x3" -frames:v 1 "${film%.mp4}-%d.jpg" || true
+            speed=20; case "${film}" in *load-film*) speed=6 ;; esac
+            ffmpeg -loglevel error -y -i "${film}" -vf "fps=${speed},scale=180:-1,tile=20x3" -frames:v 1 "${film%.mp4}-%d.jpg" || true
           done
           rm -f shots/*.mp4
       - name: Check bar
