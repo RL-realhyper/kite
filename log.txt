@@ -1,0 +1,400 @@
+01-01 23:30:46.891 W/cr_ContextualSearch( 6028): Warning, the 0 state was aborted.
+01-01 23:30:46.960 W/cr_ActivityDispatcher( 6028): CustomTabsIntent#shouldAlwaysUseBrowserUI() = false
+01-01 23:30:46.966 W/cr_ActivityDispatcher( 6028): CustomTabsIntent#shouldAlwaysUseBrowserUI() = false
+01-01 23:30:46.992 W/cr_ActivityDispatcher( 6028): CustomTabsIntent#shouldAlwaysUseBrowserUI() = false
+01-01 23:30:46.992 W/cr_PartnerCustomize( 6028): Partner homepage must be HTTP(S) or NewTabPage. Got invalid URL ""
+01-01 23:30:47.019 W/GooglePlayServicesUtil( 6028): io.github.rl_realhyper.kite requires the Google Play Store, but it is missing.
+01-01 23:30:47.027 W/GooglePlayServicesUtil( 6028): io.github.rl_realhyper.kite requires the Google Play Store, but it is missing.
+01-01 23:30:47.330 W/cr_SegmentationPlatform( 6028): Signal type not found: 16
+01-01 23:30:49.377 W/GooglePlayServicesUtil( 6028): io.github.rl_realhyper.kite requires the Google Play Store, but it is missing.
+01-01 23:30:49.462 E/chromium( 6028): [ERROR:net/url_request/url_request.cc:691] Block URL in URLRequest: https://t0.95tat1c.qjz9zk/faviconV2?client=chrome&nfrp=2&check_seen=true&size=64&min_size=16&max_size=256&fallback_opts=TYPE,SIZE,URL&url=https://duckduckgo.com/
+01-01 23:30:49.462 E/chromium( 6028): [ERROR:net/url_request/trk_protocol_handler.cc:17] Blocked URL in TrkProtocolHandler: trk:https://t0.95tat1c.qjz9zk/faviconV2?client=chrome&nfrp=2&check_seen=true&size=64&min_size=16&max_size=256&fallback_opts=TYPE,SIZE,URL&url=https://duckduckgo.com/
+01-01 23:30:49.462 E/chromium( 6028): [ERROR:net/url_request/url_request.cc:691] Block URL in URLRequest: https://t0.95tat1c.qjz9zk/faviconV2?client=chrome&nfrp=2&check_seen=true&size=64&min_size=16&max_size=256&fallback_opts=TYPE,SIZE,URL&url=https://search.brave.com/
+01-01 23:30:49.462 E/chromium( 6028): [ERROR:net/url_request/trk_protocol_handler.cc:17] Blocked URL in TrkProtocolHandler: trk:https://t0.95tat1c.qjz9zk/faviconV2?client=chrome&nfrp=2&check_seen=true&size=64&min_size=16&max_size=256&fallback_opts=TYPE,SIZE,URL&url=https://search.brave.com/
+01-01 23:30:49.462 E/chromium( 6028): [ERROR:net/url_request/url_request.cc:691] Block URL in URLRequest: https://t0.95tat1c.qjz9zk/faviconV2?client=chrome&nfrp=2&check_seen=true&size=64&min_size=16&max_size=256&fallback_opts=TYPE,SIZE,URL&url=https://www.startpage.com/
+01-01 23:30:49.462 E/chromium( 6028): [ERROR:net/url_request/trk_protocol_handler.cc:17] Blocked URL in TrkProtocolHandler: trk:https://t0.95tat1c.qjz9zk/faviconV2?client=chrome&nfrp=2&check_seen=true&size=64&min_size=16&max_size=256&fallback_opts=TYPE,SIZE,URL&url=https://www.startpage.com/
+01-01 23:30:49.463 E/chromium( 6028): [ERROR:net/url_request/url_request.cc:691] Block URL in URLRequest: https://t0.95tat1c.qjz9zk/faviconV2?client=chrome&nfrp=2&check_seen=true&size=64&min_size=16&max_size=256&fallback_opts=TYPE,SIZE,URL&url=https://www.mojeek.com/
+01-01 23:30:49.463 E/chromium( 6028): [ERROR:net/url_request/trk_protocol_handler.cc:17] Blocked URL in TrkProtocolHandler: trk:https://t0.95tat1c.qjz9zk/faviconV2?client=chrome&nfrp=2&check_seen=true&size=64&min_size=16&max_size=256&fallback_opts=TYPE,SIZE,URL&url=https://www.mojeek.com/
+01-01 23:30:49.499 E/cr_RecentSearchQueue( 6028): Error restoring recent search from a disk file
+01-01 23:30:49.505 E/cr_CompositorSurfaceMgr( 6028): surfaceDestroyed format : 4
+01-01 23:31:00.551 W/ActivityTaskManager(  226): Force removing ActivityRecord{ec5aa8b u0 io.github.rl_realhyper.kite/org.chromium.chrome.browser.settings.SettingsActivity} t23 f}}: app died, no saved state
+01-01 23:31:00.555 W/InputManager-JNI(  226): Input channel object '5265214 io.github.rl_realhyper.kite/org.chromium.chrome.browser.settings.SettingsActivity (client)' was disposed without first being removed with the input manager!
+01-01 23:31:00.556 W/ActivityTaskManager(  226): Force removing ActivityRecord{8c8dac2 u0 io.github.rl_realhyper.kite/org.chromium.chrome.browser.ChromeTabbedActivity} t23 f}}: app died, no saved state
+01-01 23:31:00.556 W/InputManager-JNI(  226): Input channel object '31c13ed io.github.rl_realhyper.kite/org.chromium.chrome.browser.ChromeTabbedActivity (client)' was disposed without first being removed with the input manager!
+01-01 23:31:00.568 W/UsageStatsService(  226): Unexpected activity event reported! (io.github.rl_realhyper.kite/org.chromium.chrome.browser.ChromeTabbedActivity event : 23 instanceId : 112724749)
+01-01 23:31:00.780 W/GooglePlayServicesUtil( 9627): io.github.rl_realhyper.kite requires the Google Play Store, but it is missing.
+01-01 23:31:00.822 W/GooglePlayServicesUtil( 9627): io.github.rl_realhyper.kite requires the Google Play Store, but it is missing.
+01-01 23:31:00.842 W/GooglePlayServicesUtil( 9627): io.github.rl_realhyper.kite requires the Google Play Store, but it is missing.
+01-01 23:31:01.243 E/chromium( 9627): [ERROR:net/url_request/url_request.cc:691] Block URL in URLRequest: https://t0.95tat1c.qjz9zk/faviconV2?client=chrome&nfrp=2&check_seen=true&size=64&min_size=16&max_size=256&fallback_opts=TYPE,SIZE,URL&url=https://duckduckgo.com/
+01-01 23:31:01.243 E/chromium( 9627): [ERROR:net/url_request/trk_protocol_handler.cc:17] Blocked URL in TrkProtocolHandler: trk:https://t0.95tat1c.qjz9zk/faviconV2?client=chrome&nfrp=2&check_seen=true&size=64&min_size=16&max_size=256&fallback_opts=TYPE,SIZE,URL&url=https://duckduckgo.com/
+01-01 23:31:01.244 E/chromium( 9627): [ERROR:net/url_request/url_request.cc:691] Block URL in URLRequest: https://t0.95tat1c.qjz9zk/faviconV2?client=chrome&nfrp=2&check_seen=true&size=64&min_size=16&max_size=256&fallback_opts=TYPE,SIZE,URL&url=https://search.brave.com/
+01-01 23:31:01.244 E/chromium( 9627): [ERROR:net/url_request/trk_protocol_handler.cc:17] Blocked URL in TrkProtocolHandler: trk:https://t0.95tat1c.qjz9zk/faviconV2?client=chrome&nfrp=2&check_seen=true&size=64&min_size=16&max_size=256&fallback_opts=TYPE,SIZE,URL&url=https://search.brave.com/
+01-01 23:31:01.244 E/chromium( 9627): [ERROR:net/url_request/url_request.cc:691] Block URL in URLRequest: https://t0.95tat1c.qjz9zk/faviconV2?client=chrome&nfrp=2&check_seen=true&size=64&min_size=16&max_size=256&fallback_opts=TYPE,SIZE,URL&url=https://www.startpage.com/
+01-01 23:31:01.244 E/chromium( 9627): [ERROR:net/url_request/trk_protocol_handler.cc:17] Blocked URL in TrkProtocolHandler: trk:https://t0.95tat1c.qjz9zk/faviconV2?client=chrome&nfrp=2&check_seen=true&size=64&min_size=16&max_size=256&fallback_opts=TYPE,SIZE,URL&url=https://www.startpage.com/
+01-01 23:31:01.244 E/chromium( 9627): [ERROR:net/url_request/url_request.cc:691] Block URL in URLRequest: https://t0.95tat1c.qjz9zk/faviconV2?client=chrome&nfrp=2&check_seen=true&size=64&min_size=16&max_size=256&fallback_opts=TYPE,SIZE,URL&url=https://www.mojeek.com/
+01-01 23:31:01.244 E/chromium( 9627): [ERROR:net/url_request/trk_protocol_handler.cc:17] Blocked URL in TrkProtocolHandler: trk:https://t0.95tat1c.qjz9zk/faviconV2?client=chrome&nfrp=2&check_seen=true&size=64&min_size=16&max_size=256&fallback_opts=TYPE,SIZE,URL&url=https://www.mojeek.com/
+01-01 23:31:01.253 W/InputManager-JNI(  226): Input channel object '45a96d2 Splash Screen io.github.rl_realhyper.kite (client)' was disposed without first being removed with the input manager!
+01-01 23:31:01.260 E/cr_RecentSearchQueue( 9627): Error restoring recent search from a disk file
+01-01 23:31:12.589 W/ActivityTaskManager(  226): Force removing ActivityRecord{f5bab34 u0 io.github.rl_realhyper.kite/org.chromium.chrome.browser.settings.SettingsActivity} t27 f}}: app died, no saved state
+01-01 23:31:12.591 W/InputManager-JNI(  226): Input channel object '6aa62b7 io.github.rl_realhyper.kite/org.chromium.chrome.browser.settings.SettingsActivity (client)' was disposed without first being removed with the input manager!
+01-01 23:31:12.767 W/GooglePlayServicesUtil( 9810): io.github.rl_realhyper.kite requires the Google Play Store, but it is missing.
+01-01 23:31:12.813 W/GooglePlayServicesUtil( 9810): io.github.rl_realhyper.kite requires the Google Play Store, but it is missing.
+01-01 23:31:12.828 W/GooglePlayServicesUtil( 9810): io.github.rl_realhyper.kite requires the Google Play Store, but it is missing.
+01-01 23:31:13.219 E/chromium( 9810): [ERROR:net/url_request/url_request.cc:691] Block URL in URLRequest: https://t0.95tat1c.qjz9zk/faviconV2?client=chrome&nfrp=2&check_seen=true&size=64&min_size=16&max_size=256&fallback_opts=TYPE,SIZE,URL&url=https://duckduckgo.com/
+01-01 23:31:13.219 E/chromium( 9810): [ERROR:net/url_request/trk_protocol_handler.cc:17] Blocked URL in TrkProtocolHandler: trk:https://t0.95tat1c.qjz9zk/faviconV2?client=chrome&nfrp=2&check_seen=true&size=64&min_size=16&max_size=256&fallback_opts=TYPE,SIZE,URL&url=https://duckduckgo.com/
+01-01 23:31:13.219 E/chromium( 9810): [ERROR:net/url_request/url_request.cc:691] Block URL in URLRequest: https://t0.95tat1c.qjz9zk/faviconV2?client=chrome&nfrp=2&check_seen=true&size=64&min_size=16&max_size=256&fallback_opts=TYPE,SIZE,URL&url=https://search.brave.com/
+01-01 23:31:13.219 E/chromium( 9810): [ERROR:net/url_request/trk_protocol_handler.cc:17] Blocked URL in TrkProtocolHandler: trk:https://t0.95tat1c.qjz9zk/faviconV2?client=chrome&nfrp=2&check_seen=true&size=64&min_size=16&max_size=256&fallback_opts=TYPE,SIZE,URL&url=https://search.brave.com/
+01-01 23:31:13.219 E/chromium( 9810): [ERROR:net/url_request/url_request.cc:691] Block URL in URLRequest: https://t0.95tat1c.qjz9zk/faviconV2?client=chrome&nfrp=2&check_seen=true&size=64&min_size=16&max_size=256&fallback_opts=TYPE,SIZE,URL&url=https://www.startpage.com/
+01-01 23:31:13.219 E/chromium( 9810): [ERROR:net/url_request/trk_protocol_handler.cc:17] Blocked URL in TrkProtocolHandler: trk:https://t0.95tat1c.qjz9zk/faviconV2?client=chrome&nfrp=2&check_seen=true&size=64&min_size=16&max_size=256&fallback_opts=TYPE,SIZE,URL&url=https://www.startpage.com/
+01-01 23:31:13.219 E/chromium( 9810): [ERROR:net/url_request/url_request.cc:691] Block URL in URLRequest: https://t0.95tat1c.qjz9zk/faviconV2?client=chrome&nfrp=2&check_seen=true&size=64&min_size=16&max_size=256&fallback_opts=TYPE,SIZE,URL&url=https://www.mojeek.com/
+01-01 23:31:13.219 E/chromium( 9810): [ERROR:net/url_request/trk_protocol_handler.cc:17] Blocked URL in TrkProtocolHandler: trk:https://t0.95tat1c.qjz9zk/faviconV2?client=chrome&nfrp=2&check_seen=true&size=64&min_size=16&max_size=256&fallback_opts=TYPE,SIZE,URL&url=https://www.mojeek.com/
+01-01 23:31:13.236 E/cr_RecentSearchQueue( 9810): Error restoring recent search from a disk file
+01-01 23:31:13.244 W/InputManager-JNI(  226): Input channel object '61fbd62 Splash Screen io.github.rl_realhyper.kite (client)' was disposed without first being removed with the input manager!
+01-01 23:31:21.228 W/ActivityTaskManager(  226): Force removing ActivityRecord{bdb2457 u0 io.github.rl_realhyper.kite/org.chromium.chrome.browser.settings.SettingsActivity} t28 f}}: app died, no saved state
+01-01 23:31:21.230 W/InputManager-JNI(  226): Input channel object '1955b0f io.github.rl_realhyper.kite/org.chromium.chrome.browser.settings.SettingsActivity (client)' was disposed without first being removed with the input manager!
+01-01 23:31:21.399 W/GooglePlayServicesUtil( 9963): io.github.rl_realhyper.kite requires the Google Play Store, but it is missing.
+01-01 23:31:21.442 W/GooglePlayServicesUtil( 9963): io.github.rl_realhyper.kite requires the Google Play Store, but it is missing.
+01-01 23:31:21.463 W/GooglePlayServicesUtil( 9963): io.github.rl_realhyper.kite requires the Google Play Store, but it is missing.
+01-01 23:31:21.862 E/chromium( 9963): [ERROR:net/url_request/url_request.cc:691] Block URL in URLRequest: https://t0.95tat1c.qjz9zk/faviconV2?client=chrome&nfrp=2&check_seen=true&size=64&min_size=16&max_size=256&fallback_opts=TYPE,SIZE,URL&url=https://duckduckgo.com/
+01-01 23:31:21.862 E/chromium( 9963): [ERROR:net/url_request/trk_protocol_handler.cc:17] Blocked URL in TrkProtocolHandler: trk:https://t0.95tat1c.qjz9zk/faviconV2?client=chrome&nfrp=2&check_seen=true&size=64&min_size=16&max_size=256&fallback_opts=TYPE,SIZE,URL&url=https://duckduckgo.com/
+01-01 23:31:21.862 E/chromium( 9963): [ERROR:net/url_request/url_request.cc:691] Block URL in URLRequest: https://t0.95tat1c.qjz9zk/faviconV2?client=chrome&nfrp=2&check_seen=true&size=64&min_size=16&max_size=256&fallback_opts=TYPE,SIZE,URL&url=https://search.brave.com/
+01-01 23:31:21.862 E/chromium( 9963): [ERROR:net/url_request/trk_protocol_handler.cc:17] Blocked URL in TrkProtocolHandler: trk:https://t0.95tat1c.qjz9zk/faviconV2?client=chrome&nfrp=2&check_seen=true&size=64&min_size=16&max_size=256&fallback_opts=TYPE,SIZE,URL&url=https://search.brave.com/
+01-01 23:31:21.862 E/chromium( 9963): [ERROR:net/url_request/url_request.cc:691] Block URL in URLRequest: https://t0.95tat1c.qjz9zk/faviconV2?client=chrome&nfrp=2&check_seen=true&size=64&min_size=16&max_size=256&fallback_opts=TYPE,SIZE,URL&url=https://www.startpage.com/
+01-01 23:31:21.862 E/chromium( 9963): [ERROR:net/url_request/trk_protocol_handler.cc:17] Blocked URL in TrkProtocolHandler: trk:https://t0.95tat1c.qjz9zk/faviconV2?client=chrome&nfrp=2&check_seen=true&size=64&min_size=16&max_size=256&fallback_opts=TYPE,SIZE,URL&url=https://www.startpage.com/
+01-01 23:31:21.862 E/chromium( 9963): [ERROR:net/url_request/url_request.cc:691] Block URL in URLRequest: https://t0.95tat1c.qjz9zk/faviconV2?client=chrome&nfrp=2&check_seen=true&size=64&min_size=16&max_size=256&fallback_opts=TYPE,SIZE,URL&url=https://www.mojeek.com/
+01-01 23:31:21.862 E/chromium( 9963): [ERROR:net/url_request/trk_protocol_handler.cc:17] Blocked URL in TrkProtocolHandler: trk:https://t0.95tat1c.qjz9zk/faviconV2?client=chrome&nfrp=2&check_seen=true&size=64&min_size=16&max_size=256&fallback_opts=TYPE,SIZE,URL&url=https://www.mojeek.com/
+01-01 23:31:21.878 E/cr_RecentSearchQueue( 9963): Error restoring recent search from a disk file
+01-01 23:31:21.891 W/InputManager-JNI(  226): Input channel object '3248178 Splash Screen io.github.rl_realhyper.kite (client)' was disposed without first being removed with the input manager!
+01-01 23:31:29.898 W/ActivityTaskManager(  226): Force removing ActivityRecord{41e2fea u0 io.github.rl_realhyper.kite/org.chromium.chrome.browser.settings.SettingsActivity} t29 f}}: app died, no saved state
+01-01 23:31:29.900 W/InputManager-JNI(  226): Input channel object '6b98d77 io.github.rl_realhyper.kite/org.chromium.chrome.browser.settings.SettingsActivity (client)' was disposed without first being removed with the input manager!
+01-01 23:31:30.020 W/cr_ActivityDispatcher(10123): CustomTabsIntent#shouldAlwaysUseBrowserUI() = false
+01-01 23:31:30.020 W/cr_PartnerCustomize(10123): Partner homepage must be HTTP(S) or NewTabPage. Got invalid URL ""
+01-01 23:31:30.021 W/cr_ActivityDispatcher(10123): CustomTabsIntent#shouldAlwaysUseBrowserUI() = false
+01-01 23:31:30.044 W/cr_ActivityDispatcher(10123): CustomTabsIntent#shouldAlwaysUseBrowserUI() = false
+01-01 23:31:30.063 W/cr_ActivityDispatcher(10123): CustomTabsIntent#shouldAlwaysUseBrowserUI() = false
+01-01 23:31:30.133 W/cr_ActivityDispatcher(10123): CustomTabsIntent#shouldAlwaysUseBrowserUI() = false
+01-01 23:31:30.447 W/GooglePlayServicesUtil(10123): io.github.rl_realhyper.kite requires the Google Play Store, but it is missing.
+01-01 23:31:30.453 W/GooglePlayServicesUtil(10123): io.github.rl_realhyper.kite requires the Google Play Store, but it is missing.
+01-01 23:31:30.482 W/GooglePlayServicesUtil(10123): io.github.rl_realhyper.kite requires the Google Play Store, but it is missing.
+01-01 23:31:30.489 W/chromium(10216): [WARNING:content/app/android/content_main_android.cc:82] android_setCpu already initialized
+01-01 23:31:30.512 W/cr_media(10123): BLUETOOTH_CONNECT permission is missing.
+01-01 23:31:30.513 W/cr_media(10123): getBluetoothAdapter() requires BLUETOOTH permission
+01-01 23:31:30.513 W/cr_media(10123): registerBluetoothIntentsIfNeeded: Requires BLUETOOTH permission
+01-01 23:31:30.521 W/GooglePlayServicesUtil(10123): io.github.rl_realhyper.kite requires the Google Play Store, but it is missing.
+01-01 23:31:30.527 W/chromium(10188): [WARNING:content/app/android/content_main_android.cc:82] android_setCpu already initialized
+01-01 23:31:30.641 W/GooglePlayServicesUtil(10123): io.github.rl_realhyper.kite requires the Google Play Store, but it is missing.
+01-01 23:31:30.661 W/InputManager-JNI(  226): Input channel object '3eb2a0f Splash Screen io.github.rl_realhyper.kite (client)' was disposed without first being removed with the input manager!
+01-01 23:31:30.813 E/CompositionEngine(  110): [Background for SurfaceView[io.github.rl_realhyper.kite/org.chromium.chrome.browser.ChromeTabbedActivity]#1384] Invalid device requested composition type change: SolidColor (3) --> Device (2)
+01-01 23:31:30.830 E/CompositionEngine(  110): [Background for SurfaceView[io.github.rl_realhyper.kite/org.chromium.chrome.browser.ChromeTabbedActivity]#1384] Invalid device requested composition type change: SolidColor (3) --> Device (2)
+01-01 23:31:30.847 E/CompositionEngine(  110): [Background for SurfaceView[io.github.rl_realhyper.kite/org.chromium.chrome.browser.ChromeTabbedActivity]#1384] Invalid device requested composition type change: SolidColor (3) --> Device (2)
+01-01 23:31:30.863 E/CompositionEngine(  110): [Background for SurfaceView[io.github.rl_realhyper.kite/org.chromium.chrome.browser.ChromeTabbedActivity]#1384] Invalid device requested composition type change: SolidColor (3) --> Device (2)
+01-01 23:31:30.878 W/PackageConfigPersister(  226): App-specific configuration not found for packageName: io.github.rl_realhyper.kite and userId: 0
+01-01 23:31:30.880 E/CompositionEngine(  110): [Background for SurfaceView[io.github.rl_realhyper.kite/org.chromium.chrome.browser.ChromeTabbedActivity]#1384] Invalid device requested composition type change: SolidColor (3) --> Device (2)
+01-01 23:31:31.147 E/cr_PartnerBMReader(10123): ATTENTION: not using partner bookmarks as none were provided
+01-01 23:31:31.148 W/cr_SegmentationPlatform(10123): Signal type not found: 16
+01-01 23:31:39.138 W/cr_TopControlsStacker(10123): [TopControlsPositioning] Height mismatch observed. [Expected] expectedHeight= 0 expectedMinHeight= 0 [Actual] actualHeight = 187 actualMinHeight= 0
+01-01 23:31:51.208 W/cr_TopControlsStacker(10123): [TopControlsPositioning] Height mismatch observed. [Expected] expectedHeight= 187 expectedMinHeight= 0 [Actual] actualHeight = 0 actualMinHeight= 0
+01-01 23:31:51.209 W/cr_SegmentationPlatform(10123): Signal type not found: 16
+01-01 23:31:57.296 E/cr_CompositorSurfaceMgr(10123): surfaceDestroyed format : 4
+01-01 23:32:01.794 W/ActivityTaskManager(  226): Force removing ActivityRecord{77d8770 u0 io.github.rl_realhyper.kite/org.chromium.chrome.browser.ChromeTabbedActivity} t31 f}}: app died, no saved state
+01-01 23:32:01.794 W/InputManager-JNI(  226): Input channel object 'fe5d191 io.github.rl_realhyper.kite/org.chromium.chrome.browser.ChromeTabbedActivity (client)' was disposed without first being removed with the input manager!
+01-01 23:32:01.800 W/UsageStatsService(  226): Unexpected activity event reported! (io.github.rl_realhyper.kite/org.chromium.chrome.browser.ChromeTabbedActivity event : 23 instanceId : 205645235)
+01-01 23:32:01.951 W/Monkey  (10520): args: [-p, io.github.rl_realhyper.kite, --pct-syskeys, 0, -c, android.intent.category.LAUNCHER, 1]
+01-01 23:32:01.952 W/Monkey  (10520):  arg: "io.github.rl_realhyper.kite"
+01-01 23:32:01.952 W/Monkey  (10520): data="io.github.rl_realhyper.kite"
+01-01 23:32:02.038 W/cr_ActivityDispatcher(10536): CustomTabsIntent#shouldAlwaysUseBrowserUI() = false
+01-01 23:32:02.052 W/cr_ActivityDispatcher(10536): CustomTabsIntent#shouldAlwaysUseBrowserUI() = false
+01-01 23:32:02.116 W/cr_ActivityDispatcher(10536): CustomTabsIntent#shouldAlwaysUseBrowserUI() = false
+01-01 23:32:02.116 W/cr_PartnerCustomize(10536): Partner homepage must be HTTP(S) or NewTabPage. Got invalid URL ""
+01-01 23:32:02.416 W/GooglePlayServicesUtil(10536): io.github.rl_realhyper.kite requires the Google Play Store, but it is missing.
+01-01 23:32:02.423 W/GooglePlayServicesUtil(10536): io.github.rl_realhyper.kite requires the Google Play Store, but it is missing.
+01-01 23:32:02.452 W/GooglePlayServicesUtil(10536): io.github.rl_realhyper.kite requires the Google Play Store, but it is missing.
+01-01 23:32:02.453 W/chromium(10613): [WARNING:content/app/android/content_main_android.cc:82] android_setCpu already initialized
+01-01 23:32:02.478 W/cr_media(10536): BLUETOOTH_CONNECT permission is missing.
+01-01 23:32:02.478 W/cr_media(10536): getBluetoothAdapter() requires BLUETOOTH permission
+01-01 23:32:02.478 W/cr_media(10536): registerBluetoothIntentsIfNeeded: Requires BLUETOOTH permission
+01-01 23:32:02.484 W/GooglePlayServicesUtil(10536): io.github.rl_realhyper.kite requires the Google Play Store, but it is missing.
+01-01 23:32:02.485 W/chromium(10580): [WARNING:content/app/android/content_main_android.cc:82] android_setCpu already initialized
+01-01 23:32:02.589 W/InputManager-JNI(  226): Input channel object 'f6f79d7 Splash Screen io.github.rl_realhyper.kite (client)' was disposed without first being removed with the input manager!
+01-01 23:32:02.593 W/GooglePlayServicesUtil(10536): io.github.rl_realhyper.kite requires the Google Play Store, but it is missing.
+01-01 23:32:02.763 E/CompositionEngine(  110): [Background for SurfaceView[io.github.rl_realhyper.kite/com.google.android.apps.chrome.Main]#1419] Invalid device requested composition type change: SolidColor (3) --> Device (2)
+01-01 23:32:02.780 E/CompositionEngine(  110): [Background for SurfaceView[io.github.rl_realhyper.kite/com.google.android.apps.chrome.Main]#1419] Invalid device requested composition type change: SolidColor (3) --> Device (2)
+01-01 23:32:02.796 E/CompositionEngine(  110): [Background for SurfaceView[io.github.rl_realhyper.kite/com.google.android.apps.chrome.Main]#1419] Invalid device requested composition type change: SolidColor (3) --> Device (2)
+01-01 23:32:02.813 E/CompositionEngine(  110): [Background for SurfaceView[io.github.rl_realhyper.kite/com.google.android.apps.chrome.Main]#1419] Invalid device requested composition type change: SolidColor (3) --> Device (2)
+01-01 23:32:02.816 W/PackageConfigPersister(  226): App-specific configuration not found for packageName: io.github.rl_realhyper.kite and userId: 0
+01-01 23:32:02.880 E/CompositionEngine(  110): [Background for SurfaceView[io.github.rl_realhyper.kite/com.google.android.apps.chrome.Main]#1419] Invalid device requested composition type change: SolidColor (3) --> Device (2)
+01-01 23:32:03.681 E/cr_PartnerBMReader(10536): ATTENTION: not using partner bookmarks as none were provided
+01-01 23:32:03.682 W/cr_SegmentationPlatform(10536): Signal type not found: 16
+01-01 23:32:16.713 W/InputManager-JNI(  226): Input channel object 'f74b8cc io.github.rl_realhyper.kite/com.google.android.apps.chrome.Main (client)' was disposed without first being removed with the input manager!
+01-01 23:32:16.717 W/ShortcutService(  226): reportShortcutUsed: package io.github.rl_realhyper.kite doesn't have shortcut new-incognito-tab-shortcut
+01-01 23:32:16.756 W/GooglePlayServicesUtil(10536): io.github.rl_realhyper.kite requires the Google Play Store, but it is missing.
+01-01 23:32:16.763 W/chromium(10773): [WARNING:content/app/android/content_main_android.cc:82] android_setCpu already initialized
+01-01 23:32:21.446 W/cr_ActivityDispatcher(10536): CustomTabsIntent#shouldAlwaysUseBrowserUI() = false
+01-01 23:32:21.446 W/cr_ActivityDispatcher(10536): CustomTabsIntent#shouldAlwaysUseBrowserUI() = false
+01-01 23:32:21.447 W/cr_PartnerCustomize(10536): Partner homepage must be HTTP(S) or NewTabPage. Got invalid URL ""
+01-01 23:32:21.472 W/GooglePlayServicesUtil(10536): io.github.rl_realhyper.kite requires the Google Play Store, but it is missing.
+01-01 23:32:21.490 W/GooglePlayServicesUtil(10536): io.github.rl_realhyper.kite requires the Google Play Store, but it is missing.
+01-01 23:32:21.498 W/chromium(10846): [WARNING:content/app/android/content_main_android.cc:82] android_setCpu already initialized
+01-01 23:32:21.518 W/cr_SegmentationPlatform(10536): Signal type not found: 16
+01-01 23:32:21.542 W/chromium(10536): [WARNING:net/cert/ev_root_ca_metadata.cc:99] Not implemented
+01-01 23:32:21.542 W/chromium(10536): [WARNING:net/cert/ev_root_ca_metadata.cc:99] Not implemented
+01-01 23:32:21.664 W/chromium(10536): [WARNING:net/cert/ev_root_ca_metadata.cc:99] Not implemented
+01-01 23:32:21.664 W/chromium(10536): [WARNING:net/cert/ev_root_ca_metadata.cc:99] Not implemented
+01-01 23:32:22.109 W/cr_SegmentationPlatform(10536): Signal type not found: 16
+01-01 23:32:32.684 W/ActivityTaskManager(  226): Force removing ActivityRecord{e4e0371 u0 io.github.rl_realhyper.kite/com.google.android.apps.chrome.Main} t32 f}}: app died, no saved state
+01-01 23:32:32.688 W/InputManager-JNI(  226): Input channel object 'efe1d9a io.github.rl_realhyper.kite/com.google.android.apps.chrome.Main (client)' was disposed without first being removed with the input manager!
+01-01 23:32:32.820 W/cr_ActivityDispatcher(10929): CustomTabsIntent#shouldAlwaysUseBrowserUI() = false
+01-01 23:32:32.820 W/cr_PartnerCustomize(10929): Partner homepage must be HTTP(S) or NewTabPage. Got invalid URL ""
+01-01 23:32:32.820 W/cr_ActivityDispatcher(10929): CustomTabsIntent#shouldAlwaysUseBrowserUI() = false
+01-01 23:32:32.848 W/cr_ActivityDispatcher(10929): CustomTabsIntent#shouldAlwaysUseBrowserUI() = false
+01-01 23:32:32.863 W/cr_ActivityDispatcher(10929): CustomTabsIntent#shouldAlwaysUseBrowserUI() = false
+01-01 23:32:32.927 W/cr_ActivityDispatcher(10929): CustomTabsIntent#shouldAlwaysUseBrowserUI() = false
+01-01 23:32:33.239 W/GooglePlayServicesUtil(10929): io.github.rl_realhyper.kite requires the Google Play Store, but it is missing.
+01-01 23:32:33.247 W/GooglePlayServicesUtil(10929): io.github.rl_realhyper.kite requires the Google Play Store, but it is missing.
+01-01 23:32:33.272 W/chromium(11008): [WARNING:content/app/android/content_main_android.cc:82] android_setCpu already initialized
+01-01 23:32:33.276 W/GooglePlayServicesUtil(10929): io.github.rl_realhyper.kite requires the Google Play Store, but it is missing.
+01-01 23:32:33.305 W/cr_media(10929): BLUETOOTH_CONNECT permission is missing.
+01-01 23:32:33.305 W/cr_media(10929): getBluetoothAdapter() requires BLUETOOTH permission
+01-01 23:32:33.305 W/cr_media(10929): registerBluetoothIntentsIfNeeded: Requires BLUETOOTH permission
+01-01 23:32:33.313 W/chromium(10974): [WARNING:content/app/android/content_main_android.cc:82] android_setCpu already initialized
+01-01 23:32:33.316 W/GooglePlayServicesUtil(10929): io.github.rl_realhyper.kite requires the Google Play Store, but it is missing.
+01-01 23:32:33.428 W/GooglePlayServicesUtil(10929): io.github.rl_realhyper.kite requires the Google Play Store, but it is missing.
+01-01 23:32:33.451 W/InputManager-JNI(  226): Input channel object 'b6d43f8 Splash Screen io.github.rl_realhyper.kite (client)' was disposed without first being removed with the input manager!
+01-01 23:32:33.597 E/CompositionEngine(  110): [Background for SurfaceView[io.github.rl_realhyper.kite/org.chromium.chrome.browser.ChromeTabbedActivity]#1466] Invalid device requested composition type change: SolidColor (3) --> Device (2)
+01-01 23:32:33.613 E/CompositionEngine(  110): [Background for SurfaceView[io.github.rl_realhyper.kite/org.chromium.chrome.browser.ChromeTabbedActivity]#1466] Invalid device requested composition type change: SolidColor (3) --> Device (2)
+01-01 23:32:33.630 E/CompositionEngine(  110): [Background for SurfaceView[io.github.rl_realhyper.kite/org.chromium.chrome.browser.ChromeTabbedActivity]#1466] Invalid device requested composition type change: SolidColor (3) --> Device (2)
+01-01 23:32:33.647 E/CompositionEngine(  110): [Background for SurfaceView[io.github.rl_realhyper.kite/org.chromium.chrome.browser.ChromeTabbedActivity]#1466] Invalid device requested composition type change: SolidColor (3) --> Device (2)
+01-01 23:32:33.649 W/PackageConfigPersister(  226): App-specific configuration not found for packageName: io.github.rl_realhyper.kite and userId: 0
+01-01 23:32:33.663 E/CompositionEngine(  110): [Background for SurfaceView[io.github.rl_realhyper.kite/org.chromium.chrome.browser.ChromeTabbedActivity]#1466] Invalid device requested composition type change: SolidColor (3) --> Device (2)
+01-01 23:32:33.680 E/CompositionEngine(  110): [Background for SurfaceView[io.github.rl_realhyper.kite/org.chromium.chrome.browser.ChromeTabbedActivity]#1466] Invalid device requested composition type change: SolidColor (3) --> Device (2)
+01-01 23:32:33.946 E/cr_PartnerBMReader(10929): ATTENTION: not using partner bookmarks as none were provided
+01-01 23:32:33.947 W/cr_SegmentationPlatform(10929): Signal type not found: 16
+01-01 23:32:43.908 W/chromium(11094): [WARNING:content/app/android/content_main_android.cc:82] android_setCpu already initialized
+01-01 23:32:44.808 W/cr_SegmentationPlatform(10929): Signal type not found: 16
+01-01 23:32:48.924 W/chromium(11120): [WARNING:content/app/android/content_main_android.cc:82] android_setCpu already initialized
+01-01 23:32:49.099 W/cr_SegmentationPlatform(10929): Signal type not found: 16
+01-01 23:32:52.917 W/chromium(11120): [WARNING:third_party/webrtc/p2p/base/stun_port.cc:521] Port[f14380:0:1:0:host:Net[any:0:0:0:x:x:x:x:x/0:Wildcard:id=0]]: STUN server address is incompatible.
+01-01 23:32:53.072 W/chromium(11150): [WARNING:content/app/android/content_main_android.cc:82] android_setCpu already initialized
+01-01 23:32:53.330 W/cr_SegmentationPlatform(10929): Signal type not found: 16
+01-01 23:32:58.085 W/chromium(11176): [WARNING:content/app/android/content_main_android.cc:82] android_setCpu already initialized
+01-01 23:32:58.264 W/cr_SegmentationPlatform(10929): Signal type not found: 16
+01-01 23:33:02.251 W/ActivityTaskManager(  226): Force removing ActivityRecord{ff8e6a u0 io.github.rl_realhyper.kite/org.chromium.chrome.browser.ChromeTabbedActivity} t35 f}}: app died, no saved state
+01-01 23:33:02.252 W/InputManager-JNI(  226): Input channel object 'e7ef76c io.github.rl_realhyper.kite/org.chromium.chrome.browser.ChromeTabbedActivity (client)' was disposed without first being removed with the input manager!
+01-01 23:33:02.381 W/cr_ActivityDispatcher(11228): CustomTabsIntent#shouldAlwaysUseBrowserUI() = false
+01-01 23:33:02.381 W/cr_PartnerCustomize(11228): Partner homepage must be HTTP(S) or NewTabPage. Got invalid URL ""
+01-01 23:33:02.381 W/cr_ActivityDispatcher(11228): CustomTabsIntent#shouldAlwaysUseBrowserUI() = false
+01-01 23:33:02.411 W/cr_ActivityDispatcher(11228): CustomTabsIntent#shouldAlwaysUseBrowserUI() = false
+01-01 23:33:02.427 W/cr_ActivityDispatcher(11228): CustomTabsIntent#shouldAlwaysUseBrowserUI() = false
+01-01 23:33:02.491 W/cr_ActivityDispatcher(11228): CustomTabsIntent#shouldAlwaysUseBrowserUI() = false
+01-01 23:33:02.796 W/GooglePlayServicesUtil(11228): io.github.rl_realhyper.kite requires the Google Play Store, but it is missing.
+01-01 23:33:02.802 W/GooglePlayServicesUtil(11228): io.github.rl_realhyper.kite requires the Google Play Store, but it is missing.
+01-01 23:33:02.826 W/GooglePlayServicesUtil(11228): io.github.rl_realhyper.kite requires the Google Play Store, but it is missing.
+01-01 23:33:02.841 W/chromium(11307): [WARNING:content/app/android/content_main_android.cc:82] android_setCpu already initialized
+01-01 23:33:02.859 W/cr_media(11228): BLUETOOTH_CONNECT permission is missing.
+01-01 23:33:02.859 W/cr_media(11228): getBluetoothAdapter() requires BLUETOOTH permission
+01-01 23:33:02.859 W/cr_media(11228): registerBluetoothIntentsIfNeeded: Requires BLUETOOTH permission
+01-01 23:33:02.866 W/GooglePlayServicesUtil(11228): io.github.rl_realhyper.kite requires the Google Play Store, but it is missing.
+01-01 23:33:02.874 W/chromium(11275): [WARNING:content/app/android/content_main_android.cc:82] android_setCpu already initialized
+01-01 23:33:02.970 W/GooglePlayServicesUtil(11228): io.github.rl_realhyper.kite requires the Google Play Store, but it is missing.
+01-01 23:33:02.977 W/InputManager-JNI(  226): Input channel object '930369c Splash Screen io.github.rl_realhyper.kite (client)' was disposed without first being removed with the input manager!
+01-01 23:33:03.130 E/CompositionEngine(  110): [Background for SurfaceView[io.github.rl_realhyper.kite/org.chromium.chrome.browser.ChromeTabbedActivity]#1494] Invalid device requested composition type change: SolidColor (3) --> Device (2)
+01-01 23:33:03.147 E/CompositionEngine(  110): [Background for SurfaceView[io.github.rl_realhyper.kite/org.chromium.chrome.browser.ChromeTabbedActivity]#1494] Invalid device requested composition type change: SolidColor (3) --> Device (2)
+01-01 23:33:03.163 E/CompositionEngine(  110): [Background for SurfaceView[io.github.rl_realhyper.kite/org.chromium.chrome.browser.ChromeTabbedActivity]#1494] Invalid device requested composition type change: SolidColor (3) --> Device (2)
+01-01 23:33:03.180 E/CompositionEngine(  110): [Background for SurfaceView[io.github.rl_realhyper.kite/org.chromium.chrome.browser.ChromeTabbedActivity]#1494] Invalid device requested composition type change: SolidColor (3) --> Device (2)
+01-01 23:33:03.189 W/PackageConfigPersister(  226): App-specific configuration not found for packageName: io.github.rl_realhyper.kite and userId: 0
+01-01 23:33:03.196 E/CompositionEngine(  110): [Background for SurfaceView[io.github.rl_realhyper.kite/org.chromium.chrome.browser.ChromeTabbedActivity]#1494] Invalid device requested composition type change: SolidColor (3) --> Device (2)
+01-01 23:33:03.543 E/cr_PartnerBMReader(11228): ATTENTION: not using partner bookmarks as none were provided
+01-01 23:33:03.544 W/cr_SegmentationPlatform(11228): Signal type not found: 16
+01-01 23:33:13.407 W/cr_SegmentationPlatform(11228): Signal type not found: 16
+01-01 23:33:17.359 W/chromium(11390): [WARNING:content/app/android/content_main_android.cc:82] android_setCpu already initialized
+01-01 23:33:19.939 W/cr_SegmentationPlatform(11228): Signal type not found: 16
+01-01 23:33:21.906 W/cr_SegmentationPlatform(11228): Signal type not found: 16
+01-01 23:33:26.413 W/cr_SegmentationPlatform(11228): Signal type not found: 16
+01-01 23:33:30.344 W/cr_SegmentationPlatform(11228): Signal type not found: 16
+01-01 23:33:34.602 W/cr_SegmentationPlatform(11228): Signal type not found: 16
+01-01 23:33:38.772 W/cr_SegmentationPlatform(11228): Signal type not found: 16
+01-01 23:33:44.191 W/cr_SegmentationPlatform(11228): Signal type not found: 16
+01-01 23:33:47.344 W/cr_SegmentationPlatform(11228): Signal type not found: 16
+01-01 23:35:05.597 W/ActivityTaskManager(  226): Force removing ActivityRecord{fa8af6e u0 io.github.rl_realhyper.kite/org.chromium.chrome.browser.ChromeTabbedActivity} t37 f}}: app died, no saved state
+01-01 23:35:05.599 W/InputManager-JNI(  226): Input channel object '2b49d0 io.github.rl_realhyper.kite/org.chromium.chrome.browser.ChromeTabbedActivity (client)' was disposed without first being removed with the input manager!
+01-01 23:35:05.726 W/cr_ActivityDispatcher(11571): CustomTabsIntent#shouldAlwaysUseBrowserUI() = false
+01-01 23:35:05.726 W/cr_PartnerCustomize(11571): Partner homepage must be HTTP(S) or NewTabPage. Got invalid URL ""
+01-01 23:35:05.726 W/cr_ActivityDispatcher(11571): CustomTabsIntent#shouldAlwaysUseBrowserUI() = false
+01-01 23:35:05.751 W/cr_ActivityDispatcher(11571): CustomTabsIntent#shouldAlwaysUseBrowserUI() = false
+01-01 23:35:05.768 W/cr_ActivityDispatcher(11571): CustomTabsIntent#shouldAlwaysUseBrowserUI() = false
+01-01 23:35:05.836 W/cr_ActivityDispatcher(11571): CustomTabsIntent#shouldAlwaysUseBrowserUI() = false
+01-01 23:35:06.141 W/GooglePlayServicesUtil(11571): io.github.rl_realhyper.kite requires the Google Play Store, but it is missing.
+01-01 23:35:06.146 W/GooglePlayServicesUtil(11571): io.github.rl_realhyper.kite requires the Google Play Store, but it is missing.
+01-01 23:35:06.177 W/GooglePlayServicesUtil(11571): io.github.rl_realhyper.kite requires the Google Play Store, but it is missing.
+01-01 23:35:06.184 W/chromium(11650): [WARNING:content/app/android/content_main_android.cc:82] android_setCpu already initialized
+01-01 23:35:06.211 W/cr_media(11571): BLUETOOTH_CONNECT permission is missing.
+01-01 23:35:06.212 W/cr_media(11571): getBluetoothAdapter() requires BLUETOOTH permission
+01-01 23:35:06.212 W/cr_media(11571): registerBluetoothIntentsIfNeeded: Requires BLUETOOTH permission
+01-01 23:35:06.217 W/chromium(11617): [WARNING:content/app/android/content_main_android.cc:82] android_setCpu already initialized
+01-01 23:35:06.221 W/GooglePlayServicesUtil(11571): io.github.rl_realhyper.kite requires the Google Play Store, but it is missing.
+01-01 23:35:06.324 W/GooglePlayServicesUtil(11571): io.github.rl_realhyper.kite requires the Google Play Store, but it is missing.
+01-01 23:35:06.352 W/InputManager-JNI(  226): Input channel object 'cf37401 Splash Screen io.github.rl_realhyper.kite (client)' was disposed without first being removed with the input manager!
+01-01 23:35:06.525 W/PackageConfigPersister(  226): App-specific configuration not found for packageName: io.github.rl_realhyper.kite and userId: 0
+01-01 23:35:06.828 E/cr_PartnerBMReader(11571): ATTENTION: not using partner bookmarks as none were provided
+01-01 23:35:06.828 W/cr_SegmentationPlatform(11571): Signal type not found: 16
+01-01 23:35:15.699 W/chromium(11733): [WARNING:content/app/android/content_main_android.cc:82] android_setCpu already initialized
+01-01 23:35:18.075 W/cr_SegmentationPlatform(11571): Signal type not found: 16
+01-01 23:35:19.715 W/GooglePlayServicesUtil(11571): io.github.rl_realhyper.kite requires the Google Play Store, but it is missing.
+01-01 23:35:19.738 W/GooglePlayServicesUtil(11571): io.github.rl_realhyper.kite requires the Google Play Store, but it is missing.
+01-01 23:35:19.996 E/cr_RecentSearchQueue(11571): Error restoring recent search from a disk file
+01-01 23:35:20.002 E/cr_CompositorSurfaceMgr(11571): surfaceDestroyed format : 4
+01-01 23:35:24.100 W/cr_ActivityDispatcher(11571): CustomTabsIntent#shouldAlwaysUseBrowserUI() = false
+01-01 23:35:24.105 W/cr_PartnerCustomize(11571): Partner homepage must be HTTP(S) or NewTabPage. Got invalid URL ""
+01-01 23:35:24.872 W/GooglePlayServicesUtil(11571): io.github.rl_realhyper.kite requires the Google Play Store, but it is missing.
+01-01 23:35:24.872 W/InputManager-JNI(  226): Input channel object '988206c io.github.rl_realhyper.kite/org.chromium.chrome.browser.settings.SettingsActivity (client)' was disposed without first being removed with the input manager!
+01-01 23:35:25.116 W/GooglePlayServicesUtil(11571): io.github.rl_realhyper.kite requires the Google Play Store, but it is missing.
+01-01 23:35:25.143 W/GooglePlayServicesUtil(11571): io.github.rl_realhyper.kite requires the Google Play Store, but it is missing.
+01-01 23:35:25.298 E/cr_RecentSearchQueue(11571): Error restoring recent search from a disk file
+01-01 23:35:25.302 E/cr_CompositorSurfaceMgr(11571): surfaceDestroyed format : 4
+01-01 23:35:29.426 W/cr_ActivityDispatcher(11571): CustomTabsIntent#shouldAlwaysUseBrowserUI() = false
+01-01 23:35:29.429 W/cr_PartnerCustomize(11571): Partner homepage must be HTTP(S) or NewTabPage. Got invalid URL ""
+01-01 23:35:30.139 W/GooglePlayServicesUtil(11571): io.github.rl_realhyper.kite requires the Google Play Store, but it is missing.
+01-01 23:35:30.140 W/InputManager-JNI(  226): Input channel object '95461c4 io.github.rl_realhyper.kite/org.chromium.chrome.browser.settings.SettingsActivity (client)' was disposed without first being removed with the input manager!
+01-01 23:35:30.441 W/GooglePlayServicesUtil(11571): io.github.rl_realhyper.kite requires the Google Play Store, but it is missing.
+01-01 23:35:30.474 W/GooglePlayServicesUtil(11571): io.github.rl_realhyper.kite requires the Google Play Store, but it is missing.
+01-01 23:35:30.475 E/cr_IntentUtils(11571): getInt failed on bundle null
+01-01 23:35:30.601 E/cr_RecentSearchQueue(11571): Error restoring recent search from a disk file
+01-01 23:35:30.606 E/cr_CompositorSurfaceMgr(11571): surfaceDestroyed format : 4
+01-01 23:35:34.751 W/cr_ActivityDispatcher(11571): CustomTabsIntent#shouldAlwaysUseBrowserUI() = false
+01-01 23:35:34.754 W/cr_PartnerCustomize(11571): Partner homepage must be HTTP(S) or NewTabPage. Got invalid URL ""
+01-01 23:35:35.472 W/GooglePlayServicesUtil(11571): io.github.rl_realhyper.kite requires the Google Play Store, but it is missing.
+01-01 23:35:35.489 W/_realhyper.kite(11571): Cleared Reference was only reachable from finalizer (only reported once)
+01-01 23:35:35.512 W/InputManager-JNI(  226): Input channel object 'bd60069 io.github.rl_realhyper.kite/org.chromium.chrome.browser.settings.SettingsActivity (client)' was disposed without first being removed with the input manager!
+01-01 23:35:35.765 W/GooglePlayServicesUtil(11571): io.github.rl_realhyper.kite requires the Google Play Store, but it is missing.
+01-01 23:35:35.795 W/GooglePlayServicesUtil(11571): io.github.rl_realhyper.kite requires the Google Play Store, but it is missing.
+01-01 23:35:35.942 E/cr_RecentSearchQueue(11571): Error restoring recent search from a disk file
+01-01 23:35:35.946 E/cr_CompositorSurfaceMgr(11571): surfaceDestroyed format : 4
+01-01 23:35:40.132 W/cr_ActivityDispatcher(11571): CustomTabsIntent#shouldAlwaysUseBrowserUI() = false
+01-01 23:35:40.135 W/cr_PartnerCustomize(11571): Partner homepage must be HTTP(S) or NewTabPage. Got invalid URL ""
+01-01 23:35:40.838 W/GooglePlayServicesUtil(11571): io.github.rl_realhyper.kite requires the Google Play Store, but it is missing.
+01-01 23:35:40.839 W/InputManager-JNI(  226): Input channel object '7fa6eba io.github.rl_realhyper.kite/org.chromium.chrome.browser.settings.SettingsActivity (client)' was disposed without first being removed with the input manager!
+01-01 23:35:41.145 W/GooglePlayServicesUtil(11571): io.github.rl_realhyper.kite requires the Google Play Store, but it is missing.
+01-01 23:35:41.178 W/GooglePlayServicesUtil(11571): io.github.rl_realhyper.kite requires the Google Play Store, but it is missing.
+01-01 23:35:41.264 E/cr_RecentSearchQueue(11571): Error restoring recent search from a disk file
+01-01 23:35:41.268 E/cr_CompositorSurfaceMgr(11571): surfaceDestroyed format : 4
+01-01 23:35:45.420 W/cr_ActivityDispatcher(11571): CustomTabsIntent#shouldAlwaysUseBrowserUI() = false
+01-01 23:35:45.424 W/cr_PartnerCustomize(11571): Partner homepage must be HTTP(S) or NewTabPage. Got invalid URL ""
+01-01 23:35:46.138 W/GooglePlayServicesUtil(11571): io.github.rl_realhyper.kite requires the Google Play Store, but it is missing.
+01-01 23:35:46.173 W/InputManager-JNI(  226): Input channel object '2b91507 io.github.rl_realhyper.kite/org.chromium.chrome.browser.settings.SettingsActivity (client)' was disposed without first being removed with the input manager!
+01-01 23:35:46.429 W/GooglePlayServicesUtil(11571): io.github.rl_realhyper.kite requires the Google Play Store, but it is missing.
+01-01 23:35:46.450 W/GooglePlayServicesUtil(11571): io.github.rl_realhyper.kite requires the Google Play Store, but it is missing.
+01-01 23:35:46.582 E/cr_RecentSearchQueue(11571): Error restoring recent search from a disk file
+01-01 23:35:46.587 E/cr_CompositorSurfaceMgr(11571): surfaceDestroyed format : 4
+01-01 23:35:50.744 W/cr_ActivityDispatcher(11571): CustomTabsIntent#shouldAlwaysUseBrowserUI() = false
+01-01 23:35:50.746 W/cr_PartnerCustomize(11571): Partner homepage must be HTTP(S) or NewTabPage. Got invalid URL ""
+01-01 23:35:51.472 W/GooglePlayServicesUtil(11571): io.github.rl_realhyper.kite requires the Google Play Store, but it is missing.
+01-01 23:35:51.473 W/InputManager-JNI(  226): Input channel object 'c811f19 io.github.rl_realhyper.kite/org.chromium.chrome.browser.settings.SettingsActivity (client)' was disposed without first being removed with the input manager!
+01-01 23:35:51.762 W/GooglePlayServicesUtil(11571): io.github.rl_realhyper.kite requires the Google Play Store, but it is missing.
+01-01 23:35:51.794 W/GooglePlayServicesUtil(11571): io.github.rl_realhyper.kite requires the Google Play Store, but it is missing.
+01-01 23:35:51.923 E/cr_RecentSearchQueue(11571): Error restoring recent search from a disk file
+01-01 23:35:51.927 E/cr_CompositorSurfaceMgr(11571): surfaceDestroyed format : 4
+01-01 23:35:56.077 W/cr_ActivityDispatcher(11571): CustomTabsIntent#shouldAlwaysUseBrowserUI() = false
+01-01 23:35:56.086 W/cr_PartnerCustomize(11571): Partner homepage must be HTTP(S) or NewTabPage. Got invalid URL ""
+01-01 23:35:56.822 W/GooglePlayServicesUtil(11571): io.github.rl_realhyper.kite requires the Google Play Store, but it is missing.
+01-01 23:35:56.863 W/InputManager-JNI(  226): Input channel object '25baeaa io.github.rl_realhyper.kite/org.chromium.chrome.browser.settings.SettingsActivity (client)' was disposed without first being removed with the input manager!
+01-01 23:35:57.091 W/GooglePlayServicesUtil(11571): io.github.rl_realhyper.kite requires the Google Play Store, but it is missing.
+01-01 23:35:57.122 W/GooglePlayServicesUtil(11571): io.github.rl_realhyper.kite requires the Google Play Store, but it is missing.
+01-01 23:35:57.239 E/cr_RecentSearchQueue(11571): Error restoring recent search from a disk file
+01-01 23:35:57.243 E/cr_CompositorSurfaceMgr(11571): surfaceDestroyed format : 4
+01-01 23:36:01.403 W/cr_ActivityDispatcher(11571): CustomTabsIntent#shouldAlwaysUseBrowserUI() = false
+01-01 23:36:01.405 W/cr_PartnerCustomize(11571): Partner homepage must be HTTP(S) or NewTabPage. Got invalid URL ""
+01-01 23:36:02.122 W/GooglePlayServicesUtil(11571): io.github.rl_realhyper.kite requires the Google Play Store, but it is missing.
+01-01 23:36:02.123 W/InputManager-JNI(  226): Input channel object '8008137 io.github.rl_realhyper.kite/org.chromium.chrome.browser.settings.SettingsActivity (client)' was disposed without first being removed with the input manager!
+01-01 23:36:02.412 W/GooglePlayServicesUtil(11571): io.github.rl_realhyper.kite requires the Google Play Store, but it is missing.
+01-01 23:36:02.430 W/GooglePlayServicesUtil(11571): io.github.rl_realhyper.kite requires the Google Play Store, but it is missing.
+01-01 23:36:02.434 W/PackageConfigPersister(  226): App-specific configuration not found for packageName: io.github.rl_realhyper.kite and userId: 0
+01-01 23:36:02.549 E/cr_RecentSearchQueue(11571): Error restoring recent search from a disk file
+01-01 23:36:02.554 E/cr_CompositorSurfaceMgr(11571): surfaceDestroyed format : 4
+01-01 23:36:06.723 W/cr_ActivityDispatcher(11571): CustomTabsIntent#shouldAlwaysUseBrowserUI() = false
+01-01 23:36:06.728 W/cr_PartnerCustomize(11571): Partner homepage must be HTTP(S) or NewTabPage. Got invalid URL ""
+01-01 23:36:07.438 W/GooglePlayServicesUtil(11571): io.github.rl_realhyper.kite requires the Google Play Store, but it is missing.
+01-01 23:36:07.474 W/InputManager-JNI(  226): Input channel object '7c583a6 io.github.rl_realhyper.kite/org.chromium.chrome.browser.settings.SettingsActivity (client)' was disposed without first being removed with the input manager!
+01-01 23:36:07.740 W/GooglePlayServicesUtil(11571): io.github.rl_realhyper.kite requires the Google Play Store, but it is missing.
+01-01 23:36:07.770 W/GooglePlayServicesUtil(11571): io.github.rl_realhyper.kite requires the Google Play Store, but it is missing.
+01-01 23:36:07.859 E/cr_RecentSearchQueue(11571): Error restoring recent search from a disk file
+01-01 23:36:07.863 E/cr_CompositorSurfaceMgr(11571): surfaceDestroyed format : 4
+01-01 23:36:12.017 W/cr_ActivityDispatcher(11571): CustomTabsIntent#shouldAlwaysUseBrowserUI() = false
+01-01 23:36:12.020 W/cr_PartnerCustomize(11571): Partner homepage must be HTTP(S) or NewTabPage. Got invalid URL ""
+01-01 23:36:12.738 W/GooglePlayServicesUtil(11571): io.github.rl_realhyper.kite requires the Google Play Store, but it is missing.
+01-01 23:36:12.739 W/InputManager-JNI(  226): Input channel object '7c1bc3e io.github.rl_realhyper.kite/org.chromium.chrome.browser.settings.SettingsActivity (client)' was disposed without first being removed with the input manager!
+01-01 23:36:13.027 W/GooglePlayServicesUtil(11571): io.github.rl_realhyper.kite requires the Google Play Store, but it is missing.
+01-01 23:36:13.051 W/GooglePlayServicesUtil(11571): io.github.rl_realhyper.kite requires the Google Play Store, but it is missing.
+01-01 23:36:13.227 E/cr_RecentSearchQueue(11571): Error restoring recent search from a disk file
+01-01 23:36:13.231 E/cr_CompositorSurfaceMgr(11571): surfaceDestroyed format : 4
+01-01 23:36:17.374 W/cr_ActivityDispatcher(11571): CustomTabsIntent#shouldAlwaysUseBrowserUI() = false
+01-01 23:36:17.379 W/cr_PartnerCustomize(11571): Partner homepage must be HTTP(S) or NewTabPage. Got invalid URL ""
+01-01 23:36:18.089 W/GooglePlayServicesUtil(11571): io.github.rl_realhyper.kite requires the Google Play Store, but it is missing.
+01-01 23:36:18.127 W/InputManager-JNI(  226): Input channel object 'a148b98 io.github.rl_realhyper.kite/org.chromium.chrome.browser.settings.SettingsActivity (client)' was disposed without first being removed with the input manager!
+01-01 23:36:18.390 W/GooglePlayServicesUtil(11571): io.github.rl_realhyper.kite requires the Google Play Store, but it is missing.
+01-01 23:36:18.465 E/chromium(11571): [ERROR:net/url_request/url_request.cc:691] Block URL in URLRequest: https://t0.95tat1c.qjz9zk/faviconV2?client=chrome&nfrp=2&check_seen=true&size=64&min_size=16&max_size=256&fallback_opts=TYPE,SIZE,URL&url=https://duckduckgo.com/
+01-01 23:36:18.465 E/chromium(11571): [ERROR:net/url_request/trk_protocol_handler.cc:17] Blocked URL in TrkProtocolHandler: trk:https://t0.95tat1c.qjz9zk/faviconV2?client=chrome&nfrp=2&check_seen=true&size=64&min_size=16&max_size=256&fallback_opts=TYPE,SIZE,URL&url=https://duckduckgo.com/
+01-01 23:36:18.466 E/chromium(11571): [ERROR:net/url_request/url_request.cc:691] Block URL in URLRequest: https://t0.95tat1c.qjz9zk/faviconV2?client=chrome&nfrp=2&check_seen=true&size=64&min_size=16&max_size=256&fallback_opts=TYPE,SIZE,URL&url=https://search.brave.com/
+01-01 23:36:18.466 E/chromium(11571): [ERROR:net/url_request/trk_protocol_handler.cc:17] Blocked URL in TrkProtocolHandler: trk:https://t0.95tat1c.qjz9zk/faviconV2?client=chrome&nfrp=2&check_seen=true&size=64&min_size=16&max_size=256&fallback_opts=TYPE,SIZE,URL&url=https://search.brave.com/
+01-01 23:36:18.466 E/chromium(11571): [ERROR:net/url_request/url_request.cc:691] Block URL in URLRequest: https://t0.95tat1c.qjz9zk/faviconV2?client=chrome&nfrp=2&check_seen=true&size=64&min_size=16&max_size=256&fallback_opts=TYPE,SIZE,URL&url=https://www.startpage.com/
+01-01 23:36:18.466 E/chromium(11571): [ERROR:net/url_request/trk_protocol_handler.cc:17] Blocked URL in TrkProtocolHandler: trk:https://t0.95tat1c.qjz9zk/faviconV2?client=chrome&nfrp=2&check_seen=true&size=64&min_size=16&max_size=256&fallback_opts=TYPE,SIZE,URL&url=https://www.startpage.com/
+01-01 23:36:18.466 E/chromium(11571): [ERROR:net/url_request/url_request.cc:691] Block URL in URLRequest: https://t0.95tat1c.qjz9zk/faviconV2?client=chrome&nfrp=2&check_seen=true&size=64&min_size=16&max_size=256&fallback_opts=TYPE,SIZE,URL&url=https://www.mojeek.com/
+01-01 23:36:18.466 E/chromium(11571): [ERROR:net/url_request/trk_protocol_handler.cc:17] Blocked URL in TrkProtocolHandler: trk:https://t0.95tat1c.qjz9zk/faviconV2?client=chrome&nfrp=2&check_seen=true&size=64&min_size=16&max_size=256&fallback_opts=TYPE,SIZE,URL&url=https://www.mojeek.com/
+01-01 23:36:18.495 E/cr_RecentSearchQueue(11571): Error restoring recent search from a disk file
+01-01 23:36:18.499 E/cr_CompositorSurfaceMgr(11571): surfaceDestroyed format : 4
+01-01 23:36:22.704 W/cr_ActivityDispatcher(11571): CustomTabsIntent#shouldAlwaysUseBrowserUI() = false
+01-01 23:36:22.707 W/cr_PartnerCustomize(11571): Partner homepage must be HTTP(S) or NewTabPage. Got invalid URL ""
+01-01 23:36:23.401 W/GooglePlayServicesUtil(11571): io.github.rl_realhyper.kite requires the Google Play Store, but it is missing.
+01-01 23:36:23.407 W/InputManager-JNI(  226): Input channel object 'b6bbcb3 io.github.rl_realhyper.kite/org.chromium.chrome.browser.settings.SettingsActivity (client)' was disposed without first being removed with the input manager!
+01-01 23:36:23.748 W/ActivityTaskManager(  226): Force removing ActivityRecord{57f830b u0 io.github.rl_realhyper.kite/org.chromium.chrome.browser.ChromeTabbedActivity} t39 f}}: app died, no saved state
+01-01 23:36:23.749 W/InputManager-JNI(  226): Input channel object '2673965 io.github.rl_realhyper.kite/org.chromium.chrome.browser.ChromeTabbedActivity (client)' was disposed without first being removed with the input manager!
+01-01 23:36:23.878 W/cr_ActivityDispatcher(12343): CustomTabsIntent#shouldAlwaysUseBrowserUI() = false
+01-01 23:36:23.878 W/cr_PartnerCustomize(12343): Partner homepage must be HTTP(S) or NewTabPage. Got invalid URL ""
+01-01 23:36:23.879 W/cr_ActivityDispatcher(12343): CustomTabsIntent#shouldAlwaysUseBrowserUI() = false
+01-01 23:36:23.904 W/cr_ActivityDispatcher(12343): CustomTabsIntent#shouldAlwaysUseBrowserUI() = false
+01-01 23:36:23.919 W/cr_ActivityDispatcher(12343): CustomTabsIntent#shouldAlwaysUseBrowserUI() = false
+01-01 23:36:23.987 W/cr_ActivityDispatcher(12343): CustomTabsIntent#shouldAlwaysUseBrowserUI() = false
+01-01 23:36:24.304 W/GooglePlayServicesUtil(12343): io.github.rl_realhyper.kite requires the Google Play Store, but it is missing.
+01-01 23:36:24.311 W/GooglePlayServicesUtil(12343): io.github.rl_realhyper.kite requires the Google Play Store, but it is missing.
+01-01 23:36:24.337 W/GooglePlayServicesUtil(12343): io.github.rl_realhyper.kite requires the Google Play Store, but it is missing.
+01-01 23:36:24.339 W/chromium(12421): [WARNING:content/app/android/content_main_android.cc:82] android_setCpu already initialized
+01-01 23:36:24.371 W/cr_media(12343): BLUETOOTH_CONNECT permission is missing.
+01-01 23:36:24.372 W/cr_media(12343): getBluetoothAdapter() requires BLUETOOTH permission
+01-01 23:36:24.372 W/cr_media(12343): registerBluetoothIntentsIfNeeded: Requires BLUETOOTH permission
+01-01 23:36:24.379 W/GooglePlayServicesUtil(12343): io.github.rl_realhyper.kite requires the Google Play Store, but it is missing.
+01-01 23:36:24.380 W/chromium(12388): [WARNING:content/app/android/content_main_android.cc:82] android_setCpu already initialized
+01-01 23:36:24.487 W/GooglePlayServicesUtil(12343): io.github.rl_realhyper.kite requires the Google Play Store, but it is missing.
+01-01 23:36:24.492 W/InputManager-JNI(  226): Input channel object '111d9d8 Splash Screen io.github.rl_realhyper.kite (client)' was disposed without first being removed with the input manager!
+01-01 23:36:24.713 E/CompositionEngine(  110): [Background for SurfaceView[io.github.rl_realhyper.kite/org.chromium.chrome.browser.ChromeTabbedActivity]#1898] Invalid device requested composition type change: SolidColor (3) --> Device (2)
+01-01 23:36:24.730 E/CompositionEngine(  110): [Background for SurfaceView[io.github.rl_realhyper.kite/org.chromium.chrome.browser.ChromeTabbedActivity]#1898] Invalid device requested composition type change: SolidColor (3) --> Device (2)
+01-01 23:36:24.746 E/CompositionEngine(  110): [Background for SurfaceView[io.github.rl_realhyper.kite/org.chromium.chrome.browser.ChromeTabbedActivity]#1898] Invalid device requested composition type change: SolidColor (3) --> Device (2)
+01-01 23:36:24.752 W/PackageConfigPersister(  226): App-specific configuration not found for packageName: io.github.rl_realhyper.kite and userId: 0
+01-01 23:36:24.763 E/CompositionEngine(  110): [Background for SurfaceView[io.github.rl_realhyper.kite/org.chromium.chrome.browser.ChromeTabbedActivity]#1898] Invalid device requested composition type change: SolidColor (3) --> Device (2)
+01-01 23:36:24.981 E/cr_PartnerBMReader(12343): ATTENTION: not using partner bookmarks as none were provided
+01-01 23:36:24.981 W/cr_SegmentationPlatform(12343): Signal type not found: 16
+01-01 23:36:33.853 W/chromium(12505): [WARNING:content/app/android/content_main_android.cc:82] android_setCpu already initialized
+01-01 23:36:36.183 W/cr_SegmentationPlatform(12343): Signal type not found: 16
+01-01 23:36:36.860 W/chromium(12531): [WARNING:content/app/android/content_main_android.cc:82] android_setCpu already initialized
+01-01 23:36:36.868 W/chromium(12546): [WARNING:content/app/android/content_main_android.cc:82] android_setCpu already initialized
+01-01 23:36:37.288 W/cr_SegmentationPlatform(12343): Signal type not found: 16
+01-01 23:36:37.383 W/chromium(12574): [WARNING:content/app/android/content_main_android.cc:82] android_setCpu already initialized
+01-01 23:36:37.832 W/cr_SegmentationPlatform(12343): Signal type not found: 16
+01-01 23:36:40.929 W/chromium(12600): [WARNING:content/app/android/content_main_android.cc:82] android_setCpu already initialized
+01-01 23:36:41.184 W/cr_SegmentationPlatform(12343): Signal type not found: 16
+01-01 23:36:41.232 W/cr_SegmentationPlatform(12343): Signal type not found: 16
+01-01 23:36:45.946 W/chromium(12628): [WARNING:content/app/android/content_main_android.cc:82] android_setCpu already initialized
+01-01 23:36:46.098 W/cr_SegmentationPlatform(12343): Signal type not found: 16
+01-01 23:36:46.188 W/cr_SegmentationPlatform(12343): Signal type not found: 16
+01-01 23:36:49.439 W/chromium(12654): [WARNING:content/app/android/content_main_android.cc:82] android_setCpu already initialized
+01-01 23:36:49.631 W/cr_SegmentationPlatform(12343): Signal type not found: 16
+01-01 23:36:49.694 W/cr_SegmentationPlatform(12343): Signal type not found: 16
+01-01 23:36:57.015 W/cr_SegmentationPlatform(12343): Signal type not found: 16
+01-01 23:36:57.035 E/ProcessStats(  226): Executing service ServiceState{e849e85 org.chromium.content.app.SandboxedProcessService0 pkg=io.github.rl_realhyper.kite proc=3d4dcdf} without owner
+01-01 23:36:57.035 E/ProcessStats(  226): Binding service ServiceState{e849e85 org.chromium.content.app.SandboxedProcessService0 pkg=io.github.rl_realhyper.kite proc=3d4dcdf} without owner
+01-01 23:36:57.035 E/ProcessStats(  226): Starting service ServiceState{e849e85 org.chromium.content.app.SandboxedProcessService0 pkg=io.github.rl_realhyper.kite proc=3d4dcdf} without owner
+01-01 23:36:57.035 E/ProcessStats(  226): Binding service ServiceState{e849e85 org.chromium.content.app.SandboxedProcessService0 pkg=io.github.rl_realhyper.kite proc=3d4dcdf} without owner
+01-01 23:36:57.038 W/cr_SegmentationPlatform(12343): Signal type not found: 16
+01-01 23:36:57.052 W/cr_SegmentationPlatform(12343): Signal type not found: 16
+01-01 23:36:57.055 E/ProcessStats(  226): Executing service ServiceState{e849e85 org.chromium.content.app.SandboxedProcessService0 pkg=io.github.rl_realhyper.kite proc=3d4dcdf} without owner
+01-01 23:36:57.055 E/ProcessStats(  226): Binding service ServiceState{e849e85 org.chromium.content.app.SandboxedProcessService0 pkg=io.github.rl_realhyper.kite proc=3d4dcdf} without owner
+01-01 23:36:57.057 E/ProcessStats(  226): Starting service ServiceState{e849e85 org.chromium.content.app.SandboxedProcessService0 pkg=io.github.rl_realhyper.kite proc=3d4dcdf} without owner
+01-01 23:36:57.057 E/ProcessStats(  226): Binding service ServiceState{e849e85 org.chromium.content.app.SandboxedProcessService0 pkg=io.github.rl_realhyper.kite proc=3d4dcdf} without owner
