@@ -1,0 +1,169 @@
+01-01 22:41:34.185 W/Monkey  ( 5079): args: [-p, io.github.rl_realhyper.kite, --pct-syskeys, 0, -c, android.intent.category.LAUNCHER, 1]
+01-01 22:41:34.185 W/Monkey  ( 5079):  arg: "io.github.rl_realhyper.kite"
+01-01 22:41:34.186 W/Monkey  ( 5079): data="io.github.rl_realhyper.kite"
+01-01 22:41:34.515 E/cr_ChromiumAndroidLinker( 5138): AndroidDlopenExt: android_dlopen_ext: dlopen failed: reserved address space 69632000 smaller than 270958592 bytes needed for "/data/app/~~PPapf0RZ50D5Z8Z5_NPRpA==/io.github.rl_realhyper.kite-2A_Ni3rIleDUO3kcCwKLmQ==/base.apk!/lib/x86_64/libchrome.so"
+01-01 22:41:34.515 E/cr_ChromiumAndroidLinker( 5138): LoadWithDlopenExt: android_dlopen_ext() error
+01-01 22:41:34.515 E/cr_ChromiumAndroidLinker( 5138): LoadLibrary: Failed to load native library: libchrome.so
+01-01 22:41:34.515 E/cr_Linker( 5138): Unable to load with Linker, using the system linker instead
+01-01 22:41:34.849 W/cr_ActivityDispatcher( 5138): CustomTabsIntent#shouldAlwaysUseBrowserUI() = false
+01-01 22:41:34.893 W/cr_ActivityDispatcher( 5138): CustomTabsIntent#shouldAlwaysUseBrowserUI() = false
+01-01 22:41:35.000 W/cr_tabmodel( 5138): Starting to perform legacy migration.
+01-01 22:41:35.018 W/cr_tabmodel( 5138): Finished performing legacy migration.
+01-01 22:41:35.018 W/cr_tabmodel( 5138): Starting to perform multi-instance migration.
+01-01 22:41:35.099 W/cr_tabmodel( 5138): Finished performing multi-instance migration.
+01-01 22:41:35.109 W/cr_ActivityDispatcher( 5138): CustomTabsIntent#shouldAlwaysUseBrowserUI() = false
+01-01 22:41:35.117 W/cr_PartnerCustomize( 5138): Partner homepage must be HTTP(S) or NewTabPage. Got invalid URL ""
+01-01 22:41:35.649 W/GooglePlayServicesUtil( 5138): Google Play services out of date for io.github.rl_realhyper.kite.  Requires 202990000 but found 201817023
+01-01 22:41:35.663 W/BackupManagerService(  523): [UserID:0] dataChanged but no participant pkg='io.github.rl_realhyper.kite' uid=10167
+01-01 22:41:35.669 E/cr_ChromiumAndroidLinker( 5236): ReserveAddressWithHint: Address range starting at 0x71c14e2f0000 was not free to use
+01-01 22:41:35.669 E/cr_ChromiumAndroidLinker( 5236): AndroidDlopenExt: android_dlopen_ext: dlopen failed: reserved address space 69632000 smaller than 270958592 bytes needed for "/data/app/~~PPapf0RZ50D5Z8Z5_NPRpA==/io.github.rl_realhyper.kite-2A_Ni3rIleDUO3kcCwKLmQ==/base.apk!/lib/x86_64/libchrome.so"
+01-01 22:41:35.669 E/cr_ChromiumAndroidLinker( 5236): LoadWithDlopenExt: android_dlopen_ext() error
+01-01 22:41:35.670 E/cr_ChromiumAndroidLinker( 5236): LoadLibrary: Failed to load native library: libchrome.so
+01-01 22:41:35.670 E/cr_Linker( 5236): Unable to load library: libchrome.so
+01-01 22:41:35.670 W/cr_Linker( 5236): Failed to load native library with shared RELRO, retrying without
+01-01 22:41:35.691 W/BackupManagerService(  523): [UserID:0] dataChanged but no participant pkg='io.github.rl_realhyper.kite' uid=10167
+01-01 22:41:35.691 W/BackupManagerService(  523): [UserID:0] dataChanged but no participant pkg='io.github.rl_realhyper.kite' uid=10167
+01-01 22:41:35.836 E/chromium( 5236): [ERROR:ui/gl/angle_platform_impl.cc:34] renderergl_utils.cpp:647 (GenerateTextureFormatCaps): glGetInternalformativ generated error 0x00000500 for format 0x000081A7. Skipping multisample checks.
+01-01 22:41:35.907 E/chromium( 5236): [ERROR:ui/gl/egl_util.cc:92] EGL Driver message (Error) eglDestroyContext: eglMakeCurrent failed
+01-01 22:41:35.907 E/chromium( 5236): [ERROR:ui/gl/gl_context_egl.cc:418] eglDestroyContext failed with error EGL_BAD_MATCH
+01-01 22:41:37.036 E/chromium( 5236): [ERROR:ui/gl/angle_platform_impl.cc:34] renderergl_utils.cpp:647 (GenerateTextureFormatCaps): glGetInternalformativ generated error 0x00000500 for format 0x000081A7. Skipping multisample checks.
+01-01 22:41:38.786 W/cr_SegmentationPlatform( 5138): Signal type not found: 16
+01-01 22:41:41.311 W/BroadcastQueue(  523): Background execution not allowed: receiving Intent { act=android.intent.action.PACKAGE_ADDED dat=package:io.github.rl_realhyper.kite flg=0x4000010 (has extras) } to com.google.android.packageinstaller/com.android.packageinstaller.PackageInstalledReceiver
+01-01 22:41:41.311 W/BroadcastQueue(  523): Background execution not allowed: receiving Intent { act=android.intent.action.PACKAGE_ADDED dat=package:io.github.rl_realhyper.kite flg=0x4000010 (has extras) } to com.google.android.gms/.games.chimera.GamesSystemBroadcastReceiverProxy
+01-01 22:41:41.311 W/BroadcastQueue(  523): Background execution not allowed: receiving Intent { act=android.intent.action.PACKAGE_ADDED dat=package:io.github.rl_realhyper.kite flg=0x4000010 (has extras) } to com.google.android.gms/.gass.chimera.PackageChangeBroadcastReceiver
+01-01 22:41:41.311 W/BroadcastQueue(  523): Background execution not allowed: receiving Intent { act=android.intent.action.PACKAGE_ADDED dat=package:io.github.rl_realhyper.kite flg=0x4000010 (has extras) } to com.google.android.gms/.chimera.GmsIntentOperationService$PersistentTrustedReceiver
+01-01 22:41:41.311 W/BroadcastQueue(  523): Background execution not allowed: receiving Intent { act=android.intent.action.PACKAGE_ADDED dat=package:io.github.rl_realhyper.kite flg=0x4000010 (has extras) } to com.google.android.googlequicksearchbox/com.google.android.apps.gsa.googlequicksearchbox.GelStubAppWatcher
+01-01 22:41:41.311 W/BroadcastQueue(  523): Background execution not allowed: receiving Intent { act=android.intent.action.PACKAGE_ADDED dat=package:io.github.rl_realhyper.kite flg=0x4000010 (has extras) } to com.google.android.ims/.receivers.RcsAutoStartReceiver
+01-01 22:42:00.307 W/ActivityTaskManager(  523): Force removing ActivityRecord{56a974e u0 io.github.rl_realhyper.kite/com.google.android.apps.chrome.Main t9 f}}: app died, no saved state
+01-01 22:42:00.626 E/cr_ChromiumAndroidLinker( 6201): AndroidDlopenExt: android_dlopen_ext: dlopen failed: reserved address space 69632000 smaller than 270958592 bytes needed for "/data/app/~~PPapf0RZ50D5Z8Z5_NPRpA==/io.github.rl_realhyper.kite-2A_Ni3rIleDUO3kcCwKLmQ==/base.apk!/lib/x86_64/libchrome.so"
+01-01 22:42:00.626 E/cr_ChromiumAndroidLinker( 6201): LoadWithDlopenExt: android_dlopen_ext() error
+01-01 22:42:00.626 E/cr_ChromiumAndroidLinker( 6201): LoadLibrary: Failed to load native library: libchrome.so
+01-01 22:42:00.626 E/cr_Linker( 6201): Unable to load with Linker, using the system linker instead
+01-01 22:42:00.784 W/cr_ActivityDispatcher( 6201): CustomTabsIntent#shouldAlwaysUseBrowserUI() = false
+01-01 22:42:00.784 W/cr_PartnerCustomize( 6201): Partner homepage must be HTTP(S) or NewTabPage. Got invalid URL ""
+01-01 22:42:00.784 W/cr_ActivityDispatcher( 6201): CustomTabsIntent#shouldAlwaysUseBrowserUI() = false
+01-01 22:42:00.840 W/cr_ActivityDispatcher( 6201): CustomTabsIntent#shouldAlwaysUseBrowserUI() = false
+01-01 22:42:00.878 W/cr_ActivityDispatcher( 6201): CustomTabsIntent#shouldAlwaysUseBrowserUI() = false
+01-01 22:42:00.981 W/cr_ActivityDispatcher( 6201): CustomTabsIntent#shouldAlwaysUseBrowserUI() = false
+01-01 22:42:01.629 W/GooglePlayServicesUtil( 6201): Google Play services out of date for io.github.rl_realhyper.kite.  Requires 202990000 but found 201817023
+01-01 22:42:01.640 E/cr_ChromiumAndroidLinker( 6281): ReserveAddressWithHint: Address range starting at 0x71c14e293000 was not free to use
+01-01 22:42:01.646 E/cr_ChromiumAndroidLinker( 6281): AndroidDlopenExt: android_dlopen_ext: dlopen failed: reserved address space 69632000 smaller than 270958592 bytes needed for "/data/app/~~PPapf0RZ50D5Z8Z5_NPRpA==/io.github.rl_realhyper.kite-2A_Ni3rIleDUO3kcCwKLmQ==/base.apk!/lib/x86_64/libchrome.so"
+01-01 22:42:01.646 E/cr_ChromiumAndroidLinker( 6281): LoadWithDlopenExt: android_dlopen_ext() error
+01-01 22:42:01.646 E/cr_ChromiumAndroidLinker( 6281): LoadLibrary: Failed to load native library: libchrome.so
+01-01 22:42:01.646 E/cr_Linker( 6281): Unable to load library: libchrome.so
+01-01 22:42:01.646 W/cr_Linker( 6281): Failed to load native library with shared RELRO, retrying without
+01-01 22:42:01.833 E/chromium( 6281): [ERROR:ui/gl/angle_platform_impl.cc:34] renderergl_utils.cpp:647 (GenerateTextureFormatCaps): glGetInternalformativ generated error 0x00000500 for format 0x000081A7. Skipping multisample checks.
+01-01 22:42:01.855 W/cr_tabmodel( 6201): Failed to restore TabState and not reparenting; creating Tab with last known URL.
+01-01 22:42:01.917 E/chromium( 6281): [ERROR:ui/gl/egl_util.cc:92] EGL Driver message (Error) eglDestroyContext: eglMakeCurrent failed
+01-01 22:42:01.917 E/chromium( 6281): [ERROR:ui/gl/gl_context_egl.cc:418] eglDestroyContext failed with error EGL_BAD_MATCH
+01-01 22:42:01.996 E/chromium( 6281): [ERROR:ui/gl/angle_platform_impl.cc:34] renderergl_utils.cpp:647 (GenerateTextureFormatCaps): glGetInternalformativ generated error 0x00000500 for format 0x000081A7. Skipping multisample checks.
+01-01 22:42:02.257 E/chromium( 6201): [ERROR:components/segmentation_platform/internal/execution/processing/feature_processor_state.cc:44] Processing error occured: model EphemeralHomeModuleBackend failed with CustomInputError, message: The model expects an input 'is_eligible_to_history_opt_in' which wasn't found in the input context.
+01-01 22:42:02.257 E/chromium( 6201): [ERROR:components/segmentation_platform/internal/execution/processing/feature_processor_state.cc:44] Processing error occured: model EphemeralHomeModuleBackend failed with CustomInputError, message: 
+01-01 22:42:02.257 E/chromium( 6201): [ERROR:components/segmentation_platform/internal/execution/processing/feature_processor_state.cc:44] Processing error occured: model EphemeralHomeModuleBackend failed with CustomInputError, message: 
+01-01 22:42:03.273 W/chromium( 6281): [WARNING:ui/gl/angle_platform_impl.cc:39] ProgramGL.cpp:844 (checkLinkStatus): Program link or binary loading failed with no info log.
+01-01 22:42:04.101 E/cr_PartnerBMReader( 6201): ATTENTION: not using partner bookmarks as none were provided
+01-01 22:42:04.101 W/cr_SegmentationPlatform( 6201): Signal type not found: 16
+01-01 22:42:09.235 W/ActivityTaskManager(  523): Force removing ActivityRecord{162fc99 u0 io.github.rl_realhyper.kite/org.chromium.chrome.browser.ChromeTabbedActivity t11 f}}: app died, no saved state
+01-01 22:42:09.631 E/cr_ChromiumAndroidLinker( 6608): AndroidDlopenExt: android_dlopen_ext: dlopen failed: reserved address space 69632000 smaller than 270958592 bytes needed for "/data/app/~~PPapf0RZ50D5Z8Z5_NPRpA==/io.github.rl_realhyper.kite-2A_Ni3rIleDUO3kcCwKLmQ==/base.apk!/lib/x86_64/libchrome.so"
+01-01 22:42:09.631 E/cr_ChromiumAndroidLinker( 6608): LoadWithDlopenExt: android_dlopen_ext() error
+01-01 22:42:09.631 E/cr_ChromiumAndroidLinker( 6608): LoadLibrary: Failed to load native library: libchrome.so
+01-01 22:42:09.631 E/cr_Linker( 6608): Unable to load with Linker, using the system linker instead
+01-01 22:42:09.767 W/cr_ActivityDispatcher( 6608): CustomTabsIntent#shouldAlwaysUseBrowserUI() = false
+01-01 22:42:09.767 W/cr_PartnerCustomize( 6608): Partner homepage must be HTTP(S) or NewTabPage. Got invalid URL ""
+01-01 22:42:09.768 W/cr_ActivityDispatcher( 6608): CustomTabsIntent#shouldAlwaysUseBrowserUI() = false
+01-01 22:42:09.870 W/cr_ActivityDispatcher( 6608): CustomTabsIntent#shouldAlwaysUseBrowserUI() = false
+01-01 22:42:09.891 W/cr_ActivityDispatcher( 6608): CustomTabsIntent#shouldAlwaysUseBrowserUI() = false
+01-01 22:42:10.038 W/cr_ActivityDispatcher( 6608): CustomTabsIntent#shouldAlwaysUseBrowserUI() = false
+01-01 22:42:11.015 W/GooglePlayServicesUtil( 6608): Google Play services out of date for io.github.rl_realhyper.kite.  Requires 202990000 but found 201817023
+01-01 22:42:11.029 E/cr_ChromiumAndroidLinker( 6689): ReserveAddressWithHint: Address range starting at 0x71c14e2a4000 was not free to use
+01-01 22:42:11.031 E/cr_ChromiumAndroidLinker( 6689): AndroidDlopenExt: android_dlopen_ext: dlopen failed: reserved address space 69632000 smaller than 270958592 bytes needed for "/data/app/~~PPapf0RZ50D5Z8Z5_NPRpA==/io.github.rl_realhyper.kite-2A_Ni3rIleDUO3kcCwKLmQ==/base.apk!/lib/x86_64/libchrome.so"
+01-01 22:42:11.031 E/cr_ChromiumAndroidLinker( 6689): LoadWithDlopenExt: android_dlopen_ext() error
+01-01 22:42:11.031 E/cr_ChromiumAndroidLinker( 6689): LoadLibrary: Failed to load native library: libchrome.so
+01-01 22:42:11.032 E/cr_Linker( 6689): Unable to load library: libchrome.so
+01-01 22:42:11.032 W/cr_Linker( 6689): Failed to load native library with shared RELRO, retrying without
+01-01 22:42:11.171 E/chromium( 6689): [ERROR:ui/gl/angle_platform_impl.cc:34] renderergl_utils.cpp:647 (GenerateTextureFormatCaps): glGetInternalformativ generated error 0x00000500 for format 0x000081A7. Skipping multisample checks.
+01-01 22:42:11.228 E/chromium( 6689): [ERROR:ui/gl/egl_util.cc:92] EGL Driver message (Error) eglDestroyContext: eglMakeCurrent failed
+01-01 22:42:11.228 E/chromium( 6689): [ERROR:ui/gl/gl_context_egl.cc:418] eglDestroyContext failed with error EGL_BAD_MATCH
+01-01 22:42:11.614 E/chromium( 6689): [ERROR:ui/gl/angle_platform_impl.cc:34] renderergl_utils.cpp:647 (GenerateTextureFormatCaps): glGetInternalformativ generated error 0x00000500 for format 0x000081A7. Skipping multisample checks.
+01-01 22:42:11.896 W/chromium( 6689): [WARNING:ui/gl/angle_platform_impl.cc:39] ProgramGL.cpp:844 (checkLinkStatus): Program link or binary loading failed with no info log.
+01-01 22:42:12.116 W/chromium( 6689): [WARNING:ui/gl/angle_platform_impl.cc:39] ProgramGL.cpp:844 (checkLinkStatus): Program link or binary loading failed with no info log.
+01-01 22:42:12.322 W/chromium( 6689): [WARNING:ui/gl/angle_platform_impl.cc:39] ProgramGL.cpp:844 (checkLinkStatus): Program link or binary loading failed with no info log.
+01-01 22:42:12.367 W/chromium( 6689): [WARNING:ui/gl/angle_platform_impl.cc:39] ProgramGL.cpp:844 (checkLinkStatus): Program link or binary loading failed with no info log.
+01-01 22:42:12.410 W/chromium( 6689): [WARNING:ui/gl/angle_platform_impl.cc:39] ProgramGL.cpp:844 (checkLinkStatus): Program link or binary loading failed with no info log.
+01-01 22:42:12.451 W/chromium( 6689): [WARNING:ui/gl/angle_platform_impl.cc:39] ProgramGL.cpp:844 (checkLinkStatus): Program link or binary loading failed with no info log.
+01-01 22:42:12.884 E/cr_PartnerBMReader( 6608): ATTENTION: not using partner bookmarks as none were provided
+01-01 22:42:12.890 W/cr_SegmentationPlatform( 6608): Signal type not found: 16
+01-01 22:42:17.981 W/ActivityTaskManager(  523): Force removing ActivityRecord{ff5ebae u0 io.github.rl_realhyper.kite/org.chromium.chrome.browser.ChromeTabbedActivity t13 f}}: app died, no saved state
+01-01 22:42:18.278 E/cr_ChromiumAndroidLinker( 6821): AndroidDlopenExt: android_dlopen_ext: dlopen failed: reserved address space 69632000 smaller than 270958592 bytes needed for "/data/app/~~PPapf0RZ50D5Z8Z5_NPRpA==/io.github.rl_realhyper.kite-2A_Ni3rIleDUO3kcCwKLmQ==/base.apk!/lib/x86_64/libchrome.so"
+01-01 22:42:18.278 E/cr_ChromiumAndroidLinker( 6821): LoadWithDlopenExt: android_dlopen_ext() error
+01-01 22:42:18.278 E/cr_ChromiumAndroidLinker( 6821): LoadLibrary: Failed to load native library: libchrome.so
+01-01 22:42:18.278 E/cr_Linker( 6821): Unable to load with Linker, using the system linker instead
+01-01 22:42:18.369 W/cr_ActivityDispatcher( 6821): CustomTabsIntent#shouldAlwaysUseBrowserUI() = false
+01-01 22:42:18.369 W/cr_PartnerCustomize( 6821): Partner homepage must be HTTP(S) or NewTabPage. Got invalid URL ""
+01-01 22:42:18.370 W/cr_ActivityDispatcher( 6821): CustomTabsIntent#shouldAlwaysUseBrowserUI() = false
+01-01 22:42:18.444 W/cr_ActivityDispatcher( 6821): CustomTabsIntent#shouldAlwaysUseBrowserUI() = false
+01-01 22:42:18.480 W/cr_ActivityDispatcher( 6821): CustomTabsIntent#shouldAlwaysUseBrowserUI() = false
+01-01 22:42:18.579 W/cr_ActivityDispatcher( 6821): CustomTabsIntent#shouldAlwaysUseBrowserUI() = false
+01-01 22:42:19.362 W/GooglePlayServicesUtil( 6821): Google Play services out of date for io.github.rl_realhyper.kite.  Requires 202990000 but found 201817023
+01-01 22:42:19.420 E/cr_ChromiumAndroidLinker( 6900): ReserveAddressWithHint: Address range starting at 0x71c14e358000 was not free to use
+01-01 22:42:19.421 E/cr_ChromiumAndroidLinker( 6900): AndroidDlopenExt: android_dlopen_ext: dlopen failed: reserved address space 69632000 smaller than 270958592 bytes needed for "/data/app/~~PPapf0RZ50D5Z8Z5_NPRpA==/io.github.rl_realhyper.kite-2A_Ni3rIleDUO3kcCwKLmQ==/base.apk!/lib/x86_64/libchrome.so"
+01-01 22:42:19.421 E/cr_ChromiumAndroidLinker( 6900): LoadWithDlopenExt: android_dlopen_ext() error
+01-01 22:42:19.421 E/cr_ChromiumAndroidLinker( 6900): LoadLibrary: Failed to load native library: libchrome.so
+01-01 22:42:19.421 E/cr_Linker( 6900): Unable to load library: libchrome.so
+01-01 22:42:19.421 W/cr_Linker( 6900): Failed to load native library with shared RELRO, retrying without
+01-01 22:42:19.500 E/chromium( 6900): [ERROR:ui/gl/angle_platform_impl.cc:34] renderergl_utils.cpp:647 (GenerateTextureFormatCaps): glGetInternalformativ generated error 0x00000500 for format 0x000081A7. Skipping multisample checks.
+01-01 22:42:19.573 E/chromium( 6900): [ERROR:ui/gl/egl_util.cc:92] EGL Driver message (Error) eglDestroyContext: eglMakeCurrent failed
+01-01 22:42:19.573 E/chromium( 6900): [ERROR:ui/gl/gl_context_egl.cc:418] eglDestroyContext failed with error EGL_BAD_MATCH
+01-01 22:42:20.037 E/chromium( 6900): [ERROR:ui/gl/angle_platform_impl.cc:34] renderergl_utils.cpp:647 (GenerateTextureFormatCaps): glGetInternalformativ generated error 0x00000500 for format 0x000081A7. Skipping multisample checks.
+01-01 22:42:20.649 W/chromium( 6900): [WARNING:ui/gl/angle_platform_impl.cc:39] ProgramGL.cpp:844 (checkLinkStatus): Program link or binary loading failed with no info log.
+01-01 22:42:20.735 W/chromium( 6900): [WARNING:ui/gl/angle_platform_impl.cc:39] ProgramGL.cpp:844 (checkLinkStatus): Program link or binary loading failed with no info log.
+01-01 22:42:20.847 W/chromium( 6900): [WARNING:ui/gl/angle_platform_impl.cc:39] ProgramGL.cpp:844 (checkLinkStatus): Program link or binary loading failed with no info log.
+01-01 22:42:21.259 W/chromium( 6900): [WARNING:ui/gl/angle_platform_impl.cc:39] ProgramGL.cpp:844 (checkLinkStatus): Program link or binary loading failed with no info log.
+01-01 22:42:21.269 W/chromium( 6900): [WARNING:ui/gl/angle_platform_impl.cc:39] ProgramGL.cpp:844 (checkLinkStatus): Program link or binary loading failed with no info log.
+01-01 22:42:21.289 W/chromium( 6900): [WARNING:ui/gl/angle_platform_impl.cc:39] ProgramGL.cpp:844 (checkLinkStatus): Program link or binary loading failed with no info log.
+01-01 22:42:21.340 W/chromium( 6900): [WARNING:ui/gl/angle_platform_impl.cc:39] ProgramGL.cpp:844 (checkLinkStatus): Program link or binary loading failed with no info log.
+01-01 22:42:21.354 W/chromium( 6900): [WARNING:ui/gl/angle_platform_impl.cc:39] ProgramGL.cpp:844 (checkLinkStatus): Program link or binary loading failed with no info log.
+01-01 22:42:21.363 W/chromium( 6900): [WARNING:ui/gl/angle_platform_impl.cc:39] ProgramGL.cpp:844 (checkLinkStatus): Program link or binary loading failed with no info log.
+01-01 22:42:21.376 W/chromium( 6900): [WARNING:ui/gl/angle_platform_impl.cc:39] ProgramGL.cpp:844 (checkLinkStatus): Program link or binary loading failed with no info log.
+01-01 22:42:21.389 W/chromium( 6900): [WARNING:ui/gl/angle_platform_impl.cc:39] ProgramGL.cpp:844 (checkLinkStatus): Program link or binary loading failed with no info log.
+01-01 22:42:21.399 W/chromium( 6900): [WARNING:ui/gl/angle_platform_impl.cc:39] ProgramGL.cpp:844 (checkLinkStatus): Program link or binary loading failed with no info log.
+01-01 22:42:21.406 W/chromium( 6900): [WARNING:ui/gl/angle_platform_impl.cc:39] ProgramGL.cpp:844 (checkLinkStatus): Program link or binary loading failed with no info log.
+01-01 22:42:21.855 E/cr_PartnerBMReader( 6821): ATTENTION: not using partner bookmarks as none were provided
+01-01 22:42:21.856 W/cr_SegmentationPlatform( 6821): Signal type not found: 16
+01-01 22:42:26.611 W/ActivityTaskManager(  523): Force removing ActivityRecord{e6338d5 u0 io.github.rl_realhyper.kite/org.chromium.chrome.browser.ChromeTabbedActivity t15 f}}: app died, no saved state
+01-01 22:42:26.994 E/cr_ChromiumAndroidLinker( 7086): AndroidDlopenExt: android_dlopen_ext: dlopen failed: reserved address space 69632000 smaller than 270958592 bytes needed for "/data/app/~~PPapf0RZ50D5Z8Z5_NPRpA==/io.github.rl_realhyper.kite-2A_Ni3rIleDUO3kcCwKLmQ==/base.apk!/lib/x86_64/libchrome.so"
+01-01 22:42:26.994 E/cr_ChromiumAndroidLinker( 7086): LoadWithDlopenExt: android_dlopen_ext() error
+01-01 22:42:26.995 E/cr_ChromiumAndroidLinker( 7086): LoadLibrary: Failed to load native library: libchrome.so
+01-01 22:42:26.995 E/cr_Linker( 7086): Unable to load with Linker, using the system linker instead
+01-01 22:42:27.172 W/cr_ActivityDispatcher( 7086): CustomTabsIntent#shouldAlwaysUseBrowserUI() = false
+01-01 22:42:27.172 W/cr_PartnerCustomize( 7086): Partner homepage must be HTTP(S) or NewTabPage. Got invalid URL ""
+01-01 22:42:27.180 W/cr_ActivityDispatcher( 7086): CustomTabsIntent#shouldAlwaysUseBrowserUI() = false
+01-01 22:42:27.245 W/cr_ActivityDispatcher( 7086): CustomTabsIntent#shouldAlwaysUseBrowserUI() = false
+01-01 22:42:27.274 W/cr_ActivityDispatcher( 7086): CustomTabsIntent#shouldAlwaysUseBrowserUI() = false
+01-01 22:42:27.432 W/cr_ActivityDispatcher( 7086): CustomTabsIntent#shouldAlwaysUseBrowserUI() = false
+01-01 22:42:28.359 W/GooglePlayServicesUtil( 7086): Google Play services out of date for io.github.rl_realhyper.kite.  Requires 202990000 but found 201817023
+01-01 22:42:28.374 E/cr_ChromiumAndroidLinker( 7166): ReserveAddressWithHint: Address range starting at 0x71c14e4c6000 was not free to use
+01-01 22:42:28.375 E/cr_ChromiumAndroidLinker( 7166): AndroidDlopenExt: android_dlopen_ext: dlopen failed: reserved address space 69632000 smaller than 270958592 bytes needed for "/data/app/~~PPapf0RZ50D5Z8Z5_NPRpA==/io.github.rl_realhyper.kite-2A_Ni3rIleDUO3kcCwKLmQ==/base.apk!/lib/x86_64/libchrome.so"
+01-01 22:42:28.375 E/cr_ChromiumAndroidLinker( 7166): LoadWithDlopenExt: android_dlopen_ext() error
+01-01 22:42:28.375 E/cr_ChromiumAndroidLinker( 7166): LoadLibrary: Failed to load native library: libchrome.so
+01-01 22:42:28.375 E/cr_Linker( 7166): Unable to load library: libchrome.so
+01-01 22:42:28.375 W/cr_Linker( 7166): Failed to load native library with shared RELRO, retrying without
+01-01 22:42:28.470 E/chromium( 7166): [ERROR:ui/gl/angle_platform_impl.cc:34] renderergl_utils.cpp:647 (GenerateTextureFormatCaps): glGetInternalformativ generated error 0x00000500 for format 0x000081A7. Skipping multisample checks.
+01-01 22:42:28.532 E/chromium( 7166): [ERROR:ui/gl/egl_util.cc:92] EGL Driver message (Error) eglDestroyContext: eglMakeCurrent failed
+01-01 22:42:28.532 E/chromium( 7166): [ERROR:ui/gl/gl_context_egl.cc:418] eglDestroyContext failed with error EGL_BAD_MATCH
+01-01 22:42:28.992 E/chromium( 7166): [ERROR:ui/gl/angle_platform_impl.cc:34] renderergl_utils.cpp:647 (GenerateTextureFormatCaps): glGetInternalformativ generated error 0x00000500 for format 0x000081A7. Skipping multisample checks.
+01-01 22:42:29.593 W/chromium( 7166): [WARNING:ui/gl/angle_platform_impl.cc:39] ProgramGL.cpp:844 (checkLinkStatus): Program link or binary loading failed with no info log.
+01-01 22:42:29.930 W/chromium( 7166): [WARNING:ui/gl/angle_platform_impl.cc:39] ProgramGL.cpp:844 (checkLinkStatus): Program link or binary loading failed with no info log.
+01-01 22:42:30.040 W/chromium( 7166): [WARNING:ui/gl/angle_platform_impl.cc:39] ProgramGL.cpp:844 (checkLinkStatus): Program link or binary loading failed with no info log.
+01-01 22:42:30.046 W/chromium( 7166): [WARNING:ui/gl/angle_platform_impl.cc:39] ProgramGL.cpp:844 (checkLinkStatus): Program link or binary loading failed with no info log.
+01-01 22:42:30.046 W/chromium( 7166): [WARNING:ui/gl/angle_platform_impl.cc:39] ProgramGL.cpp:844 (checkLinkStatus): Program link or binary loading failed with no info log.
+01-01 22:42:30.067 W/chromium( 7166): [WARNING:ui/gl/angle_platform_impl.cc:39] ProgramGL.cpp:844 (checkLinkStatus): Program link or binary loading failed with no info log.
+01-01 22:42:30.070 W/chromium( 7166): [WARNING:ui/gl/angle_platform_impl.cc:39] ProgramGL.cpp:844 (checkLinkStatus): Program link or binary loading failed with no info log.
+01-01 22:42:30.103 W/chromium( 7166): [WARNING:ui/gl/angle_platform_impl.cc:39] ProgramGL.cpp:844 (checkLinkStatus): Program link or binary loading failed with no info log.
+01-01 22:42:30.131 W/chromium( 7166): [WARNING:ui/gl/angle_platform_impl.cc:39] ProgramGL.cpp:844 (checkLinkStatus): Program link or binary loading failed with no info log.
+01-01 22:42:30.691 E/cr_PartnerBMReader( 7086): ATTENTION: not using partner bookmarks as none were provided
+01-01 22:42:30.692 W/cr_SegmentationPlatform( 7086): Signal type not found: 16
+01-01 22:42:53.534 W/cr_ActivityDispatcher( 7086): CustomTabsIntent#shouldAlwaysUseBrowserUI() = false
+01-01 22:42:53.534 W/cr_ActivityDispatcher( 7086): CustomTabsIntent#shouldAlwaysUseBrowserUI() = false
+01-01 22:42:53.535 W/cr_PartnerCustomize( 7086): Partner homepage must be HTTP(S) or NewTabPage. Got invalid URL ""
+01-01 22:42:55.988 W/cr_SegmentationPlatform( 7086): Signal type not found: 16
