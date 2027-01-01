@@ -1,0 +1,400 @@
+01-01 23:23:01.908 E/chromium( 4832): [ERROR:components/segmentation_platform/internal/execution/processing/feature_processor_state.cc:44] Processing error occured: model EphemeralHomeModuleBackend failed with CustomInputError, message: 
+01-01 23:23:01.932 W/chromium( 5632): [WARNING:content/app/android/content_main_android.cc:82] android_setCpu already initialized
+01-01 23:23:02.281 W/chromium( 4832): [WARNING:net/cert/ev_root_ca_metadata.cc:99] Not implemented
+01-01 23:23:02.573 W/cr_SegmentationPlatform( 4832): Signal type not found: 16
+01-01 23:23:02.744 W/InputDispatcher(  225): Waiting because no window has focus but ActivityRecord{3df6112 u0 io.github.rl_realhyper.kite/org.chromium.chrome.browser.ChromeTabbedActivity} t18} may eventually add a window when it finishes starting up. Will wait for 5000ms
+01-01 23:23:02.968 W/chromium( 5663): [WARNING:content/app/android/content_main_android.cc:82] android_setCpu already initialized
+01-01 23:23:03.322 W/chromium( 5691): [WARNING:content/app/android/content_main_android.cc:82] android_setCpu already initialized
+01-01 23:23:03.433 W/chromium( 4832): [WARNING:net/cert/ev_root_ca_metadata.cc:99] Not implemented
+01-01 23:23:03.433 W/chromium( 4832): [WARNING:net/cert/ev_root_ca_metadata.cc:99] Not implemented
+01-01 23:23:03.547 W/chromium( 5721): [WARNING:content/app/android/content_main_android.cc:82] android_setCpu already initialized
+01-01 23:23:06.475 W/cr_SegmentationPlatform( 4832): Signal type not found: 16
+01-01 23:23:06.887 E/ProcessStats(  225): Executing service ServiceState{30907c2 org.chromium.content.app.SandboxedProcessService0 pkg=io.github.rl_realhyper.kite proc=9ac29ac} without owner
+01-01 23:23:06.888 E/ProcessStats(  225): Binding service ServiceState{30907c2 org.chromium.content.app.SandboxedProcessService0 pkg=io.github.rl_realhyper.kite proc=9ac29ac} without owner
+01-01 23:23:06.888 E/ProcessStats(  225): Starting service ServiceState{30907c2 org.chromium.content.app.SandboxedProcessService0 pkg=io.github.rl_realhyper.kite proc=9ac29ac} without owner
+01-01 23:23:06.888 E/ProcessStats(  225): Binding service ServiceState{30907c2 org.chromium.content.app.SandboxedProcessService0 pkg=io.github.rl_realhyper.kite proc=9ac29ac} without owner
+01-01 23:23:06.888 E/ProcessStats(  225): Executing service ServiceState{30907c2 org.chromium.content.app.SandboxedProcessService0 pkg=io.github.rl_realhyper.kite proc=9ac29ac} without owner
+01-01 23:23:06.889 E/ProcessStats(  225): Binding service ServiceState{30907c2 org.chromium.content.app.SandboxedProcessService0 pkg=io.github.rl_realhyper.kite proc=9ac29ac} without owner
+01-01 23:23:06.889 E/ProcessStats(  225): Starting service ServiceState{30907c2 org.chromium.content.app.SandboxedProcessService0 pkg=io.github.rl_realhyper.kite proc=9ac29ac} without owner
+01-01 23:23:06.889 E/ProcessStats(  225): Binding service ServiceState{30907c2 org.chromium.content.app.SandboxedProcessService0 pkg=io.github.rl_realhyper.kite proc=9ac29ac} without owner
+01-01 23:23:06.889 E/ProcessStats(  225): Executing service ServiceState{30907c2 org.chromium.content.app.SandboxedProcessService0 pkg=io.github.rl_realhyper.kite proc=9ac29ac} without owner
+01-01 23:23:06.890 E/ProcessStats(  225): Binding service ServiceState{30907c2 org.chromium.content.app.SandboxedProcessService0 pkg=io.github.rl_realhyper.kite proc=9ac29ac} without owner
+01-01 23:23:06.890 E/ProcessStats(  225): Starting service ServiceState{30907c2 org.chromium.content.app.SandboxedProcessService0 pkg=io.github.rl_realhyper.kite proc=9ac29ac} without owner
+01-01 23:23:06.890 E/ProcessStats(  225): Binding service ServiceState{30907c2 org.chromium.content.app.SandboxedProcessService0 pkg=io.github.rl_realhyper.kite proc=9ac29ac} without owner
+01-01 23:23:06.890 E/ProcessStats(  225): Executing service ServiceState{30907c2 org.chromium.content.app.SandboxedProcessService0 pkg=io.github.rl_realhyper.kite proc=9ac29ac} without owner
+01-01 23:23:06.890 E/ProcessStats(  225): Binding service ServiceState{30907c2 org.chromium.content.app.SandboxedProcessService0 pkg=io.github.rl_realhyper.kite proc=9ac29ac} without owner
+01-01 23:23:06.890 E/ProcessStats(  225): Starting service ServiceState{30907c2 org.chromium.content.app.SandboxedProcessService0 pkg=io.github.rl_realhyper.kite proc=9ac29ac} without owner
+01-01 23:23:06.890 E/ProcessStats(  225): Binding service ServiceState{30907c2 org.chromium.content.app.SandboxedProcessService0 pkg=io.github.rl_realhyper.kite proc=9ac29ac} without owner
+01-01 23:23:06.890 E/ProcessStats(  225): Executing service ServiceState{30907c2 org.chromium.content.app.SandboxedProcessService0 pkg=io.github.rl_realhyper.kite proc=9ac29ac} without owner
+01-01 23:23:06.891 E/ProcessStats(  225): Binding service ServiceState{30907c2 org.chromium.content.app.SandboxedProcessService0 pkg=io.github.rl_realhyper.kite proc=9ac29ac} without owner
+01-01 23:23:06.891 E/ProcessStats(  225): Starting service ServiceState{30907c2 org.chromium.content.app.SandboxedProcessService0 pkg=io.github.rl_realhyper.kite proc=9ac29ac} without owner
+01-01 23:23:06.891 E/ProcessStats(  225): Binding service ServiceState{30907c2 org.chromium.content.app.SandboxedProcessService0 pkg=io.github.rl_realhyper.kite proc=9ac29ac} without owner
+01-01 23:23:06.891 E/ProcessStats(  225): Executing service ServiceState{30907c2 org.chromium.content.app.SandboxedProcessService0 pkg=io.github.rl_realhyper.kite proc=9ac29ac} without owner
+01-01 23:23:06.893 E/ProcessStats(  225): Binding service ServiceState{30907c2 org.chromium.content.app.SandboxedProcessService0 pkg=io.github.rl_realhyper.kite proc=9ac29ac} without owner
+01-01 23:23:06.894 E/ProcessStats(  225): Starting service ServiceState{30907c2 org.chromium.content.app.SandboxedProcessService0 pkg=io.github.rl_realhyper.kite proc=9ac29ac} without owner
+01-01 23:23:06.894 E/ProcessStats(  225): Binding service ServiceState{30907c2 org.chromium.content.app.SandboxedProcessService0 pkg=io.github.rl_realhyper.kite proc=9ac29ac} without owner
+01-01 23:23:06.894 E/ProcessStats(  225): Executing service ServiceState{30907c2 org.chromium.content.app.SandboxedProcessService0 pkg=io.github.rl_realhyper.kite proc=9ac29ac} without owner
+01-01 23:23:06.894 E/ProcessStats(  225): Binding service ServiceState{30907c2 org.chromium.content.app.SandboxedProcessService0 pkg=io.github.rl_realhyper.kite proc=9ac29ac} without owner
+01-01 23:23:06.894 E/ProcessStats(  225): Starting service ServiceState{30907c2 org.chromium.content.app.SandboxedProcessService0 pkg=io.github.rl_realhyper.kite proc=9ac29ac} without owner
+01-01 23:23:06.896 E/ProcessStats(  225): Binding service ServiceState{30907c2 org.chromium.content.app.SandboxedProcessService0 pkg=io.github.rl_realhyper.kite proc=9ac29ac} without owner
+01-01 23:23:06.896 E/ProcessStats(  225): Executing service ServiceState{30907c2 org.chromium.content.app.SandboxedProcessService0 pkg=io.github.rl_realhyper.kite proc=9ac29ac} without owner
+01-01 23:23:06.896 E/ProcessStats(  225): Binding service ServiceState{30907c2 org.chromium.content.app.SandboxedProcessService0 pkg=io.github.rl_realhyper.kite proc=9ac29ac} without owner
+01-01 23:23:06.896 E/ProcessStats(  225): Starting service ServiceState{30907c2 org.chromium.content.app.SandboxedProcessService0 pkg=io.github.rl_realhyper.kite proc=9ac29ac} without owner
+01-01 23:23:06.896 E/ProcessStats(  225): Binding service ServiceState{30907c2 org.chromium.content.app.SandboxedProcessService0 pkg=io.github.rl_realhyper.kite proc=9ac29ac} without owner
+01-01 23:23:06.896 E/ProcessStats(  225): Executing service ServiceState{30907c2 org.chromium.content.app.SandboxedProcessService0 pkg=io.github.rl_realhyper.kite proc=9ac29ac} without owner
+01-01 23:23:06.896 E/ProcessStats(  225): Binding service ServiceState{30907c2 org.chromium.content.app.SandboxedProcessService0 pkg=io.github.rl_realhyper.kite proc=9ac29ac} without owner
+01-01 23:23:06.897 E/ProcessStats(  225): Starting service ServiceState{30907c2 org.chromium.content.app.SandboxedProcessService0 pkg=io.github.rl_realhyper.kite proc=9ac29ac} without owner
+01-01 23:23:06.897 E/ProcessStats(  225): Binding service ServiceState{30907c2 org.chromium.content.app.SandboxedProcessService0 pkg=io.github.rl_realhyper.kite proc=9ac29ac} without owner
+01-01 23:23:06.897 E/ProcessStats(  225): Executing service ServiceState{30907c2 org.chromium.content.app.SandboxedProcessService0 pkg=io.github.rl_realhyper.kite proc=9ac29ac} without owner
+01-01 23:23:06.898 E/ProcessStats(  225): Binding service ServiceState{30907c2 org.chromium.content.app.SandboxedProcessService0 pkg=io.github.rl_realhyper.kite proc=9ac29ac} without owner
+01-01 23:23:06.898 E/ProcessStats(  225): Starting service ServiceState{30907c2 org.chromium.content.app.SandboxedProcessService0 pkg=io.github.rl_realhyper.kite proc=9ac29ac} without owner
+01-01 23:23:06.898 E/ProcessStats(  225): Binding service ServiceState{30907c2 org.chromium.content.app.SandboxedProcessService0 pkg=io.github.rl_realhyper.kite proc=9ac29ac} without owner
+01-01 23:23:06.901 W/ActivityTaskManager(  225): Force removing ActivityRecord{3df6112 u0 io.github.rl_realhyper.kite/org.chromium.chrome.browser.ChromeTabbedActivity} t18 f}}: app died, no saved state
+01-01 23:23:07.040 W/InputManager-JNI(  225): Input channel object 'fc0897d io.github.rl_realhyper.kite/org.chromium.chrome.browser.ChromeTabbedActivity (client)' was disposed without first being removed with the input manager!
+01-01 23:23:07.040 W/InputManager-JNI(  225): Input channel object '18d5630 io.github.rl_realhyper.kite/org.chromium.chrome.browser.ChromeTabbedActivity (client)' was disposed without first being removed with the input manager!
+01-01 23:23:07.042 W/WindowManager(  225): Exception thrown during dispatchAppVisibility Window{18d5630 u0 io.github.rl_realhyper.kite/org.chromium.chrome.browser.ChromeTabbedActivity EXITING}
+01-01 23:23:07.042 W/WindowManager(  225): Exception thrown during dispatchAppVisibility Window{fc0897d u0 io.github.rl_realhyper.kite/org.chromium.chrome.browser.ChromeTabbedActivity EXITING}
+01-01 23:23:07.187 W/Monkey  ( 5786): args: [-p, io.github.rl_realhyper.kite, --pct-syskeys, 0, -c, android.intent.category.LAUNCHER, 1]
+01-01 23:23:07.187 W/Monkey  ( 5786):  arg: "io.github.rl_realhyper.kite"
+01-01 23:23:07.187 W/Monkey  ( 5786): data="io.github.rl_realhyper.kite"
+01-01 23:23:07.287 W/cr_ActivityDispatcher( 5803): CustomTabsIntent#shouldAlwaysUseBrowserUI() = false
+01-01 23:23:07.306 W/cr_ActivityDispatcher( 5803): CustomTabsIntent#shouldAlwaysUseBrowserUI() = false
+01-01 23:23:07.387 W/cr_ActivityDispatcher( 5803): CustomTabsIntent#shouldAlwaysUseBrowserUI() = false
+01-01 23:23:07.387 W/cr_PartnerCustomize( 5803): Partner homepage must be HTTP(S) or NewTabPage. Got invalid URL ""
+01-01 23:23:07.721 W/GooglePlayServicesUtil( 5803): io.github.rl_realhyper.kite requires the Google Play Store, but it is missing.
+01-01 23:23:07.731 W/GooglePlayServicesUtil( 5803): io.github.rl_realhyper.kite requires the Google Play Store, but it is missing.
+01-01 23:23:07.764 W/GooglePlayServicesUtil( 5803): io.github.rl_realhyper.kite requires the Google Play Store, but it is missing.
+01-01 23:23:07.767 W/chromium( 5880): [WARNING:content/app/android/content_main_android.cc:82] android_setCpu already initialized
+01-01 23:23:07.827 W/cr_media( 5803): BLUETOOTH_CONNECT permission is missing.
+01-01 23:23:07.828 W/cr_media( 5803): getBluetoothAdapter() requires BLUETOOTH permission
+01-01 23:23:07.828 W/cr_media( 5803): registerBluetoothIntentsIfNeeded: Requires BLUETOOTH permission
+01-01 23:23:07.833 W/GooglePlayServicesUtil( 5803): io.github.rl_realhyper.kite requires the Google Play Store, but it is missing.
+01-01 23:23:07.833 W/chromium( 5846): [WARNING:content/app/android/content_main_android.cc:82] android_setCpu already initialized
+01-01 23:23:07.915 W/chromium( 5933): [WARNING:content/app/android/content_main_android.cc:82] android_setCpu already initialized
+01-01 23:23:07.963 W/GooglePlayServicesUtil( 5803): io.github.rl_realhyper.kite requires the Google Play Store, but it is missing.
+01-01 23:23:07.972 W/InputManager-JNI(  225): Input channel object '4c28d35 Splash Screen io.github.rl_realhyper.kite (client)' was disposed without first being removed with the input manager!
+01-01 23:23:08.329 W/PackageConfigPersister(  225): App-specific configuration not found for packageName: io.github.rl_realhyper.kite and userId: 0
+01-01 23:23:08.336 W/chromium( 5803): [WARNING:net/cert/ev_root_ca_metadata.cc:99] Not implemented
+01-01 23:23:12.907 E/cr_PartnerBMReader( 5803): ATTENTION: not using partner bookmarks as none were provided
+01-01 23:23:13.206 W/cr_SegmentationPlatform( 5803): Signal type not found: 16
+01-01 23:23:14.309 W/ActivityTaskManager(  225): Force removing ActivityRecord{3f85bbe u0 io.github.rl_realhyper.kite/com.google.android.apps.chrome.Main} t19 f}}: app died, no saved state
+01-01 23:23:14.311 W/InputManager-JNI(  225): Input channel object '64ecdf7 io.github.rl_realhyper.kite/com.google.android.apps.chrome.Main (client)' was disposed without first being removed with the input manager!
+01-01 23:23:14.477 W/cr_ActivityDispatcher( 6022): CustomTabsIntent#shouldAlwaysUseBrowserUI() = false
+01-01 23:23:14.477 W/cr_ActivityDispatcher( 6022): CustomTabsIntent#shouldAlwaysUseBrowserUI() = false
+01-01 23:23:14.478 W/cr_PartnerCustomize( 6022): Partner homepage must be HTTP(S) or NewTabPage. Got invalid URL ""
+01-01 23:23:14.508 W/cr_ActivityDispatcher( 6022): CustomTabsIntent#shouldAlwaysUseBrowserUI() = false
+01-01 23:23:14.524 W/cr_ActivityDispatcher( 6022): CustomTabsIntent#shouldAlwaysUseBrowserUI() = false
+01-01 23:23:14.604 W/cr_ActivityDispatcher( 6022): CustomTabsIntent#shouldAlwaysUseBrowserUI() = false
+01-01 23:23:14.949 W/GooglePlayServicesUtil( 6022): io.github.rl_realhyper.kite requires the Google Play Store, but it is missing.
+01-01 23:23:14.957 W/GooglePlayServicesUtil( 6022): io.github.rl_realhyper.kite requires the Google Play Store, but it is missing.
+01-01 23:23:14.995 W/GooglePlayServicesUtil( 6022): io.github.rl_realhyper.kite requires the Google Play Store, but it is missing.
+01-01 23:23:14.999 W/chromium( 6099): [WARNING:content/app/android/content_main_android.cc:82] android_setCpu already initialized
+01-01 23:23:15.028 W/cr_media( 6022): BLUETOOTH_CONNECT permission is missing.
+01-01 23:23:15.028 W/cr_media( 6022): getBluetoothAdapter() requires BLUETOOTH permission
+01-01 23:23:15.028 W/cr_media( 6022): registerBluetoothIntentsIfNeeded: Requires BLUETOOTH permission
+01-01 23:23:15.036 W/chromium( 6067): [WARNING:content/app/android/content_main_android.cc:82] android_setCpu already initialized
+01-01 23:23:15.039 W/GooglePlayServicesUtil( 6022): io.github.rl_realhyper.kite requires the Google Play Store, but it is missing.
+01-01 23:23:15.159 W/GooglePlayServicesUtil( 6022): io.github.rl_realhyper.kite requires the Google Play Store, but it is missing.
+01-01 23:23:15.178 W/InputManager-JNI(  225): Input channel object 'da5978a Splash Screen io.github.rl_realhyper.kite (client)' was disposed without first being removed with the input manager!
+01-01 23:23:15.343 E/CompositionEngine(  109): [Background for SurfaceView[io.github.rl_realhyper.kite/org.chromium.chrome.browser.ChromeTabbedActivity]#2817] Invalid device requested composition type change: SolidColor (3) --> Device (2)
+01-01 23:23:15.360 E/CompositionEngine(  109): [Background for SurfaceView[io.github.rl_realhyper.kite/org.chromium.chrome.browser.ChromeTabbedActivity]#2817] Invalid device requested composition type change: SolidColor (3) --> Device (2)
+01-01 23:23:15.376 E/CompositionEngine(  109): [Background for SurfaceView[io.github.rl_realhyper.kite/org.chromium.chrome.browser.ChromeTabbedActivity]#2817] Invalid device requested composition type change: SolidColor (3) --> Device (2)
+01-01 23:23:15.382 W/PackageConfigPersister(  225): App-specific configuration not found for packageName: io.github.rl_realhyper.kite and userId: 0
+01-01 23:23:15.393 E/CompositionEngine(  109): [Background for SurfaceView[io.github.rl_realhyper.kite/org.chromium.chrome.browser.ChromeTabbedActivity]#2817] Invalid device requested composition type change: SolidColor (3) --> Device (2)
+01-01 23:23:15.716 E/cr_PartnerBMReader( 6022): ATTENTION: not using partner bookmarks as none were provided
+01-01 23:23:15.717 W/cr_SegmentationPlatform( 6022): Signal type not found: 16
+01-01 23:23:21.550 W/Monkey  ( 6184): args: [-p, io.github.rl_realhyper.kite, -s, 77, --throttle, 60, --pct-syskeys, 0, --pct-anyevent, 0, --pct-appswitch, 4, --ignore-crashes, --ignore-timeouts, --ignore-security-exceptions, 3000]
+01-01 23:23:21.551 W/Monkey  ( 6184):  arg: "io.github.rl_realhyper.kite"
+01-01 23:23:21.551 W/Monkey  ( 6184): data="io.github.rl_realhyper.kite"
+01-01 23:23:21.886 W/InputDispatcher(  225): Waiting because no window has focus but ActivityRecord{4fa5f2c u0 io.github.rl_realhyper.kite/org.chromium.chrome.browser.ChromeTabbedActivity} t21} may eventually add a window when it finishes starting up. Will wait for 5000ms
+01-01 23:23:21.923 W/InputManager-JNI(  225): Input channel object '8c9659c io.github.rl_realhyper.kite/org.chromium.chrome.browser.ChromeTabbedActivity (client)' was disposed without first being removed with the input manager!
+01-01 23:23:21.925 W/InputEventReceiver( 6022): Failed to send outbound event on channel '8c9659c io.github.rl_realhyper.kite/org.chromium.chrome.browser.ChromeTabbedActivity (client)'.  status=DEAD_OBJECT(-32)
+01-01 23:23:22.042 W/InputManager-JNI(  225): Input channel object '7b61dad io.github.rl_realhyper.kite/org.chromium.chrome.browser.ChromeTabbedActivity (client)' was disposed without first being removed with the input manager!
+01-01 23:23:22.785 W/InputManager-JNI(  225): Input channel object 'f27794a io.github.rl_realhyper.kite/org.chromium.chrome.browser.ChromeTabbedActivity (client)' was disposed without first being removed with the input manager!
+01-01 23:23:22.837 W/_realhyper.kite( 6022): Accessing hidden method Landroid/view/MotionEvent;->getHistoricalEventTimeNano(I)J (max-target-o, reflection, denied)
+01-01 23:23:23.800 W/InputManager-JNI(  225): Input channel object 'f30c44 io.github.rl_realhyper.kite/org.chromium.chrome.browser.ChromeTabbedActivity (client)' was disposed without first being removed with the input manager!
+01-01 23:23:23.927 W/InputManager-JNI(  225): Input channel object '3a242ed io.github.rl_realhyper.kite/org.chromium.chrome.browser.ChromeTabbedActivity (client)' was disposed without first being removed with the input manager!
+01-01 23:23:23.929 W/InputEventReceiver( 6022): Failed to send outbound event on channel '3a242ed io.github.rl_realhyper.kite/org.chromium.chrome.browser.ChromeTabbedActivity (client)'.  status=DEAD_OBJECT(-32)
+01-01 23:23:24.349 W/cr_TopControlsStacker( 6022): [TopControlsPositioning] Height mismatch observed. [Expected] expectedHeight= 0 expectedMinHeight= 0 [Actual] actualHeight = 187 actualMinHeight= 0
+01-01 23:23:24.886 W/InputDispatcher(  225): Waiting because no window has focus but ActivityRecord{4fa5f2c u0 io.github.rl_realhyper.kite/org.chromium.chrome.browser.ChromeTabbedActivity} t21} may eventually add a window when it finishes starting up. Will wait for 5000ms
+01-01 23:23:25.380 W/InputManager-JNI(  225): Input channel object '80cd271 io.github.rl_realhyper.kite/org.chromium.chrome.browser.ChromeTabbedActivity (client)' was disposed without first being removed with the input manager!
+01-01 23:23:25.471 W/cr_TopControlsStacker( 6022): [TopControlsPositioning] Height mismatch observed. [Expected] expectedHeight= 187 expectedMinHeight= 0 [Actual] actualHeight = 0 actualMinHeight= 0
+01-01 23:23:25.492 W/chromium( 6215): [WARNING:content/app/android/content_main_android.cc:82] android_setCpu already initialized
+01-01 23:23:25.536 W/chromium( 6231): [WARNING:content/app/android/content_main_android.cc:82] android_setCpu already initialized
+01-01 23:23:25.617 E/chromium( 6022): [ERROR:mojo/public/cpp/bindings/lib/interface_endpoint_client.cc:647] Message 6 rejected by interface blink.mojom.WidgetHost
+01-01 23:23:25.618 E/chromium( 6022): [ERROR:mojo/public/cpp/bindings/lib/interface_endpoint_client.cc:647] Message 7 rejected by interface blink.mojom.WidgetHost
+01-01 23:23:25.618 E/chromium( 6022): [ERROR:mojo/public/cpp/bindings/lib/interface_endpoint_client.cc:647] Message 2 rejected by interface blink.mojom.Widget
+01-01 23:23:25.866 W/chromium( 6022): [WARNING:net/cert/ev_root_ca_metadata.cc:99] Not implemented
+01-01 23:23:26.018 W/InputManager-JNI(  225): Input channel object '6880b33 io.github.rl_realhyper.kite/org.chromium.chrome.browser.ChromeTabbedActivity (client)' was disposed without first being removed with the input manager!
+01-01 23:23:26.020 W/InputEventReceiver( 6022): Failed to send outbound event on channel '6880b33 io.github.rl_realhyper.kite/org.chromium.chrome.browser.ChromeTabbedActivity (client)'.  status=DEAD_OBJECT(-32)
+01-01 23:23:26.150 W/chromium( 6022): [WARNING:net/cert/ev_root_ca_metadata.cc:99] Not implemented
+01-01 23:23:27.151 W/cr_SegmentationPlatform( 6022): Signal type not found: 16
+01-01 23:23:27.677 W/InputDispatcher(  225): Waiting because no window has focus but ActivityRecord{4fa5f2c u0 io.github.rl_realhyper.kite/org.chromium.chrome.browser.ChromeTabbedActivity} t21} may eventually add a window when it finishes starting up. Will wait for 5000ms
+01-01 23:23:27.696 W/InputManager-JNI(  225): Input channel object '3749df1 io.github.rl_realhyper.kite/org.chromium.chrome.browser.ChromeTabbedActivity (client)' was disposed without first being removed with the input manager!
+01-01 23:23:27.711 W/InputDispatcher(  225): Window 3749df1 io.github.rl_realhyper.kite/org.chromium.chrome.browser.ChromeTabbedActivity already unregistered input channel
+01-01 23:23:27.713 W/InputDispatcher(  225): Waiting because no window has focus but ActivityRecord{4fa5f2c u0 io.github.rl_realhyper.kite/org.chromium.chrome.browser.ChromeTabbedActivity} t21} may eventually add a window when it finishes starting up. Will wait for 5000ms
+01-01 23:23:27.905 W/chromium( 6275): [WARNING:content/app/android/content_main_android.cc:82] android_setCpu already initialized
+01-01 23:23:28.005 W/chromium( 6022): [WARNING:net/cert/ev_root_ca_metadata.cc:99] Not implemented
+01-01 23:23:28.225 W/chromium( 6022): [WARNING:net/cert/ev_root_ca_metadata.cc:99] Not implemented
+01-01 23:23:28.281 W/InputManager-JNI(  225): Input channel object '6870d2b io.github.rl_realhyper.kite/org.chromium.chrome.browser.ChromeTabbedActivity (client)' was disposed without first being removed with the input manager!
+01-01 23:23:28.468 W/chromium( 6306): [WARNING:content/app/android/content_main_android.cc:82] android_setCpu already initialized
+01-01 23:23:28.508 E/chromium( 6022): [ERROR:chrome/browser/thumbnail/generator/image_thumbnail_request.cc:84] Failed to decode image.
+01-01 23:23:28.515 W/cr_DownloadFgsm( 6022): startAndBindService
+01-01 23:23:28.551 W/cr_DownloadFgsm( 6022): onServiceConnected
+01-01 23:23:28.551 W/cr_DownloadFgsm( 6022): Starting service with type 0
+01-01 23:23:28.551 W/cr_DownloadFgsm( 6022): startOrUpdateForegroundService id: 1000003, startForeground() Called: false
+01-01 23:23:28.551 W/cr_DownloadFg( 6022): startOrUpdateForegroundService new: 1000003, old: -1, kill old: false
+01-01 23:23:28.551 W/cr_DownloadFg( 6022): startForegroundInternal id: 1000003
+01-01 23:23:28.752 W/cr_DownloadFgsm( 6022): Checking if delayed stopAndUnbindService needs to be resolved.
+01-01 23:23:28.752 W/cr_DownloadFgsm( 6022): Done checking if delayed stopAndUnbindService needs to be resolved.
+01-01 23:23:29.391 E/chromium( 6022): [ERROR:chrome/browser/thumbnail/generator/image_thumbnail_request.cc:39] Unexpected file size: content://media/external/downloads/1000000021, 283099054
+01-01 23:23:29.952 W/cr_DownloadCm( 6022): updateDownloadStatus status: 3, id: 1000003
+01-01 23:23:29.952 W/cr_DownloadFgsm( 6022): stopAndUnbindService status: 3
+01-01 23:23:29.952 W/cr_DownloadFg( 6022): stopDownloadForegroundService status: 0, id: 1000003
+01-01 23:23:29.952 W/cr_DownloadFg( 6022): stopForegroundInternal flags: 1
+01-01 23:23:31.664 W/InputManager-JNI(  225): Input channel object '8ca2b9a io.github.rl_realhyper.kite/org.chromium.chrome.browser.ChromeTabbedActivity (client)' was disposed without first being removed with the input manager!
+01-01 23:23:31.826 W/chromium( 6022): [WARNING:net/cert/ev_root_ca_metadata.cc:99] Not implemented
+01-01 23:23:32.273 E/chromium( 6099): [ERROR:ui/gl/angle_platform_impl.cc:34] SurfaceEGL.cpp:212 (operator()): eglGetCompositorTimingANDROID failed: 0x0000300D
+01-01 23:23:32.273 E/chromium( 6099): [ERROR:ui/gl/angle_platform_impl.cc:34] SurfaceEGL.cpp:212 (operator()): eglGetCompositorTimingANDROID failed: 0x0000300D
+01-01 23:23:32.313 E/chromium( 6099): [ERROR:ui/gl/angle_platform_impl.cc:34] SurfaceEGL.cpp:212 (operator()): eglGetCompositorTimingANDROID failed: 0x0000300D
+01-01 23:23:32.801 W/chromium( 6338): [WARNING:content/app/android/content_main_android.cc:82] android_setCpu already initialized
+01-01 23:23:33.160 W/InputDispatcher(  225): Waiting because no window has focus but ActivityRecord{4fa5f2c u0 io.github.rl_realhyper.kite/org.chromium.chrome.browser.ChromeTabbedActivity} t21} may eventually add a window when it finishes starting up. Will wait for 5000ms
+01-01 23:23:33.231 E/chromium( 6099): [ERROR:ui/gl/angle_platform_impl.cc:34] SurfaceEGL.cpp:212 (operator()): eglGetCompositorTimingANDROID failed: 0x0000300D
+01-01 23:23:33.635 W/InputManager-JNI(  225): Input channel object '401b221 io.github.rl_realhyper.kite/org.chromium.chrome.browser.ChromeTabbedActivity (client)' was disposed without first being removed with the input manager!
+01-01 23:23:33.636 W/InputDispatcher(  225): Window 401b221 io.github.rl_realhyper.kite/org.chromium.chrome.browser.ChromeTabbedActivity already unregistered input channel
+01-01 23:23:33.637 W/InputDispatcher(  225): Window 401b221 io.github.rl_realhyper.kite/org.chromium.chrome.browser.ChromeTabbedActivity already unregistered input channel
+01-01 23:23:33.764 W/InputDispatcher(  225): Waiting because no window has focus but ActivityRecord{a29ae8 u0 io.github.rl_realhyper.kite/org.chromium.chrome.browser.app.download.home.DownloadActivity} t21} may eventually add a window when it finishes starting up. Will wait for 5000ms
+01-01 23:23:33.892 E/cr_CompositorSurfaceMgr( 6022): surfaceDestroyed format : 4
+01-01 23:23:33.904 W/chromium( 6368): [WARNING:content/app/android/content_main_android.cc:82] android_setCpu already initialized
+01-01 23:23:33.906 W/chromium( 6382): [WARNING:content/app/android/content_main_android.cc:82] android_setCpu already initialized
+01-01 23:23:34.147 W/InputDispatcher(  225): Waiting because no window has focus but ActivityRecord{a29ae8 u0 io.github.rl_realhyper.kite/org.chromium.chrome.browser.app.download.home.DownloadActivity} t21} may eventually add a window when it finishes starting up. Will wait for 5000ms
+01-01 23:23:34.171 W/InputDispatcher(  225): Waiting because no window has focus but ActivityRecord{4fa5f2c u0 io.github.rl_realhyper.kite/org.chromium.chrome.browser.ChromeTabbedActivity} t21} may eventually add a window when it finishes starting up. Will wait for 5000ms
+01-01 23:23:34.177 W/cr_ActivityDispatcher( 6022): CustomTabsIntent#shouldAlwaysUseBrowserUI() = false
+01-01 23:23:34.179 W/cr_PartnerCustomize( 6022): Partner homepage must be HTTP(S) or NewTabPage. Got invalid URL ""
+01-01 23:23:34.808 W/InputManager-JNI(  225): Input channel object 'a1ff69f io.github.rl_realhyper.kite/org.chromium.chrome.browser.ChromeTabbedActivity (client)' was disposed without first being removed with the input manager!
+01-01 23:23:34.887 W/InputManager-JNI(  225): Input channel object 'd7a7d94 io.github.rl_realhyper.kite/org.chromium.chrome.browser.app.download.home.DownloadActivity (client)' was disposed without first being removed with the input manager!
+01-01 23:23:35.211 W/InputDispatcher(  225): Waiting because no window has focus but ActivityRecord{4fa5f2c u0 io.github.rl_realhyper.kite/org.chromium.chrome.browser.ChromeTabbedActivity} t21} may eventually add a window when it finishes starting up. Will wait for 5000ms
+01-01 23:23:35.321 E/ProcessStats(  225): Executing service ServiceState{30907c2 org.chromium.content.app.SandboxedProcessService0 pkg=io.github.rl_realhyper.kite proc=9ac29ac} without owner
+01-01 23:23:35.321 E/ProcessStats(  225): Binding service ServiceState{30907c2 org.chromium.content.app.SandboxedProcessService0 pkg=io.github.rl_realhyper.kite proc=9ac29ac} without owner
+01-01 23:23:35.321 E/ProcessStats(  225): Starting service ServiceState{30907c2 org.chromium.content.app.SandboxedProcessService0 pkg=io.github.rl_realhyper.kite proc=9ac29ac} without owner
+01-01 23:23:35.321 E/ProcessStats(  225): Binding service ServiceState{30907c2 org.chromium.content.app.SandboxedProcessService0 pkg=io.github.rl_realhyper.kite proc=9ac29ac} without owner
+01-01 23:23:35.341 W/InputManager-JNI(  225): Input channel object '621dd38 io.github.rl_realhyper.kite/org.chromium.chrome.browser.ChromeTabbedActivity (client)' was disposed without first being removed with the input manager!
+01-01 23:23:35.878 W/InputManager-JNI(  225): Input channel object 'd592c37 io.github.rl_realhyper.kite/org.chromium.chrome.browser.ChromeTabbedActivity (client)' was disposed without first being removed with the input manager!
+01-01 23:23:37.019 W/InputManager-JNI(  225): Input channel object '40b664 io.github.rl_realhyper.kite/org.chromium.chrome.browser.ChromeTabbedActivity (client)' was disposed without first being removed with the input manager!
+01-01 23:23:37.038 W/InputDispatcher(  225): Waiting because no window has focus but ActivityRecord{e171956 u0 io.github.rl_realhyper.kite/org.chromium.chrome.browser.kite.KitePageActivity} t21} may eventually add a window when it finishes starting up. Will wait for 5000ms
+01-01 23:23:37.060 W/InputDispatcher(  225): Waiting because no window has focus but ActivityRecord{e171956 u0 io.github.rl_realhyper.kite/org.chromium.chrome.browser.kite.KitePageActivity} t21} may eventually add a window when it finishes starting up. Will wait for 5000ms
+01-01 23:23:37.105 W/chromium( 6427): [WARNING:content/app/android/content_main_android.cc:82] android_setCpu already initialized
+01-01 23:23:37.277 E/cr_CompositorSurfaceMgr( 6022): surfaceDestroyed format : 4
+01-01 23:23:37.362 E/chromium( 6099): [ERROR:ui/gl/angle_platform_impl.cc:34] SurfaceEGL.cpp:261 (operator()): eglGetFrameTimestampsANDROID failed: 0x00003002
+01-01 23:23:37.564 E/chromium( 6099): [ERROR:ui/gl/angle_platform_impl.cc:34] SurfaceEGL.cpp:261 (operator()): eglGetFrameTimestampsANDROID failed: 0x00003002
+01-01 23:23:37.801 E/chromium( 6099): [ERROR:ui/gl/angle_platform_impl.cc:34] SurfaceEGL.cpp:261 (operator()): eglGetFrameTimestampsANDROID failed: 0x00003002
+01-01 23:23:38.004 E/chromium( 6099): [ERROR:ui/gl/angle_platform_impl.cc:34] SurfaceEGL.cpp:261 (operator()): eglGetFrameTimestampsANDROID failed: 0x00003002
+01-01 23:23:38.052 E/chromium( 6099): [ERROR:ui/gl/angle_platform_impl.cc:34] SurfaceEGL.cpp:261 (operator()): eglGetFrameTimestampsANDROID failed: 0x00003002
+01-01 23:23:38.701 W/cr_ActivityDispatcher( 6022): CustomTabsIntent#shouldAlwaysUseBrowserUI() = false
+01-01 23:23:38.703 W/cr_PartnerCustomize( 6022): Partner homepage must be HTTP(S) or NewTabPage. Got invalid URL ""
+01-01 23:23:38.751 W/InputDispatcher(  225): Waiting because no window has focus but ActivityRecord{4fa5f2c u0 io.github.rl_realhyper.kite/org.chromium.chrome.browser.ChromeTabbedActivity} t21} may eventually add a window when it finishes starting up. Will wait for 5000ms
+01-01 23:23:39.329 W/InputDispatcher(  225): Waiting because no window has focus but ActivityRecord{4fa5f2c u0 io.github.rl_realhyper.kite/org.chromium.chrome.browser.ChromeTabbedActivity} t21} may eventually add a window when it finishes starting up. Will wait for 5000ms
+01-01 23:23:39.488 W/InputManager-JNI(  225): Input channel object '5ec9a5c io.github.rl_realhyper.kite/org.chromium.chrome.browser.kite.KitePageActivity (client)' was disposed without first being removed with the input manager!
+01-01 23:23:39.504 W/InputManager-JNI(  225): Input channel object '4484d76 io.github.rl_realhyper.kite/org.chromium.chrome.browser.ChromeTabbedActivity (client)' was disposed without first being removed with the input manager!
+01-01 23:23:39.516 W/InputDispatcher(  225): Waiting because no window has focus but ActivityRecord{4fa5f2c u0 io.github.rl_realhyper.kite/org.chromium.chrome.browser.ChromeTabbedActivity} t21} may eventually add a window when it finishes starting up. Will wait for 5000ms
+01-01 23:23:40.501 W/InputDispatcher(  225): Waiting because no window has focus but ActivityRecord{4fa5f2c u0 io.github.rl_realhyper.kite/org.chromium.chrome.browser.ChromeTabbedActivity} t21} may eventually add a window when it finishes starting up. Will wait for 5000ms
+01-01 23:23:40.528 W/InputDispatcher(  225): Waiting because no window has focus but ActivityRecord{4fa5f2c u0 io.github.rl_realhyper.kite/org.chromium.chrome.browser.ChromeTabbedActivity} t21} may eventually add a window when it finishes starting up. Will wait for 5000ms
+01-01 23:23:40.934 W/InputManager-JNI(  225): Input channel object '925ba2f io.github.rl_realhyper.kite/org.chromium.chrome.browser.ChromeTabbedActivity (client)' was disposed without first being removed with the input manager!
+01-01 23:23:41.310 W/InputDispatcher(  225): Waiting because no window has focus but ActivityRecord{4fa5f2c u0 io.github.rl_realhyper.kite/org.chromium.chrome.browser.ChromeTabbedActivity} t21} may eventually add a window when it finishes starting up. Will wait for 5000ms
+01-01 23:23:41.554 W/InputManager-JNI(  225): Input channel object '7cd23c9 io.github.rl_realhyper.kite/org.chromium.chrome.browser.ChromeTabbedActivity (client)' was disposed without first being removed with the input manager!
+01-01 23:23:41.865 W/cr_SegmentationPlatform( 6022): Signal type not found: 16
+01-01 23:23:42.856 W/InputDispatcher(  225): Waiting because no window has focus but ActivityRecord{4fa5f2c u0 io.github.rl_realhyper.kite/org.chromium.chrome.browser.ChromeTabbedActivity} t21} may eventually add a window when it finishes starting up. Will wait for 5000ms
+01-01 23:23:42.877 W/InputDispatcher(  225): Waiting because no window has focus but ActivityRecord{4fa5f2c u0 io.github.rl_realhyper.kite/org.chromium.chrome.browser.ChromeTabbedActivity} t21} may eventually add a window when it finishes starting up. Will wait for 5000ms
+01-01 23:23:43.162 W/InputManager-JNI(  225): Input channel object '9f9d58e io.github.rl_realhyper.kite/org.chromium.chrome.browser.ChromeTabbedActivity (client)' was disposed without first being removed with the input manager!
+01-01 23:23:43.576 W/InputManager-JNI(  225): Input channel object 'cfc9b13 io.github.rl_realhyper.kite/org.chromium.chrome.browser.ChromeTabbedActivity (client)' was disposed without first being removed with the input manager!
+01-01 23:23:44.169 W/InputDispatcher(  225): Waiting because no window has focus but ActivityRecord{4fa5f2c u0 io.github.rl_realhyper.kite/org.chromium.chrome.browser.ChromeTabbedActivity} t21} may eventually add a window when it finishes starting up. Will wait for 5000ms
+01-01 23:23:44.193 W/InputDispatcher(  225): Waiting because no window has focus but ActivityRecord{4fa5f2c u0 io.github.rl_realhyper.kite/org.chromium.chrome.browser.ChromeTabbedActivity} t21} may eventually add a window when it finishes starting up. Will wait for 5000ms
+01-01 23:23:44.301 W/InputManager-JNI(  225): Input channel object '4c0a37 io.github.rl_realhyper.kite/org.chromium.chrome.browser.ChromeTabbedActivity (client)' was disposed without first being removed with the input manager!
+01-01 23:23:44.850 W/chromium( 6470): [WARNING:content/app/android/content_main_android.cc:82] android_setCpu already initialized
+01-01 23:23:45.231 W/chromium( 6497): [WARNING:content/app/android/content_main_android.cc:82] android_setCpu already initialized
+01-01 23:23:45.274 E/chromium( 6022): [ERROR:chrome/browser/thumbnail/generator/image_thumbnail_request.cc:84] Failed to decode image.
+01-01 23:23:45.288 W/cr_DownloadFgsm( 6022): startAndBindService
+01-01 23:23:45.316 W/cr_DownloadFgsm( 6022): onServiceConnected
+01-01 23:23:45.316 W/cr_DownloadFgsm( 6022): Starting service with type 0
+01-01 23:23:45.316 W/cr_DownloadFgsm( 6022): startOrUpdateForegroundService id: 1000004, startForeground() Called: false
+01-01 23:23:45.316 W/cr_DownloadFg( 6022): startOrUpdateForegroundService new: 1000004, old: -1, kill old: false
+01-01 23:23:45.316 W/cr_DownloadFg( 6022): startForegroundInternal id: 1000004
+01-01 23:23:45.504 W/cr_TopControlsStacker( 6022): [TopControlsPositioning] Height mismatch observed. [Expected] expectedHeight= 0 expectedMinHeight= 0 [Actual] actualHeight = 187 actualMinHeight= 0
+01-01 23:23:45.551 W/cr_DownloadFgsm( 6022): Checking if delayed stopAndUnbindService needs to be resolved.
+01-01 23:23:45.551 W/cr_DownloadFgsm( 6022): Done checking if delayed stopAndUnbindService needs to be resolved.
+01-01 23:23:45.839 W/cr_TopControlsStacker( 6022): [TopControlsPositioning] Height mismatch observed. [Expected] expectedHeight= 187 expectedMinHeight= 0 [Actual] actualHeight = 0 actualMinHeight= 0
+01-01 23:23:45.840 W/cr_SegmentationPlatform( 6022): Signal type not found: 16
+01-01 23:23:46.196 W/cr_BkgrdTaskJS( 6022): Starting background task (jobId=58)
+01-01 23:23:47.102 W/InputManager-JNI(  225): Input channel object 'd3ded24 io.github.rl_realhyper.kite/org.chromium.chrome.browser.ChromeTabbedActivity (client)' was disposed without first being removed with the input manager!
+01-01 23:23:47.103 W/InputDispatcher(  225): Not sending touch gesture to d3ded24 io.github.rl_realhyper.kite/org.chromium.chrome.browser.ChromeTabbedActivity because it is not responsive
+01-01 23:23:47.124 W/MediaProvider( 1138): Ignoring mutation of date_expires from io.github.rl_realhyper.kite
+01-01 23:23:47.132 E/StorageManager( 1138): Failed to set extended attributes for /storage/emulated/0/Download/kite-1.0.3-macos-x86_64.dmg to set project id.: Operation not supported on transport endpoint
+01-01 23:23:47.132 W/MediaProvider( 1138): Failed to update quota type for /storage/emulated/0/Download/kite-1.0.3-macos-x86_64.dmg
+01-01 23:23:47.132 W/MediaProvider( 1138): java.io.IOException: Failed to update quota type for /storage/emulated/0/Download/kite-1.0.3-macos-x86_64.dmg
+01-01 23:23:47.134 E/StorageManager( 1138): Failed to set extended attributes for /storage/emulated/0/Download/kite-1.0.3-macos-x86_64.dmg to set project id.: Operation not supported on transport endpoint
+01-01 23:23:47.135 W/MediaProvider( 1138): Failed to update quota type for /storage/emulated/0/Download/kite-1.0.3-macos-x86_64.dmg
+01-01 23:23:47.135 W/MediaProvider( 1138): java.io.IOException: Failed to update quota type for /storage/emulated/0/Download/kite-1.0.3-macos-x86_64.dmg
+01-01 23:23:47.142 E/StorageManager( 1138): Failed to set extended attributes for /storage/emulated/0/Download/kite-1.0.3-macos-x86_64.dmg to set project id.: Operation not supported on transport endpoint
+01-01 23:23:47.145 W/MediaProvider( 1138): Failed to update quota type for /storage/emulated/0/Download/kite-1.0.3-macos-x86_64.dmg
+01-01 23:23:47.145 W/MediaProvider( 1138): java.io.IOException: Failed to update quota type for /storage/emulated/0/Download/kite-1.0.3-macos-x86_64.dmg
+01-01 23:23:47.176 W/cr_DownloadCm( 6022): updateDownloadStatus status: 2, id: 1000004
+01-01 23:23:47.176 W/cr_DownloadFgsm( 6022): stopAndUnbindService status: 2
+01-01 23:23:47.176 W/cr_DownloadFg( 6022): stopDownloadForegroundService status: 1, id: 1000004
+01-01 23:23:47.176 W/cr_DownloadFg( 6022): stopForegroundInternal flags: 2
+01-01 23:23:47.376 W/InputDispatcher(  225): Waiting because no window has focus but ActivityRecord{4fa5f2c u0 io.github.rl_realhyper.kite/org.chromium.chrome.browser.ChromeTabbedActivity} t21} may eventually add a window when it finishes starting up. Will wait for 5000ms
+01-01 23:23:47.437 W/JobScheduler(  225): Job didn't exist in JobStore: 98a5719 #u0a77/58 io.github.rl_realhyper.kite/org.chromium.components.background_task_scheduler.internal.BackgroundTaskJobService
+01-01 23:23:47.437 W/cr_BkgrdTaskJS( 6022): Stopping background task (jobId=58)
+01-01 23:23:47.437 W/cr_BkgrdTaskJS( 6022): Failed to stop job, because job with job id 58 does not exist.
+01-01 23:23:47.630 W/InputManager-JNI(  225): Input channel object 'ee7c9a2 io.github.rl_realhyper.kite/org.chromium.chrome.browser.ChromeTabbedActivity (client)' was disposed without first being removed with the input manager!
+01-01 23:23:47.852 W/chromium( 6525): [WARNING:content/app/android/content_main_android.cc:82] android_setCpu already initialized
+01-01 23:23:50.003 W/cr_TopControlsStacker( 6022): [TopControlsPositioning] Height mismatch observed. [Expected] expectedHeight= 187 expectedMinHeight= 0 [Actual] actualHeight = 0 actualMinHeight= 0
+01-01 23:23:50.035 W/chromium( 6022): [WARNING:net/cert/ev_root_ca_metadata.cc:99] Not implemented
+01-01 23:23:50.216 W/InputDispatcher(  225): Waiting because no window has focus but ActivityRecord{4fa5f2c u0 io.github.rl_realhyper.kite/org.chromium.chrome.browser.ChromeTabbedActivity} t21} may eventually add a window when it finishes starting up. Will wait for 5000ms
+01-01 23:23:50.592 W/_realhyper.kite( 6022): Cleared Reference was only reachable from finalizer (only reported once)
+01-01 23:23:50.936 W/InputManager-JNI(  225): Input channel object '562be40 io.github.rl_realhyper.kite/org.chromium.chrome.browser.ChromeTabbedActivity (client)' was disposed without first being removed with the input manager!
+01-01 23:23:50.970 W/cr_SegmentationPlatform( 6022): Signal type not found: 16
+01-01 23:23:51.260 W/InputDispatcher(  225): Waiting because no window has focus but ActivityRecord{4fa5f2c u0 io.github.rl_realhyper.kite/org.chromium.chrome.browser.ChromeTabbedActivity} t21} may eventually add a window when it finishes starting up. Will wait for 5000ms
+01-01 23:23:51.456 W/InputManager-JNI(  225): Input channel object 'a8f11c9 io.github.rl_realhyper.kite/org.chromium.chrome.browser.ChromeTabbedActivity (client)' was disposed without first being removed with the input manager!
+01-01 23:23:52.334 W/InputManager-JNI(  225): Input channel object '8a97d42 io.github.rl_realhyper.kite/org.chromium.chrome.browser.ChromeTabbedActivity (client)' was disposed without first being removed with the input manager!
+01-01 23:23:53.214 W/InputManager-JNI(  225): Input channel object 'd61018f io.github.rl_realhyper.kite/org.chromium.chrome.browser.ChromeTabbedActivity (client)' was disposed without first being removed with the input manager!
+01-01 23:23:53.215 W/InputDispatcher(  225): Window d61018f io.github.rl_realhyper.kite/org.chromium.chrome.browser.ChromeTabbedActivity already unregistered input channel
+01-01 23:23:53.216 W/InputDispatcher(  225): Window d61018f io.github.rl_realhyper.kite/org.chromium.chrome.browser.ChromeTabbedActivity already unregistered input channel
+01-01 23:23:53.265 W/GooglePlayServicesUtil( 6022): io.github.rl_realhyper.kite requires the Google Play Store, but it is missing.
+01-01 23:23:53.317 E/chromium( 6022): [ERROR:components/segmentation_platform/internal/execution/processing/feature_processor_state.cc:44] Processing error occured: model EphemeralHomeModuleBackend failed with CustomInputError, message: The model expects an input 'is_eligible_to_history_opt_in' which wasn't found in the input context.
+01-01 23:23:53.317 E/chromium( 6022): [ERROR:components/segmentation_platform/internal/execution/processing/feature_processor_state.cc:44] Processing error occured: model EphemeralHomeModuleBackend failed with CustomInputError, message: 
+01-01 23:23:53.317 E/chromium( 6022): [ERROR:components/segmentation_platform/internal/execution/processing/feature_processor_state.cc:44] Processing error occured: model EphemeralHomeModuleBackend failed with CustomInputError, message: 
+01-01 23:23:53.318 W/chromium( 6564): [WARNING:content/app/android/content_main_android.cc:82] android_setCpu already initialized
+01-01 23:23:53.360 W/InputDispatcher(  225): Waiting because no window has focus but ActivityRecord{4fa5f2c u0 io.github.rl_realhyper.kite/org.chromium.chrome.browser.ChromeTabbedActivity} t21} may eventually add a window when it finishes starting up. Will wait for 5000ms
+01-01 23:23:54.374 W/InputManager-JNI(  225): Input channel object '844495a io.github.rl_realhyper.kite/org.chromium.chrome.browser.ChromeTabbedActivity (client)' was disposed without first being removed with the input manager!
+01-01 23:23:54.417 W/View    ( 6022): requestLayout() improperly called by org.chromium.chrome.browser.tasks.tab_management.TabGridView{9fe948e VFE...CLX ......ID 22,0-540,716} during layout: running second layout pass
+01-01 23:23:54.592 W/cr_SegmentationPlatform( 6022): Signal type not found: 16
+01-01 23:23:54.594 W/cr_TopControlsStacker( 6022): [TopControlsPositioning] Height mismatch observed. [Expected] expectedHeight= 187 expectedMinHeight= 0 [Actual] actualHeight = 0 actualMinHeight= 0
+01-01 23:23:54.900 W/cr_SegmentationPlatform( 6022): Signal type not found: 16
+01-01 23:23:55.326 W/NotificationService(  225): Toast already killed. pkg=io.github.rl_realhyper.kite token=android.os.BinderProxy@bcb5015
+01-01 23:23:55.418 W/InputManager-JNI(  225): Input channel object '6e9de6e io.github.rl_realhyper.kite/org.chromium.chrome.browser.ChromeTabbedActivity (client)' was disposed without first being removed with the input manager!
+01-01 23:23:55.544 W/InputDispatcher(  225): Waiting because no window has focus but ActivityRecord{7550801 u0 io.github.rl_realhyper.kite/org.chromium.chrome.browser.app.download.home.DownloadActivity} t21} may eventually add a window when it finishes starting up. Will wait for 5000ms
+01-01 23:23:55.697 E/cr_CompositorSurfaceMgr( 6022): surfaceDestroyed format : 4
+01-01 23:23:55.740 W/chromium( 6600): [WARNING:content/app/android/content_main_android.cc:82] android_setCpu already initialized
+01-01 23:23:55.787 W/chromium( 6616): [WARNING:content/app/android/content_main_android.cc:82] android_setCpu already initialized
+01-01 23:23:55.827 W/ActivityManager(  225): Scheduling restart of crashed service io.github.rl_realhyper.kite/org.chromium.content.app.SandboxedProcessService0:13 in 1000ms for connection
+01-01 23:23:55.833 W/ActivityManager(  225): Scheduling restart of crashed service io.github.rl_realhyper.kite/org.chromium.content.app.SandboxedProcessService0:14 in 10994ms for connection
+01-01 23:23:55.958 W/cr_ActivityDispatcher( 6022): CustomTabsIntent#shouldAlwaysUseBrowserUI() = false
+01-01 23:23:55.960 W/cr_PartnerCustomize( 6022): Partner homepage must be HTTP(S) or NewTabPage. Got invalid URL ""
+01-01 23:23:56.015 W/InputDispatcher(  225): Waiting because no window has focus but ActivityRecord{4fa5f2c u0 io.github.rl_realhyper.kite/org.chromium.chrome.browser.ChromeTabbedActivity} t21} may eventually add a window when it finishes starting up. Will wait for 5000ms
+01-01 23:23:56.778 W/InputManager-JNI(  225): Input channel object '808c94 io.github.rl_realhyper.kite/org.chromium.chrome.browser.app.download.home.DownloadActivity (client)' was disposed without first being removed with the input manager!
+01-01 23:23:56.798 W/cr_TopControlsStacker( 6022): [TopControlsPositioning] Height mismatch observed. [Expected] expectedHeight= 0 expectedMinHeight= 0 [Actual] actualHeight = 187 actualMinHeight= 0
+01-01 23:23:57.084 W/cr_SegmentationPlatform( 6022): Signal type not found: 16
+01-01 23:23:57.090 W/cr_TopControlsStacker( 6022): [TopControlsPositioning] Height mismatch observed. [Expected] expectedHeight= 187 expectedMinHeight= 0 [Actual] actualHeight = 0 actualMinHeight= 0
+01-01 23:23:58.677 W/InputDispatcher(  225): Waiting because no window has focus but ActivityRecord{4fa5f2c u0 io.github.rl_realhyper.kite/org.chromium.chrome.browser.ChromeTabbedActivity} t21} may eventually add a window when it finishes starting up. Will wait for 5000ms
+01-01 23:23:58.711 W/InputDispatcher(  225): Waiting because no window has focus but ActivityRecord{4fa5f2c u0 io.github.rl_realhyper.kite/org.chromium.chrome.browser.ChromeTabbedActivity} t21} may eventually add a window when it finishes starting up. Will wait for 5000ms
+01-01 23:23:58.808 W/InputManager-JNI(  225): Input channel object '5b74e47 io.github.rl_realhyper.kite/org.chromium.chrome.browser.ChromeTabbedActivity (client)' was disposed without first being removed with the input manager!
+01-01 23:23:59.043 W/InputManager-JNI(  225): Input channel object '129bc21 io.github.rl_realhyper.kite/org.chromium.chrome.browser.ChromeTabbedActivity (client)' was disposed without first being removed with the input manager!
+01-01 23:23:59.046 W/InputEventReceiver( 6022): Failed to send outbound event on channel '129bc21 io.github.rl_realhyper.kite/org.chromium.chrome.browser.ChromeTabbedActivity (client)'.  status=DEAD_OBJECT(-32)
+01-01 23:23:59.064 W/InputDispatcher(  225): Waiting because no window has focus but ActivityRecord{4fa5f2c u0 io.github.rl_realhyper.kite/org.chromium.chrome.browser.ChromeTabbedActivity} t21} may eventually add a window when it finishes starting up. Will wait for 5000ms
+01-01 23:23:59.576 W/cr_SegmentationPlatform( 6022): Signal type not found: 16
+01-01 23:24:00.011 W/InputDispatcher(  225): Waiting because no window has focus but ActivityRecord{4fa5f2c u0 io.github.rl_realhyper.kite/org.chromium.chrome.browser.ChromeTabbedActivity} t21} may eventually add a window when it finishes starting up. Will wait for 5000ms
+01-01 23:24:00.082 W/InputManager-JNI(  225): Input channel object 'c0616a9 io.github.rl_realhyper.kite/org.chromium.chrome.browser.ChromeTabbedActivity (client)' was disposed without first being removed with the input manager!
+01-01 23:24:00.156 W/chromium( 6022): [WARNING:net/cert/ev_root_ca_metadata.cc:99] Not implemented
+01-01 23:24:00.177 W/cr_SegmentationPlatform( 6022): Signal type not found: 16
+01-01 23:24:00.624 W/InputManager-JNI(  225): Input channel object 'a9bfe6d io.github.rl_realhyper.kite/org.chromium.chrome.browser.ChromeTabbedActivity (client)' was disposed without first being removed with the input manager!
+01-01 23:24:00.992 W/InputManager-JNI(  225): Input channel object '9c55057 io.github.rl_realhyper.kite/org.chromium.chrome.browser.ChromeTabbedActivity (client)' was disposed without first being removed with the input manager!
+01-01 23:24:01.372 W/InputDispatcher(  225): Waiting because no window has focus but ActivityRecord{4fa5f2c u0 io.github.rl_realhyper.kite/org.chromium.chrome.browser.ChromeTabbedActivity} t21} may eventually add a window when it finishes starting up. Will wait for 5000ms
+01-01 23:24:01.719 W/InputManager-JNI(  225): Input channel object '4435fbe io.github.rl_realhyper.kite/org.chromium.chrome.browser.ChromeTabbedActivity (client)' was disposed without first being removed with the input manager!
+01-01 23:24:01.775 W/cr_DownloadFgsm( 6022): startAndBindService
+01-01 23:24:01.804 W/cr_DownloadFgsm( 6022): onServiceConnected
+01-01 23:24:01.804 W/cr_DownloadFgsm( 6022): Starting service with type 0
+01-01 23:24:01.804 W/cr_DownloadFgsm( 6022): startOrUpdateForegroundService id: 1000005, startForeground() Called: false
+01-01 23:24:01.804 W/cr_DownloadFg( 6022): startOrUpdateForegroundService new: 1000005, old: -1, kill old: false
+01-01 23:24:01.804 W/cr_DownloadFg( 6022): startForegroundInternal id: 1000005
+01-01 23:24:01.810 W/cr_BkgrdTaskJS( 6022): Starting background task (jobId=77)
+01-01 23:24:01.817 W/cr_BkgrdTaskJS( 6022): Stopping background task (jobId=77)
+01-01 23:24:01.817 W/cr_BkgrdTaskJS( 6022): Failed to stop job, because job with job id 77 does not exist.
+01-01 23:24:01.818 W/JobScheduler(  225): Job didn't exist in JobStore: e23ffc #u0a77/77 io.github.rl_realhyper.kite/org.chromium.components.background_task_scheduler.internal.BackgroundTaskJobService
+01-01 23:24:01.855 W/MediaProvider( 1138): Ignoring mutation of date_expires from io.github.rl_realhyper.kite
+01-01 23:24:02.010 W/cr_DownloadFgsm( 6022): Checking if delayed stopAndUnbindService needs to be resolved.
+01-01 23:24:02.010 W/cr_DownloadFgsm( 6022): Done checking if delayed stopAndUnbindService needs to be resolved.
+01-01 23:24:02.783 W/cr_DownloadCm( 6022): updateDownloadStatus status: 2, id: 1000005
+01-01 23:24:02.783 W/cr_DownloadFgsm( 6022): stopAndUnbindService status: 2
+01-01 23:24:02.783 W/cr_DownloadFg( 6022): stopDownloadForegroundService status: 1, id: 1000005
+01-01 23:24:02.783 W/cr_DownloadFg( 6022): stopForegroundInternal flags: 2
+01-01 23:24:02.888 W/cr_SegmentationPlatform( 6022): Signal type not found: 16
+01-01 23:24:02.979 W/InputDispatcher(  225): Waiting because no window has focus but ActivityRecord{4fa5f2c u0 io.github.rl_realhyper.kite/org.chromium.chrome.browser.ChromeTabbedActivity} t21} may eventually add a window when it finishes starting up. Will wait for 5000ms
+01-01 23:24:03.011 W/InputDispatcher(  225): Waiting because no window has focus but ActivityRecord{4fa5f2c u0 io.github.rl_realhyper.kite/org.chromium.chrome.browser.ChromeTabbedActivity} t21} may eventually add a window when it finishes starting up. Will wait for 5000ms
+01-01 23:24:03.249 W/InputManager-JNI(  225): Input channel object '4509318 io.github.rl_realhyper.kite/org.chromium.chrome.browser.ChromeTabbedActivity (client)' was disposed without first being removed with the input manager!
+01-01 23:24:03.783 W/InputManager-JNI(  225): Input channel object 'c9d2731 io.github.rl_realhyper.kite/org.chromium.chrome.browser.ChromeTabbedActivity (client)' was disposed without first being removed with the input manager!
+01-01 23:24:03.915 W/chromium( 6676): [WARNING:content/app/android/content_main_android.cc:82] android_setCpu already initialized
+01-01 23:24:03.978 W/MediaProvider( 1138): Ignoring mutation of date_expires from io.github.rl_realhyper.kite
+01-01 23:24:04.081 E/chromium( 6022): [ERROR:chrome/browser/thumbnail/generator/image_thumbnail_request.cc:84] Failed to decode image.
+01-01 23:24:04.084 W/cr_DownloadFgsm( 6022): startAndBindService
+01-01 23:24:04.096 W/cr_DownloadFgsm( 6022): onServiceConnected
+01-01 23:24:04.096 W/cr_DownloadFgsm( 6022): Starting service with type 0
+01-01 23:24:04.096 W/cr_DownloadFgsm( 6022): startOrUpdateForegroundService id: 1000006, startForeground() Called: false
+01-01 23:24:04.096 W/cr_DownloadFg( 6022): startOrUpdateForegroundService new: 1000006, old: -1, kill old: false
+01-01 23:24:04.096 W/cr_DownloadFg( 6022): startForegroundInternal id: 1000006
+01-01 23:24:04.295 W/InputManager-JNI(  225): Input channel object 'cee2236 io.github.rl_realhyper.kite/org.chromium.chrome.browser.ChromeTabbedActivity (client)' was disposed without first being removed with the input manager!
+01-01 23:24:04.298 W/cr_DownloadFgsm( 6022): Checking if delayed stopAndUnbindService needs to be resolved.
+01-01 23:24:04.298 W/cr_DownloadFgsm( 6022): Done checking if delayed stopAndUnbindService needs to be resolved.
+01-01 23:24:04.494 W/InputDispatcher(  225): Waiting because no window has focus but ActivityRecord{4fa5f2c u0 io.github.rl_realhyper.kite/org.chromium.chrome.browser.ChromeTabbedActivity} t21} may eventually add a window when it finishes starting up. Will wait for 5000ms
+01-01 23:24:04.582 W/InputManager-JNI(  225): Input channel object 'ceb8b64 io.github.rl_realhyper.kite/org.chromium.chrome.browser.ChromeTabbedActivity (client)' was disposed without first being removed with the input manager!
+01-01 23:24:04.839 W/cr_DownloadCm( 6022): updateDownloadStatus status: 2, id: 1000006
+01-01 23:24:04.839 W/cr_DownloadFgsm( 6022): stopAndUnbindService status: 2
+01-01 23:24:04.839 W/cr_DownloadFg( 6022): stopDownloadForegroundService status: 1, id: 1000006
+01-01 23:24:04.839 W/cr_DownloadFg( 6022): stopForegroundInternal flags: 2
+01-01 23:24:05.998 W/InputManager-JNI(  225): Input channel object 'a7f6942 io.github.rl_realhyper.kite/org.chromium.chrome.browser.ChromeTabbedActivity (client)' was disposed without first being removed with the input manager!
+01-01 23:24:06.876 W/cr_BkgrdTaskJS( 6022): Starting background task (jobId=77)
+01-01 23:24:06.884 W/InputDispatcher(  225): Waiting because no window has focus but ActivityRecord{4fa5f2c u0 io.github.rl_realhyper.kite/org.chromium.chrome.browser.ChromeTabbedActivity} t21} may eventually add a window when it finishes starting up. Will wait for 5000ms
+01-01 23:24:06.910 W/InputDispatcher(  225): Waiting because no window has focus but ActivityRecord{4fa5f2c u0 io.github.rl_realhyper.kite/org.chromium.chrome.browser.ChromeTabbedActivity} t21} may eventually add a window when it finishes starting up. Will wait for 5000ms
+01-01 23:24:06.934 W/JobScheduler(  225): Job didn't exist in JobStore: 83b408a #u0a77/77 io.github.rl_realhyper.kite/org.chromium.components.background_task_scheduler.internal.BackgroundTaskJobService
+01-01 23:24:06.934 W/cr_BkgrdTaskJS( 6022): Stopping background task (jobId=77)
+01-01 23:24:06.934 W/cr_BkgrdTaskJS( 6022): Failed to stop job, because job with job id 77 does not exist.
+01-01 23:24:07.230 W/InputManager-JNI(  225): Input channel object '26fb47c io.github.rl_realhyper.kite/org.chromium.chrome.browser.ChromeTabbedActivity (client)' was disposed without first being removed with the input manager!
+01-01 23:24:07.276 W/InputDispatcher(  225): Waiting because no window has focus but ActivityRecord{4fa5f2c u0 io.github.rl_realhyper.kite/org.chromium.chrome.browser.ChromeTabbedActivity} t21} may eventually add a window when it finishes starting up. Will wait for 5000ms
+01-01 23:24:08.127 W/InputManager-JNI(  225): Input channel object 'c758709 io.github.rl_realhyper.kite/org.chromium.chrome.browser.ChromeTabbedActivity (client)' was disposed without first being removed with the input manager!
+01-01 23:24:08.667 W/InputManager-JNI(  225): Input channel object '8f3de9 io.github.rl_realhyper.kite/org.chromium.chrome.browser.ChromeTabbedActivity (client)' was disposed without first being removed with the input manager!
+01-01 23:24:08.670 W/InputEventReceiver( 6022): Failed to send outbound event on channel '8f3de9 io.github.rl_realhyper.kite/org.chromium.chrome.browser.ChromeTabbedActivity (client)'.  status=DEAD_OBJECT(-32)
+01-01 23:24:09.661 W/cr_TopControlsStacker( 6022): [TopControlsPositioning] Height mismatch observed. [Expected] expectedHeight= 0 expectedMinHeight= 0 [Actual] actualHeight = 187 actualMinHeight= 0
+01-01 23:24:09.876 W/InputDispatcher(  225): Waiting because no window has focus but ActivityRecord{4fa5f2c u0 io.github.rl_realhyper.kite/org.chromium.chrome.browser.ChromeTabbedActivity} t21} may eventually add a window when it finishes starting up. Will wait for 5000ms
+01-01 23:24:10.201 W/chromium( 6022): [WARNING:net/cert/ev_root_ca_metadata.cc:99] Not implemented
+01-01 23:24:10.257 W/chromium( 6022): [WARNING:net/cert/ev_root_ca_metadata.cc:99] Not implemented
+01-01 23:24:13.502 E/ProcessStats(  225): Executing service ServiceState{30907c2 org.chromium.content.app.SandboxedProcessService0 pkg=io.github.rl_realhyper.kite proc=9ac29ac} without owner
+01-01 23:24:13.502 E/ProcessStats(  225): Binding service ServiceState{30907c2 org.chromium.content.app.SandboxedProcessService0 pkg=io.github.rl_realhyper.kite proc=9ac29ac} without owner
+01-01 23:24:13.503 E/ProcessStats(  225): Starting service ServiceState{30907c2 org.chromium.content.app.SandboxedProcessService0 pkg=io.github.rl_realhyper.kite proc=9ac29ac} without owner
+01-01 23:24:13.503 E/ProcessStats(  225): Binding service ServiceState{30907c2 org.chromium.content.app.SandboxedProcessService0 pkg=io.github.rl_realhyper.kite proc=9ac29ac} without owner
+01-01 23:24:13.503 E/ProcessStats(  225): Executing service ServiceState{30907c2 org.chromium.content.app.SandboxedProcessService0 pkg=io.github.rl_realhyper.kite proc=9ac29ac} without owner
+01-01 23:24:13.504 E/ProcessStats(  225): Binding service ServiceState{30907c2 org.chromium.content.app.SandboxedProcessService0 pkg=io.github.rl_realhyper.kite proc=9ac29ac} without owner
+01-01 23:24:13.504 E/ProcessStats(  225): Starting service ServiceState{30907c2 org.chromium.content.app.SandboxedProcessService0 pkg=io.github.rl_realhyper.kite proc=9ac29ac} without owner
+01-01 23:24:13.504 E/ProcessStats(  225): Binding service ServiceState{30907c2 org.chromium.content.app.SandboxedProcessService0 pkg=io.github.rl_realhyper.kite proc=9ac29ac} without owner
+01-01 23:24:13.504 E/ProcessStats(  225): Executing service ServiceState{30907c2 org.chromium.content.app.SandboxedProcessService0 pkg=io.github.rl_realhyper.kite proc=9ac29ac} without owner
+01-01 23:24:13.505 E/ProcessStats(  225): Binding service ServiceState{30907c2 org.chromium.content.app.SandboxedProcessService0 pkg=io.github.rl_realhyper.kite proc=9ac29ac} without owner
+01-01 23:24:13.505 E/ProcessStats(  225): Starting service ServiceState{30907c2 org.chromium.content.app.SandboxedProcessService0 pkg=io.github.rl_realhyper.kite proc=9ac29ac} without owner
+01-01 23:24:13.505 E/ProcessStats(  225): Binding service ServiceState{30907c2 org.chromium.content.app.SandboxedProcessService0 pkg=io.github.rl_realhyper.kite proc=9ac29ac} without owner
+01-01 23:24:13.505 E/ProcessStats(  225): Executing service ServiceState{30907c2 org.chromium.content.app.SandboxedProcessService0 pkg=io.github.rl_realhyper.kite proc=9ac29ac} without owner
+01-01 23:24:13.505 E/ProcessStats(  225): Binding service ServiceState{30907c2 org.chromium.content.app.SandboxedProcessService0 pkg=io.github.rl_realhyper.kite proc=9ac29ac} without owner
+01-01 23:24:13.506 E/ProcessStats(  225): Starting service ServiceState{30907c2 org.chromium.content.app.SandboxedProcessService0 pkg=io.github.rl_realhyper.kite proc=9ac29ac} without owner
+01-01 23:24:13.506 E/ProcessStats(  225): Binding service ServiceState{30907c2 org.chromium.content.app.SandboxedProcessService0 pkg=io.github.rl_realhyper.kite proc=9ac29ac} without owner
+01-01 23:24:13.508 W/ActivityTaskManager(  225): Force removing ActivityRecord{4fa5f2c u0 io.github.rl_realhyper.kite/org.chromium.chrome.browser.ChromeTabbedActivity} t21 f}}: app died, no saved state
+01-01 23:24:13.625 W/InputManager-JNI(  225): Input channel object 'cbaf0bf io.github.rl_realhyper.kite/org.chromium.chrome.browser.ChromeTabbedActivity (client)' was disposed without first being removed with the input manager!
+01-01 23:24:13.626 W/WindowManager(  225): Exception thrown during dispatchAppVisibility Window{aa71ad u0 io.github.rl_realhyper.kite/org.chromium.chrome.browser.ChromeTabbedActivity}
+01-01 23:24:13.626 W/WindowManager(  225): Exception thrown during dispatchAppVisibility Window{cbaf0bf u0 io.github.rl_realhyper.kite/org.chromium.chrome.browser.ChromeTabbedActivity EXITING}
+01-01 23:24:13.634 W/InputManager-JNI(  225): Input channel object 'aa71ad io.github.rl_realhyper.kite/org.chromium.chrome.browser.ChromeTabbedActivity (client)' was disposed without first being removed with the input manager!
+01-01 23:24:13.779 W/Monkey  ( 6740): args: [-p, io.github.rl_realhyper.kite, --pct-syskeys, 0, -c, android.intent.category.LAUNCHER, 1]
+01-01 23:24:13.779 W/Monkey  ( 6740):  arg: "io.github.rl_realhyper.kite"
+01-01 23:24:13.779 W/Monkey  ( 6740): data="io.github.rl_realhyper.kite"
+01-01 23:24:13.884 W/cr_ActivityDispatcher( 6757): CustomTabsIntent#shouldAlwaysUseBrowserUI() = false
+01-01 23:24:13.903 W/cr_ActivityDispatcher( 6757): CustomTabsIntent#shouldAlwaysUseBrowserUI() = false
+01-01 23:24:13.982 W/cr_ActivityDispatcher( 6757): CustomTabsIntent#shouldAlwaysUseBrowserUI() = false
+01-01 23:24:13.982 W/cr_PartnerCustomize( 6757): Partner homepage must be HTTP(S) or NewTabPage. Got invalid URL ""
+01-01 23:24:14.328 W/GooglePlayServicesUtil( 6757): io.github.rl_realhyper.kite requires the Google Play Store, but it is missing.
+01-01 23:24:14.334 W/GooglePlayServicesUtil( 6757): io.github.rl_realhyper.kite requires the Google Play Store, but it is missing.
+01-01 23:24:14.365 W/GooglePlayServicesUtil( 6757): io.github.rl_realhyper.kite requires the Google Play Store, but it is missing.
+01-01 23:24:14.390 W/chromium( 6836): [WARNING:content/app/android/content_main_android.cc:82] android_setCpu already initialized
+01-01 23:24:14.407 W/cr_media( 6757): BLUETOOTH_CONNECT permission is missing.
+01-01 23:24:14.407 W/cr_media( 6757): getBluetoothAdapter() requires BLUETOOTH permission
+01-01 23:24:14.408 W/cr_media( 6757): registerBluetoothIntentsIfNeeded: Requires BLUETOOTH permission
+01-01 23:24:14.412 W/chromium( 6802): [WARNING:content/app/android/content_main_android.cc:82] android_setCpu already initialized
+01-01 23:24:14.422 W/GooglePlayServicesUtil( 6757): io.github.rl_realhyper.kite requires the Google Play Store, but it is missing.
+01-01 23:24:14.570 W/GooglePlayServicesUtil( 6757): io.github.rl_realhyper.kite requires the Google Play Store, but it is missing.
+01-01 23:24:14.580 W/InputManager-JNI(  225): Input channel object 'aa2c380 Splash Screen io.github.rl_realhyper.kite (client)' was disposed without first being removed with the input manager!
+01-01 23:24:14.958 W/PackageConfigPersister(  225): App-specific configuration not found for packageName: io.github.rl_realhyper.kite and userId: 0
+01-01 23:24:15.261 E/cr_PartnerBMReader( 6757): ATTENTION: not using partner bookmarks as none were provided
+01-01 23:24:15.261 W/cr_SegmentationPlatform( 6757): Signal type not found: 16

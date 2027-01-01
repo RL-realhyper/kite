@@ -1,0 +1,56 @@
+[
+ {
+  "name": "The app installs",
+  "ok": true,
+  "untestable": false,
+  "detail": "Performing Streamed Install\nSuccess"
+ },
+ {
+  "name": "The app opens",
+  "ok": true,
+  "untestable": false,
+  "detail": "Welcome to Kite · A calm browser that keeps what you do to yourself. · Nothing is sent about you · No usage stats, no crash reports, no account. · Shield is on · Ads and trackers are blocked, and tracking is cleaned out of links. · Harder to recognise · Sites get slightly different details, so they "
+ },
+ {
+  "name": "Kite still opens after wild tapping, round 11",
+  "ok": true,
+  "untestable": false,
+  "detail": "Web View · See 3 tabs · Connection is secure · en.wikipedia.org · 1 · Customize and control Kite"
+ },
+ {
+  "name": "Kite still opens after wild tapping, round 23",
+  "ok": true,
+  "untestable": false,
+  "detail": "Web View · Reading mode · See 5 tabs · Your connection to this site is not secure · https://commons.wikimedia.org/wiki/Commons:Administrators%27_noticeboard/Blocks_and_protections · Hide Reading mode · Customize and control Kite"
+ },
+ {
+  "name": "Kite still opens after wild tapping, round 42",
+  "ok": true,
+  "untestable": false,
+  "detail": "Web View · See 10 tabs · Connection is secure · openstreetmap.org · 1 · Customize and control Kite"
+ },
+ {
+  "name": "Kite still opens after wild tapping, round 77",
+  "ok": true,
+  "untestable": false,
+  "detail": "Web View · See 12 tabs · Connection is secure · upload.wikimedia.org · Customize and control Kite · Show group's tabs in fullscreen grid · Close Porto_Covo_January_2014-10a.jpg (7360×4237) tab · Add new tab to group"
+ },
+ {
+  "name": "The app itself never crashed",
+  "ok": true,
+  "untestable": false,
+  "detail": "0 times"
+ },
+ {
+  "name": "Kite always answered",
+  "ok": true,
+  "untestable": false,
+  "detail": ""
+ },
+ {
+  "name": "No page crashed",
+  "ok": true,
+  "untestable": false,
+  "detail": "0 page crashes"
+ }
+]
