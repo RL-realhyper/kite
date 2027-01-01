@@ -178,7 +178,7 @@ EDITS = {
             X_CLICKED.replace(
                 "        if (OmniboxCapabilities",
                 "        if (!mIsTablet && TextUtils.isEmpty(mCurrentInput.getUserText())) {\n"
-                "            clearOmniboxFocus();\n            return;\n        }\n\n        if (OmniboxCapabilities",
+                "            backKeyPressed();\n            return;\n        }\n\n        if (OmniboxCapabilities",
             ),
         ),
         (MIC, MIC + "        if (!mIsTablet && mUrlHasFocus) return false;\n"),
