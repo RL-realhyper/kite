@@ -51,3 +51,4 @@
 53055618213 2027-01-01 only phone api 29,30,31,34: older phones
 53055618213 2027-01-01 only tablet api 29,31,34: older tablets
 53055618213 2027-01-01 only small api 29,36: small screen
+53078331592 2027-01-01 : everything
