@@ -1,0 +1,42 @@
+01-01 22:44:32.935 W/GCM     ( 1234): Unexpected forwarded intent: Intent { act=android.intent.action.PACKAGE_ADDED dat=package:io.github.rl_realhyper.kite flg=0x4000010 cmp=com.google.android.gms/.chimera.PersistentIntentOperationService (has extras) }
+01-01 22:44:32.940 W/GCM     ( 1234): Unexpected forwarded intent: Intent { act=android.intent.action.PACKAGE_ADDED dat=package:io.github.rl_realhyper.kite flg=0x4000010 cmp=com.google.android.gms/.chimera.PersistentIntentOperationService (has extras) }
+01-01 22:44:34.883 W/Monkey  ( 5190): args: [-p, io.github.rl_realhyper.kite, --pct-syskeys, 0, -c, android.intent.category.LAUNCHER, 1]
+01-01 22:44:34.884 W/Monkey  ( 5190):  arg: "io.github.rl_realhyper.kite"
+01-01 22:44:34.884 W/Monkey  ( 5190): data="io.github.rl_realhyper.kite"
+01-01 22:44:35.134 E/cr_ChromiumAndroidLinker( 5215): AndroidDlopenExt: android_dlopen_ext: dlopen failed: reserved address space 69632000 smaller than 270958592 bytes needed for "/data/app/~~cm_VueZwy73O0K6L77Qhyg==/io.github.rl_realhyper.kite-ewqDlxShnaMTYI40BYC4-Q==/base.apk!/lib/x86_64/libchrome.so"
+01-01 22:44:35.134 E/cr_ChromiumAndroidLinker( 5215): LoadWithDlopenExt: android_dlopen_ext() error
+01-01 22:44:35.134 E/cr_ChromiumAndroidLinker( 5215): LoadLibrary: Failed to load native library: libchrome.so
+01-01 22:44:35.134 E/cr_Linker( 5215): Unable to load with Linker, using the system linker instead
+01-01 22:44:35.336 W/cr_ActivityDispatcher( 5215): CustomTabsIntent#shouldAlwaysUseBrowserUI() = false
+01-01 22:44:35.374 W/cr_ActivityDispatcher( 5215): CustomTabsIntent#shouldAlwaysUseBrowserUI() = false
+01-01 22:44:35.486 W/cr_tabmodel( 5215): Starting to perform legacy migration.
+01-01 22:44:35.492 W/cr_tabmodel( 5215): Finished performing legacy migration.
+01-01 22:44:35.492 W/cr_tabmodel( 5215): Starting to perform multi-instance migration.
+01-01 22:44:35.551 W/cr_tabmodel( 5215): Finished performing multi-instance migration.
+01-01 22:44:35.564 W/cr_ActivityDispatcher( 5215): CustomTabsIntent#shouldAlwaysUseBrowserUI() = false
+01-01 22:44:35.565 W/cr_PartnerCustomize( 5215): Partner homepage must be HTTP(S) or NewTabPage. Got invalid URL ""
+01-01 22:44:36.369 W/GooglePlayServicesUtil( 5215): Google Play services out of date for io.github.rl_realhyper.kite.  Requires 202990000 but found 201817023
+01-01 22:44:36.376 W/BackupManagerService(  521): [UserID:0] dataChanged but no participant pkg='io.github.rl_realhyper.kite' uid=10167
+01-01 22:44:36.388 E/cr_ChromiumAndroidLinker( 5423): ReserveAddressWithHint: Address range starting at 0x724dcf78e000 was not free to use
+01-01 22:44:36.389 E/cr_ChromiumAndroidLinker( 5423): AndroidDlopenExt: android_dlopen_ext: dlopen failed: reserved address space 69632000 smaller than 270958592 bytes needed for "/data/app/~~cm_VueZwy73O0K6L77Qhyg==/io.github.rl_realhyper.kite-ewqDlxShnaMTYI40BYC4-Q==/base.apk!/lib/x86_64/libchrome.so"
+01-01 22:44:36.389 E/cr_ChromiumAndroidLinker( 5423): LoadWithDlopenExt: android_dlopen_ext() error
+01-01 22:44:36.389 E/cr_ChromiumAndroidLinker( 5423): LoadLibrary: Failed to load native library: libchrome.so
+01-01 22:44:36.389 E/cr_Linker( 5423): Unable to load library: libchrome.so
+01-01 22:44:36.389 W/cr_Linker( 5423): Failed to load native library with shared RELRO, retrying without
+01-01 22:44:36.392 W/BackupManagerService(  521): [UserID:0] dataChanged but no participant pkg='io.github.rl_realhyper.kite' uid=10167
+01-01 22:44:36.392 W/BackupManagerService(  521): [UserID:0] dataChanged but no participant pkg='io.github.rl_realhyper.kite' uid=10167
+01-01 22:44:36.553 E/chromium( 5423): [ERROR:ui/gl/angle_platform_impl.cc:34] renderergl_utils.cpp:647 (GenerateTextureFormatCaps): glGetInternalformativ generated error 0x00000500 for format 0x000081A7. Skipping multisample checks.
+01-01 22:44:36.621 E/chromium( 5423): [ERROR:ui/gl/egl_util.cc:92] EGL Driver message (Error) eglDestroyContext: eglMakeCurrent failed
+01-01 22:44:36.621 E/chromium( 5423): [ERROR:ui/gl/gl_context_egl.cc:418] eglDestroyContext failed with error EGL_BAD_MATCH
+01-01 22:44:36.768 E/chromium( 5423): [ERROR:ui/gl/angle_platform_impl.cc:34] renderergl_utils.cpp:647 (GenerateTextureFormatCaps): glGetInternalformativ generated error 0x00000500 for format 0x000081A7. Skipping multisample checks.
+01-01 22:44:38.775 W/cr_SegmentationPlatform( 5215): Signal type not found: 16
+01-01 22:44:40.119 W/BroadcastQueue(  521): Background execution not allowed: receiving Intent { act=android.intent.action.PACKAGE_ADDED dat=package:io.github.rl_realhyper.kite flg=0x4000010 (has extras) } to com.google.android.packageinstaller/com.android.packageinstaller.PackageInstalledReceiver
+01-01 22:44:40.125 W/BroadcastQueue(  521): Background execution not allowed: receiving Intent { act=android.intent.action.PACKAGE_ADDED dat=package:io.github.rl_realhyper.kite flg=0x4000010 (has extras) } to com.google.android.gms/.games.chimera.GamesSystemBroadcastReceiverProxy
+01-01 22:44:40.125 W/BroadcastQueue(  521): Background execution not allowed: receiving Intent { act=android.intent.action.PACKAGE_ADDED dat=package:io.github.rl_realhyper.kite flg=0x4000010 (has extras) } to com.google.android.gms/.gass.chimera.PackageChangeBroadcastReceiver
+01-01 22:44:40.125 W/BroadcastQueue(  521): Background execution not allowed: receiving Intent { act=android.intent.action.PACKAGE_ADDED dat=package:io.github.rl_realhyper.kite flg=0x4000010 (has extras) } to com.google.android.gms/.chimera.GmsIntentOperationService$PersistentTrustedReceiver
+01-01 22:44:40.125 W/BroadcastQueue(  521): Background execution not allowed: receiving Intent { act=android.intent.action.PACKAGE_ADDED dat=package:io.github.rl_realhyper.kite flg=0x4000010 (has extras) } to com.google.android.googlequicksearchbox/com.google.android.apps.gsa.googlequicksearchbox.GelStubAppWatcher
+01-01 22:44:40.125 W/BroadcastQueue(  521): Background execution not allowed: receiving Intent { act=android.intent.action.PACKAGE_ADDED dat=package:io.github.rl_realhyper.kite flg=0x4000010 (has extras) } to com.google.android.ims/.receivers.RcsAutoStartReceiver
+01-01 22:46:36.430 W/chromium( 5215): [WARNING:net/cert/ev_root_ca_metadata.cc:99] Not implemented
+01-01 22:46:36.453 W/chromium( 5215): [WARNING:net/cert/ev_root_ca_metadata.cc:99] Not implemented
+01-01 22:46:49.131 E/cr_CompositorSurfaceMgr( 5215): surfaceDestroyed format : 4
+01-01 22:46:51.647 W/ActivityTaskManager(  521): Force removing ActivityRecord{e54f89f u0 io.github.rl_realhyper.kite/com.google.android.apps.chrome.Main t9 f}}: app died, no saved state
