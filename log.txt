@@ -1,0 +1,400 @@
+01-01 22:52:06.610 W/Monkey  ( 6161): Libraries: /data/user_de/0/com.google.android.gms/app_chimera/m/00000001/CronetDynamite.apk!/lib/x86_64/libcronet.113.0.5672.51.so /product/priv-app/PrebuiltGmsCore/PrebuiltGmsCore.apk!/lib/x86_64/libbrotli_native.so /product/priv-app/PrebuiltGmsCore/PrebuiltGmsCore.apk!/lib/x86_64/libconscrypt_gmscore_jni.so /product/priv-app/PrebuiltGmsCore/PrebuiltGmsCore.apk!/lib/x86_64/libleveldbjni.so libandroid.so libaudioeffect_jni.so libcompiler_rt.so libframework-connectivity-jni.so libframework-connectivity-tiramisu-jni.so libicu_jni.so libjavacore.so libjavacrypto.so libjnigraphics.so libmedia_jni.so libopenjdk.so librs_jni.so librtp_jni.so libsoundpool.so libstats_jni.so libwebviewchromium_loader.so (20)
+01-01 22:52:08.321 W/Monkey  ( 6161):     339,600K: io.github.rl_realhyper.kite (pid 5844 / activities)
+01-01 22:52:08.321 W/Monkey  ( 6161):     222,852K: io.github.rl_realhyper.kite:sandboxed_process0:org.chromium.content.app.SandboxedProcessService0:0 (pid 5899)
+01-01 22:52:08.321 W/Monkey  ( 6161):     200,324K: io.github.rl_realhyper.kite:sandboxed_process0:org.chromium.content.app.SandboxedProcessService0:2 (pid 6199)
+01-01 22:52:08.321 W/Monkey  ( 6161):     195,572K: io.github.rl_realhyper.kite:sandboxed_process0:org.chromium.content.app.SandboxedProcessService0:1 (pid 6065)
+01-01 22:52:08.321 W/Monkey  ( 6161):     190,784K: io.github.rl_realhyper.kite:privileged_process0 (pid 5969)
+01-01 22:52:08.322 W/Monkey  ( 6161):      90,984K: io.github.rl_realhyper.kite_zygote (pid 4936)
+01-01 22:52:08.325 W/Monkey  ( 6161):          90,984K: io.github.rl_realhyper.kite_zygote (pid 4936)
+01-01 22:52:08.326 W/Monkey  ( 6161):         339,600K: io.github.rl_realhyper.kite (pid 5844 / activities)
+01-01 22:52:08.326 W/Monkey  ( 6161):         200,324K: io.github.rl_realhyper.kite:sandboxed_process0:org.chromium.content.app.SandboxedProcessService0:2 (pid 6199)
+01-01 22:52:08.326 W/Monkey  ( 6161):         190,784K: io.github.rl_realhyper.kite:privileged_process0 (pid 5969)
+01-01 22:52:08.327 W/Monkey  ( 6161):         195,572K: io.github.rl_realhyper.kite:sandboxed_process0:org.chromium.content.app.SandboxedProcessService0:1 (pid 6065)
+01-01 22:52:08.327 W/Monkey  ( 6161):         222,852K: io.github.rl_realhyper.kite:sandboxed_process0:org.chromium.content.app.SandboxedProcessService0:0 (pid 5899)
+01-01 22:52:08.328 W/Monkey  ( 6161):     150,057K: io.github.rl_realhyper.kite (pid 5844 / activities)
+01-01 22:52:08.328 W/Monkey  ( 6161):      55,795K: io.github.rl_realhyper.kite:sandboxed_process0:org.chromium.content.app.SandboxedProcessService0:0 (pid 5899)
+01-01 22:52:08.328 W/Monkey  ( 6161):      47,507K: io.github.rl_realhyper.kite:privileged_process0 (pid 5969)
+01-01 22:52:08.328 W/Monkey  ( 6161):      36,078K: io.github.rl_realhyper.kite:sandboxed_process0:org.chromium.content.app.SandboxedProcessService0:2 (pid 6199)
+01-01 22:52:08.328 W/Monkey  ( 6161):      33,676K: io.github.rl_realhyper.kite:sandboxed_process0:org.chromium.content.app.SandboxedProcessService0:1 (pid 6065)
+01-01 22:52:08.330 W/Monkey  ( 6161):       4,341K: io.github.rl_realhyper.kite_zygote (pid 4936)
+01-01 22:52:08.333 W/Monkey  ( 6161):           4,341K: io.github.rl_realhyper.kite_zygote (pid 4936)
+01-01 22:52:08.335 W/Monkey  ( 6161):         150,057K: io.github.rl_realhyper.kite (pid 5844 / activities)
+01-01 22:52:08.335 W/Monkey  ( 6161):          47,507K: io.github.rl_realhyper.kite:privileged_process0 (pid 5969)
+01-01 22:52:08.335 W/Monkey  ( 6161):          36,078K: io.github.rl_realhyper.kite:sandboxed_process0:org.chromium.content.app.SandboxedProcessService0:2 (pid 6199)
+01-01 22:52:08.630 W/Monkey  ( 6161):          33,676K: io.github.rl_realhyper.kite:sandboxed_process0:org.chromium.content.app.SandboxedProcessService0:1 (pid 6065)
+01-01 22:52:08.630 W/Monkey  ( 6161):          55,795K: io.github.rl_realhyper.kite:sandboxed_process0:org.chromium.content.app.SandboxedProcessService0:0 (pid 5899)
+01-01 22:52:11.327 W/InputDispatcher(  549): Waiting because no window has focus but ActivityRecord{9f125f5 u0 io.github.rl_realhyper.kite/org.chromium.chrome.browser.ChromeTabbedActivity t10} may eventually add a window when it finishes starting up. Will wait for 5000ms
+01-01 22:52:11.435 E/cr_CompositorSurfaceMgr( 5844): surfaceDestroyed format : 4
+01-01 22:52:11.749 W/cr_BotControlsStacker( 5844): Using mTotalHeight before initialization
+01-01 22:52:11.789 W/cr_ActivityDispatcher( 5844): CustomTabsIntent#shouldAlwaysUseBrowserUI() = false
+01-01 22:52:11.795 W/cr_PartnerCustomize( 5844): Partner homepage must be HTTP(S) or NewTabPage. Got invalid URL ""
+01-01 22:52:11.894 W/cr_BotControlsStacker( 5844): Using mTotalHeight before initialization
+01-01 22:52:12.502 E/ActivityTaskManager(  549): setVisibility=true while transition is not collecting or finishing ActivityRecord{9f125f5 u0 io.github.rl_realhyper.kite/org.chromium.chrome.browser.ChromeTabbedActivity t10} caller=com.android.server.wm.ActivityRecord.setVisibility:5287 com.android.server.wm.TaskFragment.resumeTopActivity:1393 com.android.server.wm.Task.resumeTopActivityInnerLocked:5044 com.android.server.wm.Task.resumeTopActivityUncheckedLocked:4974 com.android.server.wm.Task.resumeTopActivityUncheckedLocked:5025 com.android.server.wm.RootWindowContainer.lambda$applySleepTokens$20:2428 com.android.server.wm.RootWindowContainer.$r8$lambda$9xL80GDJRExKql35hTmQVg_ieD8:0 com.android.server.wm.RootWindowContainer$$ExternalSyntheticLambda10.accept:0 
+01-01 22:52:12.559 W/cr_ActivityDispatcher( 5844): CustomTabsIntent#shouldAlwaysUseBrowserUI() = false
+01-01 22:52:12.562 W/cr_PartnerCustomize( 5844): Partner homepage must be HTTP(S) or NewTabPage. Got invalid URL ""
+01-01 22:52:14.485 W/InputDispatcher(  549): Dispatching key to c3040f0 io.github.rl_realhyper.kite/org.chromium.chrome.browser.ChromeTabbedActivity even though there are other unprocessed events
+01-01 22:52:14.989 W/InputDispatcher(  549): Dispatching key to c3040f0 io.github.rl_realhyper.kite/org.chromium.chrome.browser.ChromeTabbedActivity even though there are other unprocessed events
+01-01 22:52:15.434 W/InputDispatcher(  549): Waiting because no window has focus but ActivityRecord{9f125f5 u0 io.github.rl_realhyper.kite/org.chromium.chrome.browser.ChromeTabbedActivity t10} may eventually add a window when it finishes starting up. Will wait for 5000ms
+01-01 22:52:16.123 W/InputManager-JNI(  549): Input channel object '497170e io.github.rl_realhyper.kite/org.chromium.chrome.browser.ChromeTabbedActivity (client)' was disposed without first being removed with the input manager!
+01-01 22:52:16.269 W/InputDispatcher(  549): Dispatching key to c3040f0 io.github.rl_realhyper.kite/org.chromium.chrome.browser.ChromeTabbedActivity even though there are other unprocessed events
+01-01 22:52:16.893 W/InputDispatcher(  549): Dispatching key to c3040f0 io.github.rl_realhyper.kite/org.chromium.chrome.browser.ChromeTabbedActivity even though there are other unprocessed events
+01-01 22:52:18.201 W/InputDispatcher(  549): Dispatching key to c3040f0 io.github.rl_realhyper.kite/org.chromium.chrome.browser.ChromeTabbedActivity even though there are other unprocessed events
+01-01 22:52:18.902 W/InputDispatcher(  549): Dispatching key to c3040f0 io.github.rl_realhyper.kite/org.chromium.chrome.browser.ChromeTabbedActivity even though there are other unprocessed events
+01-01 22:52:19.156 W/InputDispatcher(  549): Waiting because no window has focus but ActivityRecord{9f125f5 u0 io.github.rl_realhyper.kite/org.chromium.chrome.browser.ChromeTabbedActivity t10} may eventually add a window when it finishes starting up. Will wait for 5000ms
+01-01 22:52:20.500 W/InputDispatcher(  549): Dispatching key to 3fe8197 io.github.rl_realhyper.kite/org.chromium.chrome.browser.ChromeTabbedActivity even though there are other unprocessed events
+01-01 22:52:20.567 W/_realhyper.kite( 5844): Cleared Reference was only reachable from finalizer (only reported once)
+01-01 22:52:21.144 W/InputDispatcher(  549): Dispatching key to 3fe8197 io.github.rl_realhyper.kite/org.chromium.chrome.browser.ChromeTabbedActivity even though there are other unprocessed events
+01-01 22:52:21.647 W/InputDispatcher(  549): Dispatching key to 3fe8197 io.github.rl_realhyper.kite/org.chromium.chrome.browser.ChromeTabbedActivity even though there are other unprocessed events
+01-01 22:52:23.607 W/InputDispatcher(  549): Dispatching key to 3fe8197 io.github.rl_realhyper.kite/org.chromium.chrome.browser.ChromeTabbedActivity even though there are other unprocessed events
+01-01 22:52:24.075 W/InputManager-JNI(  549): Input channel object '3fe8197 io.github.rl_realhyper.kite/org.chromium.chrome.browser.ChromeTabbedActivity (client)' was disposed without first being removed with the input manager!
+01-01 22:52:24.077 W/InputDispatcher(  549): Not creating InputTarget for 3fe8197 io.github.rl_realhyper.kite/org.chromium.chrome.browser.ChromeTabbedActivity, no input channel
+01-01 22:52:24.151 W/InputDispatcher(  549): Waiting because no window has focus but ActivityRecord{bbea1ab u0 io.github.rl_realhyper.kite/org.chromium.chrome.browser.history.HistoryActivity t10} may eventually add a window when it finishes starting up. Will wait for 5000ms
+01-01 22:52:24.301 W/InputDispatcher(  549): Waiting because no window has focus but ActivityRecord{bbea1ab u0 io.github.rl_realhyper.kite/org.chromium.chrome.browser.history.HistoryActivity t10} may eventually add a window when it finishes starting up. Will wait for 5000ms
+01-01 22:52:26.204 W/InputDispatcher(  549): Dispatching key to 76f78dd io.github.rl_realhyper.kite/org.chromium.chrome.browser.history.HistoryActivity even though there are other unprocessed events
+01-01 22:52:28.436 W/InputManager-JNI(  549): Input channel object '76f78dd io.github.rl_realhyper.kite/org.chromium.chrome.browser.history.HistoryActivity (client)' was disposed without first being removed with the input manager!
+01-01 22:52:28.436 W/InputDispatcher(  549): Not creating InputTarget for 76f78dd io.github.rl_realhyper.kite/org.chromium.chrome.browser.history.HistoryActivity, no input channel
+01-01 22:52:29.189 W/InputDispatcher(  549): Dispatching key to c3040f0 io.github.rl_realhyper.kite/org.chromium.chrome.browser.ChromeTabbedActivity even though there are other unprocessed events
+01-01 22:52:29.536 W/InputDispatcher(  549): Waiting because no window has focus but ActivityRecord{9f125f5 u0 io.github.rl_realhyper.kite/org.chromium.chrome.browser.ChromeTabbedActivity t10} may eventually add a window when it finishes starting up. Will wait for 5000ms
+01-01 22:52:30.050 W/InputDispatcher(  549): Dispatching key to 80814c8 io.github.rl_realhyper.kite/org.chromium.chrome.browser.ChromeTabbedActivity even though there are other unprocessed events
+01-01 22:52:30.625 W/InputDispatcher(  549): Dispatching key to 80814c8 io.github.rl_realhyper.kite/org.chromium.chrome.browser.ChromeTabbedActivity even though there are other unprocessed events
+01-01 22:52:31.389 W/InputManager-JNI(  549): Input channel object '80814c8 io.github.rl_realhyper.kite/org.chromium.chrome.browser.ChromeTabbedActivity (client)' was disposed without first being removed with the input manager!
+01-01 22:52:31.390 W/InputDispatcher(  549): Not creating InputTarget for 80814c8 io.github.rl_realhyper.kite/org.chromium.chrome.browser.ChromeTabbedActivity, no input channel
+01-01 22:52:31.391 W/InputDispatcher(  549): Not creating InputTarget for 80814c8 io.github.rl_realhyper.kite/org.chromium.chrome.browser.ChromeTabbedActivity, no input channel
+01-01 22:52:31.477 W/InputDispatcher(  549): Waiting because no window has focus but ActivityRecord{551021a u0 io.github.rl_realhyper.kite/org.chromium.chrome.browser.kite.KitePageActivity t10} may eventually add a window when it finishes starting up. Will wait for 5000ms
+01-01 22:52:32.657 E/chromium( 5969): [ERROR:ui/gl/angle_platform_impl.cc:34] SurfaceEGL.cpp:261 (operator()): eglGetFrameTimestampsANDROID failed: 0x00003002
+01-01 22:52:33.176 W/InputDispatcher(  549): Dispatching key to 3d5ba72 io.github.rl_realhyper.kite/org.chromium.chrome.browser.kite.KitePageActivity even though there are other unprocessed events
+01-01 22:52:33.519 W/ActivityTaskManager(  549): Duplicate finish request for r=ActivityRecord{551021a u0 io.github.rl_realhyper.kite/org.chromium.chrome.browser.kite.KitePageActivity t10 f}}
+01-01 22:52:34.272 W/InputDispatcher(  549): Dispatching key to c3040f0 io.github.rl_realhyper.kite/org.chromium.chrome.browser.ChromeTabbedActivity even though there are other unprocessed events
+01-01 22:52:34.361 E/chromium( 5969): [ERROR:ui/gl/angle_platform_impl.cc:34] SurfaceEGL.cpp:261 (operator()): eglGetFrameTimestampsANDROID failed: 0x00003002
+01-01 22:52:34.423 W/InputManager-JNI(  549): Input channel object '3d5ba72 io.github.rl_realhyper.kite/org.chromium.chrome.browser.kite.KitePageActivity (client)' was disposed without first being removed with the input manager!
+01-01 22:52:38.056 W/InputDispatcher(  549): Dispatching key to c3040f0 io.github.rl_realhyper.kite/org.chromium.chrome.browser.ChromeTabbedActivity even though there are other unprocessed events
+01-01 22:52:38.925 W/InputDispatcher(  549): Waiting because no window has focus but ActivityRecord{9f125f5 u0 io.github.rl_realhyper.kite/org.chromium.chrome.browser.ChromeTabbedActivity t10} may eventually add a window when it finishes starting up. Will wait for 5000ms
+01-01 22:52:39.396 W/InputDispatcher(  549): Dispatching key to 40018d4 io.github.rl_realhyper.kite/org.chromium.chrome.browser.ChromeTabbedActivity even though there are other unprocessed events
+01-01 22:52:39.908 W/InputDispatcher(  549): Dispatching key to 40018d4 io.github.rl_realhyper.kite/org.chromium.chrome.browser.ChromeTabbedActivity even though there are other unprocessed events
+01-01 22:52:40.472 W/InputDispatcher(  549): Dispatching key to 40018d4 io.github.rl_realhyper.kite/org.chromium.chrome.browser.ChromeTabbedActivity even though there are other unprocessed events
+01-01 22:52:41.141 W/InputManager-JNI(  549): Input channel object '40018d4 io.github.rl_realhyper.kite/org.chromium.chrome.browser.ChromeTabbedActivity (client)' was disposed without first being removed with the input manager!
+01-01 22:52:41.142 W/InputDispatcher(  549): Not creating InputTarget for 40018d4 io.github.rl_realhyper.kite/org.chromium.chrome.browser.ChromeTabbedActivity, no input channel
+01-01 22:52:41.148 W/InputDispatcher(  549): Not creating InputTarget for 40018d4 io.github.rl_realhyper.kite/org.chromium.chrome.browser.ChromeTabbedActivity, no input channel
+01-01 22:52:41.216 W/InputDispatcher(  549): Not sending touch to 40018d4 io.github.rl_realhyper.kite/org.chromium.chrome.browser.ChromeTabbedActivity because there's no corresponding connection
+01-01 22:52:41.862 W/InputDispatcher(  549): Dispatching key to c3040f0 io.github.rl_realhyper.kite/org.chromium.chrome.browser.ChromeTabbedActivity even though there are other unprocessed events
+01-01 22:52:42.433 W/InputDispatcher(  549): Dispatching key to c3040f0 io.github.rl_realhyper.kite/org.chromium.chrome.browser.ChromeTabbedActivity even though there are other unprocessed events
+01-01 22:52:42.492 W/InputDispatcher(  549): Waiting because no window has focus but ActivityRecord{9f125f5 u0 io.github.rl_realhyper.kite/org.chromium.chrome.browser.ChromeTabbedActivity t10} may eventually add a window when it finishes starting up. Will wait for 5000ms
+01-01 22:52:43.359 W/InputDispatcher(  549): Dispatching key to 39158a5 io.github.rl_realhyper.kite/org.chromium.chrome.browser.ChromeTabbedActivity even though there are other unprocessed events
+01-01 22:52:43.875 W/InputManager-JNI(  549): Input channel object '39158a5 io.github.rl_realhyper.kite/org.chromium.chrome.browser.ChromeTabbedActivity (client)' was disposed without first being removed with the input manager!
+01-01 22:52:43.876 W/InputDispatcher(  549): Not creating InputTarget for 39158a5 io.github.rl_realhyper.kite/org.chromium.chrome.browser.ChromeTabbedActivity, no input channel
+01-01 22:52:43.891 W/InputDispatcher(  549): Waiting because no window has focus but ActivityRecord{9f125f5 u0 io.github.rl_realhyper.kite/org.chromium.chrome.browser.ChromeTabbedActivity t10} may eventually add a window when it finishes starting up. Will wait for 5000ms
+01-01 22:52:45.864 W/InputDispatcher(  549): Dispatching key to c3040f0 io.github.rl_realhyper.kite/org.chromium.chrome.browser.ChromeTabbedActivity even though there are other unprocessed events
+01-01 22:52:46.939 W/InputDispatcher(  549): Dispatching key to c3040f0 io.github.rl_realhyper.kite/org.chromium.chrome.browser.ChromeTabbedActivity even though there are other unprocessed events
+01-01 22:52:47.752 W/cr_BotControlsStacker( 5844): Using mTotalHeight before initialization
+01-01 22:52:48.421 W/InputDispatcher(  549): Dispatching key to c3040f0 io.github.rl_realhyper.kite/org.chromium.chrome.browser.ChromeTabbedActivity even though there are other unprocessed events
+01-01 22:52:49.220 W/InputDispatcher(  549): Dispatching key to c3040f0 io.github.rl_realhyper.kite/org.chromium.chrome.browser.ChromeTabbedActivity even though there are other unprocessed events
+01-01 22:52:51.006 W/InputDispatcher(  549): Waiting because no window has focus but ActivityRecord{9f125f5 u0 io.github.rl_realhyper.kite/org.chromium.chrome.browser.ChromeTabbedActivity t10} may eventually add a window when it finishes starting up. Will wait for 5000ms
+01-01 22:52:51.424 W/InputDispatcher(  549): Dispatching key to ef11432 io.github.rl_realhyper.kite/org.chromium.chrome.browser.ChromeTabbedActivity even though there are other unprocessed events
+01-01 22:52:51.927 W/InputDispatcher(  549): Dispatching key to ef11432 io.github.rl_realhyper.kite/org.chromium.chrome.browser.ChromeTabbedActivity even though there are other unprocessed events
+01-01 22:52:52.457 W/InputManager-JNI(  549): Input channel object 'ef11432 io.github.rl_realhyper.kite/org.chromium.chrome.browser.ChromeTabbedActivity (client)' was disposed without first being removed with the input manager!
+01-01 22:52:52.457 W/InputDispatcher(  549): Not creating InputTarget for ef11432 io.github.rl_realhyper.kite/org.chromium.chrome.browser.ChromeTabbedActivity, no input channel
+01-01 22:52:52.471 W/ShortcutService(  549): reportShortcutUsed: package io.github.rl_realhyper.kite doesn't have shortcut new-incognito-tab-shortcut
+01-01 22:52:52.519 W/InputDispatcher(  549): Waiting because no window has focus but ActivityRecord{9f125f5 u0 io.github.rl_realhyper.kite/org.chromium.chrome.browser.ChromeTabbedActivity t10} may eventually add a window when it finishes starting up. Will wait for 5000ms
+01-01 22:52:53.336 W/InputDispatcher(  549): Dispatching key to c3040f0 io.github.rl_realhyper.kite/org.chromium.chrome.browser.ChromeTabbedActivity even though there are other unprocessed events
+01-01 22:52:53.840 W/InputDispatcher(  549): Dispatching key to c3040f0 io.github.rl_realhyper.kite/org.chromium.chrome.browser.ChromeTabbedActivity even though there are other unprocessed events
+01-01 22:52:55.930 W/InputDispatcher(  549): Dispatching key to c3040f0 io.github.rl_realhyper.kite/org.chromium.chrome.browser.ChromeTabbedActivity even though there are other unprocessed events
+01-01 22:52:56.497 W/InputDispatcher(  549): Dispatching key to c3040f0 io.github.rl_realhyper.kite/org.chromium.chrome.browser.ChromeTabbedActivity even though there are other unprocessed events
+01-01 22:52:57.000 W/InputDispatcher(  549): Dispatching key to c3040f0 io.github.rl_realhyper.kite/org.chromium.chrome.browser.ChromeTabbedActivity even though there are other unprocessed events
+01-01 22:52:57.577 W/InputDispatcher(  549): Dispatching key to c3040f0 io.github.rl_realhyper.kite/org.chromium.chrome.browser.ChromeTabbedActivity even though there are other unprocessed events
+01-01 22:52:58.083 W/InputDispatcher(  549): Dispatching key to c3040f0 io.github.rl_realhyper.kite/org.chromium.chrome.browser.ChromeTabbedActivity even though there are other unprocessed events
+01-01 22:52:59.036 W/InputDispatcher(  549): Dispatching key to c3040f0 io.github.rl_realhyper.kite/org.chromium.chrome.browser.ChromeTabbedActivity even though there are other unprocessed events
+01-01 22:52:59.537 W/InputDispatcher(  549): Dispatching key to c3040f0 io.github.rl_realhyper.kite/org.chromium.chrome.browser.ChromeTabbedActivity even though there are other unprocessed events
+01-01 22:53:00.103 W/InputDispatcher(  549): Dispatching key to c3040f0 io.github.rl_realhyper.kite/org.chromium.chrome.browser.ChromeTabbedActivity even though there are other unprocessed events
+01-01 22:53:00.606 W/InputDispatcher(  549): Dispatching key to c3040f0 io.github.rl_realhyper.kite/org.chromium.chrome.browser.ChromeTabbedActivity even though there are other unprocessed events
+01-01 22:53:01.175 W/InputDispatcher(  549): Dispatching key to c3040f0 io.github.rl_realhyper.kite/org.chromium.chrome.browser.ChromeTabbedActivity even though there are other unprocessed events
+01-01 22:53:01.681 W/InputDispatcher(  549): Dispatching key to c3040f0 io.github.rl_realhyper.kite/org.chromium.chrome.browser.ChromeTabbedActivity even though there are other unprocessed events
+01-01 22:53:02.237 W/InputDispatcher(  549): Waiting because no window has focus but ActivityRecord{9f125f5 u0 io.github.rl_realhyper.kite/org.chromium.chrome.browser.ChromeTabbedActivity t10} may eventually add a window when it finishes starting up. Will wait for 5000ms
+01-01 22:53:02.507 W/InputDispatcher(  549): Dispatching key to 6ce350c io.github.rl_realhyper.kite/org.chromium.chrome.browser.ChromeTabbedActivity even though there are other unprocessed events
+01-01 22:53:03.025 W/InputDispatcher(  549): Dispatching key to 6ce350c io.github.rl_realhyper.kite/org.chromium.chrome.browser.ChromeTabbedActivity even though there are other unprocessed events
+01-01 22:53:03.665 W/InputDispatcher(  549): Dispatching key to 6ce350c io.github.rl_realhyper.kite/org.chromium.chrome.browser.ChromeTabbedActivity even though there are other unprocessed events
+01-01 22:53:04.125 W/ActivityTaskManager(  549): Activity top resumed state loss timeout for ActivityRecord{9f125f5 u0 io.github.rl_realhyper.kite/org.chromium.chrome.browser.ChromeTabbedActivity t10}
+01-01 22:53:04.127 W/ActivityTaskManager(  549): Activity pause timeout for ActivityRecord{9f125f5 u0 io.github.rl_realhyper.kite/org.chromium.chrome.browser.ChromeTabbedActivity t10}
+01-01 22:53:04.175 W/InputDispatcher(  549): Dispatching key to 6ce350c io.github.rl_realhyper.kite/org.chromium.chrome.browser.ChromeTabbedActivity even though there are other unprocessed events
+01-01 22:53:04.192 W/InputManager-JNI(  549): Input channel object '6ce350c io.github.rl_realhyper.kite/org.chromium.chrome.browser.ChromeTabbedActivity (client)' was disposed without first being removed with the input manager!
+01-01 22:53:04.199 W/InputEventReceiver( 5844): Failed to send outbound event on channel '6ce350c io.github.rl_realhyper.kite/org.chromium.chrome.browser.ChromeTabbedActivity (client)'.  status=DEAD_OBJECT(-32)
+01-01 22:53:04.258 W/InputDispatcher(  549): Not creating InputTarget for 6ce350c io.github.rl_realhyper.kite/org.chromium.chrome.browser.ChromeTabbedActivity, no input channel
+01-01 22:53:04.266 W/InputDispatcher(  549): Not creating InputTarget for 6ce350c io.github.rl_realhyper.kite/org.chromium.chrome.browser.ChromeTabbedActivity, no input channel
+01-01 22:53:04.394 W/InputDispatcher(  549): Waiting because no window has focus but ActivityRecord{f3991be u0 io.github.rl_realhyper.kite/org.chromium.chrome.browser.ChromeTabbedActivity t14} may eventually add a window when it finishes starting up. Will wait for 5000ms
+01-01 22:53:04.476 W/cr_ActivityDispatcher( 5844): CustomTabsIntent#shouldAlwaysUseBrowserUI() = false
+01-01 22:53:04.551 W/cr_ActivityDispatcher( 5844): CustomTabsIntent#shouldAlwaysUseBrowserUI() = false
+01-01 22:53:04.767 W/cr_ActivityDispatcher( 5844): CustomTabsIntent#shouldAlwaysUseBrowserUI() = false
+01-01 22:53:07.632 E/SurfaceSyncGroup( 5844): Failed to receive transaction ready in 1000ms. Marking SurfaceSyncGroup(SurfaceView[io.github.rl_realhyper.kite/org.chromium.chrome.browser.ChromeTabbedActivity]#47) as ready
+01-01 22:53:08.309 W/cr_SegmentationPlatform( 5844): Signal type not found: 16
+01-01 22:53:09.304 W/InputDispatcher(  549): Dispatching key to 30fa4cf io.github.rl_realhyper.kite/org.chromium.chrome.browser.ChromeTabbedActivity even though there are other unprocessed events
+01-01 22:53:09.329 W/InputManager-JNI(  549): Input channel object 'fb4f815 Splash Screen io.github.rl_realhyper.kite (client)' was disposed without first being removed with the input manager!
+01-01 22:53:10.171 W/InputDispatcher(  549): Dispatching key to 30fa4cf io.github.rl_realhyper.kite/org.chromium.chrome.browser.ChromeTabbedActivity even though there are other unprocessed events
+01-01 22:53:10.914 E/FrameTracker( 5844): force finish cuj, time out: J<IME_INSETS_ANIMATION::0@1@io.github.rl_realhyper.kite>
+01-01 22:53:10.957 W/ActivityTaskManager(  549): Activity top resumed state loss timeout for ActivityRecord{f3991be u0 io.github.rl_realhyper.kite/org.chromium.chrome.browser.ChromeTabbedActivity t14}
+01-01 22:53:11.198 W/InputDispatcher(  549): Dispatching key to c3040f0 io.github.rl_realhyper.kite/org.chromium.chrome.browser.ChromeTabbedActivity even though there are other unprocessed events
+01-01 22:53:11.840 W/cr_BotControlsStacker( 5844): Using mTotalHeight before initialization
+01-01 22:53:12.445 W/InputDispatcher(  549): Dispatching key to c3040f0 io.github.rl_realhyper.kite/org.chromium.chrome.browser.ChromeTabbedActivity even though there are other unprocessed events
+01-01 22:53:13.174 W/ActivityTaskManager(  549): Activity top resumed state loss timeout for ActivityRecord{9f125f5 u0 io.github.rl_realhyper.kite/org.chromium.chrome.browser.ChromeTabbedActivity t10}
+01-01 22:53:13.237 W/InputDispatcher(  549): Dispatching key to 30fa4cf io.github.rl_realhyper.kite/org.chromium.chrome.browser.ChromeTabbedActivity even though there are other unprocessed events
+01-01 22:53:13.746 W/InputDispatcher(  549): Dispatching key to 30fa4cf io.github.rl_realhyper.kite/org.chromium.chrome.browser.ChromeTabbedActivity even though there are other unprocessed events
+01-01 22:53:14.704 W/chromium( 5844): [WARNING:net/cert/ev_root_ca_metadata.cc:99] Not implemented
+01-01 22:53:14.731 W/InputDispatcher(  549): Dispatching key to 30fa4cf io.github.rl_realhyper.kite/org.chromium.chrome.browser.ChromeTabbedActivity even though there are other unprocessed events
+01-01 22:53:16.401 W/ActivityTaskManager(  549): Activity top resumed state loss timeout for ActivityRecord{f3991be u0 io.github.rl_realhyper.kite/org.chromium.chrome.browser.ChromeTabbedActivity t14}
+01-01 22:53:16.821 W/InputDispatcher(  549): Dispatching key to c3040f0 io.github.rl_realhyper.kite/org.chromium.chrome.browser.ChromeTabbedActivity even though there are other unprocessed events
+01-01 22:53:17.801 W/InputDispatcher(  549): Dispatching key to c3040f0 io.github.rl_realhyper.kite/org.chromium.chrome.browser.ChromeTabbedActivity even though there are other unprocessed events
+01-01 22:53:17.879 W/InputDispatcher(  549): Waiting because no window has focus but ActivityRecord{9f125f5 u0 io.github.rl_realhyper.kite/org.chromium.chrome.browser.ChromeTabbedActivity t10} may eventually add a window when it finishes starting up. Will wait for 5000ms
+01-01 22:53:18.304 W/InputDispatcher(  549): Dispatching key to 41f08b0 io.github.rl_realhyper.kite/org.chromium.chrome.browser.ChromeTabbedActivity even though there are other unprocessed events
+01-01 22:53:19.058 W/InputManager-JNI(  549): Input channel object '41f08b0 io.github.rl_realhyper.kite/org.chromium.chrome.browser.ChromeTabbedActivity (client)' was disposed without first being removed with the input manager!
+01-01 22:53:19.059 W/InputDispatcher(  549): Not creating InputTarget for 41f08b0 io.github.rl_realhyper.kite/org.chromium.chrome.browser.ChromeTabbedActivity, no input channel
+01-01 22:53:19.120 W/InputDispatcher(  549): Not creating InputTarget for 41f08b0 io.github.rl_realhyper.kite/org.chromium.chrome.browser.ChromeTabbedActivity, no input channel
+01-01 22:53:19.121 W/InputDispatcher(  549): Not creating InputTarget for 41f08b0 io.github.rl_realhyper.kite/org.chromium.chrome.browser.ChromeTabbedActivity, no input channel
+01-01 22:53:19.123 W/InputDispatcher(  549): Not creating InputTarget for 41f08b0 io.github.rl_realhyper.kite/org.chromium.chrome.browser.ChromeTabbedActivity, no input channel
+01-01 22:53:19.123 W/InputDispatcher(  549): Not creating InputTarget for 41f08b0 io.github.rl_realhyper.kite/org.chromium.chrome.browser.ChromeTabbedActivity, no input channel
+01-01 22:53:19.124 W/InputDispatcher(  549): Not creating InputTarget for 41f08b0 io.github.rl_realhyper.kite/org.chromium.chrome.browser.ChromeTabbedActivity, no input channel
+01-01 22:53:19.125 W/InputDispatcher(  549): Not creating InputTarget for 41f08b0 io.github.rl_realhyper.kite/org.chromium.chrome.browser.ChromeTabbedActivity, no input channel
+01-01 22:53:19.128 W/InputDispatcher(  549): Not creating InputTarget for 41f08b0 io.github.rl_realhyper.kite/org.chromium.chrome.browser.ChromeTabbedActivity, no input channel
+01-01 22:53:19.147 W/InputDispatcher(  549): Not creating InputTarget for 41f08b0 io.github.rl_realhyper.kite/org.chromium.chrome.browser.ChromeTabbedActivity, no input channel
+01-01 22:53:19.149 W/InputDispatcher(  549): Not creating InputTarget for 41f08b0 io.github.rl_realhyper.kite/org.chromium.chrome.browser.ChromeTabbedActivity, no input channel
+01-01 22:53:19.152 W/InputDispatcher(  549): Not creating InputTarget for 41f08b0 io.github.rl_realhyper.kite/org.chromium.chrome.browser.ChromeTabbedActivity, no input channel
+01-01 22:53:19.230 W/InputDispatcher(  549): Not creating InputTarget for 41f08b0 io.github.rl_realhyper.kite/org.chromium.chrome.browser.ChromeTabbedActivity, no input channel
+01-01 22:53:19.233 W/InputDispatcher(  549): Not creating InputTarget for 41f08b0 io.github.rl_realhyper.kite/org.chromium.chrome.browser.ChromeTabbedActivity, no input channel
+01-01 22:53:19.247 W/InputDispatcher(  549): Not creating InputTarget for 41f08b0 io.github.rl_realhyper.kite/org.chromium.chrome.browser.ChromeTabbedActivity, no input channel
+01-01 22:53:19.248 W/InputDispatcher(  549): Not creating InputTarget for 41f08b0 io.github.rl_realhyper.kite/org.chromium.chrome.browser.ChromeTabbedActivity, no input channel
+01-01 22:53:19.248 W/InputDispatcher(  549): Not creating InputTarget for 41f08b0 io.github.rl_realhyper.kite/org.chromium.chrome.browser.ChromeTabbedActivity, no input channel
+01-01 22:53:19.248 W/InputDispatcher(  549): Not creating InputTarget for 41f08b0 io.github.rl_realhyper.kite/org.chromium.chrome.browser.ChromeTabbedActivity, no input channel
+01-01 22:53:19.249 W/InputDispatcher(  549): Not creating InputTarget for 41f08b0 io.github.rl_realhyper.kite/org.chromium.chrome.browser.ChromeTabbedActivity, no input channel
+01-01 22:53:19.249 W/InputDispatcher(  549): Not creating InputTarget for 41f08b0 io.github.rl_realhyper.kite/org.chromium.chrome.browser.ChromeTabbedActivity, no input channel
+01-01 22:53:19.249 W/InputDispatcher(  549): Not creating InputTarget for 41f08b0 io.github.rl_realhyper.kite/org.chromium.chrome.browser.ChromeTabbedActivity, no input channel
+01-01 22:53:19.249 W/InputDispatcher(  549): Not creating InputTarget for 41f08b0 io.github.rl_realhyper.kite/org.chromium.chrome.browser.ChromeTabbedActivity, no input channel
+01-01 22:53:19.690 W/InputDispatcher(  549): Waiting because no window has focus but ActivityRecord{5171555 u0 io.github.rl_realhyper.kite/org.chromium.chrome.browser.app.bookmarks.BookmarkActivity t10} may eventually add a window when it finishes starting up. Will wait for 5000ms
+01-01 22:53:20.047 W/ActivityTaskManager(  549): Activity top resumed state loss timeout for ActivityRecord{f3991be u0 io.github.rl_realhyper.kite/org.chromium.chrome.browser.ChromeTabbedActivity t14}
+01-01 22:53:20.417 W/InputDispatcher(  549): Dispatching key to c3040f0 io.github.rl_realhyper.kite/org.chromium.chrome.browser.ChromeTabbedActivity even though there are other unprocessed events
+01-01 22:53:20.661 E/ClipboardService(  549): Denying clipboard access to io.github.rl_realhyper.kite, application is not in focus nor is it a system service for user 0
+01-01 22:53:20.884 W/chromium( 5969): [WARNING:ui/gl/angle_platform_impl.cc:39] ProgramGL.cpp:844 (checkLinkStatus): Program link or binary loading failed with no info log.
+01-01 22:53:21.281 W/InputDispatcher(  549): Dispatching key to c3040f0 io.github.rl_realhyper.kite/org.chromium.chrome.browser.ChromeTabbedActivity even though there are other unprocessed events
+01-01 22:53:21.363 W/InputDispatcher(  549): Waiting because no window has focus but ActivityRecord{5171555 u0 io.github.rl_realhyper.kite/org.chromium.chrome.browser.app.bookmarks.BookmarkActivity t10} may eventually add a window when it finishes starting up. Will wait for 5000ms
+01-01 22:53:21.583 W/chromium( 5969): [WARNING:ui/gl/angle_platform_impl.cc:39] ProgramGL.cpp:844 (checkLinkStatus): Program link or binary loading failed with no info log.
+01-01 22:53:22.326 W/InputDispatcher(  549): Dispatching key to 5a45ca4 io.github.rl_realhyper.kite/org.chromium.chrome.browser.app.bookmarks.BookmarkActivity even though there are other unprocessed events
+01-01 22:53:22.900 W/InputDispatcher(  549): Dispatching key to 5a45ca4 io.github.rl_realhyper.kite/org.chromium.chrome.browser.app.bookmarks.BookmarkActivity even though there are other unprocessed events
+01-01 22:53:23.724 W/InputDispatcher(  549): Dispatching key to 5a45ca4 io.github.rl_realhyper.kite/org.chromium.chrome.browser.app.bookmarks.BookmarkActivity even though there are other unprocessed events
+01-01 22:53:23.949 W/chromium( 5844): [WARNING:net/cert/ev_root_ca_metadata.cc:99] Not implemented
+01-01 22:53:23.952 W/chromium( 5844): [WARNING:net/cert/ev_root_ca_metadata.cc:99] Not implemented
+01-01 22:53:24.846 W/InputDispatcher(  549): Dispatching key to 5a45ca4 io.github.rl_realhyper.kite/org.chromium.chrome.browser.app.bookmarks.BookmarkActivity even though there are other unprocessed events
+01-01 22:53:25.354 W/InputDispatcher(  549): Dispatching key to 5a45ca4 io.github.rl_realhyper.kite/org.chromium.chrome.browser.app.bookmarks.BookmarkActivity even though there are other unprocessed events
+01-01 22:53:25.612 W/linker64( 7376): type=1400 audit(0.0:51): avc:  denied  { search } for  name="tests" dev="dm-40" ino=196612 scontext=u:r:untrusted_app:s0:c192,c256,c512,c768 tcontext=u:object_r:shell_test_data_file:s0 tclass=dir permissive=0 app=io.github.rl_realhyper.kite
+01-01 22:53:25.616 W/linker64( 7376): type=1400 audit(0.0:52): avc:  denied  { search } for  name="tests" dev="dm-40" ino=196612 scontext=u:r:untrusted_app:s0:c192,c256,c512,c768 tcontext=u:object_r:shell_test_data_file:s0 tclass=dir permissive=0 app=io.github.rl_realhyper.kite
+01-01 22:53:25.616 W/linker64( 7376): type=1400 audit(0.0:53): avc:  denied  { search } for  name="tests" dev="dm-40" ino=196612 scontext=u:r:untrusted_app:s0:c192,c256,c512,c768 tcontext=u:object_r:shell_test_data_file:s0 tclass=dir permissive=0 app=io.github.rl_realhyper.kite
+01-01 22:53:25.616 W/linker64( 7376): type=1400 audit(0.0:54): avc:  denied  { search } for  name="tests" dev="dm-40" ino=196612 scontext=u:r:untrusted_app:s0:c192,c256,c512,c768 tcontext=u:object_r:shell_test_data_file:s0 tclass=dir permissive=0 app=io.github.rl_realhyper.kite
+01-01 22:53:25.871 W/cr_SegmentationPlatform( 5844): Signal type not found: 16
+01-01 22:53:25.906 W/chromium( 5844): [WARNING:net/cert/ev_root_ca_metadata.cc:99] Not implemented
+01-01 22:53:26.182 W/InputDispatcher(  549): Waiting because no window has focus but ActivityRecord{5171555 u0 io.github.rl_realhyper.kite/org.chromium.chrome.browser.app.bookmarks.BookmarkActivity t10} may eventually add a window when it finishes starting up. Will wait for 5000ms
+01-01 22:53:27.902 W/ActivityTaskManager(  549): Activity top resumed state loss timeout for ActivityRecord{5171555 u0 io.github.rl_realhyper.kite/org.chromium.chrome.browser.app.bookmarks.BookmarkActivity t10 f}}
+01-01 22:53:27.909 W/ActivityTaskManager(  549): Activity pause timeout for ActivityRecord{5171555 u0 io.github.rl_realhyper.kite/org.chromium.chrome.browser.app.bookmarks.BookmarkActivity t10 f}}
+01-01 22:53:27.986 W/InputDispatcher(  549): Dispatching key to c3040f0 io.github.rl_realhyper.kite/org.chromium.chrome.browser.ChromeTabbedActivity even though there are other unprocessed events
+01-01 22:53:28.927 W/ActivityTaskManager(  549): Activity top resumed state loss timeout for ActivityRecord{9f125f5 u0 io.github.rl_realhyper.kite/org.chromium.chrome.browser.ChromeTabbedActivity t10}
+01-01 22:53:29.198 W/InputManager-JNI(  549): Input channel object '5a45ca4 io.github.rl_realhyper.kite/org.chromium.chrome.browser.app.bookmarks.BookmarkActivity (client)' was disposed without first being removed with the input manager!
+01-01 22:53:29.511 W/ActivityTaskManager(  549): Activity pause timeout for ActivityRecord{9f125f5 u0 io.github.rl_realhyper.kite/org.chromium.chrome.browser.ChromeTabbedActivity t10}
+01-01 22:53:30.017 W/ActivityTaskManager(  549): Activity top resumed state loss timeout for ActivityRecord{f3991be u0 io.github.rl_realhyper.kite/org.chromium.chrome.browser.ChromeTabbedActivity t14}
+01-01 22:53:30.110 W/InputDispatcher(  549): Dispatching key to c3040f0 io.github.rl_realhyper.kite/org.chromium.chrome.browser.ChromeTabbedActivity even though there are other unprocessed events
+01-01 22:53:30.988 W/InputDispatcher(  549): Dispatching key to c3040f0 io.github.rl_realhyper.kite/org.chromium.chrome.browser.ChromeTabbedActivity even though there are other unprocessed events
+01-01 22:53:31.006 W/cr_ActivityDispatcher( 5844): CustomTabsIntent#shouldAlwaysUseBrowserUI() = false
+01-01 22:53:31.007 W/cr_ActivityDispatcher( 5844): CustomTabsIntent#shouldAlwaysUseBrowserUI() = false
+01-01 22:53:31.008 W/cr_PartnerCustomize( 5844): Partner homepage must be HTTP(S) or NewTabPage. Got invalid URL ""
+01-01 22:53:31.086 W/ActivityTaskManager(  549): Duplicate finish request for r=ActivityRecord{2a3ad2 u0 io.github.rl_realhyper.kite/com.google.android.apps.chrome.IntentDispatcher t10 f}}
+01-01 22:53:31.528 W/ActivityTaskManager(  549): Activity pause timeout for ActivityRecord{2a3ad2 u0 io.github.rl_realhyper.kite/com.google.android.apps.chrome.IntentDispatcher t10 f}}
+01-01 22:53:31.683 W/InputDispatcher(  549): Dispatching key to a05f81b io.github.rl_realhyper.kite/org.chromium.chrome.browser.ChromeTabbedActivity even though there are other unprocessed events
+01-01 22:53:32.073 W/cr_BotControlsStacker( 5844): Using mTotalHeight before initialization
+01-01 22:53:32.097 W/cr_SegmentationPlatform( 5844): Signal type not found: 16
+01-01 22:53:32.104 W/cr_BotControlsStacker( 5844): Using mTotalHeight before initialization
+01-01 22:53:32.158 W/InputManager-JNI(  549): Input channel object 'a05f81b io.github.rl_realhyper.kite/org.chromium.chrome.browser.ChromeTabbedActivity (client)' was disposed without first being removed with the input manager!
+01-01 22:53:32.195 W/InputDispatcher(  549): Dispatching key to a05f81b io.github.rl_realhyper.kite/org.chromium.chrome.browser.ChromeTabbedActivity even though there are other unprocessed events
+01-01 22:53:32.195 W/InputDispatcher(  549): Not creating InputTarget for a05f81b io.github.rl_realhyper.kite/org.chromium.chrome.browser.ChromeTabbedActivity, no input channel
+01-01 22:53:32.756 W/InputDispatcher(  549): Dispatching key to c3040f0 io.github.rl_realhyper.kite/org.chromium.chrome.browser.ChromeTabbedActivity even though there are other unprocessed events
+01-01 22:53:32.919 W/chromium( 5844): [WARNING:net/cert/ev_root_ca_metadata.cc:99] Not implemented
+01-01 22:53:32.930 W/chromium( 5844): [WARNING:net/cert/ev_root_ca_metadata.cc:99] Not implemented
+01-01 22:53:33.714 W/ActivityTaskManager(  549): Activity top resumed state loss timeout for ActivityRecord{9f125f5 u0 io.github.rl_realhyper.kite/org.chromium.chrome.browser.ChromeTabbedActivity t10}
+01-01 22:53:34.172 W/InputDispatcher(  549): Dispatching key to 30fa4cf io.github.rl_realhyper.kite/org.chromium.chrome.browser.ChromeTabbedActivity even though there are other unprocessed events
+01-01 22:53:34.908 W/ActivityTaskManager(  549): Activity top resumed state loss timeout for ActivityRecord{f3991be u0 io.github.rl_realhyper.kite/org.chromium.chrome.browser.ChromeTabbedActivity t14}
+01-01 22:53:34.920 W/ActivityTaskManager(  549): Activity pause timeout for ActivityRecord{f3991be u0 io.github.rl_realhyper.kite/org.chromium.chrome.browser.ChromeTabbedActivity t14}
+01-01 22:53:35.061 W/InputDispatcher(  549): Dispatching key to 30fa4cf io.github.rl_realhyper.kite/org.chromium.chrome.browser.ChromeTabbedActivity even though there are other unprocessed events
+01-01 22:53:35.086 W/InputDispatcher(  549): Waiting because no window has focus but ActivityRecord{8d0898e u0 io.github.rl_realhyper.kite/org.chromium.chrome.browser.kite.KitePageActivity t14} may eventually add a window when it finishes starting up. Will wait for 5000ms
+01-01 22:53:35.424 W/ActivityTaskManager(  549): Activity top resumed state loss timeout for ActivityRecord{9f125f5 u0 io.github.rl_realhyper.kite/org.chromium.chrome.browser.ChromeTabbedActivity t10}
+01-01 22:53:37.084 W/InputDispatcher(  549): Dispatching key to 30fa4cf io.github.rl_realhyper.kite/org.chromium.chrome.browser.ChromeTabbedActivity even though there are other unprocessed events
+01-01 22:53:37.656 W/ActivityTaskManager(  549): Activity top resumed state loss timeout for ActivityRecord{8d0898e u0 io.github.rl_realhyper.kite/org.chromium.chrome.browser.kite.KitePageActivity t14}
+01-01 22:53:37.798 W/InputDispatcher(  549): Dispatching key to c3040f0 io.github.rl_realhyper.kite/org.chromium.chrome.browser.ChromeTabbedActivity even though there are other unprocessed events
+01-01 22:53:38.146 W/InputManager-JNI(  549): Input channel object '1cfb145 io.github.rl_realhyper.kite/org.chromium.chrome.browser.ChromeTabbedActivity (client)' was disposed without first being removed with the input manager!
+01-01 22:53:38.929 W/InputDispatcher(  549): Dispatching key to c3040f0 io.github.rl_realhyper.kite/org.chromium.chrome.browser.ChromeTabbedActivity even though there are other unprocessed events
+01-01 22:53:40.119 W/InputDispatcher(  549): Dispatching key to c3040f0 io.github.rl_realhyper.kite/org.chromium.chrome.browser.ChromeTabbedActivity even though there are other unprocessed events
+01-01 22:53:41.096 W/ActivityTaskManager(  549): Activity top resumed state loss timeout for ActivityRecord{8d0898e u0 io.github.rl_realhyper.kite/org.chromium.chrome.browser.kite.KitePageActivity t14 f}}
+01-01 22:53:41.099 W/ActivityTaskManager(  549): Activity pause timeout for ActivityRecord{8d0898e u0 io.github.rl_realhyper.kite/org.chromium.chrome.browser.kite.KitePageActivity t14 f}}
+01-01 22:53:41.840 W/ActivityTaskManager(  549): Activity top resumed state loss timeout for ActivityRecord{f3991be u0 io.github.rl_realhyper.kite/org.chromium.chrome.browser.ChromeTabbedActivity t14}
+01-01 22:53:41.974 W/InputDispatcher(  549): Dispatching key to c3040f0 io.github.rl_realhyper.kite/org.chromium.chrome.browser.ChromeTabbedActivity even though there are other unprocessed events
+01-01 22:53:42.521 W/chromium( 5969): [WARNING:ui/gl/angle_platform_impl.cc:39] ProgramGL.cpp:844 (checkLinkStatus): Program link or binary loading failed with no info log.
+01-01 22:53:42.667 W/InputDispatcher(  549): Dispatching key to c3040f0 io.github.rl_realhyper.kite/org.chromium.chrome.browser.ChromeTabbedActivity even though there are other unprocessed events
+01-01 22:53:42.798 W/InputManager-JNI(  549): Input channel object '183e6ee io.github.rl_realhyper.kite/org.chromium.chrome.browser.kite.KitePageActivity (client)' was disposed without first being removed with the input manager!
+01-01 22:53:43.911 W/cr_SegmentationPlatform( 5844): Signal type not found: 16
+01-01 22:53:44.825 W/InputDispatcher(  549): Waiting because no window has focus but ActivityRecord{9f125f5 u0 io.github.rl_realhyper.kite/org.chromium.chrome.browser.ChromeTabbedActivity t10} may eventually add a window when it finishes starting up. Will wait for 5000ms
+01-01 22:53:45.749 W/InputDispatcher(  549): Dispatching key to 959d616 io.github.rl_realhyper.kite/org.chromium.chrome.browser.ChromeTabbedActivity even though there are other unprocessed events
+01-01 22:53:46.026 W/InputDispatcher(  549): Waiting because no window has focus but ActivityRecord{9f125f5 u0 io.github.rl_realhyper.kite/org.chromium.chrome.browser.ChromeTabbedActivity t10} may eventually add a window when it finishes starting up. Will wait for 5000ms
+01-01 22:53:46.846 W/ActivityTaskManager(  549): Activity top resumed state loss timeout for ActivityRecord{9f125f5 u0 io.github.rl_realhyper.kite/org.chromium.chrome.browser.ChromeTabbedActivity t10}
+01-01 22:53:46.867 W/InputManager-JNI(  549): Input channel object '959d616 io.github.rl_realhyper.kite/org.chromium.chrome.browser.ChromeTabbedActivity (client)' was disposed without first being removed with the input manager!
+01-01 22:53:47.385 W/InputDispatcher(  549): Dispatching key to 30fa4cf io.github.rl_realhyper.kite/org.chromium.chrome.browser.ChromeTabbedActivity even though there are other unprocessed events
+01-01 22:53:47.952 W/InputDispatcher(  549): Dispatching key to 30fa4cf io.github.rl_realhyper.kite/org.chromium.chrome.browser.ChromeTabbedActivity even though there are other unprocessed events
+01-01 22:53:48.644 W/InputDispatcher(  549): Dispatching key to 30fa4cf io.github.rl_realhyper.kite/org.chromium.chrome.browser.ChromeTabbedActivity even though there are other unprocessed events
+01-01 22:53:48.823 W/InputDispatcher(  549): Waiting because no window has focus but ActivityRecord{f3991be u0 io.github.rl_realhyper.kite/org.chromium.chrome.browser.ChromeTabbedActivity t14} may eventually add a window when it finishes starting up. Will wait for 5000ms
+01-01 22:53:50.069 W/ActivityTaskManager(  549): Activity top resumed state loss timeout for ActivityRecord{f3991be u0 io.github.rl_realhyper.kite/org.chromium.chrome.browser.ChromeTabbedActivity t14}
+01-01 22:53:50.133 W/InputDispatcher(  549): Dispatching key to c3040f0 io.github.rl_realhyper.kite/org.chromium.chrome.browser.ChromeTabbedActivity even though there are other unprocessed events
+01-01 22:53:50.634 W/InputDispatcher(  549): Dispatching key to c3040f0 io.github.rl_realhyper.kite/org.chromium.chrome.browser.ChromeTabbedActivity even though there are other unprocessed events
+01-01 22:53:50.648 W/InputManager-JNI(  549): Input channel object 'c7dc86f io.github.rl_realhyper.kite/org.chromium.chrome.browser.ChromeTabbedActivity (client)' was disposed without first being removed with the input manager!
+01-01 22:53:51.205 W/InputDispatcher(  549): Dispatching key to c3040f0 io.github.rl_realhyper.kite/org.chromium.chrome.browser.ChromeTabbedActivity even though there are other unprocessed events
+01-01 22:53:52.215 W/InputDispatcher(  549): Dispatching key to c3040f0 io.github.rl_realhyper.kite/org.chromium.chrome.browser.ChromeTabbedActivity even though there are other unprocessed events
+01-01 22:53:53.058 W/InputDispatcher(  549): Dispatching key to 30fa4cf io.github.rl_realhyper.kite/org.chromium.chrome.browser.ChromeTabbedActivity even though there are other unprocessed events
+01-01 22:53:54.656 W/InputDispatcher(  549): Waiting because no window has focus but ActivityRecord{f3991be u0 io.github.rl_realhyper.kite/org.chromium.chrome.browser.ChromeTabbedActivity t14} may eventually add a window when it finishes starting up. Will wait for 5000ms
+01-01 22:53:56.112 W/ActivityTaskManager(  549): Activity top resumed state loss timeout for ActivityRecord{f3991be u0 io.github.rl_realhyper.kite/org.chromium.chrome.browser.ChromeTabbedActivity t14}
+01-01 22:53:56.245 W/InputDispatcher(  549): Dispatching key to c3040f0 io.github.rl_realhyper.kite/org.chromium.chrome.browser.ChromeTabbedActivity even though there are other unprocessed events
+01-01 22:53:56.569 W/InputManager-JNI(  549): Input channel object '7f52e9c io.github.rl_realhyper.kite/org.chromium.chrome.browser.ChromeTabbedActivity (client)' was disposed without first being removed with the input manager!
+01-01 22:53:59.949 W/InputDispatcher(  549): Dispatching key to 30fa4cf io.github.rl_realhyper.kite/org.chromium.chrome.browser.ChromeTabbedActivity even though there are other unprocessed events
+01-01 22:54:00.319 W/chromium( 5969): [WARNING:ui/gl/angle_platform_impl.cc:39] ProgramGL.cpp:844 (checkLinkStatus): Program link or binary loading failed with no info log.
+01-01 22:54:00.465 W/InputDispatcher(  549): Dispatching key to 30fa4cf io.github.rl_realhyper.kite/org.chromium.chrome.browser.ChromeTabbedActivity even though there are other unprocessed events
+01-01 22:54:01.027 W/InputDispatcher(  549): Waiting because no window has focus but ActivityRecord{f3991be u0 io.github.rl_realhyper.kite/org.chromium.chrome.browser.ChromeTabbedActivity t14} may eventually add a window when it finishes starting up. Will wait for 5000ms
+01-01 22:54:01.032 W/ActivityTaskManager(  549): Activity top resumed state loss timeout for ActivityRecord{f3991be u0 io.github.rl_realhyper.kite/org.chromium.chrome.browser.ChromeTabbedActivity t14}
+01-01 22:54:01.971 W/InputDispatcher(  549): Dispatching key to 5a79dfb io.github.rl_realhyper.kite/org.chromium.chrome.browser.ChromeTabbedActivity even though there are other unprocessed events
+01-01 22:54:02.482 W/InputDispatcher(  549): Dispatching key to 5a79dfb io.github.rl_realhyper.kite/org.chromium.chrome.browser.ChromeTabbedActivity even though there are other unprocessed events
+01-01 22:54:03.082 W/InputDispatcher(  549): Dispatching key to 5a79dfb io.github.rl_realhyper.kite/org.chromium.chrome.browser.ChromeTabbedActivity even though there are other unprocessed events
+01-01 22:54:03.734 W/InputManager-JNI(  549): Input channel object '5a79dfb io.github.rl_realhyper.kite/org.chromium.chrome.browser.ChromeTabbedActivity (client)' was disposed without first being removed with the input manager!
+01-01 22:54:03.735 W/InputDispatcher(  549): Not creating InputTarget for 5a79dfb io.github.rl_realhyper.kite/org.chromium.chrome.browser.ChromeTabbedActivity, no input channel
+01-01 22:54:03.746 W/InputDispatcher(  549): Not creating InputTarget for 5a79dfb io.github.rl_realhyper.kite/org.chromium.chrome.browser.ChromeTabbedActivity, no input channel
+01-01 22:54:03.851 W/InputDispatcher(  549): Not creating InputTarget for 5a79dfb io.github.rl_realhyper.kite/org.chromium.chrome.browser.ChromeTabbedActivity, no input channel
+01-01 22:54:03.855 W/InputDispatcher(  549): Not creating InputTarget for 5a79dfb io.github.rl_realhyper.kite/org.chromium.chrome.browser.ChromeTabbedActivity, no input channel
+01-01 22:54:03.856 W/InputDispatcher(  549): Not creating InputTarget for 5a79dfb io.github.rl_realhyper.kite/org.chromium.chrome.browser.ChromeTabbedActivity, no input channel
+01-01 22:54:03.857 W/InputDispatcher(  549): Not creating InputTarget for 5a79dfb io.github.rl_realhyper.kite/org.chromium.chrome.browser.ChromeTabbedActivity, no input channel
+01-01 22:54:03.857 W/InputDispatcher(  549): Not creating InputTarget for 5a79dfb io.github.rl_realhyper.kite/org.chromium.chrome.browser.ChromeTabbedActivity, no input channel
+01-01 22:54:03.857 W/InputDispatcher(  549): Not creating InputTarget for 5a79dfb io.github.rl_realhyper.kite/org.chromium.chrome.browser.ChromeTabbedActivity, no input channel
+01-01 22:54:03.858 W/InputDispatcher(  549): Not creating InputTarget for 5a79dfb io.github.rl_realhyper.kite/org.chromium.chrome.browser.ChromeTabbedActivity, no input channel
+01-01 22:54:03.858 W/InputDispatcher(  549): Not creating InputTarget for 5a79dfb io.github.rl_realhyper.kite/org.chromium.chrome.browser.ChromeTabbedActivity, no input channel
+01-01 22:54:03.859 W/InputDispatcher(  549): Not creating InputTarget for 5a79dfb io.github.rl_realhyper.kite/org.chromium.chrome.browser.ChromeTabbedActivity, no input channel
+01-01 22:54:03.859 W/InputDispatcher(  549): Not creating InputTarget for 5a79dfb io.github.rl_realhyper.kite/org.chromium.chrome.browser.ChromeTabbedActivity, no input channel
+01-01 22:54:03.859 W/InputDispatcher(  549): Not sending touch to 5a79dfb io.github.rl_realhyper.kite/org.chromium.chrome.browser.ChromeTabbedActivity because there's no corresponding connection
+01-01 22:54:04.368 W/InputDispatcher(  549): Waiting because no window has focus but ActivityRecord{84011d u0 io.github.rl_realhyper.kite/org.chromium.chrome.browser.kite.KitePageActivity t14} may eventually add a window when it finishes starting up. Will wait for 5000ms
+01-01 22:54:04.771 W/ActivityTaskManager(  549): Activity top resumed state loss timeout for ActivityRecord{9f125f5 u0 io.github.rl_realhyper.kite/org.chromium.chrome.browser.ChromeTabbedActivity t10}
+01-01 22:54:04.917 E/ClipboardService(  549): Denying clipboard access to io.github.rl_realhyper.kite, application is not in focus nor is it a system service for user 0
+01-01 22:54:05.416 W/InputDispatcher(  549): Dispatching key to 30fa4cf io.github.rl_realhyper.kite/org.chromium.chrome.browser.ChromeTabbedActivity even though there are other unprocessed events
+01-01 22:54:05.875 W/InputDispatcher(  549): Waiting because no window has focus but ActivityRecord{84011d u0 io.github.rl_realhyper.kite/org.chromium.chrome.browser.kite.KitePageActivity t14} may eventually add a window when it finishes starting up. Will wait for 5000ms
+01-01 22:54:06.312 W/InputDispatcher(  549): Dispatching key to e0dd4b7 io.github.rl_realhyper.kite/org.chromium.chrome.browser.kite.KitePageActivity even though there are other unprocessed events
+01-01 22:54:06.814 W/InputDispatcher(  549): Dispatching key to e0dd4b7 io.github.rl_realhyper.kite/org.chromium.chrome.browser.kite.KitePageActivity even though there are other unprocessed events
+01-01 22:54:07.391 E/chromium( 5969): [ERROR:ui/gl/angle_platform_impl.cc:34] SurfaceEGL.cpp:261 (operator()): eglGetFrameTimestampsANDROID failed: 0x00003002
+01-01 22:54:07.469 W/ActivityTaskManager(  549): Activity top resumed state loss timeout for ActivityRecord{84011d u0 io.github.rl_realhyper.kite/org.chromium.chrome.browser.kite.KitePageActivity t14}
+01-01 22:54:07.619 W/InputDispatcher(  549): Dispatching key to c3040f0 io.github.rl_realhyper.kite/org.chromium.chrome.browser.ChromeTabbedActivity even though there are other unprocessed events
+01-01 22:54:08.737 W/ActivityManager(  549): Exception when unbinding service io.github.rl_realhyper.kite/org.chromium.content.app.SandboxedProcessService0:1
+01-01 22:54:08.971 W/InputDispatcher(  549): Waiting because no window has focus but ActivityRecord{dc110f9 u0 io.github.rl_realhyper.kite/org.chromium.chrome.browser.kite.KitePageActivity t10} may eventually add a window when it finishes starting up. Will wait for 5000ms
+01-01 22:54:09.239 W/ActivityTaskManager(  549): Activity top resumed state loss timeout for ActivityRecord{84011d u0 io.github.rl_realhyper.kite/org.chromium.chrome.browser.kite.KitePageActivity t14}
+01-01 22:54:09.259 W/InputDispatcher(  549): Dispatching key to c3040f0 io.github.rl_realhyper.kite/org.chromium.chrome.browser.ChromeTabbedActivity even though there are other unprocessed events
+01-01 22:54:09.355 E/ClipboardService(  549): Denying clipboard access to io.github.rl_realhyper.kite, application is not in focus nor is it a system service for user 0
+01-01 22:54:09.568 W/InputDispatcher(  549): Waiting because no window has focus but ActivityRecord{dc110f9 u0 io.github.rl_realhyper.kite/org.chromium.chrome.browser.kite.KitePageActivity t10} may eventually add a window when it finishes starting up. Will wait for 5000ms
+01-01 22:54:11.841 E/chromium( 5969): [ERROR:ui/gl/angle_platform_impl.cc:34] SurfaceEGL.cpp:261 (operator()): eglGetFrameTimestampsANDROID failed: 0x00003002
+01-01 22:54:12.182 E/chromium( 5969): [ERROR:ui/gl/angle_platform_impl.cc:34] SurfaceEGL.cpp:261 (operator()): eglGetFrameTimestampsANDROID failed: 0x00003002
+01-01 22:54:12.680 E/chromium( 5969): [ERROR:ui/gl/angle_platform_impl.cc:34] SurfaceEGL.cpp:261 (operator()): eglGetFrameTimestampsANDROID failed: 0x00003002
+01-01 22:54:13.400 W/InputDispatcher(  549): Dispatching key to ad3401c io.github.rl_realhyper.kite/org.chromium.chrome.browser.kite.KitePageActivity even though there are other unprocessed events
+01-01 22:54:13.919 E/chromium( 5969): [ERROR:ui/gl/angle_platform_impl.cc:34] SurfaceEGL.cpp:261 (operator()): eglGetFrameTimestampsANDROID failed: 0x00003002
+01-01 22:54:13.959 W/InputManager-JNI(  549): Input channel object 'e0dd4b7 io.github.rl_realhyper.kite/org.chromium.chrome.browser.kite.KitePageActivity (client)' was disposed without first being removed with the input manager!
+01-01 22:54:14.505 W/InputDispatcher(  549): Dispatching key to 30fa4cf io.github.rl_realhyper.kite/org.chromium.chrome.browser.ChromeTabbedActivity even though there are other unprocessed events
+01-01 22:54:15.073 W/InputDispatcher(  549): Dispatching key to 30fa4cf io.github.rl_realhyper.kite/org.chromium.chrome.browser.ChromeTabbedActivity even though there are other unprocessed events
+01-01 22:54:15.156 E/chromium( 5969): [ERROR:ui/gl/angle_platform_impl.cc:34] SurfaceEGL.cpp:261 (operator()): eglGetFrameTimestampsANDROID failed: 0x00003002
+01-01 22:54:16.172 W/InputDispatcher(  549): Dispatching key to ad3401c io.github.rl_realhyper.kite/org.chromium.chrome.browser.kite.KitePageActivity even though there are other unprocessed events
+01-01 22:54:16.468 W/VRI[KitePageActivity]( 5844): Dropping event (no window focus):MotionEvent { action=ACTION_MOVE, actionButton=0, id[0]=0, x[0]=-2.0, y[0]=1.0, toolType[0]=TOOL_TYPE_UNKNOWN, buttonState=0, classification=NONE, metaState=0, flags=0x0, edgeFlags=0x0, pointerCount=1, historySize=9, eventTime=295023, downTime=-1, deviceId=-1, source=0x10004, displayId=0, eventId=-951532127 }
+01-01 22:54:17.268 W/ActivityTaskManager(  549): Duplicate finish request for r=ActivityRecord{dc110f9 u0 io.github.rl_realhyper.kite/org.chromium.chrome.browser.kite.KitePageActivity t10 f}}
+01-01 22:54:17.985 W/ActivityTaskManager(  549): Activity top resumed state loss timeout for ActivityRecord{f3991be u0 io.github.rl_realhyper.kite/org.chromium.chrome.browser.ChromeTabbedActivity t14}
+01-01 22:54:18.152 W/InputDispatcher(  549): Dispatching key to c3040f0 io.github.rl_realhyper.kite/org.chromium.chrome.browser.ChromeTabbedActivity even though there are other unprocessed events
+01-01 22:54:18.891 W/InputManager-JNI(  549): Input channel object 'ad3401c io.github.rl_realhyper.kite/org.chromium.chrome.browser.kite.KitePageActivity (client)' was disposed without first being removed with the input manager!
+01-01 22:54:18.903 W/ActivityManager(  549): Scheduling restart of crashed service io.github.rl_realhyper.kite/org.chromium.content.app.SandboxedProcessService0:13 in 1000ms for connection
+01-01 22:54:19.075 W/cr_BotControlsStacker( 5844): Using mTotalHeight before initialization
+01-01 22:54:19.114 E/chromium( 5844): [ERROR:components/segmentation_platform/internal/execution/processing/feature_processor_state.cc:44] Processing error occured: model EphemeralHomeModuleBackend failed with CustomInputError, message: The model expects an input 'is_eligible_to_history_opt_in' which wasn't found in the input context.
+01-01 22:54:19.114 E/chromium( 5844): [ERROR:components/segmentation_platform/internal/execution/processing/feature_processor_state.cc:44] Processing error occured: model EphemeralHomeModuleBackend failed with CustomInputError, message: 
+01-01 22:54:19.114 E/chromium( 5844): [ERROR:components/segmentation_platform/internal/execution/processing/feature_processor_state.cc:44] Processing error occured: model EphemeralHomeModuleBackend failed with CustomInputError, message: 
+01-01 22:54:19.634 W/InputDispatcher(  549): Dispatching key to c3040f0 io.github.rl_realhyper.kite/org.chromium.chrome.browser.ChromeTabbedActivity even though there are other unprocessed events
+01-01 22:54:20.602 W/ActivityTaskManager(  549): Activity top resumed state loss timeout for ActivityRecord{9f125f5 u0 io.github.rl_realhyper.kite/org.chromium.chrome.browser.ChromeTabbedActivity t10}
+01-01 22:54:20.692 W/InputDispatcher(  549): Dispatching key to 30fa4cf io.github.rl_realhyper.kite/org.chromium.chrome.browser.ChromeTabbedActivity even though there are other unprocessed events
+01-01 22:54:21.307 W/InputDispatcher(  549): Dispatching key to 30fa4cf io.github.rl_realhyper.kite/org.chromium.chrome.browser.ChromeTabbedActivity even though there are other unprocessed events
+01-01 22:54:22.055 W/InputDispatcher(  549): Dispatching key to 30fa4cf io.github.rl_realhyper.kite/org.chromium.chrome.browser.ChromeTabbedActivity even though there are other unprocessed events
+01-01 22:54:22.460 W/InputManager-JNI(  549): Input channel object '30a385e io.github.rl_realhyper.kite/org.chromium.chrome.browser.ChromeTabbedActivity (client)' was disposed without first being removed with the input manager!
+01-01 22:54:22.465 W/InputEventReceiver( 5844): Failed to send outbound event on channel '30a385e io.github.rl_realhyper.kite/org.chromium.chrome.browser.ChromeTabbedActivity (client)'.  status=DEAD_OBJECT(-32)
+01-01 22:54:22.466 W/InputDispatcher(  549): Not creating InputTarget for 30a385e io.github.rl_realhyper.kite/org.chromium.chrome.browser.ChromeTabbedActivity, no input channel
+01-01 22:54:22.474 W/InputDispatcher(  549): Not creating InputTarget for 30a385e io.github.rl_realhyper.kite/org.chromium.chrome.browser.ChromeTabbedActivity, no input channel
+01-01 22:54:22.536 W/InputDispatcher(  549): Not creating InputTarget for 30a385e io.github.rl_realhyper.kite/org.chromium.chrome.browser.ChromeTabbedActivity, no input channel
+01-01 22:54:22.544 W/InputDispatcher(  549): Not creating InputTarget for 30a385e io.github.rl_realhyper.kite/org.chromium.chrome.browser.ChromeTabbedActivity, no input channel
+01-01 22:54:22.674 W/ActivityTaskManager(  549): Activity top resumed state loss timeout for ActivityRecord{f3991be u0 io.github.rl_realhyper.kite/org.chromium.chrome.browser.ChromeTabbedActivity t14}
+01-01 22:54:23.283 W/InputDispatcher(  549): Dispatching key to c3040f0 io.github.rl_realhyper.kite/org.chromium.chrome.browser.ChromeTabbedActivity even though there are other unprocessed events
+01-01 22:54:24.185 W/InputDispatcher(  549): Dispatching key to c3040f0 io.github.rl_realhyper.kite/org.chromium.chrome.browser.ChromeTabbedActivity even though there are other unprocessed events
+01-01 22:54:24.957 W/ActivityTaskManager(  549): Activity top resumed state loss timeout for ActivityRecord{9f125f5 u0 io.github.rl_realhyper.kite/org.chromium.chrome.browser.ChromeTabbedActivity t10}
+01-01 22:54:24.958 W/ActivityTaskManager(  549): Activity pause timeout for ActivityRecord{9f125f5 u0 io.github.rl_realhyper.kite/org.chromium.chrome.browser.ChromeTabbedActivity t10}
+01-01 22:54:25.302 W/InputDispatcher(  549): Waiting because no window has focus but ActivityRecord{280f217 u0 io.github.rl_realhyper.kite/org.chromium.chrome.browser.app.bookmarks.BookmarkActivity t10} may eventually add a window when it finishes starting up. Will wait for 5000ms
+01-01 22:54:25.304 W/cr_SegmentationPlatform( 5844): Signal type not found: 16
+01-01 22:54:29.515 E/cr_CronetUrlRequestContext( 1932): Exception in upload method
+01-01 22:54:29.515 E/cr_CronetUrlRequestContext( 1932): com.google.android.apps.gsa.shared.r.d: Error code: 262182
+01-01 22:54:29.515 E/cr_CronetUrlRequestContext( 1932): 	at com.google.android.apps.gsa.shared.ab.bk.d(PG:5)
+01-01 22:54:29.515 E/cr_CronetUrlRequestContext( 1932): 	at com.google.android.libraries.gsa.c.a.ar.d(PG:1)
+01-01 22:54:29.515 E/cr_CronetUrlRequestContext( 1932): 	at com.google.android.libraries.gsa.c.a.bo.b(PG:5)
+01-01 22:54:29.515 E/cr_CronetUrlRequestContext( 1932): 	at com.google.android.libraries.gsa.c.a.e.a(PG:2)
+01-01 22:54:29.515 E/cr_CronetUrlRequestContext( 1932): 	at com.google.android.libraries.gsa.c.a.a.run(PG:2)
+01-01 22:54:29.515 E/cr_CronetUrlRequestContext( 1932): 	at com.google.common.util.concurrent.bf.execute(PG:1)
+01-01 22:54:29.515 E/cr_CronetUrlRequestContext( 1932): 	at com.google.common.util.concurrent.d.i(PG:1)
+01-01 22:54:29.515 E/cr_CronetUrlRequestContext( 1932): 	at com.google.common.util.concurrent.d.l(PG:12)
+01-01 22:54:29.515 E/cr_CronetUrlRequestContext( 1932): 	at com.google.common.util.concurrent.d.cancel(PG:8)
+01-01 22:54:29.515 E/cr_CronetUrlRequestContext( 1932): 	at com.google.common.util.concurrent.d.m(PG:2)
+01-01 22:54:29.515 E/cr_CronetUrlRequestContext( 1932): 	at com.google.common.util.concurrent.j.a(PG:1)
+01-01 22:54:29.515 E/cr_CronetUrlRequestContext( 1932): 	at com.google.common.util.concurrent.d.l(PG:3)
+01-01 22:54:29.515 E/cr_CronetUrlRequestContext( 1932): 	at com.google.common.util.concurrent.d.cancel(PG:8)
+01-01 22:54:29.515 E/cr_CronetUrlRequestContext( 1932): 	at com.google.common.util.concurrent.d.m(PG:2)
+01-01 22:54:29.515 E/cr_CronetUrlRequestContext( 1932): 	at com.google.common.util.concurrent.j.a(PG:1)
+01-01 22:54:29.515 E/cr_CronetUrlRequestContext( 1932): 	at com.google.common.util.concurrent.d.l(PG:3)
+01-01 22:54:29.515 E/cr_CronetUrlRequestContext( 1932): 	at com.google.common.util.concurrent.d.cancel(PG:8)
+01-01 22:54:29.515 E/cr_CronetUrlRequestContext( 1932): 	at com.google.common.util.concurrent.d.m(PG:2)
+01-01 22:54:29.515 E/cr_CronetUrlRequestContext( 1932): 	at com.google.common.util.concurrent.j.a(PG:1)
+01-01 22:54:29.515 E/cr_CronetUrlRequestContext( 1932): 	at com.google.common.util.concurrent.d.l(PG:3)
+01-01 22:54:29.515 E/cr_CronetUrlRequestContext( 1932): 	at com.google.common.util.concurrent.d.cancel(PG:8)
+01-01 22:54:29.515 E/cr_CronetUrlRequestContext( 1932): 	at com.google.common.util.concurrent.d.m(PG:2)
+01-01 22:54:29.515 E/cr_CronetUrlRequestContext( 1932): 	at com.google.common.util.concurrent.j.a(PG:1)
+01-01 22:54:29.515 E/cr_CronetUrlRequestContext( 1932): 	at com.google.common.util.concurrent.d.l(PG:3)
+01-01 22:54:29.515 E/cr_CronetUrlRequestContext( 1932): 	at com.google.common.util.concurrent.d.cancel(PG:8)
+01-01 22:54:29.515 E/cr_CronetUrlRequestContext( 1932): 	at com.google.common.util.concurrent.d.m(PG:2)
+01-01 22:54:29.515 E/cr_CronetUrlRequestContext( 1932): 	at com.google.common.util.concurrent.c.a(PG:1)
+01-01 22:54:29.515 E/cr_CronetUrlRequestContext( 1932): 	at com.google.common.util.concurrent.d.l(PG:3)
+01-01 22:54:29.515 E/cr_CronetUrlRequestContext( 1932): 	at com.google.common.util.concurrent.d.cancel(PG:8)
+01-01 22:54:29.515 E/cr_CronetUrlRequestContext( 1932): 	at com.google.common.util.concurrent.bu.cancel(PG:1)
+01-01 22:54:29.515 E/cr_CronetUrlRequestContext( 1932): 	at com.google.common.util.concurrent.d.cancel(PG:17)
+01-01 22:54:29.515 E/cr_CronetUrlRequestContext( 1932): 	at com.google.android.apps.gsa.staticplugins.bk.b.h.run(PG:2)
+01-01 22:54:29.515 E/cr_CronetUrlRequestContext( 1932): 	at com.google.common.util.concurrent.bf.execute(PG:1)
+01-01 22:54:29.515 E/cr_CronetUrlRequestContext( 1932): 	at com.google.common.util.concurrent.d.i(PG:1)
+01-01 22:54:29.515 E/cr_CronetUrlRequestContext( 1932): 	at com.google.common.util.concurrent.d.l(PG:12)
+01-01 22:54:29.515 E/cr_CronetUrlRequestContext( 1932): 	at com.google.common.util.concurrent.d.cancel(PG:8)
+01-01 22:54:29.515 E/cr_CronetUrlRequestContext( 1932): 	at com.google.common.util.concurrent.d.m(PG:2)
+01-01 22:54:29.515 E/cr_CronetUrlRequestContext( 1932): 	at com.google.common.util.concurrent.j.a(PG:1)
+01-01 22:54:29.515 E/cr_CronetUrlRequestContext( 1932): 	at com.google.common.util.concurrent.d.l(PG:3)
+01-01 22:54:29.515 E/cr_CronetUrlRequestContext( 1932): 	at com.google.common.util.concurrent.d.cancel(PG:8)
+01-01 22:54:29.515 E/cr_CronetUrlRequestContext( 1932): 	at com.google.android.apps.gsa.shared.util.c.aj.a(PG:2)
+01-01 22:54:29.515 E/cr_CronetUrlRequestContext( 1932): 	at com.google.common.util.concurrent.d.l(PG:3)
+01-01 22:54:29.515 E/cr_CronetUrlRequestContext( 1932): 	at com.google.common.util.concurrent.d.cancel(PG:8)
+01-01 22:54:29.515 E/cr_CronetUrlRequestContext( 1932): 	at com.google.common.util.concurrent.d.m(PG:2)
+01-01 22:54:29.515 E/cr_CronetUrlRequestContext( 1932): 	at com.google.common.util.concurrent.c.a(PG:1)
+01-01 22:54:29.515 E/cr_CronetUrlRequestContext( 1932): 	at com.google.common.util.concurrent.d.l(PG:3)
+01-01 22:54:29.515 E/cr_CronetUrlRequestContext( 1932): 	at com.google.common.util.concurrent.d.cancel(PG:8)
+01-01 22:54:29.515 E/cr_CronetUrlRequestContext( 1932): 	at com.google.android.apps.gsa.s3.o.c(PG:2)
+01-01 22:54:29.515 E/cr_CronetUrlRequestContext( 1932): 	at com.google.android.apps.gsa.s3.r.a(PG:1)
+01-01 22:54:29.515 E/cr_CronetUrlRequestContext( 1932): 	at com.google.android.apps.gsa.staticplugins.dc.a.c.e(PG:2)
+01-01 22:54:29.515 E/cr_CronetUrlRequestContext( 1932): 	at com.google.android.apps.gsa.staticplugins.dc.a.c.c(PG:3)
+01-01 22:54:29.515 E/cr_CronetUrlRequestContext( 1932): 	at com.google.android.apps.gsa.staticplugins.dc.a.e.a(PG:5)
+01-01 22:54:29.515 E/cr_CronetUrlRequestContext( 1932): 	at com.google.android.apps.gsa.s3.n.hh(PG:1)
+01-01 22:54:29.515 E/cr_CronetUrlRequestContext( 1932): 	at com.google.cd.g.a.f.e(PG:2)
+01-01 22:54:29.515 E/cr_CronetUrlRequestContext( 1932): 	at com.google.android.apps.gsa.speech.k.a.g.d(PG:22)
+01-01 22:54:29.515 E/cr_CronetUrlRequestContext( 1932): 	at com.google.android.apps.gsa.speech.k.a.g.ks(PG:6)
+01-01 22:54:29.515 E/cr_CronetUrlRequestContext( 1932): 	at com.google.android.apps.gsa.s3.o.e(PG:14)
+01-01 22:54:29.515 E/cr_CronetUrlRequestContext( 1932): 	at com.google.android.apps.gsa.s3.p.run(PG:1)
+01-01 22:54:29.515 E/cr_CronetUrlRequestContext( 1932): 	at java.util.concurrent.Executors$RunnableAdapter.call(Executors.java:487)
+01-01 22:54:29.515 E/cr_CronetUrlRequestContext( 1932): 	at java.util.concurrent.FutureTask.run(FutureTask.java:264)
+01-01 22:54:29.515 E/cr_CronetUrlRequestContext( 1932): 	at com.google.android.apps.gsa.shared.util.c.a.e.run(PG:2)
+01-01 22:54:29.515 E/cr_CronetUrlRequestContext( 1932): 	at com.google.android.apps.gsa.shared.util.c.a.bi.run(PG:1)
+01-01 22:54:29.515 E/cr_CronetUrlRequestContext( 1932): 	at com.google.android.apps.gsa.shared.util.c.a.bi.run(PG:1)
+01-01 22:54:29.515 E/cr_CronetUrlRequestContext( 1932): 	at java.util.concurrent.ThreadPoolExecutor.runWorker(ThreadPoolExecutor.java:1145)
+01-01 22:54:29.515 E/cr_CronetUrlRequestContext( 1932): 	at java.util.concurrent.ThreadPoolExecutor$Worker.run(ThreadPoolExecutor.java:644)
+01-01 22:54:29.515 E/cr_CronetUrlRequestContext( 1932): 	at java.lang.Thread.run(Thread.java:1012)
+01-01 22:54:29.515 E/cr_CronetUrlRequestContext( 1932): 	at com.google.android.apps.gsa.shared.util.c.a.l.run(PG:5)
+01-01 22:54:29.641 W/InputDispatcher(  549): Dispatching key to 3333622 io.github.rl_realhyper.kite/org.chromium.chrome.browser.app.bookmarks.BookmarkActivity even though there are other unprocessed events

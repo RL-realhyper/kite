@@ -1,0 +1,154 @@
+INFO         | queryConfigs: Host EGL config 0x55e8b904de30 was not added
+INFO         | queryConfigs: Host EGL config 0x55e8b904dbc0 was not added
+INFO         | queryConfigs: Host EGL config 0x55e8b8fc6290 was not added
+INFO         | queryConfigs: Host EGL config 0x55e8b8fc60f0 was not added
+INFO         | queryConfigs: Host EGL config 0x55e8b904df00 was not added
+INFO         | queryConfigs: Host EGL config 0x55e8b904dd60 was not added
+INFO         | Initializing VkEmulation features:
+INFO         |     glInteropSupported: false
+INFO         |     useDeferredCommands: true
+INFO         |     createResourceWithRequirements: true
+INFO         |     useVulkanComposition: false
+INFO         |     useVulkanNativeSwapchain: false
+INFO         |     enable guestRenderDoc: false
+INFO         |     enable Ycbcr emulation: false
+INFO         |     guestVulkanOnly: false
+INFO         |     useDedicatedAllocations: false
+INFO         |     guestVulkanMaxApiVersion: 1.3.0
+INFO         |     enableProtectedMemoryEmulation: false
+INFO         |     VulkanDisableShaderFloatControls2: disabled ((vk_util::extensionSupported(mDeviceInfo.extensions, VK_KHR_SHADER_FLOAT_CONTROLS_2_EXTENSION_NAME) || mDeviceInfo.physdevProps.apiVersion >= VK_API_VERSION_1_4) && mDeviceInfo.physdevProps.vendorID == 0x1010)
+INFO         | Graphics Adapter Vendor Google (Google Inc. (Google))
+INFO         | Graphics Adapter Android Emulator OpenGL ES Translator (ANGLE (Google, Vulkan 1.2.0 (SwiftShader Device (Subzero) (0x0000C0DE)), SwiftShader driver-5.0.0))
+INFO         | Graphics API Version OpenGL ES 3.0 (OpenGL ES 3.1.0 (ANGLE 2.1.17841 git hash: 5fa2e61da947))
+INFO         | Graphics API Extensions GL_OES_EGL_sync GL_OES_EGL_image GL_OES_EGL_image_external GL_OES_depth24 GL_OES_depth32 GL_OES_element_index_uint GL_OES_texture_float GL_OES_texture_float_linear GL_OES_compressed_paletted_texture GL_OES_compressed_ETC1_RGB8_texture GL_OES_depth_texture GL_OES_texture_half_float GL_OES_texture_half_float_linear GL_OES_packed_depth_stencil GL_OES_vertex_half_float GL_OES_standard_derivatives GL_OES_texture_npot GL_OES_rgb8_rgba8 GL_OVR_multiview2 GL_EXT_color_buffer_float GL_EXT_color_buffer_half_float GL_EXT_texture_format_BGRA8888 GL_APPLE_texture_format_BGRA8888 GL_EXT_draw_buffers_indexed GL_EXT_clip_cull_distance 
+INFO         | Graphics Device Extensions N/A
+INFO         | Disabling sparse binding feature support
+ERROR        | Setting read-only feature 'GLAsyncSwap' to '0'
+INFO         | Feature 'GLAsyncSwap' (50) is overridden to 'disabled'
+WARNING      | No adb private key exists
+INFO         | Userspace boot properties:
+INFO         |   androidboot.boot_devices=pci0000:00/0000:00:03.0 pci0000:00/0000:00:06.0
+INFO         |   androidboot.dalvik.vm.heapsize=576m
+INFO         |   androidboot.debug.hwui.renderer=skiagl
+INFO         |   androidboot.debug.sf.nobootanimation=1
+INFO         |   androidboot.hardware=ranchu
+INFO         |   androidboot.hardware.gltransport=pipe
+INFO         |   androidboot.hardware.vulkan=ranchu
+INFO         |   androidboot.logcat=*:V
+INFO         |   androidboot.opengles.version=196609
+INFO         |   androidboot.qemu=1
+INFO         |   androidboot.qemu.avd_name=kite
+INFO         |   androidboot.qemu.camera_hq_edge_processing=0
+INFO         |   androidboot.qemu.camera_protocol_ver=1
+INFO         |   androidboot.qemu.cpuvulkan.version=4206592
+INFO         |   androidboot.qemu.gltransport.drawFlushInterval=800
+INFO         |   androidboot.qemu.gltransport.name=pipe
+INFO         |   androidboot.qemu.hwcodec.avcdec=2
+INFO         |   androidboot.qemu.hwcodec.hevcdec=2
+INFO         |   androidboot.qemu.hwcodec.vpxdec=2
+INFO         |   androidboot.qemu.settings.system.screen_off_timeout=2147483647
+INFO         |   androidboot.qemu.skin=2560x1600
+INFO         |   androidboot.qemu.virtiowifi=1
+INFO         |   androidboot.qemu.vsync=60
+INFO         |   androidboot.serialno=EMULATOR37X3X10X0
+INFO         |   androidboot.vbmeta.digest=451e57ed688ff746d2c636d52169ade253e2bc5bb30a5c3ff23679ca15d3bcd3
+INFO         |   androidboot.vbmeta.hash_alg=sha256
+INFO         |   androidboot.vbmeta.size=6656
+INFO         |   androidboot.veritymode=enforcing
+WARNING: cannnot unmap ptr 0x7fe45e601000 as it is in the protected range from 0x7fe35e600000 to 0x7fe45e800000
+pc_memory_init: above 4g size: 40000000
+INFO         | Monitoring duration of emulator setup.
+WARNING      | The emulator now requires a signed jwt token for gRPC access! Use the -grpc flag if you really want an open unprotected grpc port
+INFO         | Using security allow list from: /usr/local/lib/android/sdk/emulator/lib/emulator_access.json
+INFO         | The active JSON Web Key Sets can be found here: /run/user/1001/avd/running/2431/jwks/a4d2b769-8b4d-40fa-95cd-18bbf52e54b6/active.jwk
+INFO         | Scanning /run/user/1001/avd/running/2431/jwks/a4d2b769-8b4d-40fa-95cd-18bbf52e54b6 for jwk keys.
+INFO         | Started GRPC server at 127.0.0.1:8554, security: Local, auth: +token
+INFO         | Advertising in: /run/user/1001/avd/running/pid_2431.ini
+INFO         | Activated packet streamer for bluetooth emulation
+INFO         | Successfully initialized netsim WiFi
+INFO         | Setting display: 0 configuration to: 2560x1600, dpi: 320x320 
+INFO         | setDisplayActiveConfig: id:0, 2560x1600
+INFO         | emulatorSetupEnvironment: Environment scene is not required
+USER_INFO    | Emulator is performing a full startup. This may take upto two minutes, or more.
+INFO         | Boot completed in 36509 ms
+INFO         | Increasing screen off timeout, logcat buffer size to 2M.
+INFO         | Created VkInstance:0x55e8d4b61800 for application:'Chromium' engine:''.
+INFO         | Destroyed VkInstance:0x55e8d4b61800 for application:'Chromium' engine:''.
+INFO         | Created VkInstance:0x55e8d1ced000 for application:'Chromium' engine:''.
+INFO         | Destroyed VkInstance:0x55e8d1ced000 for application:'Chromium' engine:''.
+ERROR        | Failed to find ColorBuffer: 403
+ERROR        | Failed to bind to texture: invalid color buffer.
+ERROR        | Failed to find ColorBuffer: 546
+ERROR        | Failed to bind to texture: invalid color buffer.
+INFO         | Created VkInstance:0x55e8ce99e000 for application:'Chromium' engine:''.
+INFO         | Destroyed VkInstance:0x55e8ce99e000 for application:'Chromium' engine:''.
+INFO         | Created VkInstance:0x55e8e75be000 for application:'Chromium' engine:''.
+INFO         | Destroyed VkInstance:0x55e8e75be000 for application:'Chromium' engine:''.
+ERROR        | Failed to find ColorBuffer: 887
+ERROR        | Failed to bind to texture: invalid color buffer.
+ERROR        | Failed to find ColorBuffer: 907
+ERROR        | Failed to bind to texture: invalid color buffer.
+ERROR        | Failed to find ColorBuffer: 943
+ERROR        | Failed to bind to texture: invalid color buffer.
+ERROR        | Failed to find ColorBuffer: 991
+ERROR        | Failed to bind to texture: invalid color buffer.
+ERROR        | Failed to find ColorBuffer: 1003
+ERROR        | Failed to bind to texture: invalid color buffer.
+INFO         | Created VkInstance:0x55e90443f000 for application:'Chromium' engine:''.
+INFO         | Created VkDevice:0x55e8dca40010 for application:'Chromium' instance:0x55e90443f000. ASTC emulation:on CPU decoding:off. Protected memory:off
+ERROR        | Failed to find ColorBuffer: 1134
+ERROR        | Failed to bind to texture: invalid color buffer.
+ERROR        | Failed to find ColorBuffer: 1162
+ERROR        | Failed to bind to texture: invalid color buffer.
+ERROR        | Failed to find ColorBuffer: 1223
+ERROR        | Failed to bind to texture: invalid color buffer.
+ERROR        | Failed to find ColorBuffer: 1247
+ERROR        | Failed to bind to texture: invalid color buffer.
+INFO         | Created VkInstance:0x55e8e6cbb000 for application:'Chromium' engine:''.
+INFO         | Destroyed VkInstance:0x55e8e6cbb000 for application:'Chromium' engine:''.
+ERROR        | Failed to find ColorBuffer: 1302
+ERROR        | Failed to bind to texture: invalid color buffer.
+INFO         | Created VkInstance:0x55e8e95bf800 for application:'Chromium' engine:''.
+INFO         | Destroyed VkInstance:0x55e8e95bf800 for application:'Chromium' engine:''.
+ERROR        | Failed to find ColorBuffer: 1410
+ERROR        | Failed to bind to texture: invalid color buffer.
+ERROR        | Failed to find ColorBuffer: 1426
+ERROR        | Failed to bind to texture: invalid color buffer.
+ERROR        | Failed to find ColorBuffer: 1434
+ERROR        | Failed to bind to texture: invalid color buffer.
+ERROR        | Failed to find ColorBuffer: 1474
+ERROR        | Failed to bind to texture: invalid color buffer.
+ERROR        | Failed to find ColorBuffer: 1554
+ERROR        | Failed to bind to texture: invalid color buffer.
+ERROR        | Failed to find ColorBuffer: 1562
+ERROR        | Failed to bind to texture: invalid color buffer.
+INFO         | Created VkInstance:0x55e8dfd8b800 for application:'Chromium' engine:''.
+INFO         | Destroyed VkInstance:0x55e8dfd8b800 for application:'Chromium' engine:''.
+INFO         | Created VkInstance:0x55e8dc3d6000 for application:'Chromium' engine:''.
+INFO         | Destroyed VkInstance:0x55e8dc3d6000 for application:'Chromium' engine:''.
+ERROR        | Failed to find ColorBuffer: 1695
+ERROR        | Failed to bind to texture: invalid color buffer.
+ERROR        | Failed to find ColorBuffer: 1720
+ERROR        | Failed to bind to texture: invalid color buffer.
+ERROR        | Failed to find ColorBuffer: 1723
+ERROR        | Failed to bind to texture: invalid color buffer.
+ERROR        | Failed to find ColorBuffer: 1748
+ERROR        | Failed to bind to texture: invalid color buffer.
+ERROR        | Failed to find ColorBuffer: 1780
+ERROR        | Failed to bind to texture: invalid color buffer.
+ERROR        | Failed to find ColorBuffer: 1822
+ERROR        | Failed to bind to texture: invalid color buffer.
+ERROR        | Failed to find ColorBuffer: 1838
+ERROR        | Failed to bind to texture: invalid color buffer.
+ERROR        | Failed to find ColorBuffer: 1885
+ERROR        | Failed to bind to texture: invalid color buffer.
+ERROR        | Failed to find ColorBuffer: 1901
+ERROR        | Failed to bind to texture: invalid color buffer.
+ERROR        | Failed to find ColorBuffer: 1910
+ERROR        | Failed to bind to texture: invalid color buffer.
+INFO         | Created VkInstance:0x55e916849000 for application:'Chromium' engine:''.
+INFO         | Destroyed VkInstance:0x55e916849000 for application:'Chromium' engine:''.
+2431 /usr/local/lib/android/sdk/emulator/qemu/linux-x86_64/qemu-system-x86_64-headless -avd kite -no-window -no-audio -no-boot-anim -no-snapshot -gpu swangle_indirect -memory 4096 -cores 4 -partition-size 8192
+               total        used        free      shared  buff/cache   available
+Mem:           15982        6608         312          50        9455        9373
+Swap:           3071           0        3071

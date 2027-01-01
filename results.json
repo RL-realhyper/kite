@@ -1,0 +1,62 @@
+[
+ {
+  "name": "The app installs",
+  "ok": true,
+  "untestable": false,
+  "detail": "Performing Streamed Install\nSuccess"
+ },
+ {
+  "name": "The app opens",
+  "ok": true,
+  "untestable": false,
+  "detail": "Welcome to Kite · A calm browser that keeps what you do to yourself. · Nothing is sent about you · No usage stats, no crash reports, no account. · Shield is on · Ads and trackers are blocked, and tracking is cleaned out of links. · Harder to recognise · Sites get slightly different details, so they "
+ },
+ {
+  "name": "Kite still opens after wild tapping, round 11",
+  "ok": true,
+  "untestable": false,
+  "detail": ""
+ },
+ {
+  "name": "KITE FROZE during \"Wild tapping, round 11\"",
+  "ok": false,
+  "untestable": false,
+  "detail": "Input dispatching timed out (Application does not have a focused window)\n\"main\" prio=5 tid=1 Native\nnative: #00 pc 0005db96  /apex/com.android.runtime/lib64/bionic/libc.so (syscall+22) (BuildId: fa337969c798946280caa45e2d71a2e7)\nnative: #01 pc 003cf3eb  /apex/com.android.art/lib64/libart.so (art::ConditionVariable::WaitHoldingLocks+107) (BuildId: b6dc79e02101ea00827a35a55ab6597a)\nnative: #02 pc 0091d90f  /apex/com.android.art/lib64/libart.so (artJniMethodEnd+431) (BuildId: b6dc79e02101ea00827a35a55ab6597a)\nnative: #03 pc 003762e7  /apex/com.android.art/lib64/libart.so (art_jni_method_end+23) (BuildId: b6dc79e02101ea00827a35a55ab6597a)\nat android.os.BinderProxy.transactNative(Native method)\nat android.os.BinderProxy.transact(BinderProxy.java:584)\nat android.app.IActivityClientController$Stub$Proxy.setTaskDescription(IActivityClientController.java:2059)\nat android.app.ActivityClient.setTaskDescription(ActivityClient.java:419)\nat android.app.Activity.setTaskDescription(Activity.java:7458)\nat android.app.Activity$1.updateStatusBarColor(Activity.java:1083)\nat com.android.internal.policy.PhoneWindow.setStatusBarColor(PhoneWindow.java:3865)\nat bli.e(chromium-ChromePublic.apk-default-815411208:5)\nat y41.j(chromium-ChromePublic.apk-default-815411208:15)\nat qx4.m(chromium-ChromePublic.apk-default-815411208:36)\nat px4.onResult(chromium-ChromePublic.apk-default-815411208:9)\nat org.chromium.base.Callback.v(chromium-ChromePublic.apk-default-815411208:1)\nat c12.run(chromium-ChromePublic.apk-default-815411208:5)"
+ },
+ {
+  "name": "Kite still opens after wild tapping, round 23",
+  "ok": true,
+  "untestable": false,
+  "detail": "Web View · Personal · 1 tab · 1 · 0 private tabs · 0 · Wikimedia Commons, Tab · Wikimedia Commons · Close Event:Seattle Wikipedia Day 2027 - Wikipedia tab · New tab · Bookmarks · History · Downloads · Settings · Show or hide the sidebar · Go back · Reload this page · Connection is secure · commons.w"
+ },
+ {
+  "name": "Kite still opens after wild tapping, round 42",
+  "ok": true,
+  "untestable": false,
+  "detail": "Personal · 3 tabs · 3 · 0 private tabs · 0 · File:Porto Covo January 2014-10a.jpg - Wikimedia Commons, Tab · File:Porto Covo January 2014-10a.jpg - Wikimedia Commons · Close File:Porto Covo January 2014-10a.jpg - Wikimedia Commons tab · Ad loaded, Tab · Ad loaded · Close Ad loaded tab · New tab, Tab"
+ },
+ {
+  "name": "Kite still opens after wild tapping, round 77",
+  "ok": true,
+  "untestable": false,
+  "detail": "Web View · Personal · 4 tabs · 4 · 0 private tabs · 0 · File:Porto Covo January 2014-10a.jpg - Wikimedia Commons, Tab · File:Porto Covo January 2014-10a.jpg - Wikimedia Commons · Close File:Porto Covo January 2014-10a.jpg - Wikimedia Commons tab · Wikimedia Commons, Tab · Wikimedia Commons · Close W"
+ },
+ {
+  "name": "The app itself never crashed",
+  "ok": true,
+  "untestable": false,
+  "detail": "0 times"
+ },
+ {
+  "name": "Kite always answered",
+  "ok": false,
+  "untestable": false,
+  "detail": "Jan 1, 2027 10:51:37 PM"
+ },
+ {
+  "name": "No page crashed",
+  "ok": true,
+  "untestable": false,
+  "detail": "0 page crashes"
+ }
+]
