@@ -94,12 +94,14 @@ public class KiteUpdater {
         DownloadManager downloads = downloads();
         String file = downloadedFile();
         if (downloads == null || file.isEmpty()) return false;
+        File target = new File(file);
+        if (target.exists() && !target.delete()) return false;
         Context context = ContextUtils.getApplicationContext();
         try {
             DownloadManager.Request request = new DownloadManager.Request(Uri.parse(address));
             request.setTitle(context.getString(R.string.kite_update_download, version));
             request.addRequestHeader("User-Agent", "Kite");
-            request.setDestinationUri(Uri.fromFile(new File(file)));
+            request.setDestinationUri(Uri.fromFile(target));
             long started = downloads.enqueue(request);
             ContextUtils.getAppSharedPreferences().edit().putLong(DOWNLOAD, started).apply();
             return true;
