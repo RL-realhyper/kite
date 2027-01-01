@@ -1,0 +1,37 @@
+OK The public 1.0.2 installs (Performing Streamed Install
+Success)
+OK It is the published file (versionCode=815411208, versionName=1.0.2)
+OK The welcome pages can be finished
+OK Update Kite appears in the menu (after 118 s)
+OK Install can be pressed
+OK Android asks to install it (Downloading version 1.0.3: 98%)
+OK Kite is 1.0.3 now (versionCode=815411208, versionName=1.0.3, installerPackageName=io.github.rl_realhyper.kite)
+OK Kite opens after the update
+OK Kite keeps running
+OK Kite does not offer the same update again
+NOT OK Kite knows that it is 1.0.3 (‹   More · Go back · Go forward · Save · Download this page · Reload · Add tab to new group · Recent tabs · Workspaces · Containers · Sync)
+OK Kite never crashed
+
+Android 11, x86_64
+opened: Welcome to Kite · A calm browser that keeps what you do to yourself. · Nothing is sent about you · No usage stats, no crash reports, no account. · Shield is on · Ads and trackers are blocked, and tracking is cleaned out of links. · Harder to recognise · Sites get slightly different details, so they can’t easily follow you. · 1 of 3 · Next
+Pressed Next
+Pressed Next
+Pressed Start browsing
+started: Friday, January 1 · Good&#10;afternoon · Wiki: wikipedia.org · Wiki · Maps: www.openstreetmap.org · Maps · Books: www.gutenberg.org · Books · Photos: commons.wikimedia.org · Photos · Code: codeberg.org · Code · Music: freemusicarchive.org · Music · Archive: archive.org · Archive · Add new shortcut. · Add · 0 trackers blocked this week · See 1 tab · Your connection to this site is not secure · Search or type a site · 
+menu: VPN · Off · Private tab · Leaves no history · Delete data · History and cookies · New tab · Start fresh · Update Kite · Ready · › · Bookmarks · › · History · › · Downloads · › · Make it yours · › · Settings · › · More · ›
+update-page: 
+134 s Downloading version 1.0.3: 6%
+question: Kite · For your security, your phone is not allowed to install unknown apps from this source. · Cancel · Settings
+Pressed Settings
+source-1: Back · Install unknown apps · Search settings · Kite · 1.0.2 · Allow from this source · Your phone and personal data are more vulnerable to attack by unknown apps. By installing apps from this source, you agree that you are responsible for any damage to your phone or loss of data that may result from their use.
+Allowed this source: true
+Kite was closed by Android after allowing
+Went back
+Pressed Install
+after: Apps list · Friday, Jan 1 · Messages · Chrome · Search · Voice search
+Kite runs right after the update
+opened-again: 
+whats-new: Back · Version 1.0.3 · What’s new in Kite · 2 · Fixed · Every change · 1.0.3 · 1.0.2 · 1.0.1 · 1.0.0 · All · New · Better · Fixed · Safer · Address bar, menu and shortcuts · January 1 2 changes · Android: the address bar is frosted glass on every phone, also before you scroll for the first timeFixed · Android: no more black line or white strip around the address bar on the home pageFixed · This page opens once after 
+What’s new opened by itself
+menu-after: VPN · Off · Private tab · Leaves no history · Delete data · History and cookies · New tab · Start fresh · Bookmarks · › · History · › · Downloads · › · Make it yours · › · Settings · › · More · ›
+about-after: ‹   More · Go back · Go forward · Save · Download this page · Reload · Add tab to new group · Recent tabs · Workspaces · Containers · Sync
