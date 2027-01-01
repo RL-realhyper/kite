@@ -6,3 +6,4 @@ release 1.0.0 at 2026-12-25T12:00:00+01:00
 release 1.0.0 at 2026-12-31T12:00:00+01:00 with apps since 2026-12-31T00:37:00Z
 release 1.0.1 at 2026-12-31T18:15:00+01:00 with apps since 2026-12-31T12:07:00Z
 release 1.0.2 at 2027-01-01T03:20:00+01:00 with apps since 2026-12-31T23:29:00Z
+release 1.0.3 at 2027-01-01T16:12:00+01:00 with apps since 2027-01-01T02:50:00Z
