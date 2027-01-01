@@ -110,26 +110,6 @@ NAMES_ENGINE = """            textLine2 = getSuggestionDescription(suggestion);
             }
 """
 
-LAID_OUT = """                scrollToPositionWithOffset(0, 0);
-            }
-            super.onLayoutChildren(recycler, state);
-        }
-"""
-LAID_OUT_NEAR_BAR = """                scrollToPositionWithOffset(0, 0);
-            }
-            super.onLayoutChildren(recycler, state);
-            if (mIsNearBar && !state.isPreLayout()) sinkToBar();
-        }
-
-        private void sinkToBar() {
-            int shown = getChildCount();
-            if (shown == 0 || shown < getItemCount()) return;
-            int end = getDecoratedBottom(assumeNonNull(getChildAt(shown - 1)));
-            int free = getHeight() - getPaddingBottom() - end;
-            if (free > 0) offsetChildrenVertical(free);
-        }
-"""
-
 SIDE_ICONS = "    public ColorStateList getSecondaryIconTintList() {\n"
 LINK_TEXT = "                : SemanticColorUtils.getDefaultTextColorLink(mContext);\n    }\n\n    /** Get status separator color. */\n"
 
@@ -195,24 +175,17 @@ EDITS = {
         ),
         (LINK_TEXT, LINK_TEXT.replace("SemanticColorUtils.getDefaultTextColorLink(mContext)", "KitePage.quietText(mContext)")),
     ],
-    f"{OMNIBOX}/suggestions/OmniboxSuggestionsDropdown.java": [
-        (LAID_OUT, LAID_OUT_NEAR_BAR),
-        (
-            "        private boolean mIsScrolledToTop;\n",
-            "        private boolean mIsScrolledToTop;\n        private boolean mIsNearBar;\n",
-        ),
-        (
-            "    /** Resets the tracked keyboard shown state to properly respond to scroll events. */\n",
-            "    void setNearBar(boolean isNearBar) {\n"
-            "        mLayoutScrollListener.mIsNearBar = isNearBar;\n    }\n\n"
-            "    /** Resets the tracked keyboard shown state to properly respond to scroll events. */\n",
-        ),
-    ],
     f"{OMNIBOX}/suggestions/OmniboxSuggestionsContainer.java": [
         (
             "            maybeUpdateLayoutParams(mOmniboxAlignment.top);\n",
             "            maybeUpdateLayoutParams(mOmniboxAlignment.top);\n"
-            "            mDropdown.setNearBar(!shouldWrapDropdownHeight && mOmniboxAlignment.top == 0);\n",
+            "            boolean isBarBelow = !shouldWrapDropdownHeight && mOmniboxAlignment.top == 0;\n"
+            "            ((FrameLayout.LayoutParams) mDropdown.getLayoutParams()).gravity =\n"
+            "                    isBarBelow ? Gravity.BOTTOM : Gravity.TOP;\n",
+        ),
+        (
+            "import android.view.KeyEvent;\n",
+            "import android.view.Gravity;\nimport android.view.KeyEvent;\n",
         ),
     ],
     f"{OMNIBOX}/suggestions/SuggestionListViewBinder.java": [
@@ -242,6 +215,14 @@ EDITS = {
         (
             "import org.chromium.ui.util.ColorUtils;\n",
             "import org.chromium.ui.util.ColorUtils;\nimport org.chromium.ui.util.KitePage;\n",
+        ),
+        (
+            "            // If the flag is enabled, we will use the toolbar color.\n"
+            "            if (mToolbarColorChanged && !isBottomBarEnabledAndBottomControls()) {\n",
+            "            if (mBrowserControlsStateProvider.getControlsPosition() == ControlsPosition.BOTTOM) {\n"
+            "                return calculateDefaultStatusBarColor();\n"
+            "            }\n"
+            "            if (mToolbarColorChanged && !isBottomBarEnabledAndBottomControls()) {\n",
         ),
     ],
     f"{OMNIBOX}/LocationBarMediator.java": [
