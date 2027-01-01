@@ -1,0 +1,4 @@
+01-01 15:19:00.822   550   578 D AppWidgetServiceImpl: Provider info from ComponentInfo{io.github.rl_realhyper.kite/org.chromium.chrome.browser.quickactionsearchwidget.QuickActionSearchWidgetProvider$QuickActionSearchWidgetProviderSearch} won't be persisted.
+01-01 15:19:00.822   550   578 D AppWidgetServiceImpl: Provider info from ComponentInfo{io.github.rl_realhyper.kite/org.chromium.chrome.browser.quickactionsearchwidget.QuickActionSearchWidgetProvider$QuickActionSearchWidgetProviderDino} won't be persisted.
+01-01 15:19:00.822   550   578 D AppWidgetServiceImpl: Provider info from ComponentInfo{io.github.rl_realhyper.kite/com.google.android.apps.chrome.appwidget.bookmarks.BookmarkThumbnailWidgetProvider} won't be persisted.
+01-01 15:19:00.822   550   578 D AppWidgetServiceImpl: Provider info from ComponentInfo{io.github.rl_realhyper.kite/org.chromium.chrome.browser.searchwidget.SearchWidgetProvider} won't be persisted.
