@@ -1,0 +1,62 @@
+[
+ {
+  "name": "The app installs",
+  "ok": true,
+  "untestable": false,
+  "detail": "Performing Streamed Install\nSuccess"
+ },
+ {
+  "name": "The app opens",
+  "ok": true,
+  "untestable": false,
+  "detail": "Welcome to Kite · A calm browser that keeps what you do to yourself. · Nothing is sent about you · No usage stats, no crash reports, no account. · Shield is on · Ads and trackers are blocked, and tracking is cleaned out of links. · Harder to recognise · Sites get slightly different details, so they "
+ },
+ {
+  "name": "Kite still opens after wild tapping, round 11",
+  "ok": true,
+  "untestable": false,
+  "detail": "Personal · 2 tabs · 2 · 0 private tabs · 0 · Ad blocked, box gone, Tab · Ad blocked, box gone · Close Ad blocked, box gone tab · New tab, Tab · New tab · Close New tab tab · New tab · Bookmarks · History · Downloads · Settings · Friday, January 1 · Good evening · Wiki: wikipedia.org · Wiki · Maps: w"
+ },
+ {
+  "name": "KITE FROZE during \"Wild tapping, round 11\"",
+  "ok": false,
+  "untestable": false,
+  "detail": "56f5042 io.github.rl_realhyper.kite/org.chromium.chrome.browser.ChromeTabbedActivity (server) is not responding. Waited 5001ms for MotionEvent(deviceId=-1, source=0x00010004, displayId=0, action=MOVE, actionButton=0x00000000, flags=0x00000000, metaState=0x00000000, buttonState=0x00000000, classification=NONE, edgeFlags=0x00000000, xPrecision=1.0, yPrecision=1.0, xCursorPosition=nan, yCursorPosition=nan, pointers=[0: (1.0, 0.0)]), policyFlags=0x6b000000\n\"main\" prio=5 tid=1 Native\nnative: #00 pc 000000000005a296  /apex/com.android.runtime/lib64/bionic/libc.so (syscall+22)\nnative: #01 pc 000000000005def2  /apex/com.android.runtime/lib64/bionic/libc.so (__futex_wait_ex(void volatile*, bool, int, bool, timespec const*)+146)\nnative: #02 pc 00000000000c70dd  /apex/com.android.runtime/lib64/bionic/libc.so (pthread_cond_wait+45)\nnative: #03 pc 000000000028258b  /system/lib64/libhwui.so (android::uirenderer::renderthread::DrawFrameTask::postAndWait()+251)\nnative: #04 pc 0000000000264f47  /system/lib64/libhwui.so (android::android_view_ThreadedRenderer_syncAndDrawFrame(_JNIEnv*, _jobject*, long, _jlongArray*, int)+87)\nat android.graphics.HardwareRenderer.nSyncAndDrawFrame(Native method)\nat android.graphics.HardwareRenderer.syncAndDrawFrame(HardwareRenderer.java:434)\nat android.view.ThreadedRenderer.draw(ThreadedRenderer.java:658)\nat android.view.ViewRootImpl.draw(ViewRootImpl.java:4101)\nat android.view.ViewRootImpl.performDraw(ViewRootImpl.java:3828)\nat android.view.ViewRootImpl.performTraversals(ViewRootImpl.java:3099)\nat android.view.ViewRootImpl.doTraversal(ViewRootImpl.java:1952)\n"
+ },
+ {
+  "name": "Kite still opens after wild tapping, round 23",
+  "ok": true,
+  "untestable": false,
+  "detail": "Web View · Show or hide the sidebar · Go back · Reload this page · Connection is secure · docs.codeberg.org · Customize and control Kite"
+ },
+ {
+  "name": "Kite still opens after wild tapping, round 42",
+  "ok": true,
+  "untestable": false,
+  "detail": "Friday, January 1 · Good evening · Free Music Archive: freemusicarchive.org · Free Music Archive · Codeberg.org: codeberg.org · Codeberg.org · Wiki: wikipedia.org · Wiki · Maps: www.openstreetmap.org · Maps · Books: www.gutenberg.org · Books · Photos: commons.wikimedia.org · Photos · Archive: archiv"
+ },
+ {
+  "name": "Kite still opens after wild tapping, round 77",
+  "ok": true,
+  "untestable": false,
+  "detail": "Web View · Show or hide the sidebar · Go back · Reload this page · Your connection to this site is not secure · 10.0.2.2:8099 · 2 · Customize and control Kite"
+ },
+ {
+  "name": "The app itself never crashed",
+  "ok": true,
+  "untestable": false,
+  "detail": "0 times"
+ },
+ {
+  "name": "Kite always answered",
+  "ok": false,
+  "untestable": false,
+  "detail": "Jan 1, 2027 10:50:15 PM"
+ },
+ {
+  "name": "No page crashed",
+  "ok": true,
+  "untestable": false,
+  "detail": "0 page crashes"
+ }
+]
