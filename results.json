@@ -1,0 +1,38 @@
+[
+ {
+  "name": "The app installs",
+  "ok": true,
+  "untestable": false,
+  "detail": "Performing Streamed Install\nSuccess"
+ },
+ {
+  "name": "A fresh app connects only to Kite’s own address",
+  "ok": true,
+  "untestable": false,
+  "detail": "172.66.47.155:443 "
+ },
+ {
+  "name": "A fresh app contacts only Kite’s own addresses",
+  "ok": true,
+  "untestable": false,
+  "detail": "getkite.pages.dev / https://getkite.pages.dev/releases.json (76903929) https://getkite.pages.dev/releases.json.sig (76903929)"
+ },
+ {
+  "name": "The app itself never crashed",
+  "ok": true,
+  "untestable": false,
+  "detail": "0 times"
+ },
+ {
+  "name": "Kite always answered",
+  "ok": true,
+  "untestable": false,
+  "detail": ""
+ },
+ {
+  "name": "No page crashed",
+  "ok": true,
+  "untestable": false,
+  "detail": "0 page crashes"
+ }
+]
