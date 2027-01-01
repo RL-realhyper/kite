@@ -1,0 +1,74 @@
+[
+ {
+  "name": "The app installs",
+  "ok": true,
+  "untestable": false,
+  "detail": "Performing Streamed Install\nSuccess"
+ },
+ {
+  "name": "The app opens",
+  "ok": true,
+  "untestable": false,
+  "detail": "Welcome to Kite · A calm browser that keeps what you do to yourself. · Nothing is sent about you · No usage stats, no crash reports, no account. · Shield is on · Ads and trackers are blocked, and tracking is cleaned out of links. · Harder to recognise · Sites get slightly different details, so they "
+ },
+ {
+  "name": "Kite still opens after wild tapping, round 11",
+  "ok": true,
+  "untestable": false,
+  "detail": "Web View · See 2 tabs · Your connection to this site is not secure · 10.0.2.2:8099 · Customize and control Kite"
+ },
+ {
+  "name": "Kite still opens after wild tapping, round 23",
+  "ok": true,
+  "untestable": false,
+  "detail": "Web View · See 3 tabs · Connection is secure · kite://settings#appearance · Customize and control Kite"
+ },
+ {
+  "name": "KITE FROZE during \"Wild tapping, round 23\"",
+  "ok": false,
+  "untestable": false,
+  "detail": "3174f62 io.github.rl_realhyper.kite/org.chromium.chrome.browser.ChromeTabbedActivity (server) is not responding. Waited 5000ms for MotionEvent(deviceId=-1, source=0x00010004, displayId=0, action=MOVE, actionButton=0x00000000, flags=0x00000000, metaState=0x00000000, buttonState=0x00000000, classification=NONE, edgeFlags=0x00000000, xPrecision=1.0, yPrecision=1.0, xCursorPosition=nan, yCursorPosition=nan, pointers=[0: (3.0, 4.0)]), policyFlags=0x6b000000\n\"main\" prio=5 tid=1 Native\nnative: #00 pc 000000000005a296  /apex/com.android.runtime/lib64/bionic/libc.so (syscall+22)\nnative: #01 pc 0000000000212f1e  /apex/com.android.art/lib64/libart.so (art::ConditionVariable::WaitHoldingLocks(art::Thread*)+110)\nnative: #02 pc 000000000043db50  /apex/com.android.art/lib64/libart.so (art::JNI<false>::CallObjectMethodV(_JNIEnv*, _jobject*, _jmethodID*, __va_list_tag*)+528)\nnative: #03 pc 0000000000004cd4  /apex/com.android.art/lib64/libnativehelper.so (_JNIEnv::CallObjectMethod(_jobject*, _jmethodID*, ...)+164)\nnative: #04 pc 00000000000f86ca  /system/lib64/libandroid_runtime.so (android::NativeDisplayEventReceiver::dispatchVsync(long, unsigned long, unsigned int)+42)\nnative: #05 pc 000000000009aed8  /system/lib64/libgui.so (android::DisplayEventDispatcher::handleEvent(int, int, void*)+168)\nnative: #06 pc 000000000001a915  /system/lib64/libutils.so (android::Looper::pollInner(int)+1013)\nnative: #07 pc 000000000001a4be  /system/lib64/libutils.so (android::Looper::pollOnce(int, int*, int*, void**)+126)\nnative: #08 pc 00000000001239a3  /system/lib64/libandroid_runtime.so (android::android_os"
+ },
+ {
+  "name": "Kite still opens after wild tapping, round 42",
+  "ok": true,
+  "untestable": false,
+  "detail": "Web View · See 5 tabs · Connection is secure · ru.wikipedia.org · Customize and control Kite"
+ },
+ {
+  "name": "KITE FROZE during \"Wild tapping, round 42\"",
+  "ok": false,
+  "untestable": false,
+  "detail": "b07bf86 NotificationShade (server) is not responding. Waited 5000ms for MotionEvent(deviceId=-1, source=0x00010004, displayId=0, action=MOVE, actionButton=0x00000000, flags=0x00000000, metaState=0x00000000, buttonState=0x00000000, classification=NONE, edgeFlags=0x00000000, xPrecision=1.0, yPrecision=1.0, xCursorPosition=nan, yCursorPosition=nan, pointers=[0: (4.0, 1.0)]), policyFlags=0x6b000000\n\"main\" prio=5 tid=1 Native\nnative: #00 pc 00000000000b30fa  /apex/com.android.runtime/lib64/bionic/libc.so (__epoll_pwait+10)\nnative: #01 pc 000000000001a619  /system/lib64/libutils.so (android::Looper::pollInner(int)+249)\nnative: #02 pc 000000000001a4be  /system/lib64/libutils.so (android::Looper::pollOnce(int, int*, int*, void**)+126)\nnative: #03 pc 00000000001239a3  /system/lib64/libandroid_runtime.so (android::android_os_MessageQueue_nativePollOnce(_JNIEnv*, _jobject*, long, int)+35)\nat android.os.MessageQueue.nativePollOnce(Native method)\nat android.os.MessageQueue.next(MessageQueue.java:335)\nat android.os.Looper.loop(Looper.java:183)\nat android.app.ActivityThread.main(ActivityThread.java:7656)\nat java.lang.reflect.Method.invoke(Native method)\nat com.android.internal.os.RuntimeInit$MethodAndArgsCaller.run(RuntimeInit.java:592)\nat com.android.internal.os.ZygoteInit.main(ZygoteInit.java:947)"
+ },
+ {
+  "name": "Kite still opens after wild tapping, round 77",
+  "ok": true,
+  "untestable": false,
+  "detail": "Web View · Reading mode · See 5 tabs · Your connection to this site is not secure · http://10.0.2.2:8099 · Hide Reading mode · Customize and control Kite"
+ },
+ {
+  "name": "KITE FROZE during \"Wild tapping, round 77\"",
+  "ok": false,
+  "untestable": false,
+  "detail": "b07bf86 NotificationShade (server) is not responding. Waited 5002ms for MotionEvent(deviceId=-1, source=0x00010004, displayId=0, action=MOVE, actionButton=0x00000000, flags=0x00000000, metaState=0x00000000, buttonState=0x00000000, classification=NONE, edgeFlags=0x00000000, xPrecision=1.0, yPrecision=1.0, xCursorPosition=nan, yCursorPosition=nan, pointers=[0: (4.0, 0.0)]), policyFlags=0x6b000000\n\"main\" prio=5 tid=1 Native\nnative: #00 pc 00000000000b30fa  /apex/com.android.runtime/lib64/bionic/libc.so (__epoll_pwait+10)\nnative: #01 pc 000000000001a619  /system/lib64/libutils.so (android::Looper::pollInner(int)+249)\nnative: #02 pc 000000000001a4be  /system/lib64/libutils.so (android::Looper::pollOnce(int, int*, int*, void**)+126)\nnative: #03 pc 00000000001239a3  /system/lib64/libandroid_runtime.so (android::android_os_MessageQueue_nativePollOnce(_JNIEnv*, _jobject*, long, int)+35)\nat android.os.MessageQueue.nativePollOnce(Native method)\nat android.os.MessageQueue.next(MessageQueue.java:335)\nat android.os.Looper.loop(Looper.java:183)\nat android.app.ActivityThread.main(ActivityThread.java:7656)\nat java.lang.reflect.Method.invoke(Native method)\nat com.android.internal.os.RuntimeInit$MethodAndArgsCaller.run(RuntimeInit.java:592)\nat com.android.internal.os.ZygoteInit.main(ZygoteInit.java:947)"
+ },
+ {
+  "name": "The app itself never crashed",
+  "ok": true,
+  "untestable": false,
+  "detail": "0 times"
+ },
+ {
+  "name": "Kite always answered",
+  "ok": false,
+  "untestable": false,
+  "detail": "Jan 1, 2027 10:53:38 PM"
+ },
+ {
+  "name": "No page crashed",
+  "ok": true,
+  "untestable": false,
+  "detail": "0 page crashes"
+ }
+]

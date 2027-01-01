@@ -1,0 +1,400 @@
+01-01 22:51:50.893 W/chromium( 8804): [WARNING:ui/gl/angle_platform_impl.cc:39] ProgramGL.cpp:844 (checkLinkStatus): Program link or binary loading failed with no info log.
+01-01 22:51:52.044 W/InputDispatcher(  525): Waiting because no window has focus but ActivityRecord{2a10821 u0 io.github.rl_realhyper.kite/org.chromium.chrome.browser.ChromeTabbedActivity t21} may eventually add a window when it finishes starting up. Will wait for 5000ms
+01-01 22:51:52.295 W/cr_ActivityDispatcher( 8727): CustomTabsIntent#shouldAlwaysUseBrowserUI() = false
+01-01 22:51:52.301 W/cr_PartnerCustomize( 8727): Partner homepage must be HTTP(S) or NewTabPage. Got invalid URL ""
+01-01 22:51:54.382 W/InputDispatcher(  525): Waiting because no window has focus but ActivityRecord{2a10821 u0 io.github.rl_realhyper.kite/org.chromium.chrome.browser.ChromeTabbedActivity t21} may eventually add a window when it finishes starting up. Will wait for 5000ms
+01-01 22:51:55.101 W/chromium( 8727): [WARNING:net/cert/ev_root_ca_metadata.cc:99] Not implemented
+01-01 22:51:56.843 W/InputDispatcher(  525): Dispatching key to Window{ce12b01 u0 io.github.rl_realhyper.kite/org.chromium.chrome.browser.ChromeTabbedActivity} even though there are other unprocessed events
+01-01 22:51:56.895 W/InputDispatcher(  525): Waiting because no window has focus but ActivityRecord{2a10821 u0 io.github.rl_realhyper.kite/org.chromium.chrome.browser.ChromeTabbedActivity t21} may eventually add a window when it finishes starting up. Will wait for 5000ms
+01-01 22:51:58.154 W/InputDispatcher(  525): Dispatching key to Window{736c3de u0 io.github.rl_realhyper.kite/org.chromium.chrome.browser.ChromeTabbedActivity} even though there are other unprocessed events
+01-01 22:51:58.970 W/InputDispatcher(  525): Dispatching key to Window{736c3de u0 io.github.rl_realhyper.kite/org.chromium.chrome.browser.ChromeTabbedActivity} even though there are other unprocessed events
+01-01 22:51:59.302 W/InputDispatcher(  525): Window Window{736c3de u0 io.github.rl_realhyper.kite/org.chromium.chrome.browser.ChromeTabbedActivity} already unregistered input channel
+01-01 22:51:59.304 W/InputDispatcher(  525): Window Window{736c3de u0 io.github.rl_realhyper.kite/org.chromium.chrome.browser.ChromeTabbedActivity} already unregistered input channel
+01-01 22:51:59.389 E/ClipboardService(  525): Denying clipboard access to io.github.rl_realhyper.kite, application is not in focus nor is it a system service for user 0
+01-01 22:51:59.514 W/InputDispatcher(  525): Waiting because no window has focus but ActivityRecord{150839f u0 io.github.rl_realhyper.kite/org.chromium.chrome.browser.kite.KitePageActivity t21} may eventually add a window when it finishes starting up. Will wait for 5000ms
+01-01 22:52:00.263 E/cr_CompositorSurfaceMgr( 8727): surfaceDestroyed format : 4
+01-01 22:52:00.375 E/chromium( 8804): [ERROR:ui/gl/angle_platform_impl.cc:34] SurfaceEGL.cpp:261 (operator()): eglGetFrameTimestampsANDROID failed: 0x00003002
+01-01 22:52:00.852 W/InputDispatcher(  525): Dispatching key to Window{9b2cafa u0 io.github.rl_realhyper.kite/org.chromium.chrome.browser.kite.KitePageActivity} even though there are other unprocessed events
+01-01 22:52:01.349 W/chromium( 8804): [WARNING:ui/gl/angle_platform_impl.cc:39] ProgramGL.cpp:844 (checkLinkStatus): Program link or binary loading failed with no info log.
+01-01 22:52:01.619 W/chromium( 8804): [WARNING:ui/gl/angle_platform_impl.cc:39] ProgramGL.cpp:844 (checkLinkStatus): Program link or binary loading failed with no info log.
+01-01 22:52:01.813 E/chromium( 8804): [ERROR:ui/gl/angle_platform_impl.cc:34] SurfaceEGL.cpp:261 (operator()): eglGetFrameTimestampsANDROID failed: 0x00003002
+01-01 22:52:01.846 E/chromium( 8804): [ERROR:ui/gl/angle_platform_impl.cc:34] SurfaceEGL.cpp:261 (operator()): eglGetFrameTimestampsANDROID failed: 0x00003002
+01-01 22:52:01.999 E/chromium( 8804): [ERROR:ui/gl/angle_platform_impl.cc:34] SurfaceEGL.cpp:261 (operator()): eglGetFrameTimestampsANDROID failed: 0x00003002
+01-01 22:52:02.193 E/chromium( 8804): [ERROR:ui/gl/angle_platform_impl.cc:34] SurfaceEGL.cpp:261 (operator()): eglGetFrameTimestampsANDROID failed: 0x00003002
+01-01 22:52:02.347 E/chromium( 8804): [ERROR:ui/gl/angle_platform_impl.cc:34] SurfaceEGL.cpp:261 (operator()): eglGetFrameTimestampsANDROID failed: 0x00003002
+01-01 22:52:02.448 E/chromium( 8804): [ERROR:ui/gl/angle_platform_impl.cc:34] SurfaceEGL.cpp:261 (operator()): eglGetFrameTimestampsANDROID failed: 0x00003002
+01-01 22:52:02.563 E/chromium( 8804): [ERROR:ui/gl/angle_platform_impl.cc:34] SurfaceEGL.cpp:261 (operator()): eglGetFrameTimestampsANDROID failed: 0x00003002
+01-01 22:52:02.716 E/chromium( 8804): [ERROR:ui/gl/angle_platform_impl.cc:34] SurfaceEGL.cpp:261 (operator()): eglGetFrameTimestampsANDROID failed: 0x00003002
+01-01 22:52:02.836 E/chromium( 8804): [ERROR:ui/gl/angle_platform_impl.cc:34] SurfaceEGL.cpp:261 (operator()): eglGetFrameTimestampsANDROID failed: 0x00003002
+01-01 22:52:03.044 E/chromium( 8804): [ERROR:ui/gl/angle_platform_impl.cc:34] SurfaceEGL.cpp:261 (operator()): eglGetFrameTimestampsANDROID failed: 0x00003002
+01-01 22:52:03.170 W/cr_ActivityDispatcher( 8727): CustomTabsIntent#shouldAlwaysUseBrowserUI() = false
+01-01 22:52:03.177 W/cr_PartnerCustomize( 8727): Partner homepage must be HTTP(S) or NewTabPage. Got invalid URL ""
+01-01 22:52:03.210 W/InputDispatcher(  525): Waiting because no window has focus but ActivityRecord{2a10821 u0 io.github.rl_realhyper.kite/org.chromium.chrome.browser.ChromeTabbedActivity t21} may eventually add a window when it finishes starting up. Will wait for 5000ms
+01-01 22:52:04.001 W/cr_SegmentationPlatform( 8727): Signal type not found: 16
+01-01 22:52:04.432 W/InputDispatcher(  525): Dispatching key to Window{ce12b01 u0 io.github.rl_realhyper.kite/org.chromium.chrome.browser.ChromeTabbedActivity} even though there are other unprocessed events
+01-01 22:52:04.850 E/chromium( 8804): [ERROR:ui/gl/angle_platform_impl.cc:34] SurfaceEGL.cpp:261 (operator()): eglGetFrameTimestampsANDROID failed: 0x00003002
+01-01 22:52:04.891 W/ActivityManager(  525): Scheduling restart of crashed service io.github.rl_realhyper.kite/org.chromium.content.app.SandboxedProcessService0:7 in 1000ms for connection
+01-01 22:52:06.324 W/InputDispatcher(  525): Waiting because no window has focus but ActivityRecord{2a10821 u0 io.github.rl_realhyper.kite/org.chromium.chrome.browser.ChromeTabbedActivity t21} may eventually add a window when it finishes starting up. Will wait for 5000ms
+01-01 22:52:08.886 W/LayerDrawable( 8727): 	at org.chromium.components.browser_ui.widget.chips.ChipView.<init>(chromium-ChromePublic.apk-default-815411208:3)
+01-01 22:52:08.886 W/LayerDrawable( 8727): 	at org.chromium.components.browser_ui.widget.chips.ChipView.<init>(chromium-ChromePublic.apk-default-815411208:789)
+01-01 22:52:08.886 W/LayerDrawable( 8727): 	at gy9.<init>(chromium-ChromePublic.apk-default-815411208:445)
+01-01 22:52:08.886 W/LayerDrawable( 8727): 	at xgg.o(chromium-ChromePublic.apk-default-815411208:3728)
+01-01 22:52:08.886 W/LayerDrawable( 8727): 	at org.chromium.chrome.browser.tab.TabImpl.B0(chromium-ChromePublic.apk-default-815411208:72)
+01-01 22:52:08.886 W/LayerDrawable( 8727): 	at xfg.didFinishNavigationInPrimaryMainFrame(chromium-ChromePublic.apk-default-815411208:162)
+01-01 22:52:08.886 W/LayerDrawable( 8727): 	at org.chromium.content.browser.webcontents.WebContentsObserverProxy.didFinishNavigationInPrimaryMainFrame(chromium-ChromePublic.apk-default-815411208:22)
+01-01 22:52:09.039 E/chromium( 8727): [ERROR:components/segmentation_platform/internal/execution/processing/feature_processor_state.cc:44] Processing error occured: model EphemeralHomeModuleBackend failed with CustomInputError, message: The model expects an input 'is_eligible_to_history_opt_in' which wasn't found in the input context.
+01-01 22:52:09.039 E/chromium( 8727): [ERROR:components/segmentation_platform/internal/execution/processing/feature_processor_state.cc:44] Processing error occured: model EphemeralHomeModuleBackend failed with CustomInputError, message: 
+01-01 22:52:09.039 E/chromium( 8727): [ERROR:components/segmentation_platform/internal/execution/processing/feature_processor_state.cc:44] Processing error occured: model EphemeralHomeModuleBackend failed with CustomInputError, message: 
+01-01 22:52:09.546 W/InputDispatcher(  525): Dispatching key to Window{ce12b01 u0 io.github.rl_realhyper.kite/org.chromium.chrome.browser.ChromeTabbedActivity} even though there are other unprocessed events
+01-01 22:52:10.908 W/InputDispatcher(  525): Dispatching key to Window{ce12b01 u0 io.github.rl_realhyper.kite/org.chromium.chrome.browser.ChromeTabbedActivity} even though there are other unprocessed events
+01-01 22:52:11.796 W/cr_SegmentationPlatform( 8727): Signal type not found: 16
+01-01 22:52:11.909 W/InputDispatcher(  525): Waiting because no window has focus but ActivityRecord{2a10821 u0 io.github.rl_realhyper.kite/org.chromium.chrome.browser.ChromeTabbedActivity t21} may eventually add a window when it finishes starting up. Will wait for 5000ms
+01-01 22:52:12.463 W/InputDispatcher(  525): Dispatching key to Window{ee2cb5d u0 io.github.rl_realhyper.kite/org.chromium.chrome.browser.ChromeTabbedActivity} even though there are other unprocessed events
+01-01 22:52:13.877 W/InputDispatcher(  525): Dispatching key to Window{ee2cb5d u0 io.github.rl_realhyper.kite/org.chromium.chrome.browser.ChromeTabbedActivity} even though there are other unprocessed events
+01-01 22:52:14.227 W/InputDispatcher(  525): Window Window{ee2cb5d u0 io.github.rl_realhyper.kite/org.chromium.chrome.browser.ChromeTabbedActivity} already unregistered input channel
+01-01 22:52:14.227 W/InputDispatcher(  525): Window Window{ee2cb5d u0 io.github.rl_realhyper.kite/org.chromium.chrome.browser.ChromeTabbedActivity} already unregistered input channel
+01-01 22:52:14.289 W/InputDispatcher(  525): Waiting because no window has focus but ActivityRecord{2a10821 u0 io.github.rl_realhyper.kite/org.chromium.chrome.browser.ChromeTabbedActivity t21} may eventually add a window when it finishes starting up. Will wait for 5000ms
+01-01 22:52:17.041 W/InputDispatcher(  525): Waiting because no window has focus but ActivityRecord{2a10821 u0 io.github.rl_realhyper.kite/org.chromium.chrome.browser.ChromeTabbedActivity t21} may eventually add a window when it finishes starting up. Will wait for 5000ms
+01-01 22:52:19.145 W/InputDispatcher(  525): Waiting because no window has focus but ActivityRecord{2a10821 u0 io.github.rl_realhyper.kite/org.chromium.chrome.browser.ChromeTabbedActivity t21} may eventually add a window when it finishes starting up. Will wait for 5000ms
+01-01 22:52:20.477 W/InputDispatcher(  525): Window Window{4a00665 u0 io.github.rl_realhyper.kite/org.chromium.chrome.browser.ChromeTabbedActivity} already unregistered input channel
+01-01 22:52:20.483 W/InputDispatcher(  525): Window Window{4a00665 u0 io.github.rl_realhyper.kite/org.chromium.chrome.browser.ChromeTabbedActivity} already unregistered input channel
+01-01 22:52:20.487 W/InputDispatcher(  525): Window Window{4a00665 u0 io.github.rl_realhyper.kite/org.chromium.chrome.browser.ChromeTabbedActivity} already unregistered input channel
+01-01 22:52:20.498 W/InputDispatcher(  525): Window Window{4a00665 u0 io.github.rl_realhyper.kite/org.chromium.chrome.browser.ChromeTabbedActivity} already unregistered input channel
+01-01 22:52:20.508 W/InputDispatcher(  525): Window Window{4a00665 u0 io.github.rl_realhyper.kite/org.chromium.chrome.browser.ChromeTabbedActivity} already unregistered input channel
+01-01 22:52:20.576 W/InputDispatcher(  525): Window Window{4a00665 u0 io.github.rl_realhyper.kite/org.chromium.chrome.browser.ChromeTabbedActivity} already unregistered input channel
+01-01 22:52:20.580 W/InputDispatcher(  525): Window Window{4a00665 u0 io.github.rl_realhyper.kite/org.chromium.chrome.browser.ChromeTabbedActivity} already unregistered input channel
+01-01 22:52:20.643 W/InputDispatcher(  525): Window Window{4a00665 u0 io.github.rl_realhyper.kite/org.chromium.chrome.browser.ChromeTabbedActivity} already unregistered input channel
+01-01 22:52:20.647 W/InputDispatcher(  525): Window Window{4a00665 u0 io.github.rl_realhyper.kite/org.chromium.chrome.browser.ChromeTabbedActivity} already unregistered input channel
+01-01 22:52:20.650 W/InputDispatcher(  525): Window Window{4a00665 u0 io.github.rl_realhyper.kite/org.chromium.chrome.browser.ChromeTabbedActivity} already unregistered input channel
+01-01 22:52:20.711 W/InputDispatcher(  525): Waiting because no window has focus but ActivityRecord{b2b0a90 u0 io.github.rl_realhyper.kite/org.chromium.chrome.browser.app.bookmarks.BookmarkActivity t21} may eventually add a window when it finishes starting up. Will wait for 5000ms
+01-01 22:52:21.235 E/cr_CompositorSurfaceMgr( 8727): surfaceDestroyed format : 4
+01-01 22:52:21.988 W/cr_ActivityDispatcher( 8727): CustomTabsIntent#shouldAlwaysUseBrowserUI() = false
+01-01 22:52:22.002 W/cr_PartnerCustomize( 8727): Partner homepage must be HTTP(S) or NewTabPage. Got invalid URL ""
+01-01 22:52:22.172 W/InputDispatcher(  525): Waiting because no window has focus but ActivityRecord{2a10821 u0 io.github.rl_realhyper.kite/org.chromium.chrome.browser.ChromeTabbedActivity t21} may eventually add a window when it finishes starting up. Will wait for 5000ms
+01-01 22:52:23.059 W/InputDispatcher(  525): Dispatching key to Window{ce12b01 u0 io.github.rl_realhyper.kite/org.chromium.chrome.browser.ChromeTabbedActivity} even though there are other unprocessed events
+01-01 22:52:24.240 W/InputDispatcher(  525): Waiting because no window has focus but ActivityRecord{2a10821 u0 io.github.rl_realhyper.kite/org.chromium.chrome.browser.ChromeTabbedActivity t21} may eventually add a window when it finishes starting up. Will wait for 5000ms
+01-01 22:52:24.667 W/InputDispatcher(  525): Dispatching key to Window{6bcb19b u0 io.github.rl_realhyper.kite/org.chromium.chrome.browser.ChromeTabbedActivity} even though there are other unprocessed events
+01-01 22:52:25.170 W/InputDispatcher(  525): Dispatching key to Window{6bcb19b u0 io.github.rl_realhyper.kite/org.chromium.chrome.browser.ChromeTabbedActivity} even though there are other unprocessed events
+01-01 22:52:25.744 W/InputDispatcher(  525): Dispatching key to Window{6bcb19b u0 io.github.rl_realhyper.kite/org.chromium.chrome.browser.ChromeTabbedActivity} even though there are other unprocessed events
+01-01 22:52:26.018 W/chromium( 8727): [WARNING:net/cert/ev_root_ca_metadata.cc:99] Not implemented
+01-01 22:52:26.246 W/InputDispatcher(  525): Dispatching key to Window{6bcb19b u0 io.github.rl_realhyper.kite/org.chromium.chrome.browser.ChromeTabbedActivity} even though there are other unprocessed events
+01-01 22:52:26.747 W/cr_BinderCallsListener( 8727): This is not a crash. BinderCallsListener detected a slow call on the UI thread by: com.android.internal.inputmethod.ICharSequenceResultCallback with duration=4ms (max allowed: 2ms)
+01-01 22:52:26.876 W/InputDispatcher(  525): Dispatching key to Window{6bcb19b u0 io.github.rl_realhyper.kite/org.chromium.chrome.browser.ChromeTabbedActivity} even though there are other unprocessed events
+01-01 22:52:26.876 W/InputDispatcher(  525): Window Window{6bcb19b u0 io.github.rl_realhyper.kite/org.chromium.chrome.browser.ChromeTabbedActivity} already unregistered input channel
+01-01 22:52:27.384 W/InputDispatcher(  525): Dispatching key to Window{ce12b01 u0 io.github.rl_realhyper.kite/org.chromium.chrome.browser.ChromeTabbedActivity} even though there are other unprocessed events
+01-01 22:52:27.975 W/cr_BinderCallsListener( 8727): This is not a crash. BinderCallsListener detected a slow call on the UI thread by: com.android.internal.inputmethod.ICharSequenceResultCallback with duration=5ms (max allowed: 2ms)
+01-01 22:52:28.523 W/InputDispatcher(  525): Waiting because no window has focus but ActivityRecord{2a10821 u0 io.github.rl_realhyper.kite/org.chromium.chrome.browser.ChromeTabbedActivity t21} may eventually add a window when it finishes starting up. Will wait for 5000ms
+01-01 22:52:29.867 W/InputDispatcher(  525): Dispatching key to Window{ce12b01 u0 io.github.rl_realhyper.kite/org.chromium.chrome.browser.ChromeTabbedActivity} even though there are other unprocessed events
+01-01 22:52:31.225 W/chromium( 8727): [WARNING:net/cert/ev_root_ca_metadata.cc:99] Not implemented
+01-01 22:52:31.634 W/InputDispatcher(  525): Waiting because no window has focus but ActivityRecord{2a10821 u0 io.github.rl_realhyper.kite/org.chromium.chrome.browser.ChromeTabbedActivity t21} may eventually add a window when it finishes starting up. Will wait for 5000ms
+01-01 22:52:33.542 W/InputDispatcher(  525): Window Window{e8e93a5 u0 io.github.rl_realhyper.kite/org.chromium.chrome.browser.ChromeTabbedActivity} already unregistered input channel
+01-01 22:52:33.767 W/InputDispatcher(  525): Window Window{e8e93a5 u0 io.github.rl_realhyper.kite/org.chromium.chrome.browser.ChromeTabbedActivity} already unregistered input channel
+01-01 22:52:33.769 W/InputDispatcher(  525): Window Window{e8e93a5 u0 io.github.rl_realhyper.kite/org.chromium.chrome.browser.ChromeTabbedActivity} already unregistered input channel
+01-01 22:52:33.829 W/InputDispatcher(  525): Waiting because no window has focus but ActivityRecord{bcb80d0 u0 io.github.rl_realhyper.kite/org.chromium.chrome.browser.kite.KitePageActivity t21} may eventually add a window when it finishes starting up. Will wait for 5000ms
+01-01 22:52:34.151 E/cr_CompositorSurfaceMgr( 8727): surfaceDestroyed format : 4
+01-01 22:52:34.669 W/InputDispatcher(  525): Dispatching key to Window{2f558e7 u0 io.github.rl_realhyper.kite/org.chromium.chrome.browser.kite.KitePageActivity} even though there are other unprocessed events
+01-01 22:52:35.102 E/chromium( 8804): [ERROR:ui/gl/angle_platform_impl.cc:34] SurfaceEGL.cpp:261 (operator()): eglGetFrameTimestampsANDROID failed: 0x00003002
+01-01 22:52:35.459 E/chromium( 8804): [ERROR:ui/gl/angle_platform_impl.cc:34] SurfaceEGL.cpp:261 (operator()): eglGetFrameTimestampsANDROID failed: 0x00003002
+01-01 22:52:36.445 W/InputDispatcher(  525): Waiting because no window has focus but ActivityRecord{609fae1 u0 io.github.rl_realhyper.kite/org.chromium.chrome.browser.settings.SettingsActivity t21} may eventually add a window when it finishes starting up. Will wait for 5000ms
+01-01 22:52:36.465 W/chromium( 8804): [WARNING:ui/gl/angle_platform_impl.cc:39] ProgramGL.cpp:844 (checkLinkStatus): Program link or binary loading failed with no info log.
+01-01 22:52:36.719 E/chromium( 8804): [ERROR:ui/gl/angle_platform_impl.cc:34] SurfaceEGL.cpp:261 (operator()): eglGetFrameTimestampsANDROID failed: 0x00003002
+01-01 22:52:36.793 W/chromium( 8804): [WARNING:ui/gl/angle_platform_impl.cc:39] ProgramGL.cpp:844 (checkLinkStatus): Program link or binary loading failed with no info log.
+01-01 22:52:36.909 E/chromium( 8804): [ERROR:ui/gl/angle_platform_impl.cc:34] SurfaceEGL.cpp:261 (operator()): eglGetFrameTimestampsANDROID failed: 0x00003002
+01-01 22:52:37.028 E/chromium( 8804): [ERROR:ui/gl/angle_platform_impl.cc:34] SurfaceEGL.cpp:261 (operator()): eglGetFrameTimestampsANDROID failed: 0x00003002
+01-01 22:52:37.030 E/cr_RecentSearchQueue( 8727): Error restoring recent search from a disk file
+01-01 22:52:37.146 E/chromium( 8804): [ERROR:ui/gl/angle_platform_impl.cc:34] SurfaceEGL.cpp:261 (operator()): eglGetFrameTimestampsANDROID failed: 0x00003002
+01-01 22:52:37.464 E/chromium( 8804): [ERROR:ui/gl/angle_platform_impl.cc:34] SurfaceEGL.cpp:261 (operator()): eglGetFrameTimestampsANDROID failed: 0x00003002
+01-01 22:52:37.724 W/chromium( 8804): [WARNING:ui/gl/angle_platform_impl.cc:39] ProgramGL.cpp:844 (checkLinkStatus): Program link or binary loading failed with no info log.
+01-01 22:52:38.316 E/chromium( 8804): [ERROR:ui/gl/angle_platform_impl.cc:34] SurfaceEGL.cpp:261 (operator()): eglGetFrameTimestampsANDROID failed: 0x00003002
+01-01 22:52:38.632 E/chromium( 8804): [ERROR:ui/gl/angle_platform_impl.cc:34] SurfaceEGL.cpp:261 (operator()): eglGetFrameTimestampsANDROID failed: 0x00003002
+01-01 22:52:38.810 E/chromium( 8804): [ERROR:ui/gl/angle_platform_impl.cc:34] SurfaceEGL.cpp:261 (operator()): eglGetFrameTimestampsANDROID failed: 0x00003002
+01-01 22:52:39.152 W/InputDispatcher(  525): Waiting because no window has focus but ActivityRecord{bcb80d0 u0 io.github.rl_realhyper.kite/org.chromium.chrome.browser.kite.KitePageActivity t21} may eventually add a window when it finishes starting up. Will wait for 5000ms
+01-01 22:52:39.642 W/InputDispatcher(  525): Dispatching key to Window{2f558e7 u0 io.github.rl_realhyper.kite/org.chromium.chrome.browser.kite.KitePageActivity} even though there are other unprocessed events
+01-01 22:52:40.147 W/InputDispatcher(  525): Dispatching key to Window{2f558e7 u0 io.github.rl_realhyper.kite/org.chromium.chrome.browser.kite.KitePageActivity} even though there are other unprocessed events
+01-01 22:52:40.652 E/chromium( 8804): [ERROR:ui/gl/angle_platform_impl.cc:34] SurfaceEGL.cpp:261 (operator()): eglGetFrameTimestampsANDROID failed: 0x00003002
+01-01 22:52:40.814 E/chromium( 8804): [ERROR:ui/gl/angle_platform_impl.cc:34] SurfaceEGL.cpp:261 (operator()): eglGetFrameTimestampsANDROID failed: 0x00003002
+01-01 22:52:41.004 E/chromium( 8804): [ERROR:ui/gl/angle_platform_impl.cc:34] SurfaceEGL.cpp:261 (operator()): eglGetFrameTimestampsANDROID failed: 0x00003002
+01-01 22:52:41.096 E/chromium( 8804): [ERROR:ui/gl/angle_platform_impl.cc:34] SurfaceEGL.cpp:261 (operator()): eglGetFrameTimestampsANDROID failed: 0x00003002
+01-01 22:52:41.373 W/InputDispatcher(  525): Waiting because no window has focus but ActivityRecord{bcb80d0 u0 io.github.rl_realhyper.kite/org.chromium.chrome.browser.kite.KitePageActivity t21} may eventually add a window when it finishes starting up. Will wait for 5000ms
+01-01 22:52:41.408 E/chromium( 8804): [ERROR:ui/gl/angle_platform_impl.cc:34] SurfaceEGL.cpp:261 (operator()): eglGetFrameTimestampsANDROID failed: 0x00003002
+01-01 22:52:41.472 E/chromium( 8804): [ERROR:ui/gl/angle_platform_impl.cc:34] SurfaceEGL.cpp:261 (operator()): eglGetFrameTimestampsANDROID failed: 0x00003002
+01-01 22:52:43.100 W/ActivityManager(  525): Scheduling restart of crashed service io.github.rl_realhyper.kite/org.chromium.content.app.SandboxedProcessService0:1 in 1000ms for connection
+01-01 22:52:46.992 W/ActivityTaskManager(  525): Force removing ActivityRecord{bcb80d0 u0 io.github.rl_realhyper.kite/org.chromium.chrome.browser.kite.KitePageActivity t21 f}}: app died, no saved state
+01-01 22:52:46.995 W/ActivityTaskManager(  525): Force removing ActivityRecord{2a10821 u0 io.github.rl_realhyper.kite/org.chromium.chrome.browser.ChromeTabbedActivity t21 f}}: app died, no saved state
+01-01 22:52:47.442 W/Monkey  ( 9571): args: [-p, io.github.rl_realhyper.kite, --pct-syskeys, 0, -c, android.intent.category.LAUNCHER, 1]
+01-01 22:52:47.442 W/Monkey  ( 9571):  arg: "io.github.rl_realhyper.kite"
+01-01 22:52:47.442 W/Monkey  ( 9571): data="io.github.rl_realhyper.kite"
+01-01 22:52:47.653 E/cr_ChromiumAndroidLinker( 9594): AndroidDlopenExt: android_dlopen_ext: dlopen failed: reserved address space 69632000 smaller than 270958592 bytes needed for "/data/app/~~SdR_5RD7QkIqmLa18KfC8w==/io.github.rl_realhyper.kite-SxMuReNn7T4qn6jXuRzElg==/base.apk!/lib/x86_64/libchrome.so"
+01-01 22:52:47.653 E/cr_ChromiumAndroidLinker( 9594): LoadWithDlopenExt: android_dlopen_ext() error
+01-01 22:52:47.653 E/cr_ChromiumAndroidLinker( 9594): LoadLibrary: Failed to load native library: libchrome.so
+01-01 22:52:47.653 E/cr_Linker( 9594): Unable to load with Linker, using the system linker instead
+01-01 22:52:47.853 W/cr_ActivityDispatcher( 9594): CustomTabsIntent#shouldAlwaysUseBrowserUI() = false
+01-01 22:52:47.894 W/cr_ActivityDispatcher( 9594): CustomTabsIntent#shouldAlwaysUseBrowserUI() = false
+01-01 22:52:48.024 W/cr_ActivityDispatcher( 9594): CustomTabsIntent#shouldAlwaysUseBrowserUI() = false
+01-01 22:52:48.026 W/cr_PartnerCustomize( 9594): Partner homepage must be HTTP(S) or NewTabPage. Got invalid URL ""
+01-01 22:52:48.710 W/GooglePlayServicesUtil( 9594): Google Play services out of date for io.github.rl_realhyper.kite.  Requires 202990000 but found 201817023
+01-01 22:52:48.733 E/cr_ChromiumAndroidLinker( 9672): ReserveAddressWithHint: Address range starting at 0x7cbebf222000 was not free to use
+01-01 22:52:48.734 E/cr_ChromiumAndroidLinker( 9672): AndroidDlopenExt: android_dlopen_ext: dlopen failed: reserved address space 69632000 smaller than 270958592 bytes needed for "/data/app/~~SdR_5RD7QkIqmLa18KfC8w==/io.github.rl_realhyper.kite-SxMuReNn7T4qn6jXuRzElg==/base.apk!/lib/x86_64/libchrome.so"
+01-01 22:52:48.734 E/cr_ChromiumAndroidLinker( 9672): LoadWithDlopenExt: android_dlopen_ext() error
+01-01 22:52:48.734 E/cr_ChromiumAndroidLinker( 9672): LoadLibrary: Failed to load native library: libchrome.so
+01-01 22:52:48.734 E/cr_Linker( 9672): Unable to load library: libchrome.so
+01-01 22:52:48.734 W/cr_Linker( 9672): Failed to load native library with shared RELRO, retrying without
+01-01 22:52:48.859 E/chromium( 9672): [ERROR:ui/gl/angle_platform_impl.cc:34] renderergl_utils.cpp:647 (GenerateTextureFormatCaps): glGetInternalformativ generated error 0x00000500 for format 0x000081A7. Skipping multisample checks.
+01-01 22:52:48.923 W/chromium( 9594): [WARNING:net/cert/ev_root_ca_metadata.cc:99] Not implemented
+01-01 22:52:48.925 E/chromium( 9672): [ERROR:ui/gl/egl_util.cc:92] EGL Driver message (Error) eglDestroyContext: eglMakeCurrent failed
+01-01 22:52:48.925 E/chromium( 9672): [ERROR:ui/gl/gl_context_egl.cc:418] eglDestroyContext failed with error EGL_BAD_MATCH
+01-01 22:52:49.010 E/chromium( 9672): [ERROR:ui/gl/angle_platform_impl.cc:34] renderergl_utils.cpp:647 (GenerateTextureFormatCaps): glGetInternalformativ generated error 0x00000500 for format 0x000081A7. Skipping multisample checks.
+01-01 22:52:49.727 W/chromium( 9594): [WARNING:net/cert/ev_root_ca_metadata.cc:99] Not implemented
+01-01 22:52:49.840 W/chromium( 9672): [WARNING:ui/gl/angle_platform_impl.cc:39] ProgramGL.cpp:844 (checkLinkStatus): Program link or binary loading failed with no info log.
+01-01 22:52:50.231 W/chromium( 9672): [WARNING:ui/gl/angle_platform_impl.cc:39] ProgramGL.cpp:844 (checkLinkStatus): Program link or binary loading failed with no info log.
+01-01 22:52:50.299 W/chromium( 9672): [WARNING:ui/gl/angle_platform_impl.cc:39] ProgramGL.cpp:844 (checkLinkStatus): Program link or binary loading failed with no info log.
+01-01 22:52:50.300 W/chromium( 9672): [WARNING:ui/gl/angle_platform_impl.cc:39] ProgramGL.cpp:844 (checkLinkStatus): Program link or binary loading failed with no info log.
+01-01 22:52:50.309 W/chromium( 9672): [WARNING:ui/gl/angle_platform_impl.cc:39] ProgramGL.cpp:844 (checkLinkStatus): Program link or binary loading failed with no info log.
+01-01 22:52:50.309 W/chromium( 9672): [WARNING:ui/gl/angle_platform_impl.cc:39] ProgramGL.cpp:844 (checkLinkStatus): Program link or binary loading failed with no info log.
+01-01 22:52:50.316 W/chromium( 9672): [WARNING:ui/gl/angle_platform_impl.cc:39] ProgramGL.cpp:844 (checkLinkStatus): Program link or binary loading failed with no info log.
+01-01 22:52:50.322 W/chromium( 9672): [WARNING:ui/gl/angle_platform_impl.cc:39] ProgramGL.cpp:844 (checkLinkStatus): Program link or binary loading failed with no info log.
+01-01 22:52:50.325 W/chromium( 9672): [WARNING:ui/gl/angle_platform_impl.cc:39] ProgramGL.cpp:844 (checkLinkStatus): Program link or binary loading failed with no info log.
+01-01 22:52:50.331 W/chromium( 9672): [WARNING:ui/gl/angle_platform_impl.cc:39] ProgramGL.cpp:844 (checkLinkStatus): Program link or binary loading failed with no info log.
+01-01 22:52:50.337 W/chromium( 9672): [WARNING:ui/gl/angle_platform_impl.cc:39] ProgramGL.cpp:844 (checkLinkStatus): Program link or binary loading failed with no info log.
+01-01 22:52:50.338 W/chromium( 9672): [WARNING:ui/gl/angle_platform_impl.cc:39] ProgramGL.cpp:844 (checkLinkStatus): Program link or binary loading failed with no info log.
+01-01 22:52:50.345 W/chromium( 9672): [WARNING:ui/gl/angle_platform_impl.cc:39] ProgramGL.cpp:844 (checkLinkStatus): Program link or binary loading failed with no info log.
+01-01 22:52:50.348 W/chromium( 9672): [WARNING:ui/gl/angle_platform_impl.cc:39] ProgramGL.cpp:844 (checkLinkStatus): Program link or binary loading failed with no info log.
+01-01 22:52:50.361 W/chromium( 9672): [WARNING:ui/gl/angle_platform_impl.cc:39] ProgramGL.cpp:844 (checkLinkStatus): Program link or binary loading failed with no info log.
+01-01 22:52:50.365 W/chromium( 9672): [WARNING:ui/gl/angle_platform_impl.cc:39] ProgramGL.cpp:844 (checkLinkStatus): Program link or binary loading failed with no info log.
+01-01 22:52:50.369 W/chromium( 9672): [WARNING:ui/gl/angle_platform_impl.cc:39] ProgramGL.cpp:844 (checkLinkStatus): Program link or binary loading failed with no info log.
+01-01 22:52:50.373 W/chromium( 9672): [WARNING:ui/gl/angle_platform_impl.cc:39] ProgramGL.cpp:844 (checkLinkStatus): Program link or binary loading failed with no info log.
+01-01 22:52:50.508 W/chromium( 9672): [WARNING:ui/gl/angle_platform_impl.cc:39] ProgramGL.cpp:844 (checkLinkStatus): Program link or binary loading failed with no info log.
+01-01 22:52:51.016 W/chromium( 9672): [WARNING:ui/gl/angle_platform_impl.cc:39] ProgramGL.cpp:844 (checkLinkStatus): Program link or binary loading failed with no info log.
+01-01 22:52:51.137 W/chromium( 9672): [WARNING:ui/gl/angle_platform_impl.cc:39] ProgramGL.cpp:844 (checkLinkStatus): Program link or binary loading failed with no info log.
+01-01 22:52:51.685 E/cr_PartnerBMReader( 9594): ATTENTION: not using partner bookmarks as none were provided
+01-01 22:52:51.686 W/cr_SegmentationPlatform( 9594): Signal type not found: 16
+01-01 22:52:54.275 W/ActivityTaskManager(  525): Force removing ActivityRecord{ce225b8 u0 io.github.rl_realhyper.kite/com.google.android.apps.chrome.Main t23 f}}: app died, no saved state
+01-01 22:52:54.664 E/cr_ChromiumAndroidLinker( 9793): AndroidDlopenExt: android_dlopen_ext: dlopen failed: reserved address space 69632000 smaller than 270958592 bytes needed for "/data/app/~~SdR_5RD7QkIqmLa18KfC8w==/io.github.rl_realhyper.kite-SxMuReNn7T4qn6jXuRzElg==/base.apk!/lib/x86_64/libchrome.so"
+01-01 22:52:54.664 E/cr_ChromiumAndroidLinker( 9793): LoadWithDlopenExt: android_dlopen_ext() error
+01-01 22:52:54.664 E/cr_ChromiumAndroidLinker( 9793): LoadLibrary: Failed to load native library: libchrome.so
+01-01 22:52:54.664 E/cr_Linker( 9793): Unable to load with Linker, using the system linker instead
+01-01 22:52:54.845 W/cr_ActivityDispatcher( 9793): CustomTabsIntent#shouldAlwaysUseBrowserUI() = false
+01-01 22:52:54.846 W/cr_PartnerCustomize( 9793): Partner homepage must be HTTP(S) or NewTabPage. Got invalid URL ""
+01-01 22:52:54.846 W/cr_ActivityDispatcher( 9793): CustomTabsIntent#shouldAlwaysUseBrowserUI() = false
+01-01 22:52:54.909 W/cr_ActivityDispatcher( 9793): CustomTabsIntent#shouldAlwaysUseBrowserUI() = false
+01-01 22:52:54.949 W/cr_ActivityDispatcher( 9793): CustomTabsIntent#shouldAlwaysUseBrowserUI() = false
+01-01 22:52:55.114 W/cr_ActivityDispatcher( 9793): CustomTabsIntent#shouldAlwaysUseBrowserUI() = false
+01-01 22:52:55.893 W/GooglePlayServicesUtil( 9793): Google Play services out of date for io.github.rl_realhyper.kite.  Requires 202990000 but found 201817023
+01-01 22:52:55.912 E/cr_ChromiumAndroidLinker( 9872): ReserveAddressWithHint: Address range starting at 0x7cbebf0c6000 was not free to use
+01-01 22:52:55.912 E/cr_ChromiumAndroidLinker( 9872): AndroidDlopenExt: android_dlopen_ext: dlopen failed: reserved address space 69632000 smaller than 270958592 bytes needed for "/data/app/~~SdR_5RD7QkIqmLa18KfC8w==/io.github.rl_realhyper.kite-SxMuReNn7T4qn6jXuRzElg==/base.apk!/lib/x86_64/libchrome.so"
+01-01 22:52:55.912 E/cr_ChromiumAndroidLinker( 9872): LoadWithDlopenExt: android_dlopen_ext() error
+01-01 22:52:55.912 E/cr_ChromiumAndroidLinker( 9872): LoadLibrary: Failed to load native library: libchrome.so
+01-01 22:52:55.912 E/cr_Linker( 9872): Unable to load library: libchrome.so
+01-01 22:52:55.912 W/cr_Linker( 9872): Failed to load native library with shared RELRO, retrying without
+01-01 22:52:56.037 E/chromium( 9872): [ERROR:ui/gl/angle_platform_impl.cc:34] renderergl_utils.cpp:647 (GenerateTextureFormatCaps): glGetInternalformativ generated error 0x00000500 for format 0x000081A7. Skipping multisample checks.
+01-01 22:52:56.096 E/chromium( 9872): [ERROR:ui/gl/egl_util.cc:92] EGL Driver message (Error) eglDestroyContext: eglMakeCurrent failed
+01-01 22:52:56.096 E/chromium( 9872): [ERROR:ui/gl/gl_context_egl.cc:418] eglDestroyContext failed with error EGL_BAD_MATCH
+01-01 22:52:56.189 E/chromium( 9872): [ERROR:ui/gl/angle_platform_impl.cc:34] renderergl_utils.cpp:647 (GenerateTextureFormatCaps): glGetInternalformativ generated error 0x00000500 for format 0x000081A7. Skipping multisample checks.
+01-01 22:52:56.854 W/chromium( 9872): [WARNING:ui/gl/angle_platform_impl.cc:39] ProgramGL.cpp:844 (checkLinkStatus): Program link or binary loading failed with no info log.
+01-01 22:52:56.901 W/chromium( 9872): [WARNING:ui/gl/angle_platform_impl.cc:39] ProgramGL.cpp:844 (checkLinkStatus): Program link or binary loading failed with no info log.
+01-01 22:52:57.489 W/chromium( 9872): [WARNING:ui/gl/angle_platform_impl.cc:39] ProgramGL.cpp:844 (checkLinkStatus): Program link or binary loading failed with no info log.
+01-01 22:52:57.545 W/chromium( 9872): [WARNING:ui/gl/angle_platform_impl.cc:39] ProgramGL.cpp:844 (checkLinkStatus): Program link or binary loading failed with no info log.
+01-01 22:52:57.582 W/chromium( 9872): [WARNING:ui/gl/angle_platform_impl.cc:39] ProgramGL.cpp:844 (checkLinkStatus): Program link or binary loading failed with no info log.
+01-01 22:52:58.063 E/cr_PartnerBMReader( 9793): ATTENTION: not using partner bookmarks as none were provided
+01-01 22:52:58.064 W/cr_SegmentationPlatform( 9793): Signal type not found: 16
+01-01 22:53:01.160 W/Monkey  ( 9960): args: [-p, io.github.rl_realhyper.kite, -s, 77, --throttle, 60, --pct-syskeys, 0, --pct-anyevent, 0, --pct-appswitch, 4, --ignore-crashes, --ignore-timeouts, --ignore-security-exceptions, 3000]
+01-01 22:53:01.161 W/Monkey  ( 9960):  arg: "io.github.rl_realhyper.kite"
+01-01 22:53:01.161 W/Monkey  ( 9960): data="io.github.rl_realhyper.kite"
+01-01 22:53:01.553 W/InputDispatcher(  525): Waiting because no window has focus but ActivityRecord{b8d224f u0 io.github.rl_realhyper.kite/org.chromium.chrome.browser.ChromeTabbedActivity t25} may eventually add a window when it finishes starting up. Will wait for 5000ms
+01-01 22:53:01.981 W/InputDispatcher(  525): Waiting because no window has focus but ActivityRecord{b8d224f u0 io.github.rl_realhyper.kite/org.chromium.chrome.browser.ChromeTabbedActivity t25} may eventually add a window when it finishes starting up. Will wait for 5000ms
+01-01 22:53:04.410 W/InputDispatcher(  525): Waiting because no window has focus but ActivityRecord{b8d224f u0 io.github.rl_realhyper.kite/org.chromium.chrome.browser.ChromeTabbedActivity t25} may eventually add a window when it finishes starting up. Will wait for 5000ms
+01-01 22:53:04.605 W/InputDispatcher(  525): Dispatching key to Window{3124dd3 u0 io.github.rl_realhyper.kite/org.chromium.chrome.browser.ChromeTabbedActivity} even though there are other unprocessed events
+01-01 22:53:05.145 W/InputDispatcher(  525): Dispatching key to Window{3124dd3 u0 io.github.rl_realhyper.kite/org.chromium.chrome.browser.ChromeTabbedActivity} even though there are other unprocessed events
+01-01 22:53:05.756 W/InputDispatcher(  525): Waiting because no window has focus but ActivityRecord{b8d224f u0 io.github.rl_realhyper.kite/org.chromium.chrome.browser.ChromeTabbedActivity t25} may eventually add a window when it finishes starting up. Will wait for 5000ms
+01-01 22:53:06.338 W/InputDispatcher(  525): Dispatching key to Window{ba182da u0 io.github.rl_realhyper.kite/org.chromium.chrome.browser.ChromeTabbedActivity} even though there are other unprocessed events
+01-01 22:53:07.358 W/InputDispatcher(  525): Dispatching key to Window{ba182da u0 io.github.rl_realhyper.kite/org.chromium.chrome.browser.ChromeTabbedActivity} even though there are other unprocessed events
+01-01 22:53:09.245 W/InputDispatcher(  525): Dispatching key to Window{ba182da u0 io.github.rl_realhyper.kite/org.chromium.chrome.browser.ChromeTabbedActivity} even though there are other unprocessed events
+01-01 22:53:09.376 W/InputDispatcher(  525): Window Window{ba182da u0 io.github.rl_realhyper.kite/org.chromium.chrome.browser.ChromeTabbedActivity} already unregistered input channel
+01-01 22:53:09.377 W/InputDispatcher(  525): Window Window{ba182da u0 io.github.rl_realhyper.kite/org.chromium.chrome.browser.ChromeTabbedActivity} already unregistered input channel
+01-01 22:53:09.437 W/InputDispatcher(  525): Waiting because no window has focus but ActivityRecord{b8d224f u0 io.github.rl_realhyper.kite/org.chromium.chrome.browser.ChromeTabbedActivity t25} may eventually add a window when it finishes starting up. Will wait for 5000ms
+01-01 22:53:10.395 W/InputDispatcher(  525): Waiting because no window has focus but ActivityRecord{b8d224f u0 io.github.rl_realhyper.kite/org.chromium.chrome.browser.ChromeTabbedActivity t25} may eventually add a window when it finishes starting up. Will wait for 5000ms
+01-01 22:53:10.892 W/chromium( 9872): [WARNING:ui/gl/angle_platform_impl.cc:39] ProgramGL.cpp:844 (checkLinkStatus): Program link or binary loading failed with no info log.
+01-01 22:53:11.648 W/chromium( 9872): [WARNING:ui/gl/angle_platform_impl.cc:39] ProgramGL.cpp:844 (checkLinkStatus): Program link or binary loading failed with no info log.
+01-01 22:53:11.932 W/chromium( 9872): [WARNING:ui/gl/angle_platform_impl.cc:39] ProgramGL.cpp:844 (checkLinkStatus): Program link or binary loading failed with no info log.
+01-01 22:53:12.384 W/chromium( 9872): [WARNING:ui/gl/angle_platform_impl.cc:39] ProgramGL.cpp:844 (checkLinkStatus): Program link or binary loading failed with no info log.
+01-01 22:53:12.385 W/InputDispatcher(  525): Waiting because no window has focus but ActivityRecord{b8d224f u0 io.github.rl_realhyper.kite/org.chromium.chrome.browser.ChromeTabbedActivity t25} may eventually add a window when it finishes starting up. Will wait for 5000ms
+01-01 22:53:12.662 W/chromium( 9872): [WARNING:ui/gl/angle_platform_impl.cc:39] ProgramGL.cpp:844 (checkLinkStatus): Program link or binary loading failed with no info log.
+01-01 22:53:12.917 W/chromium( 9872): [WARNING:ui/gl/angle_platform_impl.cc:39] ProgramGL.cpp:844 (checkLinkStatus): Program link or binary loading failed with no info log.
+01-01 22:53:13.463 W/chromium( 9872): [WARNING:ui/gl/angle_platform_impl.cc:39] ProgramGL.cpp:844 (checkLinkStatus): Program link or binary loading failed with no info log.
+01-01 22:53:14.248 W/chromium( 9872): [WARNING:ui/gl/angle_platform_impl.cc:39] ProgramGL.cpp:844 (checkLinkStatus): Program link or binary loading failed with no info log.
+01-01 22:53:15.042 W/chromium( 9872): [WARNING:ui/gl/angle_platform_impl.cc:39] ProgramGL.cpp:844 (checkLinkStatus): Program link or binary loading failed with no info log.
+01-01 22:53:15.487 W/InputDispatcher(  525): Waiting because no window has focus but ActivityRecord{b8d224f u0 io.github.rl_realhyper.kite/org.chromium.chrome.browser.ChromeTabbedActivity t25} may eventually add a window when it finishes starting up. Will wait for 5000ms
+01-01 22:53:15.911 W/chromium( 9872): [WARNING:ui/gl/angle_platform_impl.cc:39] ProgramGL.cpp:844 (checkLinkStatus): Program link or binary loading failed with no info log.
+01-01 22:53:15.965 W/InputDispatcher(  525): Dispatching key to Window{dd2dad4 u0 io.github.rl_realhyper.kite/org.chromium.chrome.browser.ChromeTabbedActivity} even though there are other unprocessed events
+01-01 22:53:16.162 W/InputDispatcher(  525): Waiting because no window has focus but ActivityRecord{b8d224f u0 io.github.rl_realhyper.kite/org.chromium.chrome.browser.ChromeTabbedActivity t25} may eventually add a window when it finishes starting up. Will wait for 5000ms
+01-01 22:53:17.179 W/chromium( 9872): [WARNING:ui/gl/angle_platform_impl.cc:39] ProgramGL.cpp:844 (checkLinkStatus): Program link or binary loading failed with no info log.
+01-01 22:53:18.013 W/chromium( 9872): [WARNING:ui/gl/angle_platform_impl.cc:39] ProgramGL.cpp:844 (checkLinkStatus): Program link or binary loading failed with no info log.
+01-01 22:53:18.547 W/chromium( 9872): [WARNING:ui/gl/angle_platform_impl.cc:39] ProgramGL.cpp:844 (checkLinkStatus): Program link or binary loading failed with no info log.
+01-01 22:53:18.787 W/InputDispatcher(  525): Waiting because no window has focus but ActivityRecord{b8d224f u0 io.github.rl_realhyper.kite/org.chromium.chrome.browser.ChromeTabbedActivity t25} may eventually add a window when it finishes starting up. Will wait for 5000ms
+01-01 22:53:19.054 W/chromium( 9872): [WARNING:ui/gl/angle_platform_impl.cc:39] ProgramGL.cpp:844 (checkLinkStatus): Program link or binary loading failed with no info log.
+01-01 22:53:19.225 W/chromium( 9872): [WARNING:ui/gl/angle_platform_impl.cc:39] ProgramGL.cpp:844 (checkLinkStatus): Program link or binary loading failed with no info log.
+01-01 22:53:19.520 W/chromium( 9872): [WARNING:ui/gl/angle_platform_impl.cc:39] ProgramGL.cpp:844 (checkLinkStatus): Program link or binary loading failed with no info log.
+01-01 22:53:19.877 W/InputDispatcher(  525): Dispatching key to Window{3124dd3 u0 io.github.rl_realhyper.kite/org.chromium.chrome.browser.ChromeTabbedActivity} even though there are other unprocessed events
+01-01 22:53:20.379 W/InputDispatcher(  525): Dispatching key to Window{3124dd3 u0 io.github.rl_realhyper.kite/org.chromium.chrome.browser.ChromeTabbedActivity} even though there are other unprocessed events
+01-01 22:53:20.815 W/chromium( 9872): [WARNING:ui/gl/angle_platform_impl.cc:39] ProgramGL.cpp:844 (checkLinkStatus): Program link or binary loading failed with no info log.
+01-01 22:53:20.943 W/InputDispatcher(  525): Dispatching key to Window{3124dd3 u0 io.github.rl_realhyper.kite/org.chromium.chrome.browser.ChromeTabbedActivity} even though there are other unprocessed events
+01-01 22:53:21.077 W/chromium( 9872): [WARNING:ui/gl/angle_platform_impl.cc:39] ProgramGL.cpp:844 (checkLinkStatus): Program link or binary loading failed with no info log.
+01-01 22:53:21.446 W/InputDispatcher(  525): Dispatching key to Window{3124dd3 u0 io.github.rl_realhyper.kite/org.chromium.chrome.browser.ChromeTabbedActivity} even though there are other unprocessed events
+01-01 22:53:22.016 W/InputDispatcher(  525): Dispatching key to Window{3124dd3 u0 io.github.rl_realhyper.kite/org.chromium.chrome.browser.ChromeTabbedActivity} even though there are other unprocessed events
+01-01 22:53:22.518 W/InputDispatcher(  525): Dispatching key to Window{3124dd3 u0 io.github.rl_realhyper.kite/org.chromium.chrome.browser.ChromeTabbedActivity} even though there are other unprocessed events
+01-01 22:53:23.171 W/InputDispatcher(  525): Dispatching key to Window{3124dd3 u0 io.github.rl_realhyper.kite/org.chromium.chrome.browser.ChromeTabbedActivity} even though there are other unprocessed events
+01-01 22:53:23.674 W/InputDispatcher(  525): Dispatching key to Window{3124dd3 u0 io.github.rl_realhyper.kite/org.chromium.chrome.browser.ChromeTabbedActivity} even though there are other unprocessed events
+01-01 22:53:24.235 W/InputDispatcher(  525): Dispatching key to Window{3124dd3 u0 io.github.rl_realhyper.kite/org.chromium.chrome.browser.ChromeTabbedActivity} even though there are other unprocessed events
+01-01 22:53:24.644 W/InputDispatcher(  525): Waiting because no window has focus but ActivityRecord{b8d224f u0 io.github.rl_realhyper.kite/org.chromium.chrome.browser.ChromeTabbedActivity t25} may eventually add a window when it finishes starting up. Will wait for 5000ms
+01-01 22:53:26.298 W/InputDispatcher(  525): Waiting because no window has focus but ActivityRecord{b8d224f u0 io.github.rl_realhyper.kite/org.chromium.chrome.browser.ChromeTabbedActivity t25} may eventually add a window when it finishes starting up. Will wait for 5000ms
+01-01 22:53:27.344 W/InputDispatcher(  525): Waiting because no window has focus but ActivityRecord{b8d224f u0 io.github.rl_realhyper.kite/org.chromium.chrome.browser.ChromeTabbedActivity t25} may eventually add a window when it finishes starting up. Will wait for 5000ms
+01-01 22:53:29.906 W/InputDispatcher(  525): Waiting because no window has focus but ActivityRecord{b8d224f u0 io.github.rl_realhyper.kite/org.chromium.chrome.browser.ChromeTabbedActivity t25} may eventually add a window when it finishes starting up. Will wait for 5000ms
+01-01 22:53:31.195 W/chromium( 9872): [WARNING:ui/gl/angle_platform_impl.cc:39] ProgramGL.cpp:844 (checkLinkStatus): Program link or binary loading failed with no info log.
+01-01 22:53:31.518 W/chromium( 9872): [WARNING:ui/gl/angle_platform_impl.cc:39] ProgramGL.cpp:844 (checkLinkStatus): Program link or binary loading failed with no info log.
+01-01 22:53:32.387 W/InputDispatcher(  525): Waiting because no window has focus but ActivityRecord{b8d224f u0 io.github.rl_realhyper.kite/org.chromium.chrome.browser.ChromeTabbedActivity t25} may eventually add a window when it finishes starting up. Will wait for 5000ms
+01-01 22:53:34.379 W/InputDispatcher(  525): Dispatching key to Window{3124dd3 u0 io.github.rl_realhyper.kite/org.chromium.chrome.browser.ChromeTabbedActivity} even though there are other unprocessed events
+01-01 22:53:34.407 W/InputDispatcher(  525): Waiting because no window has focus but ActivityRecord{b8d224f u0 io.github.rl_realhyper.kite/org.chromium.chrome.browser.ChromeTabbedActivity t25} may eventually add a window when it finishes starting up. Will wait for 5000ms
+01-01 22:53:38.953 W/InputDispatcher(  525): Waiting because no window has focus but ActivityRecord{b8d224f u0 io.github.rl_realhyper.kite/org.chromium.chrome.browser.ChromeTabbedActivity t25} may eventually add a window when it finishes starting up. Will wait for 5000ms
+01-01 22:53:39.318 W/InputDispatcher(  525): Waiting because no window has focus but ActivityRecord{b8d224f u0 io.github.rl_realhyper.kite/org.chromium.chrome.browser.ChromeTabbedActivity t25} may eventually add a window when it finishes starting up. Will wait for 5000ms
+01-01 22:53:40.909 W/InputDispatcher(  525): Waiting because no window has focus but ActivityRecord{b8d224f u0 io.github.rl_realhyper.kite/org.chromium.chrome.browser.ChromeTabbedActivity t25} may eventually add a window when it finishes starting up. Will wait for 5000ms
+01-01 22:53:41.892 W/InputDispatcher(  525): Waiting because no window has focus but ActivityRecord{b8d224f u0 io.github.rl_realhyper.kite/org.chromium.chrome.browser.ChromeTabbedActivity t25} may eventually add a window when it finishes starting up. Will wait for 5000ms
+01-01 22:53:44.339 W/InputDispatcher(  525): Waiting because no window has focus but ActivityRecord{b8d224f u0 io.github.rl_realhyper.kite/org.chromium.chrome.browser.ChromeTabbedActivity t25} may eventually add a window when it finishes starting up. Will wait for 5000ms
+01-01 22:53:45.307 W/InputDispatcher(  525): Window Window{f549644 u0 io.github.rl_realhyper.kite/org.chromium.chrome.browser.ChromeTabbedActivity} already unregistered input channel
+01-01 22:53:45.311 W/InputEventReceiver( 9793): Failed to send finished signal on channel 'f549644 io.github.rl_realhyper.kite/org.chromium.chrome.browser.ChromeTabbedActivity (client)'.  status=-32
+01-01 22:53:45.313 W/InputDispatcher(  525): Window Window{f549644 u0 io.github.rl_realhyper.kite/org.chromium.chrome.browser.ChromeTabbedActivity} already unregistered input channel
+01-01 22:53:45.812 W/InputDispatcher(  525): Waiting because no window has focus but ActivityRecord{b8d224f u0 io.github.rl_realhyper.kite/org.chromium.chrome.browser.ChromeTabbedActivity t25} may eventually add a window when it finishes starting up. Will wait for 5000ms
+01-01 22:53:47.527 W/InputDispatcher(  525): Waiting because no window has focus but ActivityRecord{b8d224f u0 io.github.rl_realhyper.kite/org.chromium.chrome.browser.ChromeTabbedActivity t25} may eventually add a window when it finishes starting up. Will wait for 5000ms
+01-01 22:53:48.135 W/InputDispatcher(  525): Waiting because no window has focus but ActivityRecord{b8d224f u0 io.github.rl_realhyper.kite/org.chromium.chrome.browser.ChromeTabbedActivity t25} may eventually add a window when it finishes starting up. Will wait for 5000ms
+01-01 22:53:48.490 W/InputDispatcher(  525): Dispatching key to Window{c67743d u0 io.github.rl_realhyper.kite/org.chromium.chrome.browser.ChromeTabbedActivity} even though there are other unprocessed events
+01-01 22:53:48.553 W/InputDispatcher(  525): Waiting because no window has focus but ActivityRecord{b8d224f u0 io.github.rl_realhyper.kite/org.chromium.chrome.browser.ChromeTabbedActivity t25} may eventually add a window when it finishes starting up. Will wait for 5000ms
+01-01 22:53:49.852 W/InputDispatcher(  525): Waiting because no window has focus but ActivityRecord{b8d224f u0 io.github.rl_realhyper.kite/org.chromium.chrome.browser.ChromeTabbedActivity t25} may eventually add a window when it finishes starting up. Will wait for 5000ms
+01-01 22:53:50.381 W/InputDispatcher(  525): Waiting because no window has focus but ActivityRecord{b8d224f u0 io.github.rl_realhyper.kite/org.chromium.chrome.browser.ChromeTabbedActivity t25} may eventually add a window when it finishes starting up. Will wait for 5000ms
+01-01 22:53:50.719 W/InputDispatcher(  525): Waiting because no window has focus but ActivityRecord{b8d224f u0 io.github.rl_realhyper.kite/org.chromium.chrome.browser.ChromeTabbedActivity t25} may eventually add a window when it finishes starting up. Will wait for 5000ms
+01-01 22:53:52.438 W/InputDispatcher(  525): Waiting because no window has focus but ActivityRecord{b8d224f u0 io.github.rl_realhyper.kite/org.chromium.chrome.browser.ChromeTabbedActivity t25} may eventually add a window when it finishes starting up. Will wait for 5000ms
+01-01 22:53:53.741 W/InputDispatcher(  525): Waiting because no window has focus but ActivityRecord{b8d224f u0 io.github.rl_realhyper.kite/org.chromium.chrome.browser.ChromeTabbedActivity t25} may eventually add a window when it finishes starting up. Will wait for 5000ms
+01-01 22:53:54.919 W/cr_DownloadFgsm( 9793): startAndBindService
+01-01 22:53:55.072 W/MediaProvider( 1781): Ignoring mutation of date_expires from io.github.rl_realhyper.kite
+01-01 22:53:55.519 W/InputDispatcher(  525): Dispatching key to Window{3124dd3 u0 io.github.rl_realhyper.kite/org.chromium.chrome.browser.ChromeTabbedActivity} even though there are other unprocessed events
+01-01 22:53:56.018 W/cr_DownloadCm( 9793): updateDownloadStatus status: 2, id: 1000002
+01-01 22:53:56.022 W/cr_DownloadFgsm( 9793): onServiceConnected
+01-01 22:53:56.022 W/cr_DownloadFgsm( 9793): Starting service with type 2
+01-01 22:53:56.022 W/cr_DownloadFgsm( 9793): startOrUpdateForegroundService id: 1000002, startForeground() Called: false
+01-01 22:53:56.022 W/cr_DownloadFg( 9793): startOrUpdateForegroundService new: 1000002, old: -1, kill old: false
+01-01 22:53:56.022 W/cr_DownloadFg( 9793): startForegroundInternal id: 1000002
+01-01 22:53:56.038 W/cr_DownloadFgsm( 9793): Delaying call to stopAndUnbindService.
+01-01 22:53:56.038 W/cr_BkgrdTaskJS( 9793): Starting background task (jobId=77)
+01-01 22:53:56.176 W/cr_BkgrdTaskJS( 9793): Stopping background task (jobId=77)
+01-01 22:53:56.176 W/cr_BkgrdTaskJS( 9793): Failed to stop job, because job with job id 77 does not exist.
+01-01 22:53:56.238 W/cr_DownloadFgsm( 9793): Checking if delayed stopAndUnbindService needs to be resolved.
+01-01 22:53:56.238 W/cr_DownloadFgsm( 9793): stopAndUnbindService status: 2
+01-01 22:53:56.238 W/cr_DownloadFg( 9793): stopDownloadForegroundService status: 1, id: 1000002
+01-01 22:53:56.238 W/cr_DownloadFg( 9793): stopForegroundInternal flags: 2
+01-01 22:53:56.241 W/cr_DownloadFgsm( 9793): Done checking if delayed stopAndUnbindService needs to be resolved.
+01-01 22:53:57.089 W/InputDispatcher(  525): Waiting because no window has focus but ActivityRecord{b8d224f u0 io.github.rl_realhyper.kite/org.chromium.chrome.browser.ChromeTabbedActivity t25} may eventually add a window when it finishes starting up. Will wait for 5000ms
+01-01 22:53:58.750 W/InputDispatcher(  525): Waiting because no window has focus but ActivityRecord{b8d224f u0 io.github.rl_realhyper.kite/org.chromium.chrome.browser.ChromeTabbedActivity t25} may eventually add a window when it finishes starting up. Will wait for 5000ms
+01-01 22:54:00.430 W/InputDispatcher(  525): Waiting because no window has focus but ActivityRecord{b8d224f u0 io.github.rl_realhyper.kite/org.chromium.chrome.browser.ChromeTabbedActivity t25} may eventually add a window when it finishes starting up. Will wait for 5000ms
+01-01 22:54:02.756 W/InputDispatcher(  525): Waiting because no window has focus but ActivityRecord{b8d224f u0 io.github.rl_realhyper.kite/org.chromium.chrome.browser.ChromeTabbedActivity t25} may eventually add a window when it finishes starting up. Will wait for 5000ms
+01-01 22:54:10.579 W/InputDispatcher(  525): Dispatching key to Window{3124dd3 u0 io.github.rl_realhyper.kite/org.chromium.chrome.browser.ChromeTabbedActivity} even though there are other unprocessed events
+01-01 22:54:12.274 W/InputDispatcher(  525): Waiting because no window has focus but ActivityRecord{b8d224f u0 io.github.rl_realhyper.kite/org.chromium.chrome.browser.ChromeTabbedActivity t25} may eventually add a window when it finishes starting up. Will wait for 5000ms
+01-01 22:54:13.775 W/InputDispatcher(  525): Dispatching key to Window{3124dd3 u0 io.github.rl_realhyper.kite/org.chromium.chrome.browser.ChromeTabbedActivity} even though there are other unprocessed events
+01-01 22:54:16.195 W/InputDispatcher(  525): Waiting because no window has focus but ActivityRecord{b8d224f u0 io.github.rl_realhyper.kite/org.chromium.chrome.browser.ChromeTabbedActivity t25} may eventually add a window when it finishes starting up. Will wait for 5000ms
+01-01 22:54:19.487 W/InputDispatcher(  525): Waiting because no window has focus but ActivityRecord{b8d224f u0 io.github.rl_realhyper.kite/org.chromium.chrome.browser.ChromeTabbedActivity t25} may eventually add a window when it finishes starting up. Will wait for 5000ms
+01-01 22:54:19.818 W/InputDispatcher(  525): Dispatching key to Window{3124dd3 u0 io.github.rl_realhyper.kite/org.chromium.chrome.browser.ChromeTabbedActivity} even though there are other unprocessed events
+01-01 22:54:21.591 W/cr_TopControlsStacker( 9793): [TopControlsPositioning] Height mismatch observed. [Expected] expectedHeight= 0 expectedMinHeight= 0 [Actual] actualHeight = 187 actualMinHeight= 0
+01-01 22:54:21.968 W/cr_TopControlsStacker( 9793): [TopControlsPositioning] Height mismatch observed. [Expected] expectedHeight= 187 expectedMinHeight= 0 [Actual] actualHeight = 0 actualMinHeight= 0
+01-01 22:54:22.711 W/InputDispatcher(  525): Dispatching key to Window{3124dd3 u0 io.github.rl_realhyper.kite/org.chromium.chrome.browser.ChromeTabbedActivity} even though there are other unprocessed events
+01-01 22:54:23.892 W/cr_SegmentationPlatform( 9793): Signal type not found: 16
+01-01 22:54:24.634 W/InputDispatcher(  525): Waiting because no window has focus but ActivityRecord{b8d224f u0 io.github.rl_realhyper.kite/org.chromium.chrome.browser.ChromeTabbedActivity t25} may eventually add a window when it finishes starting up. Will wait for 5000ms
+01-01 22:54:25.088 W/InputDispatcher(  525): Dispatching key to Window{ed38ece u0 io.github.rl_realhyper.kite/org.chromium.chrome.browser.ChromeTabbedActivity} even though there are other unprocessed events
+01-01 22:54:26.409 W/InputDispatcher(  525): Waiting because no window has focus but ActivityRecord{b8d224f u0 io.github.rl_realhyper.kite/org.chromium.chrome.browser.ChromeTabbedActivity t25} may eventually add a window when it finishes starting up. Will wait for 5000ms
+01-01 22:54:27.359 W/InputDispatcher(  525): Dispatching key to Window{3124dd3 u0 io.github.rl_realhyper.kite/org.chromium.chrome.browser.ChromeTabbedActivity} even though there are other unprocessed events
+01-01 22:54:28.436 W/InputDispatcher(  525): Waiting because no window has focus but ActivityRecord{b8d224f u0 io.github.rl_realhyper.kite/org.chromium.chrome.browser.ChromeTabbedActivity t25} may eventually add a window when it finishes starting up. Will wait for 5000ms
+01-01 22:54:31.012 W/InputDispatcher(  525): Window Window{82fa23e u0 io.github.rl_realhyper.kite/org.chromium.chrome.browser.ChromeTabbedActivity} already unregistered input channel
+01-01 22:54:31.013 W/InputDispatcher(  525): Window Window{82fa23e u0 io.github.rl_realhyper.kite/org.chromium.chrome.browser.ChromeTabbedActivity} already unregistered input channel
+01-01 22:54:31.150 W/InputDispatcher(  525): Window Window{82fa23e u0 io.github.rl_realhyper.kite/org.chromium.chrome.browser.ChromeTabbedActivity} already unregistered input channel
+01-01 22:54:31.162 W/InputDispatcher(  525): Window Window{82fa23e u0 io.github.rl_realhyper.kite/org.chromium.chrome.browser.ChromeTabbedActivity} already unregistered input channel
+01-01 22:54:31.715 W/InputDispatcher(  525): Waiting because no window has focus but ActivityRecord{b8d224f u0 io.github.rl_realhyper.kite/org.chromium.chrome.browser.ChromeTabbedActivity t25} may eventually add a window when it finishes starting up. Will wait for 5000ms
+01-01 22:54:32.881 W/ActivityTaskManager(  525): Activity top resumed state loss timeout for ActivityRecord{b8d224f u0 io.github.rl_realhyper.kite/org.chromium.chrome.browser.ChromeTabbedActivity t25}
+01-01 22:54:32.881 W/ActivityTaskManager(  525): Activity pause timeout for ActivityRecord{b8d224f u0 io.github.rl_realhyper.kite/org.chromium.chrome.browser.ChromeTabbedActivity t25}
+01-01 22:54:32.918 W/InputDispatcher(  525): Waiting because no window has focus but ActivityRecord{f58a174 u0 io.github.rl_realhyper.kite/org.chromium.chrome.browser.app.download.home.DownloadActivity t25} may eventually add a window when it finishes starting up. Will wait for 5000ms
+01-01 22:54:34.692 E/cr_CompositorSurfaceMgr( 9793): surfaceDestroyed format : 4
+01-01 22:54:35.450 W/InputDispatcher(  525): Waiting because no window has focus but ActivityRecord{aa17022 u0 io.github.rl_realhyper.kite/org.chromium.chrome.browser.customtabs.CustomTabActivity t25} may eventually add a window when it finishes starting up. Will wait for 5000ms
+01-01 22:54:35.499 W/cr_ActivityDispatcher( 9793): CustomTabsIntent#shouldAlwaysUseBrowserUI() = false
+01-01 22:54:35.574 W/cr_ContextualSearch( 9793): No manager!
+01-01 22:54:35.590 W/cr_ActivityDispatcher( 9793): CustomTabsIntent#shouldAlwaysUseBrowserUI() = false
+01-01 22:54:35.636 W/cr_ActivityDispatcher( 9793): CustomTabsIntent#shouldAlwaysUseBrowserUI() = false
+01-01 22:54:35.931 W/cr_ContextualSearch( 9793): Not allowed to be active! Checking reasons:
+01-01 22:54:35.931 W/cr_ContextualSearch( 9793): !isIncognito: true getFirstRunFlowComplete: true isForcedSigninShowing: false !isContextualSearchDisabled: true isDefaultSearchEngineGoogle: false !needToCheckForSearchEnginePromo: true !isRunningInCompatibilityMode: true !isShowingErrorPage: true isDeviceOnline: true
+01-01 22:54:37.102 W/cr_SegmentationPlatform( 9793): Signal type not found: 16
+01-01 22:54:38.025 W/InputDispatcher(  525): Waiting because no window has focus but ActivityRecord{aa17022 u0 io.github.rl_realhyper.kite/org.chromium.chrome.browser.customtabs.CustomTabActivity t25} may eventually add a window when it finishes starting up. Will wait for 5000ms
+01-01 22:54:39.178 W/cr_BotControlsStacker( 9793): Using mTotalHeight before initialization
+01-01 22:54:40.248 W/cr_ActivityDispatcher( 9793): CustomTabsIntent#shouldAlwaysUseBrowserUI() = false
+01-01 22:54:40.254 W/cr_PartnerCustomize( 9793): Partner homepage must be HTTP(S) or NewTabPage. Got invalid URL ""
+01-01 22:54:40.314 W/InputDispatcher(  525): Waiting because no window has focus but ActivityRecord{b8d224f u0 io.github.rl_realhyper.kite/org.chromium.chrome.browser.ChromeTabbedActivity t25} may eventually add a window when it finishes starting up. Will wait for 5000ms
+01-01 22:54:41.854 E/cr_CompositorSurfaceMgr( 9793): surfaceDestroyed format : 4
+01-01 22:54:42.109 W/cr_BotControlsStacker( 9793): Using mTotalHeight before initialization
+01-01 22:54:42.130 W/cr_ContextualSearch( 9793): Warning, the 0 state was aborted.
+01-01 22:54:44.151 W/InputDispatcher(  525): Waiting because no window has focus but ActivityRecord{b8d224f u0 io.github.rl_realhyper.kite/org.chromium.chrome.browser.ChromeTabbedActivity t25} may eventually add a window when it finishes starting up. Will wait for 5000ms
+01-01 22:54:45.577 W/InputDispatcher(  525): Waiting because no window has focus but ActivityRecord{b8d224f u0 io.github.rl_realhyper.kite/org.chromium.chrome.browser.ChromeTabbedActivity t25} may eventually add a window when it finishes starting up. Will wait for 5000ms
+01-01 22:54:46.016 W/InputDispatcher(  525): Waiting because no window has focus but ActivityRecord{b8d224f u0 io.github.rl_realhyper.kite/org.chromium.chrome.browser.ChromeTabbedActivity t25} may eventually add a window when it finishes starting up. Will wait for 5000ms
+01-01 22:54:47.758 W/InputDispatcher(  525): Waiting because no window has focus but ActivityRecord{b8d224f u0 io.github.rl_realhyper.kite/org.chromium.chrome.browser.ChromeTabbedActivity t25} may eventually add a window when it finishes starting up. Will wait for 5000ms
+01-01 22:54:48.721 W/InputDispatcher(  525): Waiting because no window has focus but ActivityRecord{b8d224f u0 io.github.rl_realhyper.kite/org.chromium.chrome.browser.ChromeTabbedActivity t25} may eventually add a window when it finishes starting up. Will wait for 5000ms
+01-01 22:54:51.353 W/InputDispatcher(  525): Waiting because no window has focus but ActivityRecord{b8d224f u0 io.github.rl_realhyper.kite/org.chromium.chrome.browser.ChromeTabbedActivity t25} may eventually add a window when it finishes starting up. Will wait for 5000ms
+01-01 22:54:52.933 W/InputDispatcher(  525): Waiting because no window has focus but ActivityRecord{b8d224f u0 io.github.rl_realhyper.kite/org.chromium.chrome.browser.ChromeTabbedActivity t25} may eventually add a window when it finishes starting up. Will wait for 5000ms
+01-01 22:54:53.753 W/InputDispatcher(  525): Waiting because no window has focus but ActivityRecord{b8d224f u0 io.github.rl_realhyper.kite/org.chromium.chrome.browser.ChromeTabbedActivity t25} may eventually add a window when it finishes starting up. Will wait for 5000ms
+01-01 22:54:57.555 W/InputDispatcher(  525): Dispatching key to Window{3124dd3 u0 io.github.rl_realhyper.kite/org.chromium.chrome.browser.ChromeTabbedActivity} even though there are other unprocessed events
+01-01 22:54:57.852 W/InputDispatcher(  525): Waiting because no window has focus but ActivityRecord{b8d224f u0 io.github.rl_realhyper.kite/org.chromium.chrome.browser.ChromeTabbedActivity t25} may eventually add a window when it finishes starting up. Will wait for 5000ms
+01-01 22:54:58.972 W/InputDispatcher(  525): Dispatching key to Window{3124dd3 u0 io.github.rl_realhyper.kite/org.chromium.chrome.browser.ChromeTabbedActivity} even though there are other unprocessed events
+01-01 22:54:59.988 W/InputDispatcher(  525): Waiting because no window has focus but ActivityRecord{b8d224f u0 io.github.rl_realhyper.kite/org.chromium.chrome.browser.ChromeTabbedActivity t25} may eventually add a window when it finishes starting up. Will wait for 5000ms
+01-01 22:55:01.108 W/cr_SegmentationPlatform( 9793): Signal type not found: 16
+01-01 22:55:03.520 W/InputDispatcher(  525): Waiting because no window has focus but ActivityRecord{b8d224f u0 io.github.rl_realhyper.kite/org.chromium.chrome.browser.ChromeTabbedActivity t25} may eventually add a window when it finishes starting up. Will wait for 5000ms
+01-01 22:55:04.157 W/InputDispatcher(  525): Waiting because no window has focus but ActivityRecord{b8d224f u0 io.github.rl_realhyper.kite/org.chromium.chrome.browser.ChromeTabbedActivity t25} may eventually add a window when it finishes starting up. Will wait for 5000ms
+01-01 22:55:04.496 W/InputEventReceiver( 9793): Failed to send finished signal on channel '3468ab6 io.github.rl_realhyper.kite/org.chromium.chrome.browser.ChromeTabbedActivity (client)'.  status=-32
+01-01 22:55:04.687 W/InputDispatcher(  525): Dispatching key to Window{3124dd3 u0 io.github.rl_realhyper.kite/org.chromium.chrome.browser.ChromeTabbedActivity} even though there are other unprocessed events
+01-01 22:55:05.075 W/InputDispatcher(  525): Waiting because no window has focus but ActivityRecord{b8d224f u0 io.github.rl_realhyper.kite/org.chromium.chrome.browser.ChromeTabbedActivity t25} may eventually add a window when it finishes starting up. Will wait for 5000ms
+01-01 22:55:08.300 W/InputDispatcher(  525): Waiting because no window has focus but ActivityRecord{b8d224f u0 io.github.rl_realhyper.kite/org.chromium.chrome.browser.ChromeTabbedActivity t25} may eventually add a window when it finishes starting up. Will wait for 5000ms
+01-01 22:55:10.611 W/InputDispatcher(  525): Waiting because no window has focus but ActivityRecord{b8d224f u0 io.github.rl_realhyper.kite/org.chromium.chrome.browser.ChromeTabbedActivity t25} may eventually add a window when it finishes starting up. Will wait for 5000ms
+01-01 22:55:11.560 W/InputDispatcher(  525): Waiting because no window has focus but ActivityRecord{b8d224f u0 io.github.rl_realhyper.kite/org.chromium.chrome.browser.ChromeTabbedActivity t25} may eventually add a window when it finishes starting up. Will wait for 5000ms
+01-01 22:55:13.702 W/InputDispatcher(  525): Waiting because no window has focus but ActivityRecord{b8d224f u0 io.github.rl_realhyper.kite/org.chromium.chrome.browser.ChromeTabbedActivity t25} may eventually add a window when it finishes starting up. Will wait for 5000ms
+01-01 22:55:15.689 W/InputDispatcher(  525): Waiting because no window has focus but ActivityRecord{b8d224f u0 io.github.rl_realhyper.kite/org.chromium.chrome.browser.ChromeTabbedActivity t25} may eventually add a window when it finishes starting up. Will wait for 5000ms
+01-01 22:55:18.440 W/InputDispatcher(  525): Waiting because no window has focus but ActivityRecord{b8d224f u0 io.github.rl_realhyper.kite/org.chromium.chrome.browser.ChromeTabbedActivity t25} may eventually add a window when it finishes starting up. Will wait for 5000ms
+01-01 22:55:18.702 W/InputDispatcher(  525): Waiting because no window has focus but ActivityRecord{b8d224f u0 io.github.rl_realhyper.kite/org.chromium.chrome.browser.ChromeTabbedActivity t25} may eventually add a window when it finishes starting up. Will wait for 5000ms
+01-01 22:55:19.172 W/InputDispatcher(  525): Waiting because no window has focus but ActivityRecord{b8d224f u0 io.github.rl_realhyper.kite/org.chromium.chrome.browser.ChromeTabbedActivity t25} may eventually add a window when it finishes starting up. Will wait for 5000ms
+01-01 22:55:21.095 W/cr_BinderCallsListener( 9793): This is not a crash. BinderCallsListener detected a slow call on the UI thread by: android.content.IBulkCursor with duration=5ms (max allowed: 2ms)
+01-01 22:55:22.736 W/cr_TopControlsStacker( 9793): [TopControlsPositioning] Height mismatch observed. [Expected] expectedHeight= 0 expectedMinHeight= 0 [Actual] actualHeight = 187 actualMinHeight= 0
+01-01 22:55:26.887 W/ActivityTaskManager(  525): Force removing ActivityRecord{b8d224f u0 io.github.rl_realhyper.kite/org.chromium.chrome.browser.ChromeTabbedActivity t25 f}}: app died, no saved state
+01-01 22:55:26.897 W/ActivityTaskManager(  525): Duplicate finish request for r=ActivityRecord{b8d224f u0 io.github.rl_realhyper.kite/org.chromium.chrome.browser.ChromeTabbedActivity t25 f} isExiting}
+01-01 22:55:26.972 W/InputDispatcher(  525): Attempted to unregister already unregistered input channel '3124dd3 io.github.rl_realhyper.kite/org.chromium.chrome.browser.ChromeTabbedActivity (server)'
+01-01 22:55:27.420 W/Monkey  (10388): args: [-p, io.github.rl_realhyper.kite, --pct-syskeys, 0, -c, android.intent.category.LAUNCHER, 1]
+01-01 22:55:27.420 W/Monkey  (10388):  arg: "io.github.rl_realhyper.kite"
+01-01 22:55:27.421 W/Monkey  (10388): data="io.github.rl_realhyper.kite"
+01-01 22:55:27.842 E/cr_ChromiumAndroidLinker(10421): AndroidDlopenExt: android_dlopen_ext: dlopen failed: reserved address space 69632000 smaller than 270958592 bytes needed for "/data/app/~~SdR_5RD7QkIqmLa18KfC8w==/io.github.rl_realhyper.kite-SxMuReNn7T4qn6jXuRzElg==/base.apk!/lib/x86_64/libchrome.so"
+01-01 22:55:27.842 E/cr_ChromiumAndroidLinker(10421): LoadWithDlopenExt: android_dlopen_ext() error
+01-01 22:55:27.842 E/cr_ChromiumAndroidLinker(10421): LoadLibrary: Failed to load native library: libchrome.so
+01-01 22:55:27.842 E/cr_Linker(10421): Unable to load with Linker, using the system linker instead
+01-01 22:55:28.023 W/cr_ActivityDispatcher(10421): CustomTabsIntent#shouldAlwaysUseBrowserUI() = false
+01-01 22:55:28.070 W/cr_ActivityDispatcher(10421): CustomTabsIntent#shouldAlwaysUseBrowserUI() = false
+01-01 22:55:28.184 W/cr_ActivityDispatcher(10421): CustomTabsIntent#shouldAlwaysUseBrowserUI() = false
+01-01 22:55:28.185 W/cr_PartnerCustomize(10421): Partner homepage must be HTTP(S) or NewTabPage. Got invalid URL ""
+01-01 22:55:28.946 W/GooglePlayServicesUtil(10421): Google Play services out of date for io.github.rl_realhyper.kite.  Requires 202990000 but found 201817023
+01-01 22:55:28.963 E/cr_ChromiumAndroidLinker(10528): ReserveAddressWithHint: Address range starting at 0x7cbebf01a000 was not free to use
+01-01 22:55:28.964 E/cr_ChromiumAndroidLinker(10528): AndroidDlopenExt: android_dlopen_ext: dlopen failed: reserved address space 69632000 smaller than 270958592 bytes needed for "/data/app/~~SdR_5RD7QkIqmLa18KfC8w==/io.github.rl_realhyper.kite-SxMuReNn7T4qn6jXuRzElg==/base.apk!/lib/x86_64/libchrome.so"
+01-01 22:55:28.964 E/cr_ChromiumAndroidLinker(10528): LoadWithDlopenExt: android_dlopen_ext() error
+01-01 22:55:28.964 E/cr_ChromiumAndroidLinker(10528): LoadLibrary: Failed to load native library: libchrome.so
+01-01 22:55:28.964 E/cr_Linker(10528): Unable to load library: libchrome.so
+01-01 22:55:28.964 W/cr_Linker(10528): Failed to load native library with shared RELRO, retrying without
+01-01 22:55:29.131 E/chromium(10528): [ERROR:ui/gl/angle_platform_impl.cc:34] renderergl_utils.cpp:647 (GenerateTextureFormatCaps): glGetInternalformativ generated error 0x00000500 for format 0x000081A7. Skipping multisample checks.
+01-01 22:55:29.233 E/chromium(10528): [ERROR:ui/gl/egl_util.cc:92] EGL Driver message (Error) eglDestroyContext: eglMakeCurrent failed
+01-01 22:55:29.233 E/chromium(10528): [ERROR:ui/gl/gl_context_egl.cc:418] eglDestroyContext failed with error EGL_BAD_MATCH
+01-01 22:55:29.431 E/chromium(10528): [ERROR:ui/gl/angle_platform_impl.cc:34] renderergl_utils.cpp:647 (GenerateTextureFormatCaps): glGetInternalformativ generated error 0x00000500 for format 0x000081A7. Skipping multisample checks.
+01-01 22:55:29.625 W/chromium(10421): [WARNING:net/cert/ev_root_ca_metadata.cc:99] Not implemented
+01-01 22:55:29.625 W/chromium(10421): [WARNING:net/cert/ev_root_ca_metadata.cc:99] Not implemented
+01-01 22:55:29.982 W/chromium(10528): [WARNING:ui/gl/angle_platform_impl.cc:39] ProgramGL.cpp:844 (checkLinkStatus): Program link or binary loading failed with no info log.
+01-01 22:55:29.983 W/chromium(10528): [WARNING:ui/gl/angle_platform_impl.cc:39] ProgramGL.cpp:844 (checkLinkStatus): Program link or binary loading failed with no info log.
+01-01 22:55:29.999 W/chromium(10528): [WARNING:ui/gl/angle_platform_impl.cc:39] ProgramGL.cpp:844 (checkLinkStatus): Program link or binary loading failed with no info log.
+01-01 22:55:30.092 W/chromium(10528): [WARNING:ui/gl/angle_platform_impl.cc:39] ProgramGL.cpp:844 (checkLinkStatus): Program link or binary loading failed with no info log.
+01-01 22:55:30.810 W/chromium(10528): [WARNING:ui/gl/angle_platform_impl.cc:39] ProgramGL.cpp:844 (checkLinkStatus): Program link or binary loading failed with no info log.
+01-01 22:55:30.918 W/chromium(10528): [WARNING:ui/gl/angle_platform_impl.cc:39] ProgramGL.cpp:844 (checkLinkStatus): Program link or binary loading failed with no info log.
+01-01 22:55:31.375 W/cr_SegmentationPlatform(10421): Signal type not found: 16
+01-01 22:55:31.529 W/chromium(10528): [WARNING:ui/gl/angle_platform_impl.cc:39] ProgramGL.cpp:844 (checkLinkStatus): Program link or binary loading failed with no info log.
+01-01 22:55:31.967 W/chromium(10528): [WARNING:ui/gl/angle_platform_impl.cc:39] ProgramGL.cpp:844 (checkLinkStatus): Program link or binary loading failed with no info log.
