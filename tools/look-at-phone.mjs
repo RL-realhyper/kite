@@ -96,30 +96,25 @@ async function watchSizes(path, seconds) {
   note(`${path}: ${seen.map(({ at, sizes }) => `${at} ms ${sizes}`).join(' | ')}`);
 }
 
+const PAGES = {
+  '/early': "setTimeout(() => { document.querySelector('h2').style.color = '#c00'; }, 3600)",
+  '/late': "setTimeout(() => { document.querySelector('h2').style.color = '#c00'; }, 6000)",
+  '/twice': "for (const time of [3300, 3600, 4000, 4600, 5200]) setTimeout(() => { document.querySelector('h2').style.color = `rgb(${time % 256} 0 0)`; }, time)",
+  '/moving': "document.querySelector('h2').animate([{ transform: 'translateX(0)' }, { transform: 'translateX(40px)' }], { duration: 900, iterations: Infinity, direction: 'alternate' })",
+};
+
 async function findGlass() {
-  shell(`settings put global debug_app ${APP}`);
-  for (const [way, switches] of [['new', ''], ['old', '--disable-features=AndroidSurfaceControl']]) {
-    for (const start of ['home', 'page']) {
-      const name = `${way}-${start}`;
-      shell(`am force-stop ${APP}`);
-      shell(`echo '_ --user-agent=Look-${name} ${switches}' > /data/local/tmp/chrome-command-line; chmod 644 /data/local/tmp/chrome-command-line`);
-      if (start === 'home') {
-        shell(`monkey -p ${APP} --pct-syskeys 0 -c android.intent.category.LAUNCHER 1`);
-        await sleep(7000);
-      }
-      open(`http://${HOST}:8099/${name}`);
-      await sleep(9000);
-      picture(`${name}-loaded`);
-      note(`${name}: ${await inPage('navigator.userAgent', name)}`);
-      shell('input swipe 540 1500 540 1350 300');
-      await sleep(1500);
-      picture(`${name}-scrolled`);
+  for (const path of Object.keys(PAGES)) {
+    open(`http://${HOST}:8099${path}`);
+    for (const second of [4, 5, 7, 10]) {
+      await sleep(second === 4 ? 4300 : second === 5 ? 500 : 1800);
+      picture(`${path.slice(1)}-${second}`);
     }
   }
 }
 
 const page = `<!doctype html><meta name=viewport content="width=device-width"><meta name=theme-color content="#fbfdff"><title>Test page</title><style>body{margin:0;font:18px/1.6 sans-serif}section{padding:28px 24px;min-height:60vh}section:nth-of-type(even){background:#1d7a5f;color:#fff}section:nth-of-type(3n){background:#b4532a;color:#fff}</style>${[1, 2, 3, 4, 5].map((part) => `<section><h2>Part ${part}</h2><p>Colours under the bar show whether the glass lets the page through.</p></section>`).join('')}`;
-createServer((_, answer) => answer.writeHead(200, { 'content-type': 'text/html' }).end(page)).listen(8099);
+createServer(({ url }, answer) => answer.writeHead(200, { 'content-type': 'text/html' }).end(PAGES[url] ? `${page}<script>${PAGES[url]}</script>` : page)).listen(8099);
 const open = (address) => shell(`am start -a android.intent.action.VIEW -d ${address} -p ${APP}`);
 
 note(adb('install', '-r', app).stdout.trim());
