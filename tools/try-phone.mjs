@@ -541,8 +541,9 @@ async function lookInsideApp(kind) {
   const version = shell(`dumpsys package ${packageName}`).match(/versionName=(\S+)/)?.[1];
   await page.go('chrome://kite/settings#about');
   await sleep(2500);
-  const about = String(await page.run(READ_PAGE));
-  check('Kite knows its own version', about.includes(`Version ${version}`), `the app is ${version}, the page says ${about.match(/Version [\d.]+/)?.[0] ?? about.slice(0, 120)}`);
+  const about = (await page.run(READ_PAGE))?.text ?? '';
+  const known = about.match(/Version\s+([\d.]+\d)/)?.[1];
+  check('Kite knows its own version', known === version, `the app is ${version}, the page says ${known ?? about.slice(0, 160)}`);
   page.close();
 }
 

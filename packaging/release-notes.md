@@ -1,4 +1,4 @@
-Kite 1.0.2 looks for updates every hour instead of once a day, so new versions reach you soon after they’re released. On computers the downloads panel shows your downloads again. On Android, Kite explains what your phone asks before an update, and tells you when the new version is installed.
+Kite 1.0.3 repairs updates on Android: 1.0.1 and 1.0.2 offered the same update again and again, even after it was installed. Android now always takes the newest version and keeps downloading when the screen turns off. What’s new opens by itself after every update, on computers and Android.
 
 Kite is a private browser with its own ad blocker, no account and no telemetry.
 

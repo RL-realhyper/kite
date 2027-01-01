@@ -55,6 +55,10 @@ jobs:
             ffmpeg -loglevel error -y -i "${film}" -vf "fps=20,scale=180:-1,tile=20x3" -frames:v 1 "${film%.mp4}-%d.jpg" || true
           done
           rm -f shots/*.mp4
+      - name: Check bar
+        run: |
+          python3 -m pip install --quiet --break-system-packages pillow==13.0.0
+          python3 tools/check-bar.py shots
       - name: Upload pictures
         if: ${{ always() }}
         run: |

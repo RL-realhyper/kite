@@ -1,0 +1,75 @@
+name: Night run
+
+on:
+  push:
+    branches: [main]
+    paths:
+      - engine/rebuild/night.txt
+
+permissions:
+  actions: write
+  contents: write
+
+concurrency:
+  group: night
+
+env:
+  GH_TOKEN: ${{ github.token }}
+
+jobs:
+  tests:
+    name: Wait and test
+    runs-on: ubuntu-latest
+    timeout-minutes: 355
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          ref: main
+          fetch-depth: 100
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 24
+      - name: Set name
+        run: |
+          git config user.name RL-realhyper
+          git config user.email RL-realhyper@users.noreply.github.com
+      - name: Run tests
+        run: node tools/night.mjs tests
+  release:
+    name: Release
+    needs: tests
+    runs-on: ubuntu-latest
+    timeout-minutes: 120
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          ref: main
+          fetch-depth: 100
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 24
+      - name: Set name
+        run: |
+          git config user.name RL-realhyper
+          git config user.email RL-realhyper@users.noreply.github.com
+      - name: Release
+        run: node tools/night.mjs release
+  after:
+    name: Updates and next build
+    needs: release
+    runs-on: ubuntu-latest
+    timeout-minutes: 120
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          ref: main
+          fetch-depth: 100
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 24
+      - name: Set name
+        run: |
+          git config user.name RL-realhyper
+          git config user.email RL-realhyper@users.noreply.github.com
+      - name: Try updates
+        run: node tools/night.mjs after 1.0.2 1.0.4
