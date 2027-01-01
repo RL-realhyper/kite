@@ -1,0 +1,56 @@
+[
+ {
+  "name": "The app installs",
+  "ok": true,
+  "untestable": false,
+  "detail": "Performing Streamed Install\nSuccess"
+ },
+ {
+  "name": "The app opens",
+  "ok": true,
+  "untestable": false,
+  "detail": "Welcome to Kite · A calm browser that keeps what you do to yourself. · Nothing is sent about you · No usage stats, no crash reports, no account. · Shield is on · Ads and trackers are blocked, and tracking is cleaned out of links. · Harder to recognise · Sites get slightly different details, so they "
+ },
+ {
+  "name": "Kite still opens after wild tapping, round 11",
+  "ok": true,
+  "untestable": false,
+  "detail": "Web View · Reading mode · See 4 tabs · Your connection to this site is not secure · https://mullvad.net/en · Hide Reading mode · Customize and control Kite"
+ },
+ {
+  "name": "Kite still opens after wild tapping, round 23",
+  "ok": true,
+  "untestable": false,
+  "detail": "Web View · See 6 tabs · Connection is secure · play.google.com · 6 · Customize and control Kite"
+ },
+ {
+  "name": "Kite still opens after wild tapping, round 42",
+  "ok": true,
+  "untestable": false,
+  "detail": "Web View · See 7 tabs · Connection is secure · play.google.com · 6 · Customize and control Kite"
+ },
+ {
+  "name": "Kite still opens after wild tapping, round 77",
+  "ok": true,
+  "untestable": false,
+  "detail": "Web View · See 8 tabs · Connection is secure · play-lh.googleusercontent.com · Customize and control Kite"
+ },
+ {
+  "name": "The app itself never crashed",
+  "ok": true,
+  "untestable": false,
+  "detail": "0 times"
+ },
+ {
+  "name": "Kite always answered",
+  "ok": true,
+  "untestable": false,
+  "detail": ""
+ },
+ {
+  "name": "No page crashed",
+  "ok": true,
+  "untestable": false,
+  "detail": "0 page crashes"
+ }
+]

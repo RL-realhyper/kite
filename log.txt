@@ -1,0 +1,400 @@
+01-01 22:48:31.593 W/InputDispatcher(  551): Waiting because no window has focus but ActivityRecord{61c9b2d u0 io.github.rl_realhyper.kite/com.google.android.apps.chrome.Main t19} may eventually add a window when it finishes starting up. Will wait for 5000ms
+01-01 22:48:32.258 W/chromium( 8034): [WARNING:net/cert/ev_root_ca_metadata.cc:99] Not implemented
+01-01 22:48:33.094 W/cr_SegmentationPlatform( 8034): Signal type not found: 16
+01-01 22:48:33.385 W/chromium( 8120): [WARNING:ui/gl/angle_platform_impl.cc:39] ProgramGL.cpp:844 (checkLinkStatus): Program link or binary loading failed with no info log.
+01-01 22:48:33.452 W/chromium( 8120): [WARNING:ui/gl/angle_platform_impl.cc:39] ProgramGL.cpp:844 (checkLinkStatus): Program link or binary loading failed with no info log.
+01-01 22:48:33.700 W/InputDispatcher(  551): Waiting because no window has focus but ActivityRecord{61c9b2d u0 io.github.rl_realhyper.kite/com.google.android.apps.chrome.Main t19} may eventually add a window when it finishes starting up. Will wait for 5000ms
+01-01 22:48:36.007 W/InputManager-JNI(  551): Input channel object 'a22f52a io.github.rl_realhyper.kite/com.google.android.apps.chrome.Main (client)' was disposed without first being removed with the input manager!
+01-01 22:48:36.079 W/InputDispatcher(  551): Waiting because no window has focus but ActivityRecord{61c9b2d u0 io.github.rl_realhyper.kite/com.google.android.apps.chrome.Main t19} may eventually add a window when it finishes starting up. Will wait for 5000ms
+01-01 22:48:36.364 W/InputDispatcher(  551): Waiting because no window has focus but ActivityRecord{61c9b2d u0 io.github.rl_realhyper.kite/com.google.android.apps.chrome.Main t19} may eventually add a window when it finishes starting up. Will wait for 5000ms
+01-01 22:48:36.761 W/InputDispatcher(  551): Dispatching key to deb0d78 io.github.rl_realhyper.kite/com.google.android.apps.chrome.Main even though there are other unprocessed events
+01-01 22:48:36.811 W/InputDispatcher(  551): Waiting because no window has focus but ActivityRecord{61c9b2d u0 io.github.rl_realhyper.kite/com.google.android.apps.chrome.Main t19} may eventually add a window when it finishes starting up. Will wait for 5000ms
+01-01 22:48:38.885 W/InputManager-JNI(  551): Input channel object 'deb0d78 io.github.rl_realhyper.kite/com.google.android.apps.chrome.Main (client)' was disposed without first being removed with the input manager!
+01-01 22:48:40.159 W/chromium( 8034): [WARNING:net/cert/ev_root_ca_metadata.cc:99] Not implemented
+01-01 22:48:40.986 W/chromium( 8034): [WARNING:net/cert/ev_root_ca_metadata.cc:99] Not implemented
+01-01 22:48:41.274 W/InputManager-JNI(  551): Input channel object '5b64249 io.github.rl_realhyper.kite/com.google.android.apps.chrome.Main (client)' was disposed without first being removed with the input manager!
+01-01 22:48:42.597 W/InputDispatcher(  551): Waiting because no window has focus but ActivityRecord{61c9b2d u0 io.github.rl_realhyper.kite/com.google.android.apps.chrome.Main t19} may eventually add a window when it finishes starting up. Will wait for 5000ms
+01-01 22:48:48.177 W/InputManager-JNI(  551): Input channel object 'ad42e75 io.github.rl_realhyper.kite/com.google.android.apps.chrome.Main (client)' was disposed without first being removed with the input manager!
+01-01 22:48:48.184 W/InputEventReceiver( 8034): Failed to send outbound event on channel 'ad42e75 io.github.rl_realhyper.kite/com.google.android.apps.chrome.Main (client)'.  status=DEAD_OBJECT(-32)
+01-01 22:48:49.639 W/chromium( 8034): [WARNING:net/cert/ev_root_ca_metadata.cc:99] Not implemented
+01-01 22:48:49.915 W/InputDispatcher(  551): Waiting because no window has focus but ActivityRecord{61c9b2d u0 io.github.rl_realhyper.kite/com.google.android.apps.chrome.Main t19} may eventually add a window when it finishes starting up. Will wait for 5000ms
+01-01 22:48:53.769 W/InputManager-JNI(  551): Input channel object '136cb04 io.github.rl_realhyper.kite/com.google.android.apps.chrome.Main (client)' was disposed without first being removed with the input manager!
+01-01 22:48:54.213 W/InputDispatcher(  551): Waiting because no window has focus but ActivityRecord{61c9b2d u0 io.github.rl_realhyper.kite/com.google.android.apps.chrome.Main t19} may eventually add a window when it finishes starting up. Will wait for 5000ms
+01-01 22:48:55.733 W/InputManager-JNI(  551): Input channel object '9123cb7 io.github.rl_realhyper.kite/com.google.android.apps.chrome.Main (client)' was disposed without first being removed with the input manager!
+01-01 22:48:55.733 W/InputDispatcher(  551): Waiting because no window has focus but ActivityRecord{61c9b2d u0 io.github.rl_realhyper.kite/com.google.android.apps.chrome.Main t19} may eventually add a window when it finishes starting up. Will wait for 5000ms
+01-01 22:48:56.077 W/_realhyper.kite( 8034): Cleared Reference was only reachable from finalizer (only reported once)
+01-01 22:49:00.080 W/InputDispatcher(  551): Waiting because no window has focus but ActivityRecord{61c9b2d u0 io.github.rl_realhyper.kite/com.google.android.apps.chrome.Main t19} may eventually add a window when it finishes starting up. Will wait for 5000ms
+01-01 22:49:00.453 W/InputDispatcher(  551): Dispatching key to c508fae io.github.rl_realhyper.kite/com.google.android.apps.chrome.Main even though there are other unprocessed events
+01-01 22:49:00.524 W/InputDispatcher(  551): Waiting because no window has focus but ActivityRecord{61c9b2d u0 io.github.rl_realhyper.kite/com.google.android.apps.chrome.Main t19} may eventually add a window when it finishes starting up. Will wait for 5000ms
+01-01 22:49:00.544 W/ActivityManager(  551): Exception when unbinding service io.github.rl_realhyper.kite/org.chromium.content.app.SandboxedProcessService0:12
+01-01 22:49:02.108 W/InputManager-JNI(  551): Input channel object 'c508fae io.github.rl_realhyper.kite/com.google.android.apps.chrome.Main (client)' was disposed without first being removed with the input manager!
+01-01 22:49:02.801 W/InputDispatcher(  551): Waiting because no window has focus but ActivityRecord{61c9b2d u0 io.github.rl_realhyper.kite/com.google.android.apps.chrome.Main t19} may eventually add a window when it finishes starting up. Will wait for 5000ms
+01-01 22:49:02.953 W/chromium( 8120): [WARNING:ui/gl/angle_platform_impl.cc:39] ProgramGL.cpp:844 (checkLinkStatus): Program link or binary loading failed with no info log.
+01-01 22:49:04.312 W/NotificationService(  551): Toast already killed. pkg=io.github.rl_realhyper.kite token=android.os.BinderProxy@b29f119
+01-01 22:49:07.640 W/InputDispatcher(  551): Waiting because no window has focus but ActivityRecord{61c9b2d u0 io.github.rl_realhyper.kite/com.google.android.apps.chrome.Main t19} may eventually add a window when it finishes starting up. Will wait for 5000ms
+01-01 22:49:08.007 W/InputDispatcher(  551): Waiting because no window has focus but ActivityRecord{61c9b2d u0 io.github.rl_realhyper.kite/com.google.android.apps.chrome.Main t19} may eventually add a window when it finishes starting up. Will wait for 5000ms
+01-01 22:49:09.311 W/cr_MediaCodecBridge( 8120): Releasing: c2.goldfish.vp9.decoder
+01-01 22:49:09.320 W/cr_MediaCodecBridge( 8120): Codec released
+01-01 22:49:13.191 E/ProcessStats(  551): Executing service ServiceState{47ce210 org.chromium.content.app.SandboxedProcessService0 pkg=io.github.rl_realhyper.kite proc=5bb4342} without owner
+01-01 22:49:13.191 E/ProcessStats(  551): Binding service ServiceState{47ce210 org.chromium.content.app.SandboxedProcessService0 pkg=io.github.rl_realhyper.kite proc=5bb4342} without owner
+01-01 22:49:13.192 E/ProcessStats(  551): Starting service ServiceState{47ce210 org.chromium.content.app.SandboxedProcessService0 pkg=io.github.rl_realhyper.kite proc=5bb4342} without owner
+01-01 22:49:13.192 E/ProcessStats(  551): Binding service ServiceState{47ce210 org.chromium.content.app.SandboxedProcessService0 pkg=io.github.rl_realhyper.kite proc=5bb4342} without owner
+01-01 22:49:13.192 E/ProcessStats(  551): Executing service ServiceState{47ce210 org.chromium.content.app.SandboxedProcessService0 pkg=io.github.rl_realhyper.kite proc=5bb4342} without owner
+01-01 22:49:13.192 E/ProcessStats(  551): Binding service ServiceState{47ce210 org.chromium.content.app.SandboxedProcessService0 pkg=io.github.rl_realhyper.kite proc=5bb4342} without owner
+01-01 22:49:13.192 E/ProcessStats(  551): Starting service ServiceState{47ce210 org.chromium.content.app.SandboxedProcessService0 pkg=io.github.rl_realhyper.kite proc=5bb4342} without owner
+01-01 22:49:13.200 E/ProcessStats(  551): Binding service ServiceState{47ce210 org.chromium.content.app.SandboxedProcessService0 pkg=io.github.rl_realhyper.kite proc=5bb4342} without owner
+01-01 22:49:13.201 W/ActivityTaskManager(  551): Force removing ActivityRecord{61c9b2d u0 io.github.rl_realhyper.kite/com.google.android.apps.chrome.Main t19 f}}: app died, no saved state
+01-01 22:49:13.454 W/InputManager-JNI(  551): Input channel object '4428110 io.github.rl_realhyper.kite/com.google.android.apps.chrome.Main (client)' was disposed without first being removed with the input manager!
+01-01 22:49:13.461 W/InputManager-JNI(  551): Input channel object 'f2df043 io.github.rl_realhyper.kite/com.google.android.apps.chrome.Main (client)' was disposed without first being removed with the input manager!
+01-01 22:49:13.719 W/Monkey  ( 8891): args: [-p, io.github.rl_realhyper.kite, --pct-syskeys, 0, -c, android.intent.category.LAUNCHER, 1]
+01-01 22:49:13.719 W/Monkey  ( 8891):  arg: "io.github.rl_realhyper.kite"
+01-01 22:49:13.719 W/Monkey  ( 8891): data="io.github.rl_realhyper.kite"
+01-01 22:49:13.882 W/WindowManager(  551): Exception thrown during dispatchAppVisibility Window{4428110 u0 io.github.rl_realhyper.kite/com.google.android.apps.chrome.Main EXITING}
+01-01 22:49:14.001 W/_realhyper.kite( 8915): Unexpected CPU variant for x86: x86_64.
+01-01 22:49:14.001 W/_realhyper.kite( 8915): Known variants: atom, sandybridge, silvermont, goldmont, goldmont-plus, tremont, kabylake, default
+01-01 22:49:14.390 W/cr_ActivityDispatcher( 8915): CustomTabsIntent#shouldAlwaysUseBrowserUI() = false
+01-01 22:49:14.432 W/cr_ActivityDispatcher( 8915): CustomTabsIntent#shouldAlwaysUseBrowserUI() = false
+01-01 22:49:14.561 W/cr_ActivityDispatcher( 8915): CustomTabsIntent#shouldAlwaysUseBrowserUI() = false
+01-01 22:49:14.564 W/cr_PartnerCustomize( 8915): Partner homepage must be HTTP(S) or NewTabPage. Got invalid URL ""
+01-01 22:49:15.009 W/InputManager-JNI(  551): Input channel object '8401ef7 Splash Screen io.github.rl_realhyper.kite (client)' was disposed without first being removed with the input manager!
+01-01 22:49:15.290 W/cr_media( 8915): BLUETOOTH_CONNECT permission is missing.
+01-01 22:49:15.290 W/cr_media( 8915): getBluetoothAdapter() requires BLUETOOTH permission
+01-01 22:49:15.290 W/cr_media( 8915): registerBluetoothIntentsIfNeeded: Requires BLUETOOTH permission
+01-01 22:49:15.390 W/chromium( 8915): [WARNING:net/cert/ev_root_ca_metadata.cc:99] Not implemented
+01-01 22:49:15.490 E/chromium( 8995): [ERROR:ui/gl/egl_util.cc:92] EGL Driver message (Error) eglDestroyContext: eglMakeCurrent failed
+01-01 22:49:15.490 E/chromium( 8995): [ERROR:ui/gl/gl_context_egl.cc:418] eglDestroyContext failed with error EGL_BAD_MATCH
+01-01 22:49:16.388 W/chromium( 8995): [WARNING:ui/gl/angle_platform_impl.cc:39] ProgramGL.cpp:844 (checkLinkStatus): Program link or binary loading failed with no info log.
+01-01 22:49:16.441 W/chromium( 8915): [WARNING:net/cert/ev_root_ca_metadata.cc:99] Not implemented
+01-01 22:49:16.476 W/chromium( 8915): [WARNING:net/cert/ev_root_ca_metadata.cc:99] Not implemented
+01-01 22:49:16.663 W/chromium( 8995): [WARNING:ui/gl/angle_platform_impl.cc:39] ProgramGL.cpp:844 (checkLinkStatus): Program link or binary loading failed with no info log.
+01-01 22:49:16.802 W/chromium( 8995): [WARNING:ui/gl/angle_platform_impl.cc:39] ProgramGL.cpp:844 (checkLinkStatus): Program link or binary loading failed with no info log.
+01-01 22:49:17.157 W/chromium( 8995): [WARNING:ui/gl/angle_platform_impl.cc:39] ProgramGL.cpp:844 (checkLinkStatus): Program link or binary loading failed with no info log.
+01-01 22:49:17.204 W/chromium( 8995): [WARNING:ui/gl/angle_platform_impl.cc:39] ProgramGL.cpp:844 (checkLinkStatus): Program link or binary loading failed with no info log.
+01-01 22:49:17.291 W/chromium( 8995): [WARNING:ui/gl/angle_platform_impl.cc:39] ProgramGL.cpp:844 (checkLinkStatus): Program link or binary loading failed with no info log.
+01-01 22:49:17.302 W/chromium( 8995): [WARNING:ui/gl/angle_platform_impl.cc:39] ProgramGL.cpp:844 (checkLinkStatus): Program link or binary loading failed with no info log.
+01-01 22:49:17.326 W/chromium( 8995): [WARNING:ui/gl/angle_platform_impl.cc:39] ProgramGL.cpp:844 (checkLinkStatus): Program link or binary loading failed with no info log.
+01-01 22:49:17.334 W/chromium( 8995): [WARNING:ui/gl/angle_platform_impl.cc:39] ProgramGL.cpp:844 (checkLinkStatus): Program link or binary loading failed with no info log.
+01-01 22:49:17.365 W/chromium( 8915): [WARNING:net/cert/ev_root_ca_metadata.cc:99] Not implemented
+01-01 22:49:17.379 W/chromium( 8995): [WARNING:ui/gl/angle_platform_impl.cc:39] ProgramGL.cpp:844 (checkLinkStatus): Program link or binary loading failed with no info log.
+01-01 22:49:17.516 W/chromium( 8915): [WARNING:net/cert/ev_root_ca_metadata.cc:99] Not implemented
+01-01 22:49:17.534 W/PackageConfigPersister(  551): App-specific configuration not found for packageName: io.github.rl_realhyper.kite and userId: 0
+01-01 22:49:17.659 W/chromium( 8995): [WARNING:ui/gl/angle_platform_impl.cc:39] ProgramGL.cpp:844 (checkLinkStatus): Program link or binary loading failed with no info log.
+01-01 22:49:17.738 W/chromium( 8995): [WARNING:ui/gl/angle_platform_impl.cc:39] ProgramGL.cpp:844 (checkLinkStatus): Program link or binary loading failed with no info log.
+01-01 22:49:17.744 W/chromium( 8995): [WARNING:ui/gl/angle_platform_impl.cc:39] ProgramGL.cpp:844 (checkLinkStatus): Program link or binary loading failed with no info log.
+01-01 22:49:17.752 W/chromium( 8995): [WARNING:ui/gl/angle_platform_impl.cc:39] ProgramGL.cpp:844 (checkLinkStatus): Program link or binary loading failed with no info log.
+01-01 22:49:17.758 W/chromium( 8995): [WARNING:ui/gl/angle_platform_impl.cc:39] ProgramGL.cpp:844 (checkLinkStatus): Program link or binary loading failed with no info log.
+01-01 22:49:17.765 W/chromium( 8995): [WARNING:ui/gl/angle_platform_impl.cc:39] ProgramGL.cpp:844 (checkLinkStatus): Program link or binary loading failed with no info log.
+01-01 22:49:17.773 W/chromium( 8995): [WARNING:ui/gl/angle_platform_impl.cc:39] ProgramGL.cpp:844 (checkLinkStatus): Program link or binary loading failed with no info log.
+01-01 22:49:17.780 W/chromium( 8995): [WARNING:ui/gl/angle_platform_impl.cc:39] ProgramGL.cpp:844 (checkLinkStatus): Program link or binary loading failed with no info log.
+01-01 22:49:17.795 W/chromium( 8995): [WARNING:ui/gl/angle_platform_impl.cc:39] ProgramGL.cpp:844 (checkLinkStatus): Program link or binary loading failed with no info log.
+01-01 22:49:17.853 W/chromium( 8995): [WARNING:ui/gl/angle_platform_impl.cc:39] ProgramGL.cpp:844 (checkLinkStatus): Program link or binary loading failed with no info log.
+01-01 22:49:17.862 W/chromium( 8995): [WARNING:ui/gl/angle_platform_impl.cc:39] ProgramGL.cpp:844 (checkLinkStatus): Program link or binary loading failed with no info log.
+01-01 22:49:18.038 W/chromium( 8995): [WARNING:ui/gl/angle_platform_impl.cc:39] ProgramGL.cpp:844 (checkLinkStatus): Program link or binary loading failed with no info log.
+01-01 22:49:18.067 W/chromium( 8995): [WARNING:ui/gl/angle_platform_impl.cc:39] ProgramGL.cpp:844 (checkLinkStatus): Program link or binary loading failed with no info log.
+01-01 22:49:18.073 W/chromium( 8995): [WARNING:ui/gl/angle_platform_impl.cc:39] ProgramGL.cpp:844 (checkLinkStatus): Program link or binary loading failed with no info log.
+01-01 22:49:18.086 W/chromium( 8995): [WARNING:ui/gl/angle_platform_impl.cc:39] ProgramGL.cpp:844 (checkLinkStatus): Program link or binary loading failed with no info log.
+01-01 22:49:18.174 W/chromium( 8995): [WARNING:ui/gl/angle_platform_impl.cc:39] ProgramGL.cpp:844 (checkLinkStatus): Program link or binary loading failed with no info log.
+01-01 22:49:18.186 W/chromium( 8995): [WARNING:ui/gl/angle_platform_impl.cc:39] ProgramGL.cpp:844 (checkLinkStatus): Program link or binary loading failed with no info log.
+01-01 22:49:18.196 W/chromium( 8995): [WARNING:ui/gl/angle_platform_impl.cc:39] ProgramGL.cpp:844 (checkLinkStatus): Program link or binary loading failed with no info log.
+01-01 22:49:18.202 W/chromium( 8995): [WARNING:ui/gl/angle_platform_impl.cc:39] ProgramGL.cpp:844 (checkLinkStatus): Program link or binary loading failed with no info log.
+01-01 22:49:18.418 W/chromium( 8995): [WARNING:ui/gl/angle_platform_impl.cc:39] ProgramGL.cpp:844 (checkLinkStatus): Program link or binary loading failed with no info log.
+01-01 22:49:18.574 E/cr_PartnerBMReader( 8915): ATTENTION: not using partner bookmarks as none were provided
+01-01 22:49:18.761 W/cr_SegmentationPlatform( 8915): Signal type not found: 16
+01-01 22:49:18.963 W/chromium( 8995): [WARNING:ui/gl/angle_platform_impl.cc:39] ProgramGL.cpp:844 (checkLinkStatus): Program link or binary loading failed with no info log.
+01-01 22:49:19.059 W/chromium( 8995): [WARNING:ui/gl/angle_platform_impl.cc:39] ProgramGL.cpp:844 (checkLinkStatus): Program link or binary loading failed with no info log.
+01-01 22:49:19.384 W/chromium( 8995): [WARNING:ui/gl/angle_platform_impl.cc:39] ProgramGL.cpp:844 (checkLinkStatus): Program link or binary loading failed with no info log.
+01-01 22:49:21.506 E/ProcessStats(  551): Executing service ServiceState{47ce210 org.chromium.content.app.SandboxedProcessService0 pkg=io.github.rl_realhyper.kite proc=5bb4342} without owner
+01-01 22:49:21.506 E/ProcessStats(  551): Binding service ServiceState{47ce210 org.chromium.content.app.SandboxedProcessService0 pkg=io.github.rl_realhyper.kite proc=5bb4342} without owner
+01-01 22:49:21.507 E/ProcessStats(  551): Starting service ServiceState{47ce210 org.chromium.content.app.SandboxedProcessService0 pkg=io.github.rl_realhyper.kite proc=5bb4342} without owner
+01-01 22:49:21.507 E/ProcessStats(  551): Binding service ServiceState{47ce210 org.chromium.content.app.SandboxedProcessService0 pkg=io.github.rl_realhyper.kite proc=5bb4342} without owner
+01-01 22:49:21.508 W/ActivityTaskManager(  551): Force removing ActivityRecord{7cb4a7a u0 io.github.rl_realhyper.kite/com.google.android.apps.chrome.Main t20 f}}: app died, no saved state
+01-01 22:49:21.544 W/InputManager-JNI(  551): Input channel object 'c98218d io.github.rl_realhyper.kite/com.google.android.apps.chrome.Main (client)' was disposed without first being removed with the input manager!
+01-01 22:49:21.549 W/WindowManager(  551): Failed to deliver inset control state change to w=Window{c98218d u0 io.github.rl_realhyper.kite/com.google.android.apps.chrome.Main EXITING}
+01-01 22:49:21.796 W/_realhyper.kite( 9169): Unexpected CPU variant for x86: x86_64.
+01-01 22:49:21.796 W/_realhyper.kite( 9169): Known variants: atom, sandybridge, silvermont, goldmont, goldmont-plus, tremont, kabylake, default
+01-01 22:49:21.871 W/WindowManager(  551): Failed to deliver inset control state change to w=Window{c98218d u0 io.github.rl_realhyper.kite/com.google.android.apps.chrome.Main EXITING}
+01-01 22:49:22.030 W/cr_ActivityDispatcher( 9169): CustomTabsIntent#shouldAlwaysUseBrowserUI() = false
+01-01 22:49:22.031 W/cr_ActivityDispatcher( 9169): CustomTabsIntent#shouldAlwaysUseBrowserUI() = false
+01-01 22:49:22.031 W/cr_PartnerCustomize( 9169): Partner homepage must be HTTP(S) or NewTabPage. Got invalid URL ""
+01-01 22:49:22.136 W/cr_ActivityDispatcher( 9169): CustomTabsIntent#shouldAlwaysUseBrowserUI() = false
+01-01 22:49:22.181 W/cr_ActivityDispatcher( 9169): CustomTabsIntent#shouldAlwaysUseBrowserUI() = false
+01-01 22:49:22.427 W/cr_ActivityDispatcher( 9169): CustomTabsIntent#shouldAlwaysUseBrowserUI() = false
+01-01 22:49:22.464 W/WindowManager(  551): Failed to deliver inset control state change to w=Window{c98218d u0 io.github.rl_realhyper.kite/com.google.android.apps.chrome.Main EXITING}
+01-01 22:49:22.859 W/WindowManager(  551): Exception thrown during dispatchAppVisibility Window{c98218d u0 io.github.rl_realhyper.kite/com.google.android.apps.chrome.Main EXITING}
+01-01 22:49:23.195 W/InputManager-JNI(  551): Input channel object '84bfa99 Splash Screen io.github.rl_realhyper.kite (client)' was disposed without first being removed with the input manager!
+01-01 22:49:23.484 W/cr_media( 9169): BLUETOOTH_CONNECT permission is missing.
+01-01 22:49:23.486 W/cr_media( 9169): getBluetoothAdapter() requires BLUETOOTH permission
+01-01 22:49:23.486 W/cr_media( 9169): registerBluetoothIntentsIfNeeded: Requires BLUETOOTH permission
+01-01 22:49:23.568 E/chromium( 9243): [ERROR:ui/gl/egl_util.cc:92] EGL Driver message (Error) eglDestroyContext: eglMakeCurrent failed
+01-01 22:49:23.568 E/chromium( 9243): [ERROR:ui/gl/gl_context_egl.cc:418] eglDestroyContext failed with error EGL_BAD_MATCH
+01-01 22:49:24.720 W/PackageConfigPersister(  551): App-specific configuration not found for packageName: io.github.rl_realhyper.kite and userId: 0
+01-01 22:49:24.955 W/chromium( 9243): [WARNING:ui/gl/angle_platform_impl.cc:39] ProgramGL.cpp:844 (checkLinkStatus): Program link or binary loading failed with no info log.
+01-01 22:49:25.005 W/chromium( 9243): [WARNING:ui/gl/angle_platform_impl.cc:39] ProgramGL.cpp:844 (checkLinkStatus): Program link or binary loading failed with no info log.
+01-01 22:49:25.187 W/chromium( 9243): [WARNING:ui/gl/angle_platform_impl.cc:39] ProgramGL.cpp:844 (checkLinkStatus): Program link or binary loading failed with no info log.
+01-01 22:49:25.241 W/chromium( 9243): [WARNING:ui/gl/angle_platform_impl.cc:39] ProgramGL.cpp:844 (checkLinkStatus): Program link or binary loading failed with no info log.
+01-01 22:49:25.556 W/chromium( 9243): [WARNING:ui/gl/angle_platform_impl.cc:39] ProgramGL.cpp:844 (checkLinkStatus): Program link or binary loading failed with no info log.
+01-01 22:49:25.561 W/chromium( 9243): [WARNING:ui/gl/angle_platform_impl.cc:39] ProgramGL.cpp:844 (checkLinkStatus): Program link or binary loading failed with no info log.
+01-01 22:49:25.650 W/chromium( 9243): [WARNING:ui/gl/angle_platform_impl.cc:39] ProgramGL.cpp:844 (checkLinkStatus): Program link or binary loading failed with no info log.
+01-01 22:49:25.663 W/chromium( 9243): [WARNING:ui/gl/angle_platform_impl.cc:39] ProgramGL.cpp:844 (checkLinkStatus): Program link or binary loading failed with no info log.
+01-01 22:49:25.663 W/chromium( 9243): [WARNING:ui/gl/angle_platform_impl.cc:39] ProgramGL.cpp:844 (checkLinkStatus): Program link or binary loading failed with no info log.
+01-01 22:49:25.670 W/chromium( 9243): [WARNING:ui/gl/angle_platform_impl.cc:39] ProgramGL.cpp:844 (checkLinkStatus): Program link or binary loading failed with no info log.
+01-01 22:49:25.673 W/chromium( 9243): [WARNING:ui/gl/angle_platform_impl.cc:39] ProgramGL.cpp:844 (checkLinkStatus): Program link or binary loading failed with no info log.
+01-01 22:49:25.681 W/chromium( 9243): [WARNING:ui/gl/angle_platform_impl.cc:39] ProgramGL.cpp:844 (checkLinkStatus): Program link or binary loading failed with no info log.
+01-01 22:49:25.689 W/chromium( 9243): [WARNING:ui/gl/angle_platform_impl.cc:39] ProgramGL.cpp:844 (checkLinkStatus): Program link or binary loading failed with no info log.
+01-01 22:49:25.693 W/chromium( 9243): [WARNING:ui/gl/angle_platform_impl.cc:39] ProgramGL.cpp:844 (checkLinkStatus): Program link or binary loading failed with no info log.
+01-01 22:49:26.136 E/cr_PartnerBMReader( 9169): ATTENTION: not using partner bookmarks as none were provided
+01-01 22:49:26.136 W/cr_SegmentationPlatform( 9169): Signal type not found: 16
+01-01 22:49:28.959 W/Monkey  ( 9329): args: [-p, io.github.rl_realhyper.kite, -s, 77, --throttle, 60, --pct-syskeys, 0, --pct-anyevent, 0, --pct-appswitch, 4, --ignore-crashes, --ignore-timeouts, --ignore-security-exceptions, 3000]
+01-01 22:49:28.959 W/Monkey  ( 9329):  arg: "io.github.rl_realhyper.kite"
+01-01 22:49:28.960 W/Monkey  ( 9329): data="io.github.rl_realhyper.kite"
+01-01 22:49:29.312 W/InputDispatcher(  551): Waiting because no window has focus but ActivityRecord{86de19d u0 io.github.rl_realhyper.kite/org.chromium.chrome.browser.ChromeTabbedActivity t22} may eventually add a window when it finishes starting up. Will wait for 5000ms
+01-01 22:49:31.650 W/InputDispatcher(  551): Waiting because no window has focus but ActivityRecord{86de19d u0 io.github.rl_realhyper.kite/org.chromium.chrome.browser.ChromeTabbedActivity t22} may eventually add a window when it finishes starting up. Will wait for 5000ms
+01-01 22:49:31.658 W/InputManager-JNI(  551): Input channel object 'e21ef2f io.github.rl_realhyper.kite/org.chromium.chrome.browser.ChromeTabbedActivity (client)' was disposed without first being removed with the input manager!
+01-01 22:49:32.230 W/InputDispatcher(  551): Waiting because no window has focus but ActivityRecord{86de19d u0 io.github.rl_realhyper.kite/org.chromium.chrome.browser.ChromeTabbedActivity t22} may eventually add a window when it finishes starting up. Will wait for 5000ms
+01-01 22:49:34.514 W/InputDispatcher(  551): Waiting because no window has focus but ActivityRecord{86de19d u0 io.github.rl_realhyper.kite/org.chromium.chrome.browser.ChromeTabbedActivity t22} may eventually add a window when it finishes starting up. Will wait for 5000ms
+01-01 22:49:34.522 W/InputManager-JNI(  551): Input channel object 'c71e2ef io.github.rl_realhyper.kite/org.chromium.chrome.browser.ChromeTabbedActivity (client)' was disposed without first being removed with the input manager!
+01-01 22:49:35.779 W/InputDispatcher(  551): Waiting because no window has focus but ActivityRecord{86de19d u0 io.github.rl_realhyper.kite/org.chromium.chrome.browser.ChromeTabbedActivity t22} may eventually add a window when it finishes starting up. Will wait for 5000ms
+01-01 22:49:36.067 W/InputDispatcher(  551): Waiting because no window has focus but ActivityRecord{86de19d u0 io.github.rl_realhyper.kite/org.chromium.chrome.browser.ChromeTabbedActivity t22} may eventually add a window when it finishes starting up. Will wait for 5000ms
+01-01 22:49:36.912 W/InputManager-JNI(  551): Input channel object '1b4eecb io.github.rl_realhyper.kite/org.chromium.chrome.browser.ChromeTabbedActivity (client)' was disposed without first being removed with the input manager!
+01-01 22:49:36.992 W/InputDispatcher(  551): Not sending touch to 1b4eecb io.github.rl_realhyper.kite/org.chromium.chrome.browser.ChromeTabbedActivity because there's no corresponding connection
+01-01 22:49:37.744 W/InputDispatcher(  551): Waiting because no window has focus but ActivityRecord{86de19d u0 io.github.rl_realhyper.kite/org.chromium.chrome.browser.ChromeTabbedActivity t22} may eventually add a window when it finishes starting up. Will wait for 5000ms
+01-01 22:49:40.207 W/InputManager-JNI(  551): Input channel object 'a24b3ac io.github.rl_realhyper.kite/org.chromium.chrome.browser.ChromeTabbedActivity (client)' was disposed without first being removed with the input manager!
+01-01 22:49:40.829 W/InputDispatcher(  551): Waiting because no window has focus but ActivityRecord{86de19d u0 io.github.rl_realhyper.kite/org.chromium.chrome.browser.ChromeTabbedActivity t22} may eventually add a window when it finishes starting up. Will wait for 5000ms
+01-01 22:49:42.774 W/InputManager-JNI(  551): Input channel object 'a5106ca io.github.rl_realhyper.kite/org.chromium.chrome.browser.ChromeTabbedActivity (client)' was disposed without first being removed with the input manager!
+01-01 22:49:42.839 W/InputDispatcher(  551): Not sending touch to a5106ca io.github.rl_realhyper.kite/org.chromium.chrome.browser.ChromeTabbedActivity because there's no corresponding connection
+01-01 22:49:44.551 W/InputDispatcher(  551): Waiting because no window has focus but ActivityRecord{86de19d u0 io.github.rl_realhyper.kite/org.chromium.chrome.browser.ChromeTabbedActivity t22} may eventually add a window when it finishes starting up. Will wait for 5000ms
+01-01 22:49:45.366 W/InputManager-JNI(  551): Input channel object '4cc43e2 io.github.rl_realhyper.kite/org.chromium.chrome.browser.ChromeTabbedActivity (client)' was disposed without first being removed with the input manager!
+01-01 22:49:45.366 W/InputDispatcher(  551): Not creating InputTarget for 4cc43e2 io.github.rl_realhyper.kite/org.chromium.chrome.browser.ChromeTabbedActivity, no input channel
+01-01 22:49:45.374 W/InputDispatcher(  551): Not creating InputTarget for 4cc43e2 io.github.rl_realhyper.kite/org.chromium.chrome.browser.ChromeTabbedActivity, no input channel
+01-01 22:49:45.439 W/InputDispatcher(  551): Not creating InputTarget for 4cc43e2 io.github.rl_realhyper.kite/org.chromium.chrome.browser.ChromeTabbedActivity, no input channel
+01-01 22:49:45.440 W/InputDispatcher(  551): Not creating InputTarget for 4cc43e2 io.github.rl_realhyper.kite/org.chromium.chrome.browser.ChromeTabbedActivity, no input channel
+01-01 22:49:45.506 W/InputDispatcher(  551): Not creating InputTarget for 4cc43e2 io.github.rl_realhyper.kite/org.chromium.chrome.browser.ChromeTabbedActivity, no input channel
+01-01 22:49:45.507 W/InputDispatcher(  551): Not creating InputTarget for 4cc43e2 io.github.rl_realhyper.kite/org.chromium.chrome.browser.ChromeTabbedActivity, no input channel
+01-01 22:49:49.041 W/chromium( 9243): [WARNING:ui/gl/angle_platform_impl.cc:39] ProgramGL.cpp:844 (checkLinkStatus): Program link or binary loading failed with no info log.
+01-01 22:49:49.226 W/InputDispatcher(  551): Waiting because no window has focus but ActivityRecord{86de19d u0 io.github.rl_realhyper.kite/org.chromium.chrome.browser.ChromeTabbedActivity t22} may eventually add a window when it finishes starting up. Will wait for 5000ms
+01-01 22:49:49.467 W/InputDispatcher(  551): Waiting because no window has focus but ActivityRecord{86de19d u0 io.github.rl_realhyper.kite/org.chromium.chrome.browser.ChromeTabbedActivity t22} may eventually add a window when it finishes starting up. Will wait for 5000ms
+01-01 22:49:51.242 W/InputManager-JNI(  551): Input channel object 'e31eb16 io.github.rl_realhyper.kite/org.chromium.chrome.browser.ChromeTabbedActivity (client)' was disposed without first being removed with the input manager!
+01-01 22:49:51.321 W/InputDispatcher(  551): Waiting because no window has focus but ActivityRecord{86de19d u0 io.github.rl_realhyper.kite/org.chromium.chrome.browser.ChromeTabbedActivity t22} may eventually add a window when it finishes starting up. Will wait for 5000ms
+01-01 22:49:51.740 W/InputDispatcher(  551): Waiting because no window has focus but ActivityRecord{86de19d u0 io.github.rl_realhyper.kite/org.chromium.chrome.browser.ChromeTabbedActivity t22} may eventually add a window when it finishes starting up. Will wait for 5000ms
+01-01 22:49:52.149 W/InputDispatcher(  551): Waiting because no window has focus but ActivityRecord{86de19d u0 io.github.rl_realhyper.kite/org.chromium.chrome.browser.ChromeTabbedActivity t22} may eventually add a window when it finishes starting up. Will wait for 5000ms
+01-01 22:49:53.786 W/InputManager-JNI(  551): Input channel object 'e1162f3 io.github.rl_realhyper.kite/org.chromium.chrome.browser.ChromeTabbedActivity (client)' was disposed without first being removed with the input manager!
+01-01 22:49:54.667 W/InputDispatcher(  551): Waiting because no window has focus but ActivityRecord{86de19d u0 io.github.rl_realhyper.kite/org.chromium.chrome.browser.ChromeTabbedActivity t22} may eventually add a window when it finishes starting up. Will wait for 5000ms
+01-01 22:49:55.456 W/InputManager-JNI(  551): Input channel object '4586b9c io.github.rl_realhyper.kite/org.chromium.chrome.browser.ChromeTabbedActivity (client)' was disposed without first being removed with the input manager!
+01-01 22:49:56.519 W/InputDispatcher(  551): Waiting because no window has focus but ActivityRecord{86de19d u0 io.github.rl_realhyper.kite/org.chromium.chrome.browser.ChromeTabbedActivity t22} may eventually add a window when it finishes starting up. Will wait for 5000ms
+01-01 22:49:58.473 W/InputManager-JNI(  551): Input channel object 'fc1e365 io.github.rl_realhyper.kite/org.chromium.chrome.browser.ChromeTabbedActivity (client)' was disposed without first being removed with the input manager!
+01-01 22:49:59.178 W/InputDispatcher(  551): Waiting because no window has focus but ActivityRecord{86de19d u0 io.github.rl_realhyper.kite/org.chromium.chrome.browser.ChromeTabbedActivity t22} may eventually add a window when it finishes starting up. Will wait for 5000ms
+01-01 22:49:59.537 W/InputDispatcher(  551): Waiting because no window has focus but ActivityRecord{86de19d u0 io.github.rl_realhyper.kite/org.chromium.chrome.browser.ChromeTabbedActivity t22} may eventually add a window when it finishes starting up. Will wait for 5000ms
+01-01 22:50:01.476 W/InputManager-JNI(  551): Input channel object 'd3bfd25 io.github.rl_realhyper.kite/org.chromium.chrome.browser.ChromeTabbedActivity (client)' was disposed without first being removed with the input manager!
+01-01 22:50:03.144 W/InputManager-JNI(  551): Input channel object '25475ba io.github.rl_realhyper.kite/org.chromium.chrome.browser.ChromeTabbedActivity (client)' was disposed without first being removed with the input manager!
+01-01 22:50:03.146 W/InputDispatcher(  551): Not creating InputTarget for 25475ba io.github.rl_realhyper.kite/org.chromium.chrome.browser.ChromeTabbedActivity, no input channel
+01-01 22:50:03.152 W/InputDispatcher(  551): Not creating InputTarget for 25475ba io.github.rl_realhyper.kite/org.chromium.chrome.browser.ChromeTabbedActivity, no input channel
+01-01 22:50:03.472 W/InputDispatcher(  551): Waiting because no window has focus but ActivityRecord{86de19d u0 io.github.rl_realhyper.kite/org.chromium.chrome.browser.ChromeTabbedActivity t22} may eventually add a window when it finishes starting up. Will wait for 5000ms
+01-01 22:50:03.707 W/InputDispatcher(  551): Waiting because no window has focus but ActivityRecord{86de19d u0 io.github.rl_realhyper.kite/org.chromium.chrome.browser.ChromeTabbedActivity t22} may eventually add a window when it finishes starting up. Will wait for 5000ms
+01-01 22:50:05.322 W/InputDispatcher(  551): Waiting because no window has focus but ActivityRecord{86de19d u0 io.github.rl_realhyper.kite/org.chromium.chrome.browser.ChromeTabbedActivity t22} may eventually add a window when it finishes starting up. Will wait for 5000ms
+01-01 22:50:05.337 W/InputManager-JNI(  551): Input channel object 'aceb5d3 io.github.rl_realhyper.kite/org.chromium.chrome.browser.ChromeTabbedActivity (client)' was disposed without first being removed with the input manager!
+01-01 22:50:05.347 W/InputEventReceiver( 9169): Failed to send outbound event on channel 'aceb5d3 io.github.rl_realhyper.kite/org.chromium.chrome.browser.ChromeTabbedActivity (client)'.  status=DEAD_OBJECT(-32)
+01-01 22:50:06.226 W/InputDispatcher(  551): Waiting because no window has focus but ActivityRecord{86de19d u0 io.github.rl_realhyper.kite/org.chromium.chrome.browser.ChromeTabbedActivity t22} may eventually add a window when it finishes starting up. Will wait for 5000ms
+01-01 22:50:07.860 W/InputManager-JNI(  551): Input channel object '3c521d0 io.github.rl_realhyper.kite/org.chromium.chrome.browser.ChromeTabbedActivity (client)' was disposed without first being removed with the input manager!
+01-01 22:50:08.506 W/InputDispatcher(  551): Waiting because no window has focus but ActivityRecord{86de19d u0 io.github.rl_realhyper.kite/org.chromium.chrome.browser.ChromeTabbedActivity t22} may eventually add a window when it finishes starting up. Will wait for 5000ms
+01-01 22:50:09.654 W/InputManager-JNI(  551): Input channel object '24883af io.github.rl_realhyper.kite/org.chromium.chrome.browser.ChromeTabbedActivity (client)' was disposed without first being removed with the input manager!
+01-01 22:50:09.660 W/InputDispatcher(  551): Not sending touch to 24883af io.github.rl_realhyper.kite/org.chromium.chrome.browser.ChromeTabbedActivity because there's no corresponding connection
+01-01 22:50:09.727 W/InputDispatcher(  551): Not sending touch to 24883af io.github.rl_realhyper.kite/org.chromium.chrome.browser.ChromeTabbedActivity because there's no corresponding connection
+01-01 22:50:09.789 W/InputDispatcher(  551): Not sending touch to 24883af io.github.rl_realhyper.kite/org.chromium.chrome.browser.ChromeTabbedActivity because there's no corresponding connection
+01-01 22:50:09.851 W/InputDispatcher(  551): Waiting because no window has focus but ActivityRecord{86de19d u0 io.github.rl_realhyper.kite/org.chromium.chrome.browser.ChromeTabbedActivity t22} may eventually add a window when it finishes starting up. Will wait for 5000ms
+01-01 22:50:10.628 W/InputDispatcher(  551): Waiting because no window has focus but ActivityRecord{86de19d u0 io.github.rl_realhyper.kite/org.chromium.chrome.browser.ChromeTabbedActivity t22} may eventually add a window when it finishes starting up. Will wait for 5000ms
+01-01 22:50:12.928 W/InputManager-JNI(  551): Input channel object '8275c7c io.github.rl_realhyper.kite/org.chromium.chrome.browser.ChromeTabbedActivity (client)' was disposed without first being removed with the input manager!
+01-01 22:50:13.054 W/InputDispatcher(  551): Waiting because no window has focus but ActivityRecord{86de19d u0 io.github.rl_realhyper.kite/org.chromium.chrome.browser.ChromeTabbedActivity t22} may eventually add a window when it finishes starting up. Will wait for 5000ms
+01-01 22:50:13.513 W/InputDispatcher(  551): Waiting because no window has focus but ActivityRecord{86de19d u0 io.github.rl_realhyper.kite/org.chromium.chrome.browser.ChromeTabbedActivity t22} may eventually add a window when it finishes starting up. Will wait for 5000ms
+01-01 22:50:13.750 W/InputDispatcher(  551): Waiting because no window has focus but ActivityRecord{86de19d u0 io.github.rl_realhyper.kite/org.chromium.chrome.browser.ChromeTabbedActivity t22} may eventually add a window when it finishes starting up. Will wait for 5000ms
+01-01 22:50:15.113 W/InputManager-JNI(  551): Input channel object 'd514b4b io.github.rl_realhyper.kite/org.chromium.chrome.browser.ChromeTabbedActivity (client)' was disposed without first being removed with the input manager!
+01-01 22:50:15.165 W/InputDispatcher(  551): Not sending touch to d514b4b io.github.rl_realhyper.kite/org.chromium.chrome.browser.ChromeTabbedActivity because there's no corresponding connection
+01-01 22:50:15.242 W/InputDispatcher(  551): Waiting because no window has focus but ActivityRecord{86de19d u0 io.github.rl_realhyper.kite/org.chromium.chrome.browser.ChromeTabbedActivity t22} may eventually add a window when it finishes starting up. Will wait for 5000ms
+01-01 22:50:16.872 W/cr_DownloadUitm( 9169): attachNotificationToJob id: 1000002
+01-01 22:50:16.931 W/MediaProvider( 1762): Ignoring mutation of date_expires from io.github.rl_realhyper.kite
+01-01 22:50:17.151 W/cr_BkgrdTaskJS( 9169): Starting background task (jobId=77)
+01-01 22:50:17.380 W/InputDispatcher(  551): Waiting because no window has focus but ActivityRecord{86de19d u0 io.github.rl_realhyper.kite/org.chromium.chrome.browser.ChromeTabbedActivity t22} may eventually add a window when it finishes starting up. Will wait for 5000ms
+01-01 22:50:17.462 W/cr_DownloadUitm( 9169): attachNotificationToJob id: 1000002
+01-01 22:50:17.464 W/JobScheduler(  551): Job didn't exist in JobStore: 6f00e2c #u0a192/77 io.github.rl_realhyper.kite/org.chromium.components.background_task_scheduler.internal.BackgroundTaskJobService
+01-01 22:50:17.659 W/InputManager-JNI(  551): Input channel object 'c889aeb io.github.rl_realhyper.kite/org.chromium.chrome.browser.ChromeTabbedActivity (client)' was disposed without first being removed with the input manager!
+01-01 22:50:17.670 W/InputDispatcher(  551): Waiting because no window has focus but ActivityRecord{86de19d u0 io.github.rl_realhyper.kite/org.chromium.chrome.browser.ChromeTabbedActivity t22} may eventually add a window when it finishes starting up. Will wait for 5000ms
+01-01 22:50:17.670 W/cr_BkgrdTaskJS( 9169): Stopping background task (jobId=77)
+01-01 22:50:17.670 W/cr_BkgrdTaskJS( 9169): Failed to stop job, because job with job id 77 does not exist.
+01-01 22:50:18.212 W/cr_DownloadCm( 9169): updateDownloadStatus status: 2, id: 1000002
+01-01 22:50:18.580 W/InputDispatcher(  551): Waiting because no window has focus but ActivityRecord{86de19d u0 io.github.rl_realhyper.kite/org.chromium.chrome.browser.ChromeTabbedActivity t22} may eventually add a window when it finishes starting up. Will wait for 5000ms
+01-01 22:50:22.030 W/InputDispatcher(  551): Waiting because no window has focus but ActivityRecord{86de19d u0 io.github.rl_realhyper.kite/org.chromium.chrome.browser.ChromeTabbedActivity t22} may eventually add a window when it finishes starting up. Will wait for 5000ms
+01-01 22:50:22.092 W/InputManager-JNI(  551): Input channel object '58af4a1 io.github.rl_realhyper.kite/org.chromium.chrome.browser.ChromeTabbedActivity (client)' was disposed without first being removed with the input manager!
+01-01 22:50:22.978 W/chromium( 9243): [WARNING:ui/gl/angle_platform_impl.cc:39] ProgramGL.cpp:844 (checkLinkStatus): Program link or binary loading failed with no info log.
+01-01 22:50:23.066 W/chromium( 9243): [WARNING:ui/gl/angle_platform_impl.cc:39] ProgramGL.cpp:844 (checkLinkStatus): Program link or binary loading failed with no info log.
+01-01 22:50:23.074 W/chromium( 9243): [WARNING:ui/gl/angle_platform_impl.cc:39] ProgramGL.cpp:844 (checkLinkStatus): Program link or binary loading failed with no info log.
+01-01 22:50:25.000 W/InputDispatcher(  551): Dispatching key to 7f290d4 io.github.rl_realhyper.kite/org.chromium.chrome.browser.ChromeTabbedActivity even though there are other unprocessed events
+01-01 22:50:25.040 W/chromium( 9169): [WARNING:net/cert/ev_root_ca_metadata.cc:99] Not implemented
+01-01 22:50:25.603 W/InputDispatcher(  551): Waiting because no window has focus but ActivityRecord{86de19d u0 io.github.rl_realhyper.kite/org.chromium.chrome.browser.ChromeTabbedActivity t22} may eventually add a window when it finishes starting up. Will wait for 5000ms
+01-01 22:50:26.571 W/InputDispatcher(  551): Dispatching key to 74a2036 io.github.rl_realhyper.kite/org.chromium.chrome.browser.ChromeTabbedActivity even though there are other unprocessed events
+01-01 22:50:26.729 W/InputDispatcher(  551): Not creating InputTarget for 74a2036 io.github.rl_realhyper.kite/org.chromium.chrome.browser.ChromeTabbedActivity, no input channel
+01-01 22:50:26.729 W/InputManager-JNI(  551): Input channel object '74a2036 io.github.rl_realhyper.kite/org.chromium.chrome.browser.ChromeTabbedActivity (client)' was disposed without first being removed with the input manager!
+01-01 22:50:26.731 W/InputDispatcher(  551): Not creating InputTarget for 74a2036 io.github.rl_realhyper.kite/org.chromium.chrome.browser.ChromeTabbedActivity, no input channel
+01-01 22:50:26.797 W/InputDispatcher(  551): Not creating InputTarget for 74a2036 io.github.rl_realhyper.kite/org.chromium.chrome.browser.ChromeTabbedActivity, no input channel
+01-01 22:50:26.799 W/InputDispatcher(  551): Not creating InputTarget for 74a2036 io.github.rl_realhyper.kite/org.chromium.chrome.browser.ChromeTabbedActivity, no input channel
+01-01 22:50:26.799 W/InputDispatcher(  551): Not creating InputTarget for 74a2036 io.github.rl_realhyper.kite/org.chromium.chrome.browser.ChromeTabbedActivity, no input channel
+01-01 22:50:26.800 W/InputDispatcher(  551): Not creating InputTarget for 74a2036 io.github.rl_realhyper.kite/org.chromium.chrome.browser.ChromeTabbedActivity, no input channel
+01-01 22:50:26.800 W/InputDispatcher(  551): Not creating InputTarget for 74a2036 io.github.rl_realhyper.kite/org.chromium.chrome.browser.ChromeTabbedActivity, no input channel
+01-01 22:50:26.800 W/InputDispatcher(  551): Not creating InputTarget for 74a2036 io.github.rl_realhyper.kite/org.chromium.chrome.browser.ChromeTabbedActivity, no input channel
+01-01 22:50:26.801 W/InputDispatcher(  551): Not creating InputTarget for 74a2036 io.github.rl_realhyper.kite/org.chromium.chrome.browser.ChromeTabbedActivity, no input channel
+01-01 22:50:26.801 W/InputDispatcher(  551): Not creating InputTarget for 74a2036 io.github.rl_realhyper.kite/org.chromium.chrome.browser.ChromeTabbedActivity, no input channel
+01-01 22:50:26.801 W/InputDispatcher(  551): Not creating InputTarget for 74a2036 io.github.rl_realhyper.kite/org.chromium.chrome.browser.ChromeTabbedActivity, no input channel
+01-01 22:50:26.801 W/InputDispatcher(  551): Not creating InputTarget for 74a2036 io.github.rl_realhyper.kite/org.chromium.chrome.browser.ChromeTabbedActivity, no input channel
+01-01 22:50:26.805 W/InputDispatcher(  551): Not creating InputTarget for 74a2036 io.github.rl_realhyper.kite/org.chromium.chrome.browser.ChromeTabbedActivity, no input channel
+01-01 22:50:26.805 W/InputDispatcher(  551): Not creating InputTarget for 74a2036 io.github.rl_realhyper.kite/org.chromium.chrome.browser.ChromeTabbedActivity, no input channel
+01-01 22:50:26.870 W/InputDispatcher(  551): Not sending touch to 74a2036 io.github.rl_realhyper.kite/org.chromium.chrome.browser.ChromeTabbedActivity because there's no corresponding connection
+01-01 22:50:27.045 W/cr_TopControlsStacker( 9169): [TopControlsPositioning] Height mismatch observed. [Expected] expectedHeight= 0 expectedMinHeight= 0 [Actual] actualHeight = 187 actualMinHeight= 0
+01-01 22:50:27.178 W/cr_TopControlsStacker( 9169): [TopControlsPositioning] Height mismatch observed. [Expected] expectedHeight= 187 expectedMinHeight= 0 [Actual] actualHeight = 0 actualMinHeight= 0
+01-01 22:50:27.880 W/InputDispatcher(  551): Dispatching key to 7f290d4 io.github.rl_realhyper.kite/org.chromium.chrome.browser.ChromeTabbedActivity even though there are other unprocessed events
+01-01 22:50:29.822 W/chromium( 9169): [WARNING:net/cert/ev_root_ca_metadata.cc:99] Not implemented
+01-01 22:50:29.896 W/InputDispatcher(  551): Dispatching key to 7f290d4 io.github.rl_realhyper.kite/org.chromium.chrome.browser.ChromeTabbedActivity even though there are other unprocessed events
+01-01 22:50:29.994 W/chromium( 9169): [WARNING:net/cert/ev_root_ca_metadata.cc:99] Not implemented
+01-01 22:50:30.131 W/ActivityManager(  551): Scheduling restart of crashed service io.github.rl_realhyper.kite/org.chromium.content.app.SandboxedProcessService0:2 in 1000ms for connection
+01-01 22:50:30.528 W/InputDispatcher(  551): Dispatching key to 7f290d4 io.github.rl_realhyper.kite/org.chromium.chrome.browser.ChromeTabbedActivity even though there are other unprocessed events
+01-01 22:50:30.600 W/chromium( 9169): [WARNING:net/cert/ev_root_ca_metadata.cc:99] Not implemented
+01-01 22:50:31.110 W/chromium( 9169): [WARNING:net/cert/ev_root_ca_metadata.cc:99] Not implemented
+01-01 22:50:31.176 W/InputDispatcher(  551): Dispatching key to 7f290d4 io.github.rl_realhyper.kite/org.chromium.chrome.browser.ChromeTabbedActivity even though there are other unprocessed events
+01-01 22:50:31.263 W/chromium( 9243): [WARNING:ui/gl/angle_platform_impl.cc:39] ProgramGL.cpp:844 (checkLinkStatus): Program link or binary loading failed with no info log.
+01-01 22:50:32.294 W/chromium( 9243): [WARNING:ui/gl/angle_platform_impl.cc:39] ProgramGL.cpp:844 (checkLinkStatus): Program link or binary loading failed with no info log.
+01-01 22:50:32.452 W/chromium( 9243): [WARNING:ui/gl/angle_platform_impl.cc:39] ProgramGL.cpp:844 (checkLinkStatus): Program link or binary loading failed with no info log.
+01-01 22:50:32.471 W/chromium( 9243): [WARNING:ui/gl/angle_platform_impl.cc:39] ProgramGL.cpp:844 (checkLinkStatus): Program link or binary loading failed with no info log.
+01-01 22:50:32.500 W/chromium( 9243): [WARNING:ui/gl/angle_platform_impl.cc:39] ProgramGL.cpp:844 (checkLinkStatus): Program link or binary loading failed with no info log.
+01-01 22:50:32.733 W/chromium( 9243): [WARNING:ui/gl/angle_platform_impl.cc:39] ProgramGL.cpp:844 (checkLinkStatus): Program link or binary loading failed with no info log.
+01-01 22:50:32.745 W/chromium( 9243): [WARNING:ui/gl/angle_platform_impl.cc:39] ProgramGL.cpp:844 (checkLinkStatus): Program link or binary loading failed with no info log.
+01-01 22:50:32.751 W/chromium( 9243): [WARNING:ui/gl/angle_platform_impl.cc:39] ProgramGL.cpp:844 (checkLinkStatus): Program link or binary loading failed with no info log.
+01-01 22:50:32.758 W/chromium( 9243): [WARNING:ui/gl/angle_platform_impl.cc:39] ProgramGL.cpp:844 (checkLinkStatus): Program link or binary loading failed with no info log.
+01-01 22:50:32.766 W/chromium( 9243): [WARNING:ui/gl/angle_platform_impl.cc:39] ProgramGL.cpp:844 (checkLinkStatus): Program link or binary loading failed with no info log.
+01-01 22:50:32.847 W/chromium( 9169): [WARNING:net/cert/ev_root_ca_metadata.cc:99] Not implemented
+01-01 22:50:32.855 W/chromium( 9243): [WARNING:ui/gl/angle_platform_impl.cc:39] ProgramGL.cpp:844 (checkLinkStatus): Program link or binary loading failed with no info log.
+01-01 22:50:33.322 W/chromium( 9169): [WARNING:net/cert/ev_root_ca_metadata.cc:99] Not implemented
+01-01 22:50:33.461 W/chromium( 9169): [WARNING:net/cert/ev_root_ca_metadata.cc:99] Not implemented
+01-01 22:50:33.518 W/chromium( 9169): [WARNING:net/cert/ev_root_ca_metadata.cc:99] Not implemented
+01-01 22:50:33.523 W/chromium( 9169): [WARNING:net/cert/ev_root_ca_metadata.cc:99] Not implemented
+01-01 22:50:33.883 W/chromium( 9169): [WARNING:net/cert/ev_root_ca_metadata.cc:99] Not implemented
+01-01 22:50:33.935 W/chromium( 9169): [WARNING:net/cert/ev_root_ca_metadata.cc:99] Not implemented
+01-01 22:50:34.165 W/chromium( 9243): [WARNING:ui/gl/angle_platform_impl.cc:39] ProgramGL.cpp:844 (checkLinkStatus): Program link or binary loading failed with no info log.
+01-01 22:50:34.205 W/chromium( 9243): [WARNING:ui/gl/angle_platform_impl.cc:39] ProgramGL.cpp:844 (checkLinkStatus): Program link or binary loading failed with no info log.
+01-01 22:50:34.391 W/chromium( 9169): [WARNING:net/cert/ev_root_ca_metadata.cc:99] Not implemented
+01-01 22:50:34.479 W/chromium( 9169): [WARNING:net/cert/ev_root_ca_metadata.cc:99] Not implemented
+01-01 22:50:34.481 W/chromium( 9169): [WARNING:net/cert/ev_root_ca_metadata.cc:99] Not implemented
+01-01 22:50:34.697 W/chromium( 9243): [WARNING:ui/gl/angle_platform_impl.cc:39] ProgramGL.cpp:844 (checkLinkStatus): Program link or binary loading failed with no info log.
+01-01 22:50:34.903 W/cr_SegmentationPlatform( 9169): Signal type not found: 16
+01-01 22:50:35.180 W/InputDispatcher(  551): Waiting because no window has focus but ActivityRecord{86de19d u0 io.github.rl_realhyper.kite/org.chromium.chrome.browser.ChromeTabbedActivity t22} may eventually add a window when it finishes starting up. Will wait for 5000ms
+01-01 22:50:37.029 W/InputManager-JNI(  551): Input channel object '64d404a io.github.rl_realhyper.kite/org.chromium.chrome.browser.ChromeTabbedActivity (client)' was disposed without first being removed with the input manager!
+01-01 22:50:37.048 W/InputEventReceiver( 9169): Failed to send outbound event on channel '64d404a io.github.rl_realhyper.kite/org.chromium.chrome.browser.ChromeTabbedActivity (client)'.  status=DEAD_OBJECT(-32)
+01-01 22:50:37.097 W/InputDispatcher(  551): Not sending touch to 64d404a io.github.rl_realhyper.kite/org.chromium.chrome.browser.ChromeTabbedActivity because there's no corresponding connection
+01-01 22:50:37.274 W/chromium( 9243): [WARNING:ui/gl/angle_platform_impl.cc:39] ProgramGL.cpp:844 (checkLinkStatus): Program link or binary loading failed with no info log.
+01-01 22:50:37.685 W/InputDispatcher(  551): Waiting because no window has focus but ActivityRecord{86de19d u0 io.github.rl_realhyper.kite/org.chromium.chrome.browser.ChromeTabbedActivity t22} may eventually add a window when it finishes starting up. Will wait for 5000ms
+01-01 22:50:38.064 W/InputDispatcher(  551): Waiting because no window has focus but ActivityRecord{86de19d u0 io.github.rl_realhyper.kite/org.chromium.chrome.browser.ChromeTabbedActivity t22} may eventually add a window when it finishes starting up. Will wait for 5000ms
+01-01 22:50:38.563 W/chromium( 9243): [WARNING:ui/gl/angle_platform_impl.cc:39] ProgramGL.cpp:844 (checkLinkStatus): Program link or binary loading failed with no info log.
+01-01 22:50:39.305 W/chromium( 9243): [WARNING:ui/gl/angle_platform_impl.cc:39] ProgramGL.cpp:844 (checkLinkStatus): Program link or binary loading failed with no info log.
+01-01 22:50:39.667 W/chromium( 9243): [WARNING:ui/gl/angle_platform_impl.cc:39] ProgramGL.cpp:844 (checkLinkStatus): Program link or binary loading failed with no info log.
+01-01 22:50:39.682 W/InputManager-JNI(  551): Input channel object '858b9f1 io.github.rl_realhyper.kite/org.chromium.chrome.browser.ChromeTabbedActivity (client)' was disposed without first being removed with the input manager!
+01-01 22:50:39.724 W/InputDispatcher(  551): Waiting because no window has focus but ActivityRecord{86de19d u0 io.github.rl_realhyper.kite/org.chromium.chrome.browser.ChromeTabbedActivity t22} may eventually add a window when it finishes starting up. Will wait for 5000ms
+01-01 22:50:39.999 W/chromium( 9243): [WARNING:ui/gl/angle_platform_impl.cc:39] ProgramGL.cpp:844 (checkLinkStatus): Program link or binary loading failed with no info log.
+01-01 22:50:40.631 W/cr_BkgrdTaskJS( 9169): Starting background task (jobId=77)
+01-01 22:50:40.765 W/InputDispatcher(  551): Waiting because no window has focus but ActivityRecord{86de19d u0 io.github.rl_realhyper.kite/org.chromium.chrome.browser.ChromeTabbedActivity t22} may eventually add a window when it finishes starting up. Will wait for 5000ms
+01-01 22:50:41.152 W/InputManager-JNI(  551): Input channel object 'a597d7a io.github.rl_realhyper.kite/org.chromium.chrome.browser.ChromeTabbedActivity (client)' was disposed without first being removed with the input manager!
+01-01 22:50:41.204 W/InputDispatcher(  551): Dispatching key to a597d7a io.github.rl_realhyper.kite/org.chromium.chrome.browser.ChromeTabbedActivity even though there are other unprocessed events
+01-01 22:50:41.204 W/InputDispatcher(  551): Not creating InputTarget for a597d7a io.github.rl_realhyper.kite/org.chromium.chrome.browser.ChromeTabbedActivity, no input channel
+01-01 22:50:41.266 W/InputDispatcher(  551): Not sending touch to a597d7a io.github.rl_realhyper.kite/org.chromium.chrome.browser.ChromeTabbedActivity because there's no corresponding connection
+01-01 22:50:41.273 E/chromium( 9169): [ERROR:net/url_request/url_request.cc:691] Block URL in URLRequest: https://optimizationguide-pa.9oo91eapis.qjz9zk/v1:GetHints?
+01-01 22:50:41.285 E/chromium( 9169): [ERROR:net/url_request/trk_protocol_handler.cc:17] Blocked URL in TrkProtocolHandler: trk:https://optimizationguide-pa.9oo91eapis.qjz9zk/v1:GetHints?
+01-01 22:50:41.346 W/JobScheduler(  551): Job didn't exist in JobStore: 426128c #u0a192/77 io.github.rl_realhyper.kite/org.chromium.components.background_task_scheduler.internal.BackgroundTaskJobService
+01-01 22:50:41.361 W/cr_BkgrdTaskJS( 9169): Stopping background task (jobId=77)
+01-01 22:50:41.363 W/cr_BkgrdTaskJS( 9169): Failed to stop job, because job with job id 77 does not exist.
+01-01 22:50:42.296 E/FrameTracker( 9169): force finish cuj, time out: J<IME_INSETS_ANIMATION::1@1@io.github.rl_realhyper.kite>
+01-01 22:50:42.477 W/chromium( 9243): [WARNING:ui/gl/angle_platform_impl.cc:39] ProgramGL.cpp:844 (checkLinkStatus): Program link or binary loading failed with no info log.
+01-01 22:50:42.503 W/chromium( 9243): [WARNING:ui/gl/angle_platform_impl.cc:39] ProgramGL.cpp:844 (checkLinkStatus): Program link or binary loading failed with no info log.
+01-01 22:50:42.789 W/cr_SegmentationPlatform( 9169): Signal type not found: 16
+01-01 22:50:42.842 W/chromium( 9243): [WARNING:ui/gl/angle_platform_impl.cc:39] ProgramGL.cpp:844 (checkLinkStatus): Program link or binary loading failed with no info log.
+01-01 22:50:43.126 W/InputDispatcher(  551): Waiting because no window has focus but ActivityRecord{86de19d u0 io.github.rl_realhyper.kite/org.chromium.chrome.browser.ChromeTabbedActivity t22} may eventually add a window when it finishes starting up. Will wait for 5000ms
+01-01 22:50:43.471 W/InputDispatcher(  551): Waiting because no window has focus but ActivityRecord{86de19d u0 io.github.rl_realhyper.kite/org.chromium.chrome.browser.ChromeTabbedActivity t22} may eventually add a window when it finishes starting up. Will wait for 5000ms
+01-01 22:50:44.797 W/InputManager-JNI(  551): Input channel object 'e1ba130 io.github.rl_realhyper.kite/org.chromium.chrome.browser.ChromeTabbedActivity (client)' was disposed without first being removed with the input manager!
+01-01 22:50:44.941 W/InputDispatcher(  551): Not sending touch to e1ba130 io.github.rl_realhyper.kite/org.chromium.chrome.browser.ChromeTabbedActivity because there's no corresponding connection
+01-01 22:50:45.011 W/InputDispatcher(  551): Waiting because no window has focus but ActivityRecord{86de19d u0 io.github.rl_realhyper.kite/org.chromium.chrome.browser.ChromeTabbedActivity t22} may eventually add a window when it finishes starting up. Will wait for 5000ms
+01-01 22:50:47.792 W/InputDispatcher(  551): Waiting because no window has focus but ActivityRecord{86de19d u0 io.github.rl_realhyper.kite/org.chromium.chrome.browser.ChromeTabbedActivity t22} may eventually add a window when it finishes starting up. Will wait for 5000ms
+01-01 22:50:48.739 W/InputDispatcher(  551): Waiting because no window has focus but ActivityRecord{86de19d u0 io.github.rl_realhyper.kite/org.chromium.chrome.browser.ChromeTabbedActivity t22} may eventually add a window when it finishes starting up. Will wait for 5000ms
+01-01 22:50:48.741 W/InputManager-JNI(  551): Input channel object '503d638 io.github.rl_realhyper.kite/org.chromium.chrome.browser.ChromeTabbedActivity (client)' was disposed without first being removed with the input manager!
+01-01 22:50:48.913 W/InputDispatcher(  551): Dispatching key to 7f290d4 io.github.rl_realhyper.kite/org.chromium.chrome.browser.ChromeTabbedActivity even though there are other unprocessed events
+01-01 22:50:49.344 W/InputDispatcher(  551): Waiting because no window has focus but ActivityRecord{86de19d u0 io.github.rl_realhyper.kite/org.chromium.chrome.browser.ChromeTabbedActivity t22} may eventually add a window when it finishes starting up. Will wait for 5000ms
+01-01 22:50:50.436 W/InputManager-JNI(  551): Input channel object 'a6fd25b io.github.rl_realhyper.kite/org.chromium.chrome.browser.ChromeTabbedActivity (client)' was disposed without first being removed with the input manager!
+01-01 22:50:50.482 W/InputDispatcher(  551): Not sending touch to a6fd25b io.github.rl_realhyper.kite/org.chromium.chrome.browser.ChromeTabbedActivity because there's no corresponding connection
+01-01 22:50:50.553 W/InputDispatcher(  551): Not sending touch to a6fd25b io.github.rl_realhyper.kite/org.chromium.chrome.browser.ChromeTabbedActivity because there's no corresponding connection
+01-01 22:50:50.912 W/chromium( 9169): [WARNING:net/cert/ev_root_ca_metadata.cc:99] Not implemented
+01-01 22:50:51.390 W/InputDispatcher(  551): Waiting because no window has focus but ActivityRecord{86de19d u0 io.github.rl_realhyper.kite/org.chromium.chrome.browser.ChromeTabbedActivity t22} may eventually add a window when it finishes starting up. Will wait for 5000ms
+01-01 22:50:52.507 W/InputManager-JNI(  551): Input channel object 'afc74f7 io.github.rl_realhyper.kite/org.chromium.chrome.browser.ChromeTabbedActivity (client)' was disposed without first being removed with the input manager!
+01-01 22:50:52.507 W/InputDispatcher(  551): Not creating InputTarget for afc74f7 io.github.rl_realhyper.kite/org.chromium.chrome.browser.ChromeTabbedActivity, no input channel
+01-01 22:50:52.526 W/InputDispatcher(  551): Not creating InputTarget for afc74f7 io.github.rl_realhyper.kite/org.chromium.chrome.browser.ChromeTabbedActivity, no input channel
+01-01 22:50:52.598 W/InputDispatcher(  551): Not sending touch to afc74f7 io.github.rl_realhyper.kite/org.chromium.chrome.browser.ChromeTabbedActivity because there's no corresponding connection
+01-01 22:50:52.770 W/cr_SegmentationPlatform( 9169): Signal type not found: 16
+01-01 22:50:53.296 W/InputDispatcher(  551): Waiting because no window has focus but ActivityRecord{86de19d u0 io.github.rl_realhyper.kite/org.chromium.chrome.browser.ChromeTabbedActivity t22} may eventually add a window when it finishes starting up. Will wait for 5000ms
+01-01 22:50:53.623 W/InputDispatcher(  551): Waiting because no window has focus but ActivityRecord{86de19d u0 io.github.rl_realhyper.kite/org.chromium.chrome.browser.ChromeTabbedActivity t22} may eventually add a window when it finishes starting up. Will wait for 5000ms
+01-01 22:50:54.331 W/InputDispatcher(  551): Waiting because no window has focus but ActivityRecord{86de19d u0 io.github.rl_realhyper.kite/org.chromium.chrome.browser.ChromeTabbedActivity t22} may eventually add a window when it finishes starting up. Will wait for 5000ms
+01-01 22:50:54.710 W/InputDispatcher(  551): Dispatching key to 1ceea90 io.github.rl_realhyper.kite/org.chromium.chrome.browser.ChromeTabbedActivity even though there are other unprocessed events
+01-01 22:50:55.214 W/InputDispatcher(  551): Dispatching key to 1ceea90 io.github.rl_realhyper.kite/org.chromium.chrome.browser.ChromeTabbedActivity even though there are other unprocessed events
+01-01 22:50:55.721 W/InputManager-JNI(  551): Input channel object '1ceea90 io.github.rl_realhyper.kite/org.chromium.chrome.browser.ChromeTabbedActivity (client)' was disposed without first being removed with the input manager!
+01-01 22:50:55.725 W/InputDispatcher(  551): Not creating InputTarget for 1ceea90 io.github.rl_realhyper.kite/org.chromium.chrome.browser.ChromeTabbedActivity, no input channel
+01-01 22:50:55.729 W/InputDispatcher(  551): Not creating InputTarget for 1ceea90 io.github.rl_realhyper.kite/org.chromium.chrome.browser.ChromeTabbedActivity, no input channel
+01-01 22:50:55.790 W/InputDispatcher(  551): Waiting because no window has focus but ActivityRecord{86de19d u0 io.github.rl_realhyper.kite/org.chromium.chrome.browser.ChromeTabbedActivity t22} may eventually add a window when it finishes starting up. Will wait for 5000ms
+01-01 22:50:56.661 W/InputManager-JNI(  551): Input channel object '25b0ead io.github.rl_realhyper.kite/org.chromium.chrome.browser.ChromeTabbedActivity (client)' was disposed without first being removed with the input manager!
+01-01 22:50:56.735 W/InputDispatcher(  551): Waiting because no window has focus but ActivityRecord{86de19d u0 io.github.rl_realhyper.kite/org.chromium.chrome.browser.ChromeTabbedActivity t22} may eventually add a window when it finishes starting up. Will wait for 5000ms
+01-01 22:50:57.882 W/InputDispatcher(  551): Waiting because no window has focus but ActivityRecord{bc7d64e u0 io.github.rl_realhyper.kite/org.chromium.chrome.browser.app.download.home.DownloadActivity t22} may eventually add a window when it finishes starting up. Will wait for 5000ms
+01-01 22:50:58.311 W/InputDispatcher(  551): Dispatching key to c5f505 io.github.rl_realhyper.kite/org.chromium.chrome.browser.app.download.home.DownloadActivity even though there are other unprocessed events
+01-01 22:50:58.707 E/cr_CompositorSurfaceMgr( 9169): surfaceDestroyed format : 4
+01-01 22:50:59.220 W/InputDispatcher(  551): Waiting because no window has focus but ActivityRecord{86de19d u0 io.github.rl_realhyper.kite/org.chromium.chrome.browser.ChromeTabbedActivity t22} may eventually add a window when it finishes starting up. Will wait for 5000ms
+01-01 22:50:59.255 W/cr_ActivityDispatcher( 9169): CustomTabsIntent#shouldAlwaysUseBrowserUI() = false
+01-01 22:50:59.256 W/cr_PartnerCustomize( 9169): Partner homepage must be HTTP(S) or NewTabPage. Got invalid URL ""
+01-01 22:51:00.184 W/InputManager-JNI(  551): Input channel object 'c5f505 io.github.rl_realhyper.kite/org.chromium.chrome.browser.app.download.home.DownloadActivity (client)' was disposed without first being removed with the input manager!
+01-01 22:51:00.350 W/InputDispatcher(  551): Waiting because no window has focus but ActivityRecord{86de19d u0 io.github.rl_realhyper.kite/org.chromium.chrome.browser.ChromeTabbedActivity t22} may eventually add a window when it finishes starting up. Will wait for 5000ms
+01-01 22:51:00.447 W/InputDispatcher(  551): Waiting because no window has focus but ActivityRecord{86de19d u0 io.github.rl_realhyper.kite/org.chromium.chrome.browser.ChromeTabbedActivity t22} may eventually add a window when it finishes starting up. Will wait for 5000ms
+01-01 22:51:01.839 W/InputManager-JNI(  551): Input channel object '1af445e io.github.rl_realhyper.kite/org.chromium.chrome.browser.ChromeTabbedActivity (client)' was disposed without first being removed with the input manager!
+01-01 22:51:01.847 W/InputEventReceiver( 9169): Failed to send outbound event on channel '1af445e io.github.rl_realhyper.kite/org.chromium.chrome.browser.ChromeTabbedActivity (client)'.  status=DEAD_OBJECT(-32)
+01-01 22:51:02.448 W/InputDispatcher(  551): Waiting because no window has focus but ActivityRecord{86de19d u0 io.github.rl_realhyper.kite/org.chromium.chrome.browser.ChromeTabbedActivity t22} may eventually add a window when it finishes starting up. Will wait for 5000ms
+01-01 22:51:04.015 W/InputManager-JNI(  551): Input channel object 'e8b45cc io.github.rl_realhyper.kite/org.chromium.chrome.browser.ChromeTabbedActivity (client)' was disposed without first being removed with the input manager!
+01-01 22:51:05.450 W/InputDispatcher(  551): Waiting because no window has focus but ActivityRecord{86de19d u0 io.github.rl_realhyper.kite/org.chromium.chrome.browser.ChromeTabbedActivity t22} may eventually add a window when it finishes starting up. Will wait for 5000ms
+01-01 22:51:05.633 W/InputDispatcher(  551): Waiting because no window has focus but ActivityRecord{86de19d u0 io.github.rl_realhyper.kite/org.chromium.chrome.browser.ChromeTabbedActivity t22} may eventually add a window when it finishes starting up. Will wait for 5000ms
+01-01 22:51:06.799 W/InputManager-JNI(  551): Input channel object '1d410db io.github.rl_realhyper.kite/org.chromium.chrome.browser.ChromeTabbedActivity (client)' was disposed without first being removed with the input manager!
+01-01 22:51:07.730 W/InputDispatcher(  551): Waiting because no window has focus but ActivityRecord{86de19d u0 io.github.rl_realhyper.kite/org.chromium.chrome.browser.ChromeTabbedActivity t22} may eventually add a window when it finishes starting up. Will wait for 5000ms
+01-01 22:51:09.178 W/InputManager-JNI(  551): Input channel object 'ba5fc38 io.github.rl_realhyper.kite/org.chromium.chrome.browser.ChromeTabbedActivity (client)' was disposed without first being removed with the input manager!
+01-01 22:51:09.243 W/InputDispatcher(  551): Waiting because no window has focus but ActivityRecord{86de19d u0 io.github.rl_realhyper.kite/org.chromium.chrome.browser.ChromeTabbedActivity t22} may eventually add a window when it finishes starting up. Will wait for 5000ms
+01-01 22:51:09.508 W/_realhyper.kite( 9169): Cleared Reference was only reachable from finalizer (only reported once)
+01-01 22:51:10.254 W/InputDispatcher(  551): Waiting because no window has focus but ActivityRecord{86de19d u0 io.github.rl_realhyper.kite/org.chromium.chrome.browser.ChromeTabbedActivity t22} may eventually add a window when it finishes starting up. Will wait for 5000ms
+01-01 22:51:12.445 W/InputManager-JNI(  551): Input channel object '6a4b20d io.github.rl_realhyper.kite/org.chromium.chrome.browser.ChromeTabbedActivity (client)' was disposed without first being removed with the input manager!
+01-01 22:51:12.448 W/InputEventReceiver( 9169): Failed to send outbound event on channel '6a4b20d io.github.rl_realhyper.kite/org.chromium.chrome.browser.ChromeTabbedActivity (client)'.  status=DEAD_OBJECT(-32)
+01-01 22:51:17.738 W/ActivityTaskManager(  551): Force removing ActivityRecord{86de19d u0 io.github.rl_realhyper.kite/org.chromium.chrome.browser.ChromeTabbedActivity t22 f}}: app died, no saved state
+01-01 22:51:18.163 W/InputManager-JNI(  551): Input channel object '7f290d4 io.github.rl_realhyper.kite/org.chromium.chrome.browser.ChromeTabbedActivity (client)' was disposed without first being removed with the input manager!
+01-01 22:51:18.242 W/WindowManager(  551): Exception thrown during dispatchAppVisibility Window{7f290d4 u0 io.github.rl_realhyper.kite/org.chromium.chrome.browser.ChromeTabbedActivity EXITING}
+01-01 22:51:18.597 W/Monkey  ( 9570): args: [-p, io.github.rl_realhyper.kite, --pct-syskeys, 0, -c, android.intent.category.LAUNCHER, 1]
+01-01 22:51:18.597 W/Monkey  ( 9570):  arg: "io.github.rl_realhyper.kite"
+01-01 22:51:18.599 W/Monkey  ( 9570): data="io.github.rl_realhyper.kite"
+01-01 22:51:18.703 W/_realhyper.kite( 9587): Unexpected CPU variant for x86: x86_64.
+01-01 22:51:18.703 W/_realhyper.kite( 9587): Known variants: atom, sandybridge, silvermont, goldmont, goldmont-plus, tremont, kabylake, default
+01-01 22:51:19.161 W/cr_ActivityDispatcher( 9587): CustomTabsIntent#shouldAlwaysUseBrowserUI() = false
+01-01 22:51:19.223 W/cr_ActivityDispatcher( 9587): CustomTabsIntent#shouldAlwaysUseBrowserUI() = false
+01-01 22:51:19.406 W/cr_ActivityDispatcher( 9587): CustomTabsIntent#shouldAlwaysUseBrowserUI() = false
+01-01 22:51:19.413 W/cr_PartnerCustomize( 9587): Partner homepage must be HTTP(S) or NewTabPage. Got invalid URL ""
+01-01 22:51:19.786 W/InputManager-JNI(  551): Input channel object '902e8b4 Splash Screen io.github.rl_realhyper.kite (client)' was disposed without first being removed with the input manager!
+01-01 22:51:20.077 W/cr_media( 9587): BLUETOOTH_CONNECT permission is missing.
+01-01 22:51:20.077 W/cr_media( 9587): getBluetoothAdapter() requires BLUETOOTH permission
+01-01 22:51:20.077 W/cr_media( 9587): registerBluetoothIntentsIfNeeded: Requires BLUETOOTH permission
+01-01 22:51:20.125 E/chromium( 9665): [ERROR:ui/gl/egl_util.cc:92] EGL Driver message (Error) eglDestroyContext: eglMakeCurrent failed
+01-01 22:51:20.126 E/chromium( 9665): [ERROR:ui/gl/gl_context_egl.cc:418] eglDestroyContext failed with error EGL_BAD_MATCH
+01-01 22:51:20.457 W/PackageConfigPersister(  551): App-specific configuration not found for packageName: io.github.rl_realhyper.kite and userId: 0
+01-01 22:51:20.754 W/chromium( 9665): [WARNING:ui/gl/angle_platform_impl.cc:39] ProgramGL.cpp:844 (checkLinkStatus): Program link or binary loading failed with no info log.
+01-01 22:51:20.877 W/chromium( 9665): [WARNING:ui/gl/angle_platform_impl.cc:39] ProgramGL.cpp:844 (checkLinkStatus): Program link or binary loading failed with no info log.
+01-01 22:51:20.990 W/chromium( 9665): [WARNING:ui/gl/angle_platform_impl.cc:39] ProgramGL.cpp:844 (checkLinkStatus): Program link or binary loading failed with no info log.
+01-01 22:51:21.067 W/chromium( 9665): [WARNING:ui/gl/angle_platform_impl.cc:39] ProgramGL.cpp:844 (checkLinkStatus): Program link or binary loading failed with no info log.
+01-01 22:51:21.078 W/chromium( 9665): [WARNING:ui/gl/angle_platform_impl.cc:39] ProgramGL.cpp:844 (checkLinkStatus): Program link or binary loading failed with no info log.
+01-01 22:51:21.349 W/chromium( 9665): [WARNING:ui/gl/angle_platform_impl.cc:39] ProgramGL.cpp:844 (checkLinkStatus): Program link or binary loading failed with no info log.
+01-01 22:51:21.451 W/chromium( 9665): [WARNING:ui/gl/angle_platform_impl.cc:39] ProgramGL.cpp:844 (checkLinkStatus): Program link or binary loading failed with no info log.
+01-01 22:51:21.461 W/chromium( 9665): [WARNING:ui/gl/angle_platform_impl.cc:39] ProgramGL.cpp:844 (checkLinkStatus): Program link or binary loading failed with no info log.
+01-01 22:51:21.471 W/chromium( 9665): [WARNING:ui/gl/angle_platform_impl.cc:39] ProgramGL.cpp:844 (checkLinkStatus): Program link or binary loading failed with no info log.
+01-01 22:51:21.483 W/chromium( 9665): [WARNING:ui/gl/angle_platform_impl.cc:39] ProgramGL.cpp:844 (checkLinkStatus): Program link or binary loading failed with no info log.
+01-01 22:51:21.490 W/chromium( 9665): [WARNING:ui/gl/angle_platform_impl.cc:39] ProgramGL.cpp:844 (checkLinkStatus): Program link or binary loading failed with no info log.
+01-01 22:51:21.524 W/chromium( 9665): [WARNING:ui/gl/angle_platform_impl.cc:39] ProgramGL.cpp:844 (checkLinkStatus): Program link or binary loading failed with no info log.
+01-01 22:51:21.910 E/cr_PartnerBMReader( 9587): ATTENTION: not using partner bookmarks as none were provided
+01-01 22:51:21.912 W/cr_SegmentationPlatform( 9587): Signal type not found: 16
