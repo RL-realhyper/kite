@@ -406,6 +406,30 @@ EDITS = {
     ],
     f"{TOOLBAR_TOP}/TopToolbarOverlayMediator.java": [
         (
+            "                        if (shouldUpdateOffsets) {\n"
+            "                            applyContentOffsetToModel(\n",
+            "                        if (shouldUpdateOffsets\n"
+            "                                && getControlsPosition() == ControlsPosition.BOTTOM) {\n"
+            "                            updateContentOffset();\n"
+            "                        } else if (shouldUpdateOffsets) {\n"
+            "                            applyContentOffsetToModel(\n",
+        ),
+        (
+            "    private void updateVisibility() {\n",
+            "    private boolean isBarOverHomePage(@Nullable Tab tab) {\n"
+            "        return tab != null\n"
+            "                && tab.isNativePage()\n"
+            "                && !mIsVisibilityManuallyControlled\n"
+            "                && !isTablet()\n"
+            "                && getControlsPosition() == ControlsPosition.BOTTOM;\n    }\n\n"
+            "    private void updateVisibility() {\n",
+        ),
+        (
+            "        if (mSuppressToolbarSceneLayerSupplier.get()\n",
+            "        if (mSuppressToolbarSceneLayerSupplier.get()\n"
+            "                || isBarOverHomePage(tab)\n",
+        ),
+        (
             "        return mToolbarThemeColorProvider.getToolbarBackgroundColor(tab);\n",
             "        @ColorInt int bar = mToolbarThemeColorProvider.getToolbarBackgroundColor(tab);\n"
             "        return isGlassOver(tab) ? KiteFloatingBar.glassOverPage(bar) : bar;\n",
