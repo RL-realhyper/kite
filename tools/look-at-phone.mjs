@@ -33,15 +33,49 @@ async function film(name, seconds, action) {
   await sleep(seconds * 1000 + 900);
   adb('pull', `/sdcard/${name}.mp4`, join(folder, `${name}.mp4`));
 }
-async function inPage(code) {
+async function inPage(code, path = '') {
   adb('forward', `tcp:${DOOR}`, 'localabstract:chrome_devtools_remote');
-  const page = (await (await fetch(`http://127.0.0.1:${DOOR}/json`)).json()).find(({ url }) => url.includes(':8099'));
+  const page = (await (await fetch(`http://127.0.0.1:${DOOR}/json`)).json()).find(({ url }) => url.includes(`:8099/${path}`));
   if (!page) return 'no page';
   const socket = new WebSocket(page.webSocketDebuggerUrl);
   await new Promise((done) => { socket.onopen = done; });
   const answer = await new Promise((done) => { socket.onmessage = ({ data }) => done(JSON.parse(data).result?.result?.value); socket.send(JSON.stringify({ id: 1, method: 'Runtime.evaluate', params: { expression: code, returnByValue: true } })); });
   socket.close();
   return answer;
+}
+
+const SWITCHES = {
+  plain: '',
+  swap: '--ui-disable-partial-swap',
+  moves: '--enable-features=BrowserControlsDebugging',
+};
+const STEPS = {
+  top: "document.querySelector('h2').style.color='#c00';'done'",
+  under: "document.querySelectorAll('section')[1].style.background='#1e7c61';'done'",
+};
+async function trySwitches() {
+  shell(`settings put global debug_app ${APP}`);
+  for (const [name, switches] of Object.entries(SWITCHES)) {
+    shell(`am force-stop ${APP}`);
+    shell(`echo '_ --user-agent=Look-${name} ${switches}' > /data/local/tmp/chrome-command-line; chmod 644 /data/local/tmp/chrome-command-line`);
+    shell('logcat -c');
+    shell(`monkey -p ${APP} --pct-syskeys 0 -c android.intent.category.LAUNCHER 1`);
+    await sleep(7000);
+    open(`http://${HOST}:8099/${name}`);
+    await sleep(8000);
+    picture(`${name}-1-loaded`);
+    note(`${name}: ${await inPage('navigator.userAgent', name)}`);
+    await sleep(1000);
+    picture(`${name}-2-asked`);
+    for (const [step, code] of Object.entries(STEPS)) {
+      await inPage(code, name);
+      await sleep(1500);
+      picture(`${name}-3-${step}`);
+    }
+    const lines = shell('logcat -d -v time').split('\n').filter((line) => /controls|offset|toolbar/i.test(line) && /cr_|chromium/.test(line));
+    writeFileSync(join(folder, `${name}-log.txt`), lines.slice(-400).join('\n'));
+    note(`${name}: ${lines.length} lines about the bar`);
+  }
 }
 
 const page = `<!doctype html><meta name=viewport content="width=device-width"><meta name=theme-color content="#fbfdff"><title>Test page</title><style>body{margin:0;font:18px/1.6 sans-serif}section{padding:28px 24px;min-height:60vh}section:nth-of-type(even){background:#1d7a5f;color:#fff}section:nth-of-type(3n){background:#b4532a;color:#fff}</style>${[1, 2, 3, 4, 5].map((part) => `<section><h2>Part ${part}</h2><p>Colours under the bar show whether the glass lets the page through.</p></section>`).join('')}`;
@@ -54,9 +88,15 @@ shell(`monkey -p ${APP} --pct-syskeys 0 -c android.intent.category.LAUNCHER 1`);
 await sleep(9000);
 for (let turn = 0; turn < 5 && await press(/^(next|start browsing|get started)$/i, 2500); turn++);
 await sleep(3000);
+if (process.env.LOOK?.includes('switches')) {
+  await trySwitches();
+  writeFileSync(join(folder, 'notes.txt'), notes.join('\n'));
+  process.exit(0);
+}
 picture('01-home');
 note(`Layers on the home page:\n${shell(`dumpsys activity ${APP}/org.chromium.chrome.browser.ChromeTabbedActivity`).split('\n').filter((line) => /hairline|control_container|toolbar_container|ToolbarPhone|CompositorView|SurfaceView/i.test(line)).slice(0, 14).join('\n')}`);
-let place = find(/search or type|url_bar$|search_box/i);
+let place = nodes().filter(({ x, y, text, id }) => x > 0 && y > 1800 && (id === 'url_bar' || /search or type/i.test(text))).pop();
+note(`The search is at ${JSON.stringify(place)}`);
 await film('a-search', 3, () => touch(place));
 picture('02-search');
 shell('input text clou');
