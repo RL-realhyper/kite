@@ -1,0 +1,71 @@
+name: Look at phone
+
+on:
+  workflow_dispatch:
+  push:
+    branches: [main]
+    paths:
+      - engine/rebuild/look.txt
+
+permissions:
+  actions: read
+  contents: write
+
+concurrency:
+  group: look-at-phone
+
+jobs:
+  look:
+    name: ARM phone
+    runs-on: ubuntu-24.04-arm
+    timeout-minutes: 30
+    env:
+      ANDROID_SERIAL: 127.0.0.1:6555
+      ANDROID: redroid/redroid@sha256:46478a567194aed24cd0877d4434a9e58b534d4aad30931eb21999a52f2ce131
+      GH_TOKEN: ${{ github.token }}
+      GH_REPO: ${{ github.repository }}
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 24
+      - name: Download app
+        run: |
+          read -r from _ < <(tail -n 1 engine/rebuild/look.txt)
+          mkdir -p app found
+          if [ "${from#v}" != "${from}" ]; then gh release download "${from}" --pattern '*android-arm64.apk' --dir app; else gh run download "${from}" -p 'kite-stable-*-android' -D found || gh run download "${from}" -p 'android-raw-*' -D found; find found -name '*arm64*.apk' -exec mv {} app/ \;; fi
+          ls -la app
+      - name: Start phone
+        run: |
+          sudo apt-get update -qq
+          sudo apt-get install -y -qq adb ffmpeg > /dev/null
+          sudo modprobe binder_linux devices=binder,hwbinder,vndbinder
+          docker run -d --name phone --privileged -p 127.0.0.1:6555:5555 "${ANDROID}" androidboot.redroid_width=1080 androidboot.redroid_height=2340 androidboot.redroid_dpi=440 androidboot.redroid_fps=60 androidboot.redroid_gpu_mode=guest androidboot.use_memfd=true ro.vendor.api_level=202604
+          for turn in $(seq 100); do
+            adb connect "${ANDROID_SERIAL}" > /dev/null 2>&1 || true
+            [ "$(adb shell getprop sys.boot_completed 2>/dev/null | tr -d '\r')" = 1 ] && break
+            sleep 3
+          done
+          echo "KITE_HOST=$(docker network inspect bridge --format '{{(index .IPAM.Config 0).Gateway}}')" >> "${GITHUB_ENV}"
+      - name: Look
+        run: node tools/look-at-phone.mjs "$(ls app/*.apk | head -n 1)" shots
+      - name: Film strips
+        run: |
+          for film in shots/*.mp4; do
+            ffmpeg -loglevel error -y -i "${film}" -vf "fps=16,scale=216:-1,tile=16x2" -frames:v 2 "${film%.mp4}-%d.jpg" || true
+          done
+          rm -f shots/*.mp4
+      - name: Upload pictures
+        if: ${{ always() }}
+        run: |
+          cp -r shots "${RUNNER_TEMP}/shots"
+          node tools/secret-scan.mjs --clean "${RUNNER_TEMP}/shots"
+          git checkout -q --orphan look-pictures
+          git rm -rqf . > /dev/null
+          rm -rf ./*
+          cp "${RUNNER_TEMP}"/shots/* .
+          git config user.name "github-actions[bot]"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          git add -A
+          git commit -qm "Pictures of Kite on an ARM phone"
+          git push -qf origin look-pictures

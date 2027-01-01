@@ -1,0 +1,94 @@
+import { execFileSync, spawnSync } from 'node:child_process';
+import { createServer } from 'node:http';
+import { mkdirSync, writeFileSync } from 'node:fs';
+import { join } from 'node:path';
+import { setTimeout as sleep } from 'node:timers/promises';
+
+const [app, folder] = process.argv.slice(2);
+const APP = 'io.github.rl_realhyper.kite';
+const HOST = process.env.KITE_HOST ?? '10.0.2.2';
+const DOOR = 9333;
+const notes = [];
+mkdirSync(folder, { recursive: true });
+const adb = (...args) => spawnSync('adb', args, { encoding: 'utf8', maxBuffer: 1 << 28, timeout: 120000 });
+const shell = (command) => adb('shell', command).stdout ?? '';
+const note = (text) => { notes.push(text); console.log(text); };
+const picture = (name) => writeFileSync(join(folder, `${name}.png`), execFileSync('adb', ['exec-out', 'screencap', '-p'], { maxBuffer: 1 << 27 }));
+const nodes = () => [...shell('rm -f /sdcard/view.xml; uiautomator dump /sdcard/view.xml >/dev/null 2>&1; cat /sdcard/view.xml').matchAll(/<node [^>]*>/g)].map(([node]) => {
+  const value = (key) => node.match(new RegExp(` ${key}="([^"]*)"`))?.[1] ?? '';
+  const [left, top, right, bottom] = (value('bounds').match(/\d+/g) ?? [0, 0, 0, 0]).map(Number);
+  return { text: value('text') || value('content-desc'), id: value('resource-id').split('/').pop(), x: Math.round((left + right) / 2), y: Math.round((top + bottom) / 2) };
+});
+async function press(pattern, wait = 1500) {
+  const found = nodes().find(({ text, id }) => pattern.test(text) || pattern.test(id));
+  if (found) { shell(`input tap ${found.x} ${found.y}`); await sleep(wait); }
+  return found;
+}
+async function film(name, seconds, action) {
+  const camera = spawnSync('adb', ['shell', `(screenrecord --time-limit ${seconds} --bit-rate 12000000 /sdcard/${name}.mp4 >/dev/null 2>&1 &) ; sleep 0.6`]);
+  if (camera.status) note(`${name}: no film`);
+  await action();
+  await sleep(seconds * 1000 + 900);
+  adb('pull', `/sdcard/${name}.mp4`, join(folder, `${name}.mp4`));
+}
+async function inPage(code) {
+  adb('forward', `tcp:${DOOR}`, 'localabstract:chrome_devtools_remote');
+  const page = (await (await fetch(`http://127.0.0.1:${DOOR}/json`)).json()).find(({ url }) => url.includes(':8099'));
+  if (!page) return 'no page';
+  const socket = new WebSocket(page.webSocketDebuggerUrl);
+  await new Promise((done) => { socket.onopen = done; });
+  const answer = await new Promise((done) => { socket.onmessage = ({ data }) => done(JSON.parse(data).result?.result?.value); socket.send(JSON.stringify({ id: 1, method: 'Runtime.evaluate', params: { expression: code, returnByValue: true } })); });
+  socket.close();
+  return answer;
+}
+
+const page = `<!doctype html><meta name=viewport content="width=device-width"><meta name=theme-color content="#fbfdff"><title>Test page</title><style>body{margin:0;font:18px/1.6 sans-serif}section{padding:28px 24px;min-height:60vh}section:nth-of-type(even){background:#1d7a5f;color:#fff}section:nth-of-type(3n){background:#b4532a;color:#fff}</style>${[1, 2, 3, 4, 5].map((part) => `<section><h2>Part ${part}</h2><p>Colours under the bar show whether the glass lets the page through.</p></section>`).join('')}`;
+createServer((_, answer) => answer.writeHead(200, { 'content-type': 'text/html' }).end(page)).listen(8099);
+const open = (address) => shell(`am start -a android.intent.action.VIEW -d ${address} -p ${APP}`);
+
+note(adb('install', '-r', app).stdout.trim());
+shell('settings put global window_animation_scale 1; settings put global transition_animation_scale 1; settings put global animator_duration_scale 1');
+shell(`monkey -p ${APP} --pct-syskeys 0 -c android.intent.category.LAUNCHER 1`);
+await sleep(9000);
+for (let turn = 0; turn < 5 && await press(/^(next|start browsing|get started)$/i, 2500); turn++);
+await sleep(3000);
+picture('01-home');
+note(`Layers on the home page:\n${shell(`dumpsys activity ${APP}/org.chromium.chrome.browser.ChromeTabbedActivity`).split('\n').filter((line) => /hairline|control_container|toolbar_container|ToolbarPhone|CompositorView|SurfaceView/i.test(line)).slice(0, 14).join('\n')}`);
+await film('a-search', 4, () => press(/search or type|url_bar$|search_box/i, 300));
+picture('02-search');
+shell('input text clou');
+await sleep(2500);
+picture('03-typing');
+shell('input keyevent 4');
+await sleep(800);
+shell('input keyevent 4');
+await sleep(1500);
+open(`http://${HOST}:8099/`);
+await sleep(9000);
+picture('04-page');
+await sleep(4000);
+picture('05-page-later');
+note(`Repaint the page: ${await inPage("document.body.style.outline='1px solid red';'done'")}`);
+await sleep(1500);
+picture('06-after-repaint');
+note(`New theme colour: ${await inPage("document.querySelector('meta[name=theme-color]').content='#fafcfe';'done'")}`);
+await sleep(1500);
+picture('07-after-colour');
+shell('input swipe 540 1400 540 1100 300');
+await sleep(600);
+shell('input swipe 540 1100 540 1400 300');
+await sleep(2500);
+picture('08-after-scroll');
+await film('b-tabs', 5, async () => { await press(/tab_switcher_button/i, 1800); });
+picture('09-tabs');
+await film('c-new-tab', 4, () => press(/new_tab|new tab/i, 300));
+picture('10-new-tab');
+await film('d-menu', 4, () => press(/menu_button$|more options/i, 300));
+picture('11-menu');
+await film('e-settings', 4, () => press(/^settings$/i, 300));
+picture('12-settings');
+await film('f-back', 4, async () => { shell('input keyevent 4'); });
+await film('g-open-page', 5, async () => { open(`http://${HOST}:8099/two`); });
+await film('h-to-tabs-and-back', 7, async () => { await press(/tab_switcher_button/i, 1500); await press(/test page/i, 800); });
+writeFileSync(join(folder, 'notes.txt'), notes.join('\n'));
+process.exit(0);
