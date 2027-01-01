@@ -102,6 +102,25 @@ ENDS_WITH_X = "    private void updateDeleteButtonVisibility() {\n        boolea
 X_CLICKED = "        if (mCurrentInput == null) return; // session not started yet.\n\n        if (OmniboxCapabilities.hasDesktopExperience(mContext)) {\n"
 MIC = "    boolean shouldShowMicButton() {\n"
 
+PICTURE_READY = "        mModel.set(TopToolbarOverlayProperties.CAPTURE_RESOURCE_ID, captureResourceId);\n    }\n"
+SHOW_PICTURE = """        mModel.set(TopToolbarOverlayProperties.CAPTURE_RESOURCE_ID, captureResourceId);
+        showPictureAgain(captureResourceId, 1);
+    }
+
+    private void showPictureAgain(long picture, int turn) {
+        if (turn > KiteFloatingBar.REDRAWS) return;
+        PostTask.postDelayedTask(
+                TaskTraits.UI_DEFAULT,
+                () -> {
+                    mModel.set(
+                            TopToolbarOverlayProperties.CAPTURE_RESOURCE_ID,
+                            -(picture * 10 + turn));
+                    showPictureAgain(picture, turn + 1);
+                },
+                KiteFloatingBar.REDRAW_DELAY_MS * (long) turn);
+    }
+"""
+
 FADE = "        animator.setInterpolator(interpolator);\n        animator.addUpdateListener(\n                animation -> {\n"
 GLIDE = """        animator.setInterpolator(interpolator);
         boolean isArriving = finalAlpha > initialAlpha;
@@ -163,6 +182,14 @@ EDITS = {
             ),
         ),
         (MIC, MIC + "        if (!mIsTablet && mUrlHasFocus) return false;\n"),
+    ],
+    "chrome/browser/ui/android/toolbar/java/src/org/chromium/chrome/browser/toolbar/top/TopToolbarOverlayMediator.java": [
+        (PICTURE_READY, SHOW_PICTURE),
+        (
+            "import org.chromium.base.supplier.NullableObservableSupplier;\n",
+            "import org.chromium.base.supplier.NullableObservableSupplier;\n"
+            "import org.chromium.base.task.PostTask;\nimport org.chromium.base.task.TaskTraits;\n",
+        ),
     ],
     f"{HUB}/FadeHubLayoutAnimationFactoryImpl.java": [
         (FADE, GLIDE),
