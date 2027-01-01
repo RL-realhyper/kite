@@ -49,8 +49,8 @@ jobs:
           echo "${ANDROID_HOME}/platform-tools" >> "$GITHUB_PATH"
       - name: Update Kite
         run: |
-          read -r from to _ < <(tail -n 1 engine/rebuild/update-android.txt)
-          node tools/try-android-update.mjs "${from}" "${to}" x64 shots
+          read -r from to _ manner < <(tail -n 1 engine/rebuild/update-android.txt)
+          node tools/try-android-update.mjs "${from}" "${to}" x64 shots "${manner}"
       - name: Upload pictures
         if: ${{ always() }}
         run: |
@@ -99,8 +99,8 @@ jobs:
           adb shell settings put global window_animation_scale 0
       - name: Update Kite
         run: |
-          read -r from to _ < <(tail -n 1 engine/rebuild/update-android.txt)
-          node tools/try-android-update.mjs "${from}" "${to}" arm64 shots
+          read -r from to _ manner < <(tail -n 1 engine/rebuild/update-android.txt)
+          node tools/try-android-update.mjs "${from}" "${to}" arm64 shots "${manner}"
       - name: Upload pictures
         if: ${{ always() }}
         run: |

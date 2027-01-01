@@ -5,7 +5,7 @@ import { tmpdir } from 'node:os';
 import { join } from 'node:path';
 import { setTimeout as sleep } from 'node:timers/promises';
 
-const [from, to, chip, folder] = process.argv.slice(2);
+const [from, to, chip, folder, manner = 'awake'] = process.argv.slice(2);
 const APP = 'io.github.rl_realhyper.kite';
 const UNKNOWN_APPS = /unknown apps|allow from this source|for your security/i;
 const address = (version) => `https://github.com/RL-realhyper/kite/releases/download/v${version}/kite-stable-${version}-android-${chip}.apk`;
@@ -101,6 +101,14 @@ if (row) {
   }, 60);
   check('Install can be pressed', pressed);
 
+  if (manner === 'asleep') {
+    shell('input keyevent 223');
+    note(`Screen off: ${/mWakefulness=(\w+)/.exec(shell('dumpsys power'))?.[1]}`);
+    await sleep(100000);
+    shell('input keyevent 224; wm dismiss-keyguard; input keyevent 82');
+    await sleep(4000);
+    look('awake-again');
+  }
   let last = '';
   const asked = await until(async () => {
     const list = nodes();
