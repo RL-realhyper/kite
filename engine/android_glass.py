@@ -335,18 +335,10 @@ GLASS_LAYER = """  const bool is_glass = SkColorGetA(toolbar_background_color) <
 """
 
 EDITS = {
-    "cc/trees/layer_tree_host_impl.cc": [
+    "gpu/config/gpu_finch_features.cc": [
         (
-            "  browser_controls_offset_manager_->UpdateBrowserControlsState(\n"
-            "      constraints, current, animate, offset_tag_modifications);\n}\n",
-            "  browser_controls_offset_manager_->UpdateBrowserControlsState(\n"
-            "      constraints, current, animate, offset_tag_modifications);\n"
-            "#if BUILDFLAG(IS_ANDROID)\n"
-            "  if (offset_tag_modifications.has_value()) {\n"
-            "    SetFullViewportDamage();\n"
-            "    SetNeedsRedraw(/*animation_only=*/false, /*skip_if_inside_draw=*/false);\n"
-            "  }\n"
-            "#endif\n}\n",
+            "BASE_FEATURE(kAndroidSurfaceControl, base::FEATURE_ENABLED_BY_DEFAULT);\n",
+            "BASE_FEATURE(kAndroidSurfaceControl, base::FEATURE_DISABLED_BY_DEFAULT);\n",
         ),
     ],
     "cc/trees/layer_tree_impl.cc": [
