@@ -1,0 +1,400 @@
+01-01 23:20:15.668 W/cr_ActivityDispatcher( 2685): CustomTabsIntent#shouldAlwaysUseBrowserUI() = false
+01-01 23:20:15.668 W/cr_PartnerCustomize( 2685): Partner homepage must be HTTP(S) or NewTabPage. Got invalid URL ""
+01-01 23:20:15.668 W/cr_ActivityDispatcher( 2685): CustomTabsIntent#shouldAlwaysUseBrowserUI() = false
+01-01 23:20:15.697 W/cr_ActivityDispatcher( 2685): CustomTabsIntent#shouldAlwaysUseBrowserUI() = false
+01-01 23:20:15.713 W/WindowManager(  227): Exception thrown during dispatchAppVisibility Window{7e7e9a0 u0 io.github.rl_realhyper.kite/com.google.android.apps.chrome.Main EXITING}
+01-01 23:20:15.715 W/WindowManager(  227): Failed to deliver inset control state change to w=Window{7e7e9a0 u0 io.github.rl_realhyper.kite/com.google.android.apps.chrome.Main EXITING}
+01-01 23:20:15.717 W/cr_ActivityDispatcher( 2685): CustomTabsIntent#shouldAlwaysUseBrowserUI() = false
+01-01 23:20:15.797 W/cr_ActivityDispatcher( 2685): CustomTabsIntent#shouldAlwaysUseBrowserUI() = false
+01-01 23:20:15.810 W/cr_WindowInsetsUtils( 2685): java.lang.NoSuchMethodError: No virtual method getFrame()Landroid/util/Size; in class Landroid/view/WindowInsets; or its super classes (declaration of 'android.view.WindowInsets' appears in /system/framework/framework.jar!classes4.dex)
+01-01 23:20:15.815 E/ActivityManager(  227): Unable to create process group for io.github.rl_realhyper.kite:sandboxed_process0:org.chromium.content.app.SandboxedProcessService0:0 (2725)
+01-01 23:20:15.908 W/GooglePlayServicesUtil( 2685): io.github.rl_realhyper.kite requires the Google Play Store, but it is missing.
+01-01 23:20:15.915 W/GooglePlayServicesUtil( 2685): io.github.rl_realhyper.kite requires the Google Play Store, but it is missing.
+01-01 23:20:15.940 W/GooglePlayServicesUtil( 2685): io.github.rl_realhyper.kite requires the Google Play Store, but it is missing.
+01-01 23:20:15.951 W/chromium( 2759): [WARNING:content/app/android/content_main_android.cc:82] android_setCpu already initialized
+01-01 23:20:15.973 W/cr_media( 2685): BLUETOOTH_CONNECT permission is missing.
+01-01 23:20:15.973 W/cr_media( 2685): getBluetoothAdapter() requires BLUETOOTH permission
+01-01 23:20:15.973 W/cr_media( 2685): registerBluetoothIntentsIfNeeded: Requires BLUETOOTH permission
+01-01 23:20:15.978 W/chromium( 2725): [WARNING:content/app/android/content_main_android.cc:82] android_setCpu already initialized
+01-01 23:20:15.986 W/cr_tabmodel( 2685): Failed to restore TabState and not reparenting; creating Tab with last known URL.
+01-01 23:20:16.048 W/GooglePlayServicesUtil( 2685): io.github.rl_realhyper.kite requires the Google Play Store, but it is missing.
+01-01 23:20:16.081 E/ActivityManager(  227): Unable to create process group for io.github.rl_realhyper.kite:sandboxed_process0:org.chromium.content.app.SandboxedProcessService0:1 (2822)
+01-01 23:20:16.134 E/chromium( 2685): [ERROR:components/segmentation_platform/internal/execution/processing/feature_processor_state.cc:44] Processing error occured: model EphemeralHomeModuleBackend failed with CustomInputError, message: The model expects an input 'is_eligible_to_history_opt_in' which wasn't found in the input context.
+01-01 23:20:16.135 E/chromium( 2685): [ERROR:components/segmentation_platform/internal/execution/processing/feature_processor_state.cc:44] Processing error occured: model EphemeralHomeModuleBackend failed with CustomInputError, message: 
+01-01 23:20:16.135 E/chromium( 2685): [ERROR:components/segmentation_platform/internal/execution/processing/feature_processor_state.cc:44] Processing error occured: model EphemeralHomeModuleBackend failed with CustomInputError, message: 
+01-01 23:20:16.144 W/chromium( 2822): [WARNING:content/app/android/content_main_android.cc:82] android_setCpu already initialized
+01-01 23:20:16.215 W/GooglePlayServicesUtil( 2685): io.github.rl_realhyper.kite requires the Google Play Store, but it is missing.
+01-01 23:20:16.215 W/GooglePlayServicesUtil( 2685): io.github.rl_realhyper.kite requires the Google Play Store, but it is missing.
+01-01 23:20:16.216 W/GooglePlayServicesUtil( 2685): io.github.rl_realhyper.kite requires the Google Play Store, but it is missing.
+01-01 23:20:16.952 E/cr_PartnerBMReader( 2685): ATTENTION: not using partner bookmarks as none were provided
+01-01 23:20:16.953 W/cr_SegmentationPlatform( 2685): Signal type not found: 16
+01-01 23:20:16.966 W/InputManager-JNI(  227): Input channel object 'f56b828 Splash Screen io.github.rl_realhyper.kite (client)' was disposed without first being removed with the input manager!
+01-01 23:20:17.088 W/PackageConfigPersister(  227): App-specific configuration not found for packageName: io.github.rl_realhyper.kite and userId: 0
+01-01 23:20:17.173 E/ShortcutService(  227): Failed to verity-protect /data/system_ce/0/shortcut_service/packages/io.github.rl_realhyper.kite.xml
+01-01 23:20:17.173 E/ShortcutService(  227): java.io.IOException: Failed to enable fs-verity on /data/system_ce/0/shortcut_service/packages/io.github.rl_realhyper.kite.xml: Inappropriate ioctl for device
+01-01 23:20:58.801 W/InputManager-JNI(  227): Input channel object '26e02c io.github.rl_realhyper.kite/org.chromium.chrome.browser.ChromeTabbedActivity (client)' was disposed without first being removed with the input manager!
+01-01 23:21:07.609 W/InputManager-JNI(  227): Input channel object 'fc6456d io.github.rl_realhyper.kite/org.chromium.chrome.browser.ChromeTabbedActivity (client)' was disposed without first being removed with the input manager!
+01-01 23:21:20.282 W/cr_ActivityDispatcher( 2685): CustomTabsIntent#shouldAlwaysUseBrowserUI() = false
+01-01 23:21:20.282 W/cr_ActivityDispatcher( 2685): CustomTabsIntent#shouldAlwaysUseBrowserUI() = false
+01-01 23:21:20.285 W/cr_PartnerCustomize( 2685): Partner homepage must be HTTP(S) or NewTabPage. Got invalid URL ""
+01-01 23:21:20.307 W/cr_BotControlsStacker( 2685): Using mTotalHeight before initialization
+01-01 23:21:20.311 E/ActivityManager(  227): Unable to create process group for io.github.rl_realhyper.kite:sandboxed_process0:org.chromium.content.app.SandboxedProcessService0:2 (3412)
+01-01 23:21:20.340 W/chromium( 3412): [WARNING:content/app/android/content_main_android.cc:82] android_setCpu already initialized
+01-01 23:21:20.405 W/chromium( 2685): [WARNING:net/cert/ev_root_ca_metadata.cc:99] Not implemented
+01-01 23:21:20.501 E/ActivityManager(  227): Unable to create process group for io.github.rl_realhyper.kite:sandboxed_process0:org.chromium.content.app.SandboxedProcessService0:3 (3439)
+01-01 23:21:20.524 W/chromium( 3439): [WARNING:content/app/android/content_main_android.cc:82] android_setCpu already initialized
+01-01 23:21:20.617 W/chromium( 2685): [WARNING:net/cert/ev_root_ca_metadata.cc:99] Not implemented
+01-01 23:21:21.488 W/cr_SegmentationPlatform( 2685): Signal type not found: 16
+01-01 23:21:42.956 W/cr_ActivityDispatcher( 2685): CustomTabsIntent#shouldAlwaysUseBrowserUI() = false
+01-01 23:21:42.956 W/cr_PartnerCustomize( 2685): Partner homepage must be HTTP(S) or NewTabPage. Got invalid URL ""
+01-01 23:21:42.956 W/cr_ActivityDispatcher( 2685): CustomTabsIntent#shouldAlwaysUseBrowserUI() = false
+01-01 23:21:42.981 W/cr_BotControlsStacker( 2685): Using mTotalHeight before initialization
+01-01 23:21:42.987 E/ActivityManager(  227): Unable to create process group for io.github.rl_realhyper.kite:sandboxed_process0:org.chromium.content.app.SandboxedProcessService0:4 (3540)
+01-01 23:21:43.018 W/chromium( 3540): [WARNING:content/app/android/content_main_android.cc:82] android_setCpu already initialized
+01-01 23:21:43.201 W/cr_SegmentationPlatform( 2685): Signal type not found: 16
+01-01 23:21:50.110 E/ActivityManager(  227): Unable to create process group for io.github.rl_realhyper.kite:sandboxed_process0:org.chromium.content.app.SandboxedProcessService0:5 (3600)
+01-01 23:21:50.142 W/chromium( 3600): [WARNING:content/app/android/content_main_android.cc:82] android_setCpu already initialized
+01-01 23:21:57.147 W/InputManager-JNI(  227): Input channel object '16d4143 io.github.rl_realhyper.kite/org.chromium.chrome.browser.kite.KitePageActivity (client)' was disposed without first being removed with the input manager!
+01-01 23:22:05.095 W/InputManager-JNI(  227): Input channel object '89a60dc io.github.rl_realhyper.kite/org.chromium.chrome.browser.history.HistoryActivity (client)' was disposed without first being removed with the input manager!
+01-01 23:22:08.656 W/GooglePlayServicesUtil( 2685): io.github.rl_realhyper.kite requires the Google Play Store, but it is missing.
+01-01 23:22:12.898 W/InputManager-JNI(  227): Input channel object '66b3458 io.github.rl_realhyper.kite/org.chromium.chrome.browser.app.bookmarks.BookmarkActivity (client)' was disposed without first being removed with the input manager!
+01-01 23:22:15.947 W/chromium( 2685): [WARNING:net/cert/ev_root_ca_metadata.cc:99] Not implemented
+01-01 23:22:16.013 W/chromium( 2685): [WARNING:net/cert/ev_root_ca_metadata.cc:99] Not implemented
+01-01 23:22:20.833 W/InputManager-JNI(  227): Input channel object 'b1bd894 io.github.rl_realhyper.kite/org.chromium.chrome.browser.app.download.home.DownloadActivity (client)' was disposed without first being removed with the input manager!
+01-01 23:22:29.766 W/InputManager-JNI(  227): Input channel object '666bd9f io.github.rl_realhyper.kite/org.chromium.chrome.browser.ChromeTabbedActivity (client)' was disposed without first being removed with the input manager!
+01-01 23:22:29.813 E/ActivityManager(  227): Unable to create process group for io.github.rl_realhyper.kite:sandboxed_process0:org.chromium.content.app.SandboxedProcessService0:6 (3966)
+01-01 23:22:29.844 W/chromium( 3966): [WARNING:content/app/android/content_main_android.cc:82] android_setCpu already initialized
+01-01 23:22:36.604 W/InputManager-JNI(  227): Input channel object '69e2fe4 io.github.rl_realhyper.kite/org.chromium.chrome.browser.kite.KitePageActivity (client)' was disposed without first being removed with the input manager!
+01-01 23:22:54.936 W/InputManager-JNI(  227): Input channel object 'b82caca io.github.rl_realhyper.kite/org.chromium.chrome.browser.ChromeTabbedActivity (client)' was disposed without first being removed with the input manager!
+01-01 23:22:54.979 E/ActivityManager(  227): Unable to create process group for io.github.rl_realhyper.kite:sandboxed_process0:org.chromium.content.app.SandboxedProcessService0:7 (4212)
+01-01 23:22:55.013 W/chromium( 4212): [WARNING:content/app/android/content_main_android.cc:82] android_setCpu already initialized
+01-01 23:23:01.783 W/_realhyper.kite( 2685): Cleared Reference was only reachable from finalizer (only reported once)
+01-01 23:23:01.822 W/InputManager-JNI(  227): Input channel object '529b8ad io.github.rl_realhyper.kite/org.chromium.chrome.browser.kite.KitePageActivity (client)' was disposed without first being removed with the input manager!
+01-01 23:23:20.070 W/InputManager-JNI(  227): Input channel object 'a998b9b io.github.rl_realhyper.kite/org.chromium.chrome.browser.ChromeTabbedActivity (client)' was disposed without first being removed with the input manager!
+01-01 23:23:20.113 E/ActivityManager(  227): Unable to create process group for io.github.rl_realhyper.kite:sandboxed_process0:org.chromium.content.app.SandboxedProcessService0:8 (4458)
+01-01 23:23:20.150 W/chromium( 4458): [WARNING:content/app/android/content_main_android.cc:82] android_setCpu already initialized
+01-01 23:23:26.896 W/InputManager-JNI(  227): Input channel object '2bdd50d io.github.rl_realhyper.kite/org.chromium.chrome.browser.kite.KitePageActivity (client)' was disposed without first being removed with the input manager!
+01-01 23:23:45.204 W/InputManager-JNI(  227): Input channel object '778f2fb io.github.rl_realhyper.kite/org.chromium.chrome.browser.ChromeTabbedActivity (client)' was disposed without first being removed with the input manager!
+01-01 23:23:45.245 E/ActivityManager(  227): Unable to create process group for io.github.rl_realhyper.kite:sandboxed_process0:org.chromium.content.app.SandboxedProcessService0:9 (4703)
+01-01 23:23:45.277 W/chromium( 4703): [WARNING:content/app/android/content_main_android.cc:82] android_setCpu already initialized
+01-01 23:23:52.091 W/InputManager-JNI(  227): Input channel object '1de616d io.github.rl_realhyper.kite/org.chromium.chrome.browser.kite.KitePageActivity (client)' was disposed without first being removed with the input manager!
+01-01 23:24:00.566 W/InputManager-JNI(  227): Input channel object 'ec4a5b io.github.rl_realhyper.kite/org.chromium.chrome.browser.ChromeTabbedActivity (client)' was disposed without first being removed with the input manager!
+01-01 23:24:04.638 W/InputManager-JNI(  227): Input channel object 'a070eb1 io.github.rl_realhyper.kite/org.chromium.chrome.browser.ChromeTabbedActivity (client)' was disposed without first being removed with the input manager!
+01-01 23:24:07.727 W/ShortcutService(  227): reportShortcutUsed: package io.github.rl_realhyper.kite doesn't have shortcut new-incognito-tab-shortcut
+01-01 23:24:07.747 E/ActivityManager(  227): Unable to create process group for io.github.rl_realhyper.kite:sandboxed_process0:org.chromium.content.app.SandboxedProcessService0:10 (4929)
+01-01 23:24:07.758 W/cr_BotControlsStacker( 2685): Using mTotalHeight before initialization
+01-01 23:24:07.771 W/GooglePlayServicesUtil( 2685): io.github.rl_realhyper.kite requires the Google Play Store, but it is missing.
+01-01 23:24:07.772 W/chromium( 4929): [WARNING:content/app/android/content_main_android.cc:82] android_setCpu already initialized
+01-01 23:24:14.087 W/GooglePlayServicesUtil( 2685): io.github.rl_realhyper.kite requires the Google Play Store, but it is missing.
+01-01 23:24:14.100 W/GooglePlayServicesUtil( 2685): io.github.rl_realhyper.kite requires the Google Play Store, but it is missing.
+01-01 23:24:14.111 W/cr_BotControlsStacker( 2685): Using mTotalHeight before initialization
+01-01 23:24:14.117 W/cr_SegmentationPlatform( 2685): Signal type not found: 16
+01-01 23:24:18.456 W/System.err( 2685): 	at ie0.recreate(chromium-ChromePublic.apk-default-815411204:36)
+01-01 23:24:18.456 W/System.err( 2685): 	at ef2.recreate(chromium-ChromePublic.apk-default-815411204:1)
+01-01 23:24:18.456 W/System.err( 2685): 	at ef2.m2(chromium-ChromePublic.apk-default-815411204:603)
+01-01 23:24:18.456 W/System.err( 2685): 	at ef2.l0(chromium-ChromePublic.apk-default-815411204:9)
+01-01 23:24:18.456 W/System.err( 2685): 	at zh6.g(chromium-ChromePublic.apk-default-815411204:78)
+01-01 23:24:18.456 W/System.err( 2685): 	at zh6.a(chromium-ChromePublic.apk-default-815411204:1)
+01-01 23:24:18.456 W/System.err( 2685): 	at hg2.a(chromium-ChromePublic.apk-default-815411204:50)
+01-01 23:24:18.456 W/System.err( 2685): 	at lre.onConfigurationChanged(chromium-ChromePublic.apk-default-815411204:8)
+01-01 23:24:18.500 W/GooglePlayServicesUtil( 2685): io.github.rl_realhyper.kite requires the Google Play Store, but it is missing.
+01-01 23:24:18.515 E/cr_CompositorSurfaceMgr( 2685): surfaceDestroyed format : 4
+01-01 23:24:18.552 W/cr_ContextualSearch( 2685): Warning, the 0 state was aborted.
+01-01 23:24:18.558 W/cr_ActivityDispatcher( 2685): CustomTabsIntent#shouldAlwaysUseBrowserUI() = false
+01-01 23:24:18.566 W/cr_ActivityDispatcher( 2685): CustomTabsIntent#shouldAlwaysUseBrowserUI() = false
+01-01 23:24:18.601 W/cr_ActivityDispatcher( 2685): CustomTabsIntent#shouldAlwaysUseBrowserUI() = false
+01-01 23:24:18.603 W/cr_PartnerCustomize( 2685): Partner homepage must be HTTP(S) or NewTabPage. Got invalid URL ""
+01-01 23:24:18.680 E/ActivityManager(  227): Unable to create process group for io.github.rl_realhyper.kite:sandboxed_process0:org.chromium.content.app.SandboxedProcessService0:11 (5058)
+01-01 23:24:18.708 W/GooglePlayServicesUtil( 2685): io.github.rl_realhyper.kite requires the Google Play Store, but it is missing.
+01-01 23:24:18.720 W/cr_BotControlsStacker( 2685): Using mTotalHeight before initialization
+01-01 23:24:18.721 W/cr_BotControlsStacker( 2685): Using mTotalHeight before initialization
+01-01 23:24:18.766 W/GooglePlayServicesUtil( 2685): io.github.rl_realhyper.kite requires the Google Play Store, but it is missing.
+01-01 23:24:18.980 E/ShortcutService(  227): Failed to verity-protect /data/system_ce/0/shortcut_service/packages/io.github.rl_realhyper.kite.xml
+01-01 23:24:18.980 E/ShortcutService(  227): java.io.IOException: Failed to enable fs-verity on /data/system_ce/0/shortcut_service/packages/io.github.rl_realhyper.kite.xml: Inappropriate ioctl for device
+01-01 23:24:19.026 W/cr_SegmentationPlatform( 2685): Signal type not found: 16
+01-01 23:24:22.073 W/System.err( 2685): 	at ie0.recreate(chromium-ChromePublic.apk-default-815411204:36)
+01-01 23:24:22.073 W/System.err( 2685): 	at ef2.recreate(chromium-ChromePublic.apk-default-815411204:1)
+01-01 23:24:22.073 W/System.err( 2685): 	at ef2.m2(chromium-ChromePublic.apk-default-815411204:603)
+01-01 23:24:22.073 W/System.err( 2685): 	at ef2.l0(chromium-ChromePublic.apk-default-815411204:9)
+01-01 23:24:22.073 W/System.err( 2685): 	at zh6.g(chromium-ChromePublic.apk-default-815411204:78)
+01-01 23:24:22.073 W/System.err( 2685): 	at zh6.a(chromium-ChromePublic.apk-default-815411204:1)
+01-01 23:24:22.073 W/System.err( 2685): 	at hg2.a(chromium-ChromePublic.apk-default-815411204:50)
+01-01 23:24:22.073 W/System.err( 2685): 	at lre.onConfigurationChanged(chromium-ChromePublic.apk-default-815411204:8)
+01-01 23:24:22.120 W/GooglePlayServicesUtil( 2685): io.github.rl_realhyper.kite requires the Google Play Store, but it is missing.
+01-01 23:24:22.137 E/cr_CompositorSurfaceMgr( 2685): surfaceDestroyed format : 4
+01-01 23:24:22.178 W/cr_ContextualSearch( 2685): Warning, the 0 state was aborted.
+01-01 23:24:22.184 W/cr_ActivityDispatcher( 2685): CustomTabsIntent#shouldAlwaysUseBrowserUI() = false
+01-01 23:24:22.191 W/cr_ActivityDispatcher( 2685): CustomTabsIntent#shouldAlwaysUseBrowserUI() = false
+01-01 23:24:22.226 W/cr_ActivityDispatcher( 2685): CustomTabsIntent#shouldAlwaysUseBrowserUI() = false
+01-01 23:24:22.226 W/cr_PartnerCustomize( 2685): Partner homepage must be HTTP(S) or NewTabPage. Got invalid URL ""
+01-01 23:24:22.254 W/GooglePlayServicesUtil( 2685): io.github.rl_realhyper.kite requires the Google Play Store, but it is missing.
+01-01 23:24:22.262 W/cr_BotControlsStacker( 2685): Using mTotalHeight before initialization
+01-01 23:24:22.263 W/cr_BotControlsStacker( 2685): Using mTotalHeight before initialization
+01-01 23:24:22.286 W/GooglePlayServicesUtil( 2685): io.github.rl_realhyper.kite requires the Google Play Store, but it is missing.
+01-01 23:24:22.501 E/ShortcutService(  227): Failed to verity-protect /data/system_ce/0/shortcut_service/packages/io.github.rl_realhyper.kite.xml
+01-01 23:24:22.501 E/ShortcutService(  227): java.io.IOException: Failed to enable fs-verity on /data/system_ce/0/shortcut_service/packages/io.github.rl_realhyper.kite.xml: Inappropriate ioctl for device
+01-01 23:24:22.567 W/cr_SegmentationPlatform( 2685): Signal type not found: 16
+01-01 23:24:25.671 W/System.err( 2685): 	at ie0.recreate(chromium-ChromePublic.apk-default-815411204:36)
+01-01 23:24:25.671 W/System.err( 2685): 	at ef2.recreate(chromium-ChromePublic.apk-default-815411204:1)
+01-01 23:24:25.671 W/System.err( 2685): 	at ef2.m2(chromium-ChromePublic.apk-default-815411204:603)
+01-01 23:24:25.671 W/System.err( 2685): 	at ef2.l0(chromium-ChromePublic.apk-default-815411204:9)
+01-01 23:24:25.671 W/System.err( 2685): 	at zh6.g(chromium-ChromePublic.apk-default-815411204:78)
+01-01 23:24:25.671 W/System.err( 2685): 	at zh6.a(chromium-ChromePublic.apk-default-815411204:1)
+01-01 23:24:25.671 W/System.err( 2685): 	at hg2.a(chromium-ChromePublic.apk-default-815411204:50)
+01-01 23:24:25.671 W/System.err( 2685): 	at lre.onConfigurationChanged(chromium-ChromePublic.apk-default-815411204:8)
+01-01 23:24:25.712 W/GooglePlayServicesUtil( 2685): io.github.rl_realhyper.kite requires the Google Play Store, but it is missing.
+01-01 23:24:25.726 E/cr_CompositorSurfaceMgr( 2685): surfaceDestroyed format : 4
+01-01 23:24:25.770 W/cr_ContextualSearch( 2685): Warning, the 0 state was aborted.
+01-01 23:24:25.776 W/cr_ActivityDispatcher( 2685): CustomTabsIntent#shouldAlwaysUseBrowserUI() = false
+01-01 23:24:25.782 W/cr_ActivityDispatcher( 2685): CustomTabsIntent#shouldAlwaysUseBrowserUI() = false
+01-01 23:24:25.814 W/cr_ActivityDispatcher( 2685): CustomTabsIntent#shouldAlwaysUseBrowserUI() = false
+01-01 23:24:25.814 W/cr_PartnerCustomize( 2685): Partner homepage must be HTTP(S) or NewTabPage. Got invalid URL ""
+01-01 23:24:25.849 W/GooglePlayServicesUtil( 2685): io.github.rl_realhyper.kite requires the Google Play Store, but it is missing.
+01-01 23:24:25.857 W/cr_BotControlsStacker( 2685): Using mTotalHeight before initialization
+01-01 23:24:25.859 W/cr_BotControlsStacker( 2685): Using mTotalHeight before initialization
+01-01 23:24:25.889 W/GooglePlayServicesUtil( 2685): io.github.rl_realhyper.kite requires the Google Play Store, but it is missing.
+01-01 23:24:26.116 E/ShortcutService(  227): Failed to verity-protect /data/system_ce/0/shortcut_service/packages/io.github.rl_realhyper.kite.xml
+01-01 23:24:26.116 E/ShortcutService(  227): java.io.IOException: Failed to enable fs-verity on /data/system_ce/0/shortcut_service/packages/io.github.rl_realhyper.kite.xml: Inappropriate ioctl for device
+01-01 23:24:26.162 W/cr_SegmentationPlatform( 2685): Signal type not found: 16
+01-01 23:24:33.526 W/chromium( 5058): [WARNING:content/app/android/content_main_android.cc:82] android_setCpu already initialized
+01-01 23:24:38.978 W/InputManager-JNI(  227): Input channel object 'b03dc76 io.github.rl_realhyper.kite/org.chromium.chrome.browser.kite.KitePageActivity (client)' was disposed without first being removed with the input manager!
+01-01 23:24:46.278 W/InputManager-JNI(  227): Input channel object 'f5d0174 io.github.rl_realhyper.kite/org.chromium.chrome.browser.history.HistoryActivity (client)' was disposed without first being removed with the input manager!
+01-01 23:24:53.581 W/InputManager-JNI(  227): Input channel object '16ca658 io.github.rl_realhyper.kite/org.chromium.chrome.browser.app.download.home.DownloadActivity (client)' was disposed without first being removed with the input manager!
+01-01 23:24:57.116 W/cr_BotControlsStacker( 2685): Using mTotalHeight before initialization
+01-01 23:24:57.151 W/GooglePlayServicesUtil( 2685): io.github.rl_realhyper.kite requires the Google Play Store, but it is missing.
+01-01 23:24:57.162 W/cr_SegmentationPlatform( 2685): Signal type not found: 16
+01-01 23:24:57.188 E/chromium( 2685): [ERROR:components/segmentation_platform/internal/execution/processing/feature_processor_state.cc:44] Processing error occured: model EphemeralHomeModuleBackend failed with CustomInputError, message: The model expects an input 'is_eligible_to_history_opt_in' which wasn't found in the input context.
+01-01 23:24:57.188 E/chromium( 2685): [ERROR:components/segmentation_platform/internal/execution/processing/feature_processor_state.cc:44] Processing error occured: model EphemeralHomeModuleBackend failed with CustomInputError, message: 
+01-01 23:24:57.188 E/chromium( 2685): [ERROR:components/segmentation_platform/internal/execution/processing/feature_processor_state.cc:44] Processing error occured: model EphemeralHomeModuleBackend failed with CustomInputError, message: 
+01-01 23:25:10.754 W/InputManager-JNI(  227): Input channel object '58842f4 io.github.rl_realhyper.kite/org.chromium.chrome.browser.ChromeTabbedActivity (client)' was disposed without first being removed with the input manager!
+01-01 23:25:11.828 E/ProcessStats(  227): Executing service ServiceState{40829f9 org.chromium.content.app.SandboxedProcessService0 pkg=io.github.rl_realhyper.kite proc=bc5291e} without owner
+01-01 23:25:11.829 E/ProcessStats(  227): Binding service ServiceState{40829f9 org.chromium.content.app.SandboxedProcessService0 pkg=io.github.rl_realhyper.kite proc=bc5291e} without owner
+01-01 23:25:11.829 E/ProcessStats(  227): Starting service ServiceState{40829f9 org.chromium.content.app.SandboxedProcessService0 pkg=io.github.rl_realhyper.kite proc=bc5291e} without owner
+01-01 23:25:11.829 E/ProcessStats(  227): Binding service ServiceState{40829f9 org.chromium.content.app.SandboxedProcessService0 pkg=io.github.rl_realhyper.kite proc=bc5291e} without owner
+01-01 23:25:11.829 E/ProcessStats(  227): Executing service ServiceState{40829f9 org.chromium.content.app.SandboxedProcessService0 pkg=io.github.rl_realhyper.kite proc=bc5291e} without owner
+01-01 23:25:11.829 E/ProcessStats(  227): Binding service ServiceState{40829f9 org.chromium.content.app.SandboxedProcessService0 pkg=io.github.rl_realhyper.kite proc=bc5291e} without owner
+01-01 23:25:11.829 E/ProcessStats(  227): Starting service ServiceState{40829f9 org.chromium.content.app.SandboxedProcessService0 pkg=io.github.rl_realhyper.kite proc=bc5291e} without owner
+01-01 23:25:11.830 E/ProcessStats(  227): Binding service ServiceState{40829f9 org.chromium.content.app.SandboxedProcessService0 pkg=io.github.rl_realhyper.kite proc=bc5291e} without owner
+01-01 23:25:11.830 E/ProcessStats(  227): Executing service ServiceState{40829f9 org.chromium.content.app.SandboxedProcessService0 pkg=io.github.rl_realhyper.kite proc=bc5291e} without owner
+01-01 23:25:11.830 E/ProcessStats(  227): Binding service ServiceState{40829f9 org.chromium.content.app.SandboxedProcessService0 pkg=io.github.rl_realhyper.kite proc=bc5291e} without owner
+01-01 23:25:11.830 E/ProcessStats(  227): Starting service ServiceState{40829f9 org.chromium.content.app.SandboxedProcessService0 pkg=io.github.rl_realhyper.kite proc=bc5291e} without owner
+01-01 23:25:11.830 E/ProcessStats(  227): Binding service ServiceState{40829f9 org.chromium.content.app.SandboxedProcessService0 pkg=io.github.rl_realhyper.kite proc=bc5291e} without owner
+01-01 23:25:11.830 E/ProcessStats(  227): Executing service ServiceState{40829f9 org.chromium.content.app.SandboxedProcessService0 pkg=io.github.rl_realhyper.kite proc=bc5291e} without owner
+01-01 23:25:11.830 E/ProcessStats(  227): Binding service ServiceState{40829f9 org.chromium.content.app.SandboxedProcessService0 pkg=io.github.rl_realhyper.kite proc=bc5291e} without owner
+01-01 23:25:11.831 E/ProcessStats(  227): Starting service ServiceState{40829f9 org.chromium.content.app.SandboxedProcessService0 pkg=io.github.rl_realhyper.kite proc=bc5291e} without owner
+01-01 23:25:11.833 E/ProcessStats(  227): Binding service ServiceState{40829f9 org.chromium.content.app.SandboxedProcessService0 pkg=io.github.rl_realhyper.kite proc=bc5291e} without owner
+01-01 23:25:11.834 E/ProcessStats(  227): Executing service ServiceState{40829f9 org.chromium.content.app.SandboxedProcessService0 pkg=io.github.rl_realhyper.kite proc=bc5291e} without owner
+01-01 23:25:11.834 E/ProcessStats(  227): Binding service ServiceState{40829f9 org.chromium.content.app.SandboxedProcessService0 pkg=io.github.rl_realhyper.kite proc=bc5291e} without owner
+01-01 23:25:11.834 E/ProcessStats(  227): Starting service ServiceState{40829f9 org.chromium.content.app.SandboxedProcessService0 pkg=io.github.rl_realhyper.kite proc=bc5291e} without owner
+01-01 23:25:11.834 E/ProcessStats(  227): Binding service ServiceState{40829f9 org.chromium.content.app.SandboxedProcessService0 pkg=io.github.rl_realhyper.kite proc=bc5291e} without owner
+01-01 23:25:11.836 W/ActivityTaskManager(  227): Force removing ActivityRecord{a96943c u0 io.github.rl_realhyper.kite/org.chromium.chrome.browser.ChromeTabbedActivity t10 f}}: app died, no saved state
+01-01 23:25:11.925 W/InputManager-JNI(  227): Input channel object '4f6a734 io.github.rl_realhyper.kite/org.chromium.chrome.browser.ChromeTabbedActivity (client)' was disposed without first being removed with the input manager!
+01-01 23:25:11.967 W/WindowManager(  227): Failed to deliver inset control state change to w=Window{4f6a734 u0 io.github.rl_realhyper.kite/org.chromium.chrome.browser.ChromeTabbedActivity EXITING}
+01-01 23:25:12.014 W/WindowManager(  227): removeAppToken: Attempted to remove non-existing token: Token{6c2fb1a ActivityRecord{a96943c u0 io.github.rl_realhyper.kite/org.chromium.chrome.browser.ChromeTabbedActivity t10 f} isExiting}}
+01-01 23:25:12.175 W/WindowManager(  227): Exception thrown during dispatchAppVisibility Window{4f6a734 u0 io.github.rl_realhyper.kite/org.chromium.chrome.browser.ChromeTabbedActivity EXITING}
+01-01 23:25:12.201 W/Monkey  ( 5463): args: [-p, io.github.rl_realhyper.kite, --pct-syskeys, 0, -c, android.intent.category.LAUNCHER, 1]
+01-01 23:25:12.202 W/Monkey  ( 5463):  arg: "io.github.rl_realhyper.kite"
+01-01 23:25:12.202 W/Monkey  ( 5463): data="io.github.rl_realhyper.kite"
+01-01 23:25:12.317 W/cr_ActivityDispatcher( 5478): CustomTabsIntent#shouldAlwaysUseBrowserUI() = false
+01-01 23:25:12.335 W/cr_ActivityDispatcher( 5478): CustomTabsIntent#shouldAlwaysUseBrowserUI() = false
+01-01 23:25:12.411 W/cr_ActivityDispatcher( 5478): CustomTabsIntent#shouldAlwaysUseBrowserUI() = false
+01-01 23:25:12.412 W/cr_PartnerCustomize( 5478): Partner homepage must be HTTP(S) or NewTabPage. Got invalid URL ""
+01-01 23:25:12.421 W/cr_WindowInsetsUtils( 5478): java.lang.NoSuchMethodError: No virtual method getFrame()Landroid/util/Size; in class Landroid/view/WindowInsets; or its super classes (declaration of 'android.view.WindowInsets' appears in /system/framework/framework.jar!classes4.dex)
+01-01 23:25:12.505 W/GooglePlayServicesUtil( 5478): io.github.rl_realhyper.kite requires the Google Play Store, but it is missing.
+01-01 23:25:12.512 W/GooglePlayServicesUtil( 5478): io.github.rl_realhyper.kite requires the Google Play Store, but it is missing.
+01-01 23:25:12.513 E/ActivityManager(  227): Unable to create process group for io.github.rl_realhyper.kite:sandboxed_process0:org.chromium.content.app.SandboxedProcessService0:0 (5552)
+01-01 23:25:12.536 E/chromium( 5478): [ERROR:gpu/ipc/service/gpu_init.cc:224] Vulkan not supported with in process gpu
+01-01 23:25:12.551 W/GooglePlayServicesUtil( 5478): io.github.rl_realhyper.kite requires the Google Play Store, but it is missing.
+01-01 23:25:12.558 W/cr_tabmodel( 5478): Failed to restore TabState and not reparenting; creating Tab with last known URL.
+01-01 23:25:12.611 W/GooglePlayServicesUtil( 5478): io.github.rl_realhyper.kite requires the Google Play Store, but it is missing.
+01-01 23:25:12.614 W/cr_media( 5478): BLUETOOTH_CONNECT permission is missing.
+01-01 23:25:12.614 W/cr_media( 5478): getBluetoothAdapter() requires BLUETOOTH permission
+01-01 23:25:12.614 W/cr_media( 5478): registerBluetoothIntentsIfNeeded: Requires BLUETOOTH permission
+01-01 23:25:12.616 W/chromium( 5552): [WARNING:content/app/android/content_main_android.cc:82] android_setCpu already initialized
+01-01 23:25:12.749 W/cr_SegmentationPlatform( 5478): Signal type not found: 16
+01-01 23:25:12.750 E/chromium( 5478): [ERROR:components/segmentation_platform/internal/execution/processing/feature_processor_state.cc:44] Processing error occured: model EphemeralHomeModuleBackend failed with CustomInputError, message: The model expects an input 'is_eligible_to_history_opt_in' which wasn't found in the input context.
+01-01 23:25:12.750 E/chromium( 5478): [ERROR:components/segmentation_platform/internal/execution/processing/feature_processor_state.cc:44] Processing error occured: model EphemeralHomeModuleBackend failed with CustomInputError, message: 
+01-01 23:25:12.750 E/chromium( 5478): [ERROR:components/segmentation_platform/internal/execution/processing/feature_processor_state.cc:44] Processing error occured: model EphemeralHomeModuleBackend failed with CustomInputError, message: 
+01-01 23:25:12.752 W/GooglePlayServicesUtil( 5478): io.github.rl_realhyper.kite requires the Google Play Store, but it is missing.
+01-01 23:25:12.753 W/GooglePlayServicesUtil( 5478): io.github.rl_realhyper.kite requires the Google Play Store, but it is missing.
+01-01 23:25:12.753 W/GooglePlayServicesUtil( 5478): io.github.rl_realhyper.kite requires the Google Play Store, but it is missing.
+01-01 23:25:12.828 W/InputManager-JNI(  227): Input channel object 'aa12f4e Splash Screen io.github.rl_realhyper.kite (client)' was disposed without first being removed with the input manager!
+01-01 23:25:12.898 W/PackageConfigPersister(  227): App-specific configuration not found for packageName: io.github.rl_realhyper.kite and userId: 0
+01-01 23:25:12.999 E/ShortcutService(  227): Failed to verity-protect /data/system_ce/0/shortcut_service/packages/io.github.rl_realhyper.kite.xml
+01-01 23:25:12.999 E/ShortcutService(  227): java.io.IOException: Failed to enable fs-verity on /data/system_ce/0/shortcut_service/packages/io.github.rl_realhyper.kite.xml: Inappropriate ioctl for device
+01-01 23:25:14.014 E/ShortcutService(  227): Failed to verity-protect /data/system_ce/0/shortcut_service/packages/io.github.rl_realhyper.kite.xml
+01-01 23:25:14.014 E/ShortcutService(  227): java.io.IOException: Failed to enable fs-verity on /data/system_ce/0/shortcut_service/packages/io.github.rl_realhyper.kite.xml: Inappropriate ioctl for device
+01-01 23:25:35.300 W/InputManager-JNI(  227): Input channel object 'c489b2f io.github.rl_realhyper.kite/com.google.android.apps.chrome.Main (client)' was disposed without first being removed with the input manager!
+01-01 23:25:36.330 W/ActivityTaskManager(  227): Force removing ActivityRecord{583364d u0 io.github.rl_realhyper.kite/com.google.android.apps.chrome.Main t13 f}}: app died, no saved state
+01-01 23:25:36.361 W/InputManager-JNI(  227): Input channel object '8d15d5e io.github.rl_realhyper.kite/com.google.android.apps.chrome.Main (client)' was disposed without first being removed with the input manager!
+01-01 23:25:36.414 W/WindowManager(  227): Failed to deliver inset control state change to w=Window{8d15d5e u0 io.github.rl_realhyper.kite/com.google.android.apps.chrome.Main EXITING}
+01-01 23:25:36.604 W/WindowManager(  227): Exception thrown during dispatchAppVisibility Window{8d15d5e u0 io.github.rl_realhyper.kite/com.google.android.apps.chrome.Main EXITING}
+01-01 23:25:38.757 W/cr_ActivityDispatcher( 5831): CustomTabsIntent#shouldAlwaysUseBrowserUI() = false
+01-01 23:25:38.758 W/cr_ActivityDispatcher( 5831): CustomTabsIntent#shouldAlwaysUseBrowserUI() = false
+01-01 23:25:38.758 W/cr_PartnerCustomize( 5831): Partner homepage must be HTTP(S) or NewTabPage. Got invalid URL ""
+01-01 23:25:38.791 W/cr_ActivityDispatcher( 5831): CustomTabsIntent#shouldAlwaysUseBrowserUI() = false
+01-01 23:25:38.810 W/cr_ActivityDispatcher( 5831): CustomTabsIntent#shouldAlwaysUseBrowserUI() = false
+01-01 23:25:38.887 W/cr_ActivityDispatcher( 5831): CustomTabsIntent#shouldAlwaysUseBrowserUI() = false
+01-01 23:25:38.897 W/cr_WindowInsetsUtils( 5831): java.lang.NoSuchMethodError: No virtual method getFrame()Landroid/util/Size; in class Landroid/view/WindowInsets; or its super classes (declaration of 'android.view.WindowInsets' appears in /system/framework/framework.jar!classes4.dex)
+01-01 23:25:38.990 W/GooglePlayServicesUtil( 5831): io.github.rl_realhyper.kite requires the Google Play Store, but it is missing.
+01-01 23:25:38.996 E/ActivityManager(  227): Unable to create process group for io.github.rl_realhyper.kite:sandboxed_process0:org.chromium.content.app.SandboxedProcessService0:0 (5907)
+01-01 23:25:38.999 W/GooglePlayServicesUtil( 5831): io.github.rl_realhyper.kite requires the Google Play Store, but it is missing.
+01-01 23:25:39.008 E/chromium( 5831): [ERROR:gpu/ipc/service/gpu_init.cc:224] Vulkan not supported with in process gpu
+01-01 23:25:39.028 W/GooglePlayServicesUtil( 5831): io.github.rl_realhyper.kite requires the Google Play Store, but it is missing.
+01-01 23:25:39.065 W/cr_media( 5831): BLUETOOTH_CONNECT permission is missing.
+01-01 23:25:39.065 W/cr_media( 5831): getBluetoothAdapter() requires BLUETOOTH permission
+01-01 23:25:39.065 W/cr_media( 5831): registerBluetoothIntentsIfNeeded: Requires BLUETOOTH permission
+01-01 23:25:39.069 W/chromium( 5907): [WARNING:content/app/android/content_main_android.cc:82] android_setCpu already initialized
+01-01 23:25:39.219 W/GooglePlayServicesUtil( 5831): io.github.rl_realhyper.kite requires the Google Play Store, but it is missing.
+01-01 23:25:39.289 W/PackageConfigPersister(  227): App-specific configuration not found for packageName: io.github.rl_realhyper.kite and userId: 0
+01-01 23:25:39.387 E/ShortcutService(  227): Failed to verity-protect /data/system_ce/0/shortcut_service/packages/io.github.rl_realhyper.kite.xml
+01-01 23:25:39.387 E/ShortcutService(  227): java.io.IOException: Failed to enable fs-verity on /data/system_ce/0/shortcut_service/packages/io.github.rl_realhyper.kite.xml: Inappropriate ioctl for device
+01-01 23:25:39.576 E/cr_PartnerBMReader( 5831): ATTENTION: not using partner bookmarks as none were provided
+01-01 23:25:39.580 W/InputManager-JNI(  227): Input channel object '67ef026 Splash Screen io.github.rl_realhyper.kite (client)' was disposed without first being removed with the input manager!
+01-01 23:25:39.585 W/cr_SegmentationPlatform( 5831): Signal type not found: 16
+01-01 23:26:04.063 W/InputManager-JNI(  227): Input channel object '136dbaa io.github.rl_realhyper.kite/org.chromium.chrome.browser.history.HistoryActivity (client)' was disposed without first being removed with the input manager!
+01-01 23:26:07.619 W/cr_BotControlsStacker( 5831): Using mTotalHeight before initialization
+01-01 23:26:07.653 E/ActivityManager(  227): Unable to create process group for io.github.rl_realhyper.kite:sandboxed_process0:org.chromium.content.app.SandboxedProcessService0:1 (6079)
+01-01 23:26:07.662 E/chromium( 5831): [ERROR:net/url_request/url_request.cc:691] Block URL in URLRequest: https://optimizationguide-pa.9oo91eapis.qjz9zk/v1:GetHints?
+01-01 23:26:07.662 E/chromium( 5831): [ERROR:net/url_request/trk_protocol_handler.cc:17] Blocked URL in TrkProtocolHandler: trk:https://optimizationguide-pa.9oo91eapis.qjz9zk/v1:GetHints?
+01-01 23:26:07.674 W/chromium( 6079): [WARNING:content/app/android/content_main_android.cc:82] android_setCpu already initialized
+01-01 23:26:07.741 W/GooglePlayServicesUtil( 5831): io.github.rl_realhyper.kite requires the Google Play Store, but it is missing.
+01-01 23:26:07.761 E/chromium( 5831): [ERROR:components/segmentation_platform/internal/execution/processing/feature_processor_state.cc:44] Processing error occured: model EphemeralHomeModuleBackend failed with CustomInputError, message: The model expects an input 'is_eligible_to_history_opt_in' which wasn't found in the input context.
+01-01 23:26:07.761 E/chromium( 5831): [ERROR:components/segmentation_platform/internal/execution/processing/feature_processor_state.cc:44] Processing error occured: model EphemeralHomeModuleBackend failed with CustomInputError, message: 
+01-01 23:26:07.761 E/chromium( 5831): [ERROR:components/segmentation_platform/internal/execution/processing/feature_processor_state.cc:44] Processing error occured: model EphemeralHomeModuleBackend failed with CustomInputError, message: 
+01-01 23:26:07.795 W/cr_SegmentationPlatform( 5831): Signal type not found: 16
+01-01 23:26:16.291 E/CompositionEngine(  108): [Background for SurfaceView[io.github.rl_realhyper.kite/org.chromium.chrome.browser.ChromeTabbedActivity]#641] Invalid device requested composition type change: Client (1) --> Device (2)
+01-01 23:26:16.291 E/CompositionEngine(  108): [SurfaceView[io.github.rl_realhyper.kite/org.chromium.chrome.browser.ChromeTabbedActivity](BLAST)#640] Invalid device requested composition type change: Client (1) --> Device (2)
+01-01 23:26:16.291 E/CompositionEngine(  108): [io.github.rl_realhyper.kite/org.chromium.chrome.browser.ChromeTabbedActivity#633] Invalid device requested composition type change: Client (1) --> Device (2)
+01-01 23:26:16.308 E/CompositionEngine(  108): [Background for SurfaceView[io.github.rl_realhyper.kite/org.chromium.chrome.browser.ChromeTabbedActivity]#641] Invalid device requested composition type change: Client (1) --> Device (2)
+01-01 23:26:16.308 E/CompositionEngine(  108): [SurfaceView[io.github.rl_realhyper.kite/org.chromium.chrome.browser.ChromeTabbedActivity](BLAST)#640] Invalid device requested composition type change: Client (1) --> Device (2)
+01-01 23:26:16.308 E/CompositionEngine(  108): [io.github.rl_realhyper.kite/org.chromium.chrome.browser.ChromeTabbedActivity#633] Invalid device requested composition type change: Client (1) --> Device (2)
+01-01 23:26:16.324 E/CompositionEngine(  108): [Background for SurfaceView[io.github.rl_realhyper.kite/org.chromium.chrome.browser.ChromeTabbedActivity]#641] Invalid device requested composition type change: Client (1) --> Device (2)
+01-01 23:26:16.324 E/CompositionEngine(  108): [SurfaceView[io.github.rl_realhyper.kite/org.chromium.chrome.browser.ChromeTabbedActivity](BLAST)#640] Invalid device requested composition type change: Client (1) --> Device (2)
+01-01 23:26:16.324 E/CompositionEngine(  108): [io.github.rl_realhyper.kite/org.chromium.chrome.browser.ChromeTabbedActivity#633] Invalid device requested composition type change: Client (1) --> Device (2)
+01-01 23:26:16.341 E/CompositionEngine(  108): [Background for SurfaceView[io.github.rl_realhyper.kite/org.chromium.chrome.browser.ChromeTabbedActivity]#641] Invalid device requested composition type change: Client (1) --> Device (2)
+01-01 23:26:16.341 E/CompositionEngine(  108): [SurfaceView[io.github.rl_realhyper.kite/org.chromium.chrome.browser.ChromeTabbedActivity](BLAST)#640] Invalid device requested composition type change: Client (1) --> Device (2)
+01-01 23:26:16.341 E/CompositionEngine(  108): [io.github.rl_realhyper.kite/org.chromium.chrome.browser.ChromeTabbedActivity#633] Invalid device requested composition type change: Client (1) --> Device (2)
+01-01 23:26:16.357 E/CompositionEngine(  108): [Background for SurfaceView[io.github.rl_realhyper.kite/org.chromium.chrome.browser.ChromeTabbedActivity]#641] Invalid device requested composition type change: Client (1) --> Device (2)
+01-01 23:26:16.357 E/CompositionEngine(  108): [SurfaceView[io.github.rl_realhyper.kite/org.chromium.chrome.browser.ChromeTabbedActivity](BLAST)#640] Invalid device requested composition type change: Client (1) --> Device (2)
+01-01 23:26:16.357 E/CompositionEngine(  108): [io.github.rl_realhyper.kite/org.chromium.chrome.browser.ChromeTabbedActivity#633] Invalid device requested composition type change: Client (1) --> Device (2)
+01-01 23:26:16.374 E/CompositionEngine(  108): [Background for SurfaceView[io.github.rl_realhyper.kite/org.chromium.chrome.browser.ChromeTabbedActivity]#641] Invalid device requested composition type change: Client (1) --> Device (2)
+01-01 23:26:16.374 E/CompositionEngine(  108): [SurfaceView[io.github.rl_realhyper.kite/org.chromium.chrome.browser.ChromeTabbedActivity](BLAST)#640] Invalid device requested composition type change: Client (1) --> Device (2)
+01-01 23:26:16.374 E/CompositionEngine(  108): [io.github.rl_realhyper.kite/org.chromium.chrome.browser.ChromeTabbedActivity#633] Invalid device requested composition type change: Client (1) --> Device (2)
+01-01 23:26:16.391 E/CompositionEngine(  108): [Background for SurfaceView[io.github.rl_realhyper.kite/org.chromium.chrome.browser.ChromeTabbedActivity]#641] Invalid device requested composition type change: Client (1) --> Device (2)
+01-01 23:26:16.391 E/CompositionEngine(  108): [SurfaceView[io.github.rl_realhyper.kite/org.chromium.chrome.browser.ChromeTabbedActivity](BLAST)#640] Invalid device requested composition type change: Client (1) --> Device (2)
+01-01 23:26:16.391 E/CompositionEngine(  108): [io.github.rl_realhyper.kite/org.chromium.chrome.browser.ChromeTabbedActivity#633] Invalid device requested composition type change: Client (1) --> Device (2)
+01-01 23:26:16.407 E/CompositionEngine(  108): [Background for SurfaceView[io.github.rl_realhyper.kite/org.chromium.chrome.browser.ChromeTabbedActivity]#641] Invalid device requested composition type change: Client (1) --> Device (2)
+01-01 23:26:16.407 E/CompositionEngine(  108): [SurfaceView[io.github.rl_realhyper.kite/org.chromium.chrome.browser.ChromeTabbedActivity](BLAST)#640] Invalid device requested composition type change: Client (1) --> Device (2)
+01-01 23:26:16.407 E/CompositionEngine(  108): [io.github.rl_realhyper.kite/org.chromium.chrome.browser.ChromeTabbedActivity#633] Invalid device requested composition type change: Client (1) --> Device (2)
+01-01 23:26:16.424 E/CompositionEngine(  108): [Background for SurfaceView[io.github.rl_realhyper.kite/org.chromium.chrome.browser.ChromeTabbedActivity]#641] Invalid device requested composition type change: Client (1) --> Device (2)
+01-01 23:26:16.424 E/CompositionEngine(  108): [SurfaceView[io.github.rl_realhyper.kite/org.chromium.chrome.browser.ChromeTabbedActivity](BLAST)#640] Invalid device requested composition type change: Client (1) --> Device (2)
+01-01 23:26:16.424 E/CompositionEngine(  108): [io.github.rl_realhyper.kite/org.chromium.chrome.browser.ChromeTabbedActivity#633] Invalid device requested composition type change: Client (1) --> Device (2)
+01-01 23:26:16.441 E/CompositionEngine(  108): [Background for SurfaceView[io.github.rl_realhyper.kite/org.chromium.chrome.browser.ChromeTabbedActivity]#641] Invalid device requested composition type change: Client (1) --> Device (2)
+01-01 23:26:16.441 E/CompositionEngine(  108): [SurfaceView[io.github.rl_realhyper.kite/org.chromium.chrome.browser.ChromeTabbedActivity](BLAST)#640] Invalid device requested composition type change: Client (1) --> Device (2)
+01-01 23:26:16.441 E/CompositionEngine(  108): [io.github.rl_realhyper.kite/org.chromium.chrome.browser.ChromeTabbedActivity#633] Invalid device requested composition type change: Client (1) --> Device (2)
+01-01 23:26:16.457 E/CompositionEngine(  108): [Background for SurfaceView[io.github.rl_realhyper.kite/org.chromium.chrome.browser.ChromeTabbedActivity]#641] Invalid device requested composition type change: Client (1) --> Device (2)
+01-01 23:26:16.457 E/CompositionEngine(  108): [SurfaceView[io.github.rl_realhyper.kite/org.chromium.chrome.browser.ChromeTabbedActivity](BLAST)#640] Invalid device requested composition type change: Client (1) --> Device (2)
+01-01 23:26:16.457 E/CompositionEngine(  108): [io.github.rl_realhyper.kite/org.chromium.chrome.browser.ChromeTabbedActivity#633] Invalid device requested composition type change: Client (1) --> Device (2)
+01-01 23:26:20.780 W/GooglePlayServicesUtil( 5831): io.github.rl_realhyper.kite requires the Google Play Store, but it is missing.
+01-01 23:26:20.838 W/GooglePlayServicesUtil( 5831): io.github.rl_realhyper.kite requires the Google Play Store, but it is missing.
+01-01 23:26:20.845 W/cr_ActivityDispatcher( 5831): CustomTabsIntent#shouldAlwaysUseBrowserUI() = false
+01-01 23:26:20.852 W/cr_ActivityDispatcher( 5831): CustomTabsIntent#shouldAlwaysUseBrowserUI() = false
+01-01 23:26:20.886 W/cr_ActivityDispatcher( 5831): CustomTabsIntent#shouldAlwaysUseBrowserUI() = false
+01-01 23:26:20.903 E/ActivityManager(  227): Unable to create process group for io.github.rl_realhyper.kite:sandboxed_process0:org.chromium.content.app.SandboxedProcessService0:2 (6209)
+01-01 23:26:20.978 W/GooglePlayServicesUtil( 5831): io.github.rl_realhyper.kite requires the Google Play Store, but it is missing.
+01-01 23:26:21.044 W/GooglePlayServicesUtil( 5831): io.github.rl_realhyper.kite requires the Google Play Store, but it is missing.
+01-01 23:26:21.054 W/chromium( 6209): [WARNING:content/app/android/content_main_android.cc:82] android_setCpu already initialized
+01-01 23:26:21.180 W/cr_SegmentationPlatform( 5831): Signal type not found: 16
+01-01 23:26:21.265 W/InputManager-JNI(  227): Input channel object '99570da Splash Screen io.github.rl_realhyper.kite (client)' was disposed without first being removed with the input manager!
+01-01 23:26:21.408 E/ShortcutService(  227): Failed to verity-protect /data/system_ce/0/shortcut_service/packages/io.github.rl_realhyper.kite.xml
+01-01 23:26:21.408 E/ShortcutService(  227): java.io.IOException: Failed to enable fs-verity on /data/system_ce/0/shortcut_service/packages/io.github.rl_realhyper.kite.xml: Inappropriate ioctl for device
+01-01 23:26:29.129 W/ActivityTaskManager(  227): Force removing ActivityRecord{892ac64 u0 io.github.rl_realhyper.kite/org.chromium.chrome.browser.ChromeTabbedActivity t16 f}}: app died, no saved state
+01-01 23:26:29.131 W/ActivityTaskManager(  227): Force removing ActivityRecord{38ea85a u0 io.github.rl_realhyper.kite/org.chromium.chrome.browser.ChromeTabbedActivity t15 f}}: app died, no saved state
+01-01 23:26:29.156 W/InputManager-JNI(  227): Input channel object '17e94e5 io.github.rl_realhyper.kite/org.chromium.chrome.browser.ChromeTabbedActivity (client)' was disposed without first being removed with the input manager!
+01-01 23:26:29.157 W/InputManager-JNI(  227): Input channel object '6ff0a01 io.github.rl_realhyper.kite/org.chromium.chrome.browser.ChromeTabbedActivity (client)' was disposed without first being removed with the input manager!
+01-01 23:26:29.179 W/WindowManager(  227): Failed to deliver inset control state change to w=Window{17e94e5 u0 io.github.rl_realhyper.kite/org.chromium.chrome.browser.ChromeTabbedActivity EXITING}
+01-01 23:26:29.278 W/WindowManager(  227): Exception thrown during dispatchAppVisibility Window{17e94e5 u0 io.github.rl_realhyper.kite/org.chromium.chrome.browser.ChromeTabbedActivity EXITING}
+01-01 23:26:29.278 W/WindowManager(  227): Exception thrown during dispatchAppVisibility Window{6ff0a01 u0 io.github.rl_realhyper.kite/org.chromium.chrome.browser.ChromeTabbedActivity EXITING}
+01-01 23:26:29.380 W/Monkey  ( 6287): args: [-p, io.github.rl_realhyper.kite, --pct-syskeys, 0, -c, android.intent.category.LAUNCHER, 1]
+01-01 23:26:29.380 W/Monkey  ( 6287):  arg: "io.github.rl_realhyper.kite"
+01-01 23:26:29.380 W/Monkey  ( 6287): data="io.github.rl_realhyper.kite"
+01-01 23:26:29.593 W/cr_ActivityDispatcher( 6302): CustomTabsIntent#shouldAlwaysUseBrowserUI() = false
+01-01 23:26:29.611 W/cr_ActivityDispatcher( 6302): CustomTabsIntent#shouldAlwaysUseBrowserUI() = false
+01-01 23:26:29.690 W/cr_ActivityDispatcher( 6302): CustomTabsIntent#shouldAlwaysUseBrowserUI() = false
+01-01 23:26:29.691 W/cr_PartnerCustomize( 6302): Partner homepage must be HTTP(S) or NewTabPage. Got invalid URL ""
+01-01 23:26:29.703 W/cr_WindowInsetsUtils( 6302): java.lang.NoSuchMethodError: No virtual method getFrame()Landroid/util/Size; in class Landroid/view/WindowInsets; or its super classes (declaration of 'android.view.WindowInsets' appears in /system/framework/framework.jar!classes4.dex)
+01-01 23:26:29.706 E/ActivityManager(  227): Unable to create process group for io.github.rl_realhyper.kite:sandboxed_process0:org.chromium.content.app.SandboxedProcessService0:0 (6344)
+01-01 23:26:29.809 W/GooglePlayServicesUtil( 6302): io.github.rl_realhyper.kite requires the Google Play Store, but it is missing.
+01-01 23:26:29.818 W/GooglePlayServicesUtil( 6302): io.github.rl_realhyper.kite requires the Google Play Store, but it is missing.
+01-01 23:26:29.848 W/GooglePlayServicesUtil( 6302): io.github.rl_realhyper.kite requires the Google Play Store, but it is missing.
+01-01 23:26:29.853 W/cr_tabmodel( 6302): Failed to restore TabState and not reparenting; creating Tab with last known URL.
+01-01 23:26:29.858 W/chromium( 6378): [WARNING:content/app/android/content_main_android.cc:82] android_setCpu already initialized
+01-01 23:26:29.921 W/GooglePlayServicesUtil( 6302): io.github.rl_realhyper.kite requires the Google Play Store, but it is missing.
+01-01 23:26:29.930 W/cr_media( 6302): BLUETOOTH_CONNECT permission is missing.
+01-01 23:26:29.930 W/cr_media( 6302): getBluetoothAdapter() requires BLUETOOTH permission
+01-01 23:26:29.930 W/cr_media( 6302): registerBluetoothIntentsIfNeeded: Requires BLUETOOTH permission
+01-01 23:26:29.939 W/chromium( 6344): [WARNING:content/app/android/content_main_android.cc:82] android_setCpu already initialized
+01-01 23:26:30.040 E/chromium( 6302): [ERROR:components/segmentation_platform/internal/execution/processing/feature_processor_state.cc:44] Processing error occured: model EphemeralHomeModuleBackend failed with CustomInputError, message: The model expects an input 'is_eligible_to_history_opt_in' which wasn't found in the input context.
+01-01 23:26:30.040 E/chromium( 6302): [ERROR:components/segmentation_platform/internal/execution/processing/feature_processor_state.cc:44] Processing error occured: model EphemeralHomeModuleBackend failed with CustomInputError, message: 
+01-01 23:26:30.040 E/chromium( 6302): [ERROR:components/segmentation_platform/internal/execution/processing/feature_processor_state.cc:44] Processing error occured: model EphemeralHomeModuleBackend failed with CustomInputError, message: 
+01-01 23:26:30.068 W/cr_SegmentationPlatform( 6302): Signal type not found: 16
+01-01 23:26:30.072 W/GooglePlayServicesUtil( 6302): io.github.rl_realhyper.kite requires the Google Play Store, but it is missing.
+01-01 23:26:30.072 W/GooglePlayServicesUtil( 6302): io.github.rl_realhyper.kite requires the Google Play Store, but it is missing.
+01-01 23:26:30.072 W/GooglePlayServicesUtil( 6302): io.github.rl_realhyper.kite requires the Google Play Store, but it is missing.
+01-01 23:26:30.873 W/InputManager-JNI(  227): Input channel object '58e7320 Splash Screen io.github.rl_realhyper.kite (client)' was disposed without first being removed with the input manager!
+01-01 23:26:31.005 W/PackageConfigPersister(  227): App-specific configuration not found for packageName: io.github.rl_realhyper.kite and userId: 0
+01-01 23:26:31.092 E/ShortcutService(  227): Failed to verity-protect /data/system_ce/0/shortcut_service/packages/io.github.rl_realhyper.kite.xml
+01-01 23:26:31.092 E/ShortcutService(  227): java.io.IOException: Failed to enable fs-verity on /data/system_ce/0/shortcut_service/packages/io.github.rl_realhyper.kite.xml: Inappropriate ioctl for device
+01-01 23:26:32.122 E/ShortcutService(  227): Failed to verity-protect /data/system_ce/0/shortcut_service/packages/io.github.rl_realhyper.kite.xml
+01-01 23:26:32.122 E/ShortcutService(  227): java.io.IOException: Failed to enable fs-verity on /data/system_ce/0/shortcut_service/packages/io.github.rl_realhyper.kite.xml: Inappropriate ioctl for device
+01-01 23:26:36.868 W/ActivityTaskManager(  227): Force removing ActivityRecord{e1a1487 u0 io.github.rl_realhyper.kite/com.google.android.apps.chrome.Main t17 f}}: app died, no saved state
+01-01 23:26:36.898 W/InputManager-JNI(  227): Input channel object '13b8f86 io.github.rl_realhyper.kite/com.google.android.apps.chrome.Main (client)' was disposed without first being removed with the input manager!
+01-01 23:26:36.910 W/WindowManager(  227): Failed to deliver inset control state change to w=Window{13b8f86 u0 io.github.rl_realhyper.kite/com.google.android.apps.chrome.Main EXITING}
+01-01 23:26:37.000 W/WindowManager(  227): Failed to deliver inset control state change to w=Window{13b8f86 u0 io.github.rl_realhyper.kite/com.google.android.apps.chrome.Main EXITING}
+01-01 23:26:37.051 W/WindowManager(  227): Failed to deliver inset control state change to w=Window{13b8f86 u0 io.github.rl_realhyper.kite/com.google.android.apps.chrome.Main EXITING}
+01-01 23:26:37.062 W/cr_ActivityDispatcher( 6502): CustomTabsIntent#shouldAlwaysUseBrowserUI() = false
+01-01 23:26:37.062 W/cr_PartnerCustomize( 6502): Partner homepage must be HTTP(S) or NewTabPage. Got invalid URL ""
+01-01 23:26:37.062 W/cr_ActivityDispatcher( 6502): CustomTabsIntent#shouldAlwaysUseBrowserUI() = false
+01-01 23:26:37.093 W/WindowManager(  227): Exception thrown during dispatchAppVisibility Window{13b8f86 u0 io.github.rl_realhyper.kite/com.google.android.apps.chrome.Main EXITING}
+01-01 23:26:37.095 W/WindowManager(  227): Failed to deliver inset control state change to w=Window{13b8f86 u0 io.github.rl_realhyper.kite/com.google.android.apps.chrome.Main EXITING}
+01-01 23:26:37.098 W/cr_ActivityDispatcher( 6502): CustomTabsIntent#shouldAlwaysUseBrowserUI() = false
+01-01 23:26:37.117 W/cr_ActivityDispatcher( 6502): CustomTabsIntent#shouldAlwaysUseBrowserUI() = false
+01-01 23:26:37.193 W/cr_ActivityDispatcher( 6502): CustomTabsIntent#shouldAlwaysUseBrowserUI() = false
+01-01 23:26:37.205 W/cr_WindowInsetsUtils( 6502): java.lang.NoSuchMethodError: No virtual method getFrame()Landroid/util/Size; in class Landroid/view/WindowInsets; or its super classes (declaration of 'android.view.WindowInsets' appears in /system/framework/framework.jar!classes4.dex)
+01-01 23:26:37.208 E/ActivityManager(  227): Unable to create process group for io.github.rl_realhyper.kite:sandboxed_process0:org.chromium.content.app.SandboxedProcessService0:0 (6541)
+01-01 23:26:37.304 W/GooglePlayServicesUtil( 6502): io.github.rl_realhyper.kite requires the Google Play Store, but it is missing.
+01-01 23:26:37.310 W/GooglePlayServicesUtil( 6502): io.github.rl_realhyper.kite requires the Google Play Store, but it is missing.
+01-01 23:26:37.339 W/GooglePlayServicesUtil( 6502): io.github.rl_realhyper.kite requires the Google Play Store, but it is missing.
+01-01 23:26:37.350 W/chromium( 6573): [WARNING:content/app/android/content_main_android.cc:82] android_setCpu already initialized
+01-01 23:26:37.376 W/cr_media( 6502): BLUETOOTH_CONNECT permission is missing.
+01-01 23:26:37.378 W/cr_media( 6502): getBluetoothAdapter() requires BLUETOOTH permission
+01-01 23:26:37.378 W/cr_media( 6502): registerBluetoothIntentsIfNeeded: Requires BLUETOOTH permission
+01-01 23:26:37.384 W/chromium( 6541): [WARNING:content/app/android/content_main_android.cc:82] android_setCpu already initialized
+01-01 23:26:37.438 W/cr_tabmodel( 6502): Failed to restore TabState and not reparenting; creating Tab with last known URL.
+01-01 23:26:37.484 W/GooglePlayServicesUtil( 6502): io.github.rl_realhyper.kite requires the Google Play Store, but it is missing.
+01-01 23:26:37.496 E/ActivityManager(  227): Unable to create process group for io.github.rl_realhyper.kite:sandboxed_process0:org.chromium.content.app.SandboxedProcessService0:1 (6625)
+01-01 23:26:37.530 W/chromium( 6625): [WARNING:content/app/android/content_main_android.cc:82] android_setCpu already initialized
+01-01 23:26:37.544 E/chromium( 6502): [ERROR:components/segmentation_platform/internal/execution/processing/feature_processor_state.cc:44] Processing error occured: model EphemeralHomeModuleBackend failed with CustomInputError, message: The model expects an input 'is_eligible_to_history_opt_in' which wasn't found in the input context.
+01-01 23:26:37.544 E/chromium( 6502): [ERROR:components/segmentation_platform/internal/execution/processing/feature_processor_state.cc:44] Processing error occured: model EphemeralHomeModuleBackend failed with CustomInputError, message: 
+01-01 23:26:37.544 E/chromium( 6502): [ERROR:components/segmentation_platform/internal/execution/processing/feature_processor_state.cc:44] Processing error occured: model EphemeralHomeModuleBackend failed with CustomInputError, message: 
+01-01 23:26:37.625 W/GooglePlayServicesUtil( 6502): io.github.rl_realhyper.kite requires the Google Play Store, but it is missing.
+01-01 23:26:37.625 W/GooglePlayServicesUtil( 6502): io.github.rl_realhyper.kite requires the Google Play Store, but it is missing.
+01-01 23:26:37.626 W/GooglePlayServicesUtil( 6502): io.github.rl_realhyper.kite requires the Google Play Store, but it is missing.
+01-01 23:26:38.309 E/cr_PartnerBMReader( 6502): ATTENTION: not using partner bookmarks as none were provided
+01-01 23:26:38.310 W/cr_SegmentationPlatform( 6502): Signal type not found: 16
+01-01 23:26:38.330 W/InputManager-JNI(  227): Input channel object 'e641879 Splash Screen io.github.rl_realhyper.kite (client)' was disposed without first being removed with the input manager!
+01-01 23:26:38.469 W/PackageConfigPersister(  227): App-specific configuration not found for packageName: io.github.rl_realhyper.kite and userId: 0
+01-01 23:26:38.550 E/ShortcutService(  227): Failed to verity-protect /data/system_ce/0/shortcut_service/packages/io.github.rl_realhyper.kite.xml
+01-01 23:26:38.550 E/ShortcutService(  227): java.io.IOException: Failed to enable fs-verity on /data/system_ce/0/shortcut_service/packages/io.github.rl_realhyper.kite.xml: Inappropriate ioctl for device
+01-01 23:26:48.126 W/cr_SegmentationPlatform( 6502): Signal type not found: 16
+01-01 23:26:52.058 E/ActivityManager(  227): Unable to create process group for io.github.rl_realhyper.kite:sandboxed_process0:org.chromium.content.app.SandboxedProcessService0:2 (6690)
+01-01 23:26:52.114 W/chromium( 6690): [WARNING:content/app/android/content_main_android.cc:82] android_setCpu already initialized
+01-01 23:26:53.386 W/cr_SegmentationPlatform( 6502): Signal type not found: 16
+01-01 23:26:56.626 W/cr_SegmentationPlatform( 6502): Signal type not found: 16
+01-01 23:27:01.161 W/cr_SegmentationPlatform( 6502): Signal type not found: 16
+01-01 23:27:04.926 W/cr_SegmentationPlatform( 6502): Signal type not found: 16
+01-01 23:27:09.269 W/cr_SegmentationPlatform( 6502): Signal type not found: 16
+01-01 23:27:13.464 W/cr_SegmentationPlatform( 6502): Signal type not found: 16
+01-01 23:27:18.157 W/cr_SegmentationPlatform( 6502): Signal type not found: 16
+01-01 23:27:21.972 W/cr_SegmentationPlatform( 6502): Signal type not found: 16
