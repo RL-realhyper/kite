@@ -155,7 +155,11 @@ await press(MENU, 2500);
 const offered = find(nodes(), /^update kite$/i);
 look('menu-after');
 check('Kite does not offer the same update again', !offered);
-for (const step of [/^more$/i, /^settings$/i, /^about kite$|^about$/i]) { await press(step, 3500); }
+await press(/^settings$/i, 5000);
+for (let turn = 0; turn < 8 && !(await press(/^about kite$|^about$/i, 4000)); turn++) {
+  shell('input swipe 540 1700 540 700 300');
+  await sleep(1200);
+}
 const aboutText = words(nodes());
 look('about-after');
 check(`Kite knows that it is ${to}`, aboutText.includes(`Version ${to}`), aboutText.slice(0, 200));
