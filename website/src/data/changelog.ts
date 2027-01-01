@@ -22,6 +22,66 @@ export interface ChangelogRelease {
 
 export const changelog: ChangelogRelease[] = [
   {
+    version: '1.0.4',
+    status: 'In development',
+    date: '2027-01-01',
+    categories: [
+      {
+        id: 'builds',
+        title: 'Builds and source code',
+        summary: 'How Kite is built for Windows, macOS, Linux and Android, the Beta and Nightly channels, and the source code.',
+        icon: 'tools',
+        days: [
+          {
+            date: '2027-01-01',
+            changes: {
+              Changed: [
+                'Computers get the same version number as phones, and only Kite for phones and tablets changes this time',
+              ],
+            },
+          },
+        ],
+      },
+      {
+        id: 'toolbar',
+        title: 'Address bar, menu and shortcuts',
+        summary: 'The toolbar, the main menu, zoom and keyboard shortcuts.',
+        icon: 'search',
+        days: [
+          {
+            date: '2027-01-01',
+            changes: {
+              Changed: [
+                'Android: pressing the address bar shows the pages you visited last, right above the bar',
+                'Android: the suggestions are calmer, without arrows, and the X always closes the search',
+                'Android: pages are drawn the same way on every phone, so videos in HDR can look less bright than before',
+              ],
+              Fixed: [
+                'Android: the address bar keeps its frosted glass on a page that is not moving. On newer phones it turned see-through after a few seconds',
+              ],
+            },
+          },
+        ],
+      },
+      {
+        id: 'tabs',
+        title: 'Tabs and windows',
+        summary: 'The tab strip, tab groups, sidebar, private windows and crash restore.',
+        icon: 'tab',
+        days: [
+          {
+            date: '2027-01-01',
+            changes: {
+              Changed: [
+                'Android: the tab overview opens and closes with a soft blur',
+              ],
+            },
+          },
+        ],
+      },
+    ],
+  },
+  {
     version: '1.0.3',
     status: 'Released',
     date: '2027-01-01',

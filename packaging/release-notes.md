@@ -1,4 +1,4 @@
-Kite 1.0.3 repairs updates on Android: 1.0.1 and 1.0.2 offered the same update again and again, even after it was installed. Android now always takes the newest version and keeps downloading when the screen turns off. What’s new opens by itself after every update, on computers and Android.
+Kite 1.0.4 is for phones and tablets: the address bar keeps its frosted glass on a page that is not moving, pressing it shows your last pages right above the bar, and the tab overview opens with a soft blur. Videos in HDR can look less bright than before. On computers nothing changes except the version number.
 
 Kite is a private browser with its own ad blocker, no account and no telemetry.
 
