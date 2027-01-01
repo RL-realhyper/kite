@@ -61,9 +61,9 @@ namespace KiteSetup
         private static Outcome UpdateQuietly(Installed kite, string arguments, Payload payload)
         {
             FreeVersionFolder();
+            if (!File.Exists(Path.Combine(Here, Plan))) return kite.UpdateNow(arguments, payload);
             Outcome outcome = kite.UpdateWhenClosed(arguments, payload, HasNewerPlan);
-            bool wanted = File.Exists(Path.Combine(Here, Plan)) && File.Exists(Path.Combine(Here, OpenAgain));
-            if (wanted && !kite.WasReopened && !kite.IsRunning)
+            if (File.Exists(Path.Combine(Here, OpenAgain)) && !kite.WasReopened && !kite.IsRunning)
             {
                 Process.Start(new ProcessStartInfo(kite.Program, "--restore-last-session") { UseShellExecute = false, WorkingDirectory = kite.Folder });
             }

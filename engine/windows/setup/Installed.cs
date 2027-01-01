@@ -74,6 +74,11 @@ namespace KiteSetup
             return ReplaceSameVersion("", payload, report);
         }
 
+        internal Outcome UpdateNow(string arguments, Payload payload)
+        {
+            return ReplaceSameVersion(arguments, payload, delegate { });
+        }
+
         internal Outcome UpdateWhenClosed(string arguments, Payload payload, Func<bool> isOutdated)
         {
             DateTime latest = DateTime.UtcNow + LongestWait;
@@ -81,7 +86,7 @@ namespace KiteSetup
             {
                 while (IsRunning && DateTime.UtcNow < latest) Thread.Sleep(2000);
                 if (isOutdated()) return Failed("A newer update is already waiting.");
-                Outcome outcome = ReplaceSameVersion(arguments, payload, delegate { });
+                Outcome outcome = UpdateNow(arguments, payload);
                 if (outcome.Replaced) return outcome;
                 bool reopened = IsRunning;
                 WasReopened |= reopened;
