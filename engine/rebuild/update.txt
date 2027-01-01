@@ -3,3 +3,4 @@
 1.0.0 1.0.1 2026-12-31 patient and hurried
 1.0.0 1.0.1 2026-12-31 after the repair
 1.0.0 1.0.1 2026-12-31 with waiting
+1.0.1 1.0.2 2027-01-01 after the release
