@@ -89,7 +89,7 @@ BAR = """    @Override
 
     private float coverOverGlass() {
         long now = SystemClock.uptimeMillis();
-        if (isPictureOld()) {
+        if (mTabSwitcherState != STATIC_TAB || isPictureOld()) {
             mClearSince = 0;
             return 1f;
         }
@@ -200,6 +200,14 @@ LINE_ABOVE = """            if (getToolbarHairline() != null) {
 UPGRADES = {
     f"{TOOLBAR_TOP}/ToolbarPhone.java": [
         (OLD_TIMES, KEPT_TIMES),
+        (
+            "                && !isInTabSwitcherMode()\n                && !isLocationBarShownInNtp()\n",
+            "                && mTabSwitcherState != TAB_SWITCHER\n                && !isLocationBarShownInNtp()\n",
+        ),
+        (
+            "        long now = SystemClock.uptimeMillis();\n        if (isPictureOld()) {\n",
+            "        long now = SystemClock.uptimeMillis();\n        if (mTabSwitcherState != STATIC_TAB || isPictureOld()) {\n",
+        ),
         (OLD_COLOUR_KEEPER, COLOUR_KEEPER),
         (ATTACHED + KEEPER, ATTACHED + FREE_FRAME + KEEPER),
         (PICTURE_TAKEN + "    }\n\n", PICTURE_TAKEN + REDRAW_LAYER),

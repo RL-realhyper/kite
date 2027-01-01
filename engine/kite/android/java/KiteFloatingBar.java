@@ -48,12 +48,12 @@ class KiteFloatingBar {
     private static final @ColorInt int NIGHT_ADDRESS = 0x24FFFFFF;
     private static final float FIELD_SIDE_DP = 14f;
     private static final float FIELD_EDGE_DP = 5f;
-    private static final float FIELD_RING_DP = 1.5f;
+    private static final float FIELD_RING_DP = 1f;
     private static final @ColorInt int DAY_FIELD = 0xFFFFFFFF;
     private static final @ColorInt int NIGHT_FIELD = 0xFF141B3D;
     private static final @ColorInt int OLED_FIELD = 0xFF0C0F1B;
-    private static final @ColorInt int DAY_RING = 0xB32F6BFF;
-    private static final @ColorInt int NIGHT_RING = 0xB36FB1FF;
+    private static final @ColorInt int DAY_RING = 0x1F0E1A33;
+    private static final @ColorInt int NIGHT_RING = 0x2EFFFFFF;
 
     private final Paint mSurface = new Paint(Paint.ANTI_ALIAS_FLAG);
     private final Paint mOutline = new Paint(Paint.ANTI_ALIAS_FLAG);

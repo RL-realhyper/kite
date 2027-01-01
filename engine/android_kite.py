@@ -12,12 +12,13 @@ import android_panel
 import android_phone
 import android_polish
 import android_quiet
+import android_search
 import android_settings
 import android_tablet
 from kite_font import FONT_SHA256, FONT_URL, fetch_font
 from textfiles import read, write
 
-PARTS = (android_phone, android_glass, android_home, android_tablet, android_lists, android_settings, android_quiet, android_polish, android_panel)
+PARTS = (android_phone, android_glass, android_home, android_tablet, android_lists, android_settings, android_quiet, android_polish, android_panel, android_search)
 FILE_LISTS = ("chrome/android/chrome_java_sources.gni", "chrome/android/chrome_java_resources.gni")
 PALETTE_FILE = "ui/android/java/res/values/color_palette.xml"
 ADDRESS_BAR_FILE = "chrome/browser/ui/android/toolbar/java/src/org/chromium/chrome/browser/toolbar/settings/AddressBarPreference.java"
@@ -461,7 +462,7 @@ FLOATING_BAR_EDITS = {
             "    @Override\n    protected void dispatchDraw(Canvas canvas) {\n",
             """    private boolean isFloatingBarShown() {
         return mLocationBarBackground != null
-                && !isInTabSwitcherMode()
+                && mTabSwitcherState != TAB_SWITCHER
                 && !isLocationBarShownInNtp()
                 && mVisualState != VisualState.NEW_TAB_NORMAL;
     }
@@ -1087,7 +1088,7 @@ def redesign(src, kite):
         copy_if_new(own / "tablet" / name, src / TOOLBAR / "java/res" / name)
     for name in android_tablet.HOME_FILES:
         copy_if_new(own / "tablet" / name, src / "chrome/android/java/res" / name)
-    for part in (android_lists, android_settings, android_quiet, android_polish, android_panel):
+    for part in (android_lists, android_settings, android_quiet, android_polish, android_panel, android_search):
         for name, folder in part.JAVA.items():
             copy_if_new(own / "java" / name, src / folder / name)
         for name, target in part.FILES.items():
