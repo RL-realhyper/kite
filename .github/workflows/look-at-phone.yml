@@ -52,7 +52,7 @@ jobs:
       - name: Film strips
         run: |
           for film in shots/*.mp4; do
-            ffmpeg -loglevel error -y -i "${film}" -vf "fps=16,scale=216:-1,tile=16x2" -frames:v 2 "${film%.mp4}-%d.jpg" || true
+            ffmpeg -loglevel error -y -i "${film}" -vf "fps=20,scale=180:-1,tile=20x3" -frames:v 1 "${film%.mp4}-%d.jpg" || true
           done
           rm -f shots/*.mp4
       - name: Upload pictures

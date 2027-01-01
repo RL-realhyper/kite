@@ -78,6 +78,10 @@ EDITS = {
     ],
     f"{TOOLBAR_TOP}/ToolbarPhone.java": [
         (
+            "        mBrandColorTransitionAnimation.start();\n        mBrandColorTransitionActive = true;\n",
+            "        mBrandColorTransitionActive = true;\n        mBrandColorTransitionAnimation.start();\n",
+        ),
+        (
             "                mLocationBarBackground.draw(canvas);\n            }\n\n"
             "            float locationBarClipLeft =\n",
             "                mLocationBarBackground.draw(canvas);\n            }\n"

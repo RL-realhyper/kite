@@ -22,6 +22,8 @@ import org.chromium.ui.util.ColorUtils;
 class KiteFloatingBar {
     static final int PICTURE_DELAY_MS = 90;
     static final int COVER_FADE_MS = 160;
+    static final int REDRAW_DELAY_MS = 70;
+    static final int REDRAWS = 6;
 
     private static final float SIDE_DP = 10f;
     private static final float EDGE_DP = 3f;
@@ -107,6 +109,11 @@ class KiteFloatingBar {
         shapeWholeBar(width, height);
         fill(canvas, glassOver(behind), visibility);
         outline(canvas, isDark(behind) ? DARK_OUTLINE : LIGHT_OUTLINE, visibility);
+    }
+
+    void drawLineAbove(Canvas canvas, int width, int height, @ColorInt int bar) {
+        mSurface.setColor(bar);
+        canvas.drawRect(0f, -height, width, 0f, mSurface);
     }
 
     void drawStrip(Canvas canvas, int width, int height, @ColorInt int bar, float visibility) {

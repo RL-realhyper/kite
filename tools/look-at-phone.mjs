@@ -24,6 +24,8 @@ async function press(pattern, wait = 1500) {
   if (found) { shell(`input tap ${found.x} ${found.y}`); await sleep(wait); }
   return found;
 }
+const find = (pattern) => nodes().find(({ text, id }) => pattern.test(text) || pattern.test(id));
+const touch = (place) => { if (place) shell(`input tap ${place.x} ${place.y}`); };
 async function film(name, seconds, action) {
   const camera = spawnSync('adb', ['shell', `(screenrecord --time-limit ${seconds} --bit-rate 12000000 /sdcard/${name}.mp4 >/dev/null 2>&1 &) ; sleep 0.6`]);
   if (camera.status) note(`${name}: no film`);
@@ -54,7 +56,8 @@ for (let turn = 0; turn < 5 && await press(/^(next|start browsing|get started)$/
 await sleep(3000);
 picture('01-home');
 note(`Layers on the home page:\n${shell(`dumpsys activity ${APP}/org.chromium.chrome.browser.ChromeTabbedActivity`).split('\n').filter((line) => /hairline|control_container|toolbar_container|ToolbarPhone|CompositorView|SurfaceView/i.test(line)).slice(0, 14).join('\n')}`);
-await film('a-search', 4, () => press(/search or type|url_bar$|search_box/i, 300));
+let place = find(/search or type|url_bar$|search_box/i);
+await film('a-search', 3, () => touch(place));
 picture('02-search');
 shell('input text clou');
 await sleep(2500);
@@ -79,16 +82,27 @@ await sleep(600);
 shell('input swipe 540 1100 540 1400 300');
 await sleep(2500);
 picture('08-after-scroll');
-await film('b-tabs', 5, async () => { await press(/tab_switcher_button/i, 1800); });
+place = find(/tab_switcher_button/i);
+await film('b-tabs', 3, () => touch(place));
 picture('09-tabs');
-await film('c-new-tab', 4, () => press(/new_tab|new tab/i, 300));
+place = find(/new_tab|new tab/i);
+await film('c-new-tab', 3, () => touch(place));
 picture('10-new-tab');
-await film('d-menu', 4, () => press(/menu_button$|more options/i, 300));
+place = find(/menu_button$|more options/i);
+await film('d-menu', 3, () => touch(place));
 picture('11-menu');
-await film('e-settings', 4, () => press(/^settings$/i, 300));
+place = find(/^settings$/i);
+await film('e-settings', 3, () => touch(place));
 picture('12-settings');
-await film('f-back', 4, async () => { shell('input keyevent 4'); });
-await film('g-open-page', 5, async () => { open(`http://${HOST}:8099/two`); });
-await film('h-to-tabs-and-back', 7, async () => { await press(/tab_switcher_button/i, 1500); await press(/test page/i, 800); });
+await film('f-back', 3, () => { shell('input keyevent 4'); });
+await film('g-open-page', 4, () => { open(`http://${HOST}:8099/two`); });
+place = find(/tab_switcher_button/i);
+await film('h-to-tabs', 3, () => touch(place));
+place = find(/test page/i);
+await film('i-pick-tab', 3, () => touch(place));
+shell('input swipe 540 1400 540 700 250');
+await sleep(1200);
+await film('j-bar-comes-back', 3, () => shell('input swipe 540 900 540 1500 250'));
+picture('13-bar-back');
 writeFileSync(join(folder, 'notes.txt'), notes.join('\n'));
 process.exit(0);

@@ -471,7 +471,7 @@ FLOATING_BAR_EDITS = {
                 && mBrowserControlsStateProvider.getControlsPosition() == ControlsPosition.BOTTOM;
     }
 
-""" + android_glass.BAR + """            mFloatingBar.drawAroundEverything(
+""" + android_glass.BAR + android_glass.LINE_ABOVE + """            mFloatingBar.drawAroundEverything(
                     canvas, getWidth(), getHeight(), mToolbarBackground.getColor(), visibility);
             return;
         }

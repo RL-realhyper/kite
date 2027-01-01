@@ -11,6 +11,7 @@ OLD_BAR = """    private void drawFloatingBar(Canvas canvas) {
 BAR = """    @Override
     protected void onAttachedToWindow() {
         super.onAttachedToWindow();
+        if (getParent() instanceof ViewGroup frame) frame.setClipChildren(false);
         getViewTreeObserver().addOnPreDrawListener(mHomeColourKeeper);
     }
 
@@ -20,13 +21,21 @@ BAR = """    @Override
         super.onDetachedFromWindow();
     }
 
+    private boolean isColourChanging() {
+        if (mBrandColorTransitionAnimation == null || !mBrandColorTransitionAnimation.isRunning()) {
+            mBrandColorTransitionActive = false;
+        }
+        return mBrandColorTransitionActive;
+    }
+
     private boolean keepHomeColour() {
+        boolean isChanging = isColourChanging();
         if (mToolbarBackground.getColor() != mToolbarBackgroundColorForNtp
                 && mVisualState == VisualState.NEW_TAB_SEARCH_ENGINE_NO_LOGO
                 && mTabSwitcherState == STATIC_TAB
                 && !urlHasFocus()
                 && !mUrlFocusChangeInProgress
-                && !mBrandColorTransitionActive
+                && !isChanging
                 && isLocationBarShownInGeneralNtp()) {
             updateToolbarBackground(mToolbarBackgroundColorForNtp);
         }
@@ -67,6 +76,15 @@ BAR = """    @Override
         mIsPictureGlass = isOverPage();
         mShieldInPicture = shieldText();
         if (mIsPictureGlass) postDelayed(this::invalidate, KiteFloatingBar.PICTURE_DELAY_MS + 10);
+        mRedrawsLeft = KiteFloatingBar.REDRAWS;
+        removeCallbacks(mRedrawLayer);
+        postDelayed(mRedrawLayer, KiteFloatingBar.REDRAW_DELAY_MS);
+    }
+
+    private void redrawLayer() {
+        if (mIsGone || mLayoutUpdater == null) return;
+        mLayoutUpdater.run();
+        if (--mRedrawsLeft > 0) postDelayed(mRedrawLayer, KiteFloatingBar.REDRAW_DELAY_MS);
     }
 
     private float coverOverGlass() {
@@ -154,8 +172,38 @@ NO_ADDRESS_UNDER_GLASS = """  bool url_bar_visible =
       !is_glass && resource->location_bar_content_rect().width() != 0;
 """
 
+OLD_TIMES = "    private long mPictureTime;\n    private long mClearSince;\n"
+KEPT_TIMES = """    private long mPictureTime;
+    private int mRedrawsLeft;
+    private final Runnable mRedrawLayer = this::redrawLayer;
+    private long mClearSince;
+"""
+KEEPER = "        getViewTreeObserver().addOnPreDrawListener(mHomeColourKeeper);\n"
+ATTACHED = "        super.onAttachedToWindow();\n"
+FREE_FRAME = "        if (getParent() instanceof ViewGroup frame) frame.setClipChildren(false);\n"
+COLOUR_KEEPER = BAR[BAR.index("    private boolean isColourChanging() {") : BAR.index("    private boolean isOverPage() {")]
+OLD_COLOUR_KEEPER = COLOUR_KEEPER[COLOUR_KEEPER.index("    private boolean keepHomeColour() {") :].replace(
+    "        boolean isChanging = isColourChanging();\n", ""
+).replace("!isChanging", "!mBrandColorTransitionActive")
+PICTURE_TAKEN = BAR[BAR.index("        if (mIsPictureGlass) postDelayed(") : BAR.index("        mRedrawsLeft = ")]
+REDRAW_LAYER = BAR[BAR.index("        mRedrawsLeft = ") : BAR.index("    private float coverOverGlass() {")]
+WHOLE_BAR = "            mFloatingBar.drawAroundEverything(\n"
+LINE_ABOVE = """            if (getToolbarHairline() != null) {
+                mFloatingBar.drawLineAbove(
+                        canvas,
+                        getWidth(),
+                        getToolbarHairline().getHeight(),
+                        mToolbarBackground.getColor());
+            }
+"""
+
 UPGRADES = {
     f"{TOOLBAR_TOP}/ToolbarPhone.java": [
+        (OLD_TIMES, KEPT_TIMES),
+        (OLD_COLOUR_KEEPER, COLOUR_KEEPER),
+        (ATTACHED + KEEPER, ATTACHED + FREE_FRAME + KEEPER),
+        (PICTURE_TAKEN + "    }\n\n", PICTURE_TAKEN + REDRAW_LAYER),
+        ("        if (isBarAtBottom()) {\n" + WHOLE_BAR, "        if (isBarAtBottom()) {\n" + LINE_ABOVE + WHOLE_BAR),
         (OLD_BAR, BAR),
         (OLD_PICTURE, PICTURE),
         (FIRST_CHECK + "\n", CHECK_ONCE),
@@ -388,8 +436,7 @@ EDITS = {
             + "    private final android.view.ViewTreeObserver.OnPreDrawListener mHomeColourKeeper =\n"
             "            this::keepHomeColour;\n"
             "    private String mShieldInPicture = \"\";\n"
-            "    private long mPictureTime;\n"
-            "    private long mClearSince;\n",
+            + KEPT_TIMES,
         ),
         (
             "            if (!ChromeFeatureList.sToolbarPhoneAnimationRefactor.isEnabled()) {\n"
