@@ -44,38 +44,65 @@ async function inPage(code, path = '') {
   return answer;
 }
 
-const SWITCHES = {
-  plain: '',
-  swap: '--ui-disable-partial-swap',
-  moves: '--enable-features=BrowserControlsDebugging',
-};
-const STEPS = {
-  top: "document.querySelector('h2').style.color='#c00';'done'",
-  under: "document.querySelectorAll('section')[1].style.background='#1e7c61';'done'",
-};
-async function trySwitches() {
-  shell(`settings put global debug_app ${APP}`);
-  for (const [name, switches] of Object.entries(SWITCHES)) {
-    shell(`am force-stop ${APP}`);
-    shell(`echo '_ --user-agent=Look-${name} ${switches}' > /data/local/tmp/chrome-command-line; chmod 644 /data/local/tmp/chrome-command-line`);
-    shell('logcat -c');
-    shell(`monkey -p ${APP} --pct-syskeys 0 -c android.intent.category.LAUNCHER 1`);
-    await sleep(7000);
-    open(`http://${HOST}:8099/${name}`);
-    await sleep(8000);
-    picture(`${name}-1-loaded`);
-    note(`${name}: ${await inPage('navigator.userAgent', name)}`);
-    await sleep(1000);
-    picture(`${name}-2-asked`);
-    for (const [step, code] of Object.entries(STEPS)) {
-      await inPage(code, name);
-      await sleep(1500);
-      picture(`${name}-3-${step}`);
-    }
-    const lines = shell('logcat -d -v time').split('\n').filter((line) => /controls|offset|toolbar/i.test(line) && /cr_|chromium/.test(line));
-    writeFileSync(join(folder, `${name}-log.txt`), lines.slice(-400).join('\n'));
-    note(`${name}: ${lines.length} lines about the bar`);
+const RECORDED = ['viz', 'Java', 'disabled-by-default-viz.quads'];
+const REPAINT = "document.querySelector('h2').style.color='#c00';'done'";
+
+async function connect(address) {
+  const socket = new WebSocket(address);
+  await new Promise((done) => { socket.onopen = done; });
+  let count = 0;
+  const waiting = new Map();
+  const heard = new Map();
+  socket.onmessage = ({ data }) => {
+    const answer = JSON.parse(data);
+    waiting.get(answer.id)?.(answer.result ?? answer.error);
+    heard.get(answer.method)?.(answer.params);
+  };
+  return {
+    ask: (method, params = {}) => new Promise((done) => { waiting.set(++count, done); socket.send(JSON.stringify({ id: count, method, params })); }),
+    hear: (method) => new Promise((done) => heard.set(method, done)),
+    close: () => socket.close(),
+  };
+}
+
+async function record(name, seconds, action) {
+  adb('forward', `tcp:${DOOR}`, 'localabstract:chrome_devtools_remote');
+  const { webSocketDebuggerUrl } = await (await fetch(`http://127.0.0.1:${DOOR}/json/version`)).json();
+  const kite = await connect(webSocketDebuggerUrl);
+  const started = await kite.ask('Tracing.start', { transferMode: 'ReturnAsStream', traceConfig: { includedCategories: RECORDED, recordMode: 'recordContinuously' } });
+  await action();
+  await sleep(seconds * 1000);
+  const finished = kite.hear('Tracing.tracingComplete');
+  await kite.ask('Tracing.end');
+  const { stream } = await finished;
+  let text = '';
+  for (let part = {}; !part.eof; text += part.data ?? '') part = await kite.ask('IO.read', { handle: stream, size: 1 << 22 });
+  kite.close();
+  const events = JSON.parse(text).traceEvents;
+  const drawn = events.filter(({ cat = '' }) => cat.includes('viz.quads'));
+  const java = events.filter(({ cat = '' }) => cat === 'Java').filter((event) => /toolbar|ViewResource|Bitmap|capture|Compositor|LayoutDriver/i.test(event.name));
+  note(`${name}: started ${JSON.stringify(started)}, ${events.length} events, ${drawn.length} drawn frames`);
+  writeFileSync(join(folder, `${name}-last.json`), JSON.stringify(drawn.slice(-2), null, 1));
+  writeFileSync(join(folder, `${name}-times.txt`), [...drawn, ...java].sort((one, two) => one.ts - two.ts).map(({ ts, name: what, dur }) => `${Math.round(ts / 1000)} ${what} ${dur ?? ''}`).join('\n'));
+}
+
+async function findGlass() {
+  for (const wait of [1, 4, 6]) {
+    await sleep(wait * 1000);
+    picture(`home-${wait}`);
   }
+  shell('input tap 540 1500');
+  await sleep(1500);
+  picture('home-touched');
+  shell('input tap 97 2047');
+  await sleep(2500);
+  shell('input keyevent 4');
+  await sleep(2500);
+  picture('home-after-tabs');
+  await record('load', 8, () => open(`http://${HOST}:8099/one`));
+  picture('page-loaded');
+  await record('repaint', 2, () => inPage(REPAINT, 'one'));
+  picture('page-repainted');
 }
 
 const page = `<!doctype html><meta name=viewport content="width=device-width"><meta name=theme-color content="#fbfdff"><title>Test page</title><style>body{margin:0;font:18px/1.6 sans-serif}section{padding:28px 24px;min-height:60vh}section:nth-of-type(even){background:#1d7a5f;color:#fff}section:nth-of-type(3n){background:#b4532a;color:#fff}</style>${[1, 2, 3, 4, 5].map((part) => `<section><h2>Part ${part}</h2><p>Colours under the bar show whether the glass lets the page through.</p></section>`).join('')}`;
@@ -88,15 +115,15 @@ shell(`monkey -p ${APP} --pct-syskeys 0 -c android.intent.category.LAUNCHER 1`);
 await sleep(9000);
 for (let turn = 0; turn < 5 && await press(/^(next|start browsing|get started)$/i, 2500); turn++);
 await sleep(3000);
-if (process.env.LOOK?.includes('switches')) {
-  await trySwitches();
+if (process.env.LOOK?.includes('record')) {
+  await findGlass();
   writeFileSync(join(folder, 'notes.txt'), notes.join('\n'));
   process.exit(0);
 }
 picture('01-home');
 note(`Layers on the home page:\n${shell(`dumpsys activity ${APP}/org.chromium.chrome.browser.ChromeTabbedActivity`).split('\n').filter((line) => /hairline|control_container|toolbar_container|ToolbarPhone|CompositorView|SurfaceView/i.test(line)).slice(0, 14).join('\n')}`);
-let place = nodes().filter(({ x, y, text, id }) => x > 0 && y > 1800 && (id === 'url_bar' || /search or type/i.test(text))).pop();
-note(`The search is at ${JSON.stringify(place)}`);
+const HOME = { tabs: { x: 97, y: 2047 }, search: { x: 540, y: 2047 }, menu: { x: 984, y: 2047 } };
+let place = HOME.search;
 await film('a-search', 3, () => touch(place));
 picture('02-search');
 shell('input text clou');
@@ -128,7 +155,7 @@ picture('09-tabs');
 place = find(/new_tab|new tab/i);
 await film('c-new-tab', 3, () => touch(place));
 picture('10-new-tab');
-place = find(/menu_button$|more options/i);
+place = HOME.menu;
 await film('d-menu', 3, () => touch(place));
 picture('11-menu');
 place = find(/^settings$/i);
