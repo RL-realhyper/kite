@@ -1,0 +1,8 @@
+
+/vendor/bin/hw/android.hardware.bluetooth@1.1-service.sim
+
+com.android.bluetooth
+
+/vendor/bin/hw/android.hardware.bluetooth@1.1-service.sim
+
+com.android.bluetooth
