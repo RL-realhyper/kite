@@ -27,3 +27,4 @@ continue 52753807210 2027-01-01 Kite 1.0.3
 continue 52753807210 2027-01-01 Kite 1.0.4
 continue 52753807210 2027-01-01 Kite 1.0.4, second try
 continue 52753807210 2027-01-01 Kite 1.0.4, glass in place
+continue 52753807210 2027-01-01 Kite 1.0.4, glass stays
