@@ -78,21 +78,56 @@ KITE_ROW_END = """        if (input.getPageClassification() == PageClassificatio
         }
         boolean isRecent = suggestion.getType() == OmniboxSuggestionType.HISTORY_URL;
         model.set(
-                BaseSuggestionViewProperties.END_ICON,
-                isRecent
-                        ? OmniboxDrawableState.forSmallIcon(
-                                mUiContext.resourceProvider, R.drawable.ic_history_24dp, true)
-                        : null);
+                BaseSuggestionViewProperties.END_ICON, isRecent ? quietClock() : null);
+    }
+
+    private OmniboxDrawableState quietClock() {
+        Drawable clock =
+                mUiContext.resourceProvider.getDrawable(R.drawable.ic_history_24dp).mutate();
+        clock.setTint(mUiContext.resourceProvider.getSuggestionUrlTextColor());
+        return new OmniboxDrawableState(
+                clock, /* useRoundedCorners= */ false, IconSize.SMALL, /* allowTint= */ false);
+    }
+
+    private String nameOfSearch() {
+        Tab tab = mUiContext.activityTabSupplier.get();
+        if (tab == null) return "";
+        TemplateUrl engine =
+                TemplateUrlServiceFactory.getForProfile(tab.getProfile())
+                        .getDefaultSearchEngineTemplateUrl();
+        if (engine == null) return "";
+        boolean isEnglish = "en".equals(Locale.getDefault().getLanguage());
+        return isEnglish ? engine.getShortName() + " search" : engine.getShortName();
     }
 """
 DESCRIBED = "            textLine2 = getSuggestionDescription(suggestion);\n"
 NAMES_ENGINE = """            textLine2 = getSuggestionDescription(suggestion);
-            if (textLine2 == null
+            if (TextUtils.isEmpty(textLine2)
                     && position == 0
-                    && suggestion.getType() == OmniboxSuggestionType.SEARCH_WHAT_YOU_TYPED
-                    && !TextUtils.isEmpty(suggestion.getDescription())) {
-                textLine2 = new SuggestionSpannable(suggestion.getDescription());
+                    && suggestion.getType() == OmniboxSuggestionType.SEARCH_WHAT_YOU_TYPED) {
+                String search = nameOfSearch();
+                textLine2 = search.isEmpty() ? null : new SuggestionSpannable(search);
             }
+"""
+
+LAID_OUT = """                scrollToPositionWithOffset(0, 0);
+            }
+            super.onLayoutChildren(recycler, state);
+        }
+"""
+LAID_OUT_NEAR_BAR = """                scrollToPositionWithOffset(0, 0);
+            }
+            super.onLayoutChildren(recycler, state);
+            if (mIsNearBar && !state.isPreLayout()) sinkToBar();
+        }
+
+        private void sinkToBar() {
+            int shown = getChildCount();
+            if (shown == 0 || shown < getItemCount()) return;
+            int end = getDecoratedBottom(assumeNonNull(getChildAt(shown - 1)));
+            int free = getHeight() - getPaddingBottom() - end;
+            if (free > 0) offsetChildrenVertical(free);
+        }
 """
 
 SIDE_ICONS = "    public ColorStateList getSecondaryIconTintList() {\n"
@@ -142,8 +177,16 @@ EDITS = {
         (
             "import org.chromium.chrome.browser.omnibox.suggestions.base.BaseSuggestionViewProcessor;\n",
             "import org.chromium.chrome.browser.omnibox.suggestions.base.BaseSuggestionViewProcessor;\n"
-            "import org.chromium.chrome.browser.omnibox.suggestions.base.BaseSuggestionViewProperties;\n",
+            "import org.chromium.chrome.browser.omnibox.suggestions.base.BaseSuggestionViewProperties;\n"
+            "import org.chromium.chrome.browser.search_engines.TemplateUrlServiceFactory;\n"
+            "import org.chromium.chrome.browser.tab.Tab;\n",
         ),
+        (
+            "import org.chromium.components.search_engines.StarterPackId;\n",
+            "import org.chromium.components.search_engines.StarterPackId;\n"
+            "import org.chromium.components.search_engines.TemplateUrl;\n",
+        ),
+        ("import java.util.List;\n", "import java.util.List;\nimport java.util.Locale;\n"),
     ],
     f"{OMNIBOX}/styles/OmniboxResourceProvider.java": [
         (
@@ -151,6 +194,55 @@ EDITS = {
             SIDE_ICONS + "        if (!isIncognito()) return ColorStateList.valueOf(KitePage.link(mContext));\n",
         ),
         (LINK_TEXT, LINK_TEXT.replace("SemanticColorUtils.getDefaultTextColorLink(mContext)", "KitePage.quietText(mContext)")),
+    ],
+    f"{OMNIBOX}/suggestions/OmniboxSuggestionsDropdown.java": [
+        (LAID_OUT, LAID_OUT_NEAR_BAR),
+        (
+            "        private boolean mIsScrolledToTop;\n",
+            "        private boolean mIsScrolledToTop;\n        private boolean mIsNearBar;\n",
+        ),
+        (
+            "    /** Resets the tracked keyboard shown state to properly respond to scroll events. */\n",
+            "    void setNearBar(boolean isNearBar) {\n"
+            "        mLayoutScrollListener.mIsNearBar = isNearBar;\n    }\n\n"
+            "    /** Resets the tracked keyboard shown state to properly respond to scroll events. */\n",
+        ),
+    ],
+    f"{OMNIBOX}/suggestions/OmniboxSuggestionsContainer.java": [
+        (
+            "            maybeUpdateLayoutParams(mOmniboxAlignment.top);\n",
+            "            maybeUpdateLayoutParams(mOmniboxAlignment.top);\n"
+            "            mDropdown.setNearBar(!shouldWrapDropdownHeight && mOmniboxAlignment.top == 0);\n",
+        ),
+    ],
+    f"{OMNIBOX}/suggestions/SuggestionListViewBinder.java": [
+        (
+            "            holder.container.setBackgroundColor(Color.TRANSPARENT);\n        } else {\n",
+            "            holder.container.setBackgroundColor(Color.TRANSPARENT);\n"
+            "        } else if (!model.get(SuggestionListProperties.IS_LARGE_SCREEN)\n"
+            "                && backgroundColor == KitePage.ground(holder.container.getContext())) {\n"
+            "            holder.dropdown.setBackgroundColor(Color.TRANSPARENT);\n"
+            "            holder.container.setBackground(KitePage.sky(holder.container.getContext()));\n"
+            "        } else {\n",
+        ),
+        (
+            "import org.chromium.ui.modelutil.PropertyModel;\n",
+            "import org.chromium.ui.modelutil.PropertyModel;\nimport org.chromium.ui.util.KitePage;\n",
+        ),
+    ],
+    "chrome/android/java/src/org/chromium/chrome/browser/ui/system/StatusBarColorController.java": [
+        (
+            "                ContextCompat.getColor(activity, R.color.omnibox_suggestion_dropdown_bg);\n",
+            "                KitePage.skyTop(activity);\n",
+        ),
+        (
+            "                ContextCompat.getColor(activity, R.color.toolbar_text_box_bg_color);\n",
+            "                KitePage.skyTop(activity);\n",
+        ),
+        (
+            "import org.chromium.ui.util.ColorUtils;\n",
+            "import org.chromium.ui.util.ColorUtils;\nimport org.chromium.ui.util.KitePage;\n",
+        ),
     ],
     f"{OMNIBOX}/LocationBarMediator.java": [
         (ENDS_WITH_X, "    private void updateDeleteButtonVisibility() {\n        boolean showDeleteButton =\n                (mUrlHasFocus && !mIsTablet) ||\n"),

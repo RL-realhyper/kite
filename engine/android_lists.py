@@ -22,7 +22,6 @@ FILES = {
     "pages/drawable/north_west_24dp.xml": "chrome/browser/ui/android/omnibox/java/res/drawable/north_west_24dp.xml",
 }
 
-UPGRADES = {}
 
 PAGE_TITLE = """    <style name="TextAppearance.KitePageTitle" parent="android:TextAppearance.Material">
         <item name="android:fontFamily">@font/kite_title</item>
@@ -100,6 +99,12 @@ LIST_COLOUR = """        return mCache.getColor(
 CALM_LIST = """        if (!isIncognito()) return KitePage.ground(mContext);
         return mCache.getColor(R.color.omnibox_dropdown_bg_incognito);
 """
+ROWS = "    public @ColorInt int getStandardSuggestionBackgroundColor() {\n"
+CLEAR_ROWS = CALM_LIST.replace("KitePage.ground(mContext)", "android.graphics.Color.TRANSPARENT")
+
+UPGRADES = {
+    f"{OMNIBOX}/styles/OmniboxResourceProvider.java": [(ROWS + CALM_LIST, ROWS + CLEAR_ROWS)],
+}
 
 EDITS = {
     f"{TOOLBAR}/LocationBarModel.java": [
@@ -128,7 +133,14 @@ EDITS = {
             "        return getUrlBarPrimaryTextColor(context, brandedColorScheme);\n    }\n",
         ),
         (LIST_COLOUR % ("omnibox_dropdown_bg_incognito", "omnibox_suggestion_dropdown_bg"), CALM_LIST),
-        (LIST_COLOUR % ("search_suggestion_bg_color_incognito", "search_suggestion_bg_color"), CALM_LIST),
+        (
+            ROWS + LIST_COLOUR % ("search_suggestion_bg_color_incognito", "search_suggestion_bg_color"),
+            ROWS + CLEAR_ROWS,
+        ),
+        (
+            "        @ColorInt int baseColor = getStandardSuggestionBackgroundColor();\n",
+            "        @ColorInt int baseColor = getSuggestionsDropdownBackgroundColor();\n",
+        ),
         (
             "import org.chromium.ui.util.ColorUtils;\n",
             "import org.chromium.ui.util.ColorUtils;\nimport org.chromium.ui.util.KitePage;\n",
