@@ -18,6 +18,7 @@ BAR = """    @Override
     @Override
     protected void onDetachedFromWindow() {
         getViewTreeObserver().removeOnPreDrawListener(mHomeColourKeeper);
+        removeCallbacks(mHomeCheck);
         super.onDetachedFromWindow();
     }
 
@@ -29,9 +30,26 @@ BAR = """    @Override
     }
 
     private boolean keepHomeColour() {
+        takeHomeColour();
+        mHomeChecksLeft = KiteFloatingBar.HOME_CHECKS;
+        removeCallbacks(mHomeCheck);
+        postDelayed(mHomeCheck, KiteFloatingBar.HOME_CHECK_DELAY_MS);
+        return true;
+    }
+
+    private void checkHomeColour() {
+        if (mIsGone) return;
+        takeHomeColour();
+        if (--mHomeChecksLeft > 0) {
+            postDelayed(mHomeCheck, KiteFloatingBar.HOME_CHECK_DELAY_MS);
+        }
+    }
+
+    private void takeHomeColour() {
         boolean isChanging = isColourChanging();
         if (mToolbarBackground.getColor() != mToolbarBackgroundColorForNtp
-                && mVisualState == VisualState.NEW_TAB_SEARCH_ENGINE_NO_LOGO
+                && (mVisualState == VisualState.NEW_TAB_SEARCH_ENGINE_NO_LOGO
+                        || mVisualState == VisualState.NORMAL)
                 && mTabSwitcherState == STATIC_TAB
                 && !urlHasFocus()
                 && !mUrlFocusChangeInProgress
@@ -39,7 +57,6 @@ BAR = """    @Override
                 && isLocationBarShownInGeneralNtp()) {
             updateToolbarBackground(mToolbarBackgroundColorForNtp);
         }
-        return true;
     }
 
     private boolean isOverPage() {
@@ -176,15 +193,31 @@ OLD_TIMES = "    private long mPictureTime;\n    private long mClearSince;\n"
 KEPT_TIMES = """    private long mPictureTime;
     private int mRedrawsLeft;
     private final Runnable mRedrawLayer = this::redrawLayer;
+    private int mHomeChecksLeft;
+    private final Runnable mHomeCheck = this::checkHomeColour;
     private long mClearSince;
 """
 KEEPER = "        getViewTreeObserver().addOnPreDrawListener(mHomeColourKeeper);\n"
 ATTACHED = "        super.onAttachedToWindow();\n"
+UNKEEPER = "        getViewTreeObserver().removeOnPreDrawListener(mHomeColourKeeper);\n"
+DETACHED = "        super.onDetachedFromWindow();\n"
+STOP_CHECK = "        removeCallbacks(mHomeCheck);\n"
 FREE_FRAME = "        if (getParent() instanceof ViewGroup frame) frame.setClipChildren(false);\n"
 COLOUR_KEEPER = BAR[BAR.index("    private boolean isColourChanging() {") : BAR.index("    private boolean isOverPage() {")]
-OLD_COLOUR_KEEPER = COLOUR_KEEPER[COLOUR_KEEPER.index("    private boolean keepHomeColour() {") :].replace(
-    "        boolean isChanging = isColourChanging();\n", ""
-).replace("!isChanging", "!mBrandColorTransitionActive")
+OLD_COLOUR_KEEPER = """    private boolean keepHomeColour() {
+        if (mToolbarBackground.getColor() != mToolbarBackgroundColorForNtp
+                && mVisualState == VisualState.NEW_TAB_SEARCH_ENGINE_NO_LOGO
+                && mTabSwitcherState == STATIC_TAB
+                && !urlHasFocus()
+                && !mUrlFocusChangeInProgress
+                && !mBrandColorTransitionActive
+                && isLocationBarShownInGeneralNtp()) {
+            updateToolbarBackground(mToolbarBackgroundColorForNtp);
+        }
+        return true;
+    }
+
+"""
 PICTURE_TAKEN = BAR[BAR.index("        if (mIsPictureGlass) postDelayed(") : BAR.index("        mRedrawsLeft = ")]
 REDRAW_LAYER = BAR[BAR.index("        mRedrawsLeft = ") : BAR.index("    private float coverOverGlass() {")]
 WHOLE_BAR = "            mFloatingBar.drawAroundEverything(\n"
@@ -210,6 +243,7 @@ UPGRADES = {
         ),
         (OLD_COLOUR_KEEPER, COLOUR_KEEPER),
         (ATTACHED + KEEPER, ATTACHED + FREE_FRAME + KEEPER),
+        (UNKEEPER + DETACHED, UNKEEPER + STOP_CHECK + DETACHED),
         (PICTURE_TAKEN + "    }\n\n", PICTURE_TAKEN + REDRAW_LAYER),
         ("        if (isBarAtBottom()) {\n" + WHOLE_BAR, "        if (isBarAtBottom()) {\n" + LINE_ABOVE + WHOLE_BAR),
         (OLD_BAR, BAR),
@@ -301,6 +335,20 @@ GLASS_LAYER = """  const bool is_glass = SkColorGetA(toolbar_background_color) <
 """
 
 EDITS = {
+    "cc/trees/layer_tree_host_impl.cc": [
+        (
+            "  browser_controls_offset_manager_->UpdateBrowserControlsState(\n"
+            "      constraints, current, animate, offset_tag_modifications);\n}\n",
+            "  browser_controls_offset_manager_->UpdateBrowserControlsState(\n"
+            "      constraints, current, animate, offset_tag_modifications);\n"
+            "#if BUILDFLAG(IS_ANDROID)\n"
+            "  if (offset_tag_modifications.has_value()) {\n"
+            "    SetFullViewportDamage();\n"
+            "    SetNeedsRedraw(/*animation_only=*/false, /*skip_if_inside_draw=*/false);\n"
+            "  }\n"
+            "#endif\n}\n",
+        ),
+    ],
     "cc/trees/layer_tree_impl.cc": [
         (
             "  gfx::Vector2dF bounds_delta(0.f, delta_from_top_controls);\n"

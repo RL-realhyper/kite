@@ -24,6 +24,8 @@ class KiteFloatingBar {
     static final int COVER_FADE_MS = 160;
     static final int REDRAW_DELAY_MS = 70;
     static final int REDRAWS = 6;
+    static final int HOME_CHECK_DELAY_MS = 400;
+    static final int HOME_CHECKS = 4;
 
     private static final float SIDE_DP = 10f;
     private static final float EDGE_DP = 3f;

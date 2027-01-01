@@ -97,24 +97,19 @@ async function watchSizes(path, seconds) {
 }
 
 async function findGlass() {
-  await film('load-film', 9, () => open(`http://${HOST}:8099/one`));
+  open(`http://${HOST}:8099/one`);
+  await sleep(8000);
   picture('one-loaded');
-  note(`one before: ${await inPage(SIZES, 'one')}`);
-  await inPage("requestAnimationFrame(() => 0);'done'", 'one');
+  note(shell('dumpsys SurfaceFlinger').split('\n').filter((line) => /kite/i.test(line)).slice(0, 30).join('\n'));
+  shell('input swipe 540 1200 540 1185 400');
   await sleep(1500);
-  picture('one-after-empty-frame');
-  await inPage(REPAINT, 'one');
-  await sleep(1500);
-  picture('one-after-repaint');
-  note(`one after: ${await inPage(SIZES, 'one')}`);
+  picture('one-after-tiny-scroll');
+  shell(`settings put global debug_app ${APP}`);
+  shell(`am force-stop ${APP}`);
+  shell("echo '_ --disable-features=AndroidSurfaceControl' > /data/local/tmp/chrome-command-line; chmod 644 /data/local/tmp/chrome-command-line");
   open(`http://${HOST}:8099/two`);
-  await sleep(900);
-  await watchSizes('two', 6);
-  picture('two-loaded');
-  await record('load', 7, () => open(`http://${HOST}:8099/three`));
-  picture('three-loaded');
-  await record('repaint', 2, () => inPage(REPAINT, 'three'));
-  picture('three-repainted');
+  await sleep(9000);
+  picture('two-without-surface-control');
 }
 
 const page = `<!doctype html><meta name=viewport content="width=device-width"><meta name=theme-color content="#fbfdff"><title>Test page</title><style>body{margin:0;font:18px/1.6 sans-serif}section{padding:28px 24px;min-height:60vh}section:nth-of-type(even){background:#1d7a5f;color:#fff}section:nth-of-type(3n){background:#b4532a;color:#fff}</style>${[1, 2, 3, 4, 5].map((part) => `<section><h2>Part ${part}</h2><p>Colours under the bar show whether the glass lets the page through.</p></section>`).join('')}`;
