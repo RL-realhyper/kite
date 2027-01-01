@@ -139,14 +139,16 @@ def write_version(src, kite):
     if channel not in ("stable", "beta", "nightly"):
         raise features.FeatureError(f"unknown channel: {channel}")
     releases = "nightly.json" if channel == "nightly" else "releases.json"
-    features.write(
-        src / "chrome/browser/kite/kite_version.h",
+    header = src / "chrome/browser/kite/kite_version.h"
+    text = (
         "#ifndef CHROME_BROWSER_KITE_KITE_VERSION_H_\n#define CHROME_BROWSER_KITE_KITE_VERSION_H_\n\n"
         "namespace kite {\n\n"
         f'inline constexpr char kKiteVersion[] = "{version_of(kite, channel)}";\n'
         f'inline constexpr char kKiteReleaseList[] = "{releases}";\n\n'
-        "}  // namespace kite\n\n#endif  // CHROME_BROWSER_KITE_KITE_VERSION_H_\n",
+        "}  // namespace kite\n\n#endif  // CHROME_BROWSER_KITE_KITE_VERSION_H_\n"
     )
+    if not header.is_file() or features.read(header) != text:
+        features.write(header, text)
 
 
 def start_updates(src):

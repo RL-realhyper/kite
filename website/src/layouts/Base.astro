@@ -139,6 +139,15 @@ const picture = site.linkPicture;
           else putAway();
         }
       };
+      const isNewestPage = async () => {
+        const shown = document.querySelector<HTMLAnchorElement>('a[href*="/releases/download/v"]')?.href.match(/\/download\/v([^/]+)\//)?.[1];
+        if (!shown) return true;
+        const list = await fetch('/releases.json', { cache: 'no-store' }).then((answer) => answer.json()).catch(() => null);
+        return !list?.version || list.version === shown;
+      };
+      const refreshOldPage = async () => { if (!document.hidden && !(await isNewestPage())) location.reload(); };
+      document.addEventListener('visibilitychange', refreshOldPage);
+      setInterval(refreshOldPage, 600000);
       const occasion = () => ['data-christmas', 'data-newyear'].find((name) => document.documentElement.hasAttribute(name));
       setInterval(() => {
         const before = occasion();

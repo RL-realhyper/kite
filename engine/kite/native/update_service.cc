@@ -61,6 +61,9 @@ constexpr base::TimeDelta kBetweenLooks = base::Minutes(15);
 constexpr base::TimeDelta kBetweenChecks = base::Hours(1);
 constexpr base::TimeDelta kBetweenSameDownloads = base::Hours(24);
 constexpr base::TimeDelta kBetweenNewsTries = base::Seconds(3);
+#if BUILDFLAG(IS_ANDROID)
+constexpr base::TimeDelta kBetweenProgress = base::Seconds(1);
+#endif
 
 constexpr net::NetworkTrafficAnnotationTag kTraffic =
     net::DefineNetworkTrafficAnnotation("kite_updates", R"(
@@ -176,6 +179,7 @@ void UpdateService::RegisterPrefs(PrefRegistrySimple* registry) {
 void UpdateService::Start() {
 #if BUILDFLAG(IS_ANDROID)
   DeleteLater(DownloadedFile());
+  ForgetUpdate();
 #endif
   first_check_.Start(FROM_HERE, kFirstCheck,
                      base::BindOnce(&UpdateService::CheckIfDue,
@@ -395,6 +399,14 @@ void UpdateService::Download() {
   percent_ = 0;
   staged_.clear();
   SetState("downloading");
+#if BUILDFLAG(IS_ANDROID)
+  if (DownloadUpdate(address_, version_)) {
+    download_watch_.Start(FROM_HERE, kBetweenProgress,
+                          base::BindRepeating(&UpdateService::WatchDownload,
+                                              base::Unretained(this)));
+    return;
+  }
+#endif
   loader_ = LoaderFor(address);
   loader_->SetOnDownloadProgressCallback(base::BindRepeating(
       &UpdateService::OnProgress, base::Unretained(this)));
@@ -408,9 +420,23 @@ void UpdateService::Download() {
 #endif
 }
 
+#if BUILDFLAG(IS_ANDROID)
+void UpdateService::WatchDownload() {
+  const int percent = UpdateProgress();
+  if (percent >= 0 && percent <= 100) {
+    ShowPercent(percent);
+    return;
+  }
+  download_watch_.Stop();
+  OnDownloaded(percent < 0 ? base::FilePath() : base::FilePath(UpdateFile()));
+}
+#endif
+
 void UpdateService::OnProgress(uint64_t received) {
-  const int percent = static_cast<int>(
-      received * 100 / static_cast<uint64_t>(size_));
+  ShowPercent(static_cast<int>(received * 100 / static_cast<uint64_t>(size_)));
+}
+
+void UpdateService::ShowPercent(int percent) {
   if (percent != percent_ && percent <= 100) {
     percent_ = percent;
     callbacks_.Notify();

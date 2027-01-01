@@ -22,6 +22,68 @@ export interface ChangelogRelease {
 
 export const changelog: ChangelogRelease[] = [
   {
+    version: '1.0.3',
+    status: 'In development',
+    date: '2027-01-01',
+    categories: [
+      {
+        id: 'builds',
+        title: 'Builds and source code',
+        summary: 'How Kite is built for Windows, macOS, Linux and Android, the Beta and Nightly channels, and the source code.',
+        icon: 'tools',
+        days: [
+          {
+            date: '2027-01-01',
+            changes: {
+              Added: [
+                'What’s new opens by itself after every update. You can turn that off in Settings',
+              ],
+              Fixed: [
+                'Android knows its own version again. Before, it offered the same update over and over, even after it was installed',
+                'Android always installs the newest version, also when it has been offering an older one',
+                'Android keeps downloading an update when the screen turns off or you switch to another app',
+                'On computers only the newest update is installed when two are waiting',
+              ],
+            },
+          },
+        ],
+      },
+      {
+        id: 'toolbar',
+        title: 'Address bar, menu and shortcuts',
+        summary: 'The toolbar, the main menu, zoom and keyboard shortcuts.',
+        icon: 'search',
+        days: [
+          {
+            date: '2027-01-01',
+            changes: {
+              Fixed: [
+                'Android: the address bar is frosted glass on every phone, also before you scroll for the first time',
+                'Android: no more black line or white strip around the address bar on the home page',
+              ],
+            },
+          },
+        ],
+      },
+      {
+        id: 'website',
+        title: 'Website',
+        summary: 'The download page, docs, changelog and the rest of this site.',
+        icon: 'globe',
+        days: [
+          {
+            date: '2027-01-01',
+            changes: {
+              Fixed: [
+                'A page you left open loads the newest version by itself, so you never download an old one',
+              ],
+            },
+          },
+        ],
+      },
+    ],
+  },
+  {
     version: '1.0.2',
     status: 'Released',
     date: '2027-01-01',

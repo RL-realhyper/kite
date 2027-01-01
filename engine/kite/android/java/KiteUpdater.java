@@ -1,5 +1,6 @@
 package org.chromium.chrome.browser.kite;
 
+import android.app.DownloadManager;
 import android.app.Notification;
 import android.app.NotificationChannel;
 import android.app.NotificationManager;
@@ -11,6 +12,8 @@ import android.content.IntentFilter;
 import android.content.pm.PackageInfo;
 import android.content.pm.PackageInstaller;
 import android.content.pm.PackageInstaller.SessionParams;
+import android.database.Cursor;
+import android.net.Uri;
 import android.os.Build;
 
 import org.chromium.base.ContextUtils;
@@ -19,6 +22,7 @@ import org.chromium.base.PackageUtils;
 import org.chromium.base.task.PostTask;
 import org.chromium.base.task.TaskTraits;
 import org.chromium.build.annotations.NullMarked;
+import org.chromium.build.annotations.Nullable;
 import org.chromium.chrome.R;
 
 import java.io.File;
@@ -31,6 +35,10 @@ import java.io.OutputStream;
 public class KiteUpdater {
     private static final int COPY_BYTES = 1 << 16;
     private static final String DONE = "kite_updated";
+    private static final String FILE = "kite-update.apk";
+    private static final String DOWNLOAD = "kite_update_download";
+    private static final int STOPPED = -1;
+    private static final int FINISHED = 101;
 
     private static boolean sListening;
 
@@ -66,6 +74,62 @@ public class KiteUpdater {
                                                 | PendingIntent.FLAG_IMMUTABLE))
                         .setAutoCancel(true)
                         .build());
+    }
+
+    static String downloadedFile() {
+        File folder = ContextUtils.getApplicationContext().getExternalFilesDir(null);
+        return folder == null ? "" : new File(folder, FILE).getPath();
+    }
+
+    static void forgetDownload() {
+        long old = ContextUtils.getAppSharedPreferences().getLong(DOWNLOAD, 0);
+        if (old == 0) return;
+        ContextUtils.getAppSharedPreferences().edit().remove(DOWNLOAD).apply();
+        DownloadManager downloads = downloads();
+        if (downloads != null) downloads.remove(old);
+    }
+
+    static boolean download(String address, String version) {
+        forgetDownload();
+        DownloadManager downloads = downloads();
+        String file = downloadedFile();
+        if (downloads == null || file.isEmpty()) return false;
+        Context context = ContextUtils.getApplicationContext();
+        try {
+            DownloadManager.Request request = new DownloadManager.Request(Uri.parse(address));
+            request.setTitle(context.getString(R.string.kite_update_download, version));
+            request.addRequestHeader("User-Agent", "Kite");
+            request.setDestinationUri(Uri.fromFile(new File(file)));
+            long started = downloads.enqueue(request);
+            ContextUtils.getAppSharedPreferences().edit().putLong(DOWNLOAD, started).apply();
+            return true;
+        } catch (RuntimeException problem) {
+            return false;
+        }
+    }
+
+    static int downloadProgress() {
+        DownloadManager downloads = downloads();
+        long id = ContextUtils.getAppSharedPreferences().getLong(DOWNLOAD, 0);
+        if (downloads == null || id == 0) return STOPPED;
+        DownloadManager.Query wanted = new DownloadManager.Query().setFilterById(id);
+        try (Cursor found = downloads.query(wanted)) {
+            if (found == null || !found.moveToFirst()) return STOPPED;
+            int status = (int) number(found, DownloadManager.COLUMN_STATUS);
+            if (status == DownloadManager.STATUS_SUCCESSFUL) return FINISHED;
+            if (status == DownloadManager.STATUS_FAILED) return STOPPED;
+            long all = number(found, DownloadManager.COLUMN_TOTAL_SIZE_BYTES);
+            long done = number(found, DownloadManager.COLUMN_BYTES_DOWNLOADED_SO_FAR);
+            return all <= 0 ? 0 : (int) Math.min(100, done * 100 / all);
+        }
+    }
+
+    private static long number(Cursor row, String column) {
+        return row.getLong(row.getColumnIndexOrThrow(column));
+    }
+
+    private static @Nullable DownloadManager downloads() {
+        return ContextUtils.getApplicationContext().getSystemService(DownloadManager.class);
     }
 
     static void install(String path) {

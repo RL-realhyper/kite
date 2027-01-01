@@ -148,6 +148,17 @@ look('opened-again');
 check('Kite opens after the update', running());
 await sleep(20000);
 check('Kite keeps running', running());
+if (find(nodes(), /^(got it|close)$/i)) await press(/^(got it|close)$/i);
+if (/what.s new/i.test(words(nodes()))) { look('whats-new'); note('What’s new opened by itself'); shell('input keyevent 4'); await sleep(2000); }
+await sleep(110000);
+await press(MENU, 2500);
+const offered = find(nodes(), /^update kite$/i);
+look('menu-after');
+check('Kite does not offer the same update again', !offered);
+for (const step of [/^more$/i, /^settings$/i, /^about kite$|^about$/i]) { await press(step, 3500); }
+const aboutText = words(nodes());
+look('about-after');
+check(`Kite knows that it is ${to}`, aboutText.includes(`Version ${to}`), aboutText.slice(0, 200));
 const crash = shell(`logcat -d -b crash | grep -A 12 -E "${APP}" | head -n 40`);
 check('Kite never crashed', !crash.trim(), crash.replace(/\s+/g, ' ').slice(0, 900));
 writeFileSync(join(folder, 'log.txt'), shell('logcat -d | grep -i -E "PackageInstaller|kite|ActivityTaskManager" | tail -n 1500'));

@@ -749,6 +749,10 @@ jobs:
           KITE_UPDATE_KEY: ${{ secrets.KITE_UPDATE_KEY }}
         run: |
           tag="v${VERSION}"
+          if [ "$(gh release view "${tag}" --json isDraft --jq .isDraft -R "${GITHUB_REPOSITORY}" 2>/dev/null)" = false ]; then
+            echo "::error title=Already public::${tag} is public, so nothing in it was changed."
+            exit 1
+          fi
           sums="SHA256SUMS-android"
           if gh release download "${tag}" --pattern "${sums}" --dir earlier -R "${GITHUB_REPOSITORY}" 2>/dev/null; then
             awk 'FNR == NR { seen[$2] = 1; print; next } !($2 in seen)' "release/${sums}" "earlier/${sums}" > all-sums.txt

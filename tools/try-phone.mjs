@@ -538,6 +538,11 @@ async function lookInsideApp(kind) {
   const address = await page.run('location.href');
   check('Tracking codes are removed from links on Android', /x=1/.test(address ?? '') && !/fbclid|utm_source/.test(address ?? ''), address);
   await lookInside({ urls: [...APP_PAGES, ...CATEGORIES], go: page.go, run: page.run, resize: async () => {}, widths: [0], problems: page.problems, check, picture: (name) => picture(`i-${kind}-${name}`) });
+  const version = shell(`dumpsys package ${packageName}`).match(/versionName=(\S+)/)?.[1];
+  await page.go('chrome://kite/settings#about');
+  await sleep(2500);
+  const about = String(await page.run(READ_PAGE));
+  check('Kite knows its own version', about.includes(`Version ${version}`), `the app is ${version}, the page says ${about.match(/Version [\d.]+/)?.[0] ?? about.slice(0, 120)}`);
   page.close();
 }
 

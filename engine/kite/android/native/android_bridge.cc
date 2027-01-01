@@ -79,6 +79,23 @@ void InstallUpdate(const std::string& file) {
   Java_KiteBridge_installUpdate(base::android::AttachCurrentThread(), file);
 }
 
+bool DownloadUpdate(const std::string& address, const std::string& version) {
+  return Java_KiteBridge_downloadUpdate(base::android::AttachCurrentThread(),
+                                        address, version);
+}
+
+int UpdateProgress() {
+  return Java_KiteBridge_updateProgress(base::android::AttachCurrentThread());
+}
+
+std::string UpdateFile() {
+  return Java_KiteBridge_updateFile(base::android::AttachCurrentThread());
+}
+
+void ForgetUpdate() {
+  Java_KiteBridge_forgetUpdate(base::android::AttachCurrentThread());
+}
+
 bool WasAppUpdated() {
   return Java_KiteBridge_wasUpdated(base::android::AttachCurrentThread());
 }

@@ -109,6 +109,8 @@ if (from !== to && found) {
     now = await version();
   }
   check(`It is ${to} now`, now === to, now);
+  const news = await until(async () => (await (await fetch(`http://127.0.0.1:${PORT}/json`)).json()).some(({ url }) => url.includes('kite/whats-new')), 30);
+  check('What’s new opens by itself', news);
 }
 await call((await isOpen())?.webSocketDebuggerUrl ?? '', 'Browser.close').catch(() => {});
 mkdirSync('shots', { recursive: true });

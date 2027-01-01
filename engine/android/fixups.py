@@ -3,6 +3,7 @@ from pathlib import Path
 
 import leftovers
 import android_kite
+import kite_updates
 import kite_version_page
 
 
@@ -214,6 +215,7 @@ def kite_services(src):
         return "come with the features"
     try:
         leftovers.kite_features.catch_up_android(src, leftovers.KITE)
+        kite_updates.write_version(src, leftovers.KITE)
     except leftovers.kite_features.FeatureError as error:
         raise FixupError(str(error)) from error
     return "Kite's own services are up to date"

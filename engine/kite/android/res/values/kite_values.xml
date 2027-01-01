@@ -36,6 +36,7 @@
     <string name="kite_suggestions_note">What you type in the address bar goes to the search engine you picked. Never in private tabs.</string>
     <string name="kite_sync">Sync</string>
     <string name="kite_update">Update Kite</string>
+    <string name="kite_update_download">Kite %1$s</string>
     <string name="kite_update_ready">Ready</string>
     <string name="kite_updated">Kite is up to date</string>
     <string name="kite_updated_channel">Updates</string>

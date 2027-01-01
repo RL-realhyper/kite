@@ -106,6 +106,27 @@ public class KiteBridge {
     }
 
     @CalledByNative
+    private static boolean downloadUpdate(
+            @JniType("std::string") String address, @JniType("std::string") String version) {
+        return KiteUpdater.download(address, version);
+    }
+
+    @CalledByNative
+    private static int updateProgress() {
+        return KiteUpdater.downloadProgress();
+    }
+
+    @CalledByNative
+    private static @JniType("std::string") String updateFile() {
+        return KiteUpdater.downloadedFile();
+    }
+
+    @CalledByNative
+    private static void forgetUpdate() {
+        KiteUpdater.forgetDownload();
+    }
+
+    @CalledByNative
     private static boolean wasUpdated() {
         return KiteUpdater.wasUpdated();
     }

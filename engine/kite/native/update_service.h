@@ -64,6 +64,10 @@ class UpdateService {
   void Download();
   void InstallStaged();
   void OnProgress(uint64_t received);
+  void ShowPercent(int percent);
+#if BUILDFLAG(IS_ANDROID)
+  void WatchDownload();
+#endif
   void OnDownloaded(base::FilePath file);
   void OnStaged(const base::FilePath& file,
                 const std::string& problem,
@@ -101,6 +105,9 @@ class UpdateService {
   base::OneShotTimer first_check_;
   base::RepeatingTimer later_checks_;
   base::RepeatingTimer news_;
+#if BUILDFLAG(IS_ANDROID)
+  base::RepeatingTimer download_watch_;
+#endif
   base::RepeatingClosureList callbacks_;
   base::WeakPtrFactory<UpdateService> weak_factory_{this};
 };

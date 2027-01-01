@@ -302,6 +302,7 @@ unpack() {
 }
 
 collect() {
+  grep -q "kKiteVersion\[\] = \"${KITE_VERSION:?}\"" "${src}/chrome/browser/kite/kite_version.h" || { echo "::error title=Wrong version::$(grep kKiteVersion "${src}/chrome/browser/kite/kite_version.h")"; return 1; }
   local name="kite-${channel}-${KITE_VERSION:?}-android-${arch}.apk"
   mkdir -p "${GITHUB_WORKSPACE}/apk"
   cp "${out}/apks/ChromePublic.apk" "${GITHUB_WORKSPACE}/apk/${name}"
