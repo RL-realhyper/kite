@@ -1,0 +1,190 @@
+01-02 01:59:55.514 W/Monkey  ( 3670): args: [-p, io.github.rl_realhyper.kite, --pct-syskeys, 0, -c, android.intent.category.LAUNCHER, 1]
+01-02 01:59:56.079 W/Monkey  ( 3670):  arg: "io.github.rl_realhyper.kite"
+01-02 01:59:56.079 W/Monkey  ( 3670): data="io.github.rl_realhyper.kite"
+01-02 01:59:56.352 W/_realhyper.kite( 3712): Unexpected CPU variant for x86: x86_64.
+01-02 01:59:56.352 W/_realhyper.kite( 3712): Known variants: atom, sandybridge, silvermont, goldmont, goldmont-plus, goldmont-without-sha-xsaves, tremont, kabylake, alderlake, default
+01-02 01:59:57.574 W/cr_ActivityDispatcher( 3712): CustomTabsIntent#shouldAlwaysUseBrowserUI() = false
+01-02 01:59:57.707 W/cr_ActivityDispatcher( 3712): CustomTabsIntent#shouldAlwaysUseBrowserUI() = false
+01-02 01:59:57.990 W/cr_tabmodel( 3712): Starting to perform legacy migration.
+01-02 01:59:58.004 W/cr_tabmodel( 3712): Finished performing legacy migration.
+01-02 01:59:58.004 W/cr_tabmodel( 3712): Starting to perform multi-instance migration.
+01-02 01:59:58.327 W/cr_tabmodel( 3712): Finished performing multi-instance migration.
+01-02 01:59:58.577 W/cr_ActivityDispatcher( 3712): CustomTabsIntent#shouldAlwaysUseBrowserUI() = false
+01-02 01:59:58.588 W/cr_PartnerCustomize( 3712): Partner homepage must be HTTP(S) or NewTabPage. Got invalid URL ""
+01-02 01:59:58.963 E/SurfaceSyncGroup( 1114): Failed to receive transaction ready in 1000ms. Marking SurfaceSyncGroup(wmsSync-VRI[kite]#8) as ready
+01-02 01:59:58.963 E/SurfaceSyncGroup( 1114): Failed to receive transaction ready in 1000ms. Marking SurfaceSyncGroup(VRI[kite]#9) as ready
+01-02 02:00:04.426 W/BackupManagerService(  688): [UserID:0] dataChanged but no participant pkg='io.github.rl_realhyper.kite' uid=10216
+01-02 02:00:04.520 W/BackupManagerService(  688): [UserID:0] dataChanged but no participant pkg='io.github.rl_realhyper.kite' uid=10216
+01-02 02:00:04.521 W/BackupManagerService(  688): [UserID:0] dataChanged but no participant pkg='io.github.rl_realhyper.kite' uid=10216
+01-02 02:00:07.837 W/cr_media( 3712): BLUETOOTH_CONNECT permission is missing.
+01-02 02:00:07.913 W/cr_media( 3712): getBluetoothAdapter() requires BLUETOOTH permission
+01-02 02:00:07.922 W/cr_media( 3712): registerBluetoothIntentsIfNeeded: Requires BLUETOOTH permission
+01-02 02:00:09.085 W/InputMethodManager( 3712): Ignoring showSoftInput() as view=org.chromium.chrome.browser.omnibox.UrlBarApi26{db9f050 VFED..CL. .FS...ID 84,0-1506,69 #7f010df5 app:id/url_bar} is not served.
+01-02 02:00:10.341 E/SurfaceSyncGroup( 3712): Failed to receive transaction ready in 1000ms. Marking SurfaceSyncGroup(SurfaceView[io.github.rl_realhyper.kite/com.google.android.apps.chrome.Main]#1) as ready
+01-02 02:00:18.452 W/PackageConfigPersister(  688): App-specific configuration not found for packageName: io.github.rl_realhyper.kite and userId: 0
+01-02 02:00:21.865 W/PackageConfigPersister(  688): App-specific configuration not found for packageName: io.github.rl_realhyper.kite and userId: 0
+01-02 02:00:23.439 W/cr_SegmentationPlatform( 3712): Signal type not found: 16
+01-02 02:00:25.568 E/ActivityManager(  688):   22% 3712/io.github.rl_realhyper.kite: 3.8% user + 18% kernel / faults: 17009 minor 3 major
+01-02 02:00:25.568 E/ActivityManager(  688):   9.8% 3903/io.github.rl_realhyper.kite:privileged_process0: 0.4% user + 9.3% kernel / faults: 5690 minor 11 major
+01-02 02:00:25.568 E/ActivityManager(  688):   32% 3712/io.github.rl_realhyper.kite: 1.8% user + 31% kernel / faults: 31 minor
+01-02 02:00:25.568 E/ActivityManager(  688):   25% 3903/io.github.rl_realhyper.kite:privileged_process0: 1.9% user + 23% kernel / faults: 2246 minor 11 major
+01-02 02:00:30.188 W/system_server(  688): Long monitor contention with owner binder:688_19 (2383) at boolean com.android.server.job.JobSchedulerService.isBatteryCharging()(JobSchedulerService.java:5602) waiters=2 in int com.android.server.job.JobSchedulerService.scheduleAsPackage(android.app.job.JobInfo, android.app.job.JobWorkItem, int, java.lang.String, int, java.lang.String, java.lang.String) for 455ms
+01-02 02:00:30.399 W/PackageConfigPersister(  688): App-specific configuration not found for packageName: io.github.rl_realhyper.kite and userId: 0
+01-02 02:00:31.277 W/chromium( 4203): [WARNING:runtime_features.cc(560)] Fenced frames cannot be enabled in this configuration. Use --enable-features=FencedFrames instead.
+01-02 02:00:31.277 W/chromium( 4203): [WARNING:runtime_features.cc(585)] Topics cannot be enabled in this configuration. Use --enable-features=BrowsingTopics in addition.
+01-02 02:00:31.277 W/chromium( 4203): [WARNING:runtime_features.cc(606)] SharedStorage cannot be enabled in this configuration. Use --enable-features=SharedStorageAPI in addition.
+01-02 02:00:31.590 W/chromium( 4111): [WARNING:viz_main_impl.cc(85)] VizNullHypothesis is disabled (not a warning)
+01-02 02:00:32.718 W/cr_AWNetworkFetcherTask( 4325): IOException during downloadToFile.
+01-02 02:00:32.718 W/cr_AWNetworkFetcherTask( 4325): java.io.IOException: Cleartext HTTP traffic to edgedl.me.gvt1.com not permitted
+01-02 02:00:32.718 W/cr_AWNetworkFetcherTask( 4325): 	at com.android.okhttp.HttpHandler$CleartextURLFilter.checkURLPermitted(HttpHandler.java:127)
+01-02 02:00:32.718 W/cr_AWNetworkFetcherTask( 4325): 	at com.android.okhttp.internal.huc.HttpURLConnectionImpl.execute(HttpURLConnectionImpl.java:462)
+01-02 02:00:32.718 W/cr_AWNetworkFetcherTask( 4325): 	at com.android.okhttp.internal.huc.HttpURLConnectionImpl.getResponse(HttpURLConnectionImpl.java:411)
+01-02 02:00:32.718 W/cr_AWNetworkFetcherTask( 4325): 	at com.android.okhttp.internal.huc.HttpURLConnectionImpl.getResponseCode(HttpURLConnectionImpl.java:542)
+01-02 02:00:32.718 W/cr_AWNetworkFetcherTask( 4325): 	at org.chromium.android_webview.nonembedded.NetworkFetcherTask.download(chromium-TrichromeWebViewGoogle6432.aab-stable-694313738:58)
+01-02 02:00:33.036 E/chromium( 4325): [0102/020033.036333:ERROR:aw_component_update_service.cc(285)] No directory found for component llkgjffcdpffmhiakmfcdcblohccpfmo
+01-02 02:00:34.006 W/chromium( 4111): [0102/020034.006838:WARNING:components/cronet/url_request_context_config.cc:769] Unrecognized Cronet experimental option "enable_telemetry" with params "false
+01-02 02:00:34.006 W/chromium( 4111): 
+01-02 02:00:39.877 W/PackageConfigPersister(  688): App-specific configuration not found for packageName: io.github.rl_realhyper.kite and userId: 0
+01-02 02:00:51.901 W/PackageConfigPersister(  688): App-specific configuration not found for packageName: io.github.rl_realhyper.kite and userId: 0
+01-02 02:00:57.525 W/ActivityManager(  688): Exception when unbinding service com.google.android.googlequicksearchbox/org.chromium.content.app.SandboxedProcessService0:0
+01-02 02:01:03.281 W/PackageConfigPersister(  688): App-specific configuration not found for packageName: io.github.rl_realhyper.kite and userId: 0
+01-02 02:01:08.983 W/system_server(  688): Long monitor contention with owner appscheduling.default (800) at int com.android.server.job.JobSchedulerService.getUidProcState(int)(JobSchedulerService.java:2513) waiters=1 in int com.android.server.job.JobSchedulerService.scheduleAsPackage(android.app.job.JobInfo, android.app.job.JobWorkItem, int, java.lang.String, int, java.lang.String, java.lang.String) for 279ms
+01-02 02:01:08.984 W/system_server(  688): Long monitor contention with owner appscheduling.default (800) at int com.android.server.job.JobSchedulerService.getUidProcState(int)(JobSchedulerService.java:2513) waiters=0 in int com.android.server.job.JobSchedulerService.scheduleAsPackage(android.app.job.JobInfo, android.app.job.JobWorkItem, int, java.lang.String, int, java.lang.String, java.lang.String) for 350ms
+01-02 02:01:10.824 W/earchbox:search( 4827): Verification of org.chromium.net.ExperimentalCronetEngine org.chromium.net.impl.NativeCronetEngineBuilderImpl.build() took 101.434ms (246.46 bytecodes/s) (0B arena alloc)
+01-02 02:01:11.967 W/chromium( 4827): [0102/020111.967828:WARNING:components/cronet/url_request_context_config.cc:769] Unrecognized Cronet experimental option "enable_telemetry" with params "true
+01-02 02:01:11.967 W/chromium( 4827): 
+01-02 02:01:13.999 W/PackageConfigPersister(  688): App-specific configuration not found for packageName: io.github.rl_realhyper.kite and userId: 0
+01-02 02:01:25.297 W/PackageConfigPersister(  688): App-specific configuration not found for packageName: io.github.rl_realhyper.kite and userId: 0
+01-02 02:01:35.496 W/chromium( 4827): [0102/020135.496256:WARNING:url_request_context_config.cc(715)] Unrecognized Cronet experimental option "enable_telemetry" with params "true
+01-02 02:01:35.496 W/chromium( 4827): 
+01-02 02:01:38.047 W/PackageConfigPersister(  688): App-specific configuration not found for packageName: io.github.rl_realhyper.kite and userId: 0
+01-02 02:01:41.930 W/InteractionJankMonitor( 3712): Initializing without READ_DEVICE_CONFIG permission. enabled=true, interval=1, missedFrameThreshold=3, frameTimeThreshold=64, package=io.github.rl_realhyper.kite
+01-02 02:01:56.668 E/FrameTracker( 3712): force finish cuj, time out: J<IME_INSETS_SHOW_ANIMATION::0@1@io.github.rl_realhyper.kite>
+01-02 02:02:04.854 W/chromium( 3712): [WARNING:net/cert/ev_root_ca_metadata.cc:99] Not implemented
+01-02 02:02:04.882 W/chromium( 3712): [WARNING:net/cert/ev_root_ca_metadata.cc:99] Not implemented
+01-02 02:02:09.256 W/linker64( 5833): type=1400 audit(0.0:33): avc:  denied  { search } for  name="tests" dev="dm-55" ino=196612 scontext=u:r:untrusted_app:s0:c216,c256,c512,c768 tcontext=u:object_r:shell_test_data_file:s0 tclass=dir permissive=0 app=io.github.rl_realhyper.kite
+01-02 02:02:09.320 W/linker64( 5833): type=1400 audit(0.0:34): avc:  denied  { search } for  name="tests" dev="dm-55" ino=196612 scontext=u:r:untrusted_app:s0:c216,c256,c512,c768 tcontext=u:object_r:shell_test_data_file:s0 tclass=dir permissive=0 app=io.github.rl_realhyper.kite
+01-02 02:02:09.320 W/linker64( 5833): type=1400 audit(0.0:35): avc:  denied  { search } for  name="tests" dev="dm-55" ino=196612 scontext=u:r:untrusted_app:s0:c216,c256,c512,c768 tcontext=u:object_r:shell_test_data_file:s0 tclass=dir permissive=0 app=io.github.rl_realhyper.kite
+01-02 02:02:09.320 W/linker64( 5833): type=1400 audit(0.0:36): avc:  denied  { search } for  name="tests" dev="dm-55" ino=196612 scontext=u:r:untrusted_app:s0:c216,c256,c512,c768 tcontext=u:object_r:shell_test_data_file:s0 tclass=dir permissive=0 app=io.github.rl_realhyper.kite
+01-02 02:02:12.518 W/ActivityTaskManager(  688): Force removing ActivityRecord{75482399 u0 io.github.rl_realhyper.kite/com.google.android.apps.chrome.Main t8 f}}: app died, no saved state
+01-02 02:02:12.592 W/InputDispatcher(  688): channel '35d7661 io.github.rl_realhyper.kite/com.google.android.apps.chrome.Main' ~ Consumer closed input channel or an error occurred.  events=0x9
+01-02 02:02:12.592 E/InputDispatcher(  688): channel '35d7661 io.github.rl_realhyper.kite/com.google.android.apps.chrome.Main' ~ Channel is unrecoverably broken and will be disposed!
+01-02 02:02:15.909 W/ActivityTaskManager(  688): Unable to send transaction to client proc io.github.rl_realhyper.kite: no app thread
+01-02 02:02:17.774 W/_realhyper.kite( 5950): Unexpected CPU variant for x86: x86_64.
+01-02 02:02:17.774 W/_realhyper.kite( 5950): Known variants: atom, sandybridge, silvermont, goldmont, goldmont-plus, goldmont-without-sha-xsaves, tremont, kabylake, alderlake, default
+01-02 02:02:19.002 E/TransitionController(  688): Set visible without transition ActivityRecord{61855030 u0 io.github.rl_realhyper.kite/com.google.android.apps.chrome.IntentDispatcher t9} playing=true caller=com.android.server.wm.ActivityRecord.makeVisibleIfNeeded:5960 
+01-02 02:02:19.789 W/WindowManager(  688): Exception thrown during dispatchAppVisibility Window{35d7661 u0 io.github.rl_realhyper.kite/com.google.android.apps.chrome.Main EXITING}
+01-02 02:02:22.459 W/system_server(  688): Long monitor contention with owner binder:688_1F (2985) at int com.android.server.job.JobSchedulerService.scheduleAsPackage(android.app.job.JobInfo, android.app.job.JobWorkItem, int, java.lang.String, int, java.lang.String, java.lang.String)(JobSchedulerService.java:2009) waiters=0 in boolean com.android.server.job.JobServiceContext.doCompleteWork(com.android.server.job.JobServiceContext$JobCallback, int, int) for 163ms
+01-02 02:02:22.568 W/cr_ActivityDispatcher( 5950): CustomTabsIntent#shouldAlwaysUseBrowserUI() = false
+01-02 02:02:22.570 W/cr_ActivityDispatcher( 5950): CustomTabsIntent#shouldAlwaysUseBrowserUI() = false
+01-02 02:02:22.574 W/cr_PartnerCustomize( 5950): Partner homepage must be HTTP(S) or NewTabPage. Got invalid URL ""
+01-02 02:02:22.884 W/system_server(  688): Long monitor contention with owner binder:688_B (1232) at void com.android.server.job.JobServiceContext.doCallback(com.android.server.job.JobServiceContext$JobCallback, boolean, java.lang.String)(JobServiceContext.java:1214) waiters=2 in android.app.job.JobWorkItem com.android.server.job.JobServiceContext.doDequeueWork(com.android.server.job.JobServiceContext$JobCallback, int) for 407ms
+01-02 02:02:23.928 W/cr_ActivityDispatcher( 5950): CustomTabsIntent#shouldAlwaysUseBrowserUI() = false
+01-02 02:02:24.026 W/cr_ActivityDispatcher( 5950): CustomTabsIntent#shouldAlwaysUseBrowserUI() = false
+01-02 02:02:28.517 E/SurfaceSyncGroup( 1114): Failed to receive transaction ready in 1000ms. Marking SurfaceSyncGroup(wmsSync-VRI[kite]#10) as ready
+01-02 02:02:28.529 E/SurfaceSyncGroup( 1114): Failed to receive transaction ready in 1000ms. Marking SurfaceSyncGroup(VRI[kite]#11) as ready
+01-02 02:02:28.996 W/cr_ActivityDispatcher( 5950): CustomTabsIntent#shouldAlwaysUseBrowserUI() = false
+01-02 02:02:29.904 W/per.kite_zygote( 6109): Waiting for a thread to finish unregistering
+01-02 02:02:29.904 W/per.kite_zygote( 6109): Waiting for a thread to finish unregistering
+01-02 02:02:29.904 W/per.kite_zygote( 6109): Waiting for a thread to finish unregistering
+01-02 02:02:32.945 W/cr_media( 5950): BLUETOOTH_CONNECT permission is missing.
+01-02 02:02:32.991 W/cr_media( 5950): getBluetoothAdapter() requires BLUETOOTH permission
+01-02 02:02:32.991 W/cr_media( 5950): registerBluetoothIntentsIfNeeded: Requires BLUETOOTH permission
+01-02 02:02:33.648 W/cr_tabmodel( 5950): Failed to restore TabState and not reparenting; creating Tab with last known URL.
+01-02 02:02:34.955 E/chromium( 5950): [ERROR:components/segmentation_platform/internal/execution/processing/feature_processor_state.cc:44] Processing error occured: model EphemeralHomeModuleBackend failed with CustomInputError, message: The model expects an input 'is_eligible_to_history_opt_in' which wasn't found in the input context.
+01-02 02:02:34.964 E/chromium( 5950): [ERROR:components/segmentation_platform/internal/execution/processing/feature_processor_state.cc:44] Processing error occured: model EphemeralHomeModuleBackend failed with CustomInputError, message: 
+01-02 02:02:34.965 E/chromium( 5950): [ERROR:components/segmentation_platform/internal/execution/processing/feature_processor_state.cc:44] Processing error occured: model EphemeralHomeModuleBackend failed with CustomInputError, message: 
+01-02 02:02:38.132 E/SurfaceSyncGroup( 5950): Failed to receive transaction ready in 1000ms. Marking SurfaceSyncGroup(SurfaceView[io.github.rl_realhyper.kite/org.chromium.chrome.browser.ChromeTabbedActivity]#1) as ready
+01-02 02:02:43.834 E/ClipboardService(  688): Denying clipboard access to io.github.rl_realhyper.kite, application is not in focus nor is it a system service for user 0
+01-02 02:02:43.948 W/PackageConfigPersister(  688): App-specific configuration not found for packageName: io.github.rl_realhyper.kite and userId: 0
+01-02 02:02:45.669 W/PackageConfigPersister(  688): App-specific configuration not found for packageName: io.github.rl_realhyper.kite and userId: 0
+01-02 02:02:48.274 W/_realhyper.kite( 5950): Long monitor contention with owner main (5950) at java.io.InputStream android.content.res.AssetManager.openNonAsset(int, java.lang.String, int)(AssetManager.java:1133) waiters=0 in boolean android.content.res.AssetManager.getResourceValue(int, int, android.util.TypedValue, boolean) for 1.007s
+01-02 02:02:55.787 W/PackageConfigPersister(  688): App-specific configuration not found for packageName: io.github.rl_realhyper.kite and userId: 0
+01-02 02:03:05.671 W/PackageConfigPersister(  688): App-specific configuration not found for packageName: io.github.rl_realhyper.kite and userId: 0
+01-02 02:03:17.353 W/PackageConfigPersister(  688): App-specific configuration not found for packageName: io.github.rl_realhyper.kite and userId: 0
+01-02 02:03:28.734 W/ActivityTaskManager(  688): Force removing ActivityRecord{19119512 u0 io.github.rl_realhyper.kite/org.chromium.chrome.browser.ChromeTabbedActivity t10 f}}: app died, no saved state
+01-02 02:03:29.229 W/_realhyper.kite( 6614): Unexpected CPU variant for x86: x86_64.
+01-02 02:03:29.229 W/_realhyper.kite( 6614): Known variants: atom, sandybridge, silvermont, goldmont, goldmont-plus, goldmont-without-sha-xsaves, tremont, kabylake, alderlake, default
+01-02 02:03:29.985 W/cr_ActivityDispatcher( 6614): CustomTabsIntent#shouldAlwaysUseBrowserUI() = false
+01-02 02:03:29.989 W/cr_PartnerCustomize( 6614): Partner homepage must be HTTP(S) or NewTabPage. Got invalid URL ""
+01-02 02:03:29.996 W/cr_ActivityDispatcher( 6614): CustomTabsIntent#shouldAlwaysUseBrowserUI() = false
+01-02 02:03:30.511 W/cr_ActivityDispatcher( 6614): CustomTabsIntent#shouldAlwaysUseBrowserUI() = false
+01-02 02:03:30.836 W/cr_ActivityDispatcher( 6614): CustomTabsIntent#shouldAlwaysUseBrowserUI() = false
+01-02 02:03:31.409 W/cr_ActivityDispatcher( 6614): CustomTabsIntent#shouldAlwaysUseBrowserUI() = false
+01-02 02:03:35.408 W/cr_media( 6614): BLUETOOTH_CONNECT permission is missing.
+01-02 02:03:35.410 W/cr_media( 6614): getBluetoothAdapter() requires BLUETOOTH permission
+01-02 02:03:35.410 W/cr_media( 6614): registerBluetoothIntentsIfNeeded: Requires BLUETOOTH permission
+01-02 02:03:35.476 W/WindowManager(  688): Exception thrown during dispatchAppVisibility Window{c9346a u0 io.github.rl_realhyper.kite/org.chromium.chrome.browser.ChromeTabbedActivity EXITING}
+01-02 02:03:36.023 W/InputDispatcher(  688): channel 'Embedded{ChromeInputSurfaceControl#303-io.github.rl_realhyper.kite/org.chromium.chrome.browser.ChromeTabbedActivity}' ~ Consumer closed input channel or an error occurred.  events=0x9
+01-02 02:03:36.023 E/InputDispatcher(  688): channel 'Embedded{ChromeInputSurfaceControl#303-io.github.rl_realhyper.kite/org.chromium.chrome.browser.ChromeTabbedActivity}' ~ Channel is unrecoverably broken and will be disposed!
+01-02 02:03:36.944 E/SurfaceSyncGroup( 6614): Failed to receive transaction ready in 1000ms. Marking SurfaceSyncGroup(SurfaceView[io.github.rl_realhyper.kite/org.chromium.chrome.browser.ChromeTabbedActivity]#0) as ready
+01-02 02:03:40.156 W/PackageConfigPersister(  688): App-specific configuration not found for packageName: io.github.rl_realhyper.kite and userId: 0
+01-02 02:03:51.433 W/PackageConfigPersister(  688): App-specific configuration not found for packageName: io.github.rl_realhyper.kite and userId: 0
+01-02 02:04:07.593 E/ClipboardService(  688): Denying clipboard access to io.github.rl_realhyper.kite, application is not in focus nor is it a system service for user 0
+01-02 02:04:07.647 W/PackageConfigPersister(  688): App-specific configuration not found for packageName: io.github.rl_realhyper.kite and userId: 0
+01-02 02:04:09.070 W/PackageConfigPersister(  688): App-specific configuration not found for packageName: io.github.rl_realhyper.kite and userId: 0
+01-02 02:04:13.787 W/chromium( 6691): [WARNING:ui/gl/angle_platform_impl.cc:39] ProgramGL.cpp:844 (checkLinkStatus): Program link or binary loading failed with no info log.
+01-02 02:04:16.647 W/cr_SegmentationPlatform( 6614): Signal type not found: 16
+01-02 02:04:16.758 E/cr_PartnerBMReader( 6614): ATTENTION: not using partner bookmarks as none were provided
+01-02 02:04:21.414 W/ActivityTaskManager(  688): Force removing ActivityRecord{119590510 u0 io.github.rl_realhyper.kite/org.chromium.chrome.browser.ChromeTabbedActivity t12 f}}: app died, no saved state
+01-02 02:04:21.603 W/InputDispatcher(  688): channel '25eb691 io.github.rl_realhyper.kite/org.chromium.chrome.browser.ChromeTabbedActivity' ~ Consumer closed input channel or an error occurred.  events=0x9
+01-02 02:04:21.603 E/InputDispatcher(  688): channel '25eb691 io.github.rl_realhyper.kite/org.chromium.chrome.browser.ChromeTabbedActivity' ~ Channel is unrecoverably broken and will be disposed!
+01-02 02:04:21.768 W/_realhyper.kite( 7197): Unexpected CPU variant for x86: x86_64.
+01-02 02:04:21.768 W/_realhyper.kite( 7197): Known variants: atom, sandybridge, silvermont, goldmont, goldmont-plus, goldmont-without-sha-xsaves, tremont, kabylake, alderlake, default
+01-02 02:04:22.012 W/InputDispatcher(  688): channel 'Embedded{ChromeInputSurfaceControl#433-io.github.rl_realhyper.kite/org.chromium.chrome.browser.ChromeTabbedActivity}' ~ Consumer closed input channel or an error occurred.  events=0x9
+01-02 02:04:22.012 E/InputDispatcher(  688): channel 'Embedded{ChromeInputSurfaceControl#433-io.github.rl_realhyper.kite/org.chromium.chrome.browser.ChromeTabbedActivity}' ~ Channel is unrecoverably broken and will be disposed!
+01-02 02:04:22.860 W/cr_ActivityDispatcher( 7197): CustomTabsIntent#shouldAlwaysUseBrowserUI() = false
+01-02 02:04:22.869 W/cr_ActivityDispatcher( 7197): CustomTabsIntent#shouldAlwaysUseBrowserUI() = false
+01-02 02:04:22.869 W/cr_PartnerCustomize( 7197): Partner homepage must be HTTP(S) or NewTabPage. Got invalid URL ""
+01-02 02:04:23.080 W/cr_ActivityDispatcher( 7197): CustomTabsIntent#shouldAlwaysUseBrowserUI() = false
+01-02 02:04:23.887 W/cr_ActivityDispatcher( 7197): CustomTabsIntent#shouldAlwaysUseBrowserUI() = false
+01-02 02:04:24.141 E/SurfaceSyncGroup( 1114): Failed to receive transaction ready in 1000ms. Marking SurfaceSyncGroup(wmsSync-VRI[kite]#14) as ready
+01-02 02:04:24.141 E/SurfaceSyncGroup( 1114): Failed to receive transaction ready in 1000ms. Marking SurfaceSyncGroup(VRI[kite]#15) as ready
+01-02 02:04:24.724 W/cr_ActivityDispatcher( 7197): CustomTabsIntent#shouldAlwaysUseBrowserUI() = false
+01-02 02:04:27.676 W/WindowManager(  688): Exception thrown during dispatchAppVisibility Window{25eb691 u0 io.github.rl_realhyper.kite/org.chromium.chrome.browser.ChromeTabbedActivity EXITING}
+01-02 02:04:28.068 W/cr_media( 7197): BLUETOOTH_CONNECT permission is missing.
+01-02 02:04:28.306 W/cr_media( 7197): getBluetoothAdapter() requires BLUETOOTH permission
+01-02 02:04:28.306 W/cr_media( 7197): registerBluetoothIntentsIfNeeded: Requires BLUETOOTH permission
+01-02 02:04:30.142 E/SurfaceSyncGroup( 7197): Failed to receive transaction ready in 1000ms. Marking SurfaceSyncGroup(SurfaceView[io.github.rl_realhyper.kite/org.chromium.chrome.browser.ChromeTabbedActivity]#1) as ready
+01-02 02:04:32.487 W/_realhyper.kite( 7197): Suspending all threads took: 11.209ms
+01-02 02:04:32.781 W/PackageConfigPersister(  688): App-specific configuration not found for packageName: io.github.rl_realhyper.kite and userId: 0
+01-02 02:04:43.274 W/PackageConfigPersister(  688): App-specific configuration not found for packageName: io.github.rl_realhyper.kite and userId: 0
+01-02 02:04:53.391 W/ActivityTaskManager(  688): Force removing ActivityRecord{152836191 u0 io.github.rl_realhyper.kite/org.chromium.chrome.browser.ChromeTabbedActivity t14 f}}: app died, no saved state
+01-02 02:04:53.563 W/InputDispatcher(  688): channel '44f2258 io.github.rl_realhyper.kite/org.chromium.chrome.browser.ChromeTabbedActivity' ~ Consumer closed input channel or an error occurred.  events=0x9
+01-02 02:04:53.563 E/InputDispatcher(  688): channel '44f2258 io.github.rl_realhyper.kite/org.chromium.chrome.browser.ChromeTabbedActivity' ~ Channel is unrecoverably broken and will be disposed!
+01-02 02:04:56.797 W/WindowManager(  688): Exception thrown during dispatchAppVisibility Window{44f2258 u0 io.github.rl_realhyper.kite/org.chromium.chrome.browser.ChromeTabbedActivity EXITING}
+01-02 02:04:57.026 W/_realhyper.kite( 7481): Unexpected CPU variant for x86: x86_64.
+01-02 02:04:57.026 W/_realhyper.kite( 7481): Known variants: atom, sandybridge, silvermont, goldmont, goldmont-plus, goldmont-without-sha-xsaves, tremont, kabylake, alderlake, default
+01-02 02:04:57.915 W/cr_ActivityDispatcher( 7481): CustomTabsIntent#shouldAlwaysUseBrowserUI() = false
+01-02 02:04:57.935 W/cr_ActivityDispatcher( 7481): CustomTabsIntent#shouldAlwaysUseBrowserUI() = false
+01-02 02:04:57.947 W/cr_PartnerCustomize( 7481): Partner homepage must be HTTP(S) or NewTabPage. Got invalid URL ""
+01-02 02:04:58.507 W/cr_ActivityDispatcher( 7481): CustomTabsIntent#shouldAlwaysUseBrowserUI() = false
+01-02 02:04:58.744 W/cr_ActivityDispatcher( 7481): CustomTabsIntent#shouldAlwaysUseBrowserUI() = false
+01-02 02:04:59.103 W/cr_ActivityDispatcher( 7481): CustomTabsIntent#shouldAlwaysUseBrowserUI() = false
+01-02 02:05:02.499 W/per.kite_zygote( 7536): Waiting for a thread to finish unregistering
+01-02 02:05:03.790 E/SurfaceSyncGroup( 1114): Failed to receive transaction ready in 1000ms. Marking SurfaceSyncGroup(wmsSync-VRI[kite]#16) as ready
+01-02 02:05:03.790 E/SurfaceSyncGroup( 1114): Failed to receive transaction ready in 1000ms. Marking SurfaceSyncGroup(VRI[kite]#17) as ready
+01-02 02:05:04.278 W/cr_media( 7481): BLUETOOTH_CONNECT permission is missing.
+01-02 02:05:04.279 W/cr_media( 7481): getBluetoothAdapter() requires BLUETOOTH permission
+01-02 02:05:04.279 W/cr_media( 7481): registerBluetoothIntentsIfNeeded: Requires BLUETOOTH permission
+01-02 02:05:05.948 E/SurfaceSyncGroup( 7481): Failed to receive transaction ready in 1000ms. Marking SurfaceSyncGroup(SurfaceView[io.github.rl_realhyper.kite/org.chromium.chrome.browser.ChromeTabbedActivity]#1) as ready
+01-02 02:05:07.172 W/PackageConfigPersister(  688): App-specific configuration not found for packageName: io.github.rl_realhyper.kite and userId: 0
+01-02 02:05:16.706 W/PackageConfigPersister(  688): App-specific configuration not found for packageName: io.github.rl_realhyper.kite and userId: 0
+01-02 02:05:27.315 W/chromium( 7586): [WARNING:ui/gl/angle_platform_impl.cc:39] ProgramGL.cpp:844 (checkLinkStatus): Program link or binary loading failed with no info log.
+01-02 02:05:28.900 E/ClipboardService(  688): Denying clipboard access to io.github.rl_realhyper.kite, application is not in focus nor is it a system service for user 0
+01-02 02:05:29.072 W/PackageConfigPersister(  688): App-specific configuration not found for packageName: io.github.rl_realhyper.kite and userId: 0
+01-02 02:05:29.866 W/chromium( 7586): [WARNING:ui/gl/angle_platform_impl.cc:39] ProgramGL.cpp:844 (checkLinkStatus): Program link or binary loading failed with no info log.
+01-02 02:05:30.393 W/chromium( 7586): [WARNING:ui/gl/angle_platform_impl.cc:39] ProgramGL.cpp:844 (checkLinkStatus): Program link or binary loading failed with no info log.
+01-02 02:05:30.510 W/chromium( 7586): [WARNING:ui/gl/angle_platform_impl.cc:39] ProgramGL.cpp:844 (checkLinkStatus): Program link or binary loading failed with no info log.
+01-02 02:05:30.800 E/cr_PartnerBMReader( 7481): ATTENTION: not using partner bookmarks as none were provided
+01-02 02:05:30.809 W/cr_SegmentationPlatform( 7481): Signal type not found: 16
+01-02 02:05:40.065 W/PackageConfigPersister(  688): App-specific configuration not found for packageName: io.github.rl_realhyper.kite and userId: 0
+01-02 02:05:55.018 W/cr_ActivityDispatcher( 7481): CustomTabsIntent#shouldAlwaysUseBrowserUI() = false
+01-02 02:05:55.020 W/cr_ActivityDispatcher( 7481): CustomTabsIntent#shouldAlwaysUseBrowserUI() = false
+01-02 02:05:55.032 W/cr_PartnerCustomize( 7481): Partner homepage must be HTTP(S) or NewTabPage. Got invalid URL ""
+01-02 02:05:55.535 W/ActivityTaskManager(  688): Activity top resumed state loss timeout for ActivityRecord{87329724 u0 io.github.rl_realhyper.kite/com.google.android.apps.chrome.IntentDispatcher t17 f}}
+01-02 02:05:55.535 W/ActivityTaskManager(  688): Activity pause timeout for ActivityRecord{87329724 u0 io.github.rl_realhyper.kite/com.google.android.apps.chrome.IntentDispatcher t17 f}}
+01-02 02:06:06.683 W/cr_SegmentationPlatform( 7481): Signal type not found: 16
+01-02 02:06:15.393 W/PackageConfigPersister(  688): App-specific configuration not found for packageName: io.github.rl_realhyper.kite and userId: 0
+01-02 02:06:26.695 W/PackageConfigPersister(  688): App-specific configuration not found for packageName: io.github.rl_realhyper.kite and userId: 0
+01-02 02:06:40.694 W/PackageConfigPersister(  688): App-specific configuration not found for packageName: io.github.rl_realhyper.kite and userId: 0
