@@ -1,0 +1,10 @@
+01-02 02:09:40.618 D/EGL_emulation( 7134): eglMakeCurrent: 0x753a86fe4cc0: ver 3 1 (tinfo 0x753ad65bade0)
+01-02 02:09:40.947 I/OpenGLRenderer( 7134): Davey! duration=768ms; Flags=1, IntendedVsync=110071462510, Vsync=110071462510, OldestInputEvent=9223372036854775807, NewestInputEvent=0, HandleInputStart=110084087750, AnimationStart=110084120440, PerformTraversalsStart=110084163480, DrawStart=110516826570, SyncQueued=110518253300, SyncStart=110582584080, IssueDrawCommandsStart=110690152590, SwapBuffers=110887772970, FrameCompleted=110904761460, DequeueBufferDuration=57000, QueueBufferDuration=229000, 
+01-02 02:09:41.056 I/Choreographer( 7134): Skipped 50 frames!  The application may be doing too much work on its main thread.
+01-02 02:09:41.181 I/OpenGLRenderer( 7134): Davey! duration=967ms; Flags=0, IntendedVsync=110171270270, Vsync=111004603570, OldestInputEvent=9223372036854775807, NewestInputEvent=0, HandleInputStart=111014236170, AnimationStart=111014287830, PerformTraversalsStart=111014352030, DrawStart=111032523230, SyncQueued=111032576890, SyncStart=111032725960, IssueDrawCommandsStart=111039001760, SwapBuffers=111137868650, FrameCompleted=111139316200, DequeueBufferDuration=66000, QueueBufferDuration=284000, 
+01-02 02:09:41.230 D/EGL_emulation( 7134): eglMakeCurrent: 0x753a86fe4cc0: ver 3 1 (tinfo 0x753ad65bade0)
+01-02 02:09:44.286 W/WindowManager( 1967): removeWindowToken: Attempted to remove non-existing token: android.os.Binder@8bf1cb4
+01-02 02:09:45.098 D/EGL_emulation( 7134): eglMakeCurrent: 0x753a86fe4cc0: ver 3 1 (tinfo 0x753ad65bade0)
+01-02 02:09:45.139 D/EGL_emulation( 7134): eglMakeCurrent: 0x753a86fe4cc0: ver 3 1 (tinfo 0x753ad65bade0)
+01-02 02:09:45.151 E/InputDispatcher( 1967): Window handle Window{f1d804a u0 io.github.rl_realhyper.kite/org.chromium.chrome.browser.ChromeTabbedActivity} has no registered input channel
+01-02 02:09:45.235 D/EGL_emulation( 7134): eglMakeCurrent: 0x753a86fe4cc0: ver 3 1 (tinfo 0x753ad65bade0)

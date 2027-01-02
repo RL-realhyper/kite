@@ -1,0 +1,13 @@
+01-02 02:09:59.911 W/WindowManager( 1967): removeWindowToken: Attempted to remove non-existing token: android.os.Binder@c0e1638
+01-02 02:10:01.512 D/EGL_emulation( 7134): eglMakeCurrent: 0x753a86fe4cc0: ver 3 1 (tinfo 0x753ad65bade0)
+01-02 02:10:01.549 I/chatty  ( 7134): uid=10146(io.github.rl_realhyper.kite) RenderThread identical 1 line
+01-02 02:10:01.736 D/EGL_emulation( 7134): eglMakeCurrent: 0x753a86fe4cc0: ver 3 1 (tinfo 0x753ad65bade0)
+01-02 02:10:03.641 W/WindowManager( 1967): removeWindowToken: Attempted to remove non-existing token: android.os.Binder@40f075f
+01-02 02:10:04.958 W/WindowManager( 1967): removeWindowToken: Attempted to remove non-existing token: android.os.Binder@87c8357
+01-02 02:10:05.271 V/PhoneWindow( 7134): addContentView does not support content transitions
+01-02 02:10:05.376 D/EGL_emulation( 7134): eglMakeCurrent: 0x753a86fe4cc0: ver 3 1 (tinfo 0x753ad65bade0)
+01-02 02:10:05.507 I/chatty  ( 7134): uid=10146(io.github.rl_realhyper.kite) RenderThread identical 1 line
+01-02 02:10:05.550 D/EGL_emulation( 7134): eglMakeCurrent: 0x753a86fe4cc0: ver 3 1 (tinfo 0x753ad65bade0)
+01-02 02:10:06.158 D/EGL_emulation( 7134): eglMakeCurrent: 0x753a86fe4cc0: ver 3 1 (tinfo 0x753ad65bade0)
+01-02 02:10:06.999 D/EGL_emulation( 7134): eglMakeCurrent: 0x753a86fe4cc0: ver 3 1 (tinfo 0x753ad65bade0)
+01-02 02:10:09.181 W/WindowManager( 1967): removeWindowToken: Attempted to remove non-existing token: android.os.Binder@3732e12

@@ -1,0 +1,204 @@
+01-02 02:08:57.584 W/GCM     ( 2111): Unexpected forwarded intent: Intent { act=android.intent.action.PACKAGE_ADDED dat=package:io.github.rl_realhyper.kite flg=0x4000010 cmp=com.google.android.gms/.chimera.PersistentIntentOperationService (has extras) }
+01-02 02:08:57.587 W/GCM     ( 2111): Unexpected forwarded intent: Intent { act=android.intent.action.PACKAGE_ADDED dat=package:io.github.rl_realhyper.kite flg=0x4000010 cmp=com.google.android.gms/.chimera.PersistentIntentOperationService (has extras) }
+01-02 02:08:58.707 W/Monkey  ( 5506): args: [-p, io.github.rl_realhyper.kite, --pct-syskeys, 0, -c, android.intent.category.LAUNCHER, 1]
+01-02 02:08:58.707 W/Monkey  ( 5506):  arg: "io.github.rl_realhyper.kite"
+01-02 02:08:58.707 W/Monkey  ( 5506): data="io.github.rl_realhyper.kite"
+01-02 02:08:59.458 E/cr_ChromiumAndroidLinker( 5549): AndroidDlopenExt: android_dlopen_ext: dlopen failed: reserved address space 69632000 smaller than 270958592 bytes needed for "/data/app/io.github.rl_realhyper.kite-7jHPwEc8QMNCY_bMZjSYCQ==/base.apk!/lib/x86_64/libchrome.so"
+01-02 02:08:59.458 E/cr_ChromiumAndroidLinker( 5549): LoadWithDlopenExt: android_dlopen_ext() error
+01-02 02:08:59.458 E/cr_ChromiumAndroidLinker( 5549): LoadLibrary: Failed to load native library: libchrome.so
+01-02 02:08:59.458 E/cr_Linker( 5549): Unable to load with Linker, using the system linker instead
+01-02 02:09:00.107 W/system_server( 1967): Long monitor contention with owner main (1967) at void com.android.server.job.controllers.TimeController.checkExpiredDeadlinesAndResetAlarm()(TimeController.java:243) waiters=0 in int com.android.server.job.JobSchedulerService.scheduleAsPackage(android.app.job.JobInfo, android.app.job.JobWorkItem, int, java.lang.String, int, java.lang.String) for 761ms
+01-02 02:09:00.108 W/system_server( 1967): Long monitor contention with owner main (1967) at void com.android.server.job.controllers.TimeController.checkExpiredDeadlinesAndResetAlarm()(TimeController.java:243) waiters=1 in int com.android.server.job.JobSchedulerService.scheduleAsPackage(android.app.job.JobInfo, android.app.job.JobWorkItem, int, java.lang.String, int, java.lang.String) for 740ms
+01-02 02:09:00.141 W/cr_ActivityDispatcher( 5549): CustomTabsIntent#shouldAlwaysUseBrowserUI() = false
+01-02 02:09:00.325 W/cr_ActivityDispatcher( 5549): CustomTabsIntent#shouldAlwaysUseBrowserUI() = false
+01-02 02:09:00.511 W/cr_tabmodel( 5549): Starting to perform legacy migration.
+01-02 02:09:00.513 W/cr_tabmodel( 5549): Finished performing legacy migration.
+01-02 02:09:00.513 W/cr_tabmodel( 5549): Starting to perform multi-instance migration.
+01-02 02:09:00.582 W/cr_tabmodel( 5549): Finished performing multi-instance migration.
+01-02 02:09:00.602 W/cr_ActivityDispatcher( 5549): CustomTabsIntent#shouldAlwaysUseBrowserUI() = false
+01-02 02:09:00.604 W/cr_PartnerCustomize( 5549): Partner homepage must be HTTP(S) or NewTabPage. Got invalid URL ""
+01-02 02:09:00.820 W/per.kite_zygote( 5621): type=1400 audit(0.0:25): avc: denied { getattr } for path="/data/data/io.github.rl_realhyper.kite" dev="vdc" ino=123158 scontext=u:r:app_zygote:s0:c146,c256,c512,c768 tcontext=u:object_r:app_data_file:s0:c146,c256,c512,c768 tclass=dir permissive=0 app=io.github.rl_realhyper.kite
+01-02 02:09:00.830 W/per.kite_zygote( 5621): type=1400 audit(0.0:26): avc: denied { getattr } for path="/data/data/io.github.rl_realhyper.kite" dev="vdc" ino=123158 scontext=u:r:app_zygote:s0:c146,c256,c512,c768 tcontext=u:object_r:app_data_file:s0:c146,c256,c512,c768 tclass=dir permissive=0 app=io.github.rl_realhyper.kite
+01-02 02:09:00.920 W/RenderThread( 5549): type=1400 audit(0.0:27): avc: denied { write } for name="property_service" dev="tmpfs" ino=7973 scontext=u:r:untrusted_app:s0:c146,c256,c512,c768 tcontext=u:object_r:property_socket:s0 tclass=sock_file permissive=0 app=io.github.rl_realhyper.kite
+01-02 02:09:01.250 W/_realhyper.kite( 5549): type=1400 audit(0.0:28): avc: denied { read } for name="u:object_r:vendor_default_prop:s0" dev="tmpfs" ino=7960 scontext=u:r:untrusted_app:s0:c146,c256,c512,c768 tcontext=u:object_r:vendor_default_prop:s0 tclass=file permissive=0 app=io.github.rl_realhyper.kite
+01-02 02:09:01.503 W/GooglePlayServicesUtil( 5549): Google Play services out of date for io.github.rl_realhyper.kite.  Requires 202990000 but found 202414023
+01-02 02:09:01.512 W/BackupManagerService( 1967): dataChanged but no participant pkg='io.github.rl_realhyper.kite' uid=10146
+01-02 02:09:01.592 W/BackupManagerService( 1967): dataChanged but no participant pkg='io.github.rl_realhyper.kite' uid=10146
+01-02 02:09:01.594 E/cr_ChromiumAndroidLinker( 5700): ReserveAddressWithHint: Address range starting at 0x753a7c600000 was not free to use
+01-02 02:09:01.595 E/cr_ChromiumAndroidLinker( 5700): AndroidDlopenExt: android_dlopen_ext: dlopen failed: reserved address space 69632000 smaller than 270958592 bytes needed for "/data/app/io.github.rl_realhyper.kite-7jHPwEc8QMNCY_bMZjSYCQ==/base.apk!/lib/x86_64/libchrome.so"
+01-02 02:09:01.595 E/cr_ChromiumAndroidLinker( 5700): LoadWithDlopenExt: android_dlopen_ext() error
+01-02 02:09:01.595 E/cr_ChromiumAndroidLinker( 5700): LoadLibrary: Failed to load native library: libchrome.so
+01-02 02:09:01.595 E/cr_Linker( 5700): Unable to load library: libchrome.so
+01-02 02:09:01.595 W/cr_Linker( 5700): Failed to load native library with shared RELRO, retrying without
+01-02 02:09:01.595 W/BackupManagerService( 1967): dataChanged but no participant pkg='io.github.rl_realhyper.kite' uid=10146
+01-02 02:09:01.600 W/CrGpuMain( 5700): type=1400 audit(0.0:29): avc: denied { write } for name="property_service" dev="tmpfs" ino=7973 scontext=u:r:untrusted_app:s0:c146,c256,c512,c768 tcontext=u:object_r:property_socket:s0 tclass=sock_file permissive=0 app=io.github.rl_realhyper.kite
+01-02 02:09:01.823 E/chromium( 5700): [ERROR:ui/gl/angle_platform_impl.cc:34] renderergl_utils.cpp:647 (GenerateTextureFormatCaps): glGetInternalformativ generated error 0x00000500 for format 0x000081A7. Skipping multisample checks.
+01-02 02:09:01.850 W/cr_BinderCallsListener( 5549): This is not a crash. BinderCallsListener detected a slow call on the UI thread by: android.hardware.biometrics.IBiometricService with duration=5ms (max allowed: 2ms)
+01-02 02:09:01.878 E/chromium( 5700): [ERROR:ui/gl/egl_util.cc:92] EGL Driver message (Error) eglDestroyContext: eglMakeCurrent failed
+01-02 02:09:01.878 E/chromium( 5700): [ERROR:ui/gl/gl_context_egl.cc:418] eglDestroyContext failed with error EGL_BAD_MATCH
+01-02 02:09:02.024 W/cr_media( 5549): Couldn't get BluetoothAdapter. Bluetooth not supported on this device
+01-02 02:09:01.950 W/CrGpuMain( 5700): type=1400 audit(0.0:30): avc: denied { read } for name="u:object_r:vendor_default_prop:s0" dev="tmpfs" ino=7960 scontext=u:r:untrusted_app:s0:c146,c256,c512,c768 tcontext=u:object_r:vendor_default_prop:s0 tclass=file permissive=0 app=io.github.rl_realhyper.kite
+01-02 02:09:02.250 E/chromium( 5700): [ERROR:ui/gl/angle_platform_impl.cc:34] renderergl_utils.cpp:647 (GenerateTextureFormatCaps): glGetInternalformativ generated error 0x00000500 for format 0x000081A7. Skipping multisample checks.
+01-02 02:09:02.471 W/cr_SegmentationPlatform( 5549): Signal type not found: 16
+01-02 02:09:07.596 W/cr_CrashFileManager( 5549): /data/user/0/io.github.rl_realhyper.kite/cache/Crash Reports does not exist or is not a directory
+01-02 02:09:07.596 W/cr_CrashFileManager( 5549): /data/user/0/io.github.rl_realhyper.kite/cache/Crash Reports does not exist or is not a directory
+01-02 02:09:09.781 W/system_server( 1967): Long monitor contention with owner Binder:1967_15 (3062) at int com.android.server.job.JobSchedulerService.scheduleAsPackage(android.app.job.JobInfo, android.app.job.JobWorkItem, int, java.lang.String, int, java.lang.String)(JobSchedulerService.java:1007) waiters=0 in void com.android.server.job.JobSchedulerService$1.onReceive(android.content.Context, android.content.Intent) for 909ms
+01-02 02:09:09.784 W/system_server( 1967): Long monitor contention with owner Binder:1967_15 (3062) at int com.android.server.job.JobSchedulerService.scheduleAsPackage(android.app.job.JobInfo, android.app.job.JobWorkItem, int, java.lang.String, int, java.lang.String)(JobSchedulerService.java:1007) waiters=1 in int com.android.server.job.JobSchedulerService.scheduleAsPackage(android.app.job.JobInfo, android.app.job.JobWorkItem, int, java.lang.String, int, java.lang.String) for 762ms
+01-02 02:09:09.785 W/system_server( 1967): Long monitor contention with owner Binder:1967_15 (3062) at int com.android.server.job.JobSchedulerService.scheduleAsPackage(android.app.job.JobInfo, android.app.job.JobWorkItem, int, java.lang.String, int, java.lang.String)(JobSchedulerService.java:1007) waiters=2 in int com.android.server.job.JobSchedulerService.scheduleAsPackage(android.app.job.JobInfo, android.app.job.JobWorkItem, int, java.lang.String, int, java.lang.String) for 312ms
+01-02 02:09:17.462 W/BroadcastQueue( 1967): Background execution not allowed: receiving Intent { act=android.intent.action.PACKAGE_ADDED dat=package:io.github.rl_realhyper.kite flg=0x4000010 (has extras) } to com.google.android.packageinstaller/com.android.packageinstaller.PackageInstalledReceiver
+01-02 02:09:17.464 W/BroadcastQueue( 1967): Background execution not allowed: receiving Intent { act=android.intent.action.PACKAGE_ADDED dat=package:io.github.rl_realhyper.kite flg=0x4000010 (has extras) } to com.android.musicfx/.Compatibility$Receiver
+01-02 02:09:17.468 W/BroadcastQueue( 1967): Background execution not allowed: receiving Intent { act=android.intent.action.PACKAGE_ADDED dat=package:io.github.rl_realhyper.kite flg=0x4000010 (has extras) } to com.google.android.gms/.games.chimera.GamesSystemBroadcastReceiverProxy
+01-02 02:09:17.468 W/BroadcastQueue( 1967): Background execution not allowed: receiving Intent { act=android.intent.action.PACKAGE_ADDED dat=package:io.github.rl_realhyper.kite flg=0x4000010 (has extras) } to com.google.android.gms/.gass.chimera.PackageChangeBroadcastReceiver
+01-02 02:09:17.468 W/BroadcastQueue( 1967): Background execution not allowed: receiving Intent { act=android.intent.action.PACKAGE_ADDED dat=package:io.github.rl_realhyper.kite flg=0x4000010 (has extras) } to com.google.android.gms/.chimera.GmsIntentOperationService$PersistentTrustedReceiver
+01-02 02:09:17.468 W/BroadcastQueue( 1967): Background execution not allowed: receiving Intent { act=android.intent.action.PACKAGE_ADDED dat=package:io.github.rl_realhyper.kite flg=0x4000010 (has extras) } to com.google.android.googlequicksearchbox/com.google.android.apps.gsa.googlequicksearchbox.GelStubAppWatcher
+01-02 02:09:17.469 W/BroadcastQueue( 1967): Background execution not allowed: receiving Intent { act=android.intent.action.PACKAGE_ADDED dat=package:io.github.rl_realhyper.kite flg=0x4000010 (has extras) } to com.google.android.ims/.receivers.RcsAutoStartReceiver
+01-02 02:09:26.367 W/ActivityTaskManager( 1967): Force removing ActivityRecord{36cf8ff u0 io.github.rl_realhyper.kite/com.google.android.apps.chrome.Main t6 f}: app died, no saved state
+01-02 02:09:27.170 E/cr_ChromiumAndroidLinker( 7134): AndroidDlopenExt: android_dlopen_ext: dlopen failed: reserved address space 69632000 smaller than 270958592 bytes needed for "/data/app/io.github.rl_realhyper.kite-7jHPwEc8QMNCY_bMZjSYCQ==/base.apk!/lib/x86_64/libchrome.so"
+01-02 02:09:27.170 E/cr_ChromiumAndroidLinker( 7134): LoadWithDlopenExt: android_dlopen_ext() error
+01-02 02:09:27.170 E/cr_ChromiumAndroidLinker( 7134): LoadLibrary: Failed to load native library: libchrome.so
+01-02 02:09:27.170 E/cr_Linker( 7134): Unable to load with Linker, using the system linker instead
+01-02 02:09:27.590 W/cr_ActivityDispatcher( 7134): CustomTabsIntent#shouldAlwaysUseBrowserUI() = false
+01-02 02:09:27.594 W/cr_ActivityDispatcher( 7134): CustomTabsIntent#shouldAlwaysUseBrowserUI() = false
+01-02 02:09:27.637 W/cr_PartnerCustomize( 7134): Partner homepage must be HTTP(S) or NewTabPage. Got invalid URL ""
+01-02 02:09:27.590 W/RenderThread( 7134): type=1400 audit(0.0:36): avc: denied { write } for name="property_service" dev="tmpfs" ino=7973 scontext=u:r:untrusted_app:s0:c146,c256,c512,c768 tcontext=u:object_r:property_socket:s0 tclass=sock_file permissive=0 app=io.github.rl_realhyper.kite
+01-02 02:09:27.966 W/cr_ActivityDispatcher( 7134): CustomTabsIntent#shouldAlwaysUseBrowserUI() = false
+01-02 02:09:28.102 W/cr_ActivityDispatcher( 7134): CustomTabsIntent#shouldAlwaysUseBrowserUI() = false
+01-02 02:09:28.413 W/cr_ActivityDispatcher( 7134): CustomTabsIntent#shouldAlwaysUseBrowserUI() = false
+01-02 02:09:28.970 W/_realhyper.kite( 7134): type=1400 audit(0.0:37): avc: denied { read } for name="u:object_r:vendor_default_prop:s0" dev="tmpfs" ino=7960 scontext=u:r:untrusted_app:s0:c146,c256,c512,c768 tcontext=u:object_r:vendor_default_prop:s0 tclass=file permissive=0 app=io.github.rl_realhyper.kite
+01-02 02:09:29.099 W/GooglePlayServicesUtil( 7134): Google Play services out of date for io.github.rl_realhyper.kite.  Requires 202990000 but found 202414023
+01-02 02:09:29.146 E/cr_ChromiumAndroidLinker( 7225): ReserveAddressWithHint: Address range starting at 0x753a7ce44000 was not free to use
+01-02 02:09:29.147 E/cr_ChromiumAndroidLinker( 7225): AndroidDlopenExt: android_dlopen_ext: dlopen failed: reserved address space 69632000 smaller than 270958592 bytes needed for "/data/app/io.github.rl_realhyper.kite-7jHPwEc8QMNCY_bMZjSYCQ==/base.apk!/lib/x86_64/libchrome.so"
+01-02 02:09:29.147 E/cr_ChromiumAndroidLinker( 7225): LoadWithDlopenExt: android_dlopen_ext() error
+01-02 02:09:29.147 E/cr_ChromiumAndroidLinker( 7225): LoadLibrary: Failed to load native library: libchrome.so
+01-02 02:09:29.147 E/cr_Linker( 7225): Unable to load library: libchrome.so
+01-02 02:09:29.147 W/cr_Linker( 7225): Failed to load native library with shared RELRO, retrying without
+01-02 02:09:29.150 W/CrGpuMain( 7225): type=1400 audit(0.0:38): avc: denied { write } for name="property_service" dev="tmpfs" ino=7973 scontext=u:r:untrusted_app:s0:c146,c256,c512,c768 tcontext=u:object_r:property_socket:s0 tclass=sock_file permissive=0 app=io.github.rl_realhyper.kite
+01-02 02:09:29.375 E/chromium( 7225): [ERROR:ui/gl/angle_platform_impl.cc:34] renderergl_utils.cpp:647 (GenerateTextureFormatCaps): glGetInternalformativ generated error 0x00000500 for format 0x000081A7. Skipping multisample checks.
+01-02 02:09:29.517 E/chromium( 7225): [ERROR:ui/gl/egl_util.cc:92] EGL Driver message (Error) eglDestroyContext: eglMakeCurrent failed
+01-02 02:09:29.517 E/chromium( 7225): [ERROR:ui/gl/gl_context_egl.cc:418] eglDestroyContext failed with error EGL_BAD_MATCH
+01-02 02:09:29.537 W/cr_BinderCallsListener( 7134): This is not a crash. BinderCallsListener detected a slow call on the UI thread by: android.hardware.biometrics.IBiometricService with duration=4ms (max allowed: 2ms)
+01-02 02:09:29.553 W/cr_media( 7134): Couldn't get BluetoothAdapter. Bluetooth not supported on this device
+01-02 02:09:29.644 W/cr_tabmodel( 7134): Failed to restore TabState and not reparenting; creating Tab with last known URL.
+01-02 02:09:29.665 E/chromium( 7225): [ERROR:ui/gl/angle_platform_impl.cc:34] renderergl_utils.cpp:647 (GenerateTextureFormatCaps): glGetInternalformativ generated error 0x00000500 for format 0x000081A7. Skipping multisample checks.
+01-02 02:09:29.590 W/CrGpuMain( 7225): type=1400 audit(0.0:39): avc: denied { read } for name="u:object_r:vendor_default_prop:s0" dev="tmpfs" ino=7960 scontext=u:r:untrusted_app:s0:c146,c256,c512,c768 tcontext=u:object_r:vendor_default_prop:s0 tclass=file permissive=0 app=io.github.rl_realhyper.kite
+01-02 02:09:29.940 E/chromium( 7134): [ERROR:components/segmentation_platform/internal/execution/processing/feature_processor_state.cc:44] Processing error occured: model EphemeralHomeModuleBackend failed with CustomInputError, message: The model expects an input 'is_eligible_to_history_opt_in' which wasn't found in the input context.
+01-02 02:09:29.940 E/chromium( 7134): [ERROR:components/segmentation_platform/internal/execution/processing/feature_processor_state.cc:44] Processing error occured: model EphemeralHomeModuleBackend failed with CustomInputError, message: 
+01-02 02:09:29.940 E/chromium( 7134): [ERROR:components/segmentation_platform/internal/execution/processing/feature_processor_state.cc:44] Processing error occured: model EphemeralHomeModuleBackend failed with CustomInputError, message: 
+01-02 02:09:30.395 W/chromium( 7225): [WARNING:ui/gl/angle_platform_impl.cc:39] ProgramGL.cpp:844 (checkLinkStatus): Program link or binary loading failed with no info log.
+01-02 02:09:31.255 W/cr_SegmentationPlatform( 7134): Signal type not found: 16
+01-02 02:09:31.510 W/cr_CrashFileManager( 7134): /data/user/0/io.github.rl_realhyper.kite/cache/Crash Reports does not exist or is not a directory
+01-02 02:09:31.510 W/cr_CrashFileManager( 7134): /data/user/0/io.github.rl_realhyper.kite/cache/Crash Reports does not exist or is not a directory
+01-02 02:09:31.515 W/cr_CrashFileManager( 7134): /data/user/0/io.github.rl_realhyper.kite/cache/Crash Reports does not exist or is not a directory
+01-02 02:09:31.515 W/cr_CrashFileManager( 7134): /data/user/0/io.github.rl_realhyper.kite/cache/Crash Reports does not exist or is not a directory
+01-02 02:09:31.584 E/cr_PartnerBMReader( 7134): ATTENTION: not using partner bookmarks as none were provided
+01-02 02:09:45.151 E/InputDispatcher( 1967): Window handle Window{f1d804a u0 io.github.rl_realhyper.kite/org.chromium.chrome.browser.ChromeTabbedActivity} has no registered input channel
+01-02 02:10:10.467 E/InputDispatcher( 1967): Window handle Window{6ae864f u0 io.github.rl_realhyper.kite/org.chromium.chrome.browser.ChromeTabbedActivity} has no registered input channel
+01-02 02:10:10.853 W/system_server( 1967): Long monitor contention with owner Binder:1967_C (2872) at int com.android.server.job.JobSchedulerService.scheduleAsPackage(android.app.job.JobInfo, android.app.job.JobWorkItem, int, java.lang.String, int, java.lang.String)(JobSchedulerService.java:1007) waiters=0 in void com.android.server.job.JobSchedulerService$JobHandler.handleMessage(android.os.Message) for 403ms
+01-02 02:10:10.865 W/system_server( 1967): Long monitor contention with owner Binder:1967_C (2872) at int com.android.server.job.JobSchedulerService.scheduleAsPackage(android.app.job.JobInfo, android.app.job.JobWorkItem, int, java.lang.String, int, java.lang.String)(JobSchedulerService.java:1007) waiters=1 in boolean com.android.server.job.JobSchedulerService.cancelJob(int, int, int) for 410ms
+01-02 02:10:17.381 E/InputDispatcher( 1967): Window handle Window{9bd7cf5 u0 io.github.rl_realhyper.kite/org.chromium.chrome.browser.ChromeTabbedActivity} has no registered input channel
+01-02 02:10:25.882 E/InputDispatcher( 1967): Window handle Window{cc56793 u0 io.github.rl_realhyper.kite/org.chromium.chrome.browser.ChromeTabbedActivity} has no registered input channel
+01-02 02:10:27.421 W/ActivityTaskManager( 1967): Force removing ActivityRecord{7c3c8fa u0 io.github.rl_realhyper.kite/org.chromium.chrome.browser.ChromeTabbedActivity t8 f}: app died, no saved state
+01-02 02:10:27.513 W/ActivityManager( 1967): Spurious death for ProcessRecord{210542e 0:io.github.rl_realhyper.kite:privileged_process0/u0a146}, curProc for 7225: null
+01-02 02:10:28.174 E/cr_ChromiumAndroidLinker( 8205): AndroidDlopenExt: android_dlopen_ext: dlopen failed: reserved address space 69632000 smaller than 270958592 bytes needed for "/data/app/io.github.rl_realhyper.kite-7jHPwEc8QMNCY_bMZjSYCQ==/base.apk!/lib/x86_64/libchrome.so"
+01-02 02:10:28.174 E/cr_ChromiumAndroidLinker( 8205): LoadWithDlopenExt: android_dlopen_ext() error
+01-02 02:10:28.174 E/cr_ChromiumAndroidLinker( 8205): LoadLibrary: Failed to load native library: libchrome.so
+01-02 02:10:28.174 E/cr_Linker( 8205): Unable to load with Linker, using the system linker instead
+01-02 02:10:28.410 W/RenderThread( 8205): type=1400 audit(0.0:42): avc: denied { write } for name="property_service" dev="tmpfs" ino=7973 scontext=u:r:untrusted_app:s0:c146,c256,c512,c768 tcontext=u:object_r:property_socket:s0 tclass=sock_file permissive=0 app=io.github.rl_realhyper.kite
+01-02 02:10:28.579 W/cr_ActivityDispatcher( 8205): CustomTabsIntent#shouldAlwaysUseBrowserUI() = false
+01-02 02:10:28.579 W/cr_ActivityDispatcher( 8205): CustomTabsIntent#shouldAlwaysUseBrowserUI() = false
+01-02 02:10:28.595 W/cr_PartnerCustomize( 8205): Partner homepage must be HTTP(S) or NewTabPage. Got invalid URL ""
+01-02 02:10:28.827 W/cr_ActivityDispatcher( 8205): CustomTabsIntent#shouldAlwaysUseBrowserUI() = false
+01-02 02:10:28.961 W/cr_ActivityDispatcher( 8205): CustomTabsIntent#shouldAlwaysUseBrowserUI() = false
+01-02 02:10:29.464 W/cr_ActivityDispatcher( 8205): CustomTabsIntent#shouldAlwaysUseBrowserUI() = false
+01-02 02:10:29.800 W/_realhyper.kite( 8205): type=1400 audit(0.0:43): avc: denied { read } for name="u:object_r:vendor_default_prop:s0" dev="tmpfs" ino=7960 scontext=u:r:untrusted_app:s0:c146,c256,c512,c768 tcontext=u:object_r:vendor_default_prop:s0 tclass=file permissive=0 app=io.github.rl_realhyper.kite
+01-02 02:10:29.934 W/GooglePlayServicesUtil( 8205): Google Play services out of date for io.github.rl_realhyper.kite.  Requires 202990000 but found 202414023
+01-02 02:10:29.986 E/cr_ChromiumAndroidLinker( 8303): ReserveAddressWithHint: Address range starting at 0x753a7ce49000 was not free to use
+01-02 02:10:29.991 E/cr_ChromiumAndroidLinker( 8303): AndroidDlopenExt: android_dlopen_ext: dlopen failed: reserved address space 69632000 smaller than 270958592 bytes needed for "/data/app/io.github.rl_realhyper.kite-7jHPwEc8QMNCY_bMZjSYCQ==/base.apk!/lib/x86_64/libchrome.so"
+01-02 02:10:29.991 E/cr_ChromiumAndroidLinker( 8303): LoadWithDlopenExt: android_dlopen_ext() error
+01-02 02:10:29.991 E/cr_ChromiumAndroidLinker( 8303): LoadLibrary: Failed to load native library: libchrome.so
+01-02 02:10:29.991 E/cr_Linker( 8303): Unable to load library: libchrome.so
+01-02 02:10:29.991 W/cr_Linker( 8303): Failed to load native library with shared RELRO, retrying without
+01-02 02:10:30.050 W/CrGpuMain( 8303): type=1400 audit(0.0:44): avc: denied { write } for name="property_service" dev="tmpfs" ino=7973 scontext=u:r:untrusted_app:s0:c146,c256,c512,c768 tcontext=u:object_r:property_socket:s0 tclass=sock_file permissive=0 app=io.github.rl_realhyper.kite
+01-02 02:10:30.158 W/cr_media( 8205): Couldn't get BluetoothAdapter. Bluetooth not supported on this device
+01-02 02:10:30.161 E/chromium( 8303): [ERROR:ui/gl/angle_platform_impl.cc:34] renderergl_utils.cpp:647 (GenerateTextureFormatCaps): glGetInternalformativ generated error 0x00000500 for format 0x000081A7. Skipping multisample checks.
+01-02 02:10:30.232 E/chromium( 8303): [ERROR:ui/gl/egl_util.cc:92] EGL Driver message (Error) eglDestroyContext: eglMakeCurrent failed
+01-02 02:10:30.232 E/chromium( 8303): [ERROR:ui/gl/gl_context_egl.cc:418] eglDestroyContext failed with error EGL_BAD_MATCH
+01-02 02:10:30.300 W/CrGpuMain( 8303): type=1400 audit(0.0:45): avc: denied { read } for name="u:object_r:vendor_default_prop:s0" dev="tmpfs" ino=7960 scontext=u:r:untrusted_app:s0:c146,c256,c512,c768 tcontext=u:object_r:vendor_default_prop:s0 tclass=file permissive=0 app=io.github.rl_realhyper.kite
+01-02 02:10:30.414 E/chromium( 8303): [ERROR:ui/gl/angle_platform_impl.cc:34] renderergl_utils.cpp:647 (GenerateTextureFormatCaps): glGetInternalformativ generated error 0x00000500 for format 0x000081A7. Skipping multisample checks.
+01-02 02:10:30.538 W/chromium( 8303): [WARNING:ui/gl/angle_platform_impl.cc:39] ProgramGL.cpp:844 (checkLinkStatus): Program link or binary loading failed with no info log.
+01-02 02:10:30.558 W/chromium( 8303): [WARNING:ui/gl/angle_platform_impl.cc:39] ProgramGL.cpp:844 (checkLinkStatus): Program link or binary loading failed with no info log.
+01-02 02:10:30.568 W/chromium( 8303): [WARNING:ui/gl/angle_platform_impl.cc:39] ProgramGL.cpp:844 (checkLinkStatus): Program link or binary loading failed with no info log.
+01-02 02:10:30.603 W/chromium( 8303): [WARNING:ui/gl/angle_platform_impl.cc:39] ProgramGL.cpp:844 (checkLinkStatus): Program link or binary loading failed with no info log.
+01-02 02:10:30.617 W/chromium( 8303): [WARNING:ui/gl/angle_platform_impl.cc:39] ProgramGL.cpp:844 (checkLinkStatus): Program link or binary loading failed with no info log.
+01-02 02:10:30.651 W/chromium( 8303): [WARNING:ui/gl/angle_platform_impl.cc:39] ProgramGL.cpp:844 (checkLinkStatus): Program link or binary loading failed with no info log.
+01-02 02:10:30.710 W/chromium( 8303): [WARNING:ui/gl/angle_platform_impl.cc:39] ProgramGL.cpp:844 (checkLinkStatus): Program link or binary loading failed with no info log.
+01-02 02:10:30.838 W/chromium( 8303): [WARNING:ui/gl/angle_platform_impl.cc:39] ProgramGL.cpp:844 (checkLinkStatus): Program link or binary loading failed with no info log.
+01-02 02:10:31.355 E/cr_PartnerBMReader( 8205): ATTENTION: not using partner bookmarks as none were provided
+01-02 02:10:31.361 W/cr_SegmentationPlatform( 8205): Signal type not found: 16
+01-02 02:10:31.998 W/cr_CrashFileManager( 8205): /data/user/0/io.github.rl_realhyper.kite/cache/Crash Reports does not exist or is not a directory
+01-02 02:10:31.998 W/cr_CrashFileManager( 8205): /data/user/0/io.github.rl_realhyper.kite/cache/Crash Reports does not exist or is not a directory
+01-02 02:10:33.441 W/chromium( 8303): [WARNING:ui/gl/angle_platform_impl.cc:39] ProgramGL.cpp:844 (checkLinkStatus): Program link or binary loading failed with no info log.
+01-02 02:10:33.452 W/chromium( 8303): [WARNING:ui/gl/angle_platform_impl.cc:39] ProgramGL.cpp:844 (checkLinkStatus): Program link or binary loading failed with no info log.
+01-02 02:10:33.457 W/chromium( 8303): [WARNING:ui/gl/angle_platform_impl.cc:39] ProgramGL.cpp:844 (checkLinkStatus): Program link or binary loading failed with no info log.
+01-02 02:10:33.465 W/chromium( 8303): [WARNING:ui/gl/angle_platform_impl.cc:39] ProgramGL.cpp:844 (checkLinkStatus): Program link or binary loading failed with no info log.
+01-02 02:10:33.471 W/chromium( 8303): [WARNING:ui/gl/angle_platform_impl.cc:39] ProgramGL.cpp:844 (checkLinkStatus): Program link or binary loading failed with no info log.
+01-02 02:10:33.476 W/chromium( 8303): [WARNING:ui/gl/angle_platform_impl.cc:39] ProgramGL.cpp:844 (checkLinkStatus): Program link or binary loading failed with no info log.
+01-02 02:10:39.341 W/chromium( 8303): [WARNING:ui/gl/angle_platform_impl.cc:39] ProgramGL.cpp:844 (checkLinkStatus): Program link or binary loading failed with no info log.
+01-02 02:10:40.706 W/cr_SegmentationPlatform( 8205): Signal type not found: 16
+01-02 02:10:42.875 E/cr_RecentSearchQueue( 8205): Error restoring recent search from a disk file
+01-02 02:10:43.031 E/cr_CompositorSurfaceMgr( 8205): surfaceDestroyed format : 4
+01-02 02:10:45.578 W/cr_ActivityDispatcher( 8205): CustomTabsIntent#shouldAlwaysUseBrowserUI() = false
+01-02 02:10:45.596 W/cr_PartnerCustomize( 8205): Partner homepage must be HTTP(S) or NewTabPage. Got invalid URL ""
+01-02 02:10:47.781 E/cr_RecentSearchQueue( 8205): Error restoring recent search from a disk file
+01-02 02:10:47.901 E/cr_CompositorSurfaceMgr( 8205): surfaceDestroyed format : 4
+01-02 02:10:50.540 W/cr_ActivityDispatcher( 8205): CustomTabsIntent#shouldAlwaysUseBrowserUI() = false
+01-02 02:10:50.570 W/cr_PartnerCustomize( 8205): Partner homepage must be HTTP(S) or NewTabPage. Got invalid URL ""
+01-02 02:10:52.061 E/cr_IntentUtils( 8205): getInt failed on bundle null
+01-02 02:10:52.809 E/cr_RecentSearchQueue( 8205): Error restoring recent search from a disk file
+01-02 02:10:52.977 E/cr_CompositorSurfaceMgr( 8205): surfaceDestroyed format : 4
+01-02 02:10:55.530 W/cr_ActivityDispatcher( 8205): CustomTabsIntent#shouldAlwaysUseBrowserUI() = false
+01-02 02:10:55.554 W/cr_PartnerCustomize( 8205): Partner homepage must be HTTP(S) or NewTabPage. Got invalid URL ""
+01-02 02:10:57.692 E/cr_RecentSearchQueue( 8205): Error restoring recent search from a disk file
+01-02 02:10:57.817 E/cr_CompositorSurfaceMgr( 8205): surfaceDestroyed format : 4
+01-02 02:11:00.797 W/cr_ActivityDispatcher( 8205): CustomTabsIntent#shouldAlwaysUseBrowserUI() = false
+01-02 02:11:00.835 W/cr_PartnerCustomize( 8205): Partner homepage must be HTTP(S) or NewTabPage. Got invalid URL ""
+01-02 02:11:02.817 E/cr_RecentSearchQueue( 8205): Error restoring recent search from a disk file
+01-02 02:11:03.008 E/cr_CompositorSurfaceMgr( 8205): surfaceDestroyed format : 4
+01-02 02:11:05.639 W/cr_ActivityDispatcher( 8205): CustomTabsIntent#shouldAlwaysUseBrowserUI() = false
+01-02 02:11:05.679 W/cr_PartnerCustomize( 8205): Partner homepage must be HTTP(S) or NewTabPage. Got invalid URL ""
+01-02 02:11:07.676 E/cr_RecentSearchQueue( 8205): Error restoring recent search from a disk file
+01-02 02:11:07.849 E/cr_CompositorSurfaceMgr( 8205): surfaceDestroyed format : 4
+01-02 02:11:10.514 W/cr_ActivityDispatcher( 8205): CustomTabsIntent#shouldAlwaysUseBrowserUI() = false
+01-02 02:11:10.530 W/cr_PartnerCustomize( 8205): Partner homepage must be HTTP(S) or NewTabPage. Got invalid URL ""
+01-02 02:11:12.690 E/cr_RecentSearchQueue( 8205): Error restoring recent search from a disk file
+01-02 02:11:12.831 E/cr_CompositorSurfaceMgr( 8205): surfaceDestroyed format : 4
+01-02 02:11:15.477 W/cr_ActivityDispatcher( 8205): CustomTabsIntent#shouldAlwaysUseBrowserUI() = false
+01-02 02:11:15.482 W/cr_PartnerCustomize( 8205): Partner homepage must be HTTP(S) or NewTabPage. Got invalid URL ""
+01-02 02:11:17.918 E/cr_RecentSearchQueue( 8205): Error restoring recent search from a disk file
+01-02 02:11:18.051 E/cr_CompositorSurfaceMgr( 8205): surfaceDestroyed format : 4
+01-02 02:11:20.601 W/cr_ActivityDispatcher( 8205): CustomTabsIntent#shouldAlwaysUseBrowserUI() = false
+01-02 02:11:20.631 W/cr_PartnerCustomize( 8205): Partner homepage must be HTTP(S) or NewTabPage. Got invalid URL ""
+01-02 02:11:22.974 E/cr_RecentSearchQueue( 8205): Error restoring recent search from a disk file
+01-02 02:11:23.074 E/cr_CompositorSurfaceMgr( 8205): surfaceDestroyed format : 4
+01-02 02:11:25.779 W/cr_ActivityDispatcher( 8205): CustomTabsIntent#shouldAlwaysUseBrowserUI() = false
+01-02 02:11:25.799 W/cr_PartnerCustomize( 8205): Partner homepage must be HTTP(S) or NewTabPage. Got invalid URL ""
+01-02 02:11:28.185 E/cr_CompositorSurfaceMgr( 8205): surfaceDestroyed format : 4
+01-02 02:11:28.254 E/cr_RecentSearchQueue( 8205): Error restoring recent search from a disk file
+01-02 02:11:30.778 W/cr_ActivityDispatcher( 8205): CustomTabsIntent#shouldAlwaysUseBrowserUI() = false
+01-02 02:11:30.796 W/cr_PartnerCustomize( 8205): Partner homepage must be HTTP(S) or NewTabPage. Got invalid URL ""
+01-02 02:11:32.956 E/cr_RecentSearchQueue( 8205): Error restoring recent search from a disk file
+01-02 02:11:33.066 E/cr_CompositorSurfaceMgr( 8205): surfaceDestroyed format : 4
+01-02 02:11:35.695 W/cr_ActivityDispatcher( 8205): CustomTabsIntent#shouldAlwaysUseBrowserUI() = false
+01-02 02:11:35.722 W/cr_PartnerCustomize( 8205): Partner homepage must be HTTP(S) or NewTabPage. Got invalid URL ""
+01-02 02:11:37.809 E/chromium( 8205): [ERROR:net/url_request/url_request.cc:691] Block URL in URLRequest: https://t0.95tat1c.qjz9zk/faviconV2?client=chrome&nfrp=2&check_seen=true&size=64&min_size=16&max_size=256&fallback_opts=TYPE,SIZE,URL&url=https://duckduckgo.com/
+01-02 02:11:37.810 E/chromium( 8205): [ERROR:net/url_request/trk_protocol_handler.cc:17] Blocked URL in TrkProtocolHandler: trk:https://t0.95tat1c.qjz9zk/faviconV2?client=chrome&nfrp=2&check_seen=true&size=64&min_size=16&max_size=256&fallback_opts=TYPE,SIZE,URL&url=https://duckduckgo.com/
+01-02 02:11:37.810 E/chromium( 8205): [ERROR:net/url_request/url_request.cc:691] Block URL in URLRequest: https://t0.95tat1c.qjz9zk/faviconV2?client=chrome&nfrp=2&check_seen=true&size=64&min_size=16&max_size=256&fallback_opts=TYPE,SIZE,URL&url=https://search.brave.com/
+01-02 02:11:37.811 E/chromium( 8205): [ERROR:net/url_request/trk_protocol_handler.cc:17] Blocked URL in TrkProtocolHandler: trk:https://t0.95tat1c.qjz9zk/faviconV2?client=chrome&nfrp=2&check_seen=true&size=64&min_size=16&max_size=256&fallback_opts=TYPE,SIZE,URL&url=https://search.brave.com/
+01-02 02:11:37.811 E/chromium( 8205): [ERROR:net/url_request/url_request.cc:691] Block URL in URLRequest: https://t0.95tat1c.qjz9zk/faviconV2?client=chrome&nfrp=2&check_seen=true&size=64&min_size=16&max_size=256&fallback_opts=TYPE,SIZE,URL&url=https://www.startpage.com/
+01-02 02:11:37.811 E/chromium( 8205): [ERROR:net/url_request/trk_protocol_handler.cc:17] Blocked URL in TrkProtocolHandler: trk:https://t0.95tat1c.qjz9zk/faviconV2?client=chrome&nfrp=2&check_seen=true&size=64&min_size=16&max_size=256&fallback_opts=TYPE,SIZE,URL&url=https://www.startpage.com/
+01-02 02:11:37.811 E/chromium( 8205): [ERROR:net/url_request/url_request.cc:691] Block URL in URLRequest: https://t0.95tat1c.qjz9zk/faviconV2?client=chrome&nfrp=2&check_seen=true&size=64&min_size=16&max_size=256&fallback_opts=TYPE,SIZE,URL&url=https://www.mojeek.com/
+01-02 02:11:37.811 E/chromium( 8205): [ERROR:net/url_request/trk_protocol_handler.cc:17] Blocked URL in TrkProtocolHandler: trk:https://t0.95tat1c.qjz9zk/faviconV2?client=chrome&nfrp=2&check_seen=true&size=64&min_size=16&max_size=256&fallback_opts=TYPE,SIZE,URL&url=https://www.mojeek.com/
+01-02 02:11:37.930 E/cr_RecentSearchQueue( 8205): Error restoring recent search from a disk file
+01-02 02:11:38.065 E/cr_CompositorSurfaceMgr( 8205): surfaceDestroyed format : 4
+01-02 02:11:40.977 W/cr_ActivityDispatcher( 8205): CustomTabsIntent#shouldAlwaysUseBrowserUI() = false
+01-02 02:11:40.994 W/cr_PartnerCustomize( 8205): Partner homepage must be HTTP(S) or NewTabPage. Got invalid URL ""

@@ -1,0 +1,140 @@
+[
+ {
+  "name": "The app installs",
+  "ok": true,
+  "untestable": false,
+  "detail": "Performing Streamed Install\nSuccess"
+ },
+ {
+  "name": "The app opens",
+  "ok": true,
+  "untestable": false,
+  "detail": "Welcome to Kite · A calm browser that keeps what you do to yourself. · Nothing is sent about you · No usage stats, no crash reports, no account. · Shield is on · Ads and trackers are blocked, and tracking is cleaned out of links. · Harder to recognise · Sites get slightly different details, so they "
+ },
+ {
+  "name": "A long press opens a menu, round 1",
+  "ok": true,
+  "untestable": false,
+  "detail": "Clouds explained · 10.0.2.2:8099/clouds · Open in new tab · Open in new tab in group · Open in private tab · Preview page · Copy link address · Copy link text · Download link · Add to reading list · Share link"
+ },
+ {
+  "name": "The site info opens, round 1",
+  "ok": true,
+  "untestable": false,
+  "detail": "10.0.2.2:8099 · Connection is not secure · You should not enter any sensitive information on this site (for example, passwords or credit cards), because it could be stolen by attackers. Learn more · Cookies and site data · Third-party cookies blocked · Permissions · Intrusive ads blocked"
+ },
+ {
+  "name": "A long press opens a menu, round 2",
+  "ok": true,
+  "untestable": false,
+  "detail": "Clouds explained · 10.0.2.2:8099/clouds · Open in new tab · Open in new tab in group · Open in private tab · Preview page · Copy link address · Copy link text · Download link · Add to reading list · Share link"
+ },
+ {
+  "name": "The site info opens, round 2",
+  "ok": true,
+  "untestable": false,
+  "detail": "10.0.2.2:8099 · Connection is not secure · You should not enter any sensitive information on this site (for example, passwords or credit cards), because it could be stolen by attackers. Learn more · Cookies and site data · Third-party cookies blocked · Permissions · Intrusive ads blocked"
+ },
+ {
+  "name": "A long press opens a menu, round 3",
+  "ok": true,
+  "untestable": false,
+  "detail": "Clouds explained · 10.0.2.2:8099/clouds · Open in new tab · Open in new tab in group · Open in private tab · Preview page · Copy link address · Copy link text · Download link · Add to reading list · Share link"
+ },
+ {
+  "name": "The site info opens, round 3",
+  "ok": true,
+  "untestable": false,
+  "detail": "10.0.2.2:8099 · Connection is not secure · You should not enter any sensitive information on this site (for example, passwords or credit cards), because it could be stolen by attackers. Learn more · Cookies and site data · Third-party cookies blocked · Permissions · Intrusive ads blocked"
+ },
+ {
+  "name": "The settings row \"theme\" opens",
+  "ok": true,
+  "untestable": false,
+  "detail": "org.chromium.chrome.browser.settings.SettingsActivity: Navigate up · Theme · Help · System default · Turn on dark theme when your device’s dark theme is on · Light · Dark · Pure black dark theme · Black instead of deep blue. Saves battery on OLED screens. · OFF · New photo every day · Shows a photo "
+ },
+ {
+  "name": "The settings row \"homepage\" opens",
+  "ok": true,
+  "untestable": false,
+  "detail": "org.chromium.chrome.browser.settings.SettingsActivity: Navigate up · Homepage · Help · On · ON · Open this page · Kite’s homepage · Enter custom web address"
+ },
+ {
+  "name": "The settings row \"address-bar\" opens",
+  "ok": true,
+  "untestable": false,
+  "detail": "org.chromium.chrome.browser.settings.SettingsActivity: Navigate up · Address bar · Help · Address bar currently on bottom · You can also touch and hold the address bar to change the position. · Top · Bottom"
+ },
+ {
+  "name": "The settings row \"toolbar-shortcut\" opens",
+  "ok": true,
+  "untestable": false,
+  "detail": "org.chromium.chrome.browser.settings.SettingsActivity: Navigate up · Toolbar shortcut · Help · Edit toolbar shortcut · Toolbar shortcut · OFF · Based on your usage · Current recommendation:  New tab · New tab · Only available for small windows · Share this page · Voice search · Translate · Add to bo"
+ },
+ {
+  "name": "The settings row \"tabs\" opens",
+  "ok": true,
+  "untestable": false,
+  "detail": "org.chromium.chrome.browser.settings.SettingsActivity: Navigate up · Tabs and tab groups · Help · Move to inactive section · After 21 days inactive · Automatically open tab groups from other devices · OFF"
+ },
+ {
+  "name": "The settings row \"clear-data\" opens",
+  "ok": true,
+  "untestable": false,
+  "detail": "org.chromium.chrome.browser.settings.SettingsActivity: Navigate up · Delete browsing data · Help · Time range · Last hour · Browsing history · None · Cookies and site data · None · Cached images and files · Less than 1 MB. Some sites may load more slowly on your next visit. · Tabs · 2 tabs on this d"
+ },
+ {
+  "name": "The settings row \"sites\" opens",
+  "ok": true,
+  "untestable": false,
+  "detail": "org.chromium.chrome.browser.settings.SettingsActivity: Navigate up · Site settings · Help · All sites · Permissions · Location · Ask first · Camera · Not allowed · Microphone · Not allowed · Notifications · Ask first · Embedded content · Ask first · Motion sensors · Allowed · NFC devices · Ask first"
+ },
+ {
+  "name": "The settings row \"privacy\" opens",
+  "ok": true,
+  "untestable": false,
+  "detail": "org.chromium.chrome.browser.settings.SettingsActivity: Navigate up · Privacy and security · Help · Privacy · Delete browsing data · Delete history, cookies, site data, cache… · Third-party cookies · Third-party cookies are blocked · Send a “Do Not Track” request · Off · Preload pages · No preloading"
+ },
+ {
+  "name": "The settings row \"languages\" opens",
+  "ok": true,
+  "untestable": false,
+  "detail": "org.chromium.chrome.browser.settings.SettingsActivity: Navigate up · Languages · Help · Kite’s language · Current device language · English (United States) · Preferred languages · Let websites know the languages you speak. They’ll show content in those languages, when possible. · English (United Sta"
+ },
+ {
+  "name": "The settings row \"downloads\" opens",
+  "ok": true,
+  "untestable": false,
+  "detail": "org.chromium.chrome.browser.settings.SettingsActivity: Navigate up · Downloads · Help · Download location · Downloads /storage/emulated/0/Android/data/io.github.rl_realhyper.kite/files/Download · Ask where to save files · On · ON · Automatically open PDFs · Off · OFF"
+ },
+ {
+  "name": "The settings row \"accessibility\" opens",
+  "ok": true,
+  "untestable": false,
+  "detail": "org.chromium.chrome.browser.settings.SettingsActivity: Navigate up · Accessibility · Help · Default zoom · Make text and images larger or smaller for all sites you visit · 100 % · Decrease zoom · Increase zoom · Preview · The Wonderful Wizard of Oz · Chapter 11: The Wonderful Emerald City of Oz · Ev"
+ },
+ {
+  "name": "The settings row \"all\" opens",
+  "ok": true,
+  "untestable": false,
+  "detail": "org.chromium.chrome.browser.settings.SettingsActivity: Navigate up · Settings · Help · Search settings · Search settings · Basics · Search engine · DuckDuckGo · Show suggestions as you type · Address bar · Bottom · Privacy and security · Safety check · Default browser · Autofill and passwords · Adva"
+ },
+ {
+  "name": "The app itself never crashed",
+  "ok": true,
+  "untestable": false,
+  "detail": "0 times"
+ },
+ {
+  "name": "Kite always answered",
+  "ok": true,
+  "untestable": false,
+  "detail": ""
+ },
+ {
+  "name": "No page crashed",
+  "ok": true,
+  "untestable": false,
+  "detail": "0 page crashes"
+ }
+]

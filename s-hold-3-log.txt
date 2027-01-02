@@ -1,0 +1,11 @@
+01-02 02:10:09.181 W/WindowManager( 1967): removeWindowToken: Attempted to remove non-existing token: android.os.Binder@3732e12
+01-02 02:10:10.451 D/EGL_emulation( 7134): eglMakeCurrent: 0x753a86fe4cc0: ver 3 1 (tinfo 0x753ad65bade0)
+01-02 02:10:10.467 E/InputDispatcher( 1967): Window handle Window{6ae864f u0 io.github.rl_realhyper.kite/org.chromium.chrome.browser.ChromeTabbedActivity} has no registered input channel
+01-02 02:10:10.606 D/EGL_emulation( 7134): eglMakeCurrent: 0x753a86fe4cc0: ver 3 1 (tinfo 0x753ad65bade0)
+01-02 02:10:13.114 D/EGL_emulation( 7134): eglMakeCurrent: 0x753a86fe4cc0: ver 3 1 (tinfo 0x753ad65bade0)
+01-02 02:10:13.781 D/EGL_emulation( 7134): eglMakeCurrent: 0x753a86fe4cc0: ver 3 1 (tinfo 0x753ad65bade0)
+01-02 02:10:16.484 W/WindowManager( 1967): removeWindowToken: Attempted to remove non-existing token: android.os.Binder@fa61eca
+01-02 02:10:17.331 D/EGL_emulation( 7134): eglMakeCurrent: 0x753a86fe4cc0: ver 3 1 (tinfo 0x753ad65bade0)
+01-02 02:10:17.365 D/EGL_emulation( 7134): eglMakeCurrent: 0x753a86fe4cc0: ver 3 1 (tinfo 0x753ad65bade0)
+01-02 02:10:17.381 E/InputDispatcher( 1967): Window handle Window{9bd7cf5 u0 io.github.rl_realhyper.kite/org.chromium.chrome.browser.ChromeTabbedActivity} has no registered input channel
+01-02 02:10:17.496 D/EGL_emulation( 7134): eglMakeCurrent: 0x753a86fe4cc0: ver 3 1 (tinfo 0x753ad65bade0)

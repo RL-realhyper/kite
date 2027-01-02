@@ -1,0 +1,12 @@
+01-02 02:10:16.484 W/WindowManager( 1967): removeWindowToken: Attempted to remove non-existing token: android.os.Binder@fa61eca
+01-02 02:10:17.331 D/EGL_emulation( 7134): eglMakeCurrent: 0x753a86fe4cc0: ver 3 1 (tinfo 0x753ad65bade0)
+01-02 02:10:17.365 D/EGL_emulation( 7134): eglMakeCurrent: 0x753a86fe4cc0: ver 3 1 (tinfo 0x753ad65bade0)
+01-02 02:10:17.381 E/InputDispatcher( 1967): Window handle Window{9bd7cf5 u0 io.github.rl_realhyper.kite/org.chromium.chrome.browser.ChromeTabbedActivity} has no registered input channel
+01-02 02:10:17.496 D/EGL_emulation( 7134): eglMakeCurrent: 0x753a86fe4cc0: ver 3 1 (tinfo 0x753ad65bade0)
+01-02 02:10:19.477 W/WindowManager( 1967): removeWindowToken: Attempted to remove non-existing token: android.os.Binder@f70bc21
+01-02 02:10:20.780 W/WindowManager( 1967): removeWindowToken: Attempted to remove non-existing token: android.os.Binder@66f101b
+01-02 02:10:21.037 V/PhoneWindow( 7134): addContentView does not support content transitions
+01-02 02:10:21.155 D/EGL_emulation( 7134): eglMakeCurrent: 0x753a86fe4cc0: ver 3 1 (tinfo 0x753ad65bade0)
+01-02 02:10:21.931 D/EGL_emulation( 7134): eglMakeCurrent: 0x753a86fe4cc0: ver 3 1 (tinfo 0x753ad65bade0)
+01-02 02:10:22.798 D/EGL_emulation( 7134): eglMakeCurrent: 0x753a86fe4cc0: ver 3 1 (tinfo 0x753ad65bade0)
+01-02 02:10:25.139 W/WindowManager( 1967): removeWindowToken: Attempted to remove non-existing token: android.os.Binder@4a971a6
