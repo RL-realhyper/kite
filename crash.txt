@@ -1,0 +1,4 @@
+--------- beginning of crash
+01-02 02:08:33.166   258   258 F libc    : Unwind request: crash_dump helper failed to exec, or was killed
+01-02 02:13:25.542   258   258 F libc    : Unwind request: crash_dump helper failed to exec, or was killed
+01-02 02:16:30.681   258   258 F libc    : Unwind request: crash_dump helper failed to exec, or was killed

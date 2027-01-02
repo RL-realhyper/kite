@@ -1,0 +1,55 @@
+Phone: Android 16, sdk_gphone64_x86_64, x86_64,arm64-v8a
+
+Root: true
+
+Android said that Kite isn’t responding; pressed Wait
+
+1-first-start: Welcome to Kite · A calm browser that keeps what you do to yourself. · Nothing is sent about you · No usage stats, no crash reports, no account. · Shield is on · Ads and trackers are blocked, and tracking is cleaned out of links. · Harder to recognise · Sites get slightly different details, so they can’t easily follow you. · 1 of 3 · Next
+
+Android said that Kite isn’t responding; pressed Wait
+
+Pressed Next
+
+Android said that Kite isn’t responding; pressed Wait
+
+2-start-1: Getting around · The address bar sits at the bottom, close to your thumb. · Swipe it sideways · Moves to the tab next door. · Pull it up · Shows all your tabs. · On a tablet · Your tabs sit in a sidebar. The button next to Back hides it and brings it back. · 2 of 3 · Back · Next
+
+Android said that Kite isn’t responding; pressed Wait
+
+Pressed Next
+
+Android said that Kite isn’t responding; pressed Wait
+
+2-start-2: Pick a search engine · You can change this at any time in Settings. · DuckDuckGo · Brave Search · Startpage · Mojeek · Show suggestions as you type · What you type in the address bar goes to the search engine you picked. Never in private tabs. · 3 of 3 · Back · Start browsing
+
+Android said that Kite isn’t responding; pressed Wait
+
+Pressed Start browsing
+
+Android said that Kite isn’t responding; pressed Wait
+
+Android said that Kite isn’t responding; pressed Wait
+
+2-start-3: Personal · 1 tab · 1 · 0 private tabs · 0
+
+Android said that Kite isn’t responding; pressed Wait
+
+Android said that Kite isn’t responding; pressed Wait
+
+Round 11: Got IOException performing flipjava.io.IOException: write failed: EINVAL (Invalid argument) // Injection Failed Events injected: 3000 ## Network stats: elapsed time=183209ms (0ms mobile, 0ms wifi, 183209ms not connected)
+
+Round 23: 
+
+Round 42: // Injection Failed // Injection Failed Events injected: 3000 ## Network stats: elapsed time=195304ms (0ms mobile, 0ms wifi, 195304ms not connected)
+
+Round 77: Got IOException performing flipjava.io.IOException: write failed: EINVAL (Invalid argument) // Injection Failed Events injected: 3000 ## Network stats: elapsed time=220764ms (0ms mobile, 0ms wifi, 220764ms not connected)
+
+Status bar at the end {"bar":36,"hole":0}
+
+Time per step
+29 s The app opens
+88 s The first start can be finished
+218 s Wild tapping, round 11
+274 s Wild tapping, round 23
+247 s Wild tapping, round 42
+248 s Wild tapping, round 77
