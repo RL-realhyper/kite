@@ -1,0 +1,177 @@
+01-02 01:59:36.741 W/Monkey  ( 3656): args: [-p, io.github.rl_realhyper.kite, --pct-syskeys, 0, -c, android.intent.category.LAUNCHER, 1]
+01-02 01:59:36.805 W/Monkey  ( 3656):  arg: "io.github.rl_realhyper.kite"
+01-02 01:59:36.805 W/Monkey  ( 3656): data="io.github.rl_realhyper.kite"
+01-02 01:59:37.810 W/_realhyper.kite( 3674): Unexpected CPU variant for x86: x86_64.
+01-02 01:59:37.810 W/_realhyper.kite( 3674): Known variants: atom, sandybridge, silvermont, goldmont, goldmont-plus, goldmont-without-sha-xsaves, tremont, kabylake, alderlake, default
+01-02 01:59:39.476 W/cr_ActivityDispatcher( 3674): CustomTabsIntent#shouldAlwaysUseBrowserUI() = false
+01-02 01:59:39.565 W/cr_ActivityDispatcher( 3674): CustomTabsIntent#shouldAlwaysUseBrowserUI() = false
+01-02 01:59:39.724 W/cr_tabmodel( 3674): Starting to perform legacy migration.
+01-02 01:59:39.725 W/cr_tabmodel( 3674): Finished performing legacy migration.
+01-02 01:59:39.725 W/cr_tabmodel( 3674): Starting to perform multi-instance migration.
+01-02 01:59:39.813 W/cr_ActivityDispatcher( 3674): CustomTabsIntent#shouldAlwaysUseBrowserUI() = false
+01-02 01:59:39.833 W/cr_tabmodel( 3674): Finished performing multi-instance migration.
+01-02 01:59:39.835 W/cr_PartnerCustomize( 3674): Partner homepage must be HTTP(S) or NewTabPage. Got invalid URL ""
+01-02 01:59:41.166 W/per.kite_zygote( 3749): Waiting for a thread to finish unregistering
+01-02 01:59:41.259 W/BackupManagerService(  681): [UserID:0] dataChanged but no participant pkg='io.github.rl_realhyper.kite' uid=10216
+01-02 01:59:41.292 W/BackupManagerService(  681): [UserID:0] dataChanged but no participant pkg='io.github.rl_realhyper.kite' uid=10216
+01-02 01:59:41.295 W/BackupManagerService(  681): [UserID:0] dataChanged but no participant pkg='io.github.rl_realhyper.kite' uid=10216
+01-02 01:59:41.641 W/cr_media( 3674): BLUETOOTH_CONNECT permission is missing.
+01-02 01:59:41.642 W/cr_media( 3674): getBluetoothAdapter() requires BLUETOOTH permission
+01-02 01:59:41.642 W/cr_media( 3674): registerBluetoothIntentsIfNeeded: Requires BLUETOOTH permission
+01-02 01:59:42.821 W/PackageConfigPersister(  681): App-specific configuration not found for packageName: io.github.rl_realhyper.kite and userId: 0
+01-02 01:59:46.407 W/PackageConfigPersister(  681): App-specific configuration not found for packageName: io.github.rl_realhyper.kite and userId: 0
+01-02 01:59:47.783 W/PackageConfigPersister(  681): App-specific configuration not found for packageName: io.github.rl_realhyper.kite and userId: 0
+01-02 01:59:48.884 W/cr_SegmentationPlatform( 3674): Signal type not found: 16
+01-02 01:59:53.170 W/chromium( 3922): [WARNING:viz_main_impl.cc(85)] VizNullHypothesis is disabled (not a warning)
+01-02 01:59:53.226 W/chromium( 4144): [WARNING:runtime_features.cc(560)] Fenced frames cannot be enabled in this configuration. Use --enable-features=FencedFrames instead.
+01-02 01:59:53.226 W/chromium( 4144): [WARNING:runtime_features.cc(585)] Topics cannot be enabled in this configuration. Use --enable-features=BrowsingTopics in addition.
+01-02 01:59:53.226 W/chromium( 4144): [WARNING:runtime_features.cc(606)] SharedStorage cannot be enabled in this configuration. Use --enable-features=SharedStorageAPI in addition.
+01-02 01:59:55.979 W/chbox:googleapp( 3922): Long monitor contention with owner Blocking Thread #1 (4001) at org.chromium.base.ApkInfo org.chromium.base.ApkInfo.a()(:com.google.android.gms.dynamite_cronetdynamite@252635038@25.26.35 (260800-0):19) waiters=0 in org.chromium.base.ApkInfo org.chromium.base.ApkInfo.a() for 164ms
+01-02 01:59:56.393 W/chbox:googleapp( 3922): Verification of void org.chromium.net.impl.CronetUrlRequest.onReadCompleted(java.nio.ByteBuffer, int, int, int, long) took 142.300ms (407.59 bytecodes/s) (0B arena alloc)
+01-02 01:59:56.437 W/chromium( 3922): [0102/015956.437653:WARNING:components/cronet/url_request_context_config.cc:769] Unrecognized Cronet experimental option "enable_telemetry" with params "false
+01-02 01:59:56.437 W/chromium( 3922): 
+01-02 01:59:56.865 W/cr_AWNetworkFetcherTask( 4395): IOException during downloadToFile.
+01-02 01:59:56.865 W/cr_AWNetworkFetcherTask( 4395): java.io.IOException: Cleartext HTTP traffic to edgedl.me.gvt1.com not permitted
+01-02 01:59:56.865 W/cr_AWNetworkFetcherTask( 4395): 	at com.android.okhttp.HttpHandler$CleartextURLFilter.checkURLPermitted(HttpHandler.java:127)
+01-02 01:59:56.865 W/cr_AWNetworkFetcherTask( 4395): 	at com.android.okhttp.internal.huc.HttpURLConnectionImpl.execute(HttpURLConnectionImpl.java:462)
+01-02 01:59:56.865 W/cr_AWNetworkFetcherTask( 4395): 	at com.android.okhttp.internal.huc.HttpURLConnectionImpl.getResponse(HttpURLConnectionImpl.java:411)
+01-02 01:59:56.865 W/cr_AWNetworkFetcherTask( 4395): 	at com.android.okhttp.internal.huc.HttpURLConnectionImpl.getResponseCode(HttpURLConnectionImpl.java:542)
+01-02 01:59:56.865 W/cr_AWNetworkFetcherTask( 4395): 	at org.chromium.android_webview.nonembedded.NetworkFetcherTask.download(chromium-TrichromeWebViewGoogle6432.aab-stable-694313738:58)
+01-02 01:59:57.060 E/chromium( 4395): [0102/015957.059984:ERROR:aw_component_update_service.cc(285)] No directory found for component llkgjffcdpffmhiakmfcdcblohccpfmo
+01-02 02:00:10.535 W/PackageConfigPersister(  681): App-specific configuration not found for packageName: io.github.rl_realhyper.kite and userId: 0
+01-02 02:00:17.371 W/ActivityTaskManager(  681): Force removing ActivityRecord{30314020 u0 io.github.rl_realhyper.kite/com.google.android.apps.chrome.Main t8 f}}: app died, no saved state
+01-02 02:00:17.405 W/InputDispatcher(  681): channel '6909487 io.github.rl_realhyper.kite/com.google.android.apps.chrome.Main' ~ Consumer closed input channel or an error occurred.  events=0x9
+01-02 02:00:17.406 E/InputDispatcher(  681): channel '6909487 io.github.rl_realhyper.kite/com.google.android.apps.chrome.Main' ~ Channel is unrecoverably broken and will be disposed!
+01-02 02:00:17.622 W/ActivityTaskManager(  681): Unable to send transaction to client proc io.github.rl_realhyper.kite: no app thread
+01-02 02:00:18.445 W/_realhyper.kite( 4939): Unexpected CPU variant for x86: x86_64.
+01-02 02:00:18.445 W/_realhyper.kite( 4939): Known variants: atom, sandybridge, silvermont, goldmont, goldmont-plus, goldmont-without-sha-xsaves, tremont, kabylake, alderlake, default
+01-02 02:00:18.787 W/ActivityTaskManager(  681): Unable to send transaction to client proc io.github.rl_realhyper.kite: no app thread
+01-02 02:00:18.796 W/cr_ActivityDispatcher( 4939): CustomTabsIntent#shouldAlwaysUseBrowserUI() = false
+01-02 02:00:18.801 W/cr_PartnerCustomize( 4939): Partner homepage must be HTTP(S) or NewTabPage. Got invalid URL ""
+01-02 02:00:18.801 W/cr_ActivityDispatcher( 4939): CustomTabsIntent#shouldAlwaysUseBrowserUI() = false
+01-02 02:00:19.364 W/cr_ActivityDispatcher( 4939): CustomTabsIntent#shouldAlwaysUseBrowserUI() = false
+01-02 02:00:19.482 W/cr_ActivityDispatcher( 4939): CustomTabsIntent#shouldAlwaysUseBrowserUI() = false
+01-02 02:00:20.100 W/cr_ActivityDispatcher( 4939): CustomTabsIntent#shouldAlwaysUseBrowserUI() = false
+01-02 02:00:21.076 W/ActivityTaskManager(  681): Unable to send transaction to client proc io.github.rl_realhyper.kite: no app thread
+01-02 02:00:21.272 W/WindowManager(  681): Exception thrown during dispatchAppVisibility Window{6909487 u0 io.github.rl_realhyper.kite/com.google.android.apps.chrome.Main EXITING}
+01-02 02:00:22.661 W/cr_media( 4939): BLUETOOTH_CONNECT permission is missing.
+01-02 02:00:22.683 W/cr_media( 4939): getBluetoothAdapter() requires BLUETOOTH permission
+01-02 02:00:22.683 W/cr_media( 4939): registerBluetoothIntentsIfNeeded: Requires BLUETOOTH permission
+01-02 02:00:22.698 W/cr_tabmodel( 4939): Failed to restore TabState and not reparenting; creating Tab with last known URL.
+01-02 02:00:23.053 E/chromium( 4939): [ERROR:components/segmentation_platform/internal/execution/processing/feature_processor_state.cc:44] Processing error occured: model EphemeralHomeModuleBackend failed with CustomInputError, message: The model expects an input 'is_eligible_to_history_opt_in' which wasn't found in the input context.
+01-02 02:00:23.053 E/chromium( 4939): [ERROR:components/segmentation_platform/internal/execution/processing/feature_processor_state.cc:44] Processing error occured: model EphemeralHomeModuleBackend failed with CustomInputError, message: 
+01-02 02:00:23.053 E/chromium( 4939): [ERROR:components/segmentation_platform/internal/execution/processing/feature_processor_state.cc:44] Processing error occured: model EphemeralHomeModuleBackend failed with CustomInputError, message: 
+01-02 02:00:23.656 W/PackageConfigPersister(  681): App-specific configuration not found for packageName: io.github.rl_realhyper.kite and userId: 0
+01-02 02:00:25.407 W/PackageConfigPersister(  681): App-specific configuration not found for packageName: io.github.rl_realhyper.kite and userId: 0
+01-02 02:00:26.118 W/chromium( 5013): [WARNING:ui/gl/angle_platform_impl.cc:39] ProgramGL.cpp:844 (checkLinkStatus): Program link or binary loading failed with no info log.
+01-02 02:00:27.625 W/cr_SegmentationPlatform( 4939): Signal type not found: 16
+01-02 02:00:28.319 E/cr_PartnerBMReader( 4939): ATTENTION: not using partner bookmarks as none were provided
+01-02 02:00:28.467 W/Monkey  ( 5136): args: [-p, io.github.rl_realhyper.kite, -s, 11, --throttle, 60, --pct-syskeys, 0, --pct-anyevent, 0, --pct-appswitch, 4, --ignore-crashes, --ignore-timeouts, --ignore-security-exceptions, 3000]
+01-02 02:00:28.530 W/Monkey  ( 5136):  arg: "io.github.rl_realhyper.kite"
+01-02 02:00:28.530 W/Monkey  ( 5136): data="io.github.rl_realhyper.kite"
+01-02 02:00:30.558 W/InputDispatcher(  681): Waiting because no window has focus but ActivityRecord{156417236 u0 io.github.rl_realhyper.kite/org.chromium.chrome.browser.ChromeTabbedActivity t10} may eventually add a window when it finishes starting up. Will wait for 5000ms
+01-02 02:00:30.737 W/InputDispatcher(  681): Dispatching key to ccf4144 io.github.rl_realhyper.kite/org.chromium.chrome.browser.ChromeTabbedActivity even though there are other unprocessed events
+01-02 02:00:31.324 W/InputDispatcher(  681): Dispatching key to ccf4144 io.github.rl_realhyper.kite/org.chromium.chrome.browser.ChromeTabbedActivity even though there are other unprocessed events
+01-02 02:00:31.833 W/InputDispatcher(  681): Dispatching key to ccf4144 io.github.rl_realhyper.kite/org.chromium.chrome.browser.ChromeTabbedActivity even though there are other unprocessed events
+01-02 02:00:32.718 W/InputDispatcher(  681): Dispatching key to ccf4144 io.github.rl_realhyper.kite/org.chromium.chrome.browser.ChromeTabbedActivity even though there are other unprocessed events
+01-02 02:00:33.178 W/PackageConfigPersister(  681): App-specific configuration not found for packageName: io.github.rl_realhyper.kite and userId: 0
+01-02 02:00:33.242 W/InputDispatcher(  681): Not creating InputTarget for ccf4144 io.github.rl_realhyper.kite/org.chromium.chrome.browser.ChromeTabbedActivity, no input channel
+01-02 02:00:33.389 W/InputDispatcher(  681): Not creating InputTarget for ccf4144 io.github.rl_realhyper.kite/org.chromium.chrome.browser.ChromeTabbedActivity, no input channel
+01-02 02:00:33.396 W/InputDispatcher(  681): Not creating InputTarget for ccf4144 io.github.rl_realhyper.kite/org.chromium.chrome.browser.ChromeTabbedActivity, no input channel
+01-02 02:00:33.956 W/PackageConfigPersister(  681): App-specific configuration not found for packageName: io.github.rl_realhyper.kite and userId: 0
+01-02 02:00:36.065 W/InputDispatcher(  681): Waiting because no window has focus but ActivityRecord{156417236 u0 io.github.rl_realhyper.kite/org.chromium.chrome.browser.ChromeTabbedActivity t10} may eventually add a window when it finishes starting up. Will wait for 5000ms
+01-02 02:00:36.376 W/InputDispatcher(  681): Dispatching key to dd27551 io.github.rl_realhyper.kite/org.chromium.chrome.browser.ChromeTabbedActivity even though there are other unprocessed events
+01-02 02:00:36.611 W/PackageConfigPersister(  681): App-specific configuration not found for packageName: io.github.rl_realhyper.kite and userId: 0
+01-02 02:00:36.897 W/InputEventReceiver( 4939): Failed to send outbound event on channel 'dd27551 io.github.rl_realhyper.kite/org.chromium.chrome.browser.ChromeTabbedActivity'.  status=DEAD_OBJECT(-32)
+01-02 02:00:36.901 W/InputDispatcher(  681): Not creating InputTarget for dd27551 io.github.rl_realhyper.kite/org.chromium.chrome.browser.ChromeTabbedActivity, no input channel
+01-02 02:00:36.902 W/InputDispatcher(  681): Not creating InputTarget for dd27551 io.github.rl_realhyper.kite/org.chromium.chrome.browser.ChromeTabbedActivity, no input channel
+01-02 02:00:36.973 W/InputDispatcher(  681): Not creating InputTarget for dd27551 io.github.rl_realhyper.kite/org.chromium.chrome.browser.ChromeTabbedActivity, no input channel
+01-02 02:00:36.988 W/InputDispatcher(  681): Not creating InputTarget for dd27551 io.github.rl_realhyper.kite/org.chromium.chrome.browser.ChromeTabbedActivity, no input channel
+01-02 02:00:36.991 W/InputDispatcher(  681): Not creating InputTarget for dd27551 io.github.rl_realhyper.kite/org.chromium.chrome.browser.ChromeTabbedActivity, no input channel
+01-02 02:00:36.995 W/InputDispatcher(  681): Not creating InputTarget for dd27551 io.github.rl_realhyper.kite/org.chromium.chrome.browser.ChromeTabbedActivity, no input channel
+01-02 02:00:37.016 W/InputDispatcher(  681): Not creating InputTarget for dd27551 io.github.rl_realhyper.kite/org.chromium.chrome.browser.ChromeTabbedActivity, no input channel
+01-02 02:00:37.021 W/InputDispatcher(  681): Not creating InputTarget for dd27551 io.github.rl_realhyper.kite/org.chromium.chrome.browser.ChromeTabbedActivity, no input channel
+01-02 02:00:37.021 W/InputDispatcher(  681): Not creating InputTarget for dd27551 io.github.rl_realhyper.kite/org.chromium.chrome.browser.ChromeTabbedActivity, no input channel
+01-02 02:00:37.022 W/InputDispatcher(  681): Not creating InputTarget for dd27551 io.github.rl_realhyper.kite/org.chromium.chrome.browser.ChromeTabbedActivity, no input channel
+01-02 02:00:37.022 W/InputDispatcher(  681): Not creating InputTarget for dd27551 io.github.rl_realhyper.kite/org.chromium.chrome.browser.ChromeTabbedActivity, no input channel
+01-02 02:00:37.022 W/InputDispatcher(  681): Not creating InputTarget for dd27551 io.github.rl_realhyper.kite/org.chromium.chrome.browser.ChromeTabbedActivity, no input channel
+01-02 02:00:37.026 W/InputDispatcher(  681): Not creating InputTarget for dd27551 io.github.rl_realhyper.kite/org.chromium.chrome.browser.ChromeTabbedActivity, no input channel
+01-02 02:00:37.056 W/InputDispatcher(  681): Not creating InputTarget for dd27551 io.github.rl_realhyper.kite/org.chromium.chrome.browser.ChromeTabbedActivity, no input channel
+01-02 02:00:37.056 W/InputDispatcher(  681): Not creating InputTarget for dd27551 io.github.rl_realhyper.kite/org.chromium.chrome.browser.ChromeTabbedActivity, no input channel
+01-02 02:00:37.056 W/InputDispatcher(  681): Not creating InputTarget for dd27551 io.github.rl_realhyper.kite/org.chromium.chrome.browser.ChromeTabbedActivity, no input channel
+01-02 02:00:37.056 W/InputDispatcher(  681): Not creating InputTarget for dd27551 io.github.rl_realhyper.kite/org.chromium.chrome.browser.ChromeTabbedActivity, no input channel
+01-02 02:00:37.072 W/InputDispatcher(  681): Not creating InputTarget for dd27551 io.github.rl_realhyper.kite/org.chromium.chrome.browser.ChromeTabbedActivity, no input channel
+01-02 02:00:37.073 W/InputDispatcher(  681): Not creating InputTarget for dd27551 io.github.rl_realhyper.kite/org.chromium.chrome.browser.ChromeTabbedActivity, no input channel
+01-02 02:00:37.073 W/InputDispatcher(  681): Not creating InputTarget for dd27551 io.github.rl_realhyper.kite/org.chromium.chrome.browser.ChromeTabbedActivity, no input channel
+01-02 02:00:37.073 W/InputDispatcher(  681): Not creating InputTarget for dd27551 io.github.rl_realhyper.kite/org.chromium.chrome.browser.ChromeTabbedActivity, no input channel
+01-02 02:00:37.073 W/InputDispatcher(  681): Not creating InputTarget for dd27551 io.github.rl_realhyper.kite/org.chromium.chrome.browser.ChromeTabbedActivity, no input channel
+01-02 02:00:37.089 W/InputDispatcher(  681): Not creating InputTarget for dd27551 io.github.rl_realhyper.kite/org.chromium.chrome.browser.ChromeTabbedActivity, no input channel
+01-02 02:00:37.092 W/InputDispatcher(  681): Not creating InputTarget for dd27551 io.github.rl_realhyper.kite/org.chromium.chrome.browser.ChromeTabbedActivity, no input channel
+01-02 02:00:37.285 W/PackageConfigPersister(  681): App-specific configuration not found for packageName: io.github.rl_realhyper.kite and userId: 0
+01-02 02:00:39.666 W/chromium( 5013): [WARNING:ui/gl/angle_platform_impl.cc:39] ProgramGL.cpp:844 (checkLinkStatus): Program link or binary loading failed with no info log.
+01-02 02:00:40.397 W/InputDispatcher(  681): Dispatching key to f8e7d63 io.github.rl_realhyper.kite/org.chromium.chrome.browser.ChromeTabbedActivity even though there are other unprocessed events
+01-02 02:00:40.756 W/InputDispatcher(  681): Waiting because no window has focus but ActivityRecord{156417236 u0 io.github.rl_realhyper.kite/org.chromium.chrome.browser.ChromeTabbedActivity t10} may eventually add a window when it finishes starting up. Will wait for 5000ms
+01-02 02:00:41.402 W/InputDispatcher(  681): Dispatching key to 43e4233 io.github.rl_realhyper.kite/org.chromium.chrome.browser.ChromeTabbedActivity even though there are other unprocessed events
+01-02 02:00:41.876 W/InputDispatcher(  681): Waiting because no window has focus but ActivityRecord{156417236 u0 io.github.rl_realhyper.kite/org.chromium.chrome.browser.ChromeTabbedActivity t10} may eventually add a window when it finishes starting up. Will wait for 5000ms
+01-02 02:00:42.630 W/PackageConfigPersister(  681): App-specific configuration not found for packageName: io.github.rl_realhyper.kite and userId: 0
+01-02 02:00:42.659 W/PackageConfigPersister(  681): App-specific configuration not found for packageName: io.github.rl_realhyper.kite and userId: 0
+01-02 02:00:45.761 W/WindowManager(  681): container Window{43e4233 u0 io.github.rl_realhyper.kite/org.chromium.chrome.browser.ChromeTabbedActivity}does not have a surface
+01-02 02:00:46.819 W/PackageConfigPersister(  681): App-specific configuration not found for packageName: io.github.rl_realhyper.kite and userId: 0
+01-02 02:00:48.106 W/InputDispatcher(  681): Dispatching key to f8e7d63 io.github.rl_realhyper.kite/org.chromium.chrome.browser.ChromeTabbedActivity even though there are other unprocessed events
+01-02 02:00:48.235 W/InputDispatcher(  681): Waiting because no window has focus but ActivityRecord{156417236 u0 io.github.rl_realhyper.kite/org.chromium.chrome.browser.ChromeTabbedActivity t10} may eventually add a window when it finishes starting up. Will wait for 5000ms
+01-02 02:00:48.501 W/InputDispatcher(  681): Waiting because no window has focus but ActivityRecord{156417236 u0 io.github.rl_realhyper.kite/org.chromium.chrome.browser.ChromeTabbedActivity t10} may eventually add a window when it finishes starting up. Will wait for 5000ms
+01-02 02:00:49.621 W/chromium( 5013): [WARNING:ui/gl/angle_platform_impl.cc:39] ProgramGL.cpp:844 (checkLinkStatus): Program link or binary loading failed with no info log.
+01-02 02:00:50.082 W/PackageConfigPersister(  681): App-specific configuration not found for packageName: io.github.rl_realhyper.kite and userId: 0
+01-02 02:00:52.069 W/InputDispatcher(  681): Not sending touch to 47c107b io.github.rl_realhyper.kite/org.chromium.chrome.browser.ChromeTabbedActivity because there's no corresponding connection
+01-02 02:00:52.069 W/InputDispatcher(  681): Not sending touch to 47c107b io.github.rl_realhyper.kite/org.chromium.chrome.browser.ChromeTabbedActivity because there's no corresponding connection
+01-02 02:00:52.810 W/InputDispatcher(  681): Not sending touch to 47c107b io.github.rl_realhyper.kite/org.chromium.chrome.browser.ChromeTabbedActivity because there's no corresponding connection
+01-02 02:00:53.491 W/InputDispatcher(  681): Dispatching key to f8e7d63 io.github.rl_realhyper.kite/org.chromium.chrome.browser.ChromeTabbedActivity even though there are other unprocessed events
+01-02 02:00:53.498 W/PackageConfigPersister(  681): App-specific configuration not found for packageName: io.github.rl_realhyper.kite and userId: 0
+01-02 02:00:53.997 W/InputDispatcher(  681): Dispatching key to f8e7d63 io.github.rl_realhyper.kite/org.chromium.chrome.browser.ChromeTabbedActivity even though there are other unprocessed events
+01-02 02:00:54.568 W/InputDispatcher(  681): Dispatching key to f8e7d63 io.github.rl_realhyper.kite/org.chromium.chrome.browser.ChromeTabbedActivity even though there are other unprocessed events
+01-02 02:00:55.074 W/InputDispatcher(  681): Dispatching key to f8e7d63 io.github.rl_realhyper.kite/org.chromium.chrome.browser.ChromeTabbedActivity even though there are other unprocessed events
+01-02 02:00:55.651 W/InputDispatcher(  681): Dispatching key to f8e7d63 io.github.rl_realhyper.kite/org.chromium.chrome.browser.ChromeTabbedActivity even though there are other unprocessed events
+01-02 02:00:56.049 W/cr_DownloadUitm( 4939): attachNotificationToJob id: 1000000
+01-02 02:00:56.627 W/InputDispatcher(  681): Waiting because no window has focus but ActivityRecord{156417236 u0 io.github.rl_realhyper.kite/org.chromium.chrome.browser.ChromeTabbedActivity t10} may eventually add a window when it finishes starting up. Will wait for 5000ms
+01-02 02:00:56.956 W/MediaProvider( 1813): Ignoring mutation of date_expires from io.github.rl_realhyper.kite
+01-02 02:00:57.828 W/InputDispatcher(  681): Dispatching key to 708e8f4 io.github.rl_realhyper.kite/org.chromium.chrome.browser.ChromeTabbedActivity even though there are other unprocessed events
+01-02 02:00:58.104 W/InputDispatcher(  681): Waiting because no window has focus but ActivityRecord{156417236 u0 io.github.rl_realhyper.kite/org.chromium.chrome.browser.ChromeTabbedActivity t10} may eventually add a window when it finishes starting up. Will wait for 5000ms
+01-02 02:00:58.413 W/PackageConfigPersister(  681): App-specific configuration not found for packageName: io.github.rl_realhyper.kite and userId: 0
+01-02 02:00:58.424 W/cr_DownloadUitm( 4939): attachNotificationToJob id: 1000000
+01-02 02:00:59.529 W/PackageConfigPersister(  681): App-specific configuration not found for packageName: io.github.rl_realhyper.kite and userId: 0
+01-02 02:00:59.596 W/cr_BkgrdTaskJS( 4939): Starting background task (jobId=77)
+01-02 02:01:01.055 W/InputEventReceiver( 4939): Failed to send outbound event on channel '708e8f4 io.github.rl_realhyper.kite/org.chromium.chrome.browser.ChromeTabbedActivity'.  status=DEAD_OBJECT(-32)
+01-02 02:01:01.063 W/cr_DownloadCm( 4939): updateDownloadStatus status: 2, id: 1000000
+01-02 02:01:01.137 W/InputDispatcher(  681): Not sending touch to 708e8f4 io.github.rl_realhyper.kite/org.chromium.chrome.browser.ChromeTabbedActivity because there's no corresponding connection
+01-02 02:01:01.182 W/cr_BkgrdTaskJS( 4939): Stopping background task (jobId=77)
+01-02 02:01:01.182 W/cr_BkgrdTaskJS( 4939): Failed to stop job, because job with job id 77 does not exist.
+01-02 02:01:01.352 W/InputDispatcher(  681): Waiting because no window has focus but ActivityRecord{156417236 u0 io.github.rl_realhyper.kite/org.chromium.chrome.browser.ChromeTabbedActivity t10} may eventually add a window when it finishes starting up. Will wait for 5000ms
+01-02 02:01:01.972 W/JobScheduler(  681): Job didn't exist in JobStore: abccdd5 #u0a216/77 io.github.rl_realhyper.kite/org.chromium.components.background_task_scheduler.internal.BackgroundTaskJobService
+01-02 02:01:02.158 W/PackageConfigPersister(  681): App-specific configuration not found for packageName: io.github.rl_realhyper.kite and userId: 0
+01-02 02:01:03.229 W/PackageConfigPersister(  681): App-specific configuration not found for packageName: io.github.rl_realhyper.kite and userId: 0
+01-02 02:01:03.449 W/InputDispatcher(  681): Waiting because no window has focus but ActivityRecord{156417236 u0 io.github.rl_realhyper.kite/org.chromium.chrome.browser.ChromeTabbedActivity t10} may eventually add a window when it finishes starting up. Will wait for 5000ms
+01-02 02:01:04.016 W/InputDispatcher(  681): Dispatching key to 7263216 io.github.rl_realhyper.kite/org.chromium.chrome.browser.ChromeTabbedActivity even though there are other unprocessed events
+01-02 02:01:04.034 W/chromium( 4939): [WARNING:net/cert/ev_root_ca_metadata.cc:99] Not implemented
+01-02 02:01:04.163 W/PackageConfigPersister(  681): App-specific configuration not found for packageName: io.github.rl_realhyper.kite and userId: 0
+01-02 02:01:04.519 W/InputDispatcher(  681): Dispatching key to 7263216 io.github.rl_realhyper.kite/org.chromium.chrome.browser.ChromeTabbedActivity even though there are other unprocessed events
+01-02 02:01:05.121 W/InputDispatcher(  681): Dispatching key to 7263216 io.github.rl_realhyper.kite/org.chromium.chrome.browser.ChromeTabbedActivity even though there are other unprocessed events
+01-02 02:01:05.633 W/InputDispatcher(  681): Dispatching key to 7263216 io.github.rl_realhyper.kite/org.chromium.chrome.browser.ChromeTabbedActivity even though there are other unprocessed events
+01-02 02:01:06.407 W/InputDispatcher(  681): Dispatching key to 7263216 io.github.rl_realhyper.kite/org.chromium.chrome.browser.ChromeTabbedActivity even though there are other unprocessed events
+01-02 02:01:06.920 W/InputDispatcher(  681): Dispatching key to 7263216 io.github.rl_realhyper.kite/org.chromium.chrome.browser.ChromeTabbedActivity even though there are other unprocessed events
+01-02 02:01:07.107 W/InputDispatcher(  681): Not sending touch to 7263216 io.github.rl_realhyper.kite/org.chromium.chrome.browser.ChromeTabbedActivity because there's no corresponding connection
+01-02 02:01:07.268 W/InputDispatcher(  681): Waiting because no window has focus but ActivityRecord{156417236 u0 io.github.rl_realhyper.kite/org.chromium.chrome.browser.ChromeTabbedActivity t10} may eventually add a window when it finishes starting up. Will wait for 5000ms
+01-02 02:01:07.403 W/InputMethodManager( 4939): Ignoring showSoftInput() as view=org.chromium.chrome.browser.omnibox.UrlBarApi26{7d6c2db VFED..CL. .FS..... 154,0-904,187 #7f010df5 app:id/url_bar aid=1073741831} is not served.
+01-02 02:01:07.685 W/InputDispatcher(  681): Dispatching key to f8e7d63 io.github.rl_realhyper.kite/org.chromium.chrome.browser.ChromeTabbedActivity even though there are other unprocessed events
+01-02 02:01:08.171 W/PackageConfigPersister(  681): App-specific configuration not found for packageName: io.github.rl_realhyper.kite and userId: 0
+01-02 02:01:08.187 W/InputDispatcher(  681): Dispatching key to f8e7d63 io.github.rl_realhyper.kite/org.chromium.chrome.browser.ChromeTabbedActivity even though there are other unprocessed events
+01-02 02:01:08.778 W/InputDispatcher(  681): Dispatching key to f8e7d63 io.github.rl_realhyper.kite/org.chromium.chrome.browser.ChromeTabbedActivity even though there are other unprocessed events
+01-02 02:01:08.797 W/PackageConfigPersister(  681): App-specific configuration not found for packageName: io.github.rl_realhyper.kite and userId: 0
+01-02 02:01:09.087 W/InputDispatcher(  681): Waiting because no window has focus but ActivityRecord{156417236 u0 io.github.rl_realhyper.kite/org.chromium.chrome.browser.ChromeTabbedActivity t10} may eventually add a window when it finishes starting up. Will wait for 5000ms
+01-02 02:01:10.335 W/PackageConfigPersister(  681): App-specific configuration not found for packageName: io.github.rl_realhyper.kite and userId: 0
+01-02 02:01:10.558 W/InputDispatcher(  681): Dispatching key to 3cb4726 io.github.rl_realhyper.kite/org.chromium.chrome.browser.ChromeTabbedActivity even though there are other unprocessed events
+01-02 02:01:11.456 W/InputDispatcher(  681): Dispatching key to 3cb4726 io.github.rl_realhyper.kite/org.chromium.chrome.browser.ChromeTabbedActivity even though there are other unprocessed events
+01-02 02:01:11.959 W/InputDispatcher(  681): Dispatching key to 3cb4726 io.github.rl_realhyper.kite/org.chromium.chrome.browser.ChromeTabbedActivity even though there are other unprocessed events
+01-02 02:01:12.237 W/InputDispatcher(  681): Not creating InputTarget for 3cb4726 io.github.rl_realhyper.kite/org.chromium.chrome.browser.ChromeTabbedActivity, no input channel
+01-02 02:01:12.275 W/WindowManager(  681): container Window{3cb4726 u0 io.github.rl_realhyper.kite/org.chromium.chrome.browser.ChromeTabbedActivity}does not have a surface
+01-02 02:01:12.293 W/InputDispatcher(  681): Not creating InputTarget for 3cb4726 io.github.rl_realhyper.kite/org.chromium.chrome.browser.ChromeTabbedActivity, no input channel
+01-02 02:01:12.356 W/InputDispatcher(  681): Not sending touch to 3cb4726 io.github.rl_realhyper.kite/org.chromium.chrome.browser.ChromeTabbedActivity because there's no corresponding connection
