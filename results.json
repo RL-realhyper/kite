@@ -1,0 +1,68 @@
+[
+ {
+  "name": "The app installs",
+  "ok": true,
+  "untestable": false,
+  "detail": "Performing Streamed Install\nSuccess"
+ },
+ {
+  "name": "The app opens",
+  "ok": true,
+  "untestable": false,
+  "detail": "Welcome to Kite · A calm browser that keeps what you do to yourself. · Nothing is sent about you · No usage stats, no crash reports, no account. · Shield is on · Ads and trackers are blocked, and tracking is cleaned out of links. · Harder to recognise · Sites get slightly different details, so they "
+ },
+ {
+  "name": "The page shows after every start",
+  "ok": true,
+  "untestable": false,
+  "detail": "4 of 4"
+ },
+ {
+  "name": "The page shows: 1-before",
+  "ok": true,
+  "untestable": false,
+  "detail": "after 0.3 s"
+ },
+ {
+  "name": "The page shows: 2-turned",
+  "ok": true,
+  "untestable": false,
+  "detail": "after 0.3 s"
+ },
+ {
+  "name": "The page shows: 4-new-page",
+  "ok": true,
+  "untestable": false,
+  "detail": "after 0.3 s"
+ },
+ {
+  "name": "The page shows: 6-back",
+  "ok": true,
+  "untestable": false,
+  "detail": "after 0.3 s"
+ },
+ {
+  "name": "The page can be turned",
+  "ok": true,
+  "untestable": false,
+  "detail": "the app stopped"
+ },
+ {
+  "name": "The app itself never crashed",
+  "ok": true,
+  "untestable": false,
+  "detail": "0 times"
+ },
+ {
+  "name": "Kite always answered",
+  "ok": true,
+  "untestable": false,
+  "detail": ""
+ },
+ {
+  "name": "No page crashed",
+  "ok": true,
+  "untestable": false,
+  "detail": "0 page crashes"
+ }
+]
