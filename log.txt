@@ -1,0 +1,114 @@
+
+DevTools listening on ws://127.0.0.1:9333/devtools/browser/29209c67-7c91-4beb-af78-fdcc489d0a57
+[4394:4394:0102/051023.360723:WARNING:ui/base/idle/idle_linux.cc:111] None of the known D-Bus ScreenSaver services could be used.
+[4427:4427:0102/051024.463104:WARNING:media/gpu/vaapi/vaapi_wrapper.cc:1651] drmGetDevices2() has not found any devices
+[4427:4427:0102/051024.466235:WARNING:sandbox/policy/linux/sandbox_linux.cc:406] InitializeSandbox() called with multiple threads in process gpu-process.
+[4427:4427:0102/051024.469838:WARNING:ui/gfx/linux/gbm_support_x11.cc:48] dri3 extension not supported.
+[4394:4394:0102/051035.250612:WARNING:chrome/browser/signin/account_consistency_mode_manager.cc:73] Desktop Identity Consistency cannot be enabled as no OAuth client ID and client secret have been configured.
+[4394:4409:0102/051035.513994:ERROR:net/cert/ev_root_ca_metadata.cc:136] Failed to decode OID: 0
+[4427:4427:0102/051039.558245:ERROR:gpu/command_buffer/service/context_group.cc:140] ContextResult::kFatalFailure: WebGL1 blocklisted
+[4704:4732:0102/051116.896103:WARNING:third_party/webrtc/p2p/base/stun_port.cc:521] Port[e79780:0:1:0:host:Net[any:0:0:0:x:x:x:x:x/0:Wildcard:id=0]]: STUN server address is incompatible.
+[4427:4538:0102/051157.297840:ERROR:gpu/command_buffer/service/shared_image/shared_image_manager.cc:401] SharedImageManager::ProduceMemory: Trying to Produce a Memory representation from a non-existent mailbox.
+[4427:4538:0102/051157.298313:ERROR:gpu/command_buffer/service/shared_image/shared_image_manager.cc:401] SharedImageManager::ProduceMemory: Trying to Produce a Memory representation from a non-existent mailbox.
+[4427:4538:0102/051157.367102:ERROR:gpu/command_buffer/service/shared_image/shared_image_manager.cc:401] SharedImageManager::ProduceMemory: Trying to Produce a Memory representation from a non-existent mailbox.
+[4427:4538:0102/051157.367290:ERROR:gpu/command_buffer/service/shared_image/shared_image_manager.cc:401] SharedImageManager::ProduceMemory: Trying to Produce a Memory representation from a non-existent mailbox.
+[4394:4394:0102/051206.328534:WARNING:ui/aura/window.cc:1519] StackChildLayerRelativeTo called with unmanaged layer(s). child=WebContentsViewAura child_managed=0 target=WebContentsViewAura target_managed=0
+[4394:4394:0102/051206.328696:WARNING:ui/aura/window.cc:1519] StackChildLayerRelativeTo called with unmanaged layer(s). child=WebContentsViewAura child_managed=0 target=WebContentsViewAura target_managed=0
+[4394:4394:0102/051211.428863:WARNING:ui/aura/window.cc:1519] StackChildLayerRelativeTo called with unmanaged layer(s). child=WebContentsViewAura child_managed=0 target=WebContentsViewAura target_managed=0
+[4394:4394:0102/051211.429022:WARNING:ui/aura/window.cc:1519] StackChildLayerRelativeTo called with unmanaged layer(s). child=WebContentsViewAura child_managed=0 target=WebContentsViewAura target_managed=0
+[4394:4394:0102/051217.022780:WARNING:ui/aura/window.cc:1519] StackChildLayerRelativeTo called with unmanaged layer(s). child=WebContentsViewAura child_managed=0 target=WebContentsViewAura target_managed=0
+[4394:4394:0102/051217.022942:WARNING:ui/aura/window.cc:1519] StackChildLayerRelativeTo called with unmanaged layer(s). child=WebContentsViewAura child_managed=0 target=WebContentsViewAura target_managed=0
+[4394:4394:0102/051224.732341:WARNING:ui/aura/window.cc:1519] StackChildLayerRelativeTo called with unmanaged layer(s). child=WebContentsViewAura child_managed=0 target=WebContentsViewAura target_managed=0
+[4394:4394:0102/051224.732553:WARNING:ui/aura/window.cc:1519] StackChildLayerRelativeTo called with unmanaged layer(s). child=WebContentsViewAura child_managed=0 target=WebContentsViewAura target_managed=0
+[4394:4394:0102/051330.856519:WARNING:ui/aura/window.cc:1519] StackChildLayerRelativeTo called with unmanaged layer(s). child=WebContentsViewAura child_managed=0 target=WebContentsViewAura target_managed=0
+[4394:4394:0102/051330.856671:WARNING:ui/aura/window.cc:1519] StackChildLayerRelativeTo called with unmanaged layer(s). child=WebContentsViewAura child_managed=0 target=WebContentsViewAura target_managed=0
+[4394:4394:0102/051333.863857:WARNING:ui/aura/window.cc:1519] StackChildLayerRelativeTo called with unmanaged layer(s). child=WebContentsViewAura child_managed=0 target=WebContentsViewAura target_managed=0
+[4394:4394:0102/051333.863946:WARNING:ui/aura/window.cc:1519] StackChildLayerRelativeTo called with unmanaged layer(s). child=WebContentsViewAura child_managed=0 target=WebContentsViewAura target_managed=0
+[4394:4394:0102/051333.863992:WARNING:ui/aura/window.cc:1519] StackChildLayerRelativeTo called with unmanaged layer(s). child=WebContentsViewAura child_managed=0 target=WebContentsViewAura target_managed=0
+[4394:4394:0102/051336.984406:WARNING:ui/aura/window.cc:1519] StackChildLayerRelativeTo called with unmanaged layer(s). child=WebContentsViewAura child_managed=0 target=WebContentsViewAura target_managed=0
+[4394:4394:0102/051336.984496:WARNING:ui/aura/window.cc:1519] StackChildLayerRelativeTo called with unmanaged layer(s). child=WebContentsViewAura child_managed=0 target=WebContentsViewAura target_managed=0
+[4394:4394:0102/051336.984570:WARNING:ui/aura/window.cc:1519] StackChildLayerRelativeTo called with unmanaged layer(s). child=WebContentsViewAura child_managed=0 target=WebContentsViewAura target_managed=0
+[5318:5318:0102/051358.611833:WARNING:media/audio/linux/audio_manager_linux.cc:53] Falling back to ALSA for audio output. PulseAudio is not available or could not be initialized.
+[4427:4427:0102/051358.615639:ERROR:gpu/command_buffer/service/context_group.cc:140] ContextResult::kFatalFailure: WebGL1 blocklisted
+ALSA lib confmisc.c:855:(parse_card) cannot find card '0'
+ALSA lib conf.c:5208:(_snd_config_evaluate) function snd_func_card_inum returned error: No such file or directory
+ALSA lib confmisc.c:422:(snd_func_concat) error evaluating strings
+ALSA lib conf.c:5208:(_snd_config_evaluate) function snd_func_concat returned error: No such file or directory
+ALSA lib confmisc.c:1342:(snd_func_refer) error evaluating name
+ALSA lib conf.c:5208:(_snd_config_evaluate) function snd_func_refer returned error: No such file or directory
+ALSA lib conf.c:5731:(snd_config_expand) Evaluate error: No such file or directory
+ALSA lib pcm.c:2721:(snd_pcm_open_noupdate) Unknown PCM default
+[5318:5318:0102/051358.626181:ERROR:media/audio/alsa/alsa_util.cc:204] PcmOpen: default,No such file or directory
+ALSA lib confmisc.c:855:(parse_card) cannot find card '0'
+ALSA lib conf.c:5208:(_snd_config_evaluate) function snd_func_card_inum returned error: No such file or directory
+ALSA lib confmisc.c:422:(snd_func_concat) error evaluating strings
+ALSA lib conf.c:5208:(_snd_config_evaluate) function snd_func_concat returned error: No such file or directory
+ALSA lib confmisc.c:1342:(snd_func_refer) error evaluating name
+ALSA lib conf.c:5208:(_snd_config_evaluate) function snd_func_refer returned error: No such file or directory
+ALSA lib conf.c:5731:(snd_config_expand) Evaluate error: No such file or directory
+ALSA lib pcm.c:2721:(snd_pcm_open_noupdate) Unknown PCM default
+[5318:5318:0102/051358.626909:ERROR:media/audio/alsa/alsa_util.cc:204] PcmOpen: plug:default,No such file or directory
+[4427:4427:0102/051358.651448:ERROR:gpu/command_buffer/service/context_group.cc:140] ContextResult::kFatalFailure: WebGL1 blocklisted
+[4394:4394:0102/051358.657391:WARNING:chrome/browser/media/prefs/capture_device_ranking.h:256] Can't initialize the value of media.audio_input.user_preference_ranking because media.default_audio_capture_device isn't registered or is empty
+[4394:4394:0102/051358.657622:WARNING:chrome/browser/media/prefs/capture_device_ranking.h:256] Can't initialize the value of media.video_input.user_preference_ranking because media.default_video_capture_Device isn't registered or is empty
+ALSA lib confmisc.c:855:(parse_card) cannot find card '0'
+ALSA lib conf.c:5208:(_snd_config_evaluate) function snd_func_card_inum returned error: No such file or directory
+ALSA lib confmisc.c:422:(snd_func_concat) error evaluating strings
+ALSA lib conf.c:5208:(_snd_config_evaluate) function snd_func_concat returned error: No such file or directory
+ALSA lib confmisc.c:1342:(snd_func_refer) error evaluating name
+ALSA lib conf.c:5208:(_snd_config_evaluate) function snd_func_refer returned error: No such file or directory
+ALSA lib conf.c:5731:(snd_config_expand) Evaluate error: No such file or directory
+ALSA lib pcm.c:2721:(snd_pcm_open_noupdate) Unknown PCM default
+[5318:5318:0102/051408.328213:ERROR:media/audio/alsa/alsa_util.cc:204] PcmOpen: default,No such file or directory
+ALSA lib confmisc.c:855:(parse_card) cannot find card '0'
+ALSA lib conf.c:5208:(_snd_config_evaluate) function snd_func_card_inum returned error: No such file or directory
+ALSA lib confmisc.c:422:(snd_func_concat) error evaluating strings
+ALSA lib conf.c:5208:(_snd_config_evaluate) function snd_func_concat returned error: No such file or directory
+ALSA lib confmisc.c:1342:(snd_func_refer) error evaluating name
+ALSA lib conf.c:5208:(_snd_config_evaluate) function snd_func_refer returned error: No such file or directory
+ALSA lib conf.c:5731:(snd_config_expand) Evaluate error: No such file or directory
+ALSA lib pcm.c:2721:(snd_pcm_open_noupdate) Unknown PCM default
+[5318:5318:0102/051408.328282:ERROR:media/audio/alsa/alsa_util.cc:204] PcmOpen: plug:default,No such file or directory
+[4427:4427:0102/051409.124943:ERROR:gpu/command_buffer/service/context_group.cc:140] ContextResult::kFatalFailure: WebGL1 blocklisted
+[4427:4427:0102/051409.126860:ERROR:gpu/command_buffer/service/context_group.cc:140] ContextResult::kFatalFailure: WebGL1 blocklisted
+[4394:4394:0102/051409.162274:WARNING:chrome/browser/media/prefs/capture_device_ranking.h:256] Can't initialize the value of media.audio_input.user_preference_ranking because media.default_audio_capture_device isn't registered or is empty
+[4394:4394:0102/051409.162306:WARNING:chrome/browser/media/prefs/capture_device_ranking.h:256] Can't initialize the value of media.video_input.user_preference_ranking because media.default_video_capture_Device isn't registered or is empty
+[4394:4394:0102/051424.132666:WARNING:chrome/browser/media/prefs/capture_device_ranking.h:256] Can't initialize the value of media.audio_input.user_preference_ranking because media.default_audio_capture_device isn't registered or is empty
+[4394:4394:0102/051424.132689:WARNING:chrome/browser/media/prefs/capture_device_ranking.h:256] Can't initialize the value of media.video_input.user_preference_ranking because media.default_video_capture_Device isn't registered or is empty
+[4427:4427:0102/051424.157800:ERROR:gpu/command_buffer/service/context_group.cc:140] ContextResult::kFatalFailure: WebGL1 blocklisted
+[4427:4427:0102/051424.163269:ERROR:gpu/command_buffer/service/context_group.cc:140] ContextResult::kFatalFailure: WebGL1 blocklisted
+[4427:4427:0102/051438.125445:ERROR:gpu/command_buffer/service/context_group.cc:140] ContextResult::kFatalFailure: WebGL1 blocklisted
+[4427:4427:0102/051438.128632:ERROR:gpu/command_buffer/service/context_group.cc:140] ContextResult::kFatalFailure: WebGL1 blocklisted
+[4394:4394:0102/051438.133601:WARNING:chrome/browser/media/prefs/capture_device_ranking.h:256] Can't initialize the value of media.audio_input.user_preference_ranking because media.default_audio_capture_device isn't registered or is empty
+[4394:4394:0102/051438.133625:WARNING:chrome/browser/media/prefs/capture_device_ranking.h:256] Can't initialize the value of media.video_input.user_preference_ranking because media.default_video_capture_Device isn't registered or is empty
+[4394:4394:0102/051450.590659:ERROR:CONSOLE:1] "Uncaught (in promise) Error", source: chrome://resources/mojo/mojo/public/js/bindings.js (1)
+[4394:4394:0102/051455.685763:ERROR:CONSOLE:1] "Uncaught (in promise) Error", source: chrome://resources/mojo/mojo/public/js/bindings.js (1)
+[4394:4394:0102/051505.527628:ERROR:CONSOLE:1] "Uncaught (in promise) Error", source: chrome://resources/mojo/mojo/public/js/bindings.js (1)
+[5749:5749:0102/051620.261864:ERROR:printing/backend/print_backend_cups.cc:199] CUPS: Error getting default printer: Bad file descriptor
+[4394:4394:0102/051620.262185:ERROR:components/device_event_log/device_event_log_impl.cc:211] [05:16:20.262] Printer: local_printer_handler_default.cc:286 Failure getting default printer via service, result: kFailed
+
+Kite stopped: code 0, signal null
+
+DevTools listening on ws://127.0.0.1:9333/devtools/browser/7969d826-2dd0-439c-ace4-512b925cac01
+[5963:5963:0102/051656.683443:WARNING:media/gpu/vaapi/vaapi_wrapper.cc:1651] drmGetDevices2() has not found any devices
+[5963:5963:0102/051656.686598:WARNING:sandbox/policy/linux/sandbox_linux.cc:406] InitializeSandbox() called with multiple threads in process gpu-process.
+[5963:5963:0102/051656.691123:WARNING:ui/gfx/linux/gbm_support_x11.cc:48] dri3 extension not supported.
+[5930:5930:0102/051656.793874:WARNING:ui/base/idle/idle_linux.cc:111] None of the known D-Bus ScreenSaver services could be used.
+
+Kite stopped: code 0, signal null
+
+DevTools listening on ws://127.0.0.1:9333/devtools/browser/f4089c92-347d-4c77-beec-2353c96741fc
+[6212:6212:0102/051738.681279:WARNING:media/gpu/vaapi/vaapi_wrapper.cc:1651] drmGetDevices2() has not found any devices
+[6212:6212:0102/051738.684484:WARNING:sandbox/policy/linux/sandbox_linux.cc:406] InitializeSandbox() called with multiple threads in process gpu-process.
+[6212:6212:0102/051738.687567:WARNING:ui/gfx/linux/gbm_support_x11.cc:48] dri3 extension not supported.
+[6179:6179:0102/051738.787920:WARNING:ui/base/idle/idle_linux.cc:111] None of the known D-Bus ScreenSaver services could be used.
+[6284:6302:0102/051738.807683:ERROR:gpu/ipc/client/command_buffer_proxy_impl.cc:278] ContextResult::kTransientFailure: Failed to send GpuControl.CreateCommandBuffer.
+
+Kite stopped: code null, signal SIGKILL
+
+DevTools listening on ws://127.0.0.1:9333/devtools/browser/e8cb9371-e39b-49b5-aab3-7743bfb34166
+[6366:6366:0102/051749.680871:WARNING:media/gpu/vaapi/vaapi_wrapper.cc:1651] drmGetDevices2() has not found any devices
+[6366:6366:0102/051749.684241:WARNING:sandbox/policy/linux/sandbox_linux.cc:406] InitializeSandbox() called with multiple threads in process gpu-process.
+[6366:6366:0102/051749.688343:WARNING:ui/gfx/linux/gbm_support_x11.cc:48] dri3 extension not supported.
+[6334:6334:0102/051749.811573:WARNING:ui/base/idle/idle_linux.cc:111] None of the known D-Bus ScreenSaver services could be used.
+[6438:6456:0102/051749.826268:ERROR:gpu/ipc/client/command_buffer_proxy_impl.cc:278] ContextResult::kTransientFailure: Failed to send GpuControl.CreateCommandBuffer.

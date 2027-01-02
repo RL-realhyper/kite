@@ -1,0 +1,11 @@
+Scratchpad by shortcut: open 111111111111, keys the page saw: keydown Control ControlLeft 17 false, keydown Shift ShiftLeft 16 false, keydown E KeyE 69 false, keyup Shift ShiftLeft 16 false, keyup Control ControlLeft 17 false
+
+Scratchpad by button: open 111111111111, keys the page saw: 
+
+Scratchpad by shortcut from the address bar: open 111111111111, keys the page saw: keydown Control ControlLeft 17 false, keydown l KeyL 76 false
+
+Scratchpad by menu: open 111111111111, keys the page saw: keydown Alt AltLeft 18 false, keydown f KeyF 70 false
+
+Cards: workspaces: Workspaces Each one keeps its own tabs and groups. Personal 1 tab New workspace | downloads: Downloads Show all cloud-atlas.txt 27 KB Done Clear finished Download settings | vpn: VPN Mullvad account Not connected Sign in with your Mullvad account Kite has no VPN plan of its own. You bring an accoun | shield: Kite Shield is on news.localhost 5 trackers and ads blocked on this page Ads and trackers Blocked on this site Third-par
+
+Kite's own log lines:
