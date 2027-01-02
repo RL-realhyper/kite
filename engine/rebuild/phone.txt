@@ -62,3 +62,4 @@
 53228382912 2027-01-02 : everything
 53228382912 2027-01-02 only phone api 29,30,31,34: older phones
 53228382912 2027-01-02 only tablet api 29,31,34: older tablets
+53228382912 2027-01-02 only small api 29,36: small screen
