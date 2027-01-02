@@ -12,3 +12,4 @@ v1.0.2 2027-01-01 motion again
 53191145971 2027-01-01 glass, search and motion
 53205413936 2027-01-01 list above the bar
 53228347696 2027-01-02 the bar on an ARM phone
+53228347696 2027-01-02 reminder
