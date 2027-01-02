@@ -35,8 +35,11 @@ jobs:
           RUN: ${{ github.event.workflow_run.id }}
           NAME: ${{ github.event.workflow_run.name }}
           CREATED: ${{ github.event.workflow_run.created_at }}
+          WORKFLOW: ${{ github.event.workflow_run.workflow_id }}
           ATTEMPT: ${{ github.event.workflow_run.run_attempt }}
         run: |
+          latest="$(gh api "repos/${REPO}/actions/workflows/${WORKFLOW}/runs?per_page=1" --jq '.workflow_runs[0].created_at // ""')"
+          if [[ "${latest}" > "${CREATED}" ]]; then echo "A newer build is already running"; exit 0; fi
           retry='not acquired by Runner'
           if [ "${ATTEMPT}" -lt 6 ]; then retry="${retry}|lost communication with the server|RPC failed|remote end hung up|Unable to download artifact|Failed to CreateArtifact|Failed to FinalizeArtifact"; fi
           lost=0

@@ -12,6 +12,7 @@ permissions:
 
 concurrency:
   group: night
+  cancel-in-progress: true
 
 env:
   GH_TOKEN: ${{ github.token }}
