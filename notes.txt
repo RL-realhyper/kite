@@ -1,0 +1,3 @@
+Performing Streamed Install
+Success
+::error title=Update reminder::"Kite 1.0.3 is out", but the button does not open the update
