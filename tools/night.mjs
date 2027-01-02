@@ -4,8 +4,10 @@ import { setTimeout as sleep } from 'node:timers/promises';
 
 const REPO = 'RL-realhyper/kite';
 const [step, ...rest] = process.argv.slice(2);
-const [version, ...pairs] = readFileSync('engine/rebuild/night.txt', 'utf8').trim().split('\n').pop().split(/\s+/);
-const builds = Object.fromEntries(pairs.map((pair) => pair.split('=')));
+const [version, ...words] = readFileSync('engine/rebuild/night.txt', 'utf8').trim().split('\n').pop().split(/\s+/);
+const builds = Object.fromEntries(words.filter((word) => word.includes('=')).map((pair) => pair.split('=')));
+const isHeld = words.includes('hold');
+const isOnlyInstallers = words.includes('installers');
 const today = new Date().toLocaleDateString('sv-SE', { timeZone: 'Europe/Berlin' });
 const OUTSIDE = /YouTube|Chrome Web Store/;
 const TEST_DEVICE = /^KITE FROZE|^Kite always answered$|^Downloads shows what was used$|^Dark settings on the tablet$/;
@@ -135,7 +137,7 @@ async function installers() {
 }
 
 async function tests() {
-  const parts = { 'Linux x64': linux('linux-x64'), 'Linux ARM': linux('linux-arm64'), 'Android x64': androidIntel(), 'Android ARM': androidArm(), 'Windows and Mac': installers() };
+  const parts = isOnlyInstallers ? { 'Windows and Mac': installers() } : { 'Linux x64': linux('linux-x64'), 'Linux ARM': linux('linux-arm64'), 'Android x64': androidIntel(), 'Android ARM': androidArm(), 'Windows and Mac': installers() };
   const ends = await Promise.allSettled(Object.values(parts));
   const names = Object.keys(parts);
   const isFine = ends.every(({ status }) => status === 'fulfilled');
@@ -144,6 +146,7 @@ async function tests() {
 }
 
 async function release() {
+  if (isHeld) throw new Error(`${version} waits for a yes`);
   const oldest = (await api(`actions/runs/${builds['android-arm64']}`)).run_started_at;
   const time = new Date(Date.now() + 12 * 60000);
   time.setSeconds(0, 0);

@@ -21,6 +21,8 @@ jobs:
     name: Wait and test
     runs-on: ubuntu-latest
     timeout-minutes: 355
+    outputs:
+      held: ${{ steps.line.outputs.held }}
     steps:
       - uses: actions/checkout@v4
         with:
@@ -33,11 +35,16 @@ jobs:
         run: |
           git config user.name RL-realhyper
           git config user.email RL-realhyper@users.noreply.github.com
+      - name: Read line
+        id: line
+        run: |
+          if tail -n 1 engine/rebuild/night.txt | grep -qw hold; then echo "held=yes"; else echo "held=no"; fi >> "${GITHUB_OUTPUT}"
       - name: Run tests
         run: node tools/night.mjs tests
   release:
     name: Release
     needs: tests
+    if: ${{ needs.tests.outputs.held == 'no' }}
     runs-on: ubuntu-latest
     timeout-minutes: 120
     steps:
@@ -72,4 +79,4 @@ jobs:
           git config user.name RL-realhyper
           git config user.email RL-realhyper@users.noreply.github.com
       - name: Try updates
-        run: node tools/night.mjs after 1.0.2 1.0.4
+        run: node tools/night.mjs after 1.0.3 1.0.5
