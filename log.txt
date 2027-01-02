@@ -1,0 +1,400 @@
+01-02 02:08:35.027 W/_realhyper.kite( 7397): type=1400 audit(0.0:37): avc: denied { read } for name="u:object_r:vendor_default_prop:s0" dev="tmpfs" ino=8369 scontext=u:r:untrusted_app:s0:c146,c256,c512,c768 tcontext=u:object_r:vendor_default_prop:s0 tclass=file permissive=0 app=io.github.rl_realhyper.kite
+01-02 02:08:35.138 W/GooglePlayServicesUtil( 7397): Google Play services out of date for io.github.rl_realhyper.kite.  Requires 202990000 but found 202414023
+01-02 02:08:35.217 E/cr_ChromiumAndroidLinker( 7490): AndroidDlopenExt: android_dlopen_ext: dlopen failed: reserved address space 69632000 smaller than 270958592 bytes needed for "/data/app/io.github.rl_realhyper.kite-6ffT1o9ASTiqsZWBepNpew==/base.apk!/lib/x86_64/libchrome.so"
+01-02 02:08:35.217 E/cr_ChromiumAndroidLinker( 7490): LoadWithDlopenExt: android_dlopen_ext() error
+01-02 02:08:35.217 E/cr_ChromiumAndroidLinker( 7490): LoadLibrary: Failed to load native library: libchrome.so
+01-02 02:08:35.217 E/cr_Linker( 7490): Unable to load library: libchrome.so
+01-02 02:08:35.217 W/cr_Linker( 7490): Failed to load native library with shared RELRO, retrying without
+01-02 02:08:35.237 W/CrGpuMain( 7490): type=1400 audit(0.0:38): avc: denied { write } for name="property_service" dev="tmpfs" ino=8382 scontext=u:r:untrusted_app:s0:c146,c256,c512,c768 tcontext=u:object_r:property_socket:s0 tclass=sock_file permissive=0 app=io.github.rl_realhyper.kite
+01-02 02:08:35.354 E/chromium( 7490): [ERROR:ui/gl/angle_platform_impl.cc:34] renderergl_utils.cpp:647 (GenerateTextureFormatCaps): glGetInternalformativ generated error 0x00000500 for format 0x000081A7. Skipping multisample checks.
+01-02 02:08:35.393 E/chromium( 7490): [ERROR:ui/gl/egl_util.cc:92] EGL Driver message (Error) eglDestroyContext: eglMakeCurrent failed
+01-02 02:08:35.393 E/chromium( 7490): [ERROR:ui/gl/gl_context_egl.cc:418] eglDestroyContext failed with error EGL_BAD_MATCH
+01-02 02:08:35.397 W/cr_media( 7397): Couldn't get BluetoothAdapter. Bluetooth not supported on this device
+01-02 02:08:35.457 W/CrGpuMain( 7490): type=1400 audit(0.0:39): avc: denied { read } for name="u:object_r:vendor_default_prop:s0" dev="tmpfs" ino=8369 scontext=u:r:untrusted_app:s0:c146,c256,c512,c768 tcontext=u:object_r:vendor_default_prop:s0 tclass=file permissive=0 app=io.github.rl_realhyper.kite
+01-02 02:08:35.532 W/cr_tabmodel( 7397): Failed to restore TabState and not reparenting; creating Tab with last known URL.
+01-02 02:08:35.562 E/chromium( 7490): [ERROR:ui/gl/angle_platform_impl.cc:34] renderergl_utils.cpp:647 (GenerateTextureFormatCaps): glGetInternalformativ generated error 0x00000500 for format 0x000081A7. Skipping multisample checks.
+01-02 02:08:35.737 E/chromium( 7397): [ERROR:components/segmentation_platform/internal/execution/processing/feature_processor_state.cc:44] Processing error occured: model EphemeralHomeModuleBackend failed with CustomInputError, message: The model expects an input 'is_eligible_to_history_opt_in' which wasn't found in the input context.
+01-02 02:08:35.738 E/chromium( 7397): [ERROR:components/segmentation_platform/internal/execution/processing/feature_processor_state.cc:44] Processing error occured: model EphemeralHomeModuleBackend failed with CustomInputError, message: 
+01-02 02:08:35.738 E/chromium( 7397): [ERROR:components/segmentation_platform/internal/execution/processing/feature_processor_state.cc:44] Processing error occured: model EphemeralHomeModuleBackend failed with CustomInputError, message: 
+01-02 02:08:35.889 W/chromium( 7490): [WARNING:ui/gl/angle_platform_impl.cc:39] ProgramGL.cpp:844 (checkLinkStatus): Program link or binary loading failed with no info log.
+01-02 02:08:36.208 W/chromium( 7490): [WARNING:ui/gl/angle_platform_impl.cc:39] ProgramGL.cpp:844 (checkLinkStatus): Program link or binary loading failed with no info log.
+01-02 02:08:36.219 W/chromium( 7490): [WARNING:ui/gl/angle_platform_impl.cc:39] ProgramGL.cpp:844 (checkLinkStatus): Program link or binary loading failed with no info log.
+01-02 02:08:37.973 W/cr_SegmentationPlatform( 7397): Signal type not found: 16
+01-02 02:08:38.421 E/cr_PartnerBMReader( 7397): ATTENTION: not using partner bookmarks as none were provided
+01-02 02:08:39.141 W/cr_CrashFileManager( 7397): /data/user/0/io.github.rl_realhyper.kite/cache/Crash Reports does not exist or is not a directory
+01-02 02:08:39.142 W/cr_CrashFileManager( 7397): /data/user/0/io.github.rl_realhyper.kite/cache/Crash Reports does not exist or is not a directory
+01-02 02:09:13.095 E/InputDispatcher( 1957): Window handle Window{8a90389 u0 io.github.rl_realhyper.kite/org.chromium.chrome.browser.ChromeTabbedActivity} has no registered input channel
+01-02 02:09:31.139 W/cr_ActivityDispatcher( 7397): CustomTabsIntent#shouldAlwaysUseBrowserUI() = false
+01-02 02:09:31.139 W/cr_ActivityDispatcher( 7397): CustomTabsIntent#shouldAlwaysUseBrowserUI() = false
+01-02 02:09:31.140 W/cr_PartnerCustomize( 7397): Partner homepage must be HTTP(S) or NewTabPage. Got invalid URL ""
+01-02 02:09:31.345 W/cr_BinderCallsListener( 7397): This is not a crash. BinderCallsListener detected a slow call on the UI thread by: android.hardware.biometrics.IBiometricService with duration=21ms (max allowed: 2ms)
+01-02 02:09:31.422 W/cr_BotControlsStacker( 7397): Using mTotalHeight before initialization
+01-02 02:09:31.573 W/chromium( 7397): [WARNING:net/cert/ev_root_ca_metadata.cc:99] Not implemented
+01-02 02:09:31.573 W/chromium( 7397): [WARNING:net/cert/ev_root_ca_metadata.cc:99] Not implemented
+01-02 02:09:32.562 E/chromium( 7397): [ERROR:mojo/public/cpp/bindings/lib/interface_endpoint_client.cc:647] Message 6 rejected by interface blink.mojom.WidgetHost
+01-02 02:09:32.565 E/chromium( 7397): [ERROR:mojo/public/cpp/bindings/lib/interface_endpoint_client.cc:647] Message 7 rejected by interface blink.mojom.WidgetHost
+01-02 02:09:35.696 W/chromium( 7490): [WARNING:ui/gl/angle_platform_impl.cc:39] ProgramGL.cpp:844 (checkLinkStatus): Program link or binary loading failed with no info log.
+01-02 02:09:36.137 W/chromium( 7490): [WARNING:ui/gl/angle_platform_impl.cc:39] ProgramGL.cpp:844 (checkLinkStatus): Program link or binary loading failed with no info log.
+01-02 02:09:36.332 W/cr_SegmentationPlatform( 7397): Signal type not found: 16
+01-02 02:09:53.960 W/cr_ActivityDispatcher( 7397): CustomTabsIntent#shouldAlwaysUseBrowserUI() = false
+01-02 02:09:53.960 W/cr_ActivityDispatcher( 7397): CustomTabsIntent#shouldAlwaysUseBrowserUI() = false
+01-02 02:09:53.966 W/cr_PartnerCustomize( 7397): Partner homepage must be HTTP(S) or NewTabPage. Got invalid URL ""
+01-02 02:09:54.361 W/cr_BotControlsStacker( 7397): Using mTotalHeight before initialization
+01-02 02:09:56.385 W/cr_SegmentationPlatform( 7397): Signal type not found: 16
+01-02 02:10:00.855 E/chromium( 7490): [ERROR:ui/gl/angle_platform_impl.cc:34] SurfaceEGL.cpp:261 (operator()): eglGetFrameTimestampsANDROID failed: 0x00003002
+01-02 02:10:00.950 E/cr_CompositorSurfaceMgr( 7397): surfaceDestroyed format : 4
+01-02 02:10:01.155 W/cr_BotControlsStacker( 7397): Using mTotalHeight before initialization
+01-02 02:10:01.650 E/chromium( 7490): [ERROR:ui/gl/angle_platform_impl.cc:34] SurfaceEGL.cpp:261 (operator()): eglGetFrameTimestampsANDROID failed: 0x00003002
+01-02 02:10:02.412 E/chromium( 7490): [ERROR:ui/gl/angle_platform_impl.cc:34] SurfaceEGL.cpp:261 (operator()): eglGetFrameTimestampsANDROID failed: 0x00003002
+01-02 02:10:02.603 E/chromium( 7490): [ERROR:ui/gl/angle_platform_impl.cc:34] SurfaceEGL.cpp:261 (operator()): eglGetFrameTimestampsANDROID failed: 0x00003002
+01-02 02:10:02.774 E/chromium( 7490): [ERROR:ui/gl/angle_platform_impl.cc:34] SurfaceEGL.cpp:261 (operator()): eglGetFrameTimestampsANDROID failed: 0x00003002
+01-02 02:10:04.815 E/chromium( 7490): [ERROR:ui/gl/angle_platform_impl.cc:34] SurfaceEGL.cpp:261 (operator()): eglGetFrameTimestampsANDROID failed: 0x00003002
+01-02 02:10:05.701 W/cr_ActivityDispatcher( 7397): CustomTabsIntent#shouldAlwaysUseBrowserUI() = false
+01-02 02:10:05.725 W/cr_PartnerCustomize( 7397): Partner homepage must be HTTP(S) or NewTabPage. Got invalid URL ""
+01-02 02:10:07.444 W/ActivityManager( 1957): Exception when unbinding service io.github.rl_realhyper.kite/org.chromium.content.app.SandboxedProcessService0:5
+01-02 02:10:09.622 W/cr_PartnerCustomize( 7397): Partner homepage must be HTTP(S) or NewTabPage. Got invalid URL ""
+01-02 02:10:09.622 W/cr_ActivityDispatcher( 7397): CustomTabsIntent#shouldAlwaysUseBrowserUI() = false
+01-02 02:10:09.622 W/cr_ActivityDispatcher( 7397): CustomTabsIntent#shouldAlwaysUseBrowserUI() = false
+01-02 02:10:09.908 W/cr_BotControlsStacker( 7397): Using mTotalHeight before initialization
+01-02 02:10:19.548 W/cr_PartnerCustomize( 7397): Partner homepage must be HTTP(S) or NewTabPage. Got invalid URL ""
+01-02 02:10:19.554 W/cr_ActivityDispatcher( 7397): CustomTabsIntent#shouldAlwaysUseBrowserUI() = false
+01-02 02:10:19.554 W/cr_ActivityDispatcher( 7397): CustomTabsIntent#shouldAlwaysUseBrowserUI() = false
+01-02 02:10:19.821 W/cr_BotControlsStacker( 7397): Using mTotalHeight before initialization
+01-02 02:10:20.785 E/chromium( 7397): [ERROR:mojo/public/cpp/bindings/lib/interface_endpoint_client.cc:647] Message 2 rejected by interface blink.mojom.Widget
+01-02 02:10:21.045 W/cr_BinderCallsListener( 7397): This is not a crash. BinderCallsListener detected a slow call on the UI thread by: android.hardware.biometrics.IBiometricService with duration=3ms (max allowed: 2ms)
+01-02 02:10:25.037 W/cr_BotControlsStacker( 7397): Using mTotalHeight before initialization
+01-02 02:10:25.066 W/cr_SegmentationPlatform( 7397): Signal type not found: 16
+01-02 02:10:25.087 W/cr_SegmentationPlatform( 7397): Signal type not found: 16
+01-02 02:10:25.381 W/cr_BinderCallsListener( 7397): This is not a crash. BinderCallsListener detected a slow call on the UI thread by: com.android.internal.view.IInputContextCallback with duration=19ms (max allowed: 2ms)
+01-02 02:10:29.291 W/cr_ActivityDispatcher( 7397): CustomTabsIntent#shouldAlwaysUseBrowserUI() = false
+01-02 02:10:29.293 W/cr_PartnerCustomize( 7397): Partner homepage must be HTTP(S) or NewTabPage. Got invalid URL ""
+01-02 02:10:29.296 W/cr_ActivityDispatcher( 7397): CustomTabsIntent#shouldAlwaysUseBrowserUI() = false
+01-02 02:10:29.809 W/ActivityTaskManager( 1957): Activity top resumed state loss timeout for ActivityRecord{ea6a96b u0 io.github.rl_realhyper.kite/org.chromium.chrome.browser.document.ChromeLauncherActivity t13 f}
+01-02 02:10:29.819 W/ActivityTaskManager( 1957): Activity pause timeout for ActivityRecord{ea6a96b u0 io.github.rl_realhyper.kite/org.chromium.chrome.browser.document.ChromeLauncherActivity t13 f}
+01-02 02:10:29.991 W/cr_BotControlsStacker( 7397): Using mTotalHeight before initialization
+01-02 02:10:30.974 W/cr_BinderCallsListener( 7397): This is not a crash. BinderCallsListener detected a slow call on the UI thread by: com.android.internal.view.IInputContextCallback with duration=6ms (max allowed: 2ms)
+01-02 02:10:35.291 W/chromium( 7397): [WARNING:net/cert/ev_root_ca_metadata.cc:99] Not implemented
+01-02 02:10:35.304 W/chromium( 7397): [WARNING:net/cert/ev_root_ca_metadata.cc:99] Not implemented
+01-02 02:10:43.965 E/cr_CompositorSurfaceMgr( 7397): surfaceDestroyed format : 4
+01-02 02:10:44.175 W/cr_SegmentationPlatform( 7397): Signal type not found: 16
+01-02 02:10:44.326 W/cr_BotControlsStacker( 7397): Using mTotalHeight before initialization
+01-02 02:10:44.367 E/chromium( 7490): [ERROR:ui/gl/angle_platform_impl.cc:34] SurfaceEGL.cpp:261 (operator()): eglGetFrameTimestampsANDROID failed: 0x00003002
+01-02 02:10:44.796 E/chromium( 7490): [ERROR:ui/gl/angle_platform_impl.cc:34] SurfaceEGL.cpp:261 (operator()): eglGetFrameTimestampsANDROID failed: 0x00003002
+01-02 02:10:45.040 E/chromium( 7490): [ERROR:ui/gl/angle_platform_impl.cc:34] SurfaceEGL.cpp:261 (operator()): eglGetFrameTimestampsANDROID failed: 0x00003002
+01-02 02:10:45.509 E/chromium( 7490): [ERROR:ui/gl/angle_platform_impl.cc:34] SurfaceEGL.cpp:261 (operator()): eglGetFrameTimestampsANDROID failed: 0x00003002
+01-02 02:10:48.337 E/chromium( 7490): [ERROR:ui/gl/angle_platform_impl.cc:34] SurfaceEGL.cpp:261 (operator()): eglGetFrameTimestampsANDROID failed: 0x00003002
+01-02 02:10:48.749 W/cr_ActivityDispatcher( 7397): CustomTabsIntent#shouldAlwaysUseBrowserUI() = false
+01-02 02:10:48.762 W/cr_PartnerCustomize( 7397): Partner homepage must be HTTP(S) or NewTabPage. Got invalid URL ""
+01-02 02:11:07.502 E/cr_CompositorSurfaceMgr( 7397): surfaceDestroyed format : 4
+01-02 02:11:07.588 E/chromium( 7490): [ERROR:ui/gl/angle_platform_impl.cc:34] SurfaceEGL.cpp:261 (operator()): eglGetFrameTimestampsANDROID failed: 0x00003002
+01-02 02:11:08.024 W/cr_BotControlsStacker( 7397): Using mTotalHeight before initialization
+01-02 02:11:08.294 E/chromium( 7490): [ERROR:ui/gl/angle_platform_impl.cc:34] SurfaceEGL.cpp:261 (operator()): eglGetFrameTimestampsANDROID failed: 0x00003002
+01-02 02:11:08.626 E/chromium( 7490): [ERROR:ui/gl/angle_platform_impl.cc:34] SurfaceEGL.cpp:261 (operator()): eglGetFrameTimestampsANDROID failed: 0x00003002
+01-02 02:11:08.886 E/chromium( 7490): [ERROR:ui/gl/angle_platform_impl.cc:34] SurfaceEGL.cpp:261 (operator()): eglGetFrameTimestampsANDROID failed: 0x00003002
+01-02 02:11:11.289 E/chromium( 7490): [ERROR:ui/gl/angle_platform_impl.cc:34] SurfaceEGL.cpp:261 (operator()): eglGetFrameTimestampsANDROID failed: 0x00003002
+01-02 02:11:11.957 W/cr_ActivityDispatcher( 7397): CustomTabsIntent#shouldAlwaysUseBrowserUI() = false
+01-02 02:11:11.975 W/cr_PartnerCustomize( 7397): Partner homepage must be HTTP(S) or NewTabPage. Got invalid URL ""
+01-02 02:11:29.421 E/cr_CompositorSurfaceMgr( 7397): surfaceDestroyed format : 4
+01-02 02:11:29.754 E/chromium( 7490): [ERROR:ui/gl/angle_platform_impl.cc:34] SurfaceEGL.cpp:261 (operator()): eglGetFrameTimestampsANDROID failed: 0x00003002
+01-02 02:11:29.931 W/cr_BotControlsStacker( 7397): Using mTotalHeight before initialization
+01-02 02:11:30.018 E/chromium( 7490): [ERROR:ui/gl/angle_platform_impl.cc:34] SurfaceEGL.cpp:261 (operator()): eglGetFrameTimestampsANDROID failed: 0x00003002
+01-02 02:11:30.548 E/chromium( 7490): [ERROR:ui/gl/angle_platform_impl.cc:34] SurfaceEGL.cpp:261 (operator()): eglGetFrameTimestampsANDROID failed: 0x00003002
+01-02 02:11:30.788 E/chromium( 7490): [ERROR:ui/gl/angle_platform_impl.cc:34] SurfaceEGL.cpp:261 (operator()): eglGetFrameTimestampsANDROID failed: 0x00003002
+01-02 02:11:31.006 E/chromium( 7490): [ERROR:ui/gl/angle_platform_impl.cc:34] SurfaceEGL.cpp:261 (operator()): eglGetFrameTimestampsANDROID failed: 0x00003002
+01-02 02:11:33.301 E/chromium( 7490): [ERROR:ui/gl/angle_platform_impl.cc:34] SurfaceEGL.cpp:261 (operator()): eglGetFrameTimestampsANDROID failed: 0x00003002
+01-02 02:11:33.903 W/cr_ActivityDispatcher( 7397): CustomTabsIntent#shouldAlwaysUseBrowserUI() = false
+01-02 02:11:33.925 W/cr_PartnerCustomize( 7397): Partner homepage must be HTTP(S) or NewTabPage. Got invalid URL ""
+01-02 02:11:51.384 E/cr_CompositorSurfaceMgr( 7397): surfaceDestroyed format : 4
+01-02 02:11:51.465 E/chromium( 7490): [ERROR:ui/gl/angle_platform_impl.cc:34] SurfaceEGL.cpp:261 (operator()): eglGetFrameTimestampsANDROID failed: 0x00003002
+01-02 02:11:51.843 W/cr_BotControlsStacker( 7397): Using mTotalHeight before initialization
+01-02 02:11:51.938 E/chromium( 7490): [ERROR:ui/gl/angle_platform_impl.cc:34] SurfaceEGL.cpp:261 (operator()): eglGetFrameTimestampsANDROID failed: 0x00003002
+01-02 02:11:52.140 E/chromium( 7490): [ERROR:ui/gl/angle_platform_impl.cc:34] SurfaceEGL.cpp:261 (operator()): eglGetFrameTimestampsANDROID failed: 0x00003002
+01-02 02:11:52.388 E/chromium( 7490): [ERROR:ui/gl/angle_platform_impl.cc:34] SurfaceEGL.cpp:261 (operator()): eglGetFrameTimestampsANDROID failed: 0x00003002
+01-02 02:11:52.791 E/chromium( 7490): [ERROR:ui/gl/angle_platform_impl.cc:34] SurfaceEGL.cpp:261 (operator()): eglGetFrameTimestampsANDROID failed: 0x00003002
+01-02 02:11:55.783 E/chromium( 7490): [ERROR:ui/gl/angle_platform_impl.cc:34] SurfaceEGL.cpp:261 (operator()): eglGetFrameTimestampsANDROID failed: 0x00003002
+01-02 02:11:56.209 W/cr_ActivityDispatcher( 7397): CustomTabsIntent#shouldAlwaysUseBrowserUI() = false
+01-02 02:11:56.226 W/cr_PartnerCustomize( 7397): Partner homepage must be HTTP(S) or NewTabPage. Got invalid URL ""
+01-02 02:12:08.161 E/InputDispatcher( 1957): Window handle Window{c490eca u0 io.github.rl_realhyper.kite/org.chromium.chrome.browser.ChromeTabbedActivity} has no registered input channel
+01-02 02:12:10.867 W/ShortcutService( 1957): reportShortcutUsed: package io.github.rl_realhyper.kite doesn't have shortcut new-incognito-tab-shortcut
+01-02 02:12:10.993 W/cr_BotControlsStacker( 7397): Using mTotalHeight before initialization
+01-02 02:12:16.690 W/cr_BotControlsStacker( 7397): Using mTotalHeight before initialization
+01-02 02:12:16.696 W/cr_SegmentationPlatform( 7397): Signal type not found: 16
+01-02 02:12:21.217 W/System.err( 7397): 	at ie0.recreate(chromium-ChromePublic.apk-default-815411208:36)
+01-02 02:12:21.217 W/System.err( 7397): 	at ef2.recreate(chromium-ChromePublic.apk-default-815411208:1)
+01-02 02:12:21.217 W/System.err( 7397): 	at ef2.m2(chromium-ChromePublic.apk-default-815411208:603)
+01-02 02:12:21.217 W/System.err( 7397): 	at ef2.l0(chromium-ChromePublic.apk-default-815411208:9)
+01-02 02:12:21.217 W/System.err( 7397): 	at zh6.g(chromium-ChromePublic.apk-default-815411208:78)
+01-02 02:12:21.217 W/System.err( 7397): 	at zh6.a(chromium-ChromePublic.apk-default-815411208:1)
+01-02 02:12:21.217 W/System.err( 7397): 	at hg2.a(chromium-ChromePublic.apk-default-815411208:50)
+01-02 02:12:21.217 W/System.err( 7397): 	at mre.onConfigurationChanged(chromium-ChromePublic.apk-default-815411208:8)
+01-02 02:12:21.501 E/cr_CompositorSurfaceMgr( 7397): surfaceDestroyed format : 4
+01-02 02:12:22.143 W/cr_ContextualSearch( 7397): Warning, the 0 state was aborted.
+01-02 02:12:22.158 W/cr_ActivityDispatcher( 7397): CustomTabsIntent#shouldAlwaysUseBrowserUI() = false
+01-02 02:12:22.203 W/cr_ActivityDispatcher( 7397): CustomTabsIntent#shouldAlwaysUseBrowserUI() = false
+01-02 02:12:22.356 W/cr_ActivityDispatcher( 7397): CustomTabsIntent#shouldAlwaysUseBrowserUI() = false
+01-02 02:12:22.357 W/cr_PartnerCustomize( 7397): Partner homepage must be HTTP(S) or NewTabPage. Got invalid URL ""
+01-02 02:12:22.374 W/chromium( 7397): [WARNING:net/cert/ev_root_ca_metadata.cc:99] Not implemented
+01-02 02:12:22.505 W/cr_SegmentationPlatform( 7397): Signal type not found: 16
+01-02 02:12:25.467 W/System.err( 7397): 	at ie0.recreate(chromium-ChromePublic.apk-default-815411208:36)
+01-02 02:12:25.467 W/System.err( 7397): 	at ef2.recreate(chromium-ChromePublic.apk-default-815411208:1)
+01-02 02:12:25.467 W/System.err( 7397): 	at ef2.m2(chromium-ChromePublic.apk-default-815411208:603)
+01-02 02:12:25.467 W/System.err( 7397): 	at ef2.l0(chromium-ChromePublic.apk-default-815411208:9)
+01-02 02:12:25.467 W/System.err( 7397): 	at zh6.g(chromium-ChromePublic.apk-default-815411208:78)
+01-02 02:12:25.467 W/System.err( 7397): 	at zh6.a(chromium-ChromePublic.apk-default-815411208:1)
+01-02 02:12:25.467 W/System.err( 7397): 	at hg2.a(chromium-ChromePublic.apk-default-815411208:50)
+01-02 02:12:25.467 W/System.err( 7397): 	at mre.onConfigurationChanged(chromium-ChromePublic.apk-default-815411208:8)
+01-02 02:12:25.904 E/cr_CompositorSurfaceMgr( 7397): surfaceDestroyed format : 4
+01-02 02:12:26.313 W/cr_ContextualSearch( 7397): Warning, the 0 state was aborted.
+01-02 02:12:26.410 W/cr_ActivityDispatcher( 7397): CustomTabsIntent#shouldAlwaysUseBrowserUI() = false
+01-02 02:12:26.477 W/cr_ActivityDispatcher( 7397): CustomTabsIntent#shouldAlwaysUseBrowserUI() = false
+01-02 02:12:26.543 W/cr_ActivityDispatcher( 7397): CustomTabsIntent#shouldAlwaysUseBrowserUI() = false
+01-02 02:12:26.543 W/cr_PartnerCustomize( 7397): Partner homepage must be HTTP(S) or NewTabPage. Got invalid URL ""
+01-02 02:12:26.712 W/cr_SegmentationPlatform( 7397): Signal type not found: 16
+01-02 02:12:29.249 W/System.err( 7397): 	at ie0.recreate(chromium-ChromePublic.apk-default-815411208:36)
+01-02 02:12:29.249 W/System.err( 7397): 	at ef2.recreate(chromium-ChromePublic.apk-default-815411208:1)
+01-02 02:12:29.249 W/System.err( 7397): 	at ef2.m2(chromium-ChromePublic.apk-default-815411208:603)
+01-02 02:12:29.249 W/System.err( 7397): 	at ef2.l0(chromium-ChromePublic.apk-default-815411208:9)
+01-02 02:12:29.249 W/System.err( 7397): 	at zh6.g(chromium-ChromePublic.apk-default-815411208:78)
+01-02 02:12:29.249 W/System.err( 7397): 	at zh6.a(chromium-ChromePublic.apk-default-815411208:1)
+01-02 02:12:29.249 W/System.err( 7397): 	at hg2.a(chromium-ChromePublic.apk-default-815411208:50)
+01-02 02:12:29.249 W/System.err( 7397): 	at mre.onConfigurationChanged(chromium-ChromePublic.apk-default-815411208:8)
+01-02 02:12:29.786 E/cr_CompositorSurfaceMgr( 7397): surfaceDestroyed format : 4
+01-02 02:12:30.260 W/cr_ContextualSearch( 7397): Warning, the 0 state was aborted.
+01-02 02:12:30.443 W/cr_ActivityDispatcher( 7397): CustomTabsIntent#shouldAlwaysUseBrowserUI() = false
+01-02 02:12:30.466 W/cr_ActivityDispatcher( 7397): CustomTabsIntent#shouldAlwaysUseBrowserUI() = false
+01-02 02:12:30.514 W/cr_ActivityDispatcher( 7397): CustomTabsIntent#shouldAlwaysUseBrowserUI() = false
+01-02 02:12:30.515 W/cr_PartnerCustomize( 7397): Partner homepage must be HTTP(S) or NewTabPage. Got invalid URL ""
+01-02 02:12:30.644 W/cr_SegmentationPlatform( 7397): Signal type not found: 16
+01-02 02:12:37.591 E/cr_CompositorSurfaceMgr( 7397): surfaceDestroyed format : 4
+01-02 02:12:37.825 W/cr_BotControlsStacker( 7397): Using mTotalHeight before initialization
+01-02 02:12:37.891 E/chromium( 7490): [ERROR:ui/gl/angle_platform_impl.cc:34] SurfaceEGL.cpp:261 (operator()): eglGetFrameTimestampsANDROID failed: 0x00003002
+01-02 02:12:38.505 E/chromium( 7490): [ERROR:ui/gl/angle_platform_impl.cc:34] SurfaceEGL.cpp:261 (operator()): eglGetFrameTimestampsANDROID failed: 0x00003002
+01-02 02:12:38.649 E/chromium( 7490): [ERROR:ui/gl/angle_platform_impl.cc:34] SurfaceEGL.cpp:261 (operator()): eglGetFrameTimestampsANDROID failed: 0x00003002
+01-02 02:12:38.820 E/chromium( 7490): [ERROR:ui/gl/angle_platform_impl.cc:34] SurfaceEGL.cpp:261 (operator()): eglGetFrameTimestampsANDROID failed: 0x00003002
+01-02 02:12:38.933 E/chromium( 7490): [ERROR:ui/gl/angle_platform_impl.cc:34] SurfaceEGL.cpp:261 (operator()): eglGetFrameTimestampsANDROID failed: 0x00003002
+01-02 02:12:39.091 E/chromium( 7490): [ERROR:ui/gl/angle_platform_impl.cc:34] SurfaceEGL.cpp:261 (operator()): eglGetFrameTimestampsANDROID failed: 0x00003002
+01-02 02:12:41.533 E/chromium( 7490): [ERROR:ui/gl/angle_platform_impl.cc:34] SurfaceEGL.cpp:261 (operator()): eglGetFrameTimestampsANDROID failed: 0x00003002
+01-02 02:12:42.139 W/cr_ActivityDispatcher( 7397): CustomTabsIntent#shouldAlwaysUseBrowserUI() = false
+01-02 02:12:42.156 W/cr_PartnerCustomize( 7397): Partner homepage must be HTTP(S) or NewTabPage. Got invalid URL ""
+01-02 02:12:44.013 W/ActivityManager( 1957): Scheduling restart of crashed service io.github.rl_realhyper.kite/org.chromium.content.app.SandboxedProcessService0:14 in 1000ms
+01-02 02:12:45.716 W/cr_BotControlsStacker( 7397): Using mTotalHeight before initialization
+01-02 02:12:45.804 W/cr_SegmentationPlatform( 7397): Signal type not found: 16
+01-02 02:12:54.071 W/cr_BotControlsStacker( 7397): Using mTotalHeight before initialization
+01-02 02:12:54.087 W/cr_SegmentationPlatform( 7397): Signal type not found: 16
+01-02 02:12:57.950 W/cr_BotControlsStacker( 7397): Using mTotalHeight before initialization
+01-02 02:12:57.996 W/cr_SegmentationPlatform( 7397): Signal type not found: 16
+01-02 02:13:01.918 W/cr_BotControlsStacker( 7397): Using mTotalHeight before initialization
+01-02 02:13:02.129 W/cr_SegmentationPlatform( 7397): Signal type not found: 16
+01-02 02:13:02.152 E/chromium( 7397): [ERROR:components/segmentation_platform/internal/execution/processing/feature_processor_state.cc:44] Processing error occured: model EphemeralHomeModuleBackend failed with CustomInputError, message: The model expects an input 'is_eligible_to_history_opt_in' which wasn't found in the input context.
+01-02 02:13:02.152 E/chromium( 7397): [ERROR:components/segmentation_platform/internal/execution/processing/feature_processor_state.cc:44] Processing error occured: model EphemeralHomeModuleBackend failed with CustomInputError, message: 
+01-02 02:13:02.152 E/chromium( 7397): [ERROR:components/segmentation_platform/internal/execution/processing/feature_processor_state.cc:44] Processing error occured: model EphemeralHomeModuleBackend failed with CustomInputError, message: 
+01-02 02:13:02.394 W/cr_SegmentationPlatform( 7397): Signal type not found: 16
+01-02 02:13:02.589 W/cr_BinderCallsListener( 7397): This is not a crash. BinderCallsListener detected a slow call on the UI thread by: com.android.internal.view.IInputContextCallback with duration=24ms (max allowed: 2ms)
+01-02 02:13:21.080 W/ActivityTaskManager( 1957): Force removing ActivityRecord{9e4c32d u0 io.github.rl_realhyper.kite/org.chromium.chrome.browser.ChromeTabbedActivity t8 f}: app died, no saved state
+01-02 02:13:21.879 W/Monkey  (11111): args: [-p, io.github.rl_realhyper.kite, --pct-syskeys, 0, -c, android.intent.category.LAUNCHER, 1]
+01-02 02:13:21.885 W/Monkey  (11111):  arg: "io.github.rl_realhyper.kite"
+01-02 02:13:21.886 W/Monkey  (11111): data="io.github.rl_realhyper.kite"
+01-02 02:13:22.665 E/cr_ChromiumAndroidLinker(11129): AndroidDlopenExt: android_dlopen_ext: dlopen failed: reserved address space 69632000 smaller than 270958592 bytes needed for "/data/app/io.github.rl_realhyper.kite-6ffT1o9ASTiqsZWBepNpew==/base.apk!/lib/x86_64/libchrome.so"
+01-02 02:13:22.665 E/cr_ChromiumAndroidLinker(11129): LoadWithDlopenExt: android_dlopen_ext() error
+01-02 02:13:22.665 E/cr_ChromiumAndroidLinker(11129): LoadLibrary: Failed to load native library: libchrome.so
+01-02 02:13:22.665 E/cr_Linker(11129): Unable to load with Linker, using the system linker instead
+01-02 02:13:23.114 W/cr_ActivityDispatcher(11129): CustomTabsIntent#shouldAlwaysUseBrowserUI() = false
+01-02 02:13:23.207 W/cr_ActivityDispatcher(11129): CustomTabsIntent#shouldAlwaysUseBrowserUI() = false
+01-02 02:13:23.584 W/cr_ActivityDispatcher(11129): CustomTabsIntent#shouldAlwaysUseBrowserUI() = false
+01-02 02:13:23.587 W/cr_PartnerCustomize(11129): Partner homepage must be HTTP(S) or NewTabPage. Got invalid URL ""
+01-02 02:13:23.727 W/per.kite_zygote(11188): type=1400 audit(0.0:56): avc: denied { getattr } for path="/data/data/io.github.rl_realhyper.kite" dev="vdc" ino=115245 scontext=u:r:app_zygote:s0:c146,c256,c512,c768 tcontext=u:object_r:app_data_file:s0:c146,c256,c512,c768 tclass=dir permissive=0 app=io.github.rl_realhyper.kite
+01-02 02:13:23.927 W/_realhyper.kite(11129): type=1400 audit(0.0:58): avc: denied { read } for name="u:object_r:vendor_default_prop:s0" dev="tmpfs" ino=8369 scontext=u:r:untrusted_app:s0:c146,c256,c512,c768 tcontext=u:object_r:vendor_default_prop:s0 tclass=file permissive=0 app=io.github.rl_realhyper.kite
+01-02 02:13:23.987 W/Chrome_InProcGp(11129): type=1400 audit(0.0:59): avc: denied { write } for name="property_service" dev="tmpfs" ino=8382 scontext=u:r:untrusted_app:s0:c146,c256,c512,c768 tcontext=u:object_r:property_socket:s0 tclass=sock_file permissive=0 app=io.github.rl_realhyper.kite
+01-02 02:13:24.087 W/GooglePlayServicesUtil(11129): Google Play services out of date for io.github.rl_realhyper.kite.  Requires 202990000 but found 202414023
+01-02 02:13:24.096 E/chromium(11129): [ERROR:ui/gl/angle_platform_impl.cc:34] renderergl_utils.cpp:647 (GenerateTextureFormatCaps): glGetInternalformativ generated error 0x00000500 for format 0x000081A7. Skipping multisample checks.
+01-02 02:13:24.158 E/chromium(11129): [ERROR:ui/gl/egl_util.cc:92] EGL Driver message (Error) eglDestroyContext: eglMakeCurrent failed
+01-02 02:13:24.158 E/chromium(11129): [ERROR:ui/gl/gl_context_egl.cc:418] eglDestroyContext failed with error EGL_BAD_MATCH
+01-02 02:13:24.166 E/chromium(11129): [ERROR:gpu/ipc/service/gpu_init.cc:224] Vulkan not supported with in process gpu
+01-02 02:13:24.261 W/cr_tabmodel(11129): Failed to restore TabState and not reparenting; creating Tab with last known URL.
+01-02 02:13:24.414 W/cr_media(11129): Couldn't get BluetoothAdapter. Bluetooth not supported on this device
+01-02 02:13:24.673 E/chromium(11129): [ERROR:components/segmentation_platform/internal/execution/processing/feature_processor_state.cc:44] Processing error occured: model EphemeralHomeModuleBackend failed with CustomInputError, message: The model expects an input 'is_eligible_to_history_opt_in' which wasn't found in the input context.
+01-02 02:13:24.673 E/chromium(11129): [ERROR:components/segmentation_platform/internal/execution/processing/feature_processor_state.cc:44] Processing error occured: model EphemeralHomeModuleBackend failed with CustomInputError, message: 
+01-02 02:13:24.674 E/chromium(11129): [ERROR:components/segmentation_platform/internal/execution/processing/feature_processor_state.cc:44] Processing error occured: model EphemeralHomeModuleBackend failed with CustomInputError, message: 
+01-02 02:13:24.861 E/chromium(11129): [ERROR:ui/gl/angle_platform_impl.cc:34] renderergl_utils.cpp:647 (GenerateTextureFormatCaps): glGetInternalformativ generated error 0x00000500 for format 0x000081A7. Skipping multisample checks.
+01-02 02:13:24.873 E/cr_CompositorSurfaceMgr(11129): surfaceDestroyed format : 0
+01-02 02:13:25.338 W/chromium(11129): [WARNING:ui/gl/angle_platform_impl.cc:39] ProgramGL.cpp:844 (checkLinkStatus): Program link or binary loading failed with no info log.
+01-02 02:13:25.589 W/chromium(11129): [WARNING:ui/gl/angle_platform_impl.cc:39] ProgramGL.cpp:844 (checkLinkStatus): Program link or binary loading failed with no info log.
+01-02 02:13:25.645 W/cr_CrashFileManager(11129): /data/user/0/io.github.rl_realhyper.kite/cache/Crash Reports does not exist or is not a directory
+01-02 02:13:25.645 W/cr_CrashFileManager(11129): /data/user/0/io.github.rl_realhyper.kite/cache/Crash Reports does not exist or is not a directory
+01-02 02:13:26.271 W/cr_SegmentationPlatform(11129): Signal type not found: 16
+01-02 02:13:42.810 W/ActivityTaskManager( 1957): Force removing ActivityRecord{370ac53 u0 io.github.rl_realhyper.kite/com.google.android.apps.chrome.Main t14 f}: app died, no saved state
+01-02 02:13:42.827 E/InputDispatcher( 1957): Window handle Window{3256e u0 io.github.rl_realhyper.kite/com.google.android.apps.chrome.Main} has no registered input channel
+01-02 02:13:46.037 E/cr_ChromiumAndroidLinker(11536): AndroidDlopenExt: android_dlopen_ext: dlopen failed: reserved address space 69632000 smaller than 270958592 bytes needed for "/data/app/io.github.rl_realhyper.kite-6ffT1o9ASTiqsZWBepNpew==/base.apk!/lib/x86_64/libchrome.so"
+01-02 02:13:46.037 E/cr_ChromiumAndroidLinker(11536): LoadWithDlopenExt: android_dlopen_ext() error
+01-02 02:13:46.037 E/cr_ChromiumAndroidLinker(11536): LoadLibrary: Failed to load native library: libchrome.so
+01-02 02:13:46.037 E/cr_Linker(11536): Unable to load with Linker, using the system linker instead
+01-02 02:13:46.097 W/RenderThread(11536): type=1400 audit(0.0:61): avc: denied { write } for name="property_service" dev="tmpfs" ino=8382 scontext=u:r:untrusted_app:s0:c146,c256,c512,c768 tcontext=u:object_r:property_socket:s0 tclass=sock_file permissive=0 app=io.github.rl_realhyper.kite
+01-02 02:13:46.133 W/cr_PartnerCustomize(11536): Partner homepage must be HTTP(S) or NewTabPage. Got invalid URL ""
+01-02 02:13:46.134 W/cr_ActivityDispatcher(11536): CustomTabsIntent#shouldAlwaysUseBrowserUI() = false
+01-02 02:13:46.135 W/cr_ActivityDispatcher(11536): CustomTabsIntent#shouldAlwaysUseBrowserUI() = false
+01-02 02:13:46.290 W/cr_ActivityDispatcher(11536): CustomTabsIntent#shouldAlwaysUseBrowserUI() = false
+01-02 02:13:46.369 W/cr_ActivityDispatcher(11536): CustomTabsIntent#shouldAlwaysUseBrowserUI() = false
+01-02 02:13:46.653 W/cr_ActivityDispatcher(11536): CustomTabsIntent#shouldAlwaysUseBrowserUI() = false
+01-02 02:13:46.817 W/per.kite_zygote(11588): type=1400 audit(0.0:62): avc: denied { getattr } for path="/data/data/io.github.rl_realhyper.kite" dev="vdc" ino=115245 scontext=u:r:app_zygote:s0:c146,c256,c512,c768 tcontext=u:object_r:app_data_file:s0:c146,c256,c512,c768 tclass=dir permissive=0 app=io.github.rl_realhyper.kite
+01-02 02:13:46.827 W/per.kite_zygote(11588): type=1400 audit(0.0:63): avc: denied { getattr } for path="/data/data/io.github.rl_realhyper.kite" dev="vdc" ino=115245 scontext=u:r:app_zygote:s0:c146,c256,c512,c768 tcontext=u:object_r:app_data_file:s0:c146,c256,c512,c768 tclass=dir permissive=0 app=io.github.rl_realhyper.kite
+01-02 02:13:47.057 W/_realhyper.kite(11536): type=1400 audit(0.0:64): avc: denied { read } for name="u:object_r:vendor_default_prop:s0" dev="tmpfs" ino=8369 scontext=u:r:untrusted_app:s0:c146,c256,c512,c768 tcontext=u:object_r:vendor_default_prop:s0 tclass=file permissive=0 app=io.github.rl_realhyper.kite
+01-02 02:13:47.255 E/chromium(11536): [ERROR:ui/gl/angle_platform_impl.cc:34] renderergl_utils.cpp:647 (GenerateTextureFormatCaps): glGetInternalformativ generated error 0x00000500 for format 0x000081A7. Skipping multisample checks.
+01-02 02:13:47.267 W/GooglePlayServicesUtil(11536): Google Play services out of date for io.github.rl_realhyper.kite.  Requires 202990000 but found 202414023
+01-02 02:13:47.308 E/chromium(11536): [ERROR:ui/gl/egl_util.cc:92] EGL Driver message (Error) eglDestroyContext: eglMakeCurrent failed
+01-02 02:13:47.308 E/chromium(11536): [ERROR:ui/gl/gl_context_egl.cc:418] eglDestroyContext failed with error EGL_BAD_MATCH
+01-02 02:13:47.311 E/chromium(11536): [ERROR:gpu/ipc/service/gpu_init.cc:224] Vulkan not supported with in process gpu
+01-02 02:13:47.495 W/cr_media(11536): Couldn't get BluetoothAdapter. Bluetooth not supported on this device
+01-02 02:13:47.936 E/cr_CompositorSurfaceMgr(11536): surfaceDestroyed format : 0
+01-02 02:13:47.941 E/chromium(11536): [ERROR:ui/gl/angle_platform_impl.cc:34] renderergl_utils.cpp:647 (GenerateTextureFormatCaps): glGetInternalformativ generated error 0x00000500 for format 0x000081A7. Skipping multisample checks.
+01-02 02:13:48.125 W/chromium(11536): [WARNING:ui/gl/angle_platform_impl.cc:39] ProgramGL.cpp:844 (checkLinkStatus): Program link or binary loading failed with no info log.
+01-02 02:13:48.138 W/chromium(11536): [WARNING:ui/gl/angle_platform_impl.cc:39] ProgramGL.cpp:844 (checkLinkStatus): Program link or binary loading failed with no info log.
+01-02 02:13:48.147 W/chromium(11536): [WARNING:ui/gl/angle_platform_impl.cc:39] ProgramGL.cpp:844 (checkLinkStatus): Program link or binary loading failed with no info log.
+01-02 02:13:48.247 W/chromium(11536): [WARNING:ui/gl/angle_platform_impl.cc:39] ProgramGL.cpp:844 (checkLinkStatus): Program link or binary loading failed with no info log.
+01-02 02:13:48.252 W/chromium(11536): [WARNING:ui/gl/angle_platform_impl.cc:39] ProgramGL.cpp:844 (checkLinkStatus): Program link or binary loading failed with no info log.
+01-02 02:13:48.554 W/cr_CrashFileManager(11536): /data/user/0/io.github.rl_realhyper.kite/cache/Crash Reports does not exist or is not a directory
+01-02 02:13:48.554 W/cr_CrashFileManager(11536): /data/user/0/io.github.rl_realhyper.kite/cache/Crash Reports does not exist or is not a directory
+01-02 02:13:48.554 W/cr_CrashFileManager(11536): /data/user/0/io.github.rl_realhyper.kite/cache/Crash Reports does not exist or is not a directory
+01-02 02:13:48.554 W/cr_CrashFileManager(11536): /data/user/0/io.github.rl_realhyper.kite/cache/Crash Reports does not exist or is not a directory
+01-02 02:13:48.585 W/chromium(11536): [WARNING:ui/gl/angle_platform_impl.cc:39] ProgramGL.cpp:844 (checkLinkStatus): Program link or binary loading failed with no info log.
+01-02 02:13:48.655 W/chromium(11536): [WARNING:ui/gl/angle_platform_impl.cc:39] ProgramGL.cpp:844 (checkLinkStatus): Program link or binary loading failed with no info log.
+01-02 02:13:48.663 W/chromium(11536): [WARNING:ui/gl/angle_platform_impl.cc:39] ProgramGL.cpp:844 (checkLinkStatus): Program link or binary loading failed with no info log.
+01-02 02:13:48.672 W/chromium(11536): [WARNING:ui/gl/angle_platform_impl.cc:39] ProgramGL.cpp:844 (checkLinkStatus): Program link or binary loading failed with no info log.
+01-02 02:13:49.578 W/cr_SegmentationPlatform(11536): Signal type not found: 16
+01-02 02:13:49.609 E/cr_PartnerBMReader(11536): ATTENTION: not using partner bookmarks as none were provided
+01-02 02:14:07.936 W/cr_BotControlsStacker(11536): Using mTotalHeight before initialization
+01-02 02:14:08.168 E/chromium(11536): [ERROR:net/url_request/url_request.cc:691] Block URL in URLRequest: https://optimizationguide-pa.9oo91eapis.qjz9zk/v1:GetHints?
+01-02 02:14:08.169 E/chromium(11536): [ERROR:net/url_request/trk_protocol_handler.cc:17] Blocked URL in TrkProtocolHandler: trk:https://optimizationguide-pa.9oo91eapis.qjz9zk/v1:GetHints?
+01-02 02:14:09.485 W/cr_SegmentationPlatform(11536): Signal type not found: 16
+01-02 02:14:15.794 W/cr_BotControlsStacker(11536): Using mTotalHeight before initialization
+01-02 02:14:15.962 E/chromium(11536): [ERROR:net/url_request/url_request.cc:691] Block URL in URLRequest: https://optimizationguide-pa.9oo91eapis.qjz9zk/v1:GetHints?
+01-02 02:14:15.962 E/chromium(11536): [ERROR:net/url_request/trk_protocol_handler.cc:17] Blocked URL in TrkProtocolHandler: trk:https://optimizationguide-pa.9oo91eapis.qjz9zk/v1:GetHints?
+01-02 02:14:16.946 E/chromium(11536): [ERROR:components/segmentation_platform/internal/execution/processing/feature_processor_state.cc:44] Processing error occured: model EphemeralHomeModuleBackend failed with CustomInputError, message: The model expects an input 'is_eligible_to_history_opt_in' which wasn't found in the input context.
+01-02 02:14:16.946 E/chromium(11536): [ERROR:components/segmentation_platform/internal/execution/processing/feature_processor_state.cc:44] Processing error occured: model EphemeralHomeModuleBackend failed with CustomInputError, message: 
+01-02 02:14:16.946 E/chromium(11536): [ERROR:components/segmentation_platform/internal/execution/processing/feature_processor_state.cc:44] Processing error occured: model EphemeralHomeModuleBackend failed with CustomInputError, message: 
+01-02 02:14:17.312 W/cr_SegmentationPlatform(11536): Signal type not found: 16
+01-02 02:14:23.563 W/ActivityTaskManager( 1957): Force removing ActivityRecord{873290 u0 io.github.rl_realhyper.kite/org.chromium.chrome.browser.ChromeTabbedActivity t16 f}: app died, no saved state
+01-02 02:14:24.437 W/Monkey  (11974): args: [-p, io.github.rl_realhyper.kite, --pct-syskeys, 0, -c, android.intent.category.LAUNCHER, 1]
+01-02 02:14:24.438 W/Monkey  (11974):  arg: "io.github.rl_realhyper.kite"
+01-02 02:14:24.438 W/Monkey  (11974): data="io.github.rl_realhyper.kite"
+01-02 02:14:25.111 E/cr_ChromiumAndroidLinker(11997): AndroidDlopenExt: android_dlopen_ext: dlopen failed: reserved address space 69632000 smaller than 270958592 bytes needed for "/data/app/io.github.rl_realhyper.kite-6ffT1o9ASTiqsZWBepNpew==/base.apk!/lib/x86_64/libchrome.so"
+01-02 02:14:25.111 E/cr_ChromiumAndroidLinker(11997): LoadWithDlopenExt: android_dlopen_ext() error
+01-02 02:14:25.111 E/cr_ChromiumAndroidLinker(11997): LoadLibrary: Failed to load native library: libchrome.so
+01-02 02:14:25.111 E/cr_Linker(11997): Unable to load with Linker, using the system linker instead
+01-02 02:14:25.652 W/cr_ActivityDispatcher(11997): CustomTabsIntent#shouldAlwaysUseBrowserUI() = false
+01-02 02:14:25.782 W/cr_ActivityDispatcher(11997): CustomTabsIntent#shouldAlwaysUseBrowserUI() = false
+01-02 02:14:26.079 W/cr_ActivityDispatcher(11997): CustomTabsIntent#shouldAlwaysUseBrowserUI() = false
+01-02 02:14:26.082 W/cr_PartnerCustomize(11997): Partner homepage must be HTTP(S) or NewTabPage. Got invalid URL ""
+01-02 02:14:26.237 W/RenderThread(11997): type=1400 audit(0.0:68): avc: denied { write } for name="property_service" dev="tmpfs" ino=8382 scontext=u:r:untrusted_app:s0:c146,c256,c512,c768 tcontext=u:object_r:property_socket:s0 tclass=sock_file permissive=0 app=io.github.rl_realhyper.kite
+01-02 02:14:26.547 W/_realhyper.kite(11997): type=1400 audit(0.0:69): avc: denied { read } for name="u:object_r:vendor_default_prop:s0" dev="tmpfs" ino=8369 scontext=u:r:untrusted_app:s0:c146,c256,c512,c768 tcontext=u:object_r:vendor_default_prop:s0 tclass=file permissive=0 app=io.github.rl_realhyper.kite
+01-02 02:14:26.693 W/GooglePlayServicesUtil(11997): Google Play services out of date for io.github.rl_realhyper.kite.  Requires 202990000 but found 202414023
+01-02 02:14:26.759 E/cr_ChromiumAndroidLinker(12115): ReserveAddressWithHint: Address range starting at 0x7a5b18331000 was not free to use
+01-02 02:14:26.760 E/cr_ChromiumAndroidLinker(12115): AndroidDlopenExt: android_dlopen_ext: dlopen failed: reserved address space 69632000 smaller than 270958592 bytes needed for "/data/app/io.github.rl_realhyper.kite-6ffT1o9ASTiqsZWBepNpew==/base.apk!/lib/x86_64/libchrome.so"
+01-02 02:14:26.760 E/cr_ChromiumAndroidLinker(12115): LoadWithDlopenExt: android_dlopen_ext() error
+01-02 02:14:26.760 E/cr_ChromiumAndroidLinker(12115): LoadLibrary: Failed to load native library: libchrome.so
+01-02 02:14:26.760 E/cr_Linker(12115): Unable to load library: libchrome.so
+01-02 02:14:26.760 W/cr_Linker(12115): Failed to load native library with shared RELRO, retrying without
+01-02 02:14:26.847 W/CrGpuMain(12115): type=1400 audit(0.0:70): avc: denied { write } for name="property_service" dev="tmpfs" ino=8382 scontext=u:r:untrusted_app:s0:c146,c256,c512,c768 tcontext=u:object_r:property_socket:s0 tclass=sock_file permissive=0 app=io.github.rl_realhyper.kite
+01-02 02:14:26.905 E/chromium(12115): [ERROR:ui/gl/angle_platform_impl.cc:34] renderergl_utils.cpp:647 (GenerateTextureFormatCaps): glGetInternalformativ generated error 0x00000500 for format 0x000081A7. Skipping multisample checks.
+01-02 02:14:26.945 W/cr_media(11997): Couldn't get BluetoothAdapter. Bluetooth not supported on this device
+01-02 02:14:26.971 E/chromium(12115): [ERROR:ui/gl/egl_util.cc:92] EGL Driver message (Error) eglDestroyContext: eglMakeCurrent failed
+01-02 02:14:26.971 E/chromium(12115): [ERROR:ui/gl/gl_context_egl.cc:418] eglDestroyContext failed with error EGL_BAD_MATCH
+01-02 02:14:27.017 W/CrGpuMain(12115): type=1400 audit(0.0:71): avc: denied { read } for name="u:object_r:vendor_default_prop:s0" dev="tmpfs" ino=8369 scontext=u:r:untrusted_app:s0:c146,c256,c512,c768 tcontext=u:object_r:vendor_default_prop:s0 tclass=file permissive=0 app=io.github.rl_realhyper.kite
+01-02 02:14:27.091 E/chromium(12115): [ERROR:ui/gl/angle_platform_impl.cc:34] renderergl_utils.cpp:647 (GenerateTextureFormatCaps): glGetInternalformativ generated error 0x00000500 for format 0x000081A7. Skipping multisample checks.
+01-02 02:14:27.288 E/chromium(11997): [ERROR:components/segmentation_platform/internal/execution/processing/feature_processor_state.cc:44] Processing error occured: model EphemeralHomeModuleBackend failed with CustomInputError, message: The model expects an input 'is_eligible_to_history_opt_in' which wasn't found in the input context.
+01-02 02:14:27.288 E/chromium(11997): [ERROR:components/segmentation_platform/internal/execution/processing/feature_processor_state.cc:44] Processing error occured: model EphemeralHomeModuleBackend failed with CustomInputError, message: 
+01-02 02:14:27.288 E/chromium(11997): [ERROR:components/segmentation_platform/internal/execution/processing/feature_processor_state.cc:44] Processing error occured: model EphemeralHomeModuleBackend failed with CustomInputError, message: 
+01-02 02:14:27.519 W/chromium(12115): [WARNING:ui/gl/angle_platform_impl.cc:39] ProgramGL.cpp:844 (checkLinkStatus): Program link or binary loading failed with no info log.
+01-02 02:14:27.525 W/chromium(12115): [WARNING:ui/gl/angle_platform_impl.cc:39] ProgramGL.cpp:844 (checkLinkStatus): Program link or binary loading failed with no info log.
+01-02 02:14:27.532 W/chromium(12115): [WARNING:ui/gl/angle_platform_impl.cc:39] ProgramGL.cpp:844 (checkLinkStatus): Program link or binary loading failed with no info log.
+01-02 02:14:29.282 W/cr_SegmentationPlatform(11997): Signal type not found: 16
+01-02 02:14:29.977 W/cr_CrashFileManager(11997): /data/user/0/io.github.rl_realhyper.kite/cache/Crash Reports does not exist or is not a directory
+01-02 02:14:29.977 W/cr_CrashFileManager(11997): /data/user/0/io.github.rl_realhyper.kite/cache/Crash Reports does not exist or is not a directory
+01-02 02:14:32.889 W/ActivityTaskManager( 1957): Force removing ActivityRecord{a7836b7 u0 io.github.rl_realhyper.kite/com.google.android.apps.chrome.Main t17 f}: app died, no saved state
+01-02 02:14:33.343 E/cr_ChromiumAndroidLinker(12248): AndroidDlopenExt: android_dlopen_ext: dlopen failed: reserved address space 69632000 smaller than 270958592 bytes needed for "/data/app/io.github.rl_realhyper.kite-6ffT1o9ASTiqsZWBepNpew==/base.apk!/lib/x86_64/libchrome.so"
+01-02 02:14:33.343 E/cr_ChromiumAndroidLinker(12248): LoadWithDlopenExt: android_dlopen_ext() error
+01-02 02:14:33.343 E/cr_ChromiumAndroidLinker(12248): LoadLibrary: Failed to load native library: libchrome.so
+01-02 02:14:33.343 E/cr_Linker(12248): Unable to load with Linker, using the system linker instead
+01-02 02:14:33.698 W/cr_ActivityDispatcher(12248): CustomTabsIntent#shouldAlwaysUseBrowserUI() = false
+01-02 02:14:33.735 W/cr_ActivityDispatcher(12248): CustomTabsIntent#shouldAlwaysUseBrowserUI() = false
+01-02 02:14:33.727 W/RenderThread(12248): type=1400 audit(0.0:73): avc: denied { write } for name="property_service" dev="tmpfs" ino=8382 scontext=u:r:untrusted_app:s0:c146,c256,c512,c768 tcontext=u:object_r:property_socket:s0 tclass=sock_file permissive=0 app=io.github.rl_realhyper.kite
+01-02 02:14:33.815 W/cr_PartnerCustomize(12248): Partner homepage must be HTTP(S) or NewTabPage. Got invalid URL ""
+01-02 02:14:34.011 W/cr_ActivityDispatcher(12248): CustomTabsIntent#shouldAlwaysUseBrowserUI() = false
+01-02 02:14:34.135 W/cr_ActivityDispatcher(12248): CustomTabsIntent#shouldAlwaysUseBrowserUI() = false
+01-02 02:14:34.369 W/cr_ActivityDispatcher(12248): CustomTabsIntent#shouldAlwaysUseBrowserUI() = false
+01-02 02:14:35.007 W/_realhyper.kite(12248): type=1400 audit(0.0:74): avc: denied { read } for name="u:object_r:vendor_default_prop:s0" dev="tmpfs" ino=8369 scontext=u:r:untrusted_app:s0:c146,c256,c512,c768 tcontext=u:object_r:vendor_default_prop:s0 tclass=file permissive=0 app=io.github.rl_realhyper.kite
+01-02 02:14:35.181 W/GooglePlayServicesUtil(12248): Google Play services out of date for io.github.rl_realhyper.kite.  Requires 202990000 but found 202414023
+01-02 02:14:35.241 E/cr_ChromiumAndroidLinker(12329): AndroidDlopenExt: android_dlopen_ext: dlopen failed: reserved address space 69632000 smaller than 270958592 bytes needed for "/data/app/io.github.rl_realhyper.kite-6ffT1o9ASTiqsZWBepNpew==/base.apk!/lib/x86_64/libchrome.so"
+01-02 02:14:35.241 E/cr_ChromiumAndroidLinker(12329): LoadWithDlopenExt: android_dlopen_ext() error
+01-02 02:14:35.241 E/cr_ChromiumAndroidLinker(12329): LoadLibrary: Failed to load native library: libchrome.so
+01-02 02:14:35.241 E/cr_Linker(12329): Unable to load library: libchrome.so
+01-02 02:14:35.241 W/cr_Linker(12329): Failed to load native library with shared RELRO, retrying without
+01-02 02:14:35.247 W/CrGpuMain(12329): type=1400 audit(0.0:75): avc: denied { write } for name="property_service" dev="tmpfs" ino=8382 scontext=u:r:untrusted_app:s0:c146,c256,c512,c768 tcontext=u:object_r:property_socket:s0 tclass=sock_file permissive=0 app=io.github.rl_realhyper.kite
+01-02 02:14:35.294 E/chromium(12329): [ERROR:ui/gl/angle_platform_impl.cc:34] renderergl_utils.cpp:647 (GenerateTextureFormatCaps): glGetInternalformativ generated error 0x00000500 for format 0x000081A7. Skipping multisample checks.
+01-02 02:14:35.417 E/chromium(12329): [ERROR:ui/gl/egl_util.cc:92] EGL Driver message (Error) eglDestroyContext: eglMakeCurrent failed
+01-02 02:14:35.417 E/chromium(12329): [ERROR:ui/gl/gl_context_egl.cc:418] eglDestroyContext failed with error EGL_BAD_MATCH
+01-02 02:14:35.458 W/cr_media(12248): Couldn't get BluetoothAdapter. Bluetooth not supported on this device
+01-02 02:14:35.467 W/CrGpuMain(12329): type=1400 audit(0.0:76): avc: denied { read } for name="u:object_r:vendor_default_prop:s0" dev="tmpfs" ino=8369 scontext=u:r:untrusted_app:s0:c146,c256,c512,c768 tcontext=u:object_r:vendor_default_prop:s0 tclass=file permissive=0 app=io.github.rl_realhyper.kite
+01-02 02:14:35.549 E/chromium(12329): [ERROR:ui/gl/angle_platform_impl.cc:34] renderergl_utils.cpp:647 (GenerateTextureFormatCaps): glGetInternalformativ generated error 0x00000500 for format 0x000081A7. Skipping multisample checks.
+01-02 02:14:35.739 W/chromium(12329): [WARNING:ui/gl/angle_platform_impl.cc:39] ProgramGL.cpp:844 (checkLinkStatus): Program link or binary loading failed with no info log.
+01-02 02:14:35.753 W/chromium(12329): [WARNING:ui/gl/angle_platform_impl.cc:39] ProgramGL.cpp:844 (checkLinkStatus): Program link or binary loading failed with no info log.
+01-02 02:14:35.758 W/chromium(12329): [WARNING:ui/gl/angle_platform_impl.cc:39] ProgramGL.cpp:844 (checkLinkStatus): Program link or binary loading failed with no info log.
+01-02 02:14:35.790 W/chromium(12329): [WARNING:ui/gl/angle_platform_impl.cc:39] ProgramGL.cpp:844 (checkLinkStatus): Program link or binary loading failed with no info log.
+01-02 02:14:35.797 W/chromium(12329): [WARNING:ui/gl/angle_platform_impl.cc:39] ProgramGL.cpp:844 (checkLinkStatus): Program link or binary loading failed with no info log.
+01-02 02:14:35.818 W/chromium(12329): [WARNING:ui/gl/angle_platform_impl.cc:39] ProgramGL.cpp:844 (checkLinkStatus): Program link or binary loading failed with no info log.
+01-02 02:14:35.909 W/chromium(12329): [WARNING:ui/gl/angle_platform_impl.cc:39] ProgramGL.cpp:844 (checkLinkStatus): Program link or binary loading failed with no info log.
+01-02 02:14:35.987 W/chromium(12329): [WARNING:ui/gl/angle_platform_impl.cc:39] ProgramGL.cpp:844 (checkLinkStatus): Program link or binary loading failed with no info log.
+01-02 02:14:36.002 W/chromium(12329): [WARNING:ui/gl/angle_platform_impl.cc:39] ProgramGL.cpp:844 (checkLinkStatus): Program link or binary loading failed with no info log.
+01-02 02:14:38.030 E/cr_PartnerBMReader(12248): ATTENTION: not using partner bookmarks as none were provided
+01-02 02:14:38.035 W/cr_SegmentationPlatform(12248): Signal type not found: 16
+01-02 02:14:39.003 W/cr_CrashFileManager(12248): /data/user/0/io.github.rl_realhyper.kite/cache/Crash Reports does not exist or is not a directory
+01-02 02:14:39.003 W/cr_CrashFileManager(12248): /data/user/0/io.github.rl_realhyper.kite/cache/Crash Reports does not exist or is not a directory
+01-02 02:14:45.369 W/cr_SegmentationPlatform(12248): Signal type not found: 16
+01-02 02:14:50.338 W/chromium(12329): [WARNING:ui/gl/angle_platform_impl.cc:39] ProgramGL.cpp:844 (checkLinkStatus): Program link or binary loading failed with no info log.
+01-02 02:14:50.461 W/chromium(12329): [WARNING:ui/gl/angle_platform_impl.cc:39] ProgramGL.cpp:844 (checkLinkStatus): Program link or binary loading failed with no info log.
+01-02 02:14:50.469 W/chromium(12329): [WARNING:ui/gl/angle_platform_impl.cc:39] ProgramGL.cpp:844 (checkLinkStatus): Program link or binary loading failed with no info log.
+01-02 02:14:50.485 W/chromium(12329): [WARNING:ui/gl/angle_platform_impl.cc:39] ProgramGL.cpp:844 (checkLinkStatus): Program link or binary loading failed with no info log.
+01-02 02:14:50.496 W/chromium(12329): [WARNING:ui/gl/angle_platform_impl.cc:39] ProgramGL.cpp:844 (checkLinkStatus): Program link or binary loading failed with no info log.
+01-02 02:14:50.537 W/chromium(12329): [WARNING:ui/gl/angle_platform_impl.cc:39] ProgramGL.cpp:844 (checkLinkStatus): Program link or binary loading failed with no info log.
+01-02 02:14:50.551 W/chromium(12329): [WARNING:ui/gl/angle_platform_impl.cc:39] ProgramGL.cpp:844 (checkLinkStatus): Program link or binary loading failed with no info log.
+01-02 02:14:50.557 W/chromium(12329): [WARNING:ui/gl/angle_platform_impl.cc:39] ProgramGL.cpp:844 (checkLinkStatus): Program link or binary loading failed with no info log.
+01-02 02:14:50.565 W/chromium(12329): [WARNING:ui/gl/angle_platform_impl.cc:39] ProgramGL.cpp:844 (checkLinkStatus): Program link or binary loading failed with no info log.
+01-02 02:14:50.571 W/chromium(12329): [WARNING:ui/gl/angle_platform_impl.cc:39] ProgramGL.cpp:844 (checkLinkStatus): Program link or binary loading failed with no info log.
+01-02 02:14:50.578 W/chromium(12329): [WARNING:ui/gl/angle_platform_impl.cc:39] ProgramGL.cpp:844 (checkLinkStatus): Program link or binary loading failed with no info log.
+01-02 02:14:50.582 W/chromium(12329): [WARNING:ui/gl/angle_platform_impl.cc:39] ProgramGL.cpp:844 (checkLinkStatus): Program link or binary loading failed with no info log.
+01-02 02:14:50.593 W/chromium(12329): [WARNING:ui/gl/angle_platform_impl.cc:39] ProgramGL.cpp:844 (checkLinkStatus): Program link or binary loading failed with no info log.
+01-02 02:14:50.601 W/chromium(12329): [WARNING:ui/gl/angle_platform_impl.cc:39] ProgramGL.cpp:844 (checkLinkStatus): Program link or binary loading failed with no info log.
+01-02 02:14:50.605 W/chromium(12329): [WARNING:ui/gl/angle_platform_impl.cc:39] ProgramGL.cpp:844 (checkLinkStatus): Program link or binary loading failed with no info log.
+01-02 02:14:50.615 W/chromium(12329): [WARNING:ui/gl/angle_platform_impl.cc:39] ProgramGL.cpp:844 (checkLinkStatus): Program link or binary loading failed with no info log.
+01-02 02:14:50.658 W/chromium(12329): [WARNING:ui/gl/angle_platform_impl.cc:39] ProgramGL.cpp:844 (checkLinkStatus): Program link or binary loading failed with no info log.
+01-02 02:14:50.728 W/chromium(12329): [WARNING:ui/gl/angle_platform_impl.cc:39] ProgramGL.cpp:844 (checkLinkStatus): Program link or binary loading failed with no info log.
+01-02 02:14:50.745 W/chromium(12329): [WARNING:ui/gl/angle_platform_impl.cc:39] ProgramGL.cpp:844 (checkLinkStatus): Program link or binary loading failed with no info log.
+01-02 02:14:50.748 W/chromium(12329): [WARNING:ui/gl/angle_platform_impl.cc:39] ProgramGL.cpp:844 (checkLinkStatus): Program link or binary loading failed with no info log.
+01-02 02:14:50.768 W/chromium(12329): [WARNING:ui/gl/angle_platform_impl.cc:39] ProgramGL.cpp:844 (checkLinkStatus): Program link or binary loading failed with no info log.
+01-02 02:14:50.807 W/chromium(12329): [WARNING:ui/gl/angle_platform_impl.cc:39] ProgramGL.cpp:844 (checkLinkStatus): Program link or binary loading failed with no info log.
+01-02 02:14:50.819 W/chromium(12329): [WARNING:ui/gl/angle_platform_impl.cc:39] ProgramGL.cpp:844 (checkLinkStatus): Program link or binary loading failed with no info log.
+01-02 02:14:50.900 W/chromium(12329): [WARNING:ui/gl/angle_platform_impl.cc:39] ProgramGL.cpp:844 (checkLinkStatus): Program link or binary loading failed with no info log.
+01-02 02:14:51.568 W/cr_SegmentationPlatform(12248): Signal type not found: 16
+01-02 02:14:54.137 W/chromium(12329): [WARNING:ui/gl/angle_platform_impl.cc:39] ProgramGL.cpp:844 (checkLinkStatus): Program link or binary loading failed with no info log.
+01-02 02:14:54.413 W/cr_SegmentationPlatform(12248): Signal type not found: 16
+01-02 02:14:58.914 W/chromium(12329): [WARNING:ui/gl/angle_platform_impl.cc:39] ProgramGL.cpp:844 (checkLinkStatus): Program link or binary loading failed with no info log.
+01-02 02:14:59.040 W/chromium(12329): [WARNING:ui/gl/angle_platform_impl.cc:39] ProgramGL.cpp:844 (checkLinkStatus): Program link or binary loading failed with no info log.
+01-02 02:14:59.075 W/chromium(12329): [WARNING:ui/gl/angle_platform_impl.cc:39] ProgramGL.cpp:844 (checkLinkStatus): Program link or binary loading failed with no info log.
+01-02 02:14:59.087 W/chromium(12329): [WARNING:ui/gl/angle_platform_impl.cc:39] ProgramGL.cpp:844 (checkLinkStatus): Program link or binary loading failed with no info log.
+01-02 02:14:59.093 W/chromium(12329): [WARNING:ui/gl/angle_platform_impl.cc:39] ProgramGL.cpp:844 (checkLinkStatus): Program link or binary loading failed with no info log.
+01-02 02:14:59.097 W/chromium(12329): [WARNING:ui/gl/angle_platform_impl.cc:39] ProgramGL.cpp:844 (checkLinkStatus): Program link or binary loading failed with no info log.
+01-02 02:14:59.105 W/chromium(12329): [WARNING:ui/gl/angle_platform_impl.cc:39] ProgramGL.cpp:844 (checkLinkStatus): Program link or binary loading failed with no info log.
+01-02 02:14:59.113 W/chromium(12329): [WARNING:ui/gl/angle_platform_impl.cc:39] ProgramGL.cpp:844 (checkLinkStatus): Program link or binary loading failed with no info log.
+01-02 02:14:59.121 W/chromium(12329): [WARNING:ui/gl/angle_platform_impl.cc:39] ProgramGL.cpp:844 (checkLinkStatus): Program link or binary loading failed with no info log.
+01-02 02:14:59.125 W/chromium(12329): [WARNING:ui/gl/angle_platform_impl.cc:39] ProgramGL.cpp:844 (checkLinkStatus): Program link or binary loading failed with no info log.
+01-02 02:14:59.162 W/chromium(12329): [WARNING:ui/gl/angle_platform_impl.cc:39] ProgramGL.cpp:844 (checkLinkStatus): Program link or binary loading failed with no info log.
+01-02 02:14:59.258 W/cr_SegmentationPlatform(12248): Signal type not found: 16
+01-02 02:15:02.342 W/chromium(12329): [WARNING:ui/gl/angle_platform_impl.cc:39] ProgramGL.cpp:844 (checkLinkStatus): Program link or binary loading failed with no info log.
+01-02 02:15:03.112 W/cr_SegmentationPlatform(12248): Signal type not found: 16
+01-02 02:15:07.443 W/chromium(12329): [WARNING:ui/gl/angle_platform_impl.cc:39] ProgramGL.cpp:844 (checkLinkStatus): Program link or binary loading failed with no info log.
+01-02 02:15:07.681 W/cr_SegmentationPlatform(12248): Signal type not found: 16
+01-02 02:15:11.730 W/cr_SegmentationPlatform(12248): Signal type not found: 16
+01-02 02:15:16.253 W/chromium(12329): [WARNING:ui/gl/angle_platform_impl.cc:39] ProgramGL.cpp:844 (checkLinkStatus): Program link or binary loading failed with no info log.
+01-02 02:15:16.283 W/chromium(12329): [WARNING:ui/gl/angle_platform_impl.cc:39] ProgramGL.cpp:844 (checkLinkStatus): Program link or binary loading failed with no info log.
+01-02 02:15:16.356 W/chromium(12329): [WARNING:ui/gl/angle_platform_impl.cc:39] ProgramGL.cpp:844 (checkLinkStatus): Program link or binary loading failed with no info log.
+01-02 02:15:16.837 W/cr_SegmentationPlatform(12248): Signal type not found: 16
+01-02 02:15:20.788 W/cr_SegmentationPlatform(12248): Signal type not found: 16
