@@ -1,0 +1,400 @@
+01-02 02:11:46.035 W/chromium(17147): [WARNING:ui/gl/angle_platform_impl.cc:39] ProgramGL.cpp:844 (checkLinkStatus): Program link or binary loading failed with no info log.
+01-02 02:11:46.041 W/chromium(17147): [WARNING:ui/gl/angle_platform_impl.cc:39] ProgramGL.cpp:844 (checkLinkStatus): Program link or binary loading failed with no info log.
+01-02 02:11:53.651 W/ShortcutService( 1965): reportShortcutUsed: package io.github.rl_realhyper.kite doesn't have shortcut new-incognito-tab-shortcut
+01-02 02:11:58.043 W/cr_PartnerCustomize(17069): Partner homepage must be HTTP(S) or NewTabPage. Got invalid URL ""
+01-02 02:11:58.043 W/cr_ActivityDispatcher(17069): CustomTabsIntent#shouldAlwaysUseBrowserUI() = false
+01-02 02:11:58.055 W/cr_ActivityDispatcher(17069): CustomTabsIntent#shouldAlwaysUseBrowserUI() = false
+01-02 02:11:58.124 W/cr_BinderCallsListener(17069): This is not a crash. BinderCallsListener detected a slow call on the UI thread by: android.hardware.biometrics.IBiometricService with duration=5ms (max allowed: 2ms)
+01-02 02:11:58.431 W/chromium(17069): [WARNING:net/cert/ev_root_ca_metadata.cc:99] Not implemented
+01-02 02:11:58.432 W/chromium(17069): [WARNING:net/cert/ev_root_ca_metadata.cc:99] Not implemented
+01-02 02:11:58.465 W/cr_SegmentationPlatform(17069): Signal type not found: 16
+01-02 02:12:01.179 W/chromium(17147): [WARNING:ui/gl/angle_platform_impl.cc:39] ProgramGL.cpp:844 (checkLinkStatus): Program link or binary loading failed with no info log.
+01-02 02:12:01.188 W/chromium(17147): [WARNING:ui/gl/angle_platform_impl.cc:39] ProgramGL.cpp:844 (checkLinkStatus): Program link or binary loading failed with no info log.
+01-02 02:12:01.192 W/chromium(17147): [WARNING:ui/gl/angle_platform_impl.cc:39] ProgramGL.cpp:844 (checkLinkStatus): Program link or binary loading failed with no info log.
+01-02 02:12:01.199 W/chromium(17147): [WARNING:ui/gl/angle_platform_impl.cc:39] ProgramGL.cpp:844 (checkLinkStatus): Program link or binary loading failed with no info log.
+01-02 02:12:01.297 W/chromium(17147): [WARNING:ui/gl/angle_platform_impl.cc:39] ProgramGL.cpp:844 (checkLinkStatus): Program link or binary loading failed with no info log.
+01-02 02:12:01.433 W/cr_SegmentationPlatform(17069): Signal type not found: 16
+01-02 02:12:08.607 W/ActivityTaskManager( 1965): Force removing ActivityRecord{b8d6cc2 u0 io.github.rl_realhyper.kite/com.google.android.apps.chrome.Main t30 f}: app died, no saved state
+01-02 02:12:09.186 E/cr_ChromiumAndroidLinker(17482): AndroidDlopenExt: android_dlopen_ext: dlopen failed: reserved address space 69632000 smaller than 270958592 bytes needed for "/data/app/io.github.rl_realhyper.kite-14Zp8SJ6AYENvFJs_UOJ2A==/base.apk!/lib/x86_64/libchrome.so"
+01-02 02:12:09.186 E/cr_ChromiumAndroidLinker(17482): LoadWithDlopenExt: android_dlopen_ext() error
+01-02 02:12:09.186 E/cr_ChromiumAndroidLinker(17482): LoadLibrary: Failed to load native library: libchrome.so
+01-02 02:12:09.186 E/cr_Linker(17482): Unable to load with Linker, using the system linker instead
+01-02 02:12:09.530 W/RenderThread(17482): type=1400 audit(0.0:97): avc: denied { write } for name="property_service" dev="tmpfs" ino=9353 scontext=u:r:untrusted_app:s0:c146,c256,c512,c768 tcontext=u:object_r:property_socket:s0 tclass=sock_file permissive=0 app=io.github.rl_realhyper.kite
+01-02 02:12:09.839 W/_realhyper.kit(17482): Verification of boolean org.chromium.chrome.browser.ChromeTabbedActivity.O2(int, boolean, android.os.Bundle) took 105.067ms
+01-02 02:12:09.858 W/cr_ActivityDispatcher(17482): CustomTabsIntent#shouldAlwaysUseBrowserUI() = false
+01-02 02:12:09.859 W/cr_ActivityDispatcher(17482): CustomTabsIntent#shouldAlwaysUseBrowserUI() = false
+01-02 02:12:09.860 W/cr_PartnerCustomize(17482): Partner homepage must be HTTP(S) or NewTabPage. Got invalid URL ""
+01-02 02:12:10.011 W/cr_ActivityDispatcher(17482): CustomTabsIntent#shouldAlwaysUseBrowserUI() = false
+01-02 02:12:10.146 W/cr_ActivityDispatcher(17482): CustomTabsIntent#shouldAlwaysUseBrowserUI() = false
+01-02 02:12:10.395 W/cr_ActivityDispatcher(17482): CustomTabsIntent#shouldAlwaysUseBrowserUI() = false
+01-02 02:12:11.030 W/_realhyper.kite(17482): type=1400 audit(0.0:98): avc: denied { read } for name="u:object_r:vendor_default_prop:s0" dev="tmpfs" ino=9340 scontext=u:r:untrusted_app:s0:c146,c256,c512,c768 tcontext=u:object_r:vendor_default_prop:s0 tclass=file permissive=0 app=io.github.rl_realhyper.kite
+01-02 02:12:11.160 W/GooglePlayServicesUtil(17482): Google Play services out of date for io.github.rl_realhyper.kite.  Requires 202990000 but found 202414023
+01-02 02:12:11.210 E/cr_ChromiumAndroidLinker(17568): AndroidDlopenExt: android_dlopen_ext: dlopen failed: reserved address space 69632000 smaller than 270958592 bytes needed for "/data/app/io.github.rl_realhyper.kite-14Zp8SJ6AYENvFJs_UOJ2A==/base.apk!/lib/x86_64/libchrome.so"
+01-02 02:12:11.210 E/cr_ChromiumAndroidLinker(17568): LoadWithDlopenExt: android_dlopen_ext() error
+01-02 02:12:11.210 E/cr_ChromiumAndroidLinker(17568): LoadLibrary: Failed to load native library: libchrome.so
+01-02 02:12:11.210 E/cr_Linker(17568): Unable to load library: libchrome.so
+01-02 02:12:11.210 W/cr_Linker(17568): Failed to load native library with shared RELRO, retrying without
+01-02 02:12:11.210 W/CrGpuMain(17568): type=1400 audit(0.0:99): avc: denied { write } for name="property_service" dev="tmpfs" ino=9353 scontext=u:r:untrusted_app:s0:c146,c256,c512,c768 tcontext=u:object_r:property_socket:s0 tclass=sock_file permissive=0 app=io.github.rl_realhyper.kite
+01-02 02:12:11.386 E/chromium(17568): [ERROR:ui/gl/angle_platform_impl.cc:34] renderergl_utils.cpp:647 (GenerateTextureFormatCaps): glGetInternalformativ generated error 0x00000500 for format 0x000081A7. Skipping multisample checks.
+01-02 02:12:11.415 W/cr_media(17482): Couldn't get BluetoothAdapter. Bluetooth not supported on this device
+01-02 02:12:11.462 E/chromium(17568): [ERROR:ui/gl/egl_util.cc:92] EGL Driver message (Error) eglDestroyContext: eglMakeCurrent failed
+01-02 02:12:11.462 E/chromium(17568): [ERROR:ui/gl/gl_context_egl.cc:418] eglDestroyContext failed with error EGL_BAD_MATCH
+01-02 02:12:11.613 E/chromium(17568): [ERROR:ui/gl/angle_platform_impl.cc:34] renderergl_utils.cpp:647 (GenerateTextureFormatCaps): glGetInternalformativ generated error 0x00000500 for format 0x000081A7. Skipping multisample checks.
+01-02 02:12:11.530 W/CrGpuMain(17568): type=1400 audit(0.0:100): avc: denied { read } for name="u:object_r:vendor_default_prop:s0" dev="tmpfs" ino=9340 scontext=u:r:untrusted_app:s0:c146,c256,c512,c768 tcontext=u:object_r:vendor_default_prop:s0 tclass=file permissive=0 app=io.github.rl_realhyper.kite
+01-02 02:12:11.911 W/chromium(17568): [WARNING:ui/gl/angle_platform_impl.cc:39] ProgramGL.cpp:844 (checkLinkStatus): Program link or binary loading failed with no info log.
+01-02 02:12:11.929 W/chromium(17568): [WARNING:ui/gl/angle_platform_impl.cc:39] ProgramGL.cpp:844 (checkLinkStatus): Program link or binary loading failed with no info log.
+01-02 02:12:11.937 W/chromium(17568): [WARNING:ui/gl/angle_platform_impl.cc:39] ProgramGL.cpp:844 (checkLinkStatus): Program link or binary loading failed with no info log.
+01-02 02:12:11.972 W/chromium(17568): [WARNING:ui/gl/angle_platform_impl.cc:39] ProgramGL.cpp:844 (checkLinkStatus): Program link or binary loading failed with no info log.
+01-02 02:12:11.982 W/chromium(17568): [WARNING:ui/gl/angle_platform_impl.cc:39] ProgramGL.cpp:844 (checkLinkStatus): Program link or binary loading failed with no info log.
+01-02 02:12:12.009 W/chromium(17568): [WARNING:ui/gl/angle_platform_impl.cc:39] ProgramGL.cpp:844 (checkLinkStatus): Program link or binary loading failed with no info log.
+01-02 02:12:12.131 W/chromium(17568): [WARNING:ui/gl/angle_platform_impl.cc:39] ProgramGL.cpp:844 (checkLinkStatus): Program link or binary loading failed with no info log.
+01-02 02:12:12.192 W/chromium(17568): [WARNING:ui/gl/angle_platform_impl.cc:39] ProgramGL.cpp:844 (checkLinkStatus): Program link or binary loading failed with no info log.
+01-02 02:12:12.821 E/cr_PartnerBMReader(17482): ATTENTION: not using partner bookmarks as none were provided
+01-02 02:12:12.835 W/cr_SegmentationPlatform(17482): Signal type not found: 16
+01-02 02:12:13.105 W/cr_CrashFileManager(17482): /data/user/0/io.github.rl_realhyper.kite/cache/Crash Reports does not exist or is not a directory
+01-02 02:12:13.106 W/cr_CrashFileManager(17482): /data/user/0/io.github.rl_realhyper.kite/cache/Crash Reports does not exist or is not a directory
+01-02 02:12:14.641 W/chromium(17568): [WARNING:ui/gl/angle_platform_impl.cc:39] ProgramGL.cpp:844 (checkLinkStatus): Program link or binary loading failed with no info log.
+01-02 02:12:14.657 W/chromium(17568): [WARNING:ui/gl/angle_platform_impl.cc:39] ProgramGL.cpp:844 (checkLinkStatus): Program link or binary loading failed with no info log.
+01-02 02:12:14.664 W/chromium(17568): [WARNING:ui/gl/angle_platform_impl.cc:39] ProgramGL.cpp:844 (checkLinkStatus): Program link or binary loading failed with no info log.
+01-02 02:12:14.672 W/chromium(17568): [WARNING:ui/gl/angle_platform_impl.cc:39] ProgramGL.cpp:844 (checkLinkStatus): Program link or binary loading failed with no info log.
+01-02 02:12:14.682 W/chromium(17568): [WARNING:ui/gl/angle_platform_impl.cc:39] ProgramGL.cpp:844 (checkLinkStatus): Program link or binary loading failed with no info log.
+01-02 02:12:14.689 W/chromium(17568): [WARNING:ui/gl/angle_platform_impl.cc:39] ProgramGL.cpp:844 (checkLinkStatus): Program link or binary loading failed with no info log.
+01-02 02:12:21.938 W/chromium(17568): [WARNING:ui/gl/angle_platform_impl.cc:39] ProgramGL.cpp:844 (checkLinkStatus): Program link or binary loading failed with no info log.
+01-02 02:12:22.184 W/chromium(17568): [WARNING:ui/gl/angle_platform_impl.cc:39] ProgramGL.cpp:844 (checkLinkStatus): Program link or binary loading failed with no info log.
+01-02 02:12:22.254 W/chromium(17568): [WARNING:ui/gl/angle_platform_impl.cc:39] ProgramGL.cpp:844 (checkLinkStatus): Program link or binary loading failed with no info log.
+01-02 02:12:22.366 W/chromium(17568): [WARNING:ui/gl/angle_platform_impl.cc:39] ProgramGL.cpp:844 (checkLinkStatus): Program link or binary loading failed with no info log.
+01-02 02:12:22.376 W/cr_SegmentationPlatform(17482): Signal type not found: 16
+01-02 02:12:22.393 W/chromium(17568): [WARNING:ui/gl/angle_platform_impl.cc:39] ProgramGL.cpp:844 (checkLinkStatus): Program link or binary loading failed with no info log.
+01-02 02:12:22.400 W/chromium(17568): [WARNING:ui/gl/angle_platform_impl.cc:39] ProgramGL.cpp:844 (checkLinkStatus): Program link or binary loading failed with no info log.
+01-02 02:12:22.404 W/chromium(17568): [WARNING:ui/gl/angle_platform_impl.cc:39] ProgramGL.cpp:844 (checkLinkStatus): Program link or binary loading failed with no info log.
+01-02 02:12:22.409 W/chromium(17568): [WARNING:ui/gl/angle_platform_impl.cc:39] ProgramGL.cpp:844 (checkLinkStatus): Program link or binary loading failed with no info log.
+01-02 02:12:22.415 W/chromium(17568): [WARNING:ui/gl/angle_platform_impl.cc:39] ProgramGL.cpp:844 (checkLinkStatus): Program link or binary loading failed with no info log.
+01-02 02:12:22.426 W/chromium(17568): [WARNING:ui/gl/angle_platform_impl.cc:39] ProgramGL.cpp:844 (checkLinkStatus): Program link or binary loading failed with no info log.
+01-02 02:12:22.435 W/chromium(17568): [WARNING:ui/gl/angle_platform_impl.cc:39] ProgramGL.cpp:844 (checkLinkStatus): Program link or binary loading failed with no info log.
+01-02 02:12:26.890 W/cr_SegmentationPlatform(17482): Signal type not found: 16
+01-02 02:12:28.863 W/chromium(17695): [WARNING:third_party/webrtc/p2p/base/stun_port.cc:521] Port[e07f00:0:1:0:host:Net[any:0:0:0:x:x:x:x:x/0:Wildcard:id=0]]: STUN server address is incompatible.
+01-02 02:12:31.655 W/cr_SegmentationPlatform(17482): Signal type not found: 16
+01-02 02:12:35.632 W/cr_SegmentationPlatform(17482): Signal type not found: 16
+01-02 02:12:38.679 W/ActivityTaskManager( 1965): Force removing ActivityRecord{c9a00e7 u0 io.github.rl_realhyper.kite/org.chromium.chrome.browser.ChromeTabbedActivity t33 f}: app died, no saved state
+01-02 02:12:39.273 E/cr_ChromiumAndroidLinker(17823): AndroidDlopenExt: android_dlopen_ext: dlopen failed: reserved address space 69632000 smaller than 270958592 bytes needed for "/data/app/io.github.rl_realhyper.kite-14Zp8SJ6AYENvFJs_UOJ2A==/base.apk!/lib/x86_64/libchrome.so"
+01-02 02:12:39.273 E/cr_ChromiumAndroidLinker(17823): LoadWithDlopenExt: android_dlopen_ext() error
+01-02 02:12:39.273 E/cr_ChromiumAndroidLinker(17823): LoadLibrary: Failed to load native library: libchrome.so
+01-02 02:12:39.273 E/cr_Linker(17823): Unable to load with Linker, using the system linker instead
+01-02 02:12:39.609 W/cr_ActivityDispatcher(17823): CustomTabsIntent#shouldAlwaysUseBrowserUI() = false
+01-02 02:12:39.663 W/cr_ActivityDispatcher(17823): CustomTabsIntent#shouldAlwaysUseBrowserUI() = false
+01-02 02:12:39.630 W/RenderThread(17823): type=1400 audit(0.0:106): avc: denied { write } for name="property_service" dev="tmpfs" ino=9353 scontext=u:r:untrusted_app:s0:c146,c256,c512,c768 tcontext=u:object_r:property_socket:s0 tclass=sock_file permissive=0 app=io.github.rl_realhyper.kite
+01-02 02:12:39.713 W/cr_PartnerCustomize(17823): Partner homepage must be HTTP(S) or NewTabPage. Got invalid URL ""
+01-02 02:12:39.976 W/cr_ActivityDispatcher(17823): CustomTabsIntent#shouldAlwaysUseBrowserUI() = false
+01-02 02:12:40.121 W/cr_ActivityDispatcher(17823): CustomTabsIntent#shouldAlwaysUseBrowserUI() = false
+01-02 02:12:40.398 W/cr_ActivityDispatcher(17823): CustomTabsIntent#shouldAlwaysUseBrowserUI() = false
+01-02 02:12:41.100 W/_realhyper.kite(17823): type=1400 audit(0.0:107): avc: denied { read } for name="u:object_r:vendor_default_prop:s0" dev="tmpfs" ino=9340 scontext=u:r:untrusted_app:s0:c146,c256,c512,c768 tcontext=u:object_r:vendor_default_prop:s0 tclass=file permissive=0 app=io.github.rl_realhyper.kite
+01-02 02:12:41.226 W/GooglePlayServicesUtil(17823): Google Play services out of date for io.github.rl_realhyper.kite.  Requires 202990000 but found 202414023
+01-02 02:12:41.296 E/cr_ChromiumAndroidLinker(17913): AndroidDlopenExt: android_dlopen_ext: dlopen failed: reserved address space 69632000 smaller than 270958592 bytes needed for "/data/app/io.github.rl_realhyper.kite-14Zp8SJ6AYENvFJs_UOJ2A==/base.apk!/lib/x86_64/libchrome.so"
+01-02 02:12:41.296 E/cr_ChromiumAndroidLinker(17913): LoadWithDlopenExt: android_dlopen_ext() error
+01-02 02:12:41.296 E/cr_ChromiumAndroidLinker(17913): LoadLibrary: Failed to load native library: libchrome.so
+01-02 02:12:41.296 E/cr_Linker(17913): Unable to load library: libchrome.so
+01-02 02:12:41.296 W/cr_Linker(17913): Failed to load native library with shared RELRO, retrying without
+01-02 02:12:41.503 E/chromium(17913): [ERROR:ui/gl/angle_platform_impl.cc:34] renderergl_utils.cpp:647 (GenerateTextureFormatCaps): glGetInternalformativ generated error 0x00000500 for format 0x000081A7. Skipping multisample checks.
+01-02 02:12:41.400 W/CrGpuMain(17913): type=1400 audit(0.0:108): avc: denied { write } for name="property_service" dev="tmpfs" ino=9353 scontext=u:r:untrusted_app:s0:c146,c256,c512,c768 tcontext=u:object_r:property_socket:s0 tclass=sock_file permissive=0 app=io.github.rl_realhyper.kite
+01-02 02:12:41.559 W/cr_media(17823): Couldn't get BluetoothAdapter. Bluetooth not supported on this device
+01-02 02:12:41.601 E/chromium(17913): [ERROR:ui/gl/egl_util.cc:92] EGL Driver message (Error) eglDestroyContext: eglMakeCurrent failed
+01-02 02:12:41.601 E/chromium(17913): [ERROR:ui/gl/gl_context_egl.cc:418] eglDestroyContext failed with error EGL_BAD_MATCH
+01-02 02:12:41.710 W/CrGpuMain(17913): type=1400 audit(0.0:109): avc: denied { read } for name="u:object_r:vendor_default_prop:s0" dev="tmpfs" ino=9340 scontext=u:r:untrusted_app:s0:c146,c256,c512,c768 tcontext=u:object_r:vendor_default_prop:s0 tclass=file permissive=0 app=io.github.rl_realhyper.kite
+01-02 02:12:41.831 E/chromium(17913): [ERROR:ui/gl/angle_platform_impl.cc:34] renderergl_utils.cpp:647 (GenerateTextureFormatCaps): glGetInternalformativ generated error 0x00000500 for format 0x000081A7. Skipping multisample checks.
+01-02 02:12:41.941 W/chromium(17913): [WARNING:ui/gl/angle_platform_impl.cc:39] ProgramGL.cpp:844 (checkLinkStatus): Program link or binary loading failed with no info log.
+01-02 02:12:41.963 W/chromium(17913): [WARNING:ui/gl/angle_platform_impl.cc:39] ProgramGL.cpp:844 (checkLinkStatus): Program link or binary loading failed with no info log.
+01-02 02:12:41.972 W/chromium(17913): [WARNING:ui/gl/angle_platform_impl.cc:39] ProgramGL.cpp:844 (checkLinkStatus): Program link or binary loading failed with no info log.
+01-02 02:12:42.010 W/chromium(17913): [WARNING:ui/gl/angle_platform_impl.cc:39] ProgramGL.cpp:844 (checkLinkStatus): Program link or binary loading failed with no info log.
+01-02 02:12:42.022 W/chromium(17913): [WARNING:ui/gl/angle_platform_impl.cc:39] ProgramGL.cpp:844 (checkLinkStatus): Program link or binary loading failed with no info log.
+01-02 02:12:42.334 W/chromium(17913): [WARNING:ui/gl/angle_platform_impl.cc:39] ProgramGL.cpp:844 (checkLinkStatus): Program link or binary loading failed with no info log.
+01-02 02:12:42.851 W/chromium(17913): [WARNING:ui/gl/angle_platform_impl.cc:39] ProgramGL.cpp:844 (checkLinkStatus): Program link or binary loading failed with no info log.
+01-02 02:12:43.092 W/chromium(17913): [WARNING:ui/gl/angle_platform_impl.cc:39] ProgramGL.cpp:844 (checkLinkStatus): Program link or binary loading failed with no info log.
+01-02 02:12:43.385 W/cr_CrashFileManager(17823): /data/user/0/io.github.rl_realhyper.kite/cache/Crash Reports does not exist or is not a directory
+01-02 02:12:43.385 W/cr_CrashFileManager(17823): /data/user/0/io.github.rl_realhyper.kite/cache/Crash Reports does not exist or is not a directory
+01-02 02:12:43.750 E/cr_PartnerBMReader(17823): ATTENTION: not using partner bookmarks as none were provided
+01-02 02:12:43.761 W/cr_SegmentationPlatform(17823): Signal type not found: 16
+01-02 02:12:44.808 W/chromium(17913): [WARNING:ui/gl/angle_platform_impl.cc:39] ProgramGL.cpp:844 (checkLinkStatus): Program link or binary loading failed with no info log.
+01-02 02:12:44.822 W/chromium(17913): [WARNING:ui/gl/angle_platform_impl.cc:39] ProgramGL.cpp:844 (checkLinkStatus): Program link or binary loading failed with no info log.
+01-02 02:12:44.828 W/chromium(17913): [WARNING:ui/gl/angle_platform_impl.cc:39] ProgramGL.cpp:844 (checkLinkStatus): Program link or binary loading failed with no info log.
+01-02 02:12:44.837 W/chromium(17913): [WARNING:ui/gl/angle_platform_impl.cc:39] ProgramGL.cpp:844 (checkLinkStatus): Program link or binary loading failed with no info log.
+01-02 02:12:44.847 W/chromium(17913): [WARNING:ui/gl/angle_platform_impl.cc:39] ProgramGL.cpp:844 (checkLinkStatus): Program link or binary loading failed with no info log.
+01-02 02:12:44.854 W/chromium(17913): [WARNING:ui/gl/angle_platform_impl.cc:39] ProgramGL.cpp:844 (checkLinkStatus): Program link or binary loading failed with no info log.
+01-02 02:12:51.366 W/cr_SegmentationPlatform(17823): Signal type not found: 16
+01-02 02:12:56.301 W/chromium(17913): [WARNING:ui/gl/angle_platform_impl.cc:39] ProgramGL.cpp:844 (checkLinkStatus): Program link or binary loading failed with no info log.
+01-02 02:12:56.308 W/chromium(17913): [WARNING:ui/gl/angle_platform_impl.cc:39] ProgramGL.cpp:844 (checkLinkStatus): Program link or binary loading failed with no info log.
+01-02 02:12:56.312 W/chromium(17913): [WARNING:ui/gl/angle_platform_impl.cc:39] ProgramGL.cpp:844 (checkLinkStatus): Program link or binary loading failed with no info log.
+01-02 02:12:56.323 W/chromium(17913): [WARNING:ui/gl/angle_platform_impl.cc:39] ProgramGL.cpp:844 (checkLinkStatus): Program link or binary loading failed with no info log.
+01-02 02:12:56.360 W/chromium(17913): [WARNING:ui/gl/angle_platform_impl.cc:39] ProgramGL.cpp:844 (checkLinkStatus): Program link or binary loading failed with no info log.
+01-02 02:12:56.369 W/chromium(17913): [WARNING:ui/gl/angle_platform_impl.cc:39] ProgramGL.cpp:844 (checkLinkStatus): Program link or binary loading failed with no info log.
+01-02 02:12:56.374 W/chromium(17913): [WARNING:ui/gl/angle_platform_impl.cc:39] ProgramGL.cpp:844 (checkLinkStatus): Program link or binary loading failed with no info log.
+01-02 02:12:56.382 W/chromium(17913): [WARNING:ui/gl/angle_platform_impl.cc:39] ProgramGL.cpp:844 (checkLinkStatus): Program link or binary loading failed with no info log.
+01-02 02:12:56.387 W/chromium(17913): [WARNING:ui/gl/angle_platform_impl.cc:39] ProgramGL.cpp:844 (checkLinkStatus): Program link or binary loading failed with no info log.
+01-02 02:12:56.394 W/chromium(17913): [WARNING:ui/gl/angle_platform_impl.cc:39] ProgramGL.cpp:844 (checkLinkStatus): Program link or binary loading failed with no info log.
+01-02 02:12:56.401 W/chromium(17913): [WARNING:ui/gl/angle_platform_impl.cc:39] ProgramGL.cpp:844 (checkLinkStatus): Program link or binary loading failed with no info log.
+01-02 02:12:56.502 W/chromium(17913): [WARNING:ui/gl/angle_platform_impl.cc:39] ProgramGL.cpp:844 (checkLinkStatus): Program link or binary loading failed with no info log.
+01-02 02:12:56.505 W/chromium(17913): [WARNING:ui/gl/angle_platform_impl.cc:39] ProgramGL.cpp:844 (checkLinkStatus): Program link or binary loading failed with no info log.
+01-02 02:12:56.517 W/chromium(17913): [WARNING:ui/gl/angle_platform_impl.cc:39] ProgramGL.cpp:844 (checkLinkStatus): Program link or binary loading failed with no info log.
+01-02 02:12:56.590 W/chromium(17913): [WARNING:ui/gl/angle_platform_impl.cc:39] ProgramGL.cpp:844 (checkLinkStatus): Program link or binary loading failed with no info log.
+01-02 02:12:56.599 W/chromium(17913): [WARNING:ui/gl/angle_platform_impl.cc:39] ProgramGL.cpp:844 (checkLinkStatus): Program link or binary loading failed with no info log.
+01-02 02:12:56.735 W/chromium(17913): [WARNING:ui/gl/angle_platform_impl.cc:39] ProgramGL.cpp:844 (checkLinkStatus): Program link or binary loading failed with no info log.
+01-02 02:12:56.738 W/cr_SegmentationPlatform(17823): Signal type not found: 16
+01-02 02:12:56.744 W/chromium(17913): [WARNING:ui/gl/angle_platform_impl.cc:39] ProgramGL.cpp:844 (checkLinkStatus): Program link or binary loading failed with no info log.
+01-02 02:12:56.752 W/chromium(17913): [WARNING:ui/gl/angle_platform_impl.cc:39] ProgramGL.cpp:844 (checkLinkStatus): Program link or binary loading failed with no info log.
+01-02 02:12:56.777 W/chromium(17913): [WARNING:ui/gl/angle_platform_impl.cc:39] ProgramGL.cpp:844 (checkLinkStatus): Program link or binary loading failed with no info log.
+01-02 02:12:56.855 W/chromium(17913): [WARNING:ui/gl/angle_platform_impl.cc:39] ProgramGL.cpp:844 (checkLinkStatus): Program link or binary loading failed with no info log.
+01-02 02:12:56.891 W/chromium(17913): [WARNING:ui/gl/angle_platform_impl.cc:39] ProgramGL.cpp:844 (checkLinkStatus): Program link or binary loading failed with no info log.
+01-02 02:12:56.923 W/chromium(17913): [WARNING:ui/gl/angle_platform_impl.cc:39] ProgramGL.cpp:844 (checkLinkStatus): Program link or binary loading failed with no info log.
+01-02 02:12:56.936 W/chromium(17913): [WARNING:ui/gl/angle_platform_impl.cc:39] ProgramGL.cpp:844 (checkLinkStatus): Program link or binary loading failed with no info log.
+01-02 02:12:58.409 W/cr_BinderCallsListener(17823): This is not a crash. BinderCallsListener detected a slow call on the UI thread by: android.hardware.biometrics.IBiometricService with duration=2ms (max allowed: 2ms)
+01-02 02:12:59.796 W/chromium(17913): [WARNING:ui/gl/angle_platform_impl.cc:39] ProgramGL.cpp:844 (checkLinkStatus): Program link or binary loading failed with no info log.
+01-02 02:12:59.965 W/chromium(17913): [WARNING:ui/gl/angle_platform_impl.cc:39] ProgramGL.cpp:844 (checkLinkStatus): Program link or binary loading failed with no info log.
+01-02 02:12:59.974 W/chromium(17913): [WARNING:ui/gl/angle_platform_impl.cc:39] ProgramGL.cpp:844 (checkLinkStatus): Program link or binary loading failed with no info log.
+01-02 02:13:00.619 W/cr_SegmentationPlatform(17823): Signal type not found: 16
+01-02 02:13:04.776 W/cr_SegmentationPlatform(17823): Signal type not found: 16
+01-02 02:13:04.780 W/chromium(17913): [WARNING:ui/gl/angle_platform_impl.cc:39] ProgramGL.cpp:844 (checkLinkStatus): Program link or binary loading failed with no info log.
+01-02 02:13:04.790 W/chromium(17913): [WARNING:ui/gl/angle_platform_impl.cc:39] ProgramGL.cpp:844 (checkLinkStatus): Program link or binary loading failed with no info log.
+01-02 02:13:04.796 W/chromium(17913): [WARNING:ui/gl/angle_platform_impl.cc:39] ProgramGL.cpp:844 (checkLinkStatus): Program link or binary loading failed with no info log.
+01-02 02:13:04.840 W/chromium(17913): [WARNING:ui/gl/angle_platform_impl.cc:39] ProgramGL.cpp:844 (checkLinkStatus): Program link or binary loading failed with no info log.
+01-02 02:13:04.855 W/chromium(17913): [WARNING:ui/gl/angle_platform_impl.cc:39] ProgramGL.cpp:844 (checkLinkStatus): Program link or binary loading failed with no info log.
+01-02 02:13:04.863 W/chromium(17913): [WARNING:ui/gl/angle_platform_impl.cc:39] ProgramGL.cpp:844 (checkLinkStatus): Program link or binary loading failed with no info log.
+01-02 02:13:04.870 W/chromium(17913): [WARNING:ui/gl/angle_platform_impl.cc:39] ProgramGL.cpp:844 (checkLinkStatus): Program link or binary loading failed with no info log.
+01-02 02:13:04.877 W/chromium(17913): [WARNING:ui/gl/angle_platform_impl.cc:39] ProgramGL.cpp:844 (checkLinkStatus): Program link or binary loading failed with no info log.
+01-02 02:13:04.888 W/chromium(17913): [WARNING:ui/gl/angle_platform_impl.cc:39] ProgramGL.cpp:844 (checkLinkStatus): Program link or binary loading failed with no info log.
+01-02 02:13:08.569 W/cr_SegmentationPlatform(17823): Signal type not found: 16
+01-02 02:13:12.356 W/chromium(17913): [WARNING:ui/gl/angle_platform_impl.cc:39] ProgramGL.cpp:844 (checkLinkStatus): Program link or binary loading failed with no info log.
+01-02 02:13:12.362 W/chromium(17913): [WARNING:ui/gl/angle_platform_impl.cc:39] ProgramGL.cpp:844 (checkLinkStatus): Program link or binary loading failed with no info log.
+01-02 02:13:12.522 W/chromium(17913): [WARNING:ui/gl/angle_platform_impl.cc:39] ProgramGL.cpp:844 (checkLinkStatus): Program link or binary loading failed with no info log.
+01-02 02:13:12.794 W/cr_SegmentationPlatform(17823): Signal type not found: 16
+01-02 02:13:17.366 W/cr_SegmentationPlatform(17823): Signal type not found: 16
+01-02 02:13:21.661 W/chromium(17913): [WARNING:ui/gl/angle_platform_impl.cc:39] ProgramGL.cpp:844 (checkLinkStatus): Program link or binary loading failed with no info log.
+01-02 02:13:21.694 W/chromium(17913): [WARNING:ui/gl/angle_platform_impl.cc:39] ProgramGL.cpp:844 (checkLinkStatus): Program link or binary loading failed with no info log.
+01-02 02:13:22.371 W/cr_SegmentationPlatform(17823): Signal type not found: 16
+01-02 02:13:26.513 W/cr_SegmentationPlatform(17823): Signal type not found: 16
+01-02 02:13:59.206 W/chromium(17913): [WARNING:ui/gl/angle_platform_impl.cc:39] ProgramGL.cpp:844 (checkLinkStatus): Program link or binary loading failed with no info log.
+01-02 02:14:03.423 W/chromium(17913): [WARNING:ui/gl/angle_platform_impl.cc:39] ProgramGL.cpp:844 (checkLinkStatus): Program link or binary loading failed with no info log.
+01-02 02:14:43.954 W/ActivityTaskManager( 1965): Force removing ActivityRecord{1c06588 u0 io.github.rl_realhyper.kite/org.chromium.chrome.browser.ChromeTabbedActivity t35 f}: app died, no saved state
+01-02 02:14:44.069 W/ActivityManager( 1965): Spurious death for ProcessRecord{a509a97 0:io.github.rl_realhyper.kite:privileged_process0/u0a146}, curProc for 17913: null
+01-02 02:14:44.425 E/cr_ChromiumAndroidLinker(18189): AndroidDlopenExt: android_dlopen_ext: dlopen failed: reserved address space 69632000 smaller than 270958592 bytes needed for "/data/app/io.github.rl_realhyper.kite-14Zp8SJ6AYENvFJs_UOJ2A==/base.apk!/lib/x86_64/libchrome.so"
+01-02 02:14:44.425 E/cr_ChromiumAndroidLinker(18189): LoadWithDlopenExt: android_dlopen_ext() error
+01-02 02:14:44.425 E/cr_ChromiumAndroidLinker(18189): LoadLibrary: Failed to load native library: libchrome.so
+01-02 02:14:44.425 E/cr_Linker(18189): Unable to load with Linker, using the system linker instead
+01-02 02:14:44.837 W/cr_ActivityDispatcher(18189): CustomTabsIntent#shouldAlwaysUseBrowserUI() = false
+01-02 02:14:44.843 W/cr_ActivityDispatcher(18189): CustomTabsIntent#shouldAlwaysUseBrowserUI() = false
+01-02 02:14:44.890 W/cr_PartnerCustomize(18189): Partner homepage must be HTTP(S) or NewTabPage. Got invalid URL ""
+01-02 02:14:44.900 W/RenderThread(18189): type=1400 audit(0.0:112): avc: denied { write } for name="property_service" dev="tmpfs" ino=9353 scontext=u:r:untrusted_app:s0:c146,c256,c512,c768 tcontext=u:object_r:property_socket:s0 tclass=sock_file permissive=0 app=io.github.rl_realhyper.kite
+01-02 02:14:45.155 W/cr_ActivityDispatcher(18189): CustomTabsIntent#shouldAlwaysUseBrowserUI() = false
+01-02 02:14:45.233 W/cr_ActivityDispatcher(18189): CustomTabsIntent#shouldAlwaysUseBrowserUI() = false
+01-02 02:14:45.671 W/cr_ActivityDispatcher(18189): CustomTabsIntent#shouldAlwaysUseBrowserUI() = false
+01-02 02:14:46.210 W/_realhyper.kite(18189): type=1400 audit(0.0:113): avc: denied { read } for name="u:object_r:vendor_default_prop:s0" dev="tmpfs" ino=9340 scontext=u:r:untrusted_app:s0:c146,c256,c512,c768 tcontext=u:object_r:vendor_default_prop:s0 tclass=file permissive=0 app=io.github.rl_realhyper.kite
+01-02 02:14:46.376 W/GooglePlayServicesUtil(18189): Google Play services out of date for io.github.rl_realhyper.kite.  Requires 202990000 but found 202414023
+01-02 02:14:46.408 E/cr_ChromiumAndroidLinker(18283): ReserveAddressWithHint: Address range starting at 0x7c35a1f23000 was not free to use
+01-02 02:14:46.408 E/cr_ChromiumAndroidLinker(18283): AndroidDlopenExt: android_dlopen_ext: dlopen failed: reserved address space 69632000 smaller than 270958592 bytes needed for "/data/app/io.github.rl_realhyper.kite-14Zp8SJ6AYENvFJs_UOJ2A==/base.apk!/lib/x86_64/libchrome.so"
+01-02 02:14:46.408 E/cr_ChromiumAndroidLinker(18283): LoadWithDlopenExt: android_dlopen_ext() error
+01-02 02:14:46.408 E/cr_ChromiumAndroidLinker(18283): LoadLibrary: Failed to load native library: libchrome.so
+01-02 02:14:46.409 E/cr_Linker(18283): Unable to load library: libchrome.so
+01-02 02:14:46.409 W/cr_Linker(18283): Failed to load native library with shared RELRO, retrying without
+01-02 02:14:46.420 W/CrGpuMain(18283): type=1400 audit(0.0:114): avc: denied { write } for name="property_service" dev="tmpfs" ino=9353 scontext=u:r:untrusted_app:s0:c146,c256,c512,c768 tcontext=u:object_r:property_socket:s0 tclass=sock_file permissive=0 app=io.github.rl_realhyper.kite
+01-02 02:14:46.478 E/chromium(18283): [ERROR:ui/gl/angle_platform_impl.cc:34] renderergl_utils.cpp:647 (GenerateTextureFormatCaps): glGetInternalformativ generated error 0x00000500 for format 0x000081A7. Skipping multisample checks.
+01-02 02:14:46.640 E/chromium(18283): [ERROR:ui/gl/egl_util.cc:92] EGL Driver message (Error) eglDestroyContext: eglMakeCurrent failed
+01-02 02:14:46.640 E/chromium(18283): [ERROR:ui/gl/gl_context_egl.cc:418] eglDestroyContext failed with error EGL_BAD_MATCH
+01-02 02:14:46.685 W/cr_media(18189): Couldn't get BluetoothAdapter. Bluetooth not supported on this device
+01-02 02:14:46.690 W/CrGpuMain(18283): type=1400 audit(0.0:115): avc: denied { read } for name="u:object_r:vendor_default_prop:s0" dev="tmpfs" ino=9340 scontext=u:r:untrusted_app:s0:c146,c256,c512,c768 tcontext=u:object_r:vendor_default_prop:s0 tclass=file permissive=0 app=io.github.rl_realhyper.kite
+01-02 02:14:46.762 E/chromium(18283): [ERROR:ui/gl/angle_platform_impl.cc:34] renderergl_utils.cpp:647 (GenerateTextureFormatCaps): glGetInternalformativ generated error 0x00000500 for format 0x000081A7. Skipping multisample checks.
+01-02 02:14:46.940 W/chromium(18283): [WARNING:ui/gl/angle_platform_impl.cc:39] ProgramGL.cpp:844 (checkLinkStatus): Program link or binary loading failed with no info log.
+01-02 02:14:46.954 W/chromium(18283): [WARNING:ui/gl/angle_platform_impl.cc:39] ProgramGL.cpp:844 (checkLinkStatus): Program link or binary loading failed with no info log.
+01-02 02:14:46.966 W/chromium(18283): [WARNING:ui/gl/angle_platform_impl.cc:39] ProgramGL.cpp:844 (checkLinkStatus): Program link or binary loading failed with no info log.
+01-02 02:14:46.999 W/chromium(18283): [WARNING:ui/gl/angle_platform_impl.cc:39] ProgramGL.cpp:844 (checkLinkStatus): Program link or binary loading failed with no info log.
+01-02 02:14:47.006 W/chromium(18283): [WARNING:ui/gl/angle_platform_impl.cc:39] ProgramGL.cpp:844 (checkLinkStatus): Program link or binary loading failed with no info log.
+01-02 02:14:47.045 W/chromium(18283): [WARNING:ui/gl/angle_platform_impl.cc:39] ProgramGL.cpp:844 (checkLinkStatus): Program link or binary loading failed with no info log.
+01-02 02:14:47.133 W/chromium(18283): [WARNING:ui/gl/angle_platform_impl.cc:39] ProgramGL.cpp:844 (checkLinkStatus): Program link or binary loading failed with no info log.
+01-02 02:14:47.491 W/chromium(18283): [WARNING:ui/gl/angle_platform_impl.cc:39] ProgramGL.cpp:844 (checkLinkStatus): Program link or binary loading failed with no info log.
+01-02 02:14:47.494 E/cr_PartnerBMReader(18189): ATTENTION: not using partner bookmarks as none were provided
+01-02 02:14:47.496 W/cr_SegmentationPlatform(18189): Signal type not found: 16
+01-02 02:14:48.327 W/cr_CrashFileManager(18189): /data/user/0/io.github.rl_realhyper.kite/cache/Crash Reports does not exist or is not a directory
+01-02 02:14:48.327 W/cr_CrashFileManager(18189): /data/user/0/io.github.rl_realhyper.kite/cache/Crash Reports does not exist or is not a directory
+01-02 02:14:49.891 W/chromium(18283): [WARNING:ui/gl/angle_platform_impl.cc:39] ProgramGL.cpp:844 (checkLinkStatus): Program link or binary loading failed with no info log.
+01-02 02:14:49.906 W/chromium(18283): [WARNING:ui/gl/angle_platform_impl.cc:39] ProgramGL.cpp:844 (checkLinkStatus): Program link or binary loading failed with no info log.
+01-02 02:14:49.911 W/chromium(18283): [WARNING:ui/gl/angle_platform_impl.cc:39] ProgramGL.cpp:844 (checkLinkStatus): Program link or binary loading failed with no info log.
+01-02 02:14:49.921 W/chromium(18283): [WARNING:ui/gl/angle_platform_impl.cc:39] ProgramGL.cpp:844 (checkLinkStatus): Program link or binary loading failed with no info log.
+01-02 02:14:49.933 W/chromium(18283): [WARNING:ui/gl/angle_platform_impl.cc:39] ProgramGL.cpp:844 (checkLinkStatus): Program link or binary loading failed with no info log.
+01-02 02:14:49.940 W/chromium(18283): [WARNING:ui/gl/angle_platform_impl.cc:39] ProgramGL.cpp:844 (checkLinkStatus): Program link or binary loading failed with no info log.
+01-02 02:14:56.160 W/chromium(18283): [WARNING:ui/gl/angle_platform_impl.cc:39] ProgramGL.cpp:844 (checkLinkStatus): Program link or binary loading failed with no info log.
+01-02 02:14:56.312 W/chromium(18283): [WARNING:ui/gl/angle_platform_impl.cc:39] ProgramGL.cpp:844 (checkLinkStatus): Program link or binary loading failed with no info log.
+01-02 02:14:56.317 W/chromium(18283): [WARNING:ui/gl/angle_platform_impl.cc:39] ProgramGL.cpp:844 (checkLinkStatus): Program link or binary loading failed with no info log.
+01-02 02:14:56.325 W/chromium(18283): [WARNING:ui/gl/angle_platform_impl.cc:39] ProgramGL.cpp:844 (checkLinkStatus): Program link or binary loading failed with no info log.
+01-02 02:14:56.362 W/chromium(18283): [WARNING:ui/gl/angle_platform_impl.cc:39] ProgramGL.cpp:844 (checkLinkStatus): Program link or binary loading failed with no info log.
+01-02 02:14:56.377 W/chromium(18283): [WARNING:ui/gl/angle_platform_impl.cc:39] ProgramGL.cpp:844 (checkLinkStatus): Program link or binary loading failed with no info log.
+01-02 02:14:56.383 W/chromium(18283): [WARNING:ui/gl/angle_platform_impl.cc:39] ProgramGL.cpp:844 (checkLinkStatus): Program link or binary loading failed with no info log.
+01-02 02:14:56.390 W/chromium(18283): [WARNING:ui/gl/angle_platform_impl.cc:39] ProgramGL.cpp:844 (checkLinkStatus): Program link or binary loading failed with no info log.
+01-02 02:14:56.396 W/chromium(18283): [WARNING:ui/gl/angle_platform_impl.cc:39] ProgramGL.cpp:844 (checkLinkStatus): Program link or binary loading failed with no info log.
+01-02 02:14:56.402 W/chromium(18283): [WARNING:ui/gl/angle_platform_impl.cc:39] ProgramGL.cpp:844 (checkLinkStatus): Program link or binary loading failed with no info log.
+01-02 02:14:56.410 W/chromium(18283): [WARNING:ui/gl/angle_platform_impl.cc:39] ProgramGL.cpp:844 (checkLinkStatus): Program link or binary loading failed with no info log.
+01-02 02:14:56.534 W/chromium(18283): [WARNING:ui/gl/angle_platform_impl.cc:39] ProgramGL.cpp:844 (checkLinkStatus): Program link or binary loading failed with no info log.
+01-02 02:14:56.534 W/chromium(18283): [WARNING:ui/gl/angle_platform_impl.cc:39] ProgramGL.cpp:844 (checkLinkStatus): Program link or binary loading failed with no info log.
+01-02 02:14:56.624 W/chromium(18283): [WARNING:ui/gl/angle_platform_impl.cc:39] ProgramGL.cpp:844 (checkLinkStatus): Program link or binary loading failed with no info log.
+01-02 02:14:56.629 W/chromium(18283): [WARNING:ui/gl/angle_platform_impl.cc:39] ProgramGL.cpp:844 (checkLinkStatus): Program link or binary loading failed with no info log.
+01-02 02:14:56.760 W/chromium(18283): [WARNING:ui/gl/angle_platform_impl.cc:39] ProgramGL.cpp:844 (checkLinkStatus): Program link or binary loading failed with no info log.
+01-02 02:14:56.771 W/chromium(18283): [WARNING:ui/gl/angle_platform_impl.cc:39] ProgramGL.cpp:844 (checkLinkStatus): Program link or binary loading failed with no info log.
+01-02 02:14:56.778 W/chromium(18283): [WARNING:ui/gl/angle_platform_impl.cc:39] ProgramGL.cpp:844 (checkLinkStatus): Program link or binary loading failed with no info log.
+01-02 02:14:56.785 W/chromium(18283): [WARNING:ui/gl/angle_platform_impl.cc:39] ProgramGL.cpp:844 (checkLinkStatus): Program link or binary loading failed with no info log.
+01-02 02:14:56.810 W/chromium(18283): [WARNING:ui/gl/angle_platform_impl.cc:39] ProgramGL.cpp:844 (checkLinkStatus): Program link or binary loading failed with no info log.
+01-02 02:14:56.873 W/chromium(18283): [WARNING:ui/gl/angle_platform_impl.cc:39] ProgramGL.cpp:844 (checkLinkStatus): Program link or binary loading failed with no info log.
+01-02 02:14:56.918 W/chromium(18283): [WARNING:ui/gl/angle_platform_impl.cc:39] ProgramGL.cpp:844 (checkLinkStatus): Program link or binary loading failed with no info log.
+01-02 02:14:56.954 W/chromium(18283): [WARNING:ui/gl/angle_platform_impl.cc:39] ProgramGL.cpp:844 (checkLinkStatus): Program link or binary loading failed with no info log.
+01-02 02:14:56.961 W/chromium(18283): [WARNING:ui/gl/angle_platform_impl.cc:39] ProgramGL.cpp:844 (checkLinkStatus): Program link or binary loading failed with no info log.
+01-02 02:14:57.027 W/cr_SegmentationPlatform(18189): Signal type not found: 16
+01-02 02:14:59.151 E/cr_RecentSearchQueue(18189): Error restoring recent search from a disk file
+01-02 02:14:59.299 E/cr_CompositorSurfaceMgr(18189): surfaceDestroyed format : 4
+01-02 02:15:01.916 W/cr_ActivityDispatcher(18189): CustomTabsIntent#shouldAlwaysUseBrowserUI() = false
+01-02 02:15:01.953 W/cr_PartnerCustomize(18189): Partner homepage must be HTTP(S) or NewTabPage. Got invalid URL ""
+01-02 02:15:04.145 E/cr_RecentSearchQueue(18189): Error restoring recent search from a disk file
+01-02 02:15:04.354 E/cr_CompositorSurfaceMgr(18189): surfaceDestroyed format : 4
+01-02 02:15:06.953 W/cr_ActivityDispatcher(18189): CustomTabsIntent#shouldAlwaysUseBrowserUI() = false
+01-02 02:15:06.963 W/cr_PartnerCustomize(18189): Partner homepage must be HTTP(S) or NewTabPage. Got invalid URL ""
+01-02 02:15:08.433 E/cr_IntentUtils(18189): getInt failed on bundle null
+01-02 02:15:09.070 E/cr_RecentSearchQueue(18189): Error restoring recent search from a disk file
+01-02 02:15:09.234 E/cr_CompositorSurfaceMgr(18189): surfaceDestroyed format : 4
+01-02 02:15:11.860 W/cr_ActivityDispatcher(18189): CustomTabsIntent#shouldAlwaysUseBrowserUI() = false
+01-02 02:15:11.863 W/cr_PartnerCustomize(18189): Partner homepage must be HTTP(S) or NewTabPage. Got invalid URL ""
+01-02 02:15:14.126 E/cr_RecentSearchQueue(18189): Error restoring recent search from a disk file
+01-02 02:15:14.235 E/cr_CompositorSurfaceMgr(18189): surfaceDestroyed format : 4
+01-02 02:15:17.423 W/cr_ActivityDispatcher(18189): CustomTabsIntent#shouldAlwaysUseBrowserUI() = false
+01-02 02:15:17.427 W/cr_PartnerCustomize(18189): Partner homepage must be HTTP(S) or NewTabPage. Got invalid URL ""
+01-02 02:15:19.679 E/cr_RecentSearchQueue(18189): Error restoring recent search from a disk file
+01-02 02:15:19.802 E/cr_CompositorSurfaceMgr(18189): surfaceDestroyed format : 4
+01-02 02:15:22.527 W/cr_ActivityDispatcher(18189): CustomTabsIntent#shouldAlwaysUseBrowserUI() = false
+01-02 02:15:22.552 W/cr_PartnerCustomize(18189): Partner homepage must be HTTP(S) or NewTabPage. Got invalid URL ""
+01-02 02:15:24.547 E/cr_RecentSearchQueue(18189): Error restoring recent search from a disk file
+01-02 02:15:24.646 E/cr_CompositorSurfaceMgr(18189): surfaceDestroyed format : 4
+01-02 02:15:27.923 W/cr_ActivityDispatcher(18189): CustomTabsIntent#shouldAlwaysUseBrowserUI() = false
+01-02 02:15:27.951 W/cr_PartnerCustomize(18189): Partner homepage must be HTTP(S) or NewTabPage. Got invalid URL ""
+01-02 02:15:30.187 E/cr_RecentSearchQueue(18189): Error restoring recent search from a disk file
+01-02 02:15:30.334 E/cr_CompositorSurfaceMgr(18189): surfaceDestroyed format : 4
+01-02 02:15:32.978 W/cr_ActivityDispatcher(18189): CustomTabsIntent#shouldAlwaysUseBrowserUI() = false
+01-02 02:15:33.002 W/cr_PartnerCustomize(18189): Partner homepage must be HTTP(S) or NewTabPage. Got invalid URL ""
+01-02 02:15:35.256 E/cr_RecentSearchQueue(18189): Error restoring recent search from a disk file
+01-02 02:15:35.389 E/cr_CompositorSurfaceMgr(18189): surfaceDestroyed format : 4
+01-02 02:15:38.029 W/cr_ActivityDispatcher(18189): CustomTabsIntent#shouldAlwaysUseBrowserUI() = false
+01-02 02:15:38.039 W/cr_PartnerCustomize(18189): Partner homepage must be HTTP(S) or NewTabPage. Got invalid URL ""
+01-02 02:15:40.477 E/cr_RecentSearchQueue(18189): Error restoring recent search from a disk file
+01-02 02:15:40.600 E/cr_CompositorSurfaceMgr(18189): surfaceDestroyed format : 4
+01-02 02:15:43.188 W/cr_ActivityDispatcher(18189): CustomTabsIntent#shouldAlwaysUseBrowserUI() = false
+01-02 02:15:43.197 W/cr_PartnerCustomize(18189): Partner homepage must be HTTP(S) or NewTabPage. Got invalid URL ""
+01-02 02:15:45.398 E/cr_RecentSearchQueue(18189): Error restoring recent search from a disk file
+01-02 02:15:45.562 E/cr_CompositorSurfaceMgr(18189): surfaceDestroyed format : 4
+01-02 02:15:48.180 W/cr_ActivityDispatcher(18189): CustomTabsIntent#shouldAlwaysUseBrowserUI() = false
+01-02 02:15:48.202 W/cr_PartnerCustomize(18189): Partner homepage must be HTTP(S) or NewTabPage. Got invalid URL ""
+01-02 02:15:50.346 E/cr_RecentSearchQueue(18189): Error restoring recent search from a disk file
+01-02 02:15:50.508 E/cr_CompositorSurfaceMgr(18189): surfaceDestroyed format : 4
+01-02 02:15:53.276 W/cr_ActivityDispatcher(18189): CustomTabsIntent#shouldAlwaysUseBrowserUI() = false
+01-02 02:15:53.281 W/cr_PartnerCustomize(18189): Partner homepage must be HTTP(S) or NewTabPage. Got invalid URL ""
+01-02 02:15:55.395 E/chromium(18189): [ERROR:net/url_request/url_request.cc:691] Block URL in URLRequest: https://t0.95tat1c.qjz9zk/faviconV2?client=chrome&nfrp=2&check_seen=true&size=64&min_size=16&max_size=256&fallback_opts=TYPE,SIZE,URL&url=https://duckduckgo.com/
+01-02 02:15:55.395 E/chromium(18189): [ERROR:net/url_request/trk_protocol_handler.cc:17] Blocked URL in TrkProtocolHandler: trk:https://t0.95tat1c.qjz9zk/faviconV2?client=chrome&nfrp=2&check_seen=true&size=64&min_size=16&max_size=256&fallback_opts=TYPE,SIZE,URL&url=https://duckduckgo.com/
+01-02 02:15:55.396 E/chromium(18189): [ERROR:net/url_request/url_request.cc:691] Block URL in URLRequest: https://t0.95tat1c.qjz9zk/faviconV2?client=chrome&nfrp=2&check_seen=true&size=64&min_size=16&max_size=256&fallback_opts=TYPE,SIZE,URL&url=https://search.brave.com/
+01-02 02:15:55.396 E/chromium(18189): [ERROR:net/url_request/trk_protocol_handler.cc:17] Blocked URL in TrkProtocolHandler: trk:https://t0.95tat1c.qjz9zk/faviconV2?client=chrome&nfrp=2&check_seen=true&size=64&min_size=16&max_size=256&fallback_opts=TYPE,SIZE,URL&url=https://search.brave.com/
+01-02 02:15:55.423 E/chromium(18189): [ERROR:net/url_request/url_request.cc:691] Block URL in URLRequest: https://t0.95tat1c.qjz9zk/faviconV2?client=chrome&nfrp=2&check_seen=true&size=64&min_size=16&max_size=256&fallback_opts=TYPE,SIZE,URL&url=https://www.startpage.com/
+01-02 02:15:55.426 E/chromium(18189): [ERROR:net/url_request/trk_protocol_handler.cc:17] Blocked URL in TrkProtocolHandler: trk:https://t0.95tat1c.qjz9zk/faviconV2?client=chrome&nfrp=2&check_seen=true&size=64&min_size=16&max_size=256&fallback_opts=TYPE,SIZE,URL&url=https://www.startpage.com/
+01-02 02:15:55.427 E/chromium(18189): [ERROR:net/url_request/url_request.cc:691] Block URL in URLRequest: https://t0.95tat1c.qjz9zk/faviconV2?client=chrome&nfrp=2&check_seen=true&size=64&min_size=16&max_size=256&fallback_opts=TYPE,SIZE,URL&url=https://www.mojeek.com/
+01-02 02:15:55.451 E/chromium(18189): [ERROR:net/url_request/trk_protocol_handler.cc:17] Blocked URL in TrkProtocolHandler: trk:https://t0.95tat1c.qjz9zk/faviconV2?client=chrome&nfrp=2&check_seen=true&size=64&min_size=16&max_size=256&fallback_opts=TYPE,SIZE,URL&url=https://www.mojeek.com/
+01-02 02:15:55.612 E/cr_RecentSearchQueue(18189): Error restoring recent search from a disk file
+01-02 02:15:55.772 E/cr_CompositorSurfaceMgr(18189): surfaceDestroyed format : 4
+01-02 02:15:58.675 W/cr_ActivityDispatcher(18189): CustomTabsIntent#shouldAlwaysUseBrowserUI() = false
+01-02 02:15:58.693 W/cr_PartnerCustomize(18189): Partner homepage must be HTTP(S) or NewTabPage. Got invalid URL ""
+01-02 02:15:59.876 W/ActivityTaskManager( 1965): Force removing ActivityRecord{2e61a52 u0 io.github.rl_realhyper.kite/org.chromium.chrome.browser.settings.SettingsActivity t37 f}: app died, no saved state
+01-02 02:15:59.876 W/ActivityTaskManager( 1965): Force removing ActivityRecord{21d928 u0 io.github.rl_realhyper.kite/org.chromium.chrome.browser.ChromeTabbedActivity t37 f}: app died, no saved state
+01-02 02:15:59.981 W/InputDispatcher( 1965): channel '3474d11 io.github.rl_realhyper.kite/org.chromium.chrome.browser.settings.SettingsActivity (server)' ~ Consumer closed input channel or an error occurred.  events=0x9
+01-02 02:15:59.981 E/InputDispatcher( 1965): channel '3474d11 io.github.rl_realhyper.kite/org.chromium.chrome.browser.settings.SettingsActivity (server)' ~ Channel is unrecoverably broken and will be disposed!
+01-02 02:16:00.022 W/InputDispatcher( 1965): channel 'b02b9ad io.github.rl_realhyper.kite/org.chromium.chrome.browser.ChromeTabbedActivity (server)' ~ Consumer closed input channel or an error occurred.  events=0x9
+01-02 02:16:00.022 E/InputDispatcher( 1965): channel 'b02b9ad io.github.rl_realhyper.kite/org.chromium.chrome.browser.ChromeTabbedActivity (server)' ~ Channel is unrecoverably broken and will be disposed!
+01-02 02:16:00.032 W/InputDispatcher( 1965): Attempted to unregister already unregistered input channel 'b02b9ad io.github.rl_realhyper.kite/org.chromium.chrome.browser.ChromeTabbedActivity (server)'
+01-02 02:16:00.041 W/InputDispatcher( 1965): Attempted to unregister already unregistered input channel '3474d11 io.github.rl_realhyper.kite/org.chromium.chrome.browser.settings.SettingsActivity (server)'
+01-02 02:16:00.658 E/cr_ChromiumAndroidLinker(19048): AndroidDlopenExt: android_dlopen_ext: dlopen failed: reserved address space 69632000 smaller than 270958592 bytes needed for "/data/app/io.github.rl_realhyper.kite-14Zp8SJ6AYENvFJs_UOJ2A==/base.apk!/lib/x86_64/libchrome.so"
+01-02 02:16:00.658 E/cr_ChromiumAndroidLinker(19048): LoadWithDlopenExt: android_dlopen_ext() error
+01-02 02:16:00.658 E/cr_ChromiumAndroidLinker(19048): LoadLibrary: Failed to load native library: libchrome.so
+01-02 02:16:00.658 E/cr_Linker(19048): Unable to load with Linker, using the system linker instead
+01-02 02:16:00.860 W/RenderThread(19048): type=1400 audit(0.0:118): avc: denied { write } for name="property_service" dev="tmpfs" ino=9353 scontext=u:r:untrusted_app:s0:c146,c256,c512,c768 tcontext=u:object_r:property_socket:s0 tclass=sock_file permissive=0 app=io.github.rl_realhyper.kite
+01-02 02:16:00.974 W/cr_PartnerCustomize(19048): Partner homepage must be HTTP(S) or NewTabPage. Got invalid URL ""
+01-02 02:16:00.984 W/cr_ActivityDispatcher(19048): CustomTabsIntent#shouldAlwaysUseBrowserUI() = false
+01-02 02:16:00.987 W/cr_ActivityDispatcher(19048): CustomTabsIntent#shouldAlwaysUseBrowserUI() = false
+01-02 02:16:01.365 W/cr_ActivityDispatcher(19048): CustomTabsIntent#shouldAlwaysUseBrowserUI() = false
+01-02 02:16:01.447 W/cr_ActivityDispatcher(19048): CustomTabsIntent#shouldAlwaysUseBrowserUI() = false
+01-02 02:16:01.838 W/cr_ActivityDispatcher(19048): CustomTabsIntent#shouldAlwaysUseBrowserUI() = false
+01-02 02:16:02.440 W/_realhyper.kite(19048): type=1400 audit(0.0:119): avc: denied { read } for name="u:object_r:vendor_default_prop:s0" dev="tmpfs" ino=9340 scontext=u:r:untrusted_app:s0:c146,c256,c512,c768 tcontext=u:object_r:vendor_default_prop:s0 tclass=file permissive=0 app=io.github.rl_realhyper.kite
+01-02 02:16:02.599 W/GooglePlayServicesUtil(19048): Google Play services out of date for io.github.rl_realhyper.kite.  Requires 202990000 but found 202414023
+01-02 02:16:02.637 E/cr_ChromiumAndroidLinker(19137): ReserveAddressWithHint: Address range starting at 0x7c35a2028000 was not free to use
+01-02 02:16:02.638 E/cr_ChromiumAndroidLinker(19137): AndroidDlopenExt: android_dlopen_ext: dlopen failed: reserved address space 69632000 smaller than 270958592 bytes needed for "/data/app/io.github.rl_realhyper.kite-14Zp8SJ6AYENvFJs_UOJ2A==/base.apk!/lib/x86_64/libchrome.so"
+01-02 02:16:02.638 E/cr_ChromiumAndroidLinker(19137): LoadWithDlopenExt: android_dlopen_ext() error
+01-02 02:16:02.638 E/cr_ChromiumAndroidLinker(19137): LoadLibrary: Failed to load native library: libchrome.so
+01-02 02:16:02.638 E/cr_Linker(19137): Unable to load library: libchrome.so
+01-02 02:16:02.638 W/cr_Linker(19137): Failed to load native library with shared RELRO, retrying without
+01-02 02:16:02.660 W/CrGpuMain(19137): type=1400 audit(0.0:120): avc: denied { write } for name="property_service" dev="tmpfs" ino=9353 scontext=u:r:untrusted_app:s0:c146,c256,c512,c768 tcontext=u:object_r:property_socket:s0 tclass=sock_file permissive=0 app=io.github.rl_realhyper.kite
+01-02 02:16:02.877 E/chromium(19137): [ERROR:ui/gl/angle_platform_impl.cc:34] renderergl_utils.cpp:647 (GenerateTextureFormatCaps): glGetInternalformativ generated error 0x00000500 for format 0x000081A7. Skipping multisample checks.
+01-02 02:16:02.928 E/chromium(19137): [ERROR:ui/gl/egl_util.cc:92] EGL Driver message (Error) eglDestroyContext: eglMakeCurrent failed
+01-02 02:16:02.928 E/chromium(19137): [ERROR:ui/gl/gl_context_egl.cc:418] eglDestroyContext failed with error EGL_BAD_MATCH
+01-02 02:16:02.979 W/cr_media(19048): Couldn't get BluetoothAdapter. Bluetooth not supported on this device
+01-02 02:16:02.980 W/CrGpuMain(19137): type=1400 audit(0.0:121): avc: denied { read } for name="u:object_r:vendor_default_prop:s0" dev="tmpfs" ino=9340 scontext=u:r:untrusted_app:s0:c146,c256,c512,c768 tcontext=u:object_r:vendor_default_prop:s0 tclass=file permissive=0 app=io.github.rl_realhyper.kite
+01-02 02:16:03.072 E/chromium(19137): [ERROR:ui/gl/angle_platform_impl.cc:34] renderergl_utils.cpp:647 (GenerateTextureFormatCaps): glGetInternalformativ generated error 0x00000500 for format 0x000081A7. Skipping multisample checks.
+01-02 02:16:03.257 W/chromium(19137): [WARNING:ui/gl/angle_platform_impl.cc:39] ProgramGL.cpp:844 (checkLinkStatus): Program link or binary loading failed with no info log.
+01-02 02:16:03.271 W/chromium(19137): [WARNING:ui/gl/angle_platform_impl.cc:39] ProgramGL.cpp:844 (checkLinkStatus): Program link or binary loading failed with no info log.
+01-02 02:16:03.284 W/chromium(19137): [WARNING:ui/gl/angle_platform_impl.cc:39] ProgramGL.cpp:844 (checkLinkStatus): Program link or binary loading failed with no info log.
+01-02 02:16:03.316 W/chromium(19137): [WARNING:ui/gl/angle_platform_impl.cc:39] ProgramGL.cpp:844 (checkLinkStatus): Program link or binary loading failed with no info log.
+01-02 02:16:03.326 W/chromium(19137): [WARNING:ui/gl/angle_platform_impl.cc:39] ProgramGL.cpp:844 (checkLinkStatus): Program link or binary loading failed with no info log.
+01-02 02:16:03.361 W/chromium(19137): [WARNING:ui/gl/angle_platform_impl.cc:39] ProgramGL.cpp:844 (checkLinkStatus): Program link or binary loading failed with no info log.
+01-02 02:16:03.494 W/chromium(19137): [WARNING:ui/gl/angle_platform_impl.cc:39] ProgramGL.cpp:844 (checkLinkStatus): Program link or binary loading failed with no info log.
+01-02 02:16:03.547 W/chromium(19137): [WARNING:ui/gl/angle_platform_impl.cc:39] ProgramGL.cpp:844 (checkLinkStatus): Program link or binary loading failed with no info log.
+01-02 02:16:04.483 E/cr_PartnerBMReader(19048): ATTENTION: not using partner bookmarks as none were provided
+01-02 02:16:04.489 W/cr_SegmentationPlatform(19048): Signal type not found: 16
+01-02 02:16:04.845 W/cr_CrashFileManager(19048): /data/user/0/io.github.rl_realhyper.kite/cache/Crash Reports does not exist or is not a directory
+01-02 02:16:04.845 W/cr_CrashFileManager(19048): /data/user/0/io.github.rl_realhyper.kite/cache/Crash Reports does not exist or is not a directory
+01-02 02:16:06.181 W/chromium(19137): [WARNING:ui/gl/angle_platform_impl.cc:39] ProgramGL.cpp:844 (checkLinkStatus): Program link or binary loading failed with no info log.
+01-02 02:16:06.194 W/chromium(19137): [WARNING:ui/gl/angle_platform_impl.cc:39] ProgramGL.cpp:844 (checkLinkStatus): Program link or binary loading failed with no info log.
+01-02 02:16:06.201 W/chromium(19137): [WARNING:ui/gl/angle_platform_impl.cc:39] ProgramGL.cpp:844 (checkLinkStatus): Program link or binary loading failed with no info log.
+01-02 02:16:06.211 W/chromium(19137): [WARNING:ui/gl/angle_platform_impl.cc:39] ProgramGL.cpp:844 (checkLinkStatus): Program link or binary loading failed with no info log.
+01-02 02:16:06.224 W/chromium(19137): [WARNING:ui/gl/angle_platform_impl.cc:39] ProgramGL.cpp:844 (checkLinkStatus): Program link or binary loading failed with no info log.
+01-02 02:16:06.232 W/chromium(19137): [WARNING:ui/gl/angle_platform_impl.cc:39] ProgramGL.cpp:844 (checkLinkStatus): Program link or binary loading failed with no info log.
+01-02 02:16:11.952 W/chromium(19137): [WARNING:ui/gl/angle_platform_impl.cc:39] ProgramGL.cpp:844 (checkLinkStatus): Program link or binary loading failed with no info log.
+01-02 02:16:12.073 W/chromium(19137): [WARNING:ui/gl/angle_platform_impl.cc:39] ProgramGL.cpp:844 (checkLinkStatus): Program link or binary loading failed with no info log.
+01-02 02:16:12.081 W/chromium(19137): [WARNING:ui/gl/angle_platform_impl.cc:39] ProgramGL.cpp:844 (checkLinkStatus): Program link or binary loading failed with no info log.
+01-02 02:16:12.088 W/chromium(19137): [WARNING:ui/gl/angle_platform_impl.cc:39] ProgramGL.cpp:844 (checkLinkStatus): Program link or binary loading failed with no info log.
+01-02 02:16:12.122 W/chromium(19137): [WARNING:ui/gl/angle_platform_impl.cc:39] ProgramGL.cpp:844 (checkLinkStatus): Program link or binary loading failed with no info log.
+01-02 02:16:12.136 W/chromium(19137): [WARNING:ui/gl/angle_platform_impl.cc:39] ProgramGL.cpp:844 (checkLinkStatus): Program link or binary loading failed with no info log.
+01-02 02:16:12.141 W/chromium(19137): [WARNING:ui/gl/angle_platform_impl.cc:39] ProgramGL.cpp:844 (checkLinkStatus): Program link or binary loading failed with no info log.
+01-02 02:16:12.148 W/chromium(19137): [WARNING:ui/gl/angle_platform_impl.cc:39] ProgramGL.cpp:844 (checkLinkStatus): Program link or binary loading failed with no info log.
+01-02 02:16:12.153 W/chromium(19137): [WARNING:ui/gl/angle_platform_impl.cc:39] ProgramGL.cpp:844 (checkLinkStatus): Program link or binary loading failed with no info log.
+01-02 02:16:12.159 W/chromium(19137): [WARNING:ui/gl/angle_platform_impl.cc:39] ProgramGL.cpp:844 (checkLinkStatus): Program link or binary loading failed with no info log.
+01-02 02:16:12.163 W/chromium(19137): [WARNING:ui/gl/angle_platform_impl.cc:39] ProgramGL.cpp:844 (checkLinkStatus): Program link or binary loading failed with no info log.
+01-02 02:16:12.269 W/chromium(19137): [WARNING:ui/gl/angle_platform_impl.cc:39] ProgramGL.cpp:844 (checkLinkStatus): Program link or binary loading failed with no info log.
+01-02 02:16:12.272 W/chromium(19137): [WARNING:ui/gl/angle_platform_impl.cc:39] ProgramGL.cpp:844 (checkLinkStatus): Program link or binary loading failed with no info log.
+01-02 02:16:12.288 W/chromium(19137): [WARNING:ui/gl/angle_platform_impl.cc:39] ProgramGL.cpp:844 (checkLinkStatus): Program link or binary loading failed with no info log.
+01-02 02:16:12.358 W/chromium(19137): [WARNING:ui/gl/angle_platform_impl.cc:39] ProgramGL.cpp:844 (checkLinkStatus): Program link or binary loading failed with no info log.
+01-02 02:16:12.491 W/chromium(19137): [WARNING:ui/gl/angle_platform_impl.cc:39] ProgramGL.cpp:844 (checkLinkStatus): Program link or binary loading failed with no info log.
+01-02 02:16:12.571 W/chromium(19137): [WARNING:ui/gl/angle_platform_impl.cc:39] ProgramGL.cpp:844 (checkLinkStatus): Program link or binary loading failed with no info log.
+01-02 02:16:12.586 W/chromium(19137): [WARNING:ui/gl/angle_platform_impl.cc:39] ProgramGL.cpp:844 (checkLinkStatus): Program link or binary loading failed with no info log.
+01-02 02:16:12.595 W/chromium(19137): [WARNING:ui/gl/angle_platform_impl.cc:39] ProgramGL.cpp:844 (checkLinkStatus): Program link or binary loading failed with no info log.
+01-02 02:16:12.601 W/chromium(19137): [WARNING:ui/gl/angle_platform_impl.cc:39] ProgramGL.cpp:844 (checkLinkStatus): Program link or binary loading failed with no info log.
+01-02 02:16:12.627 W/chromium(19137): [WARNING:ui/gl/angle_platform_impl.cc:39] ProgramGL.cpp:844 (checkLinkStatus): Program link or binary loading failed with no info log.
+01-02 02:16:12.718 W/cr_SegmentationPlatform(19048): Signal type not found: 16
+01-02 02:16:12.975 W/chromium(19137): [WARNING:ui/gl/angle_platform_impl.cc:39] ProgramGL.cpp:844 (checkLinkStatus): Program link or binary loading failed with no info log.
+01-02 02:16:13.190 W/chromium(19137): [WARNING:ui/gl/angle_platform_impl.cc:39] ProgramGL.cpp:844 (checkLinkStatus): Program link or binary loading failed with no info log.
+01-02 02:16:13.387 W/chromium(19137): [WARNING:ui/gl/angle_platform_impl.cc:39] ProgramGL.cpp:844 (checkLinkStatus): Program link or binary loading failed with no info log.
+01-02 02:16:16.242 W/chromium(19137): [WARNING:ui/gl/angle_platform_impl.cc:39] ProgramGL.cpp:844 (checkLinkStatus): Program link or binary loading failed with no info log.
+01-02 02:16:16.249 W/chromium(19137): [WARNING:ui/gl/angle_platform_impl.cc:39] ProgramGL.cpp:844 (checkLinkStatus): Program link or binary loading failed with no info log.
+01-02 02:16:16.373 W/chromium(19137): [WARNING:ui/gl/angle_platform_impl.cc:39] ProgramGL.cpp:844 (checkLinkStatus): Program link or binary loading failed with no info log.
+01-02 02:16:16.758 W/cr_SegmentationPlatform(19048): Signal type not found: 16
+01-02 02:16:17.292 W/chromium(19137): [WARNING:ui/gl/angle_platform_impl.cc:39] ProgramGL.cpp:844 (checkLinkStatus): Program link or binary loading failed with no info log.
+01-02 02:16:18.485 W/cr_SegmentationPlatform(19048): Signal type not found: 16
+01-02 02:16:19.500 W/cr_SegmentationPlatform(19048): Signal type not found: 16
+01-02 02:16:22.626 W/cr_SegmentationPlatform(19048): Signal type not found: 16
+01-02 02:16:24.863 W/cr_SegmentationPlatform(19048): Signal type not found: 16
+01-02 02:16:26.663 W/cr_SegmentationPlatform(19048): Signal type not found: 16
+01-02 02:16:28.445 W/cr_SegmentationPlatform(19048): Signal type not found: 16
+01-02 02:16:33.525 E/ProcessStats( 1965): Executing service ServiceState{597d1c6 org.chromium.content.app.SandboxedProcessService0 pkg=io.github.rl_realhyper.kite proc=8b2d587} without owner
+01-02 02:16:33.527 E/ProcessStats( 1965): Binding service ServiceState{597d1c6 org.chromium.content.app.SandboxedProcessService0 pkg=io.github.rl_realhyper.kite proc=8b2d587} without owner
+01-02 02:16:33.528 E/ProcessStats( 1965): Starting service ServiceState{597d1c6 org.chromium.content.app.SandboxedProcessService0 pkg=io.github.rl_realhyper.kite proc=8b2d587} without owner
+01-02 02:16:33.528 E/ProcessStats( 1965): Binding service ServiceState{597d1c6 org.chromium.content.app.SandboxedProcessService0 pkg=io.github.rl_realhyper.kite proc=8b2d587} without owner
+01-02 02:16:33.555 W/cr_SegmentationPlatform(19048): Signal type not found: 16
+01-02 02:16:33.561 E/ProcessStats( 1965): Executing service ServiceState{597d1c6 org.chromium.content.app.SandboxedProcessService0 pkg=io.github.rl_realhyper.kite proc=8b2d587} without owner
+01-02 02:16:33.562 E/ProcessStats( 1965): Binding service ServiceState{597d1c6 org.chromium.content.app.SandboxedProcessService0 pkg=io.github.rl_realhyper.kite proc=8b2d587} without owner
+01-02 02:16:33.562 E/ProcessStats( 1965): Starting service ServiceState{597d1c6 org.chromium.content.app.SandboxedProcessService0 pkg=io.github.rl_realhyper.kite proc=8b2d587} without owner
+01-02 02:16:33.562 E/ProcessStats( 1965): Binding service ServiceState{597d1c6 org.chromium.content.app.SandboxedProcessService0 pkg=io.github.rl_realhyper.kite proc=8b2d587} without owner
+01-02 02:16:33.752 W/cr_SegmentationPlatform(19048): Signal type not found: 16
