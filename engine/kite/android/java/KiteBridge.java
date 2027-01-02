@@ -137,6 +137,11 @@ public class KiteBridge {
     }
 
     @CalledByNative
+    private static boolean remindOfUpdate(@JniType("std::string") String version) {
+        return KitePages.remindOfUpdate(version);
+    }
+
+    @CalledByNative
     private static void lookNearby(boolean wanted) {
         KiteNearby.look(wanted);
     }

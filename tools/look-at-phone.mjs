@@ -1,9 +1,9 @@
 import { execFileSync, spawnSync } from 'node:child_process';
 import { createServer } from 'node:http';
-import { mkdirSync, writeFileSync } from 'node:fs';
-import { join } from 'node:path';
-import { gzipSync } from 'node:zlib';
+import { cpSync, mkdirSync, readFileSync, writeFileSync } from 'node:fs';
+import { join, resolve } from 'node:path';
 import { setTimeout as sleep } from 'node:timers/promises';
+import { buildEagerHelper } from './eager-update-helper.mjs';
 
 const [app, folder] = process.argv.slice(2);
 const APP = 'io.github.rl_realhyper.kite';
@@ -45,76 +45,44 @@ async function inPage(code, path = '') {
   return answer;
 }
 
-const RECORDED = ['viz', 'cc', 'Java', 'android', 'ui', 'benchmark', 'disabled-by-default-viz.quads', 'disabled-by-default-viz.surface_id_flow'];
-const SIZES = "JSON.stringify([innerHeight,visualViewport.height,document.documentElement.clientHeight,screen.height,devicePixelRatio])";
-const REPAINT = "document.querySelector('h2').style.color='#c00';'done'";
-
-async function connect(address) {
-  const socket = new WebSocket(address);
-  await new Promise((done) => { socket.onopen = done; });
-  let count = 0;
-  const waiting = new Map();
-  const heard = new Map();
-  socket.onmessage = ({ data }) => {
-    const answer = JSON.parse(data);
-    waiting.get(answer.id)?.(answer.result ?? answer.error);
-    heard.get(answer.method)?.(answer.params);
-  };
-  return {
-    ask: (method, params = {}) => new Promise((done) => { waiting.set(++count, done); socket.send(JSON.stringify({ id: count, method, params })); }),
-    hear: (method) => new Promise((done) => heard.set(method, done)),
-    close: () => socket.close(),
-  };
+function putInto(apk, name, file) {
+  const bytes = readFileSync(apk);
+  const entry = bytes.indexOf(Buffer.from(name));
+  const head = entry - 30;
+  const size = bytes.readUInt32LE(head + 22);
+  const data = entry + name.length + bytes.readUInt16LE(head + 28);
+  const content = readFileSync(file);
+  if (entry < 0 || bytes.readUInt32LE(head) !== 0x04034b50 || bytes.readUInt16LE(head + 8) !== 0 || content.length > size) throw new Error(`${name} does not fit: ${content.length} of ${size}`);
+  bytes.fill(0, data, data + size);
+  content.copy(bytes, data);
+  writeFileSync(apk, bytes);
 }
 
-async function record(name, seconds, action) {
-  adb('forward', `tcp:${DOOR}`, 'localabstract:chrome_devtools_remote');
-  const { webSocketDebuggerUrl } = await (await fetch(`http://127.0.0.1:${DOOR}/json/version`)).json();
-  const kite = await connect(webSocketDebuggerUrl);
-  const started = await kite.ask('Tracing.start', { transferMode: 'ReturnAsStream', traceConfig: { includedCategories: RECORDED, recordMode: 'recordContinuously' } });
-  await action();
-  await sleep(seconds * 1000);
-  const finished = kite.hear('Tracing.tracingComplete');
-  await kite.ask('Tracing.end');
-  const { stream } = await finished;
-  let text = '';
-  for (let part = {}; !part.eof; text += part.data ?? '') part = await kite.ask('IO.read', { handle: stream, size: 1 << 22 });
-  kite.close();
-  const events = JSON.parse(text).traceEvents;
-  note(`${name}: started ${JSON.stringify(started)}, ${events.length} events`);
-  writeFileSync(join(folder, `${name}.json.gz`), gzipSync(JSON.stringify(events)));
-}
-
-async function watchSizes(path, seconds) {
-  const begin = Date.now();
-  const seen = [];
-  while (Date.now() - begin < seconds * 1000) {
-    const sizes = await inPage(SIZES, path).catch((problem) => String(problem));
-    if (seen.at(-1)?.sizes !== sizes) seen.push({ at: Date.now() - begin, sizes });
-    await sleep(120);
-  }
-  note(`${path}: ${seen.map(({ at, sizes }) => `${at} ms ${sizes}`).join(' | ')}`);
-}
-
-const PAGES = {
-  '/early': "setTimeout(() => { document.querySelector('h2').style.color = '#c00'; }, 3600)",
-  '/late': "setTimeout(() => { document.querySelector('h2').style.color = '#c00'; }, 6000)",
-  '/twice': "for (const time of [3300, 3600, 4000, 4600, 5200]) setTimeout(() => { document.querySelector('h2').style.color = `rgb(${time % 256} 0 0)`; }, time)",
-  '/moving': "document.querySelector('h2').animate([{ transform: 'translateX(0)' }, { transform: 'translateX(40px)' }], { duration: 900, iterations: Infinity, direction: 'alternate' })",
-};
-
-async function findGlass() {
-  for (const path of Object.keys(PAGES)) {
-    open(`http://${HOST}:8099${path}`);
-    for (const second of [4, 5, 7, 10]) {
-      await sleep(second === 4 ? 4300 : second === 5 ? 500 : 1800);
-      picture(`${path.slice(1)}-${second}`);
-    }
-  }
+async function tryReminder() {
+  const installed = shell(`pm path ${APP}`).match(/package:(\S+)/)[1];
+  cpSync(app, 'eager.apk');
+  buildEagerHelper(resolve('eager-helper'), { GOOS: 'android', GOARCH: 'arm64' });
+  putInto('eager.apk', 'lib/arm64-v8a/libkiteupdate.so', 'eager-helper');
+  shell(`am force-stop ${APP}`);
+  adb('root');
+  await sleep(3000);
+  adb('connect', process.env.ANDROID_SERIAL);
+  adb('push', 'eager.apk', '/data/local/tmp/eager.apk');
+  shell(`cat /data/local/tmp/eager.apk > ${installed}`);
+  open(`http://${HOST}:8099/`);
+  await sleep(112000);
+  let reminder;
+  for (let turn = 0; turn < 20 && !reminder; turn++) { reminder = find(/^kite [\d.]+ is out$/i); if (!reminder) await sleep(1000); }
+  picture('reminder');
+  const button = reminder && await press(/^update kite$/i, 4000);
+  picture('reminder-pressed');
+  const isThere = Boolean(button && find(/version [\d.]+ is out/i));
+  note(`::${isThere ? 'notice' : 'error'} title=Update reminder::${reminder ? `"${reminder.text}", ${isThere ? 'the button opens the update' : 'but the button does not open the update'}` : 'No reminder within 150 seconds'}`);
+  return isThere;
 }
 
 const page = `<!doctype html><meta name=viewport content="width=device-width"><meta name=theme-color content="#fbfdff"><title>Test page</title><style>body{margin:0;font:18px/1.6 sans-serif}section{padding:28px 24px;min-height:60vh}section:nth-of-type(even){background:#1d7a5f;color:#fff}section:nth-of-type(3n){background:#b4532a;color:#fff}</style>${[1, 2, 3, 4, 5].map((part) => `<section><h2>Part ${part}</h2><p>Colours under the bar show whether the glass lets the page through.</p></section>`).join('')}`;
-createServer(({ url }, answer) => answer.writeHead(200, { 'content-type': 'text/html' }).end(PAGES[url] ? `${page}<script>${PAGES[url]}</script>` : page)).listen(8099);
+createServer((_, answer) => answer.writeHead(200, { 'content-type': 'text/html' }).end(page)).listen(8099);
 const open = (address) => shell(`am start -a android.intent.action.VIEW -d ${address} -p ${APP}`);
 
 note(adb('install', '-r', app).stdout.trim());
@@ -123,10 +91,10 @@ shell(`monkey -p ${APP} --pct-syskeys 0 -c android.intent.category.LAUNCHER 1`);
 await sleep(9000);
 for (let turn = 0; turn < 5 && await press(/^(next|start browsing|get started)$/i, 2500); turn++);
 await sleep(3000);
-if (process.env.LOOK?.includes('record')) {
-  await findGlass();
+if (process.env.LOOK?.includes('reminder')) {
+  const isThere = await tryReminder();
   writeFileSync(join(folder, 'notes.txt'), notes.join('\n'));
-  process.exit(0);
+  process.exit(isThere ? 0 : 1);
 }
 picture('01-home');
 note(`Layers on the home page:\n${shell(`dumpsys activity ${APP}/org.chromium.chrome.browser.ChromeTabbedActivity`).split('\n').filter((line) => /hairline|control_container|toolbar_container|ToolbarPhone|CompositorView|SurfaceView/i.test(line)).slice(0, 14).join('\n')}`);

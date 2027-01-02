@@ -14,6 +14,8 @@ import org.chromium.chrome.browser.app.ChromeActivity;
 import org.chromium.chrome.browser.tab.Tab;
 import org.chromium.chrome.browser.tab.TabLaunchType;
 import org.chromium.chrome.browser.tabmodel.TabCreator;
+import org.chromium.chrome.browser.ui.messages.snackbar.Snackbar;
+import org.chromium.chrome.browser.ui.messages.snackbar.SnackbarManager.SnackbarController;
 import org.chromium.content_public.browser.WebContents;
 import org.chromium.ui.base.WindowAndroid;
 
@@ -22,6 +24,8 @@ import java.util.Locale;
 @NullMarked
 public class KitePages {
     private static final String ADDRESS = "chrome://kite/";
+    private static final String UPDATE_PAGE = "settings#about";
+    private static final int REMINDER_MS = 10000;
     private static final String[] BROWSER_PAGES = {
         "chrome:", "chrome-native:", "kite:", "view-source:"
     };
@@ -50,13 +54,38 @@ public class KitePages {
     }
 
     static boolean showWhatsNew() {
+        return browserInUse() != null && KitePageActivity.open(ADDRESS + "whats-new");
+    }
+
+    static boolean remindOfUpdate(String version) {
+        ChromeActivity browser = browserInUse();
+        if (browser == null) return false;
+        SnackbarController openUpdate =
+                new SnackbarController() {
+                    @Override
+                    public void onAction(@Nullable Object data) {
+                        KitePageActivity.open(ADDRESS + UPDATE_PAGE);
+                    }
+                };
+        browser.getSnackbarManager()
+                .showSnackbar(
+                        Snackbar.make(
+                                        browser.getString(R.string.kite_update_reminder, version),
+                                        openUpdate,
+                                        Snackbar.TYPE_ACTION,
+                                        Snackbar.UMA_UNKNOWN)
+                                .setAction(browser.getString(R.string.kite_update), null)
+                                .setDuration(REMINDER_MS));
+        return true;
+    }
+
+    private static @Nullable ChromeActivity browserInUse() {
         Activity activity = ApplicationStatus.getLastTrackedFocusedActivity();
-        if (!(activity instanceof ChromeActivity)
-                || ApplicationStatus.getStateForActivity(activity) != ActivityState.RESUMED
-                || !activity.hasWindowFocus()) {
-            return false;
-        }
-        return KitePageActivity.open(ADDRESS + "whats-new");
+        return activity instanceof ChromeActivity browser
+                        && ApplicationStatus.getStateForActivity(activity) == ActivityState.RESUMED
+                        && activity.hasWindowFocus()
+                ? browser
+                : null;
     }
 
     private static void show(String page, TabCreator tabs) {
@@ -95,7 +124,7 @@ public class KitePages {
         if (menuItem == R.id.kite_containers_id) return "containers";
         if (menuItem == R.id.kite_sync_id) return "sync";
         if (menuItem == R.id.kite_vpn_id) return "vpn";
-        if (menuItem == R.id.kite_update_id) return "settings#about";
+        if (menuItem == R.id.kite_update_id) return UPDATE_PAGE;
         return menuItem == R.id.kite_yours_id ? "settings#appearance" : null;
     }
 }

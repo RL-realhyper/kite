@@ -20,6 +20,7 @@ std::string UpdateFile();
 void ForgetUpdate();
 bool WasAppUpdated();
 bool ShowWhatsNew();
+bool RemindOfUpdate(const std::string& version);
 void OpenAndroidSettings(content::WebContents* contents,
                          const std::string& screen);
 std::string AndroidLook();

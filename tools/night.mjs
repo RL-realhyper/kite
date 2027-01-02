@@ -125,6 +125,7 @@ async function androidArm() {
   await finished(run, 'android-arm64');
   const since = Date.now();
   await finished(await start('look-at-phone.yml', 'engine/rebuild/look.txt', [`${run} ${today} the bar on an ARM phone`], 'Look at the ARM app'), 'Glass and line on an ARM phone', 1).catch(forgetBar);
+  await finished(await start('look-at-phone.yml', 'engine/rebuild/look.txt', [`${run} ${today} reminder`], 'Look at the reminder'), 'Update reminder on an ARM phone', 1);
   await finished(await start('try-phone-arm.yml', 'engine/rebuild/phone-arm.txt', [`${run} ${today} phone tablet wild`], 'Test the ARM app'), 'Android ARM test');
   await gate('Android ARM', ARM_PHONES, TEST_DEVICE, since);
 }

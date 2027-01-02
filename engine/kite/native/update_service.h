@@ -52,6 +52,7 @@ class UpdateService {
 
   bool IsBusy() const;
   void CheckIfDue();
+  void RemindIfDue();
   void ShowNews();
   void ReadListNow();
   void ReadList();

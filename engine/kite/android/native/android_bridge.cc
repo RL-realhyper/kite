@@ -104,6 +104,11 @@ bool ShowWhatsNew() {
   return Java_KiteBridge_showWhatsNew(base::android::AttachCurrentThread());
 }
 
+bool RemindOfUpdate(const std::string& version) {
+  return Java_KiteBridge_remindOfUpdate(base::android::AttachCurrentThread(),
+                                        version);
+}
+
 void OpenAndroidSettings(content::WebContents* contents,
                          const std::string& screen) {
   Java_KiteBridge_openSettings(base::android::AttachCurrentThread(),

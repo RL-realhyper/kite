@@ -29,6 +29,10 @@ jobs:
       - uses: actions/setup-node@v4
         with:
           node-version: 24
+      - uses: actions/setup-go@v5
+        with:
+          go-version-file: update-helper/go.mod
+          cache: false
       - name: Download app
         run: |
           read -r from _ < <(tail -n 1 engine/rebuild/look.txt)
@@ -53,8 +57,7 @@ jobs:
         run: |
           for film in shots/*.mp4; do
             [ -e "${film}" ] || continue
-            speed=20; case "${film}" in *load-film*) speed=6 ;; esac
-            ffmpeg -loglevel error -y -i "${film}" -vf "fps=${speed},scale=180:-1,tile=20x3" -frames:v 1 "${film%.mp4}-%d.jpg" || true
+            ffmpeg -loglevel error -y -i "${film}" -vf "fps=20,scale=180:-1,tile=20x3" -frames:v 1 "${film%.mp4}-%d.jpg" || true
           done
           rm -f shots/*.mp4
       - name: Check bar

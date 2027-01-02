@@ -35,8 +35,8 @@ export const changelog: ChangelogRelease[] = [
           {
             date: '2027-01-01',
             changes: {
-              Changed: [
-                'Computers get the same version number as phones, and only Kite for phones and tablets changes this time',
+              Added: [
+                'Kite reminds you once a day while a new version is waiting, on computers, phones and tablets',
               ],
             },
           },

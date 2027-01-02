@@ -9,6 +9,7 @@
 #include "base/location.h"
 #include "base/process/process_handle.h"
 #include "base/strings/strcat.h"
+#include "base/strings/utf_string_conversions.h"
 #include "base/task/sequenced_task_runner.h"
 #include "base/task/thread_pool.h"
 #include "base/time/time.h"
@@ -36,6 +37,8 @@
 #include "chrome/browser/ui/browser_window/public/browser_window_interface.h"
 #include "chrome/browser/ui/browser_window/public/browser_window_interface_iterator.h"
 #include "chrome/browser/ui/singleton_tabs.h"
+#include "chrome/browser/ui/toasts/api/toast_id.h"
+#include "chrome/browser/ui/toasts/toast_controller.h"
 #endif
 
 namespace kite {
@@ -49,6 +52,7 @@ constexpr char kTellPrefName[] = "kite.updates.tell";
 constexpr char kInstallPrefName[] = "kite.updates.install";
 constexpr char kNewsPrefName[] = "kite.updates.news";
 constexpr char kSeenPrefName[] = "kite.updates.seen";
+constexpr char kRemindedPrefName[] = "kite.updates.reminded";
 constexpr char kSite[] = "https://getkite.pages.dev/";
 constexpr size_t kMaxList = 256 * 1024;
 #if BUILDFLAG(IS_ANDROID)
@@ -60,6 +64,7 @@ constexpr base::TimeDelta kFirstCheck = base::Minutes(2);
 constexpr base::TimeDelta kBetweenLooks = base::Minutes(15);
 constexpr base::TimeDelta kBetweenChecks = base::Hours(1);
 constexpr base::TimeDelta kBetweenSameDownloads = base::Hours(24);
+constexpr base::TimeDelta kBetweenReminders = base::Hours(24);
 constexpr base::TimeDelta kBetweenNewsTries = base::Seconds(3);
 #if BUILDFLAG(IS_ANDROID)
 constexpr base::TimeDelta kBetweenProgress = base::Seconds(1);
@@ -150,6 +155,25 @@ bool OpenNews() {
 #endif
 }
 
+bool ShowReminder(const std::string& version, bool is_ready) {
+#if BUILDFLAG(IS_ANDROID)
+  return RemindOfUpdate(version);
+#else
+  BrowserWindowInterface* browser =
+      GetLastActiveBrowserWindowInterfaceWithAnyProfile();
+  ToastController* toasts = browser ? ToastController::From(browser) : nullptr;
+  if (!toasts) {
+    return false;
+  }
+  ToastParams message(ToastId::kLinkCopied);
+  message.body_string_override = base::StrCat(
+      {u"Kite ", base::UTF8ToUTF16(version),
+       is_ready ? u" is ready. Close Kite and open it again to use it."
+                : u" is out. You can get it in Settings, under About."});
+  return toasts->MaybeShowToast(std::move(message));
+#endif
+}
+
 #if BUILDFLAG(IS_ANDROID)
 base::FilePath DownloadedFile() {
   base::FilePath folder;
@@ -174,6 +198,7 @@ void UpdateService::RegisterPrefs(PrefRegistrySimple* registry) {
   registry->RegisterStringPref(kFetchedPrefName, std::string());
   registry->RegisterTimePref(kFetchedAtPrefName, base::Time());
   registry->RegisterStringPref(kSeenPrefName, std::string());
+  registry->RegisterTimePref(kRemindedPrefName, base::Time());
 }
 
 void UpdateService::Start() {
@@ -253,7 +278,20 @@ bool UpdateService::IsBusy() const {
          state_ == "installing" || state_ == "installed";
 }
 
+void UpdateService::RemindIfDue() {
+  const bool is_ready = state_ == "ready" || state_ == "installed";
+  if (!quiet_ || !(is_ready || IsOffering()) || !Wants(kTellPrefName) ||
+      IsRecent(kRemindedPrefName, kBetweenReminders)) {
+    return;
+  }
+  if (ShowReminder(version_, is_ready)) {
+    g_browser_process->local_state()->SetTime(kRemindedPrefName,
+                                              base::Time::Now());
+  }
+}
+
 void UpdateService::CheckIfDue() {
+  RemindIfDue();
   const bool looked_lately =
       !looked_.is_null() && base::TimeTicks::Now() - looked_ < kBetweenChecks;
   if (IsBusy() || looked_lately || !Wants(kTellPrefName) ||
@@ -363,6 +401,7 @@ void UpdateService::OnLooked(const std::string& problem, base::Value result) {
     return;
   }
   SetState("available", automatic_ || password_ ? "" : "by_hand");
+  RemindIfDue();
 }
 
 void UpdateService::Install() {

@@ -1,4 +1,4 @@
-Kite 1.0.4 is for phones and tablets: the address bar keeps its frosted glass on a page that is not moving, pressing it shows your last pages right above the bar, and the tab overview opens with a soft blur. Videos in HDR can look less bright than before. On computers nothing changes except the version number.
+Kite 1.0.4 reminds you once a day while a new version is waiting. On phones and tablets the address bar keeps its frosted glass on a page that is not moving, pressing it shows your last pages right above the bar, and the tab overview opens with a soft blur. Videos in HDR can look less bright than before.
 
 Kite is a private browser with its own ad blocker, no account and no telemetry.
 

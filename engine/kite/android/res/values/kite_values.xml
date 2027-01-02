@@ -38,6 +38,7 @@
     <string name="kite_update">Update Kite</string>
     <string name="kite_update_download">Kite %1$s</string>
     <string name="kite_update_ready">Ready</string>
+    <string name="kite_update_reminder">Kite %1$s is out</string>
     <string name="kite_updated">Kite is up to date</string>
     <string name="kite_updated_channel">Updates</string>
     <string name="kite_updated_note">The new version is installed. Tap to open Kite.</string>
