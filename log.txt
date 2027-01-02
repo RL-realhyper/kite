@@ -1,0 +1,400 @@
+01-02 02:06:40.553 E/cr_CronetUrlRequestContext( 1917): 	at com.google.common.util.concurrent.d.cancel(PG:8)
+01-02 02:06:40.553 E/cr_CronetUrlRequestContext( 1917): 	at com.google.common.util.concurrent.d.m(PG:2)
+01-02 02:06:40.553 E/cr_CronetUrlRequestContext( 1917): 	at com.google.common.util.concurrent.j.a(PG:1)
+01-02 02:06:40.553 E/cr_CronetUrlRequestContext( 1917): 	at com.google.common.util.concurrent.d.l(PG:3)
+01-02 02:06:40.553 E/cr_CronetUrlRequestContext( 1917): 	at com.google.common.util.concurrent.d.cancel(PG:8)
+01-02 02:06:40.553 E/cr_CronetUrlRequestContext( 1917): 	at com.google.common.util.concurrent.d.m(PG:2)
+01-02 02:06:40.553 E/cr_CronetUrlRequestContext( 1917): 	at com.google.common.util.concurrent.j.a(PG:1)
+01-02 02:06:40.553 E/cr_CronetUrlRequestContext( 1917): 	at com.google.common.util.concurrent.d.l(PG:3)
+01-02 02:06:40.553 E/cr_CronetUrlRequestContext( 1917): 	at com.google.common.util.concurrent.d.cancel(PG:8)
+01-02 02:06:40.553 E/cr_CronetUrlRequestContext( 1917): 	at com.google.common.util.concurrent.d.m(PG:2)
+01-02 02:06:40.553 E/cr_CronetUrlRequestContext( 1917): 	at com.google.common.util.concurrent.j.a(PG:1)
+01-02 02:06:40.553 E/cr_CronetUrlRequestContext( 1917): 	at com.google.common.util.concurrent.d.l(PG:3)
+01-02 02:06:40.553 E/cr_CronetUrlRequestContext( 1917): 	at com.google.common.util.concurrent.d.cancel(PG:8)
+01-02 02:06:40.553 E/cr_CronetUrlRequestContext( 1917): 	at com.google.common.util.concurrent.d.m(PG:2)
+01-02 02:06:40.553 E/cr_CronetUrlRequestContext( 1917): 	at com.google.common.util.concurrent.c.a(PG:1)
+01-02 02:06:40.553 E/cr_CronetUrlRequestContext( 1917): 	at com.google.common.util.concurrent.d.l(PG:3)
+01-02 02:06:40.553 E/cr_CronetUrlRequestContext( 1917): 	at com.google.common.util.concurrent.d.cancel(PG:8)
+01-02 02:06:40.553 E/cr_CronetUrlRequestContext( 1917): 	at com.google.common.util.concurrent.bu.cancel(PG:1)
+01-02 02:06:40.553 E/cr_CronetUrlRequestContext( 1917): 	at com.google.common.util.concurrent.d.cancel(PG:17)
+01-02 02:06:40.553 E/cr_CronetUrlRequestContext( 1917): 	at com.google.android.apps.gsa.staticplugins.bk.b.h.run(PG:2)
+01-02 02:06:40.553 E/cr_CronetUrlRequestContext( 1917): 	at com.google.common.util.concurrent.bf.execute(PG:1)
+01-02 02:06:40.553 E/cr_CronetUrlRequestContext( 1917): 	at com.google.common.util.concurrent.d.i(PG:1)
+01-02 02:06:40.553 E/cr_CronetUrlRequestContext( 1917): 	at com.google.common.util.concurrent.d.l(PG:12)
+01-02 02:06:40.553 E/cr_CronetUrlRequestContext( 1917): 	at com.google.common.util.concurrent.d.cancel(PG:8)
+01-02 02:06:40.553 E/cr_CronetUrlRequestContext( 1917): 	at com.google.common.util.concurrent.d.m(PG:2)
+01-02 02:06:40.553 E/cr_CronetUrlRequestContext( 1917): 	at com.google.common.util.concurrent.j.a(PG:1)
+01-02 02:06:40.553 E/cr_CronetUrlRequestContext( 1917): 	at com.google.common.util.concurrent.d.l(PG:3)
+01-02 02:06:40.553 E/cr_CronetUrlRequestContext( 1917): 	at com.google.common.util.concurrent.d.cancel(PG:8)
+01-02 02:06:40.553 E/cr_CronetUrlRequestContext( 1917): 	at com.google.android.apps.gsa.shared.util.c.aj.a(PG:2)
+01-02 02:06:40.553 E/cr_CronetUrlRequestContext( 1917): 	at com.google.common.util.concurrent.d.l(PG:3)
+01-02 02:06:40.553 E/cr_CronetUrlRequestContext( 1917): 	at com.google.common.util.concurrent.d.cancel(PG:8)
+01-02 02:06:40.553 E/cr_CronetUrlRequestContext( 1917): 	at com.google.common.util.concurrent.d.m(PG:2)
+01-02 02:06:40.553 E/cr_CronetUrlRequestContext( 1917): 	at com.google.common.util.concurrent.c.a(PG:1)
+01-02 02:06:40.553 E/cr_CronetUrlRequestContext( 1917): 	at com.google.common.util.concurrent.d.l(PG:3)
+01-02 02:06:40.553 E/cr_CronetUrlRequestContext( 1917): 	at com.google.common.util.concurrent.d.cancel(PG:8)
+01-02 02:06:40.553 E/cr_CronetUrlRequestContext( 1917): 	at com.google.android.apps.gsa.s3.o.c(PG:2)
+01-02 02:06:40.553 E/cr_CronetUrlRequestContext( 1917): 	at com.google.android.apps.gsa.s3.r.a(PG:1)
+01-02 02:06:40.553 E/cr_CronetUrlRequestContext( 1917): 	at com.google.android.apps.gsa.staticplugins.dc.a.c.e(PG:2)
+01-02 02:06:40.553 E/cr_CronetUrlRequestContext( 1917): 	at com.google.android.apps.gsa.staticplugins.dc.a.c.c(PG:3)
+01-02 02:06:40.553 E/cr_CronetUrlRequestContext( 1917): 	at com.google.android.apps.gsa.staticplugins.dc.a.e.a(PG:5)
+01-02 02:06:40.553 E/cr_CronetUrlRequestContext( 1917): 	at com.google.android.apps.gsa.s3.n.hh(PG:1)
+01-02 02:06:40.553 E/cr_CronetUrlRequestContext( 1917): 	at com.google.cd.g.a.f.e(PG:2)
+01-02 02:06:40.553 E/cr_CronetUrlRequestContext( 1917): 	at com.google.android.apps.gsa.speech.k.a.g.d(PG:22)
+01-02 02:06:40.553 E/cr_CronetUrlRequestContext( 1917): 	at com.google.android.apps.gsa.speech.k.a.g.ks(PG:6)
+01-02 02:06:40.553 E/cr_CronetUrlRequestContext( 1917): 	at com.google.android.apps.gsa.s3.o.e(PG:14)
+01-02 02:06:40.553 E/cr_CronetUrlRequestContext( 1917): 	at com.google.android.apps.gsa.s3.p.run(PG:1)
+01-02 02:06:40.553 E/cr_CronetUrlRequestContext( 1917): 	at java.util.concurrent.Executors$RunnableAdapter.call(Executors.java:487)
+01-02 02:06:40.553 E/cr_CronetUrlRequestContext( 1917): 	at java.util.concurrent.FutureTask.run(FutureTask.java:264)
+01-02 02:06:40.553 E/cr_CronetUrlRequestContext( 1917): 	at com.google.android.apps.gsa.shared.util.c.a.e.run(PG:2)
+01-02 02:06:40.553 E/cr_CronetUrlRequestContext( 1917): 	at com.google.android.apps.gsa.shared.util.c.a.bi.run(PG:1)
+01-02 02:06:40.553 E/cr_CronetUrlRequestContext( 1917): 	at com.google.android.apps.gsa.shared.util.c.a.bi.run(PG:1)
+01-02 02:06:40.553 E/cr_CronetUrlRequestContext( 1917): 	at java.util.concurrent.ThreadPoolExecutor.runWorker(ThreadPoolExecutor.java:1145)
+01-02 02:06:40.553 E/cr_CronetUrlRequestContext( 1917): 	at java.util.concurrent.ThreadPoolExecutor$Worker.run(ThreadPoolExecutor.java:644)
+01-02 02:06:40.553 E/cr_CronetUrlRequestContext( 1917): 	at java.lang.Thread.run(Thread.java:1012)
+01-02 02:06:40.553 E/cr_CronetUrlRequestContext( 1917): 	at com.google.android.apps.gsa.shared.util.c.a.l.run(PG:5)
+01-02 02:06:53.188 W/InputManager-JNI(  544): Input channel object 'a503b7 io.github.rl_realhyper.kite/org.chromium.chrome.browser.ChromeTabbedActivity (client)' was disposed without first being removed with the input manager!
+01-02 02:07:02.331 W/InputManager-JNI(  544): Input channel object '387895f io.github.rl_realhyper.kite/org.chromium.chrome.browser.ChromeTabbedActivity (client)' was disposed without first being removed with the input manager!
+01-02 02:07:15.470 W/cr_ActivityDispatcher( 6331): CustomTabsIntent#shouldAlwaysUseBrowserUI() = false
+01-02 02:07:15.470 W/cr_ActivityDispatcher( 6331): CustomTabsIntent#shouldAlwaysUseBrowserUI() = false
+01-02 02:07:15.472 W/cr_PartnerCustomize( 6331): Partner homepage must be HTTP(S) or NewTabPage. Got invalid URL ""
+01-02 02:07:15.541 W/cr_BotControlsStacker( 6331): Using mTotalHeight before initialization
+01-02 02:07:16.111 W/chromium( 6331): [WARNING:net/cert/ev_root_ca_metadata.cc:99] Not implemented
+01-02 02:07:16.821 W/chromium( 6331): [WARNING:net/cert/ev_root_ca_metadata.cc:99] Not implemented
+01-02 02:07:19.164 W/chromium( 6418): [WARNING:ui/gl/angle_platform_impl.cc:39] ProgramGL.cpp:844 (checkLinkStatus): Program link or binary loading failed with no info log.
+01-02 02:07:19.227 W/chromium( 6418): [WARNING:ui/gl/angle_platform_impl.cc:39] ProgramGL.cpp:844 (checkLinkStatus): Program link or binary loading failed with no info log.
+01-02 02:07:19.477 W/cr_SegmentationPlatform( 6331): Signal type not found: 16
+01-02 02:07:39.204 W/cr_ActivityDispatcher( 6331): CustomTabsIntent#shouldAlwaysUseBrowserUI() = false
+01-02 02:07:39.204 W/cr_ActivityDispatcher( 6331): CustomTabsIntent#shouldAlwaysUseBrowserUI() = false
+01-02 02:07:39.205 W/cr_PartnerCustomize( 6331): Partner homepage must be HTTP(S) or NewTabPage. Got invalid URL ""
+01-02 02:07:39.243 W/cr_BotControlsStacker( 6331): Using mTotalHeight before initialization
+01-02 02:07:42.316 W/cr_SegmentationPlatform( 6331): Signal type not found: 16
+01-02 02:07:47.734 E/chromium( 6418): [ERROR:ui/gl/angle_platform_impl.cc:34] SurfaceEGL.cpp:261 (operator()): eglGetFrameTimestampsANDROID failed: 0x00003002
+01-02 02:07:48.956 E/chromium( 6418): [ERROR:ui/gl/angle_platform_impl.cc:34] SurfaceEGL.cpp:261 (operator()): eglGetFrameTimestampsANDROID failed: 0x00003002
+01-02 02:07:48.981 E/chromium( 6418): [ERROR:ui/gl/angle_platform_impl.cc:34] SurfaceEGL.cpp:261 (operator()): eglGetFrameTimestampsANDROID failed: 0x00003002
+01-02 02:07:49.148 E/chromium( 6418): [ERROR:ui/gl/angle_platform_impl.cc:34] SurfaceEGL.cpp:261 (operator()): eglGetFrameTimestampsANDROID failed: 0x00003002
+01-02 02:07:49.151 E/chromium( 6418): [ERROR:ui/gl/angle_platform_impl.cc:34] SurfaceEGL.cpp:261 (operator()): eglGetFrameTimestampsANDROID failed: 0x00003002
+01-02 02:07:49.185 E/chromium( 6418): [ERROR:ui/gl/angle_platform_impl.cc:34] SurfaceEGL.cpp:261 (operator()): eglGetFrameTimestampsANDROID failed: 0x00003002
+01-02 02:07:49.225 E/chromium( 6418): [ERROR:ui/gl/angle_platform_impl.cc:34] SurfaceEGL.cpp:261 (operator()): eglGetFrameTimestampsANDROID failed: 0x00003002
+01-02 02:07:49.521 E/chromium( 6418): [ERROR:ui/gl/angle_platform_impl.cc:34] SurfaceEGL.cpp:261 (operator()): eglGetFrameTimestampsANDROID failed: 0x00003002
+01-02 02:07:49.590 E/chromium( 6418): [ERROR:ui/gl/angle_platform_impl.cc:34] SurfaceEGL.cpp:261 (operator()): eglGetFrameTimestampsANDROID failed: 0x00003002
+01-02 02:07:55.506 E/chromium( 6418): [ERROR:ui/gl/angle_platform_impl.cc:34] SurfaceEGL.cpp:261 (operator()): eglGetFrameTimestampsANDROID failed: 0x00003002
+01-02 02:07:59.271 W/InputManager-JNI(  544): Input channel object '534b36 io.github.rl_realhyper.kite/org.chromium.chrome.browser.kite.KitePageActivity (client)' was disposed without first being removed with the input manager!
+01-02 02:07:59.325 W/ActivityManager(  544): Scheduling restart of crashed service io.github.rl_realhyper.kite/org.chromium.content.app.SandboxedProcessService0:5 in 1000ms for connection
+01-02 02:08:07.187 W/InputManager-JNI(  544): Input channel object 'b2bfa01 io.github.rl_realhyper.kite/org.chromium.chrome.browser.history.HistoryActivity (client)' was disposed without first being removed with the input manager!
+01-02 02:08:13.705 W/chromium( 6331): [WARNING:net/cert/ev_root_ca_metadata.cc:99] Not implemented
+01-02 02:08:13.741 W/chromium( 6331): [WARNING:net/cert/ev_root_ca_metadata.cc:99] Not implemented
+01-02 02:08:13.856 W/linker64( 7571): type=1400 audit(0.0:43): avc:  denied  { search } for  name="tests" dev="dm-40" ino=196612 scontext=u:r:untrusted_app:s0:c192,c256,c512,c768 tcontext=u:object_r:shell_test_data_file:s0 tclass=dir permissive=0 app=io.github.rl_realhyper.kite
+01-02 02:08:13.856 W/linker64( 7571): type=1400 audit(0.0:44): avc:  denied  { search } for  name="tests" dev="dm-40" ino=196612 scontext=u:r:untrusted_app:s0:c192,c256,c512,c768 tcontext=u:object_r:shell_test_data_file:s0 tclass=dir permissive=0 app=io.github.rl_realhyper.kite
+01-02 02:08:13.856 W/linker64( 7571): type=1400 audit(0.0:45): avc:  denied  { search } for  name="tests" dev="dm-40" ino=196612 scontext=u:r:untrusted_app:s0:c192,c256,c512,c768 tcontext=u:object_r:shell_test_data_file:s0 tclass=dir permissive=0 app=io.github.rl_realhyper.kite
+01-02 02:08:13.856 W/linker64( 7571): type=1400 audit(0.0:46): avc:  denied  { search } for  name="tests" dev="dm-40" ino=196612 scontext=u:r:untrusted_app:s0:c192,c256,c512,c768 tcontext=u:object_r:shell_test_data_file:s0 tclass=dir permissive=0 app=io.github.rl_realhyper.kite
+01-02 02:08:14.950 W/InputManager-JNI(  544): Input channel object '9ba0754 io.github.rl_realhyper.kite/org.chromium.chrome.browser.app.bookmarks.BookmarkActivity (client)' was disposed without first being removed with the input manager!
+01-02 02:08:17.523 W/_realhyper.kite( 6331): Cleared Reference was only reachable from finalizer (only reported once)
+01-02 02:08:23.551 W/InputManager-JNI(  544): Input channel object 'd7de3fe io.github.rl_realhyper.kite/org.chromium.chrome.browser.app.download.home.DownloadActivity (client)' was disposed without first being removed with the input manager!
+01-02 02:08:32.457 W/InputManager-JNI(  544): Input channel object '8d97a3b io.github.rl_realhyper.kite/org.chromium.chrome.browser.ChromeTabbedActivity (client)' was disposed without first being removed with the input manager!
+01-02 02:08:33.389 E/chromium( 6418): [ERROR:ui/gl/angle_platform_impl.cc:34] SurfaceEGL.cpp:261 (operator()): eglGetFrameTimestampsANDROID failed: 0x00003002
+01-02 02:08:33.697 E/chromium( 6418): [ERROR:ui/gl/angle_platform_impl.cc:34] SurfaceEGL.cpp:261 (operator()): eglGetFrameTimestampsANDROID failed: 0x00003002
+01-02 02:08:34.011 E/chromium( 6418): [ERROR:ui/gl/angle_platform_impl.cc:34] SurfaceEGL.cpp:261 (operator()): eglGetFrameTimestampsANDROID failed: 0x00003002
+01-02 02:08:34.322 E/chromium( 6418): [ERROR:ui/gl/angle_platform_impl.cc:34] SurfaceEGL.cpp:261 (operator()): eglGetFrameTimestampsANDROID failed: 0x00003002
+01-02 02:08:34.563 E/chromium( 6418): [ERROR:ui/gl/angle_platform_impl.cc:34] SurfaceEGL.cpp:261 (operator()): eglGetFrameTimestampsANDROID failed: 0x00003002
+01-02 02:08:34.721 E/chromium( 6418): [ERROR:ui/gl/angle_platform_impl.cc:34] SurfaceEGL.cpp:261 (operator()): eglGetFrameTimestampsANDROID failed: 0x00003002
+01-02 02:08:37.185 E/chromium( 6418): [ERROR:ui/gl/angle_platform_impl.cc:34] SurfaceEGL.cpp:261 (operator()): eglGetFrameTimestampsANDROID failed: 0x00003002
+01-02 02:08:39.606 W/InputManager-JNI(  544): Input channel object 'ef94dd0 io.github.rl_realhyper.kite/org.chromium.chrome.browser.kite.KitePageActivity (client)' was disposed without first being removed with the input manager!
+01-02 02:08:58.089 W/InputManager-JNI(  544): Input channel object 'f55d29f io.github.rl_realhyper.kite/org.chromium.chrome.browser.ChromeTabbedActivity (client)' was disposed without first being removed with the input manager!
+01-02 02:08:59.306 E/chromium( 6418): [ERROR:ui/gl/angle_platform_impl.cc:34] SurfaceEGL.cpp:261 (operator()): eglGetFrameTimestampsANDROID failed: 0x00003002
+01-02 02:08:59.671 E/chromium( 6418): [ERROR:ui/gl/angle_platform_impl.cc:34] SurfaceEGL.cpp:261 (operator()): eglGetFrameTimestampsANDROID failed: 0x00003002
+01-02 02:09:02.621 E/chromium( 6418): [ERROR:ui/gl/angle_platform_impl.cc:34] SurfaceEGL.cpp:261 (operator()): eglGetFrameTimestampsANDROID failed: 0x00003002
+01-02 02:09:05.144 W/InputManager-JNI(  544): Input channel object 'decc7f1 io.github.rl_realhyper.kite/org.chromium.chrome.browser.kite.KitePageActivity (client)' was disposed without first being removed with the input manager!
+01-02 02:09:23.604 W/InputManager-JNI(  544): Input channel object '1ca58fb io.github.rl_realhyper.kite/org.chromium.chrome.browser.ChromeTabbedActivity (client)' was disposed without first being removed with the input manager!
+01-02 02:09:24.708 E/chromium( 6418): [ERROR:ui/gl/angle_platform_impl.cc:34] SurfaceEGL.cpp:261 (operator()): eglGetFrameTimestampsANDROID failed: 0x00003002
+01-02 02:09:25.067 E/chromium( 6418): [ERROR:ui/gl/angle_platform_impl.cc:34] SurfaceEGL.cpp:261 (operator()): eglGetFrameTimestampsANDROID failed: 0x00003002
+01-02 02:09:27.908 E/chromium( 6418): [ERROR:ui/gl/angle_platform_impl.cc:34] SurfaceEGL.cpp:261 (operator()): eglGetFrameTimestampsANDROID failed: 0x00003002
+01-02 02:09:30.749 W/InputManager-JNI(  544): Input channel object 'ce28920 io.github.rl_realhyper.kite/org.chromium.chrome.browser.kite.KitePageActivity (client)' was disposed without first being removed with the input manager!
+01-02 02:09:49.492 W/InputManager-JNI(  544): Input channel object '1f687f4 io.github.rl_realhyper.kite/org.chromium.chrome.browser.ChromeTabbedActivity (client)' was disposed without first being removed with the input manager!
+01-02 02:09:50.569 E/chromium( 6418): [ERROR:ui/gl/angle_platform_impl.cc:34] SurfaceEGL.cpp:261 (operator()): eglGetFrameTimestampsANDROID failed: 0x00003002
+01-02 02:09:50.918 E/chromium( 6418): [ERROR:ui/gl/angle_platform_impl.cc:34] SurfaceEGL.cpp:261 (operator()): eglGetFrameTimestampsANDROID failed: 0x00003002
+01-02 02:09:50.941 E/chromium( 6418): [ERROR:ui/gl/angle_platform_impl.cc:34] SurfaceEGL.cpp:261 (operator()): eglGetFrameTimestampsANDROID failed: 0x00003002
+01-02 02:09:51.097 E/chromium( 6418): [ERROR:ui/gl/angle_platform_impl.cc:34] SurfaceEGL.cpp:261 (operator()): eglGetFrameTimestampsANDROID failed: 0x00003002
+01-02 02:09:53.817 E/chromium( 6418): [ERROR:ui/gl/angle_platform_impl.cc:34] SurfaceEGL.cpp:261 (operator()): eglGetFrameTimestampsANDROID failed: 0x00003002
+01-02 02:09:56.515 W/InputManager-JNI(  544): Input channel object 'd4a77aa io.github.rl_realhyper.kite/org.chromium.chrome.browser.kite.KitePageActivity (client)' was disposed without first being removed with the input manager!
+01-02 02:10:05.196 W/InputManager-JNI(  544): Input channel object 'd1c11d4 io.github.rl_realhyper.kite/org.chromium.chrome.browser.ChromeTabbedActivity (client)' was disposed without first being removed with the input manager!
+01-02 02:10:09.708 W/InputManager-JNI(  544): Input channel object '6ddc2da io.github.rl_realhyper.kite/org.chromium.chrome.browser.ChromeTabbedActivity (client)' was disposed without first being removed with the input manager!
+01-02 02:10:12.798 W/ShortcutService(  544): reportShortcutUsed: package io.github.rl_realhyper.kite doesn't have shortcut new-incognito-tab-shortcut
+01-02 02:10:12.829 W/cr_BotControlsStacker( 6331): Using mTotalHeight before initialization
+01-02 02:10:19.622 W/cr_BotControlsStacker( 6331): Using mTotalHeight before initialization
+01-02 02:10:19.636 W/cr_SegmentationPlatform( 6331): Signal type not found: 16
+01-02 02:10:24.147 W/System.err( 6331): 	at ie0.recreate(chromium-ChromePublic.apk-default-815411208:36)
+01-02 02:10:24.147 W/System.err( 6331): 	at ef2.recreate(chromium-ChromePublic.apk-default-815411208:1)
+01-02 02:10:24.147 W/System.err( 6331): 	at ef2.m2(chromium-ChromePublic.apk-default-815411208:603)
+01-02 02:10:24.147 W/System.err( 6331): 	at ef2.l0(chromium-ChromePublic.apk-default-815411208:9)
+01-02 02:10:24.147 W/System.err( 6331): 	at zh6.g(chromium-ChromePublic.apk-default-815411208:78)
+01-02 02:10:24.147 W/System.err( 6331): 	at zh6.a(chromium-ChromePublic.apk-default-815411208:1)
+01-02 02:10:24.147 W/System.err( 6331): 	at hg2.a(chromium-ChromePublic.apk-default-815411208:50)
+01-02 02:10:24.147 W/System.err( 6331): 	at mre.onConfigurationChanged(chromium-ChromePublic.apk-default-815411208:8)
+01-02 02:10:24.384 E/cr_CompositorSurfaceMgr( 6331): surfaceDestroyed format : 4
+01-02 02:10:24.710 W/cr_ContextualSearch( 6331): Warning, the 0 state was aborted.
+01-02 02:10:24.745 W/cr_ActivityDispatcher( 6331): CustomTabsIntent#shouldAlwaysUseBrowserUI() = false
+01-02 02:10:24.755 W/cr_ActivityDispatcher( 6331): CustomTabsIntent#shouldAlwaysUseBrowserUI() = false
+01-02 02:10:24.789 W/cr_ActivityDispatcher( 6331): CustomTabsIntent#shouldAlwaysUseBrowserUI() = false
+01-02 02:10:24.789 W/cr_PartnerCustomize( 6331): Partner homepage must be HTTP(S) or NewTabPage. Got invalid URL ""
+01-02 02:10:24.885 W/cr_BotControlsStacker( 6331): Using mTotalHeight before initialization
+01-02 02:10:24.886 W/cr_BotControlsStacker( 6331): Using mTotalHeight before initialization
+01-02 02:10:25.194 W/cr_SegmentationPlatform( 6331): Signal type not found: 16
+01-02 02:10:27.963 W/System.err( 6331): 	at ie0.recreate(chromium-ChromePublic.apk-default-815411208:36)
+01-02 02:10:27.963 W/System.err( 6331): 	at ef2.recreate(chromium-ChromePublic.apk-default-815411208:1)
+01-02 02:10:27.963 W/System.err( 6331): 	at ef2.m2(chromium-ChromePublic.apk-default-815411208:603)
+01-02 02:10:27.963 W/System.err( 6331): 	at ef2.l0(chromium-ChromePublic.apk-default-815411208:9)
+01-02 02:10:27.963 W/System.err( 6331): 	at zh6.g(chromium-ChromePublic.apk-default-815411208:78)
+01-02 02:10:27.963 W/System.err( 6331): 	at zh6.a(chromium-ChromePublic.apk-default-815411208:1)
+01-02 02:10:27.963 W/System.err( 6331): 	at hg2.a(chromium-ChromePublic.apk-default-815411208:50)
+01-02 02:10:27.963 W/System.err( 6331): 	at mre.onConfigurationChanged(chromium-ChromePublic.apk-default-815411208:8)
+01-02 02:10:28.039 E/cr_CompositorSurfaceMgr( 6331): surfaceDestroyed format : 4
+01-02 02:10:28.385 W/cr_ContextualSearch( 6331): Warning, the 0 state was aborted.
+01-02 02:10:28.430 W/cr_ActivityDispatcher( 6331): CustomTabsIntent#shouldAlwaysUseBrowserUI() = false
+01-02 02:10:28.461 W/cr_ActivityDispatcher( 6331): CustomTabsIntent#shouldAlwaysUseBrowserUI() = false
+01-02 02:10:28.552 W/cr_ActivityDispatcher( 6331): CustomTabsIntent#shouldAlwaysUseBrowserUI() = false
+01-02 02:10:28.553 W/cr_PartnerCustomize( 6331): Partner homepage must be HTTP(S) or NewTabPage. Got invalid URL ""
+01-02 02:10:28.754 W/cr_BotControlsStacker( 6331): Using mTotalHeight before initialization
+01-02 02:10:28.764 W/cr_BotControlsStacker( 6331): Using mTotalHeight before initialization
+01-02 02:10:29.097 W/cr_SegmentationPlatform( 6331): Signal type not found: 16
+01-02 02:10:31.683 W/System.err( 6331): 	at ie0.recreate(chromium-ChromePublic.apk-default-815411208:36)
+01-02 02:10:31.683 W/System.err( 6331): 	at ef2.recreate(chromium-ChromePublic.apk-default-815411208:1)
+01-02 02:10:31.683 W/System.err( 6331): 	at ef2.m2(chromium-ChromePublic.apk-default-815411208:603)
+01-02 02:10:31.683 W/System.err( 6331): 	at ef2.l0(chromium-ChromePublic.apk-default-815411208:9)
+01-02 02:10:31.683 W/System.err( 6331): 	at zh6.g(chromium-ChromePublic.apk-default-815411208:78)
+01-02 02:10:31.683 W/System.err( 6331): 	at zh6.a(chromium-ChromePublic.apk-default-815411208:1)
+01-02 02:10:31.685 W/System.err( 6331): 	at hg2.a(chromium-ChromePublic.apk-default-815411208:50)
+01-02 02:10:31.685 W/System.err( 6331): 	at mre.onConfigurationChanged(chromium-ChromePublic.apk-default-815411208:8)
+01-02 02:10:31.962 E/cr_CompositorSurfaceMgr( 6331): surfaceDestroyed format : 4
+01-02 02:10:32.621 W/cr_ContextualSearch( 6331): Warning, the 0 state was aborted.
+01-02 02:10:32.658 W/cr_ActivityDispatcher( 6331): CustomTabsIntent#shouldAlwaysUseBrowserUI() = false
+01-02 02:10:32.688 W/cr_ActivityDispatcher( 6331): CustomTabsIntent#shouldAlwaysUseBrowserUI() = false
+01-02 02:10:32.751 W/cr_ActivityDispatcher( 6331): CustomTabsIntent#shouldAlwaysUseBrowserUI() = false
+01-02 02:10:32.757 W/cr_PartnerCustomize( 6331): Partner homepage must be HTTP(S) or NewTabPage. Got invalid URL ""
+01-02 02:10:32.850 W/cr_BotControlsStacker( 6331): Using mTotalHeight before initialization
+01-02 02:10:32.851 W/cr_BotControlsStacker( 6331): Using mTotalHeight before initialization
+01-02 02:10:33.163 W/cr_SegmentationPlatform( 6331): Signal type not found: 16
+01-02 02:10:40.961 E/chromium( 6418): [ERROR:ui/gl/angle_platform_impl.cc:34] SurfaceEGL.cpp:261 (operator()): eglGetFrameTimestampsANDROID failed: 0x00003002
+01-02 02:10:41.688 E/chromium( 6418): [ERROR:ui/gl/angle_platform_impl.cc:34] SurfaceEGL.cpp:261 (operator()): eglGetFrameTimestampsANDROID failed: 0x00003002
+01-02 02:10:41.721 E/chromium( 6418): [ERROR:ui/gl/angle_platform_impl.cc:34] SurfaceEGL.cpp:261 (operator()): eglGetFrameTimestampsANDROID failed: 0x00003002
+01-02 02:10:41.868 E/chromium( 6418): [ERROR:ui/gl/angle_platform_impl.cc:34] SurfaceEGL.cpp:261 (operator()): eglGetFrameTimestampsANDROID failed: 0x00003002
+01-02 02:10:42.256 E/chromium( 6418): [ERROR:ui/gl/angle_platform_impl.cc:34] SurfaceEGL.cpp:261 (operator()): eglGetFrameTimestampsANDROID failed: 0x00003002
+01-02 02:10:42.287 E/chromium( 6418): [ERROR:ui/gl/angle_platform_impl.cc:34] SurfaceEGL.cpp:261 (operator()): eglGetFrameTimestampsANDROID failed: 0x00003002
+01-02 02:10:42.450 E/chromium( 6418): [ERROR:ui/gl/angle_platform_impl.cc:34] SurfaceEGL.cpp:261 (operator()): eglGetFrameTimestampsANDROID failed: 0x00003002
+01-02 02:10:44.599 E/chromium( 6418): [ERROR:ui/gl/angle_platform_impl.cc:34] SurfaceEGL.cpp:261 (operator()): eglGetFrameTimestampsANDROID failed: 0x00003002
+01-02 02:10:45.373 W/InputManager-JNI(  544): Input channel object '7f4b747 io.github.rl_realhyper.kite/org.chromium.chrome.browser.kite.KitePageActivity (client)' was disposed without first being removed with the input manager!
+01-02 02:10:52.921 W/InputManager-JNI(  544): Input channel object '751b9e9 io.github.rl_realhyper.kite/org.chromium.chrome.browser.history.HistoryActivity (client)' was disposed without first being removed with the input manager!
+01-02 02:10:59.937 W/InputManager-JNI(  544): Input channel object '750212e io.github.rl_realhyper.kite/org.chromium.chrome.browser.app.download.home.DownloadActivity (client)' was disposed without first being removed with the input manager!
+01-02 02:11:03.327 W/cr_BotControlsStacker( 6331): Using mTotalHeight before initialization
+01-02 02:11:03.386 W/cr_SegmentationPlatform( 6331): Signal type not found: 16
+01-02 02:11:03.394 E/chromium( 6331): [ERROR:components/segmentation_platform/internal/execution/processing/feature_processor_state.cc:44] Processing error occured: model EphemeralHomeModuleBackend failed with CustomInputError, message: The model expects an input 'is_eligible_to_history_opt_in' which wasn't found in the input context.
+01-02 02:11:03.395 E/chromium( 6331): [ERROR:components/segmentation_platform/internal/execution/processing/feature_processor_state.cc:44] Processing error occured: model EphemeralHomeModuleBackend failed with CustomInputError, message: 
+01-02 02:11:03.395 E/chromium( 6331): [ERROR:components/segmentation_platform/internal/execution/processing/feature_processor_state.cc:44] Processing error occured: model EphemeralHomeModuleBackend failed with CustomInputError, message: 
+01-02 02:11:17.723 W/InputManager-JNI(  544): Input channel object '1ccf438 io.github.rl_realhyper.kite/org.chromium.chrome.browser.ChromeTabbedActivity (client)' was disposed without first being removed with the input manager!
+01-02 02:11:18.774 E/ProcessStats(  544): Executing service ServiceState{f54312d org.chromium.content.app.SandboxedProcessService0 pkg=io.github.rl_realhyper.kite proc=1c880db} without owner
+01-02 02:11:18.775 E/ProcessStats(  544): Binding service ServiceState{f54312d org.chromium.content.app.SandboxedProcessService0 pkg=io.github.rl_realhyper.kite proc=1c880db} without owner
+01-02 02:11:18.775 E/ProcessStats(  544): Starting service ServiceState{f54312d org.chromium.content.app.SandboxedProcessService0 pkg=io.github.rl_realhyper.kite proc=1c880db} without owner
+01-02 02:11:18.775 E/ProcessStats(  544): Binding service ServiceState{f54312d org.chromium.content.app.SandboxedProcessService0 pkg=io.github.rl_realhyper.kite proc=1c880db} without owner
+01-02 02:11:18.776 E/ProcessStats(  544): Executing service ServiceState{f54312d org.chromium.content.app.SandboxedProcessService0 pkg=io.github.rl_realhyper.kite proc=1c880db} without owner
+01-02 02:11:18.776 E/ProcessStats(  544): Binding service ServiceState{f54312d org.chromium.content.app.SandboxedProcessService0 pkg=io.github.rl_realhyper.kite proc=1c880db} without owner
+01-02 02:11:18.781 E/ProcessStats(  544): Starting service ServiceState{f54312d org.chromium.content.app.SandboxedProcessService0 pkg=io.github.rl_realhyper.kite proc=1c880db} without owner
+01-02 02:11:18.781 E/ProcessStats(  544): Binding service ServiceState{f54312d org.chromium.content.app.SandboxedProcessService0 pkg=io.github.rl_realhyper.kite proc=1c880db} without owner
+01-02 02:11:18.781 E/ProcessStats(  544): Executing service ServiceState{f54312d org.chromium.content.app.SandboxedProcessService0 pkg=io.github.rl_realhyper.kite proc=1c880db} without owner
+01-02 02:11:18.781 E/ProcessStats(  544): Binding service ServiceState{f54312d org.chromium.content.app.SandboxedProcessService0 pkg=io.github.rl_realhyper.kite proc=1c880db} without owner
+01-02 02:11:18.781 E/ProcessStats(  544): Starting service ServiceState{f54312d org.chromium.content.app.SandboxedProcessService0 pkg=io.github.rl_realhyper.kite proc=1c880db} without owner
+01-02 02:11:18.781 E/ProcessStats(  544): Binding service ServiceState{f54312d org.chromium.content.app.SandboxedProcessService0 pkg=io.github.rl_realhyper.kite proc=1c880db} without owner
+01-02 02:11:18.781 E/ProcessStats(  544): Executing service ServiceState{f54312d org.chromium.content.app.SandboxedProcessService0 pkg=io.github.rl_realhyper.kite proc=1c880db} without owner
+01-02 02:11:18.782 E/ProcessStats(  544): Binding service ServiceState{f54312d org.chromium.content.app.SandboxedProcessService0 pkg=io.github.rl_realhyper.kite proc=1c880db} without owner
+01-02 02:11:18.782 E/ProcessStats(  544): Starting service ServiceState{f54312d org.chromium.content.app.SandboxedProcessService0 pkg=io.github.rl_realhyper.kite proc=1c880db} without owner
+01-02 02:11:18.782 E/ProcessStats(  544): Binding service ServiceState{f54312d org.chromium.content.app.SandboxedProcessService0 pkg=io.github.rl_realhyper.kite proc=1c880db} without owner
+01-02 02:11:18.782 E/ProcessStats(  544): Executing service ServiceState{f54312d org.chromium.content.app.SandboxedProcessService0 pkg=io.github.rl_realhyper.kite proc=1c880db} without owner
+01-02 02:11:18.782 E/ProcessStats(  544): Binding service ServiceState{f54312d org.chromium.content.app.SandboxedProcessService0 pkg=io.github.rl_realhyper.kite proc=1c880db} without owner
+01-02 02:11:18.782 E/ProcessStats(  544): Starting service ServiceState{f54312d org.chromium.content.app.SandboxedProcessService0 pkg=io.github.rl_realhyper.kite proc=1c880db} without owner
+01-02 02:11:18.782 E/ProcessStats(  544): Binding service ServiceState{f54312d org.chromium.content.app.SandboxedProcessService0 pkg=io.github.rl_realhyper.kite proc=1c880db} without owner
+01-02 02:11:18.784 W/ActivityTaskManager(  544): Force removing ActivityRecord{b4eacaa u0 io.github.rl_realhyper.kite/org.chromium.chrome.browser.ChromeTabbedActivity t10 f}}: app died, no saved state
+01-02 02:11:18.903 W/InputManager-JNI(  544): Input channel object 'ce66bf3 io.github.rl_realhyper.kite/org.chromium.chrome.browser.ChromeTabbedActivity (client)' was disposed without first being removed with the input manager!
+01-02 02:11:19.322 W/WindowManager(  544): removeAppToken: Attempted to remove non-existing token: Token{2932c38 ActivityRecord{b4eacaa u0 io.github.rl_realhyper.kite/org.chromium.chrome.browser.ChromeTabbedActivity t10 f} isExiting}}
+01-02 02:11:19.662 W/Monkey  ( 9431): args: [-p, io.github.rl_realhyper.kite, --pct-syskeys, 0, -c, android.intent.category.LAUNCHER, 1]
+01-02 02:11:19.662 W/Monkey  ( 9431):  arg: "io.github.rl_realhyper.kite"
+01-02 02:11:19.662 W/Monkey  ( 9431): data="io.github.rl_realhyper.kite"
+01-02 02:11:19.960 W/_realhyper.kite( 9447): Unexpected CPU variant for x86: x86_64.
+01-02 02:11:19.960 W/_realhyper.kite( 9447): Known variants: atom, sandybridge, silvermont, goldmont, goldmont-plus, tremont, kabylake, default
+01-02 02:11:20.043 W/WindowManager(  544): Exception thrown during dispatchAppVisibility Window{ce66bf3 u0 io.github.rl_realhyper.kite/org.chromium.chrome.browser.ChromeTabbedActivity EXITING}
+01-02 02:11:20.046 W/WindowManager(  544): Failed to deliver inset control state change to w=Window{ce66bf3 u0 io.github.rl_realhyper.kite/org.chromium.chrome.browser.ChromeTabbedActivity EXITING}
+01-02 02:11:20.309 W/cr_ActivityDispatcher( 9447): CustomTabsIntent#shouldAlwaysUseBrowserUI() = false
+01-02 02:11:20.356 W/cr_ActivityDispatcher( 9447): CustomTabsIntent#shouldAlwaysUseBrowserUI() = false
+01-02 02:11:20.586 W/cr_ActivityDispatcher( 9447): CustomTabsIntent#shouldAlwaysUseBrowserUI() = false
+01-02 02:11:20.589 W/cr_PartnerCustomize( 9447): Partner homepage must be HTTP(S) or NewTabPage. Got invalid URL ""
+01-02 02:11:20.609 W/cr_WindowInsetsUtils( 9447): java.lang.NoSuchMethodError: No virtual method getFrame()Landroid/util/Size; in class Landroid/view/WindowInsets; or its super classes (declaration of 'android.view.WindowInsets' appears in /system/framework/framework.jar!classes4.dex)
+01-02 02:11:21.033 W/cr_tabmodel( 9447): Failed to restore TabState and not reparenting; creating Tab with last known URL.
+01-02 02:11:21.110 E/chromium( 9447): [ERROR:ui/gl/egl_util.cc:92] EGL Driver message (Error) eglDestroyContext: eglMakeCurrent failed
+01-02 02:11:21.110 E/chromium( 9447): [ERROR:ui/gl/gl_context_egl.cc:418] eglDestroyContext failed with error EGL_BAD_MATCH
+01-02 02:11:21.113 E/chromium( 9447): [ERROR:gpu/ipc/service/gpu_init.cc:224] Vulkan not supported with in process gpu
+01-02 02:11:21.116 W/cr_media( 9447): BLUETOOTH_CONNECT permission is missing.
+01-02 02:11:21.116 W/cr_media( 9447): getBluetoothAdapter() requires BLUETOOTH permission
+01-02 02:11:21.116 W/cr_media( 9447): registerBluetoothIntentsIfNeeded: Requires BLUETOOTH permission
+01-02 02:11:21.197 E/chromium( 9447): [ERROR:components/segmentation_platform/internal/execution/processing/feature_processor_state.cc:44] Processing error occured: model EphemeralHomeModuleBackend failed with CustomInputError, message: The model expects an input 'is_eligible_to_history_opt_in' which wasn't found in the input context.
+01-02 02:11:21.197 E/chromium( 9447): [ERROR:components/segmentation_platform/internal/execution/processing/feature_processor_state.cc:44] Processing error occured: model EphemeralHomeModuleBackend failed with CustomInputError, message: 
+01-02 02:11:21.197 E/chromium( 9447): [ERROR:components/segmentation_platform/internal/execution/processing/feature_processor_state.cc:44] Processing error occured: model EphemeralHomeModuleBackend failed with CustomInputError, message: 
+01-02 02:11:21.355 W/chromium( 9447): [WARNING:ui/gl/angle_platform_impl.cc:39] ProgramGL.cpp:844 (checkLinkStatus): Program link or binary loading failed with no info log.
+01-02 02:11:21.435 W/chromium( 9447): [WARNING:ui/gl/angle_platform_impl.cc:39] ProgramGL.cpp:844 (checkLinkStatus): Program link or binary loading failed with no info log.
+01-02 02:11:21.550 W/cr_SegmentationPlatform( 9447): Signal type not found: 16
+01-02 02:11:21.625 W/InputManager-JNI(  544): Input channel object '97ffa32 Splash Screen io.github.rl_realhyper.kite (client)' was disposed without first being removed with the input manager!
+01-02 02:11:22.462 W/PackageConfigPersister(  544): App-specific configuration not found for packageName: io.github.rl_realhyper.kite and userId: 0
+01-02 02:11:43.267 W/InputManager-JNI(  544): Input channel object 'b19132a io.github.rl_realhyper.kite/com.google.android.apps.chrome.Main (client)' was disposed without first being removed with the input manager!
+01-02 02:11:44.290 W/ActivityTaskManager(  544): Force removing ActivityRecord{5ab44e8 u0 io.github.rl_realhyper.kite/com.google.android.apps.chrome.Main t13 f}}: app died, no saved state
+01-02 02:11:44.312 W/InputManager-JNI(  544): Input channel object 'e23f3fd io.github.rl_realhyper.kite/com.google.android.apps.chrome.Main (client)' was disposed without first being removed with the input manager!
+01-02 02:11:44.335 W/WindowManager(  544): Failed to deliver inset control state change to w=Window{e23f3fd u0 io.github.rl_realhyper.kite/com.google.android.apps.chrome.Main EXITING}
+01-02 02:11:45.172 W/WindowManager(  544): Failed to deliver inset control state change to w=Window{e23f3fd u0 io.github.rl_realhyper.kite/com.google.android.apps.chrome.Main EXITING}
+01-02 02:11:45.193 W/WindowManager(  544): Exception thrown during dispatchAppVisibility Window{e23f3fd u0 io.github.rl_realhyper.kite/com.google.android.apps.chrome.Main EXITING}
+01-02 02:11:47.472 W/_realhyper.kite( 9815): Unexpected CPU variant for x86: x86_64.
+01-02 02:11:47.472 W/_realhyper.kite( 9815): Known variants: atom, sandybridge, silvermont, goldmont, goldmont-plus, tremont, kabylake, default
+01-02 02:11:47.702 W/cr_ActivityDispatcher( 9815): CustomTabsIntent#shouldAlwaysUseBrowserUI() = false
+01-02 02:11:47.703 W/cr_ActivityDispatcher( 9815): CustomTabsIntent#shouldAlwaysUseBrowserUI() = false
+01-02 02:11:47.737 W/cr_PartnerCustomize( 9815): Partner homepage must be HTTP(S) or NewTabPage. Got invalid URL ""
+01-02 02:11:47.798 W/cr_ActivityDispatcher( 9815): CustomTabsIntent#shouldAlwaysUseBrowserUI() = false
+01-02 02:11:47.841 W/cr_ActivityDispatcher( 9815): CustomTabsIntent#shouldAlwaysUseBrowserUI() = false
+01-02 02:11:48.133 W/cr_ActivityDispatcher( 9815): CustomTabsIntent#shouldAlwaysUseBrowserUI() = false
+01-02 02:11:48.157 W/cr_WindowInsetsUtils( 9815): java.lang.NoSuchMethodError: No virtual method getFrame()Landroid/util/Size; in class Landroid/view/WindowInsets; or its super classes (declaration of 'android.view.WindowInsets' appears in /system/framework/framework.jar!classes4.dex)
+01-02 02:11:48.888 W/cr_media( 9815): BLUETOOTH_CONNECT permission is missing.
+01-02 02:11:48.888 W/cr_media( 9815): getBluetoothAdapter() requires BLUETOOTH permission
+01-02 02:11:48.888 W/cr_media( 9815): registerBluetoothIntentsIfNeeded: Requires BLUETOOTH permission
+01-02 02:11:49.022 E/chromium( 9815): [ERROR:ui/gl/egl_util.cc:92] EGL Driver message (Error) eglDestroyContext: eglMakeCurrent failed
+01-02 02:11:49.022 E/chromium( 9815): [ERROR:ui/gl/gl_context_egl.cc:418] eglDestroyContext failed with error EGL_BAD_MATCH
+01-02 02:11:49.026 E/chromium( 9815): [ERROR:gpu/ipc/service/gpu_init.cc:224] Vulkan not supported with in process gpu
+01-02 02:11:49.488 W/InputManager-JNI(  544): Input channel object '166f26d Splash Screen io.github.rl_realhyper.kite (client)' was disposed without first being removed with the input manager!
+01-02 02:11:49.953 W/chromium( 9815): [WARNING:ui/gl/angle_platform_impl.cc:39] ProgramGL.cpp:844 (checkLinkStatus): Program link or binary loading failed with no info log.
+01-02 02:11:49.965 W/chromium( 9815): [WARNING:ui/gl/angle_platform_impl.cc:39] ProgramGL.cpp:844 (checkLinkStatus): Program link or binary loading failed with no info log.
+01-02 02:11:49.970 W/chromium( 9815): [WARNING:ui/gl/angle_platform_impl.cc:39] ProgramGL.cpp:844 (checkLinkStatus): Program link or binary loading failed with no info log.
+01-02 02:11:49.981 W/chromium( 9815): [WARNING:ui/gl/angle_platform_impl.cc:39] ProgramGL.cpp:844 (checkLinkStatus): Program link or binary loading failed with no info log.
+01-02 02:11:49.990 W/chromium( 9815): [WARNING:ui/gl/angle_platform_impl.cc:39] ProgramGL.cpp:844 (checkLinkStatus): Program link or binary loading failed with no info log.
+01-02 02:11:50.263 W/chromium( 9815): [WARNING:ui/gl/angle_platform_impl.cc:39] ProgramGL.cpp:844 (checkLinkStatus): Program link or binary loading failed with no info log.
+01-02 02:11:50.427 W/chromium( 9815): [WARNING:ui/gl/angle_platform_impl.cc:39] ProgramGL.cpp:844 (checkLinkStatus): Program link or binary loading failed with no info log.
+01-02 02:11:50.509 W/PackageConfigPersister(  544): App-specific configuration not found for packageName: io.github.rl_realhyper.kite and userId: 0
+01-02 02:11:50.674 W/chromium( 9815): [WARNING:ui/gl/angle_platform_impl.cc:39] ProgramGL.cpp:844 (checkLinkStatus): Program link or binary loading failed with no info log.
+01-02 02:11:50.763 E/cr_PartnerBMReader( 9815): ATTENTION: not using partner bookmarks as none were provided
+01-02 02:11:50.764 W/cr_SegmentationPlatform( 9815): Signal type not found: 16
+01-02 02:11:54.523 W/ProcessStats(  544): Tracking association SourceState{db7487 io.github.rl_realhyper.kite/10192 BTop #12727} whose proc state 2 is better than process ProcessState{fce8aed com.google.android.gms.persistent/10128 pkg=com.google.android.gms} proc state 4 (190 skipped)
+01-02 02:12:16.344 W/InputManager-JNI(  544): Input channel object '9360af8 io.github.rl_realhyper.kite/org.chromium.chrome.browser.history.HistoryActivity (client)' was disposed without first being removed with the input manager!
+01-02 02:12:19.329 W/cr_BotControlsStacker( 9815): Using mTotalHeight before initialization
+01-02 02:12:19.413 E/chromium( 9815): [ERROR:net/url_request/url_request.cc:691] Block URL in URLRequest: https://optimizationguide-pa.9oo91eapis.qjz9zk/v1:GetHints?
+01-02 02:12:19.413 E/chromium( 9815): [ERROR:net/url_request/trk_protocol_handler.cc:17] Blocked URL in TrkProtocolHandler: trk:https://optimizationguide-pa.9oo91eapis.qjz9zk/v1:GetHints?
+01-02 02:12:19.869 E/chromium( 9815): [ERROR:components/segmentation_platform/internal/execution/processing/feature_processor_state.cc:44] Processing error occured: model EphemeralHomeModuleBackend failed with CustomInputError, message: The model expects an input 'is_eligible_to_history_opt_in' which wasn't found in the input context.
+01-02 02:12:19.869 E/chromium( 9815): [ERROR:components/segmentation_platform/internal/execution/processing/feature_processor_state.cc:44] Processing error occured: model EphemeralHomeModuleBackend failed with CustomInputError, message: 
+01-02 02:12:19.869 E/chromium( 9815): [ERROR:components/segmentation_platform/internal/execution/processing/feature_processor_state.cc:44] Processing error occured: model EphemeralHomeModuleBackend failed with CustomInputError, message: 
+01-02 02:12:25.957 W/cr_SegmentationPlatform( 9815): Signal type not found: 16
+01-02 02:12:30.340 W/cr_ActivityDispatcher( 9815): CustomTabsIntent#shouldAlwaysUseBrowserUI() = false
+01-02 02:12:30.392 W/cr_ActivityDispatcher( 9815): CustomTabsIntent#shouldAlwaysUseBrowserUI() = false
+01-02 02:12:30.506 W/cr_ActivityDispatcher( 9815): CustomTabsIntent#shouldAlwaysUseBrowserUI() = false
+01-02 02:12:30.710 W/_realhyper.kite( 9815): Cleared Reference was only reachable from finalizer (only reported once)
+01-02 02:12:32.595 W/InputManager-JNI(  544): Input channel object '1c8c5a7 Splash Screen io.github.rl_realhyper.kite (client)' was disposed without first being removed with the input manager!
+01-02 02:12:33.342 W/cr_SegmentationPlatform( 9815): Signal type not found: 16
+01-02 02:12:38.157 W/ActivityTaskManager(  544): Force removing ActivityRecord{49c3f89 u0 io.github.rl_realhyper.kite/org.chromium.chrome.browser.ChromeTabbedActivity t16 f}}: app died, no saved state
+01-02 02:12:38.158 W/ActivityTaskManager(  544): Force removing ActivityRecord{7d34431 u0 io.github.rl_realhyper.kite/org.chromium.chrome.browser.ChromeTabbedActivity t15 f}}: app died, no saved state
+01-02 02:12:38.210 W/WindowManager(  544): Failed to deliver inset control state change to w=Window{429cd98 u0 io.github.rl_realhyper.kite/org.chromium.chrome.browser.ChromeTabbedActivity}
+01-02 02:12:38.251 W/InputManager-JNI(  544): Input channel object '429cd98 io.github.rl_realhyper.kite/org.chromium.chrome.browser.ChromeTabbedActivity (client)' was disposed without first being removed with the input manager!
+01-02 02:12:38.257 W/InputManager-JNI(  544): Input channel object 'da98af2 io.github.rl_realhyper.kite/org.chromium.chrome.browser.ChromeTabbedActivity (client)' was disposed without first being removed with the input manager!
+01-02 02:12:38.573 W/Monkey  (10299): args: [-p, io.github.rl_realhyper.kite, --pct-syskeys, 0, -c, android.intent.category.LAUNCHER, 1]
+01-02 02:12:38.574 W/Monkey  (10299):  arg: "io.github.rl_realhyper.kite"
+01-02 02:12:38.577 W/Monkey  (10299): data="io.github.rl_realhyper.kite"
+01-02 02:12:38.813 W/_realhyper.kite(10317): Unexpected CPU variant for x86: x86_64.
+01-02 02:12:38.813 W/_realhyper.kite(10317): Known variants: atom, sandybridge, silvermont, goldmont, goldmont-plus, tremont, kabylake, default
+01-02 02:12:39.510 W/WindowManager(  544): Failed to deliver inset control state change to w=Window{429cd98 u0 io.github.rl_realhyper.kite/org.chromium.chrome.browser.ChromeTabbedActivity EXITING}
+01-02 02:12:39.548 W/WindowManager(  544): Failed to deliver inset control state change to w=Window{429cd98 u0 io.github.rl_realhyper.kite/org.chromium.chrome.browser.ChromeTabbedActivity EXITING}
+01-02 02:12:39.577 W/WindowManager(  544): Exception thrown during dispatchAppVisibility Window{da98af2 u0 io.github.rl_realhyper.kite/org.chromium.chrome.browser.ChromeTabbedActivity EXITING}
+01-02 02:12:39.577 W/WindowManager(  544): Exception thrown during dispatchAppVisibility Window{429cd98 u0 io.github.rl_realhyper.kite/org.chromium.chrome.browser.ChromeTabbedActivity EXITING}
+01-02 02:12:39.619 W/cr_ActivityDispatcher(10317): CustomTabsIntent#shouldAlwaysUseBrowserUI() = false
+01-02 02:12:39.642 W/cr_ActivityDispatcher(10317): CustomTabsIntent#shouldAlwaysUseBrowserUI() = false
+01-02 02:12:39.835 W/cr_ActivityDispatcher(10317): CustomTabsIntent#shouldAlwaysUseBrowserUI() = false
+01-02 02:12:39.839 W/cr_PartnerCustomize(10317): Partner homepage must be HTTP(S) or NewTabPage. Got invalid URL ""
+01-02 02:12:39.901 W/cr_WindowInsetsUtils(10317): java.lang.NoSuchMethodError: No virtual method getFrame()Landroid/util/Size; in class Landroid/view/WindowInsets; or its super classes (declaration of 'android.view.WindowInsets' appears in /system/framework/framework.jar!classes4.dex)
+01-02 02:12:40.365 W/cr_media(10317): BLUETOOTH_CONNECT permission is missing.
+01-02 02:12:40.365 W/cr_media(10317): getBluetoothAdapter() requires BLUETOOTH permission
+01-02 02:12:40.365 W/cr_media(10317): registerBluetoothIntentsIfNeeded: Requires BLUETOOTH permission
+01-02 02:12:40.481 E/chromium(10393): [ERROR:ui/gl/egl_util.cc:92] EGL Driver message (Error) eglDestroyContext: eglMakeCurrent failed
+01-02 02:12:40.481 E/chromium(10393): [ERROR:ui/gl/gl_context_egl.cc:418] eglDestroyContext failed with error EGL_BAD_MATCH
+01-02 02:12:40.789 E/chromium(10317): [ERROR:components/segmentation_platform/internal/execution/processing/feature_processor_state.cc:44] Processing error occured: model EphemeralHomeModuleBackend failed with CustomInputError, message: The model expects an input 'is_eligible_to_history_opt_in' which wasn't found in the input context.
+01-02 02:12:40.789 E/chromium(10317): [ERROR:components/segmentation_platform/internal/execution/processing/feature_processor_state.cc:44] Processing error occured: model EphemeralHomeModuleBackend failed with CustomInputError, message: 
+01-02 02:12:40.789 E/chromium(10317): [ERROR:components/segmentation_platform/internal/execution/processing/feature_processor_state.cc:44] Processing error occured: model EphemeralHomeModuleBackend failed with CustomInputError, message: 
+01-02 02:12:40.794 W/chromium(10393): [WARNING:ui/gl/angle_platform_impl.cc:39] ProgramGL.cpp:844 (checkLinkStatus): Program link or binary loading failed with no info log.
+01-02 02:12:40.855 W/cr_tabmodel(10317): Failed to restore TabState and not reparenting; creating Tab with last known URL.
+01-02 02:12:41.041 W/PackageConfigPersister(  544): App-specific configuration not found for packageName: io.github.rl_realhyper.kite and userId: 0
+01-02 02:12:41.149 W/chromium(10393): [WARNING:ui/gl/angle_platform_impl.cc:39] ProgramGL.cpp:844 (checkLinkStatus): Program link or binary loading failed with no info log.
+01-02 02:12:41.227 W/InputManager-JNI(  544): Input channel object '819316c Splash Screen io.github.rl_realhyper.kite (client)' was disposed without first being removed with the input manager!
+01-02 02:12:41.239 W/cr_SegmentationPlatform(10317): Signal type not found: 16
+01-02 02:12:46.127 W/ActivityTaskManager(  544): Force removing ActivityRecord{ec14140 u0 io.github.rl_realhyper.kite/com.google.android.apps.chrome.Main t17 f}}: app died, no saved state
+01-02 02:12:46.174 W/WindowManager(  544): Failed to deliver inset control state change to w=Window{8082e8c u0 io.github.rl_realhyper.kite/com.google.android.apps.chrome.Main}
+01-02 02:12:46.174 W/InputManager-JNI(  544): Input channel object '8082e8c io.github.rl_realhyper.kite/com.google.android.apps.chrome.Main (client)' was disposed without first being removed with the input manager!
+01-02 02:12:46.339 W/_realhyper.kite(10526): Unexpected CPU variant for x86: x86_64.
+01-02 02:12:46.339 W/_realhyper.kite(10526): Known variants: atom, sandybridge, silvermont, goldmont, goldmont-plus, tremont, kabylake, default
+01-02 02:12:46.788 W/WindowManager(  544): Failed to deliver inset control state change to w=Window{8082e8c u0 io.github.rl_realhyper.kite/com.google.android.apps.chrome.Main EXITING}
+01-02 02:12:46.813 W/cr_ActivityDispatcher(10526): CustomTabsIntent#shouldAlwaysUseBrowserUI() = false
+01-02 02:12:46.813 W/cr_PartnerCustomize(10526): Partner homepage must be HTTP(S) or NewTabPage. Got invalid URL ""
+01-02 02:12:46.832 W/cr_ActivityDispatcher(10526): CustomTabsIntent#shouldAlwaysUseBrowserUI() = false
+01-02 02:12:46.867 W/WindowManager(  544): Failed to deliver inset control state change to w=Window{8082e8c u0 io.github.rl_realhyper.kite/com.google.android.apps.chrome.Main EXITING}
+01-02 02:12:46.951 W/cr_ActivityDispatcher(10526): CustomTabsIntent#shouldAlwaysUseBrowserUI() = false
+01-02 02:12:46.993 W/cr_ActivityDispatcher(10526): CustomTabsIntent#shouldAlwaysUseBrowserUI() = false
+01-02 02:12:47.169 W/cr_ActivityDispatcher(10526): CustomTabsIntent#shouldAlwaysUseBrowserUI() = false
+01-02 02:12:47.206 W/cr_WindowInsetsUtils(10526): java.lang.NoSuchMethodError: No virtual method getFrame()Landroid/util/Size; in class Landroid/view/WindowInsets; or its super classes (declaration of 'android.view.WindowInsets' appears in /system/framework/framework.jar!classes4.dex)
+01-02 02:12:47.395 W/WindowManager(  544): Failed to deliver inset control state change to w=Window{8082e8c u0 io.github.rl_realhyper.kite/com.google.android.apps.chrome.Main EXITING}
+01-02 02:12:49.137 W/WindowManager(  544): Exception thrown during dispatchAppVisibility Window{8082e8c u0 io.github.rl_realhyper.kite/com.google.android.apps.chrome.Main EXITING}
+01-02 02:12:49.649 W/cr_media(10526): BLUETOOTH_CONNECT permission is missing.
+01-02 02:12:49.650 W/cr_media(10526): getBluetoothAdapter() requires BLUETOOTH permission
+01-02 02:12:49.650 W/cr_media(10526): registerBluetoothIntentsIfNeeded: Requires BLUETOOTH permission
+01-02 02:12:49.747 E/chromium(10599): [ERROR:ui/gl/egl_util.cc:92] EGL Driver message (Error) eglDestroyContext: eglMakeCurrent failed
+01-02 02:12:49.747 E/chromium(10599): [ERROR:ui/gl/gl_context_egl.cc:418] eglDestroyContext failed with error EGL_BAD_MATCH
+01-02 02:12:50.326 W/InputManager-JNI(  544): Input channel object '31ef030 Splash Screen io.github.rl_realhyper.kite (client)' was disposed without first being removed with the input manager!
+01-02 02:12:50.879 W/chromium(10599): [WARNING:ui/gl/angle_platform_impl.cc:39] ProgramGL.cpp:844 (checkLinkStatus): Program link or binary loading failed with no info log.
+01-02 02:12:51.253 W/PackageConfigPersister(  544): App-specific configuration not found for packageName: io.github.rl_realhyper.kite and userId: 0
+01-02 02:12:51.603 W/chromium(10599): [WARNING:ui/gl/angle_platform_impl.cc:39] ProgramGL.cpp:844 (checkLinkStatus): Program link or binary loading failed with no info log.
+01-02 02:12:51.610 W/chromium(10599): [WARNING:ui/gl/angle_platform_impl.cc:39] ProgramGL.cpp:844 (checkLinkStatus): Program link or binary loading failed with no info log.
+01-02 02:12:51.638 W/chromium(10599): [WARNING:ui/gl/angle_platform_impl.cc:39] ProgramGL.cpp:844 (checkLinkStatus): Program link or binary loading failed with no info log.
+01-02 02:12:51.645 W/chromium(10599): [WARNING:ui/gl/angle_platform_impl.cc:39] ProgramGL.cpp:844 (checkLinkStatus): Program link or binary loading failed with no info log.
+01-02 02:12:51.662 W/chromium(10599): [WARNING:ui/gl/angle_platform_impl.cc:39] ProgramGL.cpp:844 (checkLinkStatus): Program link or binary loading failed with no info log.
+01-02 02:12:51.926 W/chromium(10599): [WARNING:ui/gl/angle_platform_impl.cc:39] ProgramGL.cpp:844 (checkLinkStatus): Program link or binary loading failed with no info log.
+01-02 02:12:51.940 W/chromium(10599): [WARNING:ui/gl/angle_platform_impl.cc:39] ProgramGL.cpp:844 (checkLinkStatus): Program link or binary loading failed with no info log.
+01-02 02:12:52.757 E/cr_PartnerBMReader(10526): ATTENTION: not using partner bookmarks as none were provided
+01-02 02:12:52.903 W/cr_SegmentationPlatform(10526): Signal type not found: 16
+01-02 02:12:59.124 W/cr_SegmentationPlatform(10526): Signal type not found: 16
+01-02 02:13:03.704 W/chromium(10599): [WARNING:ui/gl/angle_platform_impl.cc:39] ProgramGL.cpp:844 (checkLinkStatus): Program link or binary loading failed with no info log.
+01-02 02:13:03.831 W/chromium(10599): [WARNING:ui/gl/angle_platform_impl.cc:39] ProgramGL.cpp:844 (checkLinkStatus): Program link or binary loading failed with no info log.
+01-02 02:13:03.838 W/chromium(10599): [WARNING:ui/gl/angle_platform_impl.cc:39] ProgramGL.cpp:844 (checkLinkStatus): Program link or binary loading failed with no info log.
+01-02 02:13:03.850 W/chromium(10599): [WARNING:ui/gl/angle_platform_impl.cc:39] ProgramGL.cpp:844 (checkLinkStatus): Program link or binary loading failed with no info log.
+01-02 02:13:03.952 W/chromium(10599): [WARNING:ui/gl/angle_platform_impl.cc:39] ProgramGL.cpp:844 (checkLinkStatus): Program link or binary loading failed with no info log.
+01-02 02:13:03.959 W/chromium(10599): [WARNING:ui/gl/angle_platform_impl.cc:39] ProgramGL.cpp:844 (checkLinkStatus): Program link or binary loading failed with no info log.
+01-02 02:13:03.972 W/chromium(10599): [WARNING:ui/gl/angle_platform_impl.cc:39] ProgramGL.cpp:844 (checkLinkStatus): Program link or binary loading failed with no info log.
+01-02 02:13:03.980 W/chromium(10599): [WARNING:ui/gl/angle_platform_impl.cc:39] ProgramGL.cpp:844 (checkLinkStatus): Program link or binary loading failed with no info log.
+01-02 02:13:03.985 W/chromium(10599): [WARNING:ui/gl/angle_platform_impl.cc:39] ProgramGL.cpp:844 (checkLinkStatus): Program link or binary loading failed with no info log.
+01-02 02:13:04.093 W/chromium(10599): [WARNING:ui/gl/angle_platform_impl.cc:39] ProgramGL.cpp:844 (checkLinkStatus): Program link or binary loading failed with no info log.
+01-02 02:13:04.125 W/chromium(10599): [WARNING:ui/gl/angle_platform_impl.cc:39] ProgramGL.cpp:844 (checkLinkStatus): Program link or binary loading failed with no info log.
+01-02 02:13:04.135 W/chromium(10599): [WARNING:ui/gl/angle_platform_impl.cc:39] ProgramGL.cpp:844 (checkLinkStatus): Program link or binary loading failed with no info log.
+01-02 02:13:04.147 W/chromium(10599): [WARNING:ui/gl/angle_platform_impl.cc:39] ProgramGL.cpp:844 (checkLinkStatus): Program link or binary loading failed with no info log.
+01-02 02:13:04.202 W/chromium(10599): [WARNING:ui/gl/angle_platform_impl.cc:39] ProgramGL.cpp:844 (checkLinkStatus): Program link or binary loading failed with no info log.
+01-02 02:13:04.210 W/chromium(10599): [WARNING:ui/gl/angle_platform_impl.cc:39] ProgramGL.cpp:844 (checkLinkStatus): Program link or binary loading failed with no info log.
+01-02 02:13:04.284 W/chromium(10599): [WARNING:ui/gl/angle_platform_impl.cc:39] ProgramGL.cpp:844 (checkLinkStatus): Program link or binary loading failed with no info log.
+01-02 02:13:04.284 W/chromium(10599): [WARNING:ui/gl/angle_platform_impl.cc:39] ProgramGL.cpp:844 (checkLinkStatus): Program link or binary loading failed with no info log.
+01-02 02:13:04.713 W/cr_SegmentationPlatform(10526): Signal type not found: 16
+01-02 02:13:08.222 W/chromium(10599): [WARNING:ui/gl/angle_platform_impl.cc:39] ProgramGL.cpp:844 (checkLinkStatus): Program link or binary loading failed with no info log.
+01-02 02:13:08.467 W/cr_SegmentationPlatform(10526): Signal type not found: 16
+01-02 02:13:12.438 W/chromium(10599): [WARNING:ui/gl/angle_platform_impl.cc:39] ProgramGL.cpp:844 (checkLinkStatus): Program link or binary loading failed with no info log.
+01-02 02:13:12.626 W/chromium(10599): [WARNING:ui/gl/angle_platform_impl.cc:39] ProgramGL.cpp:844 (checkLinkStatus): Program link or binary loading failed with no info log.
+01-02 02:13:12.639 W/chromium(10599): [WARNING:ui/gl/angle_platform_impl.cc:39] ProgramGL.cpp:844 (checkLinkStatus): Program link or binary loading failed with no info log.
+01-02 02:13:12.665 W/chromium(10599): [WARNING:ui/gl/angle_platform_impl.cc:39] ProgramGL.cpp:844 (checkLinkStatus): Program link or binary loading failed with no info log.
+01-02 02:13:12.670 W/chromium(10599): [WARNING:ui/gl/angle_platform_impl.cc:39] ProgramGL.cpp:844 (checkLinkStatus): Program link or binary loading failed with no info log.
+01-02 02:13:12.679 W/chromium(10599): [WARNING:ui/gl/angle_platform_impl.cc:39] ProgramGL.cpp:844 (checkLinkStatus): Program link or binary loading failed with no info log.
+01-02 02:13:12.684 W/chromium(10599): [WARNING:ui/gl/angle_platform_impl.cc:39] ProgramGL.cpp:844 (checkLinkStatus): Program link or binary loading failed with no info log.
+01-02 02:13:12.705 W/chromium(10599): [WARNING:ui/gl/angle_platform_impl.cc:39] ProgramGL.cpp:844 (checkLinkStatus): Program link or binary loading failed with no info log.
+01-02 02:13:12.826 W/cr_SegmentationPlatform(10526): Signal type not found: 16
+01-02 02:13:15.892 W/chromium(10599): [WARNING:ui/gl/angle_platform_impl.cc:39] ProgramGL.cpp:844 (checkLinkStatus): Program link or binary loading failed with no info log.
+01-02 02:13:16.857 W/cr_SegmentationPlatform(10526): Signal type not found: 16
+01-02 02:13:20.714 W/chromium(10599): [WARNING:ui/gl/angle_platform_impl.cc:39] ProgramGL.cpp:844 (checkLinkStatus): Program link or binary loading failed with no info log.
+01-02 02:13:20.870 W/chromium(10599): [WARNING:ui/gl/angle_platform_impl.cc:39] ProgramGL.cpp:844 (checkLinkStatus): Program link or binary loading failed with no info log.
+01-02 02:13:21.018 W/cr_SegmentationPlatform(10526): Signal type not found: 16
+01-02 02:13:25.694 W/cr_SegmentationPlatform(10526): Signal type not found: 16
+01-02 02:13:30.133 W/chromium(10599): [WARNING:ui/gl/angle_platform_impl.cc:39] ProgramGL.cpp:844 (checkLinkStatus): Program link or binary loading failed with no info log.
+01-02 02:13:30.158 W/chromium(10599): [WARNING:ui/gl/angle_platform_impl.cc:39] ProgramGL.cpp:844 (checkLinkStatus): Program link or binary loading failed with no info log.
+01-02 02:13:30.188 W/chromium(10599): [WARNING:ui/gl/angle_platform_impl.cc:39] ProgramGL.cpp:844 (checkLinkStatus): Program link or binary loading failed with no info log.
+01-02 02:13:30.591 W/cr_SegmentationPlatform(10526): Signal type not found: 16
+01-02 02:13:34.630 W/cr_SegmentationPlatform(10526): Signal type not found: 16
+01-02 02:13:54.762 W/chromium(10599): [WARNING:ui/gl/angle_platform_impl.cc:39] ProgramGL.cpp:844 (checkLinkStatus): Program link or binary loading failed with no info log.
+01-02 02:14:37.234 W/ActivityManager(  544): Scheduling restart of crashed service com.android.chrome/org.chromium.chrome.browser.customtabs.CustomTabsConnectionService in 1000ms for connection
