@@ -60,3 +60,4 @@
 53194675695 2027-01-01 api 30,36: new search
 53205456689 2027-01-01 api 30,34,36: list above the bar
 53228382912 2027-01-02 : everything
+53228382912 2027-01-02 only phone api 29,30,31,34: older phones
